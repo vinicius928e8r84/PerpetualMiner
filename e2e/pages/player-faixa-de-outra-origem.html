@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Player com faixa de outra origem sem crossorigin</title>
+  <style>
+    body { margin: 0; background: #111; font-family: sans-serif; }
+    video { width: 640px; height: 360px; margin: 24px; background: #000; display: block; }
+  </style>
+</head>
+<body>
+  <video muted><track kind="subtitles" srclang="en" label="English" default></video>
+  <script>
+    const tela = document.createElement('canvas');
+    tela.getContext('2d').fillRect(0, 0, 1, 1);
+    const video = document.querySelector('video');
+    video.srcObject = tela.captureStream();
+    video.play();
+    document.querySelector('track').src = new URLSearchParams(location.search).get('faixa');
+  </script>
+</body>
+</html>
