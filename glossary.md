@@ -82,6 +82,10 @@ _Avoid_: Exportar
 As Frases de um único Idioma entregues de uma vez ao Anki pela Conexão com o Anki. Enviar Frases de dois Idiomas gera dois Envios.
 _Avoid_: Job, lote
 
+**Remessa**:
+Tudo o que a pessoa manda ao Anki num clique em Enviar ao Anki: um Envio por Idioma.
+_Avoid_: lote
+
 **Etapa**:
 O ponto em que um Envio está, nesta ordem: Na fila, Criando cartões, Preparando imagens, Gerando áudio, Escolhendo imagens, Esperando o Anki, Enviando ao Anki. Termina Concluído, Concluído em parte ou Não concluído, e Não começou é o Envio em que nenhuma Etapa andou.
 _Avoid_: Stage, passo (é da Boas-vindas), fase
