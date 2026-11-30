@@ -57,11 +57,16 @@
 
   const comoNumeros = lista => new Set((lista || []).map(Number));
 
-  const novoIdioma = envio => ({ lang: envio.lang, baralho: envio.baralho, total: 0, enviadas: [], duplicadas: [], falhas: 0 });
+  const novoIdioma = envio => ({ lang: envio.lang, baralho: envio.baralho, total: 0, enviadas: [], duplicadas: [], falhas: 0, cartoes: 0 });
 
   function desfechoDaFrase(id, { sucesso, falha, dup }) {
     if (!sucesso.has(Number(id)) || falha.has(Number(id))) return 'falhas';
     return dup.has(Number(id)) ? 'duplicadas' : 'enviadas';
+  }
+
+  function cartoesCriados(estado, frasesEnviadas) {
+    if (!estado.cards) return frasesEnviadas;
+    return Object.values(estado.cards).filter(cartao => cartao.status === 'added').length;
   }
 
   function somarOEnvio(idioma, envio, estado) {
@@ -69,11 +74,13 @@
     idioma.total += envio.ids.length;
     idioma.codigo ||= estado.lastError;
     const [sucesso, falha, dup] = [estado.successfulPhraseIds, estado.failedPhraseIds, estado.duplicatePhraseIds].map(comoNumeros);
+    const antes = idioma.enviadas.length;
     for (const id of envio.ids) {
       const desfecho = desfechoDaFrase(id, { sucesso, falha, dup });
       if (desfecho === 'falhas') idioma.falhas += 1;
       else idioma[desfecho].push(id);
     }
+    idioma.cartoes += cartoesCriados(estado, idioma.enviadas.length - antes);
   }
 
   function contagemPorIdioma(envios, situacaoDe, estadoDoJob) {

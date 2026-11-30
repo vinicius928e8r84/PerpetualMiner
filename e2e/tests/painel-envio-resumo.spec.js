@@ -57,6 +57,20 @@ test('o resumo de uma remessa em dois idiomas conta as Frases e os baralhos, e s
   await estadoFinal(extensao, { frases: [], pm_envio: null });
 });
 
+test('uma Frase com dois Termos entra como dois cartões, e o resumo conta os cartões criados e não as Frases', async ({ page, extensao, fakes }) => {
+  await extensao.gravarStorage({ frases: INGLESAS });
+  await abrirPainel(page, extensao);
+  await marcarEEnviar(page, [SACK.texto]);
+  const [job] = await enviosCriados(fakes, 1);
+
+  fakes.anki.concluirEnvio(job.jobId, { termos: { [SACK.id]: 2 } });
+
+  await expect(resumo(page)).toHaveAccessibleName('Envio concluído');
+  await expect(resumo(page)).toContainText('1 frase · 1 baralho');
+  await expect(baralho(page, 'Inglês')).toContainText('+2 cartões');
+  await expect(resumo(page)).toContainText('Tirar a enviada do histórico?');
+});
+
 test('um Envio em que nenhuma Frase entrou: o resumo não tem o que tirar nem a ajuda do Manter, e Pronto deixa as Frases como estavam', async ({ page, extensao, fakes }) => {
   await extensao.gravarStorage({ frases: INGLESAS });
   await abrirPainel(page, extensao);
@@ -66,6 +80,7 @@ test('um Envio em que nenhuma Frase entrou: o resumo não tem o que tirar nem a 
   fakes.anki.concluirEnvio(job.jobId, { falhas: [SACK.id] });
 
   await expect(resumo(page)).toHaveAccessibleName('Envio concluído em parte', { timeout: 10_000 });
+  await expect(baralho(page, 'Inglês')).toContainText('+0 cartões');
   await expect(baralho(page, 'Inglês')).toContainText('1 não entrou');
   await expect(resumo(page)).toContainText('Nada para tirar do histórico.');
   await expect(resumo(page)).not.toContainText('Manter deixa');
