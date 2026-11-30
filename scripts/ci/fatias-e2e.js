@@ -82,14 +82,19 @@ const ler = () => JSON.parse(fs.readFileSync(ARQUIVO, 'utf8'));
 
 const fatiasDe = (duracoes, specs, quantas = NUMERO_DE_FATIAS) => montarFatias(duracoesParaOsSpecs(duracoes, specs), quantas);
 
-function gravar(duracoes) {
-  const ordenado = Object.fromEntries(Object.keys(duracoes).sort().map(spec => [spec, duracoes[spec]]));
+const MEDIDAS = ['duracoes', 'duracoesNoturna'];
+
+function blocoDeDuracoes(chave, duracoes) {
+  const specs = Object.keys(duracoes).sort();
+  return [`  ${JSON.stringify(chave)}: {`, ...specs.map((spec, i) => `    ${JSON.stringify(spec)}: ${duracoes[spec]}${i < specs.length - 1 ? ',' : ''}`), '  }'];
+}
+
+function gravar(medidas) {
+  const blocos = MEDIDAS.map(chave => blocoDeDuracoes(chave, medidas[chave]));
   const linhas = [
     '{',
-    '  "descricao": "As durações (segundos) de cada spec da suíte e2e no CI, medidas nos logs; as fatias saem delas em scripts/ci/fatias-e2e.js. Não edite à mão: node scripts/ci/fatias-e2e.js --medir <log>... Ver o cabeçalho desse script.",',
-    '  "duracoes": {',
-    ...Object.keys(ordenado).map((spec, i, todos) => `    ${JSON.stringify(spec)}: ${ordenado[spec]}${i < todos.length - 1 ? ',' : ''}`),
-    '  }',
+    '  "descricao": "As durações (segundos) de cada spec da suíte e2e no CI, medidas nos logs: duracoes no CI da PR (2 workers), duracoesNoturna na Noturna (1 worker); as fatias saem delas em scripts/ci/fatias-e2e.js. Não edite à mão: node scripts/ci/fatias-e2e.js --medir <log>... ou --medir-noturna <log>... O uso: node scripts/ci/fatias-e2e.js sem argumentos.",',
+    ...blocos.flatMap((bloco, i) => (i < blocos.length - 1 ? [...bloco.slice(0, -1), `${bloco.at(-1)},`] : bloco)),
     '}',
     '',
   ];
@@ -102,14 +107,14 @@ function duracoesParaOsSpecs(duracoes, specs) {
 
 module.exports = { ARQUIVO, ESTIMATIVA_DO_SPEC_NOVO, NUMERO_DE_FATIAS, duracoesDosLogs, duracoesParaOsSpecs, fatiasDe, filtros, ler, montarFatias, problemas, specsDoDisco };
 
-function medirNosLogs(arquivos, specs) {
+function medirNosLogs(chave, arquivos, specs) {
   const medidas = duracoesDosLogs(arquivos.map(arquivo => fs.readFileSync(arquivo, 'utf8')));
-  gravar(Object.fromEntries(specs.map(spec => [spec, Math.max(1, Math.round(medidas[spec] || 0))])));
+  gravar({ ...ler(), [chave]: Object.fromEntries(specs.map(spec => [spec, Math.max(1, Math.round(medidas[spec] || 0))])) });
   return 0;
 }
 
-function imprimirFatia(numero, specs) {
-  const fatias = fatiasDe(ler().duracoes, specs);
+function imprimirFatia(numero, specs, chave) {
+  const fatias = fatiasDe(ler()[chave], specs);
   if (numero < 1 || numero > fatias.length) {
     console.error(`fatia ${numero} não existe: são ${fatias.length}`);
     return 2;
@@ -119,9 +124,11 @@ function imprimirFatia(numero, specs) {
 }
 
 function executar([pedido = '', ...resto], specs) {
-  if (pedido === '--medir' && resto.length) return medirNosLogs(resto, specs);
-  if (/^\d+$/.test(pedido)) return imprimirFatia(Number(pedido), specs);
-  console.error('uso: node scripts/ci/fatias-e2e.js <N> | --medir <log>...');
+  if (pedido === '--medir' && resto.length) return medirNosLogs('duracoes', resto, specs);
+  if (pedido === '--medir-noturna' && resto.length) return medirNosLogs('duracoesNoturna', resto, specs);
+  if (pedido === '--noturna' && /^\d+$/.test(resto[0]) && resto.length === 1) return imprimirFatia(Number(resto[0]), specs, 'duracoesNoturna');
+  if (/^\d+$/.test(pedido) && resto.length === 0) return imprimirFatia(Number(pedido), specs, 'duracoes');
+  console.error('uso: node scripts/ci/fatias-e2e.js [--noturna] <N> | --medir <log>... | --medir-noturna <log>...');
   return 2;
 }
 

@@ -132,6 +132,8 @@ test('o card se redesenha com o foco no seletor: o foco continua no seletor', as
   await extensao.gravarStorage({ pm_chave_openai: { ultimos4: '1d2e' } });
   await expect(card(page).locator('#cfg-ia-resumo')).toContainText('1d2e');
   await expect(seletor(page)).toBeFocused();
+
+  await estadoFinalEm(NA_CONEXAO, guardado(fakes), { escolha: 'gpt-4.1-mini', trocou: null });
 });
 
 for (const [cenario, de] of [['gpt-4.1-mini sai em 20/11', 'gpt-4.1-mini'], ['gpt-4.1 sumiu da conta', 'gpt-4.1']]) {
