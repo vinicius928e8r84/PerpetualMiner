@@ -138,8 +138,8 @@ const SPECS_DA_CONEXAO_REAL = [
 ];
 
 function fatiasDaE2eTemTetoDeSeteMinutos() {
-  const e2e = passoDe('e2e', 'xvfb-run --auto-servernum node scripts/testar.mjs e2e -- --workers=1 $(node scripts/ci/fatias-e2e.js ${{ matrix.fatia }})');
-  assert(e2e, 'cada fatia da e2e roda nas fatias balanceadas do PR');
+  const e2e = passoDe('e2e', 'xvfb-run --auto-servernum node scripts/testar.mjs e2e -- --workers=1 $(node scripts/ci/fatias-e2e.js --noturna ${{ matrix.fatia }})');
+  assert(e2e, 'cada fatia da e2e roda nas fatias balanceadas pela medida da Noturna (1 worker)');
   assert.strictEqual(String(e2e.env.PM_TETO_S), '420', 'cada fatia da e2e tem o teto de 7 minutos');
   assert(!/--shard/.test(fluxo), 'um teto por fatia só diz algo se as fatias forem as balanceadas');
 }
