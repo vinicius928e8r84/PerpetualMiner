@@ -64,19 +64,23 @@
     return dup.has(Number(id)) ? 'duplicadas' : 'enviadas';
   }
 
-  const cartoesCriados = estado => Object.values(estado.cards || {}).filter(cartao => cartao.status === 'added').length;
+  function cartoesCriados(estado, frasesEnviadas) {
+    if (!estado.cards) return frasesEnviadas;
+    return Object.values(estado.cards).filter(cartao => cartao.status === 'added').length;
+  }
 
   function somarOEnvio(idioma, envio, estado) {
     idioma.baralho = idioma.baralho || envio.baralho;
     idioma.total += envio.ids.length;
     idioma.codigo ||= estado.lastError;
-    idioma.cartoes += cartoesCriados(estado);
     const [sucesso, falha, dup] = [estado.successfulPhraseIds, estado.failedPhraseIds, estado.duplicatePhraseIds].map(comoNumeros);
+    const antes = idioma.enviadas.length;
     for (const id of envio.ids) {
       const desfecho = desfechoDaFrase(id, { sucesso, falha, dup });
       if (desfecho === 'falhas') idioma.falhas += 1;
       else idioma[desfecho].push(id);
     }
+    idioma.cartoes += cartoesCriados(estado, idioma.enviadas.length - antes);
   }
 
   function contagemPorIdioma(envios, situacaoDe, estadoDoJob) {
