@@ -91,9 +91,41 @@ function provarAContagemPorIdioma() {
   const estadoDoJob = envio => jobs[envio.jobId] || null;
   const situacaoDe = envio => situacaoDoEnvio(envio, estadoDoJob(envio), { desconhecido: envio.id === 'e', agora: AGORA });
   assert.deepStrictEqual(SituacaoDoEnvio.contagemPorIdioma(envios, situacaoDe, estadoDoJob), [
-    { lang: 'en', baralho: 'PM::Inglês', total: 5, enviadas: [1], duplicadas: [2], falhas: 3, codigo: 'openai_key_rejected' },
-    { lang: 'ru', baralho: 'PM::Russo', total: 1, enviadas: [6], duplicadas: [], falhas: 0, codigo: undefined },
+    { lang: 'en', baralho: 'PM::Inglês', total: 5, enviadas: [1], duplicadas: [2], falhas: 3, cartoes: 0, codigo: 'openai_key_rejected' },
+    { lang: 'ru', baralho: 'PM::Russo', total: 1, enviadas: [6], duplicadas: [], falhas: 0, cartoes: 0, codigo: undefined },
   ]);
+}
+
+function provarQueOResumoContaOsCartoesCriados() {
+  const cartao = (frase, status) => ({ phraseId: frase, status, error: null });
+  const contar = (ids, job) => {
+    const envio = { id: 'a', jobId: 'a', lang: 'en', ids };
+    const estadoDoJob = () => ({ status: 'completed', ...job });
+    const situacaoDe = daLista => situacaoDoEnvio(daLista, estadoDoJob(), { agora: AGORA });
+    const [idioma] = SituacaoDoEnvio.contagemPorIdioma([envio], situacaoDe, estadoDoJob);
+    return idioma;
+  };
+
+  const doisTermos = contar([1], { successfulPhraseIds: [1], cards: { '1-0': cartao(1, 'added'), '1-1': cartao(1, 'added') } });
+  assert.deepStrictEqual([doisTermos.enviadas, doisTermos.cartoes], [[1], 2]);
+
+  const umTermo = contar([1], { successfulPhraseIds: [1], cards: { '1-0': cartao(1, 'added') } });
+  assert.deepStrictEqual([umTermo.enviadas, umTermo.cartoes], [[1], 1]);
+
+  const nenhum = contar([1], { status: 'failed', failedPhraseIds: [1], cards: { '1-0': cartao(1, 'failed'), '1-1': cartao(1, 'failed') } });
+  assert.deepStrictEqual([nenhum.falhas, nenhum.cartoes], [1, 0]);
+
+  const umFalhou = contar([1], { status: 'partial', successfulPhraseIds: [], failedPhraseIds: [1], cards: { '1-0': cartao(1, 'added'), '1-1': cartao(1, 'failed') } });
+  assert.deepStrictEqual([umFalhou.enviadas, umFalhou.falhas, umFalhou.cartoes], [[], 1, 1]);
+
+  const umJaExistia = contar([1], { successfulPhraseIds: [1], cards: { '1-0': cartao(1, 'added'), '1-1': cartao(1, 'duplicate') } });
+  assert.deepStrictEqual([umJaExistia.enviadas, umJaExistia.duplicadas, umJaExistia.cartoes], [[1], [], 1]);
+
+  const todosJaExistiam = contar([1], { successfulPhraseIds: [1], duplicatePhraseIds: [1], cards: { '1-0': cartao(1, 'duplicate'), '1-1': cartao(1, 'duplicate') } });
+  assert.deepStrictEqual([todosJaExistiam.enviadas, todosJaExistiam.duplicadas, todosJaExistiam.cartoes], [[], [1], 0]);
+
+  const duasFrases = contar([1, 2], { successfulPhraseIds: [1, 2], cards: { '1-0': cartao(1, 'added'), '1-1': cartao(1, 'added'), '2-0': cartao(2, 'added') } });
+  assert.deepStrictEqual([duasFrases.enviadas, duasFrases.cartoes], [[1, 2], 3]);
 }
 
 function provarOsMotivosDeCadaCodigo() {
@@ -215,6 +247,7 @@ async function provarOGravadoNoStorage() {
   provarOsEstadosFinais();
   provarOQueCadaEstadoPermite();
   provarAContagemPorIdioma();
+  provarQueOResumoContaOsCartoesCriados();
   provarOsMotivosDeCadaCodigo();
   provarQueCadaCodigoTemTextoNaVoz();
   provarAsTransicoesDaFase();

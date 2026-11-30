@@ -316,16 +316,10 @@ test('uma frase que a Conexão dá como enviada e como falha conta como falha, e
   const [job] = await enviosCriados(fakes, 1);
 
   fakes.anki.concluirEnvio(job.jobId);
-  fakes.anki.responder('POST', '/jobs/list', () => ({
-    json: {
-      jobs: fakes.anki.envios.map(e => ({
-        jobId: e.jobId,
-        lang: e.lang,
-        status: 'partial',
-        state: { ...e.state, status: 'partial', stage: 'partial', failedPhraseIds: [SACK.id] },
-      })),
-    },
-  }));
+  job.state.cards[`${SACK.id}-0`].status = 'failed';
+  fakes.anki.responder('POST', '/jobs/list', () => ({ json: { jobs: fakes.anki.envios.map(e => ({
+  jobId: e.jobId, lang: e.lang, status: 'partial', state: { ...e.state, status: 'partial', failedPhraseIds: [SACK.id] },
+  })) } }));
 
   await expect(resumo(page)).toHaveAccessibleName('Envio concluído em parte', { timeout: 10_000 });
   await expect(baralho(page, 'Inglês')).toContainText('+2 cartões');

@@ -112,6 +112,18 @@ function statusDoDesfecho({ sucesso, falhou }) {
   return sucesso.length ? 'partial' : 'failed';
 }
 
+function cartoesDaFrase(frase, termos, status) {
+  return Array.from({ length: termos[frase] || 1 }, (_, i) => [`${frase}-${i}`, status]);
+}
+
+function cartoesDoDesfecho(envio, { sucesso, falhou }, { duplicadas, termos }) {
+  const novos = envio.entries.map(e => Number(e.phraseId)).filter(frase => !envio.state.successfulPhraseIds.includes(frase)).flatMap(frase => {
+    if (falhou.includes(frase)) return cartoesDaFrase(frase, termos, 'failed');
+    return cartoesDaFrase(frase, termos, duplicadas.includes(frase) ? 'duplicate' : 'added');
+  });
+  return { ...envio.state.cards, ...cartoesDoEstado(envio.jobId, Object.fromEntries(novos)) };
+}
+
 function estadoConcluido(envio, conclusao, agora) {
   const desfecho = desfechoDoEnvio(envio, conclusao);
   const status = statusDoDesfecho(desfecho);
@@ -122,6 +134,7 @@ function estadoConcluido(envio, conclusao, agora) {
     successfulPhraseIds: desfecho.sucesso,
     failedPhraseIds: desfecho.falhou,
     duplicatePhraseIds: [...new Set([...envio.state.duplicatePhraseIds, ...conclusao.duplicadas])],
+    cards: cartoesDoDesfecho(envio, desfecho, conclusao),
     lastError: status === 'completed' ? null : (conclusao.erro || FALHA_NO_ANKI),
     waiting: undefined,
     ankiError: conclusao.ankiError,
@@ -298,10 +311,10 @@ function criarRotasDoEnvio({ estado, modelo }) {
       mudou(envio);
     },
 
-    concluirEnvio(jobId, { duplicadas = [], falhas = [], erro, ankiError = null } = {}) {
+    concluirEnvio(jobId, { duplicadas = [], falhas = [], erro, ankiError = null, termos = {} } = {}) {
       const envio = acharEnvio(jobId);
       if (envio.state.status === 'queued') comecou(envio, 'generate_cards');
-      envio.state = estadoConcluido(envio, { duplicadas, falhas, erro, ankiError }, agora());
+      envio.state = estadoConcluido(envio, { duplicadas, falhas, erro, ankiError, termos }, agora());
       mudou(envio);
     },
   };
