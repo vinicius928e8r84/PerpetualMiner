@@ -149,7 +149,9 @@
     partes.push(raiz.ColunaDoChatGPT.faixa(lugar), elemento('p', 'cfg-nota ia-imagem', textoDaVoz('CFG-35.imagem')),
       raiz.ModeloDosCartoes.avancado(lugar));
     lugar.corpo.classList.add('ia-cartao');
+    const foco = lugar.corpo.contains(document.activeElement) ? document.activeElement.id : '';
     lugar.corpo.replaceChildren(...partes);
+    if (foco) porId(foco)?.focus();
   }
 
   function colunaDaChave(lugar, ...filhos) {

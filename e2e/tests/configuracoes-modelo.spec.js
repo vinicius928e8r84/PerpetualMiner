@@ -124,6 +124,16 @@ test('Escolher outro leva ao seletor, e escolher um modelo tira o aviso', async 
   await estadoFinalEm(NA_CONEXAO, guardado(fakes), { escolha: 'gpt-4o', trocou: null });
 });
 
+test('o card se redesenha com o foco no seletor: o foco continua no seletor', async ({ page, extensao, fakes, relogioParado }) => {
+  await abrirIAComOAvisoDaSaida(page, extensao, fakes, relogioParado);
+  await aviso(page).getByRole('button', { name: 'Escolher outro' }).click();
+  await expect(seletor(page)).toBeFocused();
+
+  await extensao.gravarStorage({ pm_chave_openai: { ultimos4: '1d2e' } });
+  await expect(card(page).locator('#cfg-ia-resumo')).toContainText('1d2e');
+  await expect(seletor(page)).toBeFocused();
+});
+
 for (const [cenario, de] of [['gpt-4.1-mini sai em 20/11', 'gpt-4.1-mini'], ['gpt-4.1 sumiu da conta', 'gpt-4.1']]) {
   test(`${de}: no dia da saída (ou quando some da conta) o Envio passa sozinho para o Automático, não para, e a linha verde conta o que trocou`, async ({ page, extensao, fakes, relogioParado }) => {
     await relogioParado({ em: new Date('2026-11-20T12:00:00') });
