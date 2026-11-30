@@ -30,6 +30,7 @@ Each line is `scripts/drive.sh <run-id> <command>`; the filters are regexes (SKI
 - `conta-first-upload`: `configuracoes-conta.spec -g "Primeira subida"`
 - `conta-partial`: `configuracoes-conta.spec -g "Sync parcial"`
 - `conta-sign-in-out`: `configuracoes-conta.spec -g "entrar com Google sobe as frases"`. Observable: after Sair da conta `extensao.lerStorage(['pm_user_info', 'pm_firebase_auth'])` is empty, `extensao.lerSessao()` is null and `extensao.frases()` still has the phrases.
+- `conta-second-click`: `entrada-com-google.spec -g "segundo clique"`. Observable: no `alert` in the card, one request in `fakes.google.pedidosDeLogin` before the choice, then `extensao.lerStorage(['pm_user_info'])` has `uid-teste`.
 - `conta-delete-cloud`: `painel-apagar.spec`. Observable: the deleted phrase is gone from `fakes.google.frasesDe(uid)` and its id is in `fakes.google.apagadasDe(uid)` (the tombstone). `painel-apagar.spec -g "520 frases"`: after deleting 520 phrases at once, `chrome.storage.sync` holds the `pm_del_` keys of the 500 newest.
 - `conta-session`: `sincronizacao.spec` (token renewal, signing out during a renewal).
 
