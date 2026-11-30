@@ -32,7 +32,7 @@ A regra `indice-de-arquivos` exige uma linha, aqui ou em [testes-e-ferramentas.m
 | `lib/filtro-das-frases.js` | What the Frases list shows: the Frases that pass every active filter, newest or oldest first. Pure, no screen. |
 | `lib/contexto-do-site.js` | The Contexto of a mined caption, one rule per player; any other site is `web`. On the Netflix and the Prime Video it keeps the last Contexto read while the player controls were showing, for when they hide; the Prime Video tab title loses its leading "Prime Video: " too. |
 | `lib/legenda-da-amazon.js` | The Prime Video caption reader: the direct selectors, then the position on screen, only inside the video box and, on the player that covers the page, only inside that player. |
-| `lib/legenda-da-pagina.js` | The caption on screen of the active video: a site-to-reader table, the selector reader and the visual reader (only text inside the video's parent, the player container). |
+| `lib/legenda-da-pagina.js` | The caption on screen of the active video: a site-to-reader table, the selector reader, the native track reader (the active cue of a `showing` `<track>`, which the browser draws outside the DOM) and the visual reader (only text inside the video's parent, the player container). |
 | `lib/conexao-anki.js` | The shared owner of `/health` and the connection state across Painel and popup. |
 | `lib/conexao-na-tela.js` | The shared presentation of the Conexão in the first-connection strip, card and step. |
 | `lib/configuracao.js` | The first-run setup: the steps of Boas-vindas and the "Configuração pela metade" reminder. |

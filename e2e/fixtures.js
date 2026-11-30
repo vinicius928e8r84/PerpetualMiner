@@ -28,6 +28,7 @@ const TIPOS_MIME = {
   '.woff2': 'font/woff2',
   '.png': 'image/png',
   '.svg': 'image/svg+xml',
+  '.vtt': 'text/vtt; charset=utf-8',
 };
 
 const { PASTAS_DA_EXTENSAO } = require('../scripts/arquivos-do-pacote');
@@ -42,7 +43,7 @@ function arquivoDoPedido(caminhoPedido) {
   }
 
   const nome = path.basename(limpo);
-  if (!/\.(html|js|css)$/.test(nome)) return null;
+  if (!/\.(html|js|css|vtt)$/.test(nome)) return null;
   return [PASTA_DAS_PAGINAS, PASTA_DA_VITRINE]
     .map(pasta => path.join(pasta, nome))
     .find(fs.existsSync) || null;
