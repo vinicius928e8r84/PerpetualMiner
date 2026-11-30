@@ -20,13 +20,13 @@ concurrency:
 
 jobs:
   e2e:
-    name: Noturna e2e (${{ matrix.fatia }}/8)
+    name: Noturna e2e (${{ matrix.fatia }}/10)
     runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '"ubuntu-24.04"') }}
     timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
-        fatia: [1, 2, 3, 4, 5, 6, 7, 8]
+        fatia: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -45,7 +45,7 @@ jobs:
         working-directory: e2e
       - run: sudo apt-get install -y --no-install-recommends fonts-dejavu-core
       - name: e2e da fatia (teto de 7 minutos)
-        run: xvfb-run --auto-servernum node scripts/testar.mjs e2e -- --workers=1 $(node scripts/ci/fatias-e2e.js ${{ matrix.fatia }})
+        run: xvfb-run --auto-servernum node scripts/testar.mjs e2e -- --workers=1 $(node scripts/ci/fatias-e2e.js --noturna ${{ matrix.fatia }})
         env:
           PM_TETO_S: '420'
       - name: Testes instáveis
