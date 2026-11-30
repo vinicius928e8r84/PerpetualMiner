@@ -73,7 +73,14 @@ async function inicializarAuth() {
   }
 }
 
-async function loginGoogle() {
+let entradaComGoogleAberta = null;
+
+function loginGoogle() {
+  entradaComGoogleAberta ??= entrarComGoogle().finally(() => { entradaComGoogleAberta = null; });
+  return entradaComGoogleAberta;
+}
+
+async function entrarComGoogle() {
   Conta.mostrarFalhaNoLogin(null);
   try {
     const { usuario, credenciais } = await EntradaComGoogle.entrar();
