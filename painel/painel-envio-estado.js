@@ -57,17 +57,20 @@
 
   const comoNumeros = lista => new Set((lista || []).map(Number));
 
-  const novoIdioma = envio => ({ lang: envio.lang, baralho: envio.baralho, total: 0, enviadas: [], duplicadas: [], falhas: 0 });
+  const novoIdioma = envio => ({ lang: envio.lang, baralho: envio.baralho, total: 0, enviadas: [], duplicadas: [], falhas: 0, cartoes: 0 });
 
   function desfechoDaFrase(id, { sucesso, falha, dup }) {
     if (!sucesso.has(Number(id)) || falha.has(Number(id))) return 'falhas';
     return dup.has(Number(id)) ? 'duplicadas' : 'enviadas';
   }
 
+  const cartoesCriados = estado => Object.values(estado.cards || {}).filter(cartao => cartao.status === 'added').length;
+
   function somarOEnvio(idioma, envio, estado) {
     idioma.baralho = idioma.baralho || envio.baralho;
     idioma.total += envio.ids.length;
     idioma.codigo ||= estado.lastError;
+    idioma.cartoes += cartoesCriados(estado);
     const [sucesso, falha, dup] = [estado.successfulPhraseIds, estado.failedPhraseIds, estado.duplicatePhraseIds].map(comoNumeros);
     for (const id of envio.ids) {
       const desfecho = desfechoDaFrase(id, { sucesso, falha, dup });

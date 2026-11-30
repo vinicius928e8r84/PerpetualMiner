@@ -299,7 +299,7 @@
     bloco.setAttribute('aria-labelledby', titulo.id);
     bloco.append(
       titulo,
-      elemento('p', 'envio-resumo__cartoes', textoDaVoz('ENV-10.cartoes', { n: idioma.enviadas.length })),
+      elemento('p', 'envio-resumo__cartoes', textoDaVoz('ENV-10.cartoes', { n: idioma.cartoes })),
     );
     const baralho = nomeDoBaralho(idioma);
     if (baralho) bloco.append(elemento('p', 'envio-resumo__nome', textoDaVoz('ENV-10.noBaralho', { baralho })));
