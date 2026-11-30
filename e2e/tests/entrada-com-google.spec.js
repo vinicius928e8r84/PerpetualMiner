@@ -139,3 +139,24 @@ for (const falha of FALHAS) {
     expect(await extensao.lerSessao()).toBeNull();
   });
 }
+
+test('um segundo clique com a janela do Google aberta não mostra erro, e a conta escolhida nessa janela entra', async ({ page, context, extensao, fakes }) => {
+  fakes.google.proximoLogin('janela');
+  await abrirAConta(page, extensao);
+  const janelaAberta = context.waitForEvent('page', p => p.url().startsWith('https://accounts.google.com/'));
+  await entrarComGoogle(page).click();
+  const janela = await janelaAberta;
+
+  await entrarComGoogle(page).click();
+  await page.waitForTimeout(500);
+  await expect(conta(page).getByRole('alert')).toHaveCount(0);
+  expect(fakes.google.pedidosDeLogin).toHaveLength(1);
+
+  fakes.google.proximoLogin('entrar');
+  await janela.goto(janela.url()).catch(() => {});
+
+  await expect(page.locator('#shell-chip-estado')).toHaveText('Sincronizado agora');
+  await expect(conta(page).getByRole('alert')).toHaveCount(0);
+  expect(await guardado(extensao)).toMatchObject({ uid: 'uid-teste' });
+  expect(fakes.google.entradasNoFirebase).toHaveLength(1);
+});
