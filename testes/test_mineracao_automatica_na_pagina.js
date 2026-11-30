@@ -17,7 +17,7 @@ function videoDaPagina(pagina) {
   return {
     get paused() { return !pagina.tocando; },
     ended: false,
-    parentElement: {},
+    parentElement: { querySelectorAll: () => [] },
     getBoundingClientRect: () => ({ width: 640, height: 360, top: 0, left: 0, bottom: 360, right: 640 }),
   };
 }
