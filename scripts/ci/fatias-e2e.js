@@ -7,6 +7,7 @@ const RAIZ = path.resolve(__dirname, '..', '..');
 const ARQUIVO = path.join(__dirname, 'fatias-e2e.json');
 const PASTA_DOS_SPECS = process.env.FATIAS_E2E_PASTA || path.join(RAIZ, 'e2e', 'tests');
 const NUMERO_DE_FATIAS = 8;
+const NUMERO_DE_FATIAS_DA_NOTURNA = 10;
 const ESTIMATIVA_DO_SPEC_NOVO = 10;
 
 function specsDoDisco(pasta = PASTA_DOS_SPECS) {
@@ -105,7 +106,7 @@ function duracoesParaOsSpecs(duracoes, specs) {
   return Object.fromEntries(specs.map(spec => [spec, spec in duracoes ? duracoes[spec] : ESTIMATIVA_DO_SPEC_NOVO]));
 }
 
-module.exports = { ARQUIVO, ESTIMATIVA_DO_SPEC_NOVO, NUMERO_DE_FATIAS, duracoesDosLogs, duracoesParaOsSpecs, fatiasDe, filtros, ler, montarFatias, problemas, specsDoDisco };
+module.exports = { ARQUIVO, ESTIMATIVA_DO_SPEC_NOVO, NUMERO_DE_FATIAS, NUMERO_DE_FATIAS_DA_NOTURNA, duracoesDosLogs, duracoesParaOsSpecs, fatiasDe, filtros, ler, montarFatias, problemas, specsDoDisco };
 
 function medirNosLogs(chave, arquivos, specs) {
   const medidas = duracoesDosLogs(arquivos.map(arquivo => fs.readFileSync(arquivo, 'utf8')));
@@ -113,8 +114,8 @@ function medirNosLogs(chave, arquivos, specs) {
   return 0;
 }
 
-function imprimirFatia(numero, specs, chave) {
-  const fatias = fatiasDe(ler()[chave], specs);
+function imprimirFatia(numero, specs, chave, quantas) {
+  const fatias = fatiasDe(ler()[chave], specs, quantas);
   if (numero < 1 || numero > fatias.length) {
     console.error(`fatia ${numero} não existe: são ${fatias.length}`);
     return 2;
@@ -126,8 +127,8 @@ function imprimirFatia(numero, specs, chave) {
 function executar([pedido = '', ...resto], specs) {
   if (pedido === '--medir' && resto.length) return medirNosLogs('duracoes', resto, specs);
   if (pedido === '--medir-noturna' && resto.length) return medirNosLogs('duracoesNoturna', resto, specs);
-  if (pedido === '--noturna' && /^\d+$/.test(resto[0]) && resto.length === 1) return imprimirFatia(Number(resto[0]), specs, 'duracoesNoturna');
-  if (/^\d+$/.test(pedido) && resto.length === 0) return imprimirFatia(Number(pedido), specs, 'duracoes');
+  if (pedido === '--noturna' && /^\d+$/.test(resto[0]) && resto.length === 1) return imprimirFatia(Number(resto[0]), specs, 'duracoesNoturna', NUMERO_DE_FATIAS_DA_NOTURNA);
+  if (/^\d+$/.test(pedido) && resto.length === 0) return imprimirFatia(Number(pedido), specs, 'duracoes', NUMERO_DE_FATIAS);
   console.error('uso: node scripts/ci/fatias-e2e.js [--noturna] <N> | --medir <log>... | --medir-noturna <log>...');
   return 2;
 }

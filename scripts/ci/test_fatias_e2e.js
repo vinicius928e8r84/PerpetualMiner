@@ -5,7 +5,7 @@ const fs = require('fs');
 const os = require('os');
 const { spawnSync } = require('child_process');
 const path = require('path');
-const { ESTIMATIVA_DO_SPEC_NOVO, NUMERO_DE_FATIAS, duracoesDosLogs, duracoesParaOsSpecs, fatiasDe, filtros, ler, montarFatias, problemas, specsDoDisco } = require('./fatias-e2e.js');
+const { ESTIMATIVA_DO_SPEC_NOVO, NUMERO_DE_FATIAS, NUMERO_DE_FATIAS_DA_NOTURNA, duracoesDosLogs, duracoesParaOsSpecs, fatiasDe, filtros, ler, montarFatias, problemas, specsDoDisco } = require('./fatias-e2e.js');
 
 const RAIZ = path.resolve(__dirname, '..', '..');
 const specs = specsDoDisco();
@@ -42,26 +42,26 @@ try {
   });
   assert.deepStrictEqual(doCli.flat().sort(), filtros(todosOsSpecs).sort(), 'as 8 fatias do CLI juntas são todo spec (o novo também), cada um uma vez');
   assert.deepStrictEqual(doCli, fatiasDe(arquivo.duracoes, todosOsSpecs).map(filtros), 'o CLI <N> imprime as fatias que fatiasDe calcula');
-  const daNoturna = Array.from({ length: NUMERO_DE_FATIAS }, (_, i) => {
+  const daNoturna = Array.from({ length: NUMERO_DE_FATIAS_DA_NOTURNA }, (_, i) => {
     const saida = spawnSync(process.execPath, [path.join(__dirname, 'fatias-e2e.js'), '--noturna', String(i + 1)], { encoding: 'utf8', env: { ...process.env, FATIAS_E2E_PASTA: pastaDeTeste } });
     assert.strictEqual(saida.status, 0, saida.stderr);
     return saida.stdout.trim().split(' ');
   });
-  assert.deepStrictEqual(daNoturna, fatiasDe(arquivo.duracoesNoturna, todosOsSpecs).map(filtros), 'o CLI --noturna <N> imprime as fatias da medida da Noturna');
+  assert.deepStrictEqual(daNoturna, fatiasDe(arquivo.duracoesNoturna, todosOsSpecs, NUMERO_DE_FATIAS_DA_NOTURNA).map(filtros), 'o CLI --noturna <N> imprime as fatias da medida da Noturna');
   assert.deepStrictEqual(daNoturna.flat().sort(), filtros(todosOsSpecs).sort(), 'as fatias da Noturna juntas são todo spec, cada um uma vez');
 } finally {
   fs.rmSync(pastaDeTeste, { recursive: true, force: true });
 }
 
-for (const chave of ['duracoes', 'duracoesNoturna']) {
+for (const [chave, quantas] of [['duracoes', NUMERO_DE_FATIAS], ['duracoesNoturna', NUMERO_DE_FATIAS_DA_NOTURNA]]) {
   const medidas = duracoesParaOsSpecs(arquivo[chave], specs);
   const segundos = lista => lista.reduce((soma, spec) => soma + medidas[spec], 0);
   const total = segundos(specs);
   const maiorSpec = Math.max(...specs.map(spec => medidas[spec]));
-  const maiorFatia = Math.max(...fatiasDe(arquivo[chave], specs).map(segundos));
-  assert(maiorFatia <= Math.max(maiorSpec, (total / NUMERO_DE_FATIAS) * 1.1), `${chave}: fatia mais lenta ${maiorFatia}s, média ${(total / NUMERO_DE_FATIAS).toFixed(0)}s, maior spec ${maiorSpec}s`);
+  const maiorFatia = Math.max(...fatiasDe(arquivo[chave], specs, quantas).map(segundos));
+  assert(maiorFatia <= Math.max(maiorSpec, (total / quantas) * 1.1), `${chave}: fatia mais lenta ${maiorFatia}s, média ${(total / quantas).toFixed(0)}s, maior spec ${maiorSpec}s`);
 }
-assert.notDeepStrictEqual(fatias, fatiasDe(arquivo.duracoesNoturna, specs), 'a Noturna (1 worker) tem as suas fatias, de outra medida');
+assert.strictEqual(NUMERO_DE_FATIAS_DA_NOTURNA, 10, 'a Noturna (1 worker) tem 10 fatias: com 8 a média passava de 6 minutos e o ruído do runner chegava a 6,9');
 
 const configuracao = fs.readFileSync(path.join(RAIZ, 'e2e', 'playwright.config.js'), 'utf8');
 assert(/testMatch:\s*'\*\*\/\*\.spec\.js'/.test(configuracao), "e2e/playwright.config.js precisa de testMatch: '**/*.spec.js'");
@@ -76,7 +76,8 @@ const noturna = fs.readFileSync(path.join(RAIZ, '.github', 'workflows', 'noturna
 assert(/fatias-e2e\.js --noturna \$\{\{ matrix\.fatia \}\}/.test(noturna), 'a Noturna (1 worker) usa as fatias da sua medida: fatias-e2e.js --noturna');
 assert(/--workers=1 \$\(node scripts\/ci\/fatias-e2e\.js --noturna/.test(noturna), 'a medida da Noturna é de 1 worker: a fatia roda com --workers=1');
 const matrizDaNoturna = /^\s*fatia: \[([\d, ]+)\]\s*$/m.exec(noturna);
-assert.deepStrictEqual(matrizDaNoturna[1].split(',').map(n => Number(n.trim())), fatias.map((_, i) => i + 1), 'a matriz da Noturna tem uma entrada por fatia');
+assert.deepStrictEqual(matrizDaNoturna[1].split(',').map(n => Number(n.trim())), Array.from({ length: NUMERO_DE_FATIAS_DA_NOTURNA }, (_, i) => i + 1), 'a matriz da Noturna tem uma entrada por fatia');
+assert(noturna.includes(`name: Noturna e2e (\${{ matrix.fatia }}/${NUMERO_DE_FATIAS_DA_NOTURNA})`), 'o nome do check da Noturna diz quantas fatias são');
 
 const workflow = fs.readFileSync(path.join(RAIZ, '.github', 'workflows', 'testes.yml'), 'utf8');
 const matriz = /^\s*fatia: \[([\d, ]+)\]\s*$/m.exec(workflow);
@@ -118,6 +119,8 @@ const rodar = (...argumentos) => spawnSync(process.execPath, [path.join(__dirnam
 const foraDoIntervalo = rodar(String(NUMERO_DE_FATIAS + 1));
 assert.deepStrictEqual([foraDoIntervalo.status, foraDoIntervalo.stdout, foraDoIntervalo.stderr], [2, '', `fatia ${NUMERO_DE_FATIAS + 1} não existe: são ${NUMERO_DE_FATIAS}\n`], 'uma fatia que não existe sai com 2 e diz quantas são');
 assert.strictEqual(rodar('0').status, 2, 'a fatia 0 não existe');
+const foraDaNoturna = rodar('--noturna', String(NUMERO_DE_FATIAS_DA_NOTURNA + 1));
+assert.deepStrictEqual([foraDaNoturna.status, foraDaNoturna.stdout, foraDaNoturna.stderr], [2, '', `fatia ${NUMERO_DE_FATIAS_DA_NOTURNA + 1} não existe: são ${NUMERO_DE_FATIAS_DA_NOTURNA}\n`], 'a Noturna tem 10 fatias');
 for (const sobrado of [[], ['--medir'], ['--medir-noturna'], ['--noturna'], ['--noturna', 'x'], ['qualquer']]) {
   const uso = rodar(...sobrado);
   assert.deepStrictEqual([uso.status, uso.stdout, uso.stderr], [2, '', 'uso: node scripts/ci/fatias-e2e.js [--noturna] <N> | --medir <log>... | --medir-noturna <log>...\n'], `pedido inválido (${sobrado.join(' ') || 'nenhum'}) mostra o uso`);

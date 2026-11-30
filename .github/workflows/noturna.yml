@@ -20,13 +20,13 @@ concurrency:
 
 jobs:
   e2e:
-    name: Noturna e2e (${{ matrix.fatia }}/8)
+    name: Noturna e2e (${{ matrix.fatia }}/10)
     runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '"ubuntu-24.04"') }}
     timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
-        fatia: [1, 2, 3, 4, 5, 6, 7, 8]
+        fatia: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
