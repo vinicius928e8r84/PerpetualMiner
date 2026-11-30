@@ -5,7 +5,9 @@ const { test, expect, botaoFlutuante } = require('../fixtures');
 const FALA = 'The lighthouse keeper never left the island.';
 const URL_DO_PLAYER = 'https://www.exemplo-de-player.com/aula/1';
 
-const pagina = corpo => `<!doctype html>
+const TEXTO_DA_PAGINA = 'Acompanhe os placares mais recentes e os próximos jogos';
+
+const pagina = (corpo, fora = '') => `<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -17,16 +19,17 @@ const pagina = corpo => `<!doctype html>
     .no-alto { position: absolute; left: 12px; top: 12px; font-size: 18px; }
     .na-base { position: absolute; left: 0; right: 0; bottom: 36px; text-align: center; font-size: 22px; }
     .no-rodape { position: absolute; left: 0; right: 0; bottom: 4px; text-align: center; font-size: 28px; }
+    .da-pagina { position: absolute; left: 24px; top: 300px; font-size: 20px; }
   </style>
 </head>
-<body><div class="player"><video muted></video>${corpo}</div></body>
+<body><div class="player"><video muted></video>${corpo}</div>${fora}</body>
 </html>`;
 
 const textos = async extensao => (await extensao.frases()).map(f => f.texto);
 
-async function abrirOPlayer(page, corpo) {
+async function abrirOPlayer(page, corpo, fora) {
   await page.route('https://www.exemplo-de-player.com/**', route =>
-    route.fulfill({ contentType: 'text/html; charset=utf-8', body: pagina(corpo) }));
+    route.fulfill({ contentType: 'text/html; charset=utf-8', body: pagina(corpo, fora) }));
   await page.goto(URL_DO_PLAYER);
   await expect(botaoFlutuante(page)).toBeVisible();
 }
@@ -46,6 +49,23 @@ test('numa página em que nada se chama legenda, um texto só no alto do vídeo 
 
   await page.waitForTimeout(1500);
   expect(await textos(extensao)).toEqual([]);
+});
+
+test('num vídeo sem legenda, um texto da página sobre a metade de baixo dele não é minerado: diz que não achou legenda', async ({ page, extensao }) => {
+  await abrirOPlayer(page, '', '<p class="da-pagina">' + TEXTO_DA_PAGINA + '</p>');
+
+  await page.keyboard.press('Alt+KeyS');
+
+  await expect(page.getByRole('status')).toContainText('Nenhuma legenda na tela');
+  expect(await textos(extensao)).toEqual([]);
+});
+
+test('num vídeo com legenda desenhada em div no player, a fala é minerada e não o texto da página sobre o vídeo', async ({ page, extensao }) => {
+  await abrirOPlayer(page, '<div><div class="na-base">' + FALA + '</div></div>', '<p class="da-pagina">' + TEXTO_DA_PAGINA + '</p>');
+
+  await page.keyboard.press('Alt+KeyS');
+
+  await expect.poll(() => textos(extensao)).toEqual([FALA]);
 });
 
 test('no JW Player, a fala vem da faixa de texto do player e não do texto maior que está mais embaixo', async ({ page, extensao }) => {
