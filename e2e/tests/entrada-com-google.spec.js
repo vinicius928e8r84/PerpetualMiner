@@ -153,6 +153,7 @@ test('um segundo clique com a janela do Google aberta não mostra erro, e a cont
   expect(fakes.google.pedidosDeLogin).toHaveLength(1);
 
   fakes.google.proximoLogin('entrar');
+  await context.route(/^https:\/\/accounts\.google\.com\//, route => route.continue());
   await janela.goto(janela.url()).catch(() => {});
 
   await expect(page.locator('#shell-chip-estado')).toHaveText('Sincronizado agora');
