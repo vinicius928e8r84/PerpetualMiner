@@ -275,6 +275,7 @@ function conferirAsFotos(fotos) {
 fotografarOsCenarios().then(fotos => {
   if (process.argv.includes('--gravar')) gravarAsFotos(fotos);
   else conferirAsFotos(fotos);
+  console.log('test_baralhos_caracterizacao: ok');
 }).catch(erro => {
   console.error(erro);
   process.exitCode = 1;
