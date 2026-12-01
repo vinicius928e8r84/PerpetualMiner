@@ -98,18 +98,15 @@ function minerarDoPedido(request, remetente, responder) {
 }
 
 function responderEstadoDaMineracaoAutomatica(request, remetente, responder) {
-  getMineracaoAutomaticaState()
+  diaDaMineracao.ler()
     .then(state => responder({ ok: true, state }))
     .catch(err => responder({ ok: false, error: err?.message || 'auto_miner_state_failed' }));
   return true;
 }
 
 function guardarAjustesDaMineracaoAutomatica(request, remetente, responder) {
-  setMineracaoAutomaticaSettings(request.settings || {})
-    .then(state => {
-      publicarEstadoDaAutomatica(state);
-      responder({ ok: true, state });
-    })
+  diaDaMineracao.ajustar(request.settings || {})
+    .then(state => responder({ ok: true, state }))
     .catch(err => responder({ ok: false, error: err?.message || 'auto_miner_settings_failed' }));
   return true;
 }
@@ -223,6 +220,22 @@ function autoVocabularyFromCache(value) {
 
 const termosDaLinha = TermosDaLinha.criar({ conversa: ConversaComOAnki });
 
+const diaDaMineracao = MineracaoDoDia.criar({
+  armazenamento: { get: chromeGet, set: chromeSet },
+  tranca: fazer => navigator.locks.request(MineracaoDoDia.TRANCA, fazer),
+  relogio: { agora: () => Date.now() },
+  avisar: mensagem => chrome.tabs.query({}, tabs => {
+    for (const tab of tabs || []) {
+      if (!tab.id) continue;
+      try {
+        chrome.tabs.sendMessage(tab.id, mensagem, () => {
+          void chrome.runtime.lastError;
+        });
+      } catch {}
+    }
+  }),
+});
+
 const mineracaoAutomatica = MineracaoAutomatica.criar({
   vocabulario: lang => getAutoKeywordVocabulary(lang),
   nivel: async lang => (await AjustesDeEnvio.ler())[lang].nivel,
@@ -230,10 +243,8 @@ const mineracaoAutomatica = MineracaoAutomatica.criar({
   historico: {
     salvarSeNova: (captura, jaTem) => minerar(captura, { soSe: jaTem }),
   },
+  dia: diaDaMineracao,
   ajustes: {
-    ler: () => getMineracaoAutomaticaState(),
-    contarMais: lang => incrementMineracaoAutomaticaDaily(lang),
-    publicar: state => publicarEstadoDaAutomatica(state),
     registrar: evento => chromeSet({ [MINERACAO_AUTOMATICA_LAST_EVENT_KEY]: evento }),
   },
   relogio: { agora: () => Date.now() },
@@ -247,58 +258,12 @@ function evaluateMineracaoAutomaticaPhrase(texto, lang) {
   return mineracaoAutomatica.avaliar(texto, lang);
 }
 
-async function getMineracaoAutomaticaState() {
-  const data = await chromeGet({
-    [MINERACAO_AUTOMATICA_SETTINGS_KEY]: MineracaoDoDia.ajustesPadrao(),
-    [MINERACAO_AUTOMATICA_DAILY_KEY]: null,
-  });
-  const settings = MineracaoDoDia.normalizarAjustes(data[MINERACAO_AUTOMATICA_SETTINGS_KEY]);
-  const daily = MineracaoDoDia.normalizarDiario(data[MINERACAO_AUTOMATICA_DAILY_KEY], settings);
-  return { settings, daily };
-}
-
-async function setMineracaoAutomaticaSettings(partial) {
-  const current = await getMineracaoAutomaticaState();
-  const settings = MineracaoDoDia.normalizarAjustes({
-    ...current.settings,
-    ...(partial || {}),
-    en: { ...current.settings.en, ...(partial.en || {}) },
-    ru: { ...current.settings.ru, ...(partial.ru || {}) },
-  });
-  const daily = MineracaoDoDia.normalizarDiario(current.daily, settings);
-  await chromeSet({ [MINERACAO_AUTOMATICA_SETTINGS_KEY]: settings, [MINERACAO_AUTOMATICA_DAILY_KEY]: daily });
-  return { settings, daily };
-}
-
-async function incrementMineracaoAutomaticaDaily(lang) {
-  const state = await getMineracaoAutomaticaState();
-  const daily = MineracaoDoDia.normalizarDiario(state.daily, state.settings);
-  daily[lang].count += 1;
-  await chromeSet({ [MINERACAO_AUTOMATICA_DAILY_KEY]: daily });
-  return { settings: state.settings, daily };
-}
-
 const BADGE_COR_DE_FUNDO = '#F5B83D';
 const BADGE_COR_DO_TEXTO = '#1A1204';
 const ALARME_VIRADA_DO_DIA = 'pm-virada-do-dia';
 
-function badgeDaMineracaoAutomatica(state) {
-  const ligados = MineracaoDoDia.idiomasLigados(state);
-  if (!ligados.length) return null;
-
-  const total = ligados.reduce((soma, lang) => soma + MineracaoDoDia.contagemDeHoje(state, lang), 0);
-  const todosNoLimite = ligados.every(lang => MineracaoDoDia.noLimiteDeHoje(state, lang));
-
-  return {
-    texto: String(total),
-    titulo: todosNoLimite
-      ? textoDaVoz('MIN-09.noLimite')
-      : textoDaVoz('MIN-09.contador', { n: total }),
-  };
-}
-
 async function atualizarBadgeDaToolbar() {
-  const badge = badgeDaMineracaoAutomatica(await getMineracaoAutomaticaState());
+  const badge = diaDaMineracao.badge(await diaDaMineracao.ler());
 
   await chrome.action.setBadgeText({ text: badge ? badge.texto : '' });
   await chrome.action.setTitle({ title: badge ? badge.titulo : chrome.runtime.getManifest().name });
@@ -320,7 +285,7 @@ chrome.alarms.onAlarm.addListener(alarme => {
   if (alarme.name !== ALARME_VIRADA_DO_DIA) return;
   agendarViradaDoDia();
   atualizarBadgeDaToolbar();
-  getMineracaoAutomaticaState().then(publicarEstadoDaAutomatica);
+  diaDaMineracao.virouODia();
 });
 
 chrome.runtime.onStartup.addListener(() => {});
@@ -333,20 +298,6 @@ chrome.storage.onChanged.addListener((changes, area) => {
 agendarViradaDoDia();
 atualizarBadgeDaToolbar();
 PerpetualMiner.ApagarFrasesPendente.ligar({ chrome });
-
-function publicarEstadoDaAutomatica(state) {
-  chrome.storage.local.set({ [MineracaoDoDia.CHAVES.estadoPublicado]: { settings: state.settings, daily: state.daily, updatedAt: Date.now() } });
-  chrome.tabs.query({}, tabs => {
-    for (const tab of tabs || []) {
-      if (!tab.id) continue;
-      try {
-        chrome.tabs.sendMessage(tab.id, { type: MineracaoDoDia.MENSAGEM_ESTADO_MUDOU, state }, () => {
-          void chrome.runtime.lastError;
-        });
-      } catch {}
-    }
-  });
-}
 
 function chromeGet(defaults) {
   return new Promise(resolve => chrome.storage.local.get(defaults, resolve));
