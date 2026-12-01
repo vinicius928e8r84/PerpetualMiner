@@ -25,14 +25,18 @@ function procurar(comando, args) {
 
 const comandoDe = binario => (/\.m?js$/.test(binario) ? [process.execPath, [binario]] : [binario, []]);
 
+const dizQueNaoHa = (env, nome) => nome in env && !env[nome];
+
 function comandoDoEslint(env) {
   if (env.ESLINT_BIN) return comandoDe(env.ESLINT_BIN);
+  if (dizQueNaoHa(env, 'ESLINT_BIN')) return null;
   if (procurar('npx', ['--no-install', 'eslint', '--version'])) return ['npx', ['--no-install', 'eslint']];
   return null;
 }
 
 function comandoDoRuff(env) {
   if (env.RUFF_BIN) return comandoDe(env.RUFF_BIN);
+  if (dizQueNaoHa(env, 'RUFF_BIN')) return null;
   if (procurar('ruff', ['--version'])) return ['ruff', []];
   return null;
 }
