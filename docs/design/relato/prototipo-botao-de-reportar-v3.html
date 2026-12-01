@@ -15,7 +15,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PROTÓTIPO · botão de reportar bug que se acha (v3)</title>
+<title>PROTÓTIPO · botão de reportar bug que se acha (v4)</title>
 <style>*, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; padding: 18px 20px 90px; background: #0b0a09; color: var(--veio-text); font: var(--veio-tam-corpo)/1.5 var(--veio-fonte-ui); -webkit-font-smoothing: antialiased; }
 h1, h2, h3 { font-family: var(--veio-fonte-display); }
@@ -217,14 +217,80 @@ body.pt-com-teste .pt-barra { display: none; }
 .tt-palco--borrado .pt-escala { pointer-events: none; }
 .tt-pegador { position: absolute; inset: 0; z-index: 9; cursor: crosshair; }
 .tt-ponto { position: absolute; z-index: 10; width: 22px; height: 22px; margin: -11px 0 0 -11px; border: 3px solid #ff5fa2; border-radius: 50%; box-shadow: 0 0 0 3px rgba(0,0,0,.6); pointer-events: none; }
+/* ===== v4: o botão se acha sem esforço, em qualquer tela ===== */
+.pt-intro { font-size: var(--veio-tam-apoio); }
+.pt-aqui-botao { min-height: 44px; padding: 8px 18px; border: 0; background: #ffd23f; color: #1a1200; font: 800 16px/1.2 var(--veio-fonte-ui); box-shadow: 0 0 0 3px rgba(255, 210, 63, .25); }
+.pt-aqui-botao:hover { background: #ffe07a; }
+.pt-aqui-botao[aria-pressed="true"] { background: #fff; color: #111; }
+.pt-aqui-botao__ponto { width: auto; height: auto; border-radius: 0; background: none; box-shadow: none; font-size: 20px; line-height: 1; }
+.pt-mostrar { min-height: 44px; border: 0 !important; background: #ffd23f !important; color: #1a1200 !important; font-weight: 800; font-size: 15px; }
+.pt-mostrar[aria-pressed="true"] { background: #fff !important; color: #111 !important; }
+.pt-nota-palco { flex: 1 1 360px; margin: 0; padding: 6px 10px; border-radius: var(--veio-raio-icone); background: var(--veio-info-soft); color: var(--veio-info); font-size: 14px; }
+.pt-moldura--rola { overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; }
+/* "Mostrar onde está": escurece o resto da página, anel amarelo, seta grande e o nome do botão */
+.pt-escuro { position: fixed; inset: 0; z-index: 15; background: rgba(0, 0, 0, .72); cursor: pointer; }
+.pt-escuro[hidden] { display: none; }
+body.pt-com-aqui .pt-palcos .pt-moldura { z-index: 16; }
+body.pt-com-aqui #aqui { position: relative; z-index: 17; }
+.pt-topo { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; margin-bottom: 10px; }
+.pt-topo .pt-selo { margin: 0; }
+.pt-topo .pt-intro { flex-basis: 100%; }
+.pt-controles { margin-bottom: 10px; }
+.pt-grade:not(.pt-grade--lado) .pt-cabeca h2, .pt-grade:not(.pt-grade--lado) .pt-cabeca__custo { display: none; }
+.pt-grade:not(.pt-grade--lado) .pt-cabeca { align-items: center; }
+/* Dentro da página de decisão (iframe), o título dela já explica: o protótipo começa nos controles, para o vídeo caber na tela */
+.pt-dentro .pt-topo { display: none; }
+@media (max-width: 760px) { .pt-topo { display: none; } }
+.pt-baixa .pt-controles { position: relative; padding-top: 6px; padding-bottom: 6px; }
+/* Entre 900 e 1100 px a coluna da direita continua ao lado (mais estreita): o vídeo fica menor e cabe na tela */
+@media (min-width: 900px) and (max-width: 1100px) { .pt-grade:not(.pt-grade--lado) { grid-template-columns: minmax(0, 1fr) 290px; } }
+.pt-grade:not(.pt-grade--lado) .pt-palco { display: flex; flex-direction: column; }
+.pt-grade:not(.pt-grade--lado) .pt-cabeca { order: 2; margin: 8px 0 0; }
+.pt-aqui__anel { position: absolute; border: 5px solid #ffd23f; border-radius: 14px; box-shadow: 0 0 0 9999px rgba(0, 0, 0, .55), 0 0 30px 8px rgba(255, 210, 63, .8); animation: pt-aqui-pulsa 1s ease-in-out infinite; }
+.pt-aqui__anel + .pt-aqui__anel { box-shadow: 0 0 30px 8px rgba(255, 210, 63, .8); }
+.pt-aqui__anel--escondido { border-style: dashed; }
+@keyframes pt-aqui-pulsa { 50% { border-color: #fff; } }
+.pt-aqui__seta { position: absolute; z-index: 2; width: 56px; height: 56px; margin-left: -28px; color: #ffd23f; filter: drop-shadow(0 2px 4px rgba(0,0,0,.9)); animation: pt-aqui-pula .9s ease-in-out infinite; }
+.pt-aqui__seta--sobe { transform: rotate(180deg); animation-name: pt-aqui-pula-sobe; }
+@keyframes pt-aqui-pula { 50% { translate: 0 8px; } }
+@keyframes pt-aqui-pula-sobe { 50% { translate: 0 -8px; } }
+.pt-aqui__rotulo { position: absolute; z-index: 3; right: auto; bottom: auto; transform: none; width: max-content; padding: 6px 14px; border-radius: 8px; background: #ffd23f; color: #1a1200; font: 800 18px/1.3 var(--veio-fonte-ui); white-space: normal; text-align: center; box-shadow: 0 4px 14px rgba(0,0,0,.6); }
+.pt-aqui__rotulo small { display: block; font-size: 13px; font-weight: 600; }
+.pt-aqui__rotulo::after { display: none; }
+@media (prefers-reduced-motion: reduce) { .pt-aqui__seta { animation: none; } }
+/* Tela estreita ou baixa: a barra de controles não fica presa no topo e encolhe */
+@media (max-width: 760px) {
+  .pt-controles { position: relative; }
+}
+@media (max-width: 760px) {
+  body { padding: 12px 12px 80px; }
+  .pt-controles { margin: 0 -12px 12px; padding: 8px 12px; gap: 8px; }
+  .pt-topo h1 { font-size: 20px; }
+  .pt-intro { display: none; }
+  .pt-op__nome, .pt-op .pt-rec { display: none; }
+  .pt-op { padding: 6px 14px; font-size: 14px; }
+  .pt-grupo { gap: 6px; }
+  .pt-aqui-botao { flex: 1 1 100%; justify-content: center; }
+  .pt-controles .pt-rotulo { display: none; }
+  .pt-controles > .pt-grupo:first-child { order: 1; }
+  .pt-lado { order: 2; }
+  .pt-controles > .pt-grupo + .pt-grupo { order: 3; }
+  .pt-aqui-botao { order: 4; }
+  .pt-teste-botao { order: 5; }
+  .pt-telas .pt-op { padding: 6px 10px; }
+  .pt-teste-botao { margin-left: 0; }
+  .pt-cabeca { gap: 4px 8px; }
+  .pt-cabeca__custo { display: none; }
+  .pt-contagem { margin-left: 0; }
+}
 .tt-ponto::after { content: 'você clicou'; position: absolute; left: 50%; top: calc(100% + 4px); transform: translateX(-50%); padding: 1px 7px; border-radius: 5px; background: #ff5fa2; color: #2a0614; font: 800 11px/1.5 var(--veio-fonte-ui); white-space: nowrap; }
 </style>
 </head>
 <body>
 <header class="pt-topo">
-  <p class="pt-selo">Protótipo descartável · fora da main · ticket #958 · v3</p>
+  <p class="pt-selo">Protótipo descartável · fora da main · ticket #958 · v4</p>
   <h1>Um botão de reportar que se acha na primeira olhada</h1>
-  <p class="pt-intro">Na v2 o botão não foi achado: um ícone pequeno e apagado, um botão que só aparecia com o mouse em cima, ou só o popup. Aqui todo caminho tem a palavra escrita (“Reportar”), e cada variante resolve o vídeo de um jeito. As telas são as do PerpetualMiner de verdade, com dados de exemplo. Use <b>“Mostrar onde está”</b> para ver o botão destacado, e o <b>teste de 5 s</b> para medir se alguém que nunca viu acha sozinho. O atalho continua como bônus: experimente <span id="intro-atalho"></span>.</p>
+  <p class="pt-intro">O botão de reportar é o <b>branco “Reportar”</b> com a bandeira, em toda variante e toda tela. Não o achou? Clique em <b>“Mostrar onde está o botão”</b>: a página rola até ele e aponta com uma seta. O <b>teste de 5 s</b> mede se alguém que nunca viu acha sozinho. Atalho, como bônus: <span id="intro-atalho"></span>.</p>
 </header>
 
 <div class="pt-controles">
@@ -237,7 +303,7 @@ body.pt-com-teste .pt-barra { display: none; }
     <div class="pt-telas" id="telas" role="radiogroup" aria-label="Tela"></div>
   </div>
   <label class="pt-lado"><input type="checkbox" id="lado"> <span>As três lado a lado</span></label>
-  <button class="pt-aqui-botao" type="button" id="aqui" aria-pressed="false"><span class="pt-aqui-botao__ponto" aria-hidden="true"></span>Mostrar onde está</button>
+  <button class="pt-aqui-botao" type="button" id="aqui" aria-pressed="false"><span class="pt-aqui-botao__ponto" aria-hidden="true">👇</span><span id="aqui-texto">Mostrar onde está o botão</span></button>
   <button class="veio-botao veio-botao--primario veio-botao--compacto pt-teste-botao" type="button" id="abrir-teste">Teste de 5 s</button>
 </div>
 
@@ -245,6 +311,8 @@ body.pt-com-teste .pt-barra { display: none; }
   <section class="pt-palcos" id="palcos" aria-label="Telas"></section>
   <aside class="pt-lateral" id="lateral"></aside>
 </main>
+
+<div class="pt-escuro" id="escuro" hidden title="Clique para tirar o destaque"></div>
 
 <section class="pt-comparacao pt-resultados" id="resultados"></section>
 
@@ -275,6 +343,7 @@ body.pt-com-teste .pt-barra { display: none; }
 // PROTÓTIPO descartável (v3): onde fica o botão de reportar bug, com texto, achável na primeira olhada. Tudo em memória; nada vai para a rede.
 (function () {
   const D = JSON.parse(document.getElementById('dados').textContent);
+  D.dentro += '\n/* ===== v4: o botão de reportar legível em qualquer tela =====\n   O protótipo encolhe a janela de 1280 px para caber na tela; --rl-k desfaz o encolhimento só no botão,\n   para ele aparecer com texto de 15 px e 38 px de altura na tela de quem olha. Na extensão ele teria esse tamanho. */\n.rl-alvo { zoom: var(--rl-k, 1); min-height: 38px; border: 2px solid #fff !important; background: #fff !important; color: #141414 !important; font: 700 15px/1.2 var(--veio-fonte-ui) !important; box-shadow: 0 0 0 2px rgba(0, 0, 0, .55), 0 6px 18px rgba(0, 0, 0, .5) !important; }\n.rl-alvo .rl-ic { width: 18px !important; height: 18px !important; color: #c2410c !important; }\n.rl-alvo:hover, .rl-alvo:focus-visible { background: #ffe9b0 !important; border-color: #ffe9b0 !important; }\n\n.rl-pilula:not(.rl-pilula--comControles) { opacity: 1; }\n.rl-pilula { right: calc(60px / var(--rl-k, 1)); top: calc(4px / var(--rl-k, 1)); height: 38px; padding: 0 16px 0 12px; gap: 8px; }\n.site-player.site-ativo .rl-pilula--comControles, .rl-pilula--comControles:focus-visible { opacity: 1; }\n.rl-shell-item { align-items: center; gap: 10px; margin-top: 6px; padding: 8px 12px; border-radius: 10px; white-space: normal; height: auto; }\n.rl-shell-item .shell-rotulo, .rl-bv-item .bv-lista__rotulo { overflow: visible; white-space: normal; text-overflow: clip; text-align: left; }\n/* Lateral estreita (celular): o botão pode passar da borda da lateral em vez de cortar a palavra */\n.rl-shell-item, .rl-bv-item { position: relative; z-index: 5; overflow: visible; width: min-content; min-width: 100%; }\n.rl-bv-item { align-items: center; gap: 8px; padding: 8px 12px; border-radius: 10px; }\n.rl-aba { padding: 16px 10px 16px 9px; }\n.rl-topo-painel, .rl-pop-topo, .rl-acao-pilula { padding: 0 14px; gap: 8px; }\n.rl-balao { zoom: var(--rl-k, 1); max-width: 300px; font-size: 15px; }\n/* No popup (340 px), o botão crescido desce para a linha de baixo do cabeçalho quando não cabe ao lado da marca */\n.popup-cabecalho:has(.rl-pop-topo) { flex-wrap: wrap; row-gap: 6px; }\n.rl-pop-topo { flex: none; }\n';
   const resolver = txt => txt
     .replace(/__FONTE_([a-z-]+)__/g, (m, n) => D.fontes[n])
     .replace(/__ICONE_CLARO__/g, D.iconeClaro)
@@ -305,7 +374,7 @@ body.pt-com-teste .pt-barra { display: none; }
     B: {
       nome: 'Aparece com os controles do vídeo',
       curto: 'Com os controles',
-      resumo: 'No vídeo, a pílula “Reportar problema” aparece quando você mexe o mouse sobre o vídeo, junto com a barra do próprio player, e some com ela 3 s depois que o mouse para. Assistindo, nada na tela. No Painel, um item “Reportar problema” no topo da lateral, logo abaixo de Frases e Anki. No popup, “Reportar” no cabeçalho.',
+      resumo: 'No vídeo, a pílula “Reportar problema” aparece com a barra do próprio player (quando você mexe o mouse sobre o vídeo) e some com ela 3 s depois que o mouse para. Nesta demonstração os controles já começam à vista. Assistindo, nada na tela. No Painel, um item “Reportar problema” no topo da lateral, logo abaixo de Frases e Anki. No popup, “Reportar” no cabeçalho.',
     },
     C: {
       nome: 'Quieta, mas mostra uma vez onde fica',
@@ -482,6 +551,7 @@ body.pt-com-teste .pt-barra { display: none; }
       const comAtalhoNoTopo = atalhoAgora() ? `; atalho ${rotulo()}${atalhoAgora().soComFoco ? ' com foco' : ''}` : '';
       el.innerHTML = `
         <div class="pt-cabeca">
+          ${this.teste ? '' : `<p class="pt-nota-palco">O botão de reportar é o <b>branco</b>, com a bandeira e a palavra “Reportar”.${this.variante === 'B' && (t.base || this.tela) === 'video' ? ' Na B ele vem com os controles do vídeo: começam à vista; com o mouse parado 3 s sobre o vídeo, somem.' : ''}</p>`}
           <h2><b>${this.variante}</b> · ${esc(v.nome)}${this.variante === RECOMENDADA ? ' <span class="veio-selo veio-selo--ok">recomendada</span>' : ''}</h2>
           <span class="pt-cabeca__custo">${esc(t.nome)}: ${custos} pelo botão${comAtalhoNoTopo}</span>
           <span class="pt-contagem" aria-live="polite"></span>
@@ -527,15 +597,73 @@ body.pt-com-teste .pt-barra { display: none; }
 
       this.iframe.addEventListener('load', () => this.instalar());
       this.iframe.srcdoc = srcdocDaPagina(this.tela);
-      new ResizeObserver(() => this.ajustarEscala()).observe(this.moldura);
+      const ro = new ResizeObserver(() => this.ajustarEscala());
+      ro.observe(this.moldura);
+      ro.observe(this.el);
     }
 
     ajustarEscala() {
-      const largura = this.moldura.clientWidth;
+      const largura = this.teste ? this.moldura.clientWidth : this.el.clientWidth;
       if (!largura) return;
-      const s = this.escalaAtual = largura / 1280;
+      let s = largura / 1280;
+      if (!this.teste) {
+        // Tela baixa: a janela inteira cabe na altura que sobra na tela (o botão aparece sem rolar a página).
+        const livre = this.lado ? 0 : this.alturaLivre();
+        // Tela estreita (celular): a janela não encolhe abaixo de 40%; a moldura rola para o lado, já posta no botão.
+        if (s < 0.4) s = 0.4;
+        else if (livre > 0) s = Math.max(0.33, Math.min(s, livre / this.janela.offsetHeight));
+      }
+      this.escalaAtual = s;
+      const rola = 1280 * s > largura + 1;
+      this.moldura.style.width = !this.teste && !rola && 1280 * s < largura - 1 ? Math.round(1280 * s) + 'px' : '';
+      this.moldura.classList.toggle('pt-moldura--rola', rola);
       this.escala.style.transform = `scale(${s})`;
-      this.moldura.style.height = Math.ceil(this.janela.offsetHeight * s) + 'px';
+      this.moldura.style.height = Math.ceil(this.janela.offsetHeight * s) + (rola ? 6 : 0) + 'px';
+      // O botão de reportar aparece com o tamanho real (texto de 15 px) mesmo com a janela encolhida.
+      this.fator = Math.max(1, 1 / s);
+      for (const d of [this.doc, this.docPopup]) if (d && d.documentElement) d.documentElement.style.setProperty('--rl-k', this.fator.toFixed(3));
+      if (!this.posto) this.porNoBotao();
+    }
+    // Altura que sobra para a moldura na janela de verdade (de fora dos iframes), com a página no topo e a barra de baixo da página de decisão.
+    alturaLivre() {
+      let w = window;
+      let topo = this.moldura.getBoundingClientRect().top + w.scrollY;
+      try {
+        while (w !== w.top) {
+          const quadro = w.frameElement;
+          if (!quadro) throw new Error('outra origem');
+          topo += quadro.getBoundingClientRect().top + w.parent.scrollY;
+          w = w.parent;
+        }
+        return w.innerHeight - topo - 84;
+      } catch (e) {
+        return Math.min(innerHeight, (screen.availHeight || innerHeight) - 130) - topo - 214;
+      }
+    }
+    // Ao abrir, deixa o botão de reportar à vista: rola a página de dentro (se ele ficou abaixo da dobra)
+    // e, no celular, a moldura para o lado. Fora do teste de 5 s, que mede a tela como ela é.
+    porNoBotao() {
+      if (!this.pronto || this.teste) return;
+      const doc = this.popup ? this.docPopup : this.doc;
+      const el = doc && doc.querySelector('.rl-alvo');
+      if (el) {
+        const win = doc.defaultView;
+        const r = el.getBoundingClientRect();
+        if (r.bottom > win.innerHeight - 8) {
+          let caixa = el.parentElement;
+          while (caixa && caixa !== doc.body && !(caixa.scrollHeight > caixa.clientHeight + 4 && /auto|scroll/.test(win.getComputedStyle(caixa).overflowY))) caixa = caixa.parentElement;
+          const quanto = r.bottom - win.innerHeight + 24;
+          if (caixa && caixa !== doc.body) caixa.scrollTop += quanto; else doc.scrollingElement.scrollTop += quanto;
+        }
+      }
+      const a = this.alvos()[0];
+      if (!a) return;
+      this.posto = true;
+      const m = this.moldura;
+      if (m.scrollWidth <= m.clientWidth) return;
+      let x = a.x + a.w + 70 - m.clientWidth;
+      if (x > a.x - 8) x = a.x - 8;
+      m.scrollLeft = Math.max(0, Math.min(m.scrollWidth - m.clientWidth, x));
     }
 
     // ----- contagem -----
@@ -570,7 +698,8 @@ body.pt-com-teste .pt-barra { display: none; }
 
     // ----- onde está o botão: os alvos, em pixels da moldura -----
     alvos() {
-      const m = this.moldura.getBoundingClientRect();
+      const m0 = this.moldura.getBoundingClientRect();
+      const m = { left: m0.left - this.moldura.scrollLeft, top: m0.top - this.moldura.scrollTop };
       const s = this.escalaAtual;
       const lista = [];
       const doDocumento = (doc, quadro) => {
@@ -586,13 +715,14 @@ body.pt-com-teste .pt-barra { display: none; }
       else doDocumento(this.doc, this.iframe);
       if (this.variante === 'C' && this.ehVideo() && this.tela !== 'popup' && !this.popup && !this.cheia) {
         const r = this.botaoExt.getBoundingClientRect();
-        lista.push({ x: r.left - m.left, y: r.top - m.top, w: r.width, h: r.height, rotulo: 'aqui, depois “Reportar”' });
+        lista.push({ x: r.left - m.left, y: r.top - m.top, w: r.width, h: r.height, rotulo: 'aqui, depois “Reportar”', barra: true });
       }
       return lista;
     }
     // O ícone da barra vale como resposta em toda variante (o popup tem “Reportar” no cabeçalho em todas).
     alvoDaBarra() {
-      const m = this.moldura.getBoundingClientRect();
+      const m0 = this.moldura.getBoundingClientRect();
+      const m = { left: m0.left - this.moldura.scrollLeft, top: m0.top - this.moldura.scrollTop };
       const r = this.botaoExt.getBoundingClientRect();
       return { x: r.left - m.left, y: r.top - m.top, w: r.width, h: r.height };
     }
@@ -600,16 +730,45 @@ body.pt-com-teste .pt-barra { display: none; }
       const camada = this.camadaAqui;
       if (!ligado) { if (camada.childElementCount) camada.replaceChildren(); return; }
       const alvos = this.alvos();
-      const chave = alvos.map(a => [a.x, a.y, a.w, a.h, a.escondido].map(n => (typeof n === 'number' ? Math.round(n) : n)).join(',')).join(';');
-      if (chave === this.chaveAqui && camada.childElementCount === alvos.length) return;
+      const larg = this.moldura.scrollWidth;
+      const chave = larg + '|' + this.moldura.scrollLeft + '|' + alvos.map(a => [a.x, a.y, a.w, a.h, a.escondido].map(n => (typeof n === 'number' ? Math.round(n) : n)).join(',')).join(';');
+      if (chave === this.chaveAqui && camada.childElementCount) { this.rolarAteOAqui(); return; }
       this.chaveAqui = chave;
-      const larg = this.moldura.clientWidth;
-      camada.innerHTML = alvos.map(a => {
-        const embaixo = a.y < 26;
-        const direita = a.x + a.w > larg - 200;
-        const rot = a.escondido ? a.rotulo + ' (aparece ao mexer o mouse)' : a.rotulo;
-        return `<div class="pt-aqui__anel${a.escondido ? ' pt-aqui__anel--escondido' : ''}" style="left:${a.x - 5}px;top:${a.y - 5}px;width:${a.w + 10}px;height:${a.h + 10}px"><span class="pt-aqui__rotulo${embaixo ? (direita ? ' pt-aqui__rotulo--esquerda' : ' pt-aqui__rotulo--embaixo') : direita ? ' pt-aqui__rotulo--direita' : ''}">${esc(rot)}</span></div>`;
-      }).join('');
+      camada.innerHTML = alvos.map(a => `<div class="pt-aqui__anel${a.escondido ? ' pt-aqui__anel--escondido' : ''}" style="left:${a.x - 7}px;top:${a.y - 7}px;width:${a.w + 14}px;height:${a.h + 14}px"></div>`).join('');
+      // A seta grande e o nome, só no primeiro alvo (o principal); acima dele, ou abaixo se não couber.
+      const a = alvos[0];
+      if (a) {
+        const altura = this.moldura.clientHeight;
+        const sobe = a.y < 120;
+        const seta = document.createElement('div');
+        seta.className = 'pt-aqui__seta' + (sobe ? ' pt-aqui__seta--sobe' : '');
+        seta.innerHTML = '<svg viewBox="0 0 24 24" width="56" height="56" fill="currentColor" stroke="#1a1200" stroke-width="1" stroke-linejoin="round"><path d="M9 2h6v10h5l-8 10-8-10h5z"/></svg>';
+        seta.style.left = (a.x + a.w / 2) + 'px';
+        seta.style.top = (sobe ? a.y + a.h + 10 : a.y - 68) + 'px';
+        const rot = document.createElement('div');
+        rot.className = 'pt-aqui__rotulo';
+        const nome = a.barra ? 'clique nele e depois em “Reportar”' : a.rotulo && a.rotulo.toLowerCase() !== 'aqui' ? a.rotulo.replace(/^aqui,?\s*/i, '') : '';
+        rot.innerHTML = `${a.barra ? 'AQUI: o ícone do PerpetualMiner' : 'AQUI está o botão de reportar'}${nome ? ` <small>${esc(nome)}</small>` : ''}${this.teste ? '' : '<small>Clique fora para tirar o destaque</small>'}`;
+        const vis = this.moldura.scrollLeft;
+        const cw = this.moldura.clientWidth;
+        rot.style.maxWidth = Math.min(440, cw - 16) + 'px';
+        camada.append(seta, rot);
+        const lr = rot.offsetWidth;
+        const hr = rot.offsetHeight;
+        const esquerda = Math.max(vis + 8, Math.min(a.x + a.w / 2 - lr / 2, vis + cw - lr - 8));
+        let topo = sobe ? a.y + a.h + 72 : a.y - 72 - hr;
+        topo = Math.max(6, Math.min(topo, altura - hr - 6));
+        rot.style.left = esquerda + 'px';
+        rot.style.top = topo + 'px';
+      }
+      this.rolarAteOAqui();
+    }
+    rolarAteOAqui() {
+      if (!app.rolarAqui || this.teste) return;
+      const anel = this.camadaAqui.querySelector('.pt-aqui__anel');
+      if (!anel) return;
+      app.rolarAqui = false;
+      try { anel.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'smooth' }); } catch (e) { anel.scrollIntoView(); }
     }
 
     // ----- a página -----
@@ -629,6 +788,7 @@ body.pt-com-teste .pt-barra { display: none; }
       doc.addEventListener('submit', e => e.preventDefault());
       if (this.ehVideo()) this.instalarVideo();
       this.injetarNaPagina();
+      this.pronto = true;
       this.ajustarEscala();
       if (this.tela === 'popup') this.abrirPopup();
       this.pronto = true;
@@ -658,7 +818,8 @@ body.pt-com-teste .pt-barra { display: none; }
       this.player.addEventListener('pointermove', acordar);
       this.player.addEventListener('pointerdown', acordar);
       this.player.addEventListener('pointerleave', () => { clearTimeout(this.tempoDosControles); this.tempoDosControles = setTimeout(() => this.player.classList.remove('site-ativo'), 600); });
-      if (!this.teste) acordar(); // ao abrir a página, a barra aparece um pouco, como nos players
+      // Na demonstração, os controles (e a pílula da B) começam à vista e só somem depois que o mouse passa pelo vídeo e para.
+      if (!this.teste) this.player.classList.add('site-ativo');
     }
 
     injetarNaPagina() {
@@ -738,7 +899,7 @@ body.pt-com-teste .pt-barra { display: none; }
       const b = doc.createElement('div');
       b.className = 'rl-balao rl-novo';
       b.setAttribute('role', 'status');
-      b.style.right = direita + 'px';
+      b.style.right = `calc(${1280 - xIcone}px / var(--rl-k, 1) - 29px)`; // o balão cresce com --rl-k: a ponta continua apontando o ícone
       b.innerHTML = `<span class="rl-balao__seta" aria-hidden="true"></span><img src="${D.icone}" alt=""><p><b>Algo deu errado?</b> Clique no PerpetualMiner aqui em cima e depois em <b>Reportar</b>.</p><button class="veio-botao veio-botao--contorno veio-botao--compacto" type="button">Entendi</button>`;
       doc.body.append(b);
       b.querySelector('button').addEventListener('click', () => { b.remove(); if (!this.teste) { app.primeiroUso = false; desenharLateral(); } });
@@ -925,6 +1086,8 @@ body.pt-com-teste .pt-barra { display: none; }
         doc.addEventListener('submit', e => e.preventDefault());
         this.injetarNoPopup();
         this.medirPopup();
+        this.posto = false;
+        this.ajustarEscala();
         if (caixa) this.abrirCaixa({ onde: 'popup', como });
       });
       f.srcdoc = srcdocDoPopup();
@@ -1095,12 +1258,15 @@ body.pt-com-teste .pt-barra { display: none; }
   let ativo = null;
 
   function desenharControles() {
-    $('#variantes').innerHTML = Object.entries(VARIANTES).map(([k, v]) => `<button class="pt-op" type="button" role="radio" aria-checked="${k === app.variante}" data-v="${k}"><b>${k}</b> ${esc(v.nome)}${k === RECOMENDADA ? ' <span class="pt-rec">recomendada</span>' : ''}</button>`).join('');
+    $('#variantes').innerHTML = Object.entries(VARIANTES).map(([k, v]) => `<button class="pt-op" type="button" role="radio" aria-checked="${k === app.variante}" data-v="${k}"><b>${k}</b> <span class="pt-op__nome">${esc(v.nome)}</span>${k === RECOMENDADA ? ' <span class="pt-rec">recomendada</span>' : ''}</button>`).join('');
     $('#telas').innerHTML = Object.entries(TELAS).map(([k, t]) => `<button class="pt-op" type="button" role="radio" aria-checked="${k === app.tela}" data-t="${k}">${esc(t.nome)}</button>`).join('');
     $('#variantes').querySelectorAll('[data-v]').forEach(b => { b.onclick = () => trocar({ variante: b.dataset.v }); });
     $('#telas').querySelectorAll('[data-t]').forEach(b => { b.onclick = () => trocar({ tela: b.dataset.t }); });
     $('#lado').checked = app.lado;
+    document.body.classList.toggle('pt-com-aqui', app.aqui);
+    $('#escuro').hidden = !app.aqui;
     $('#aqui').setAttribute('aria-pressed', String(app.aqui));
+    $('#aqui-texto').textContent = app.aqui ? 'Tirar o destaque' : 'Mostrar onde está o botão';
     $('#barra-nome').textContent = `${app.variante} · ${VARIANTES[app.variante].nome}`;
     $('#intro-atalho').innerHTML = atalhoAgora() ? (atalhoAgora().soComFoco ? `o atalho ${teclas('R')} (com o PerpetualMiner em foco)` : `o atalho ${teclas(rotulo())}`) : 'o botão (sem atalho nesta experiência)';
   }
@@ -1118,7 +1284,11 @@ body.pt-com-teste .pt-barra { display: none; }
 
   // O destaque “aqui”: segue o botão (que mexe com o mouse, o popup e a tela cheia).
   setInterval(() => {
-    for (const p of app.palcos) if (p.pronto) p.desenharAqui(app.aqui);
+    for (const p of app.palcos) {
+      if (!p.pronto) continue;
+      if (app.aqui && p.acordarPlayer && !p.caixa) p.acordarPlayer();
+      p.desenharAqui(app.aqui);
+    }
     if (teste.palco && teste.palco.pronto) teste.palco.desenharAqui(teste.fase === 'revelar');
   }, 120);
 
@@ -1174,7 +1344,7 @@ body.pt-com-teste .pt-barra { display: none; }
       <div class="pt-card">
         <h3>${v} · ${esc(VARIANTES[v].nome)}${v === RECOMENDADA ? ' <span class="veio-selo veio-selo--ok">recomendada</span>' : ''}</h3>
         <p>${esc(VARIANTES[v].resumo)}</p>
-        <button class="veio-botao veio-botao--contorno veio-botao--bloco pt-mostrar" type="button" id="x-aqui" aria-pressed="${app.aqui}">${app.aqui ? 'Esconder o “aqui”' : 'Mostrar onde está o botão (“aqui”)'}</button>
+        <button class="veio-botao veio-botao--contorno veio-botao--bloco pt-mostrar" type="button" id="x-aqui" aria-pressed="${app.aqui}">${app.aqui ? 'Tirar o destaque' : '👇 Mostrar onde está o botão'}</button>
       </div>
       <div class="pt-card">
         <p class="pt-legenda">Caminho principal: o botão com texto</p>
@@ -1189,7 +1359,7 @@ body.pt-com-teste .pt-barra { display: none; }
       </div>
       <div class="pt-card pt-experimente">
         <p class="pt-legenda">Experimente</p>
-        ${ehVideo && v === 'B' ? '<p class="pt-dica-bancada">Mexa o mouse sobre o vídeo: a pílula aparece com a barra do player. Pare 3 s: as duas somem.</p>' : ''}
+        ${ehVideo && v === 'B' ? '<p class="pt-dica-bancada">Os controles do vídeo começam à vista, com a pílula. Com o mouse parado 3 s sobre o vídeo, as duas somem; mexa o mouse para trazê-las de volta.</p>' : ''}
         ${ehVideo && v === 'C' && tela === 'video' ? `<button class="veio-botao veio-botao--contorno" type="button" id="x-balao">${app.primeiroUso ? 'Esconder o balão do primeiro uso' : 'Mostrar o balão do primeiro uso de novo'}</button>` : ''}
         <div><p class="pt-legenda" style="margin-bottom:6px">Atalho</p>
           <div class="pt-seg" role="group" aria-label="Atalho a experimentar">${Object.keys(ATALHOS).map(k => `<button type="button" data-atalho="${k}" aria-pressed="${app.atalho === k}">${k === 'nenhum' ? 'Nenhum' : esc(ATALHOS[k].curto)}</button>`).join('')}</div>
@@ -1223,10 +1393,16 @@ body.pt-com-teste .pt-barra { display: none; }
 
   function trocarAqui(ligar) {
     app.aqui = ligar;
+    app.rolarAqui = ligar;
     gravarEndereco();
     $('#aqui').setAttribute('aria-pressed', String(ligar));
+    $('#aqui-texto').textContent = ligar ? 'Tirar o destaque' : 'Mostrar onde está o botão';
+    document.body.classList.toggle('pt-com-aqui', ligar);
+    $('#escuro').hidden = !ligar;
+    for (const p of app.palcos) { p.chaveAqui = null; if (p.pronto) p.desenharAqui(ligar); }
     desenharLateral();
   }
+  $('#escuro').addEventListener('click', () => trocarAqui(false));
 
   // ---------- o teste de 5 segundos ----------
   // Mostra uma tela por 5 s; quem acha o botão clica nele (mede o tempo). Se não achar, a tela some e a página pergunta onde ele estava.
@@ -1543,6 +1719,7 @@ body.pt-com-teste .pt-barra { display: none; }
   $('#barra-depois').onclick = () => passo(1);
   document.addEventListener('keydown', e => {
     if (teste.fase !== 'fora') { if (e.key === 'Escape') fecharTeste(); return; }
+    if (e.key === 'Escape' && app.aqui) { trocarAqui(false); return; }
     const campo = e.target.closest && e.target.closest('input, textarea, [contenteditable]');
     const p = ativo || app.palcos[0];
     if (!campo && !e.repeat && p && !p.caixa && !['ArrowLeft', 'ArrowRight', 'Tab'].includes(e.key)) p.contar('teclas');
@@ -1553,6 +1730,18 @@ body.pt-com-teste .pt-barra { display: none; }
     if (e.key === 'ArrowRight') passo(1);
   });
   window.addEventListener('resize', () => { if (teste.palco) medirPalcoDoTeste(teste.palco); });
+  // Dentro de um iframe (a página de decisão), a altura que conta é a da janela de fora.
+  function medirAltura() {
+    let h = innerHeight;
+    const dentro = window.self !== window.top;
+    if (dentro) { try { h = Math.min(h, window.top.innerHeight); } catch (e) { h = Math.min(h, (screen.availHeight || h) - 120); } }
+    document.documentElement.classList.toggle('pt-dentro', dentro);
+    document.documentElement.classList.toggle('pt-baixa', h < 760);
+    for (const p of app.palcos) p.ajustarEscala();
+  }
+  medirAltura();
+  window.addEventListener('resize', medirAltura);
+  try { if (window.top !== window) window.top.addEventListener('resize', medirAltura); } catch (e) { /* outra origem: fica a medida de agora */ }
 
   trocar({});
   desenharResultados();
