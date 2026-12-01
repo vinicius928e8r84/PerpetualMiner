@@ -121,7 +121,6 @@ function titulosForaDoCodigo(linhas) {
     .map(({ indice, titulo }) => ({ indice, nivel: titulo[1].length, nome: nomeDoTitulo(titulo[2]) }));
 }
 
-// As linhas que o corpo diz sobre a PR e que não são da prova: a issue, o "Sem issue" e o mapa de features.
 const LINHA_DO_CORPO = /^(?:(?:closes|refs)\s+\S.*|prova que falta\s*:.*|sem issue|feature map unchanged)$/i;
 
 function trechoDaProva(visiveis, total) {
