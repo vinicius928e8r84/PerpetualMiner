@@ -1,9 +1,10 @@
 /*
-  PROTÓTIPO DESCARTÁVEL (#958, v8). Não é código da extensão e não vai para a main.
+  PROTÓTIPO DESCARTÁVEL (#958, v8, rodada 2). Não é código da extensão e não vai para a main.
 
   Cada tela em telas/ é o DOM de verdade da extensão (gravado pelos testes visuais, ver captura/LEIA-ME.md),
-  sem os scripts dela. Este arquivo põe por cima o que cada proposta acrescenta, abre a caixinha e conta
-  os toques. A proposta e o atalho vêm da URL: ?p=a|b|c e ?atalho=r|s.
+  sem os scripts dela. Este arquivo põe por cima a proposta da rodada 2, que é uma só (a mistura): Reportar
+  dentro de todo aviso de erro, um lugar fixo por tela e o atalho Alt+R. A URL escolhe o desenho do lugar
+  fixo (?v=1|2|3) e, no vídeo, o gesto no botão de minerar (?gesto=duplo|longo|longo-curto).
 */
 (function () {
   'use strict';
@@ -11,16 +12,9 @@
   const eu = document.currentScript;
   const TELA = eu.dataset.tela;
   const BASE = new URL('.', eu.src).href;
-  const RAIZ = new URL('../../../../', BASE).href;
   const parametros = new URLSearchParams(location.search);
-  const PROPOSTA = ['a', 'b', 'c'].includes(parametros.get('p')) ? parametros.get('p') : 'a';
-  const FALHA = parametros.has('falha');
-
-  const ATALHOS = {
-    r: { rotulo: 'Alt+R', casa: e => e.altKey && !e.shiftKey && !e.ctrlKey && !e.metaKey && e.code === 'KeyR' },
-    s: { rotulo: 'Alt+Shift+S', casa: e => e.altKey && e.shiftKey && !e.ctrlKey && !e.metaKey && e.code === 'KeyS' },
-  };
-  const ATALHO = ATALHOS[parametros.get('atalho')] || ATALHOS.r;
+  const DESENHO = ['1', '2', '3'].includes(parametros.get('v')) ? parametros.get('v') : '1';
+  const ATALHO = { rotulo: 'Alt+R', casa: e => e.altKey && !e.shiftKey && !e.ctrlKey && !e.metaKey && e.code === 'KeyR' };
 
   const NOME_CURTO = 'Reportar';
   const NOME_FIXO = 'Reportar bug';
@@ -36,9 +30,9 @@
     return no;
   }
 
-  // Ícone novo, no traço da Base Veio (24, linha 2, pontas redondas): um balão com uma exclamação.
+  // Ícone novo, no traço da Base Veio (24, linha 2, pontas redondas): um inseto, que é como se desenha "bug".
   const ICONES = {
-    relato: '<path d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/><path d="M12 7.5v3.5M12 13.8v.01"/>',
+    relato: '<path d="M8 10.5a4 4 0 0 1 8 0v4.5a4 4 0 0 1-8 0Z"/><path d="M9.5 3.5 11 6M14.5 3.5 13 6M8 13H4.5M16 13h3.5M8.3 9.8 5.5 8M15.7 9.8 18.5 8M8.4 16.6 5.5 18.5M15.6 16.6l2.9 1.9"/>',
     fechar: '<path d="M6 6l12 12M18 6L6 18"/>',
   };
 
@@ -52,15 +46,6 @@
 
   function kbd(rotulo) {
     return el('kbd', 'veio-kbd', rotulo);
-  }
-
-  function teclas(rotulo) {
-    const grupo = el('span', 'veio-teclas');
-    rotulo.split('+').forEach((tecla, i) => {
-      if (i) grupo.append('+');
-      grupo.append(kbd(tecla));
-    });
-    return grupo;
   }
 
   function folhaDoPrototipo() {
@@ -106,12 +91,11 @@
     abrirCaixinha('atalho');
   }, true);
 
-  // ---------- a caixinha ----------
+  // ---------- a caixinha (dublê: o desenho dela é outra pergunta do mapa) ----------
 
   let caixinha = null;
 
   function abrirCaixinha(origem) {
-    fecharMenu();
     if (caixinha) {
       caixinha.campo.focus();
       return;
@@ -181,7 +165,7 @@
   }
 
   function agradecer() {
-    if (TELA === 'video') {
+    if (video) {
       PerpetualMiner.Overlay.mostrar({ tipo: 'sucesso', icone: 'certo', titulo: 'Relato enviado', dica: 'Obrigado.' });
       return;
     }
@@ -196,56 +180,91 @@
     setTimeout(() => toast.remove(), 3500);
   }
 
-  // ---------- proposta C: o menu do clique direito (desenho do menu do Chrome) ----------
-
-  let menu = null;
-
-  function fecharMenu() {
-    menu?.remove();
-    menu = null;
-  }
-
-  function abrirMenu(evento) {
-    evento.preventDefault();
-    fecharMenu();
-    menu = el('ul', 'cromo-menu');
-    menu.setAttribute('role', 'menu');
-    const linha = () => el('li', 'cromo-menu__linha');
-    const marca = el('img');
-    marca.src = `${RAIZ}veio/icones/icone.svg`;
-    marca.alt = '';
-    const nosso = el('li', 'cromo-menu__nosso', marca, `${NOME_LONGO} no PerpetualMiner`);
-    nosso.setAttribute('role', 'menuitem');
-    nosso.tabIndex = 0;
-    nosso.addEventListener('click', () => abrirCaixinha('menu'));
-    menu.append(el('li', '', 'Voltar'), el('li', '', 'Recarregar'), linha(), el('li', '', 'Salvar como…'),
-      el('li', '', 'Imprimir…'), linha(), nosso, linha(), el('li', '', 'Inspecionar'));
-    document.body.append(menu);
-    const { width, height } = menu.getBoundingClientRect();
-    menu.style.left = `${Math.max(8, Math.min(evento.clientX, innerWidth - width - 8))}px`;
-    menu.style.top = `${Math.max(8, Math.min(evento.clientY, innerHeight - height - 8))}px`;
-    avisarAMoldura({ foco: focoEm(menu) });
-  }
-
-  if (PROPOSTA === 'c') {
-    document.addEventListener('contextmenu', abrirMenu);
-    document.addEventListener('pointerdown', evento => { if (menu && !menu.contains(evento.target)) fecharMenu(); }, true);
-    document.addEventListener('keydown', evento => { if (evento.key === 'Escape') fecharMenu(); });
-  }
-
-  // ---------- o que cada proposta põe nas telas da extensão ----------
+  // ---------- os botões ----------
 
   function botaoDeRelatar(classe, ...filhos) {
     const botao = el('button', classe, ...filhos);
     botao.dataset.relato = 'abrir';
+    botao.title = `${NOME_FIXO} (${ATALHO.rotulo})`;
     botao.addEventListener('click', evento => {
       evento.preventDefault();
+      evento.stopPropagation();
       abrirCaixinha('botao');
     });
     return botao;
   }
 
-  // Comum às três: o atalho novo aparece em Configurações > Atalhos, na mesma linha dos outros dois.
+  // Dentro de todo aviso de erro: a ação fica na própria mensagem, com o ícone e o nome curto.
+  function nosErros() {
+    document.querySelectorAll('.veio-aviso[role="alert"] .veio-aviso__acoes').forEach(acoes => {
+      const relatar = botaoDeRelatar('veio-botao veio-botao--fantasma relato-no-aviso', icone('relato'), NOME_CURTO);
+      const fechar = acoes.querySelector('.veio-botao-icone');
+      if (fechar) fechar.before(relatar);
+      else acoes.append(relatar);
+    });
+    document.querySelectorAll('.envio-resumo__baralho [data-foco="tentar"]').forEach(tentar => {
+      const par = el('div', 'relato-par');
+      tentar.replaceWith(par);
+      par.append(tentar, botaoDeRelatar('veio-botao veio-botao--fantasma veio-botao--compacto relato-no-aviso', icone('relato'), NOME_CURTO));
+    });
+    document.querySelectorAll('.popup-falha, .bv-falha:not([hidden])').forEach(falha => {
+      if (!falha.textContent.trim()) return;
+      // O texto e o link ficam no mesmo fluxo, para o link cair no fim da frase e não num canto.
+      const frase = el('span', 'relato-frase', ...[...falha.childNodes].filter(no => no.nodeType === Node.TEXT_NODE));
+      frase.append(' ', botaoDeRelatar('veio-botao veio-botao--link relato-no-erro', NOME_CURTO));
+      falha.append(frase);
+    });
+  }
+
+  // O lugar fixo de cada tela. No Painel, o desenho vem da URL (?v=1|2|3).
+  function lugarFixo() {
+    const cabecalho = document.querySelector('.popup-cabecalho');
+    if (cabecalho) cabecalho.append(botaoDeRelatar('relato-fixo relato-fixo--popup', icone('relato'), NOME_CURTO));
+
+    // O erro disfarçado de acerto, visto depois: a frase errada na lista. A ação aparece com o mouse na frase.
+    document.querySelectorAll('.veio-frase__acoes').forEach(acoes => {
+      const botao = botaoDeRelatar('veio-botao-icone relato-na-frase', icone('relato', ''));
+      botao.title = 'Reportar um problema nesta frase';
+      botao.setAttribute('aria-label', botao.title);
+      (acoes.querySelector('[data-action="delete"]') || acoes.lastChild).before(botao);
+    });
+
+    if (TELA.startsWith('popup')) return;
+
+    if (DESENHO === '3') {
+      // 3: o mesmo botão do vídeo, no canto de toda página da extensão. Fica por cima dos modais.
+      document.body.append(botaoDeRelatar('relato-flutuante', icone('relato'), el('span', 'relato-flutuante__nome', NOME_CURTO), kbd(ATALHO.rotulo)));
+      return;
+    }
+
+    const configuracoes = document.querySelector('.shell-pe .shell-item[data-area="configuracoes"]');
+    if (configuracoes && DESENHO === '1') {
+      // 1: mais um item da lateral, igual aos outros.
+      const item = el('a', 'shell-item relato-fixo', icone('relato', ''), el('span', 'shell-rotulo', NOME_FIXO), kbd(ATALHO.rotulo));
+      item.href = '#';
+      item.title = `${NOME_FIXO} (${ATALHO.rotulo})`;
+      item.dataset.relato = 'abrir';
+      item.addEventListener('click', evento => {
+        evento.preventDefault();
+        abrirCaixinha('botao');
+      });
+      configuracoes.after(item);
+    } else if (configuracoes) {
+      // 2: um botão de contorno, que se destaca dos itens de navegação.
+      configuracoes.after(botaoDeRelatar('veio-botao veio-botao--contorno relato-fixo relato-fixo--botao',
+        icone('relato'), el('span', 'shell-rotulo', NOME_FIXO), kbd(ATALHO.rotulo)));
+    }
+    const voltar = document.querySelector('.foto-topo .foto-voltar');
+    if (voltar) {
+      voltar.before(botaoDeRelatar(`veio-botao veio-botao--${DESENHO === '1' ? 'fantasma' : 'contorno'} relato-fixo`, icone('relato'), NOME_FIXO));
+    }
+    const passos = document.querySelector('.bv:not([hidden]) .bv-lista');
+    if (passos) {
+      passos.append(botaoDeRelatar(`bv-lista__item relato-fixo${DESENHO === '2' ? ' relato-fixo--botao' : ''}`, icone('relato', ''), NOME_FIXO, kbd(ATALHO.rotulo)));
+    }
+  }
+
+  // O atalho novo aparece em Configurações > Atalhos, na mesma linha dos outros dois.
   function linhaEmAtalhos() {
     document.querySelectorAll('.cfg-atalho--restaurar').forEach(restaurar => {
       const linha = el('div', 'cfg-atalho',
@@ -261,94 +280,27 @@
     });
   }
 
-  const PROPOSTAS = {
-    // A: Reportar anda junto com o erro. Onde a extensão diz que algo falhou, a ação fica na própria mensagem.
-    a() {
-      document.querySelectorAll('.veio-aviso[role="alert"] .veio-aviso__acoes').forEach(acoes => {
-        const relatar = botaoDeRelatar('veio-botao veio-botao--fantasma', NOME_CURTO);
-        const fechar = acoes.querySelector('.veio-botao-icone');
-        if (fechar) fechar.before(relatar);
-        else acoes.append(relatar);
-      });
-      document.querySelectorAll('.envio-resumo__baralho [data-foco="tentar"]').forEach(tentar => {
-        const par = el('div', 'relato-par');
-        tentar.replaceWith(par);
-        par.append(tentar, botaoDeRelatar('veio-botao veio-botao--fantasma veio-botao--compacto', NOME_CURTO));
-      });
-      document.querySelectorAll('.popup-falha, .bv-falha:not([hidden])').forEach(falha => {
-        if (!falha.textContent.trim()) return;
-        // O texto e o link ficam no mesmo fluxo, para o link cair no fim da frase e não num canto.
-        const frase = el('span', 'relato-frase', ...[...falha.childNodes].filter(no => no.nodeType === Node.TEXT_NODE));
-        frase.append(' ', botaoDeRelatar('veio-botao veio-botao--link relato-no-erro', NOME_CURTO));
-        falha.append(frase);
-      });
-      const rodape = document.querySelector('.popup-rodape');
-      if (rodape) {
-        rodape.append(el('span', 'relato-quebra'),
-          el('span', 'popup-rodape__texto', teclas(ATALHO.rotulo), ' reporta um problema'),
-          botaoDeRelatar('veio-botao veio-botao--fantasma veio-botao--compacto popup-atalhos', NOME_CURTO));
-      }
-    },
-
-    // B: um lugar fixo por tela, sempre no mesmo canto dela.
-    b() {
-      const configuracoes = document.querySelector('.shell-pe .shell-item[data-area="configuracoes"]');
-      if (configuracoes) {
-        const item = el('a', 'shell-item relato-fixo', icone('relato', ''), el('span', 'shell-rotulo', NOME_FIXO),
-          el('span', 'shell-contador', ATALHO.rotulo));
-        item.href = '#';
-        item.title = `${NOME_FIXO} (${ATALHO.rotulo})`;
-        item.dataset.relato = 'abrir';
-        item.addEventListener('click', evento => {
-          evento.preventDefault();
-          abrirCaixinha('botao');
-        });
-        configuracoes.after(item);
-      }
-      const cabecalho = document.querySelector('.popup-cabecalho');
-      if (cabecalho) {
-        const botao = botaoDeRelatar('veio-botao veio-botao--fantasma veio-botao--compacto relato-fixo', icone('relato'), NOME_FIXO);
-        botao.title = `${NOME_FIXO} (${ATALHO.rotulo})`;
-        cabecalho.append(botao);
-      }
-      const voltar = document.querySelector('.foto-topo .foto-voltar');
-      if (voltar) {
-        const botao = botaoDeRelatar('veio-botao veio-botao--fantasma relato-fixo', icone('relato'), NOME_FIXO);
-        botao.title = `${NOME_FIXO} (${ATALHO.rotulo})`;
-        voltar.before(botao);
-      }
-      const passos = document.querySelector('.bv:not([hidden]) .bv-lista');
-      if (passos) {
-        passos.append(botaoDeRelatar('bv-lista__item relato-fixo', icone('relato', ''), NOME_FIXO, kbd(ATALHO.rotulo)));
-      }
-    },
-
-    // C: sem botão. O atalho e o clique direito; as telas só ensinam o atalho onde já ensinam os outros.
-    c() {
-      const rodape = document.querySelector('.popup-rodape');
-      if (rodape) {
-        const ensina = el('span', 'popup-rodape__texto', teclas(ATALHO.rotulo), ' reporta um problema');
-        ensina.dataset.relato = 'linha';
-        rodape.append(el('span', 'relato-quebra'), ensina);
-      }
-    },
-  };
-
   // ---------- montagem ----------
 
   document.head.append(folhaDoPrototipo());
+  document.documentElement.dataset.desenho = DESENHO;
   // O overlay de verdade, na página de vídeo de mentira: prototipo-video.js.
   const video = TELA === 'video' ? window.PrototipoDoVideo({
-    el, icone, kbd, folhaDoPrototipo, botaoDeRelatar, campoDoRelato, botaoDeEnviar, teclasDaCaixinha,
-    fechar: () => fecharCaixinha(false), parametros, PROPOSTA, ATALHO, NOME_CURTO, NOME_FIXO, NOME_LONGO,
+    el, icone, kbd, folhaDoPrototipo, botaoDeRelatar, campoDoRelato, botaoDeEnviar, teclasDaCaixinha, abrir: abrirCaixinha,
+    fechar: () => fecharCaixinha(false), parametros, DESENHO, ATALHO, NOME_CURTO, NOME_FIXO, NOME_LONGO,
   }) : null;
-  if (video) video.ligar();
-  else PROPOSTAS[PROPOSTA]();
-  linhaEmAtalhos();
+  if (video) {
+    video.ligar();
+  } else {
+    nosErros();
+    lugarFixo();
+    linhaEmAtalhos();
+  }
 
-  // A moldura ajusta a altura do popup e sabe quando a tela está pronta.
+  // A moldura ajusta a altura do popup e sabe quando a tela está pronta. O que está atrás de um modal não conta,
+  // nem o botão do canto, que acompanha a janela.
   const medir = () => {
-    const novo = [...document.querySelectorAll('[data-relato="abrir"], [data-relato="linha"]')].find(no => no.getClientRects().length);
+    const novo = [...document.querySelectorAll('[data-relato="abrir"]:not(.relato-na-frase, .relato-flutuante), [data-relato="linha"]')].find(no => no.getClientRects().length && !no.closest('[inert]'));
     const lugar = novo?.getBoundingClientRect();
     // O popup não rola: é a moldura que acerta a altura dele.
     if (lugar && !TELA.startsWith('popup') && (lugar.top < 60 || lugar.bottom > innerHeight - 60)) novo.scrollIntoView({ block: 'center', inline: 'nearest' });

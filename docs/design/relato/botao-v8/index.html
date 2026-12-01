@@ -6,10 +6,10 @@
 <meta name="robots" content="noindex">
 <title>Protótipo descartável · onde fica o Reportar (#958, v8)</title>
 <!--
-  PROTÓTIPO DESCARTÁVEL (#958, v8). Abra este arquivo direto no navegador (file://), sem servidor.
-  Esta página é só a moldura: a barra de baixo troca a proposta, a tela e o atalho. A tela mostrada é o
-  DOM de verdade da extensão (telas/), com o CSS e as fontes lidos das pastas dela.
-  URL: index.html?tela=anki-erro&p=a&atalho=r
+  PROTÓTIPO DESCARTÁVEL (#958, v8, rodada 2). Abra este arquivo direto no navegador (file://), sem servidor.
+  Esta página é só a moldura: a barra de baixo troca o desenho do lugar fixo, a tela e o gesto no botão
+  de minerar. A tela mostrada é o DOM de verdade da extensão (telas/), com o CSS e as fontes lidos das
+  pastas dela. URL: index.html?tela=frases&v=2&gesto=longo
 -->
 <style>
   * { box-sizing: border-box; }
@@ -77,23 +77,28 @@
 
 <div id="barra" class="barra">
   <span class="barra__selo">Protótipo descartável</span>
-  <div class="barra__grupo" role="group" aria-label="Proposta">
-    <button type="button" data-p="a">A · No erro</button>
-    <button type="button" data-p="b">B · Lugar fixo</button>
-    <button type="button" data-p="c">C · Sem botão</button>
+  <div class="barra__grupo" role="group" aria-label="Desenho do lugar fixo">
+    <button type="button" data-v="1">1</button>
+    <button type="button" data-v="2">2</button>
+    <button type="button" data-v="3">3</button>
   </div>
   <label class="barra__grupo"><span class="barra__rotulo">Tela</span> <select id="escolha-tela"></select></label>
-  <label class="barra__grupo"><span class="barra__rotulo">Atalho</span>
-    <select id="escolha-atalho"><option value="r">Alt+R</option><option value="s">Alt+Shift+S</option></select>
+  <label class="barra__grupo"><span class="barra__rotulo">Gesto no botão de minerar</span>
+    <select id="escolha-gesto">
+      <option value="">Sem gesto</option>
+      <option value="longo">Segurar 3 s reporta</option>
+      <option value="longo-curto">Segurar 1,5 s reporta</option>
+      <option value="duplo">Duplo clique reporta</option>
+    </select>
   </label>
   <div class="barra__guia"><span id="guia"></span> <span id="arraste" hidden>Tela de computador: arraste para os lados.</span><span id="resultado"></span></div>
 </div>
 
 <script>
   const TELAS = [
-    { id: 'video', nome: 'Vídeo · a mineração dá certo', arquivo: 'telas/video.html' },
-    { id: 'video-falha', nome: 'Vídeo · a mineração falha', arquivo: 'telas/video.html', extra: 'falha=1' },
-    { id: 'video-mudo', nome: 'Vídeo · minerar não reage (falha sem aviso)', arquivo: 'telas/video.html', extra: 'mudo=1' },
+    { id: 'video', nome: 'Vídeo · minerou (e se for a frase errada?)', arquivo: 'telas/video.html' },
+    { id: 'video-falha', nome: 'Vídeo · a mineração falha e avisa', arquivo: 'telas/video.html', extra: 'falha=1' },
+    { id: 'video-mudo', nome: 'Vídeo · minerar não reage', arquivo: 'telas/video.html', extra: 'mudo=1' },
     { id: 'sem-suporte', nome: 'Site sem suporte · o botão de minerar nem aparece', arquivo: 'telas/video.html', extra: 'semoverlay=1', cromo: true },
     { id: 'popup', nome: 'Popup · dia normal', arquivo: 'telas/popup.html', popup: true },
     { id: 'popup-falha', nome: 'Popup · falha ao minerar', arquivo: 'telas/popup-falha.html', popup: true },
@@ -104,88 +109,66 @@
     { id: 'boas-vindas', nome: 'Boas-vindas · passo que falhou', arquivo: 'telas/boas-vindas.html' },
     { id: 'foto', nome: 'Minerar de uma foto · uma foto falhou', arquivo: 'telas/foto.html' },
   ];
-  const ATALHOS = {
-    r: { rotulo: 'Alt+R', casa: e => e.altKey && !e.shiftKey && !e.ctrlKey && e.code === 'KeyR' },
-    s: { rotulo: 'Alt+Shift+S', casa: e => e.altKey && e.shiftKey && !e.ctrlKey && e.code === 'KeyS' },
-  };
+  const ATALHO = { rotulo: 'Alt+R', casa: e => e.altKey && !e.shiftKey && !e.ctrlKey && e.code === 'KeyR' };
+  const GESTOS = ['', 'longo', 'longo-curto', 'duplo'];
+  const NO_VIDEO = ['video', 'video-falha', 'video-mudo'];
 
-  // Onde olhar em cada tela, por proposta. {atalho} vira a tecla escolhida.
-  const PAINEL_B = 'No <b>pé da lateral</b>, abaixo de Configurações.';
-  const SEM_BOTAO = 'Nenhum botão novo. <b>{atalho}</b>, ou <b>botão direito</b> e Reportar um problema.';
+  // O nome de cada desenho, no vídeo e nas páginas da extensão. O popup é igual nos três.
+  const DESENHOS = { video: ['1 · Etiqueta', '2 · Ícone', '3 · Gaveta'], pagina: ['1 · Item', '2 · Botão', '3 · Canto'], popup: ['1', '2', '3'] };
+
+  // Onde olhar em cada tela. Uma lista tem um texto por desenho (1, 2, 3).
+  const FIXO_NO_VIDEO = ['a etiqueta <b>Reportar</b> acima dele', 'o <b>ícone</b> acima dele, que se abre em Reportar bug', 'a <b>gaveta</b> ao lado dele, com Reportar bug'];
+  const FIXO_NO_PAINEL = ['Lugar fixo: um <b>item no pé da lateral</b>, igual aos outros.', 'Lugar fixo: um <b>botão de contorno</b> no pé da lateral.', 'Lugar fixo: o <b>botão no canto de baixo</b>, o mesmo em toda página.'];
   const GUIA = {
-    a: {
-      video: 'Sem erro, nada aparece no vídeo. Clique no botão de minerar para ver a frase minerada. Daqui, reportar é <b>{atalho}</b>.',
-      'video-falha': 'Clique no <b>botão de minerar</b> (ou Alt+S): a mineração falha e o aviso traz <b>Reportar</b>.',
-      'video-mudo': 'Clique no botão de minerar (ou Alt+S): nada acontece. Em 2,5 s o overlay avisa que <b>a mineração não respondeu</b> e traz <b>Reportar</b>. Sem esperar: <b>{atalho}</b>.',
-      'sem-suporte': 'Aqui o botão de minerar não aparece. Tente minerar com <b>Alt+S</b>: o aviso que já existe hoje traz <b>Reportar</b>. Direto: <b>{atalho}</b>. Ou o <b>ícone da extensão</b> (em cima, à direita) e Reportar no rodapé do popup.',
-      popup: 'No <b>rodapé</b>: a segunda linha, com a mesma forma da linha do atalho de minerar.',
-      'popup-falha': 'Na <b>linha vermelha da falha</b>, e também no rodapé.',
-      frases: 'Sem erro na tela, nada muda. <b>{atalho}</b> abre a caixinha.',
-      'anki-erro': 'No <b>aviso vermelho</b>, ao lado de Tentar de novo.',
-      envio: 'No <b>baralho que falhou</b>, ao lado de Tentar de novo.',
-      atalhos: 'A <b>linha nova em Atalhos</b> (é igual nas três propostas).',
-      'boas-vindas': 'Na <b>linha vermelha da falha</b>, abaixo do campo.',
-      foto: 'No <b>aviso vermelho</b>, antes do ×.',
-    },
-    b: {
-      video: 'Passe o mouse no <b>botão de minerar</b>: o botão pequeno sobe acima dele.',
-      'video-falha': 'Clique no botão de minerar: com o aviso aberto, o <b>botão pequeno</b> aparece acima dele.',
-      'video-mudo': 'Clique no botão de minerar: nada acontece. O mouse já está nele e o <b>botão pequeno</b> está logo acima. Ou <b>{atalho}</b>.',
-      'sem-suporte': 'Sem botão de minerar, não há botão pequeno. O lugar fixo aqui é o <b>ícone da extensão</b> (em cima, à direita): Reportar bug fica no cabeçalho do popup. Ou <b>{atalho}</b>.',
-      popup: 'No <b>cabeçalho</b>, à direita.',
-      'popup-falha': 'No <b>cabeçalho</b>, à direita.',
-      frases: PAINEL_B,
-      'anki-erro': PAINEL_B,
-      envio: 'O lugar fixo fica <b>atrás do modal</b>: com ele aberto, só <b>{atalho}</b> alcança.',
-      atalhos: PAINEL_B + ' E a linha nova em Atalhos.',
-      'boas-vindas': 'No <b>pé da lista de passos</b>.',
-      foto: 'No <b>topo</b>, antes de Voltar ao painel.',
-    },
-    c: {
-      video: SEM_BOTAO + ' A dica do botão de minerar ensina o atalho (passe o mouse).',
-      'video-falha': SEM_BOTAO,
-      'video-mudo': 'Clique no botão de minerar: nada acontece. ' + SEM_BOTAO + ' A dica do botão de minerar ensina o atalho.',
-      'sem-suporte': 'Aqui o botão de minerar não aparece. ' + SEM_BOTAO + ' Os dois funcionam igual sem ele.',
-      popup: SEM_BOTAO + ' O rodapé ensina o atalho.',
-      'popup-falha': SEM_BOTAO + ' O rodapé ensina o atalho.',
-      frases: SEM_BOTAO,
-      'anki-erro': SEM_BOTAO,
-      envio: SEM_BOTAO,
-      atalhos: SEM_BOTAO + ' A linha nova em Atalhos ensina o atalho.',
-      'boas-vindas': SEM_BOTAO,
-      foto: SEM_BOTAO,
-    },
+    video: FIXO_NO_VIDEO.map(fixo => `Em repouso nada aparece. Passe o mouse no <b>botão de minerar</b>: surge ${fixo}. Clique para minerar: enquanto o aviso de Frase minerada está na tela, o Reportar fica à mostra sozinho (era a frase errada?). Ou <b>Alt+R</b>.`),
+    'video-falha': 'Clique no <b>botão de minerar</b> (ou Alt+S): a mineração falha e o aviso traz <b>Reportar</b> dentro dele.',
+    'video-mudo': FIXO_NO_VIDEO.map(fixo => `Clique no botão de minerar: nada acontece. O mouse já está nele, e ali está ${fixo}. Parado, em 2,5 s o overlay avisa que <b>a mineração não respondeu</b>, com Reportar dentro.`),
+    'sem-suporte': 'Aqui o botão de minerar não aparece. <b>Alt+R</b> abre a caixinha. Tentando minerar com <b>Alt+S</b>, o aviso que já existe hoje traz Reportar. Ou o <b>ícone da extensão</b> (em cima, à direita) e Reportar no cabeçalho do popup.',
+    popup: 'No <b>cabeçalho</b>, à direita: ícone e nome. Igual nos três desenhos.',
+    'popup-falha': 'No <b>cabeçalho</b> e, com a falha na tela, no fim da <b>linha vermelha</b>.',
+    frases: FIXO_NO_PAINEL.map(fixo => `${fixo} Passe o mouse numa frase: o <b>inseto</b> entre as ações dela reporta aquela frase (a frase errada, vista depois).`),
+    'anki-erro': FIXO_NO_PAINEL.map(fixo => `No <b>aviso vermelho</b>, ao lado de Tentar de novo. ${fixo}`),
+    envio: ['', '', ''].map((_, i) => `No <b>baralho que falhou</b>, ao lado de Tentar de novo. ${i < 2 ? 'O lugar fixo da lateral fica atrás do modal.' : 'O botão do canto continua por cima do modal.'}`),
+    atalhos: FIXO_NO_PAINEL.map(fixo => `A <b>linha nova em Atalhos</b>. ${fixo}`),
+    'boas-vindas': ['E no <b>pé da lista de passos</b>.', 'E no <b>pé da lista de passos</b>, como botão.', 'E no <b>canto de baixo</b>, à direita.'].map(fixo => `Na <b>linha vermelha da falha</b>, abaixo do campo. ${fixo}`),
+    foto: ['E no <b>topo</b>, antes de Voltar ao painel.', 'E no <b>topo</b>, como botão de contorno.', 'E no <b>canto de baixo</b>, à direita (em janela estreita ele cai em cima de Minerar 3 frases: é o custo do canto).'].map(fixo => `No <b>aviso vermelho</b>, antes do ×. ${fixo}`),
+  };
+  const GUIA_DO_GESTO = {
+    longo: ' <b>Gesto ligado:</b> segure o botão de minerar por 3 s (o anel se fecha); soltar antes minera como hoje.',
+    'longo-curto': ' <b>Gesto ligado:</b> segure o botão de minerar por 1,5 s (o anel se fecha); soltar antes minera como hoje.',
+    duplo: ' <b>Gesto ligado:</b> duplo clique no botão de minerar reporta; por isso o clique simples agora espera 0,3 s antes de minerar.',
   };
   const COMO_ABRIU = {
     botao: 'Caixinha aberta com 1 clique.',
     popup: 'Caixinha aberta com 2 cliques: o ícone da extensão e Reportar.',
-    atalho: 'Caixinha aberta com 1 toque: {atalho}.',
-    menu: 'Caixinha aberta com 2 cliques: botão direito e o item do menu.',
+    atalho: 'Caixinha aberta com 1 toque: Alt+R.',
+    duplo: 'Caixinha aberta com um duplo clique no botão de minerar. Nada foi minerado.',
+    longo: 'Caixinha aberta segurando o botão de minerar. Nada foi minerado.',
     url: 'Caixinha aberta pela URL.',
   };
 
   const parametros = new URLSearchParams(location.search);
   const estado = {
-    tela: TELAS.some(t => t.id === parametros.get('tela')) ? parametros.get('tela') : 'video-falha',
-    p: ['a', 'b', 'c'].includes(parametros.get('p')) ? parametros.get('p') : 'a',
-    atalho: ATALHOS[parametros.get('atalho')] ? parametros.get('atalho') : 'r',
+    tela: TELAS.some(t => t.id === parametros.get('tela')) ? parametros.get('tela') : 'video',
+    v: ['1', '2', '3'].includes(parametros.get('v')) ? parametros.get('v') : '1',
+    gesto: GESTOS.includes(parametros.get('gesto')) ? parametros.get('gesto') : '',
   };
   const DE_PASSAGEM = ['minerar', 'parada', 'abrir', 'preso'].filter(nome => parametros.has(nome));
 
   const palco = document.getElementById('palco');
   const quadro = document.getElementById('tela');
   const escolhaDaTela = document.getElementById('escolha-tela');
-  const escolhaDoAtalho = document.getElementById('escolha-atalho');
+  const escolhaDoGesto = document.getElementById('escolha-gesto');
   const guia = document.getElementById('guia');
   const resultado = document.getElementById('resultado');
 
   for (const tela of TELAS) escolhaDaTela.add(new Option(tela.nome, tela.id));
 
-  const comAtalho = texto => texto.replaceAll('{atalho}', ATALHOS[estado.atalho].rotulo);
-
   function mostrar() {
     const tela = TELAS.find(t => t.id === estado.tela);
-    const consulta = new URLSearchParams({ p: estado.p, atalho: estado.atalho });
+    const noVideo = NO_VIDEO.includes(tela.id);
+    const consulta = new URLSearchParams({ v: estado.v });
+    if (noVideo && estado.gesto) consulta.set('gesto', estado.gesto);
     if (tela.extra) new URLSearchParams(tela.extra).forEach((valor, nome) => consulta.set(nome, valor));
     for (const nome of DE_PASSAGEM) consulta.set(nome, '1');
     palco.classList.toggle('palco--popup', Boolean(tela.popup));
@@ -198,26 +181,34 @@
     quadro.src = `${tela.arquivo}?${consulta}`;
 
     escolhaDaTela.value = estado.tela;
-    escolhaDoAtalho.value = estado.atalho;
-    document.querySelectorAll('[data-p]').forEach(botao => botao.setAttribute('aria-pressed', String(botao.dataset.p === estado.p)));
-    guia.innerHTML = comAtalho(GUIA[estado.p][estado.tela]);
+    escolhaDoGesto.value = estado.gesto;
+    // O gesto é no botão de minerar: só existe onde ele existe.
+    escolhaDoGesto.disabled = !noVideo;
+    const nomes = DESENHOS[tela.popup ? 'popup' : tela.arquivo === 'telas/video.html' ? 'video' : 'pagina'];
+    document.querySelectorAll('[data-v]').forEach((botao, i) => {
+      botao.textContent = nomes[i];
+      botao.setAttribute('aria-pressed', String(botao.dataset.v === estado.v));
+    });
+    const texto = GUIA[estado.tela];
+    guia.innerHTML = (Array.isArray(texto) ? texto[estado.v - 1] : texto) + (noVideo ? GUIA_DO_GESTO[estado.gesto] || '' : '');
     resultado.textContent = 'Toques até a caixinha abrir: ainda não abriu.';
     delete resultado.dataset.aberta;
-    history.replaceState(null, '', `?${new URLSearchParams({ ...estado, ...Object.fromEntries(DE_PASSAGEM.map(n => [n, '1'])) })}`);
+    const url = { tela: estado.tela, v: estado.v, ...(estado.gesto ? { gesto: estado.gesto } : {}), ...Object.fromEntries(DE_PASSAGEM.map(n => [n, '1'])) };
+    history.replaceState(null, '', `?${new URLSearchParams(url)}`);
   }
 
-  document.querySelectorAll('[data-p]').forEach(botao => botao.addEventListener('click', () => { estado.p = botao.dataset.p; mostrar(); }));
+  document.querySelectorAll('[data-v]').forEach(botao => botao.addEventListener('click', () => { estado.v = botao.dataset.v; mostrar(); }));
   // O ícone da extensão existe em qualquer página: ele abre o popup.
   document.getElementById('icone-da-extensao').addEventListener('click', () => {
     if (!TELAS.find(t => t.id === estado.tela).popup) estado.tela = 'popup';
     mostrar();
   });
   escolhaDaTela.addEventListener('change', () => { estado.tela = escolhaDaTela.value; mostrar(); });
-  escolhaDoAtalho.addEventListener('change', () => { estado.atalho = escolhaDoAtalho.value; mostrar(); });
+  escolhaDoGesto.addEventListener('change', () => { estado.gesto = escolhaDoGesto.value; mostrar(); });
 
   // O atalho vale mesmo com o foco na barra: a moldura repassa para a tela.
   document.addEventListener('keydown', evento => {
-    if (!ATALHOS[estado.atalho].casa(evento)) return;
+    if (!ATALHO.casa(evento)) return;
     evento.preventDefault();
     quadro.contentWindow.postMessage({ pmRelato: true, pedido: 'atalho' }, '*');
   });
@@ -235,7 +226,7 @@
     const dados = evento.data;
     if (!dados?.pmRelato || evento.source !== quadro.contentWindow) return;
     if (dados.pronta && palco.classList.contains('palco--popup')) quadro.style.height = `${Math.min(dados.altura, 600)}px`;
-    // A tela diz onde está o que interessa (o botão novo, o menu): o palco rola até lá.
+    // A tela diz onde está o que interessa (o botão novo): o palco rola até lá.
     if (dados.foco && palco.scrollWidth > palco.clientWidth + 1) {
       palco.scrollLeft = dados.foco.x + dados.foco.largura / 2 - palco.clientWidth / 2;
     }
@@ -249,7 +240,7 @@
     }
     if (dados.caixinha === 'aberta') {
       const popup = dados.origem === 'botao' && palco.classList.contains('palco--popup');
-      resultado.textContent = comAtalho(COMO_ABRIU[popup ? 'popup' : dados.origem] || '');
+      resultado.textContent = COMO_ABRIU[popup ? 'popup' : dados.origem] || '';
       resultado.dataset.aberta = '';
     } else if (dados.caixinha === 'enviada') {
       resultado.textContent = 'Relato enviado (de mentira). A caixinha fechou.';
