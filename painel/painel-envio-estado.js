@@ -73,7 +73,7 @@
     return Object.freeze({
       terminou: FINS.includes(cru.status),
       frases,
-      cartoes: { criados: cartoes.length ? criados : frases.enviadas.length - frases.jaEstavam.length, prontos, total: cartoes.length },
+      cartoes: { criados: cru.cards ? criados : frases.enviadas.length - frases.jaEstavam.length, prontos, total: cartoes.length },
     });
   }
 

@@ -38,6 +38,11 @@ const TABELA = [
     esperado: { terminou: false, frases: { enviadas: [], jaEstavam: [], naoEntraram: [1, 2, 3, 4] }, cartoes: { criados: 0, prontos: 0, total: 0 } },
   },
   {
+    caso: 'cards vazio (a Conexão ainda não criou nenhum): nenhum Cartão criado',
+    cru: { status: 'running', successfulPhraseIds: [1], cards: {} },
+    esperado: { terminou: false, frases: { enviadas: [1], jaEstavam: [], naoEntraram: [2, 3, 4] }, cartoes: { criados: 0, prontos: 0, total: 0 } },
+  },
+  {
     caso: 'Envio andando, sem cards',
     cru: { status: 'running', stage: 'generate_cards', successfulPhraseIds: [1] },
     esperado: { terminou: false, frases: { enviadas: [1], jaEstavam: [], naoEntraram: [2, 3, 4] }, cartoes: { criados: 1, prontos: 0, total: 0 } },
