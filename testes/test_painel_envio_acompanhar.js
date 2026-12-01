@@ -142,13 +142,18 @@ test('Apagar tudo encerra, grava só a marca, e o Envio que ainda estava sendo c
   assert.deepStrictEqual([mundo.remessa.foto().fase, mundo.remessa.foto().ativa, mundo.relogio.repeticoes()], ['parada', false, []]);
 
   const noMeio = await montar();
+  let soltar;
+  const segurada = new Promise(resolve => { soltar = resolve; });
+  noMeio.anki.responderSempre('/jobs', async corpo => { await segurada; return json(201, { jobId: corpo.jobId, status: 'queued' }); });
   const enviando = noMeio.remessa.enviar(frases(1, 2));
+  await adiante();
   await noMeio.remessa.esquecer();
+  soltar();
   await enviando;
   await adiante();
-  assert.strictEqual(noMeio.anki.pedidos('/jobs'), 1);
+  assert.deepStrictEqual([noMeio.anki.pedidos('/jobs'), noMeio.anki.pedidos('/jobs/list')], [1, 0]);
   assert.deepStrictEqual(gravadoDe(noMeio), { envios: [], apagarFrases: true });
-  assert.strictEqual(noMeio.remessa.foto().ativa, false);
+  assert.deepStrictEqual([noMeio.remessa.foto().ativa, noMeio.relogio.repeticoes()], [false, []]);
 });
 
 test('fechar o progresso: com Envio andando só fecha; sem nenhum job esquece a Remessa', async () => {
@@ -232,7 +237,7 @@ test('Usar a minha chave passa pelo Envio acompanhado: ok, sem chave na Conexão
   assert.strictEqual(mundo.anki.pedidos('/jobs/get'), 0);
 });
 
-test('o Resumo pede tentar de novo o Idioma: o que não entrou vira um Envio novo e o resto segue como estava', async () => {
+test('o Resumo pede tentar de novo o Idioma: o Envio que a Conexão retoma volta para a fila', async () => {
   const mundo = await comEnvios(1, 3);
   mundo.anki.mudar('u1', { status: 'partial', lastError: 'generation_error', successfulPhraseIds: [1], failedPhraseIds: [3], cards: { '1-0': { status: 'added' } } });
   await mundo.relogio.passar(DOIS_SEGUNDOS);
@@ -243,9 +248,22 @@ test('o Resumo pede tentar de novo o Idioma: o que não entrou vira um Envio nov
   await mundo.remessa.fecharOResumo('en');
   await adiante();
   assert.strictEqual(mundo.mudancas[0][0], Remessa.MUDANCA.ABRIR);
-  assert.deepStrictEqual(mundo.anki.pedidos('/jobs/retry'), 1);
-  assert.deepStrictEqual(mundo.remessa.foto().envios.map(i => [i.envio.ids, i.situacao.estado]), [[[1], 'naFila'], [[3], 'naFila']]);
+  assert.strictEqual(mundo.anki.pedidos('/jobs/retry'), 1);
+  assert.deepStrictEqual(situacoes(mundo), [['u1', 'naFila']]);
   assert.strictEqual(mundo.remessa.foto().fase, 'acompanhando');
+});
+
+test('o Resumo pede tentar de novo o Idioma de um Envio que a Conexão não retoma: o que não entrou vira um Envio novo', async () => {
+  const mundo = await comEnvios(1, 3);
+  mundo.anki.mudar('u1', { status: 'partial', wiped: true, successfulPhraseIds: [1], failedPhraseIds: [3], cards: { '1-0': { status: 'added' } } });
+  await mundo.relogio.passar(DOIS_SEGUNDOS);
+  mundo.remessa.resumir();
+  await mundo.remessa.fecharOResumo('en');
+  await adiante();
+  assert.strictEqual(mundo.anki.pedidos('/jobs/retry'), 0);
+  assert.deepStrictEqual(mundo.anki.corposDe('/jobs').slice(-1).map(c => [c.jobId, c.entries.map(e => e.phraseId)]), [['u2', [3]]]);
+  assert.deepStrictEqual(mundo.remessa.foto().envios.map(i => [i.envio.ids, i.situacao.estado]), [[[1], 'emParte'], [[3], 'naFila']]);
+  assert.deepStrictEqual(gravadoDe(mundo).envios.map(e => [e.id, e.ids, e.jobId]), [['u1', [1], 'u1'], ['u2', [3], 'u2']]);
 });
 
 test('o Resumo respondido sem tentar de novo esquece a Remessa', async () => {

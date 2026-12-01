@@ -71,6 +71,7 @@
   <script src="painel-envio-parado.js">
   <script src="painel-envio-limite.js">
   <script src="painel-envio-apagar.js">
+  <script src="painel-remessa.js">
   <script src="painel-envio-resumo.js">
   <script src="painel-envio.js">
   <script src="painel-anki-primeira-conexao.js">
