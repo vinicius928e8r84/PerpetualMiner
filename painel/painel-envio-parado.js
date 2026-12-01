@@ -3,15 +3,12 @@
 (function (raiz) {
   const { textoDaVoz, ConexaoAnki, AbrirOAnki, Veio } = raiz;
   const { DESFECHO } = AbrirOAnki;
-  const FIM = ['completed', 'partial', 'failed'];
-  const ENVIADO = ['added', 'duplicate'];
   const abrindo = new Set();
   const naoAbriu = new Map();
 
-  function contagem(estado) {
-    const cartoes = Object.values(estado?.cards || {});
-    if (!cartoes.length) return null;
-    return { n: cartoes.filter(c => ENVIADO.includes(c.status)).length, total: cartoes.length };
+  function contagem(envio, estado) {
+    const { prontos, total } = raiz.DesfechoDoEnvio.de(envio, estado).cartoes;
+    return total ? { n: prontos, total } : null;
   }
 
   function porQueNaoAbriu(jobId) {
@@ -20,7 +17,7 @@
   }
 
   function motivo(envio, estado) {
-    const dos = contagem(estado);
+    const dos = contagem(envio, estado);
     return [
       dos ? textoDaVoz('ENV-18.contagem', dos) : '',
       textoDaVoz(abrindo.has(envio.jobId) ? 'ENV-16.abrindo' : 'ENV-18.continua'),
@@ -81,12 +78,11 @@
   }
 
   const conexaoCaiu = () => ConexaoAnki.situacao() === ConexaoAnki.SITUACAO.DESLIGADA && ConexaoAnki.jaConectou();
-  const terminou = estado => FIM.includes(estado?.status);
 
   function pedido(envio, estado) {
     const desligada = conexaoCaiu();
     if (!envio.jobId || !desligada) return null;
-    if (terminou(estado)) return null;
+    if (raiz.DesfechoDoEnvio.de(envio, estado).terminou) return null;
     return {
       motivo: motivo(envio, estado),
       rotulo: textoDaVoz('ENV-13.continuar'),

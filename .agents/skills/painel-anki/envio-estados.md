@@ -1,6 +1,6 @@
 # The Envio's state machines (`painel-envio-estado.js`, `lib/envio-gravado.js`)
 
-Three pure pieces, no screen, proven without a browser by `node testes/test_estado_do_envio.js`; on screen by `e2e/tests/painel-envio-estados.spec.js`. A fourth piece, beside them, follows one Envio (`EnvioAcompanhado`, last item).
+Three pure pieces, no screen, proven without a browser by `node testes/test_estado_do_envio.js` (and `node testes/test_desfecho_do_envio.js` for the outcome below); on screen by `e2e/tests/painel-envio-estados.spec.js`. A fourth piece, beside them, follows one Envio (`EnvioAcompanhado`, last item).
 
 - **What one Envio is now: `SituacaoDoEnvio.situacaoDoEnvio(envio, job, { desconhecido, ankiFechado, agora })`.** One state from a closed list, in
   this order of precedence: `criando` (the `POST /jobs` has no answer yet: the card says “Enviando o pedido”, ENV-24, with no “etapa N de 7”,
@@ -9,6 +9,13 @@ Three pure pieces, no screen, proven without a browser by `node testes/test_esta
   `naoConcluido` (with `motivo`, the `lastError`), `parado` (Anki closed, #151), `esperando` (`espera`: plan, cap, other profile, missing profile, the
   Anki after 5 min), `naFila`, `andando`. `painel-envio-cartao.js` only draws the state (`pedidoDoCartao` is a `switch` on it); `painel-envio.js`
   asks it `terminou`, `retomavel` and `foraDoResumo`. A new state enters there, with its line in the test, not as one more `if` in the card.
+- **What came of an Envio: `DesfechoDoEnvio.de(envio, rawState)` (`.terminou`, `.frases`, `.cartoes`).** The one place that reads the Conexão's raw
+  state (`status`, `cards`, `successfulPhraseIds`, `failedPhraseIds`, `duplicatePhraseIds`). `terminou`: `status` is one of `FINS` (`completed`,
+  `partial`, `failed`). `frases`: `enviadas` (in `successfulPhraseIds` and not in `failedPhraseIds`; includes the ones that were already there),
+  `jaEstavam` (enviada and in `duplicatePhraseIds`), `naoEntraram` (every other id). `cartoes`: `criados` (only `added`; without `cards`, the
+  new enviadas), `prontos` (`added` or `duplicate`: the “n de total” of the Envio parado and the “faltam” of the plan limit) and `total`.
+  The summary (`contagemPorIdioma`), `painel-envio-parado.js`, `painel-envio-limite.js` and `recriar` (`naoEntraram`) only read it; no other
+  file keeps its own list of ends or of counted statuses.
 - **Why an Envio did not conclude: `SituacaoDoEnvio.doCodigo(lastError)`.** One table for the card, the summary block and the Boas-vindas
   (`painel-boas-vindas-envio.js`): the sentence (`fala`; `noPainel` when the panel says it differently, `null` when it says nothing) and the help
   (`AJUDA`: Tentar de novo, Trocar a chave, Usar a chave, Gerenciar uso, and `escolherQuemPaga` for `chatgpt_signed_out`: the ChatGPT login

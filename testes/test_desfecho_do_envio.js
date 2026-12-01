@@ -9,7 +9,6 @@ const { DesfechoDoEnvio } = globalThis.PerpetualMiner;
 const cartao = (frase, status) => ({ phraseId: frase, status, error: null });
 const IDS = [1, 2, 3, 4];
 
-// Cada linha: o que a Conexão devolveu (cru) e o desfecho esperado, escrito à mão.
 const TABELA = [
   {
     caso: 'tudo entrou, sem cards (Frases vindas do Histórico)',
