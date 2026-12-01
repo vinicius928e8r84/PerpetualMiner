@@ -315,19 +315,8 @@
     return bloco;
   }
 
-  const comoNumeros = lista => new Set((lista || []).map(Number));
-
-  function conjuntos(estado) {
-    return { sucesso: comoNumeros(estado.successfulPhraseIds), falha: comoNumeros(estado.failedPhraseIds), dup: comoNumeros(estado.duplicatePhraseIds) };
-  }
-
-  function naoEntrou(envio, estado) {
-    const { sucesso, falha } = conjuntos(estado);
-    return envio.ids.filter(id => !sucesso.has(Number(id)) || falha.has(Number(id)));
-  }
-
   async function recriar(remessa, envio, estado, criar) {
-    const resto = naoEntrou(envio, estado);
+    const resto = raiz.DesfechoDoEnvio.de(envio, estado).frases.naoEntraram;
     if (!resto.length) return;
     const novo = { id: crypto.randomUUID(), lang: envio.lang, ids: resto, jobId: null, criadoEm: Date.now(), falhaAoCriar: null };
     envio.ids = envio.ids.filter(id => !resto.includes(id));
@@ -335,5 +324,5 @@
     await criar(novo);
   }
 
-  raiz.CartaoDoEnvio = Object.freeze({ ETAPAS, IDIOMA_DO_LANG, nomeDoIdioma, botao, elemento, montarBlocoDoResumo, criar, conjuntos, recriar });
+  raiz.CartaoDoEnvio = Object.freeze({ ETAPAS, IDIOMA_DO_LANG, nomeDoIdioma, botao, elemento, montarBlocoDoResumo, criar, recriar });
 })(globalThis.PerpetualMiner = globalThis.PerpetualMiner || {});

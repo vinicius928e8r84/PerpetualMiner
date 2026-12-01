@@ -5,7 +5,6 @@
   const { elemento } = Veio;
   const { SITUACAO } = ConexaoAnki;
   const AVISO_A_PARTIR_DE = 0.8;
-  const FIM = ['completed', 'partial', 'failed'];
 
   const porId = id => document.getElementById(id);
   let dados = null;
@@ -115,7 +114,7 @@
   raiz.TetoDoMes = Object.freeze({ atualizar: ler });
   document.addEventListener('DOMContentLoaded', iniciar);
 
-  const noTeto = estado => estado?.waiting?.reason === 'monthly_cap' && !FIM.includes(estado.status);
+  const noTeto = (envio, estado) => estado?.waiting?.reason === 'monthly_cap' && !raiz.DesfechoDoEnvio.de(envio, estado).terminou;
 
   function verCustos() {
     document.querySelectorAll('.veio-scrim:not([hidden]) .veio-modal__fechar').forEach(fechar => fechar.click());
@@ -123,7 +122,7 @@
   }
 
   function pedido(envio, estado) {
-    if (!noTeto(estado)) return null;
+    if (!noTeto(envio, estado)) return null;
     return {
       motivo: [textoDaVoz('ENV-21.pausado'), textoDaVoz('ENV-21.continua')],
       acoes: [{ rotulo: textoDaVoz('ENV-21.custos'), foco: 'ver-custos', aoUsar: verCustos }],

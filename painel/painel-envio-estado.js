@@ -7,7 +7,7 @@
   });
   const ESPERA = Object.freeze({ PLANO: 'plano', TETO: 'teto', OUTRO_PERFIL: 'outroPerfil', PERFIL_SUMIU: 'perfilSumiu', ANKI: 'anki' });
   const ESPERA_DO_MOTIVO = Object.freeze({ plan_limit: ESPERA.PLANO, monthly_cap: ESPERA.TETO, other_profile: ESPERA.OUTRO_PERFIL, profile_missing: ESPERA.PERFIL_SUMIU });
-  const FIM = Object.freeze({ completed: ESTADO.CONCLUIDO, partial: ESTADO.EM_PARTE, failed: ESTADO.NAO_CONCLUIDO });
+  const FINS = Object.freeze(['completed', 'partial', 'failed']);
   const ESPERA_ATE_ORIENTAR_MS = 5 * 60 * 1000;
   const FRASES_APAGADAS = 'frases_apagadas';
 
@@ -22,7 +22,7 @@
   function situacaoDoFim({ status = 'queued', lastError, wiped } = {}) {
     if (lastError === FRASES_APAGADAS) return { estado: ESTADO.APAGADO };
     if (status === 'completed') return { estado: ESTADO.CONCLUIDO };
-    if (FIM[status]) return { estado: FIM[status], motivo: lastError || null, ...(wiped ? { apagadas: true } : {}) };
+    if (FINS.includes(status)) return { estado: status === 'partial' ? ESTADO.EM_PARTE : ESTADO.NAO_CONCLUIDO, motivo: lastError || null, ...(wiped ? { apagadas: true } : {}) };
     return null;
   }
 
@@ -57,30 +57,39 @@
 
   const comoNumeros = lista => new Set((lista || []).map(Number));
 
+  function desfechoDoEnvio(envio, estado) {
+    const cru = estado || {};
+    const [sucesso, falha, dup] = [cru.successfulPhraseIds, cru.failedPhraseIds, cru.duplicatePhraseIds].map(comoNumeros);
+    const entrou = id => sucesso.has(Number(id)) && !falha.has(Number(id));
+    const ids = envio.ids || [];
+    const frases = {
+      enviadas: ids.filter(entrou),
+      jaEstavam: ids.filter(id => entrou(id) && dup.has(Number(id))),
+      naoEntraram: ids.filter(id => !entrou(id)),
+    };
+    const cartoes = Object.values(cru.cards || {});
+    const criados = cartoes.filter(cartao => cartao.status === 'added').length;
+    const prontos = cartoes.filter(cartao => cartao.status === 'added' || cartao.status === 'duplicate').length;
+    return Object.freeze({
+      terminou: FINS.includes(cru.status),
+      frases,
+      cartoes: { criados: cru.cards ? criados : frases.enviadas.length - frases.jaEstavam.length, prontos, total: cartoes.length },
+    });
+  }
+
+  raiz.DesfechoDoEnvio = Object.freeze({ FINS, de: desfechoDoEnvio });
+
   const novoIdioma = envio => ({ lang: envio.lang, baralho: envio.baralho, total: 0, enviadas: [], duplicadas: [], falhas: 0, cartoes: 0 });
-
-  function desfechoDaFrase(id, { sucesso, falha, dup }) {
-    if (!sucesso.has(Number(id)) || falha.has(Number(id))) return 'falhas';
-    return dup.has(Number(id)) ? 'duplicadas' : 'enviadas';
-  }
-
-  function cartoesCriados(estado, frasesEnviadas) {
-    if (!estado.cards) return frasesEnviadas;
-    return Object.values(estado.cards).filter(cartao => cartao.status === 'added').length;
-  }
 
   function somarOEnvio(idioma, envio, estado) {
     idioma.baralho = idioma.baralho || envio.baralho;
     idioma.total += envio.ids.length;
     idioma.codigo ||= estado.lastError;
-    const [sucesso, falha, dup] = [estado.successfulPhraseIds, estado.failedPhraseIds, estado.duplicatePhraseIds].map(comoNumeros);
-    const antes = idioma.enviadas.length;
-    for (const id of envio.ids) {
-      const desfecho = desfechoDaFrase(id, { sucesso, falha, dup });
-      if (desfecho === 'falhas') idioma.falhas += 1;
-      else idioma[desfecho].push(id);
-    }
-    idioma.cartoes += cartoesCriados(estado, idioma.enviadas.length - antes);
+    const { frases, cartoes } = desfechoDoEnvio(envio, estado);
+    idioma.falhas += frases.naoEntraram.length;
+    idioma.duplicadas.push(...frases.jaEstavam);
+    idioma.enviadas.push(...frases.enviadas.filter(id => !frases.jaEstavam.includes(id)));
+    idioma.cartoes += cartoes.criados;
   }
 
   function contagemPorIdioma(envios, situacaoDe, estadoDoJob) {
