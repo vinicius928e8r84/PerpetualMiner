@@ -7,7 +7,6 @@ const { ehDocumentacao } = require('./so-documentacao.js');
 
 const LINHAS_DE_BASE = ['scripts/regras/linha-de-base.json', 'scripts/regras/linha-de-base-sem-comentario.json'];
 const ehLinhaDeBase = arquivo => LINHAS_DE_BASE.includes(arquivo);
-const SECAO_DA_CATRACA = 'sem-comentario';
 const COM_ACORN = /\.(js|mjs|cjs)$/;
 const COM_TOKENIZE = /\.py$/;
 const COM_TEXTO = /\.(css|html|sh|ya?ml)$|^scripts\/ganchos\/[^./]+$/;
