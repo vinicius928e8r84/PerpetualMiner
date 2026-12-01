@@ -36,9 +36,9 @@ Resultado esperado no commit de sincronia:
 
 ```
 foto-e-painel: 1320 ordens, 0 contraexemplos → PASSOU
-carregar-com-conta: 994 ordens, 0 contraexemplos → PASSOU
-legenda-e-painel: 72 ordens, 0 contraexemplos → PASSOU
-legenda-repetida: 6 ordens, 0 contraexemplos → PASSOU
+carregar-com-conta: 1710 ordens, 0 contraexemplos → PASSOU
+legenda-e-painel: 222 ordens, 0 contraexemplos → PASSOU
+legenda-repetida: 8 ordens, 0 contraexemplos → PASSOU
 ```
 
 `variantes.py` quebra o código real de 6 jeitos, roda o explorador com `--um` e devolve cada arquivo (confira `git status` no fim):
@@ -73,7 +73,8 @@ Bug real ou erro do modelo? Erro do modelo quando: um ator falha com `TypeError`
 |---|---|
 | `lib/historico.js` inteiro (`mudar`, `OPERACOES` com `acrescentarSe`, `proximoId`, `criar`) | rodado como está, no SW e na página |
 | `background.js` `minerar` | cenários com `SW foto` |
-| `lib/mineracao-automatica-decisao.js` `candidata`, e `background.js` `handleMineracaoAutomaticaCandidate` e `minerar` (`soSe`) | `SW legenda`; `getAutoKeywordVocabulary` é trocado por um que devolve o Vocabulário com `barely`; a duplicata é conferida em `Historico.acrescentarSe`, sob a tranca |
+| `lib/mineracao-automatica-decisao.js` `candidata`, e `background.js` `handleMineracaoAutomaticaCandidate` e `minerar` (`soSe`) | `SW legenda`; `getAutoKeywordVocabulary` é trocado por um que devolve o Vocabulário com `barely`, `never` e `saw`, e o Nível do inglês é o Avançado; a vaga do dia é tomada em `MineracaoDoDia.minerarSeCouber`, sob a tranca `pm-dia` por fora e a `pm-historico` por dentro; a duplicata é conferida em `Historico.acrescentarSe`, sob a tranca |
+| `lib/mineracao-do-dia.js` `criar` (`minerarSeCouber`) | rodado como está, só pelo `SW legenda`; os testes dele estão em `testes/test_mineracao_do_dia.js` e `testes/test_mineracao_automatica_limite_do_dia.js` |
 | `background.js` `chromeGet`/`chromeSet` 487-495 | rodado como está |
 | `lib/sincronizacao.js` `carregar` 349-406, `juntarMarcas` 320-347 | `Sync carregar`, com uma nuvem falsa imediata |
 | `painel.js` 838 (`Historico.editar`), 1005 (`Historico.apagar`), 1148 (`Historico.marcarEnviadas`) | os atores do Painel chamam a mesma biblioteca; o `painel.js` não é carregado |

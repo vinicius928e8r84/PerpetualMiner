@@ -132,7 +132,7 @@ function montar(mundo) {
   const locks = trancas(mundo);
   const sw = contexto(mundo, locks);
   fonte('background.js').script.runInContext(sw);
-  sw.getAutoKeywordVocabulary = async () => ({ available: true, words: new Set(['barely']), terms: new Set(), wordInfo: new Map([['barely', { status: 'new' }]]), termInfo: new Map() });
+  sw.getAutoKeywordVocabulary = async () => ({ available: true, words: new Set(['barely', 'never', 'saw']), terms: new Set(), wordInfo: new Map([['barely', { status: 'new' }]]), termInfo: new Map() });
   const pagina = contexto(mundo, locks);
   fonte('lib/historico.js').script.runInContext(pagina);
   fonte('lib/nuvem-do-firestore.js').script.runInContext(pagina);
@@ -254,14 +254,14 @@ const f1 = { id: 1, texto: 'He barely made it to the station.', data: '18/11/202
 const f2 = { id: 2, texto: 'Let us call it a day.', data: '18/11/2026', streaming: 'netflix', idioma: 'Inglês' };
 const FOTO = 'The ferry left the harbour.';
 const LEGENDA = 'I never saw it coming.';
-const ajustes = { pm_auto_miner_settings: { en: { enabled: true, dailyLimit: 20 }, ru: { enabled: false, dailyLimit: 20 } } };
+const ajustes = { pm_auto_miner_settings: { en: { enabled: true, dailyLimit: 20 }, ru: { enabled: false, dailyLimit: 20 } }, ankiBridgePresets: { en: { nivel: 'avancado' } } };
 
 const foto = { nome: 'SW foto', rodar: ({ sw }) => sw.minerar({
   texto: FOTO, origem: 'livro', contexto: null, idioma: 'Inglês', extras: { keywords: ['harbour@3'], autoKeyword: false },
 }, { comNuvem: false }),
 ops: [{ tipo: 'acrescentar', frase: { texto: FOTO, keywords: ['harbour@3'] } }] };
 const legenda = nome => ({ nome, rodar: ({ sw }) => sw.handleMineracaoAutomaticaCandidate({ texto: LEGENDA, lang: 'en', origem: 'netflix' }),
-  ops: [{ tipo: 'acrescentarSeNova', frase: { texto: LEGENDA, keywords: ['coming@8', '|', 'never@2'] } }] });
+  ops: [{ tipo: 'acrescentarSeNova', frase: { texto: LEGENDA, keywords: ['coming@8'] } }] });
 const palavra = { nome: 'Painel Palavra', rodar: ({ painel }) => painel.Historico.editar(1, { keywords: ['barely@2'] }),
   ops: [{ tipo: 'editar', ids: [1], campos: { keywords: ['barely@2'] } }] };
 const apagar = { nome: 'Painel Apagar', rodar: ({ painel }) => painel.Historico.apagar([2]), ops: [{ tipo: 'apagar', ids: [2] }] };
