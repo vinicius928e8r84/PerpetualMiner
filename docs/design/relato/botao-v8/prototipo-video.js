@@ -1,40 +1,37 @@
 /*
-  PROTÓTIPO DESCARTÁVEL (#958, v8, rodada 2). Não é código da extensão e não vai para a main.
+  PROTÓTIPO DESCARTÁVEL (#958, v8, rodada 3). Não é código da extensão e não vai para a main.
 
   O overlay de verdade (overlay/overlay.js, sem mudança nenhuma) numa página de vídeo de mentira, com a
-  mistura por cima: Reportar dentro do aviso de erro e um lugar fixo que só aparece com o mouse no botão
-  de minerar ou logo depois de minerar. A URL escolhe o que acontece ao minerar:
+  mistura por cima: Reportar dentro do aviso de erro (sem a tecla) e o Ícone que abre, o desenho que o dono
+  escolheu na rodada 2, em três variações (?v=1 A acima do botão, 2 B selo no botão, 3 C sempre à vista).
+  Sem gesto no botão de minerar. A URL escolhe o que acontece ao minerar:
     (nada)        a mineração dá certo (ou minera a frase errada: o erro disfarçado de acerto)
     ?falha=1      a mineração falha e avisa (MIN-03)
     ?mudo=1       a mineração não reage: nenhum aviso na hora
-    ?semoverlay=1 site sem suporte: o botão de minerar nem aparece
-  o desenho do lugar fixo (?v=1 etiqueta, 2 ícone que abre, 3 gaveta) e o gesto no botão de minerar
-  (?gesto=duplo, longo = segurar 3 s, longo-curto = segurar 1,5 s).
+    ?semoverlay=1 site sem suporte: o botão de minerar nem aparece, e a extensão sugere mandar como bug
 */
 window.PrototipoDoVideo = function (p) {
   'use strict';
 
-  const { el, icone, kbd, parametros, DESENHO, ATALHO } = p;
+  const { el, icone, parametros, DESENHO } = p;
   const { Overlay, textoDaVoz } = PerpetualMiner;
   const FALHA = parametros.has('falha');
   const MUDO = parametros.has('mudo');
   const SEM_OVERLAY = parametros.has('semoverlay');
-  const GESTO = parametros.get('gesto');
-  const SEGURAR_EM_MS = { longo: 3000, 'longo-curto': 1500 }[GESTO];
-  // Para o duplo clique não minerar antes, o clique simples espera para ver se vem o segundo.
-  const ESPERA_DO_SEGUNDO_CLIQUE_EM_MS = 300;
   // O overlay percebe sozinho que a mineração ficou sem resposta e avisa (comportamento novo).
   const ESPERA_DA_RESPOSTA_EM_MS = 2500;
-  const DICA_DO_GESTO = { duplo: 'Duplo clique: reportar', longo: 'Segure 3 s: reportar', 'longo-curto': 'Segure 1,5 s: reportar' }[GESTO];
+  // Site sem suporte: a sugestão aparece um instante depois de a página carregar, uma vez por site.
+  const SUGESTAO_EM_MS = 1200;
   let sombra = null;
   let pm = null;
+  let sugestaoAberta = false;
 
   const falhar = (titulo, dica) => Overlay.mostrar({ tipo: 'erro', icone: 'alerta', titulo, dica });
 
   function minerar() {
     const legenda = document.getElementById('legenda');
     // Hoje a extensão já responde assim quando não acha vídeo com legenda na página.
-    if (SEM_OVERLAY) return falhar(textoDaVoz('MIN-10.titulo'), textoDaVoz('MIN-10.dica'));
+    if (SEM_OVERLAY) return sugerirSemSuporte();
     if (MUDO) {
       setTimeout(() => falhar('A mineração não respondeu', 'Conte o que aconteceu.'), ESPERA_DA_RESPOSTA_EM_MS);
       return undefined;
@@ -55,76 +52,34 @@ window.PrototipoDoVideo = function (p) {
     });
   }
 
-  // ---------- os dois gestos que o dono quis testar no botão de minerar ----------
+  // ---------- site sem suporte: a extensão percebe e já sugere mandar como bug ----------
 
-  let engolirOClique = false;
-  let segundoClique = null;
-
-  function clicarEmMinerar() {
-    if (engolirOClique) {
-      engolirOClique = false;
-      return;
-    }
-    if (GESTO !== 'duplo') {
-      minerar();
-      return;
-    }
-    if (segundoClique) {
-      clearTimeout(segundoClique);
-      segundoClique = null;
-      p.abrir('duplo');
-      return;
-    }
-    segundoClique = setTimeout(() => {
-      segundoClique = null;
-      minerar();
-    }, ESPERA_DO_SEGUNDO_CLIQUE_EM_MS);
+  // A página tem um vídeo, mas o site não está na lista dos que a extensão lê. Em vez de calar, o aviso
+  // do canto sugere mandar como bug, com o endereço já escrito. Fica até a pessoa enviar ou fechar.
+  function sugerirSemSuporte() {
+    if (sugestaoAberta) return undefined;
+    sugestaoAberta = true;
+    window.PilulaDoPrototipo.parada = true;
+    return Overlay.mostrar({ tipo: 'info', icone: 'info', titulo: 'Este site ainda não tem suporte', dica: 'Mande como bug e a gente olha.' });
   }
 
-  // Segurar: um anel se fecha em volta do botão; soltar antes minera como hoje.
-  function ligarOSegurar(botao) {
-    const anel = el('span', 'pm-anel');
-    anel.innerHTML = '<svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="26"/></svg>';
-    botao.append(anel);
-    botao.style.setProperty('--segurar', `${SEGURAR_EM_MS}ms`);
-    let relogio = null;
-    const soltar = () => {
-      clearTimeout(relogio);
-      relogio = null;
-      botao.classList.remove('pm-botao--segurando');
-    };
-    botao.addEventListener('pointerdown', evento => {
-      if (evento.button !== 0) return;
-      soltar();
-      engolirOClique = false;
-      botao.classList.add('pm-botao--segurando');
-      relogio = setTimeout(() => {
-        soltar();
-        engolirOClique = true;
-        p.abrir('longo');
-      }, SEGURAR_EM_MS);
-    });
-    for (const tipo of ['pointerup', 'pointerleave', 'pointercancel']) botao.addEventListener(tipo, soltar);
-    // Segurar o botão por muito tempo abre o menu do navegador em tela de toque.
-    botao.addEventListener('contextmenu', evento => evento.preventDefault());
+  function fecharASugestao() {
+    sugestaoAberta = false;
+    window.PilulaDoPrototipo.parada = false;
+    // O overlay não tem "fechar" público: o protótipo fecha a pílula à mão.
+    sombra.querySelector('.pm-pilula').classList.remove('pm-pilula--aberta');
+    sombra.querySelector('.pm-estado').replaceChildren();
   }
 
-  // ---------- o lugar fixo, em três desenhos ----------
+  // ---------- o lugar fixo: o Ícone que abre, em três variações ----------
 
   function montarOLugarFixo(pilula) {
-    const nome = `${p.NOME_FIXO} (${ATALHO.rotulo})`;
-    let fixo;
-    if (DESENHO === '1') {
-      // 1 · Etiqueta: ícone e nome, acima do botão de minerar.
-      fixo = p.botaoDeRelatar('pm-fixo pm-fixo--etiqueta', icone('relato', ''), p.NOME_CURTO);
-    } else if (DESENHO === '2') {
-      // 2 · Ícone que abre: só o ícone; o nome e a tecla saem dele quando o mouse chega.
-      fixo = p.botaoDeRelatar('pm-fixo pm-fixo--icone', icone('relato', ''), el('span', 'pm-fixo__nome', p.NOME_FIXO, kbd(ATALHO.rotulo)));
-    } else {
-      // 3 · Gaveta: a pílula do botão de minerar abre para o lado, como já faz para os avisos.
-      fixo = el('div', 'pm-gaveta', p.botaoDeRelatar('pm-relatar pm-relatar--calmo', icone('relato', ''), p.NOME_FIXO, kbd(ATALHO.rotulo)));
-    }
-    (fixo.matches('button') ? fixo : fixo.firstChild).setAttribute('aria-label', nome);
+    // O nome muda conforme a hora: com o mouse, "Reportar bug"; logo depois de minerar, a pergunta.
+    const nome = el('span', 'pm-fixo__nome',
+      el('span', 'pm-fixo__nome-mouse', p.NOME_FIXO),
+      el('span', 'pm-fixo__nome-depois', 'Frase errada? Reportar'));
+    const fixo = p.botaoDeRelatar(`pm-fixo pm-fixo--icone pm-fixo--v${DESENHO}`, icone('relato', ''), nome);
+    fixo.setAttribute('aria-label', p.NOME_FIXO);
     if (parametros.has('preso')) fixo.classList.add('pm-fixo--preso');
     pilula.append(fixo);
   }
@@ -133,7 +88,7 @@ window.PrototipoDoVideo = function (p) {
     Overlay.definirRotulo(textoDaVoz('MIN-07.comAtalho', { atalho: 'Alt+S' }), { nome: textoDaVoz('MIN-07.semAtalho'), tecla: 'Alt+S' });
     // Sem container, o overlay fica "livre": sem botão, só o aviso no canto quando há o que dizer.
     Overlay.mostrarBotao(SEM_OVERLAY ? null : document.getElementById('player'));
-    Overlay.aoClicar(clicarEmMinerar);
+    Overlay.aoClicar(minerar);
     document.addEventListener('keydown', evento => {
       if (evento.altKey && !evento.shiftKey && !evento.ctrlKey && evento.code === 'KeyS') {
         evento.preventDefault();
@@ -146,7 +101,6 @@ window.PrototipoDoVideo = function (p) {
     pm = sombra.querySelector('.pm');
     const pilula = sombra.querySelector('.pm-pilula');
     const estado = sombra.querySelector('.pm-estado');
-    const botao = sombra.querySelector('.pm-botao');
     pm.dataset.desenho = DESENHO;
 
     // O aviso não some enquanto o mouse ou o foco está nele (a extensão de verdade precisaria fazer o mesmo).
@@ -156,33 +110,48 @@ window.PrototipoDoVideo = function (p) {
     pilula.addEventListener('focusin', segurar(true));
     pilula.addEventListener('focusout', segurar(false));
 
-    // Com erro, Reportar entra no próprio aviso. Com acerto, o lugar fixo aparece sozinho enquanto o
-    // aviso de "Frase minerada" está na tela: é a hora de dizer que a frase veio errada.
+    // Com erro, Reportar entra no próprio aviso, sem a tecla. Com acerto, o lugar fixo aparece sozinho
+    // enquanto o aviso de "Frase minerada" está na tela: é a hora de dizer que a frase veio errada.
+    // No site sem suporte, a sugestão ganha "Enviar como bug" e um ×.
     new MutationObserver(() => {
       const aberta = pilula.classList.contains('pm-pilula--aberta');
       const erro = aberta && pilula.classList.contains('pm-pilula--erro');
       if (erro && !estado.querySelector('.pm-relatar')) {
-        estado.append(p.botaoDeRelatar('pm-relatar', icone('relato', ''), p.NOME_CURTO, kbd(ATALHO.rotulo)));
+        estado.append(p.botaoDeRelatar('pm-relatar', icone('relato', ''), p.NOME_CURTO));
       }
+      if (sugestaoAberta && aberta && !estado.querySelector('.pm-relatar')) {
+        const enviar = p.botaoDeRelatar('pm-relatar pm-relatar--sugestao', icone('relato', ''), p.NOME_SEM_SUPORTE);
+        enviar.dataset.semSuporte = 'sim';
+        const fechar = el('button', 'pm-sugestao-fechar', icone('fechar', ''));
+        fechar.setAttribute('aria-label', 'Agora não');
+        fechar.title = 'Agora não';
+        fechar.addEventListener('click', fecharASugestao);
+        estado.append(enviar, fechar);
+        pilula.classList.add('pm-pilula--sugestao');
+      }
+      if (!aberta) pilula.classList.remove('pm-pilula--sugestao');
       const agradecendo = estado.textContent.startsWith('Relato enviado');
-      pm.classList.toggle('pm--falou', Boolean(estado.childElementCount) && !erro && !agradecendo);
+      pm.classList.toggle('pm--falou', Boolean(estado.childElementCount) && !erro && !agradecendo && !sugestaoAberta);
     }).observe(estado, { childList: true });
 
-    if (SEM_OVERLAY) return;
+    if (SEM_OVERLAY) {
+      setTimeout(sugerirSemSuporte, SUGESTAO_EM_MS);
+      return;
+    }
     montarOLugarFixo(pilula);
-    if (SEGURAR_EM_MS) ligarOSegurar(botao);
-    if (DICA_DO_GESTO) sombra.querySelector('.pm-dica')?.append(el('span', 'pm-dica-relato', DICA_DO_GESTO));
   }
 
-  function montarCaixinha() {
+  function montarCaixinha({ semSuporte = false } = {}) {
+    if (sugestaoAberta) fecharASugestao();
     const fechar = el('button', 'veio-botao-icone', icone('fechar', ''));
     fechar.setAttribute('aria-label', 'Fechar');
     fechar.addEventListener('click', p.fechar);
-    const campo = p.campoDoRelato('pm-relato__campo', 3);
-    const cartao = el('div', 'pm-relato', el('div', 'pm-relato__titulo', p.NOME_LONGO, fechar), campo,
+    const campo = p.campoDoRelato('pm-relato__campo', 3, semSuporte);
+    const titulo = semSuporte ? p.NOME_SEM_SUPORTE : p.NOME_LONGO;
+    const cartao = el('div', 'pm-relato', el('div', 'pm-relato__titulo', titulo, fechar), campo,
       el('div', 'pm-relato__acoes', p.botaoDeEnviar('veio-botao veio-botao--primario veio-botao--compacto relato__enviar')));
     cartao.setAttribute('role', 'dialog');
-    cartao.setAttribute('aria-label', p.NOME_LONGO);
+    cartao.setAttribute('aria-label', titulo);
     cartao.addEventListener('keydown', p.teclasDaCaixinha);
     cartao.addEventListener('keyup', evento => evento.stopPropagation());
     cartao.addEventListener('keypress', evento => evento.stopPropagation());
