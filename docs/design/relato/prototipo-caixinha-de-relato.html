@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PROTÓTIPO: a caixinha de relato, a prévia, o toast e o sem internet</title>
+<style>
+:root{--bg:#121110;--s:#1B1A17;--s2:#262420;--bd:#302D27;--bd2:#736B5D;--tx:#F2EEE6;--mu:#A89F90;--ac:#F5B83D;--ink:#1A1204;--ok:#6FCF8E;--er:#FF7A66;--in:#86BDF2;
+ --f:Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;--m:"JetBrains Mono",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:#0b0a09;color:var(--tx);font:14px/1.45 var(--f);padding:14px 14px 90px}
+h1{font-size:15px;margin:0 0 2px}.aviso{color:var(--mu);font-size:12px;margin:0 0 12px}.aviso b{color:var(--ac)}
+.grade{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:14px;align-items:start}
+@media(max-width:1000px){.grade{grid-template-columns:minmax(0,1fr)}}
+.palco{position:relative;border:1px solid var(--bd);border-radius:12px;overflow:hidden;min-height:800px;background:linear-gradient(135deg,#1c2733,#0d1218 60%,#241a12)}
+.palco .leg{position:absolute;left:50%;bottom:12%;transform:translateX(-50%);background:#000a;padding:4px 12px;border-radius:4px;font-size:17px;white-space:nowrap}
+.painelzinho{background:var(--s);border:1px solid var(--bd);border-radius:12px;padding:12px 14px;font-size:13px;margin-bottom:12px}
+.painelzinho h2{font-size:13px;margin:0 0 8px;color:var(--ac)}
+.painelzinho label{display:block;margin:4px 0}
+.painelzinho small{color:var(--mu)}
+.painelzinho button{font:600 12px var(--f);color:var(--tx);background:var(--s2);border:1px solid var(--bd);border-radius:8px;padding:6px 10px;cursor:pointer;margin:3px 3px 0 0}
+kbd{font:600 11px var(--m);background:var(--s2);border:1px solid var(--bd2);border-bottom-width:2px;border-radius:5px;padding:1px 5px}
+.cx{position:absolute;right:18px;bottom:18px;width:min(380px,calc(100% - 36px));background:var(--s);border:1px solid var(--bd2);border-radius:16px;box-shadow:0 18px 50px #000c;padding:14px}
+.cx{max-height:calc(100% - 36px);overflow:auto}.cx.larga{width:min(640px,calc(100% - 36px))}
+.cx>.linha-acoes:last-child{position:sticky;bottom:-14px;background:var(--s);padding:8px 0 4px;margin-top:6px}.cx h3{margin:0 0 8px;font-size:14px;display:flex;justify-content:space-between;align-items:center}
+.cx h3 button{background:none;border:0;color:var(--mu);font-size:18px;cursor:pointer;line-height:1}
+.cx textarea{width:100%;min-height:92px;resize:vertical;background:var(--bg);color:var(--tx);border:1px solid var(--bd2);border-radius:10px;padding:10px;font:14px/1.4 var(--f)}
+.cx textarea:focus{outline:2px solid var(--ac);outline-offset:1px}
+.linha-acoes{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px}
+.cx .dica{color:var(--mu);font-size:12px}
+.cx .env{font:700 13px var(--f);background:var(--ac);color:var(--ink);border:0;border-radius:9px;padding:8px 14px;cursor:pointer}
+.cx .env:disabled{opacity:.4;cursor:default}
+.cx .sec{background:none;border:0;color:var(--mu);font:600 12px var(--f);cursor:pointer;text-decoration:underline;text-underline-offset:3px;padding:0}
+.cx .sec:hover{color:var(--ac)}
+.previa{margin-top:10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);padding:8px 10px;font-size:12px}
+.previa .it{display:flex;gap:8px;align-items:baseline;padding:3px 0;border-bottom:1px dashed var(--bd)}
+.previa .it:last-child{border-bottom:0}
+.previa .it span.k{color:var(--mu);min-width:112px}
+.previa .it span.v{font-family:var(--m);word-break:break-word;flex:1}
+.previa .it.off span.v{text-decoration:line-through;color:var(--mu)}
+.previa .it input{accent-color:var(--ac)}
+.previa .nunca{color:var(--mu);margin-top:6px;font-size:11.5px}
+.filtro{background:#f5b83d22;border:1px solid var(--ac);border-radius:8px;padding:6px 8px;margin-top:8px;font-size:12px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media(max-width:700px){.cols{grid-template-columns:minmax(0,1fr)}}
+.passos{font:600 11px var(--m);color:var(--mu);margin-bottom:6px}
+.toast{position:absolute;left:50%;top:16px;transform:translateX(-50%);display:flex;gap:10px;align-items:center;background:var(--s);border:1px solid var(--bd2);border-left:4px solid var(--ok);border-radius:12px;padding:10px 14px;box-shadow:0 10px 30px #000a;max-width:min(520px,92%);z-index:5}
+.toast.aviso-t{border-left-color:var(--ac)}.toast.erro-t{border-left-color:var(--er)}
+.toast a{color:var(--ac)}.toast button{background:none;border:0;color:var(--mu);cursor:pointer;font-size:16px}
+.fila{display:inline-block;font:600 11px var(--m);padding:2px 8px;border-radius:99px;border:1px solid var(--bd2);margin-left:6px}
+.rep{position:absolute;right:16px;bottom:96px;width:44px;height:44px;border-radius:50%;background:var(--s);border:1px solid var(--bd2);color:var(--tx);cursor:pointer;font:700 14px var(--m)}
+.rep:hover{color:var(--ac);border-color:var(--ac)}
+.barra{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:6px;background:#000d;border:1px solid var(--bd2);border-radius:14px;padding:8px;backdrop-filter:blur(6px);z-index:50}
+.barra button{font:600 12px var(--f);color:var(--tx);background:var(--s2);border:1px solid var(--bd);border-radius:9px;padding:7px 11px;cursor:pointer}
+.barra button[aria-pressed=true]{background:var(--ac);color:var(--ink);border-color:var(--ac)}
+pre{margin:6px 0 0;background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8px;font:11px/1.4 var(--m);white-space:pre-wrap;word-break:break-word;max-height:200px;overflow:auto}
+</style>
+</head>
+<body>
+<h1>PROTÓTIPO · a caixinha de relato, a prévia, o toast e o sem internet</h1>
+<p class="aviso"><b>Descartável.</b> Nada sai deste arquivo: não há rede, nem GitHub, nem servidor. O seletor "Rede" à direita finge a internet. Clique no ⚑ (ou <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd>), escreva e envie com <kbd>Ctrl</kbd>+<kbd>Enter</kbd>.</p>
+<div class="grade">
+ <div class="palco" id="palco"><div class="leg">I just can't take it for granted.</div><button class="rep" id="abrir" aria-label="Reportar um problema">⚑</button></div>
+ <aside>
+  <div class="painelzinho"><h2 id="vnome"></h2><small id="vresumo"></small></div>
+  <div class="painelzinho"><h2>Rede (finge)</h2>
+   <label><input type="radio" name="rede" value="on" checked> Online: envia e abre a issue</label>
+   <label><input type="radio" name="rede" value="off"> Sem internet</label>
+   <label><input type="radio" name="rede" value="down"> Internet ok, servidor fora do ar</label>
+   <label><input type="radio" name="rede" value="lim"> Servidor diz "muitos relatos agora"</label>
+   <label><input type="radio" name="rede" value="dup"> Já existe issue igual (vira "mais uma pessoa viu")</label>
+   <div><small>Na fila: <b id="nfila">0</b></small> <button id="voltar">Voltou a internet: mandar a fila</button></div>
+  </div>
+  <div class="painelzinho"><h2>Texto de teste</h2>
+   <small>Põe na caixinha um texto que contém e-mail e URL, para ver o filtro.</small><br>
+   <button id="ex-sujo">Colar texto com e-mail e URL</button><button id="ex-limpo">Colar texto limpo</button></div>
+  <div class="painelzinho"><h2>O que sairia (JSON)</h2><small>O mesmo que a prévia mostra, depois do filtro.</small><pre id="json">(ainda nada)</pre></div>
+ </aside>
+</div>
+<div class="barra" id="barra"></div>
+<script>
+'use strict';
+const V={
+ A:{nome:'A · Um campo, prévia recolhida',resumo:'O mais próximo da referência: um campo e um botão. A prévia fica a um clique ("Vai junto: 9 itens"), e a pessoa a vê antes de enviar se quiser. O envio é o consentimento.'},
+ B:{nome:'B · Prévia sempre à vista, ao lado',resumo:'Duas colunas: o texto à esquerda, tudo o que vai junto à direita, com caixas para tirar itens. Mais transparente, mais pesado.'},
+ C:{nome:'C · Dois passos: escrever, depois revisar e enviar',resumo:'Passo 1 é só o campo. Passo 2 mostra o que vai, com o texto filtrado, e só então o Enviar. Mais seguro para o repo público, um clique a mais.'}
+};
+const q=new URLSearchParams(location.search);let v=V[q.get('variant')]?q.get('variant'):'A';
+const $=s=>document.querySelector(s);const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let aberta=false,texto='',expandida=false,passo=1,fila=[],tirados=new Set(),toast=null,enviando=false,issueN=961,timer=null;
+const ANEXOS=[
+ ['versao','Versão da extensão','5.0.1'],['chrome','Chrome e sistema','Chrome 131 · Windows'],['tela','Tela','overlay (player)'],['fonte','Fonte','netflix'],
+ ['idioma','Idioma','en'],['mineracao','Mineração','automática ligada · 8 de 15 hoje · último: skip/ja-sabe'],['anki','Conexão com o Anki','respondeu · versão 0.4.58 · último Envio: parcial (12 de 14)'],
+ ['msg','Última mensagem vista','MIN-03'],['erros','Últimos erros','2 (lib/historico.js:120, background.js:188)']
+];
+function filtrar(t){let n=0;const f=t.replace(/https?:\/\/\S+|www\.\S+/gi,()=>{n++;return'[link tirado]'}).replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g,()=>{n++;return'[e-mail tirado]'}).replace(/\b[A-Za-z0-9_-]{28,}\b/g,()=>{n++;return'[sequência longa tirada]'});return{f,n}}
+const rede=()=>document.querySelector('input[name=rede]:checked').value;
+function carga(){const {f}=filtrar(texto);const o={descricao:f.slice(0,2000)};ANEXOS.forEach(([k,,val])=>{if(!tirados.has(k))o[k]=val});return o}
+function previa(editavel){const {n}=filtrar(texto);
+ return `<div class="previa" aria-label="O que vai junto">${ANEXOS.map(([k,n2,val])=>`<div class="it ${tirados.has(k)?'off':''}">${editavel?`<input type="checkbox" data-k="${k}" ${tirados.has(k)?'':'checked'} aria-label="Enviar ${esc(n2)}">`:''}<span class="k">${esc(n2)}</span><span class="v">${esc(val)}</span></div>`).join('')}
+ <div class="nunca">Nunca vai: suas frases, o texto da legenda, endereços de sites, cookies, nada do Anki além de números, nem chaves.</div></div>
+ ${n?`<div class="filtro">Tirei ${n} ${n===1?'item':'itens'} do seu texto (links, e-mails ou códigos longos) antes de enviar.</div>`:''}`}
+function caixa(){
+ if(!aberta)return'';
+ const sendOk=texto.trim().length>=5&&!enviando;
+ const cabeca=`<h3><span>Reportar um problema</span><button id="fechar" aria-label="Fechar (Esc)">×</button></h3>`;
+ const campo=`<textarea id="campo" placeholder="O que deu errado? Uma frase basta." aria-label="O que deu errado">${esc(texto)}</textarea>`;
+ const acoes=(extra)=>`<div class="linha-acoes"><span class="dica"><kbd>Ctrl</kbd>+<kbd>Enter</kbd> envia · <kbd>Esc</kbd> fecha</span>${extra}</div>`;
+ if(v==='A')return `<div class="cx" role="dialog" aria-label="Reportar um problema">${cabeca}${campo}
+  <div class="linha-acoes" style="margin-top:8px"><button class="sec" id="alt">${expandida?'Esconder':'Vai junto: '+(ANEXOS.length-tirados.size)+' itens ▸'}</button></div>
+  ${expandida?previa(true):''}${acoes(`<button class="env" id="env" ${sendOk?'':'disabled'}>${enviando?'Enviando…':'Enviar'}</button>`)}</div>`;
+ if(v==='B')return `<div class="cx larga" role="dialog" aria-label="Reportar um problema">${cabeca}<div class="cols"><div>${campo}<div class="dica" style="margin-top:6px">Quem lê é uma pessoa e uma IA. Diga o que fazia e o que esperava.</div></div><div><b style="font-size:12px">Vai junto (tire o que quiser)</b>${previa(true)}</div></div>
+  ${acoes(`<button class="env" id="env" ${sendOk?'':'disabled'}>${enviando?'Enviando…':'Enviar'}</button>`)}</div>`;
+ return `<div class="cx" role="dialog" aria-label="Reportar um problema">${cabeca}<div class="passos">PASSO ${passo} DE 2</div>
+  ${passo===1?`${campo}${acoes(`<button class="env" id="prox" ${texto.trim().length>=5?'':'disabled'}>Revisar</button>`)}`
+  :`<b style="font-size:12px">Seu texto</b><pre style="max-height:90px">${esc(filtrar(texto).f)}</pre><b style="font-size:12px;display:block;margin-top:8px">Vai junto</b>${previa(true)}
+   <div class="linha-acoes"><button class="sec" id="volta">‹ Voltar e editar</button><button class="env" id="env" ${enviando?'disabled':''}>${enviando?'Enviando…':'Enviar'}</button></div>`}</div>`;
+}
+function mostrarToast(t){toast=t;clearTimeout(timer);timer=setTimeout(()=>{toast=null;desenhar()},t.ms||5000);desenhar()}
+function enviar(){
+ if(enviando)return;
+ const r=rede();enviando=true;desenhar();
+ const carga_=carga();$('#json').textContent=JSON.stringify(carga_,null,1);
+ aberta=false;// fecha na hora, como na referência
+ setTimeout(()=>{enviando=false;
+  if(r==='on'){issueN++;mostrarToast({tipo:'',html:`<span>Enviado. Obrigado! Virou a <a href="#" onclick="return false">issue #${issueN}</a>.</span>`});texto='';tirados.clear();expandida=false;passo=1}
+  else if(r==='dup'){mostrarToast({tipo:'',html:`<span>Enviado. Outra pessoa já tinha relatado isto: somei o seu voto à <a href="#" onclick="return false">issue #${issueN}</a>.</span>`});texto='';tirados.clear();expandida=false;passo=1}
+  else{const msg=r==='off'?'Sem internet.':r==='down'?'Não consegui falar com o servidor.':'Muitos relatos agora.';
+   fila.push({texto,carga:carga_});texto='';tirados.clear();expandida=false;passo=1;
+   mostrarToast({tipo:'aviso-t',ms:7000,html:`<span><b>${msg}</b> Guardei o seu relato e mando sozinho quando der. <span class="fila">${fila.length} na fila</span></span>`})}
+  $('#nfila').textContent=fila.length;desenhar()},r==='on'?450:300);
+}
+function desenhar(){
+ const palco=$('#palco');palco.querySelectorAll('.cx,.toast').forEach(e=>e.remove());
+ if(aberta)palco.insertAdjacentHTML('beforeend',caixa());
+ if(toast)palco.insertAdjacentHTML('beforeend',`<div class="toast ${toast.tipo}" role="status">${toast.html}<button id="tx" aria-label="Fechar aviso">×</button></div>`);
+ const g=id=>$(id);
+ if(g('#fechar'))g('#fechar').onclick=()=>{aberta=false;desenhar()};
+ if(g('#campo')){const c=g('#campo');c.oninput=()=>{texto=c.value;const e=g('#env')||g('#prox');if(e)e.disabled=!(texto.trim().length>=5);if(v==='B'||passo===2)desenhar()};c.focus();c.setSelectionRange(c.value.length,c.value.length);
+  c.onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();if(v==='C'&&passo===1){if(texto.trim().length>=5){passo=2;desenhar()}}else if(texto.trim().length>=5)enviar()}if(e.key==='Escape'){aberta=false;desenhar()}}}
+ if(g('#alt'))g('#alt').onclick=()=>{expandida=!expandida;desenhar()};
+ if(g('#env'))g('#env').onclick=enviar;
+ if(g('#prox'))g('#prox').onclick=()=>{passo=2;desenhar()};
+ if(g('#volta'))g('#volta').onclick=()=>{passo=1;desenhar()};
+ if(g('#tx'))g('#tx').onclick=()=>{toast=null;desenhar()};
+ palco.querySelectorAll('input[data-k]').forEach(i=>i.onchange=()=>{i.checked?tirados.delete(i.dataset.k):tirados.add(i.dataset.k);desenhar()});
+ $('#vnome').textContent=V[v].nome;$('#vresumo').textContent=V[v].resumo;
+ $('#barra').innerHTML=Object.keys(V).map(k=>`<button data-v="${k}" aria-pressed="${k===v}">${k}</button>`).join('');
+ $('#barra').querySelectorAll('button').forEach(b=>b.onclick=()=>{v=b.dataset.v;passo=1;history.replaceState(null,'','?variant='+v);desenhar()});
+}
+$('#abrir').onclick=()=>{aberta=true;desenhar()};
+addEventListener('keydown',e=>{if(e.altKey&&e.shiftKey&&e.code==='KeyR'){e.preventDefault();aberta=true;desenhar()}});
+$('#voltar').onclick=()=>{if(!fila.length)return;const n=fila.length;fila=[];$('#nfila').textContent=0;const r=rede();
+ if(r!=='on'){alert('Escolha "Online" na Rede para mandar a fila.');fila=Array(n).fill({});$('#nfila').textContent=n;return}
+ issueN+=n;mostrarToast({tipo:'',html:`<span>Mandei ${n} ${n===1?'relato guardado':'relatos guardados'}. Obrigado!</span>`})};
+$('#ex-sujo').onclick=()=>{texto='Ao minerar no https://www.netflix.com/watch/81234567?trackId=14170289 deu erro. Meu e-mail é pessoa@exemplo.com se precisarem.';aberta=true;desenhar()};
+$('#ex-limpo').onclick=()=>{texto='Ao apertar Alt+S no Netflix, aparece "Não deu para minerar", mas a legenda estava na tela.';aberta=true;desenhar()};
+desenhar();
+</script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR" data-lavish-annotate="off">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reportar bug sem fricção: as perguntas que sobram para você</title>
+<link rel="stylesheet" href="grilling-reportar-bug.css">
+</head>
+<body>
+<main>
+<h1>Reportar bug sem fricção: as perguntas que sobram</h1>
+<p class="sub">Uma só rodada. Nada vem marcado: o selo verde "recomendo" mostra o que eu faria, mas a resposta é sua. 13 perguntas em 4 grupos; no fim, um botão manda tudo de uma vez.</p>
+<div class="caixa"><h2>Já decidido por você</h2><ul><li><b>Qualquer usuário</b> pode mandar o relato, não só você.</li><li>Mapa curto, cheio de protótipos, e <b>esta única sessão de perguntas</b>.</li><li>Este mapa não implementa nada: no fim sai uma decisão pronta para virar spec.</li></ul></div>
+<div class="caixa"><h2>Onde estão as provas</h2>
+<p style="margin:0 0 6px">O que você vai ler em cada pergunta tem uma fonte aqui:</p>
+<div class="tags"><a href="https://github.com/vinicius928e8r84/PerpetualMiner/issues/954">Mapa</a><a href="https://github.com/vinicius928e8r84/PerpetualMiner/blob/pi/pm-feedback-mapa/docs/pesquisas/relato-de-bug-sem-token.md">Pesquisa: intermediário sem token</a><a href="https://github.com/vinicius928e8r84/PerpetualMiner/blob/pi/pm-feedback-mapa/docs/pesquisas/relato-de-bug-o-que-anexar.md">Pesquisa: o que anexar</a><a href="https://github.com/vinicius928e8r84/PerpetualMiner/blob/pi/pm-feedback-mapa/docs/pesquisas/erros-e-telemetria-da-extensao.md">Pesquisa: erros e telemetria</a><a href="https://github.com/vinicius928e8r84/PerpetualMiner/blob/prototype/relato-botao-e-atalho/docs/design/relato/prototipo-botao-de-reportar.html">Protótipo: botão e atalho</a><a href="https://github.com/vinicius928e8r84/PerpetualMiner/blob/prototype/relato-caixinha/docs/design/relato/prototipo-caixinha-de-relato.html">Protótipo: caixinha</a><a href="https://github.com/vinicius928e8r84/PerpetualMiner/issues/960">Ticket desta página</a></div>
+<p class="nota-fim" style="margin:8px 0 0">Os protótipos são arquivos HTML numa branch descartável (fora da main). Abra o link, clique em "Raw" e salve o arquivo. Nada neles sai da sua máquina.</p></div>
+<div class="caixa"><h2>O que a pesquisa já fecha (sem pergunta)</h2><ul>
+<li>Sem token na extensão, só um <b>intermediário</b> cria a issue; o desafio visual (Turnstile) <b>não cabe</b> dentro da extensão (código remoto é proibido no Manifest V3).</li>
+<li>O relato leva só uma <b>lista fechada</b> de campos. A frase minerada, a URL, o título da página, nomes de Baralho e chaves <b>nunca</b> saem. O único registro de "último evento" que o repo guarda hoje mistura a frase com o motivo, então a spec copia campo a campo.</li>
+<li>A pessoa vê a prévia antes de enviar: é o que a Chrome Web Store pede de consentimento. A política de privacidade e o texto da loja precisam dizer que o relato vai a um servidor seu e ao GitHub (público). A spec inclui isso.</li>
+<li>O endereço novo entra em <code>host_permissions</code> e em <code>docs/loja/permissoes.md</code>, e a loja pode pedir nova revisão.</li></ul></div>
+<form id="f" onsubmit="return false">
+<div id="perguntas"></div>
+</form>
+<p class="nota-fim">Depois que você enviar, o mapa fecha o ticket de perguntas, põe as respostas nas "Decisões até aqui" e abre o que faltar (a spec).</p>
+</main>
+<div class="fim">
+<span class="st" id="st">0 de 13 respondidas</span>
+<button type="button" class="pri" id="enviar">Enviar todas as respostas</button>
+<button type="button" id="copiar">Copiar respostas</button>
+<span class="st" id="msg" role="status" aria-live="polite"></span>
+</div>
+<script src="grilling-reportar-bug-perguntas.js"></script>
+<script src="grilling-reportar-bug.js"></script>
+</body>
+</html>

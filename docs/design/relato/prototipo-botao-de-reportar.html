@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PROTÓTIPO: onde fica o botão de reportar e o atalho</title>
+<style>
+:root{--bg:#121110;--s:#1B1A17;--s2:#262420;--bd:#302D27;--bd2:#736B5D;--tx:#F2EEE6;--mu:#A89F90;--ac:#F5B83D;--ink:#1A1204;--ok:#6FCF8E;--er:#FF7A66;--in:#86BDF2;
+ --f:Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;--m:"JetBrains Mono",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:#0b0a09;color:var(--tx);font:14px/1.45 var(--f);padding:14px 14px 96px}
+h1{font-size:15px;margin:0 0 2px}
+.aviso{color:var(--mu);font-size:12px;margin:0 0 12px}
+.aviso b{color:var(--ac)}
+.grade{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:start}
+@media(max-width:1000px){.grade{grid-template-columns:minmax(0,1fr)}}
+.moldura{border:1px solid var(--bd);border-radius:12px;background:var(--bg);overflow:hidden;position:relative}
+.nota{background:var(--s);border:1px solid var(--bd);border-radius:12px;padding:12px 14px;font-size:13px}
+.nota h2{font-size:13px;margin:0 0 6px;color:var(--ac)}
+.nota dl{margin:0}.nota dt{color:var(--mu);font-size:11px;text-transform:uppercase;letter-spacing:.06em;margin-top:8px}
+.nota dd{margin:2px 0 0}
+kbd{font:600 11px var(--m);background:var(--s2);border:1px solid var(--bd2);border-bottom-width:2px;border-radius:5px;padding:1px 5px}
+.barra{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:6px;flex-wrap:wrap;justify-content:center;background:#000d;border:1px solid var(--bd2);border-radius:14px;padding:8px;backdrop-filter:blur(6px);z-index:50;max-width:calc(100vw - 20px)}
+.barra button{font:600 12px var(--f);color:var(--tx);background:var(--s2);border:1px solid var(--bd);border-radius:9px;padding:7px 11px;cursor:pointer}
+.barra button[aria-pressed=true]{background:var(--ac);color:var(--ink);border-color:var(--ac)}
+.barra .sep{width:1px;background:var(--bd2);margin:0 4px}
+.player{position:relative;aspect-ratio:16/9;background:linear-gradient(135deg,#1c2733,#0d1218 60%,#241a12);}
+.player .leg{position:absolute;left:50%;bottom:19%;transform:translateX(-50%);background:#000a;padding:4px 12px;border-radius:4px;font-size:18px;white-space:nowrap}
+.player .titulo{position:absolute;left:16px;top:12px;color:var(--mu);font-size:12px}
+.minerar{position:absolute;right:16px;bottom:96px;width:46px;height:46px;border-radius:50%;background:var(--s);border:1px solid var(--bd2);display:grid;place-items:center;opacity:.8;font:800 17px var(--m);color:var(--ac)}
+.rep{position:absolute;display:grid;place-items:center;border-radius:50%;background:var(--s);border:1px solid var(--bd2);color:var(--tx);cursor:pointer;font:700 14px var(--m)}
+.rep:hover,.rep:focus-visible{border-color:var(--ac);color:var(--ac);outline:none}
+.dica{position:absolute;right:calc(100% + 8px);top:50%;transform:translateY(-50%);white-space:nowrap;background:var(--s);border:1px solid var(--bd);border-radius:8px;padding:4px 8px;font:500 12px var(--f);color:var(--tx);display:none}
+.rep:hover .dica,.rep:focus-visible .dica,.mostrar-dica .dica{display:block}
+.pilula{position:absolute;right:16px;bottom:150px;background:var(--s);border:1px solid var(--er);border-radius:12px;padding:8px 12px;display:flex;gap:10px;align-items:center;max-width:300px}
+.pilula b{display:block}.pilula small{color:var(--mu)}
+.pilula button{font:700 12px var(--f);background:var(--ac);color:var(--ink);border:0;border-radius:8px;padding:6px 10px;cursor:pointer;white-space:nowrap}
+.menu-ctx{position:absolute;left:36%;top:38%;width:290px;background:#222;border:1px solid #444;border-radius:8px;padding:5px 0;font:13px system-ui;box-shadow:0 8px 24px #000a}
+.menu-ctx div{padding:5px 14px;color:#ddd}.menu-ctx div.on{background:#3b6fd4;color:#fff;cursor:pointer}.menu-ctx hr{border:0;border-top:1px solid #444;margin:4px 0}
+.painel{display:grid;grid-template-columns:200px minmax(0,1fr);min-height:420px;position:relative}
+.lateral{background:var(--s);border-right:1px solid var(--bd);padding:14px 10px;display:flex;flex-direction:column;gap:4px}
+.lateral .marca{font-weight:800;margin-bottom:10px}.lateral .marca b{color:var(--ac)}
+.item{padding:8px 10px;border-radius:8px;color:var(--mu);font-size:13px}
+.item.on{background:var(--s2);color:var(--tx)}
+.item.rel{color:var(--tx);cursor:pointer;display:flex;gap:8px;align-items:center}
+.item.rel:hover{background:var(--s2)}
+.pe{margin-top:auto;display:flex;flex-direction:column;gap:4px}
+.conteudo{padding:18px}.conteudo h3{margin:0 0 10px;font-size:16px}
+.linha{background:var(--s);border:1px solid var(--bd);border-radius:10px;padding:10px 12px;margin-bottom:8px;color:var(--mu)}
+.linha b{color:var(--tx);font-weight:600}
+.flutuante{position:absolute;right:18px;bottom:18px;width:44px;height:44px}
+.rodape-link{color:var(--mu);font-size:12px;padding:6px 10px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.rodape-link:hover{color:var(--ac)}
+.popup{width:340px;margin:16px auto;background:var(--bg);border:1px solid var(--bd2);border-radius:12px;padding:14px;position:relative}
+.popup .topo{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.popup .tile{background:var(--s);border:1px solid var(--bd);border-radius:10px;padding:10px;margin-bottom:8px;color:var(--mu)}
+.popup .tile b{color:var(--tx);font-size:20px;display:block}
+.mais{background:none;border:1px solid var(--bd);border-radius:8px;color:var(--mu);width:30px;height:30px;cursor:pointer;font-size:16px}
+.mini-menu{position:absolute;right:14px;top:50px;background:var(--s);border:1px solid var(--bd2);border-radius:10px;padding:4px;width:210px;z-index:3}
+.mini-menu div{padding:8px 10px;border-radius:7px;color:var(--tx);cursor:pointer}.mini-menu div:hover{background:var(--s2)}
+.mini-menu div.d{color:var(--mu);cursor:default}
+.foto{position:relative;min-height:420px}
+.foto .cab{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;border-bottom:1px solid var(--bd);background:var(--s)}
+.foto .pag{margin:18px auto;width:min(420px,90%);height:240px;border:1px dashed var(--bd2);border-radius:10px;display:grid;place-items:center;color:var(--mu)}
+.fundo{position:fixed;inset:0;background:#000b;display:none;place-items:center;z-index:80}
+.fundo.on{display:grid}
+.fake{background:var(--s);border:1px solid var(--bd2);border-radius:14px;padding:18px;width:min(420px,92vw)}
+.fake p{color:var(--mu);margin:6px 0 12px}
+.fake button{font:700 13px var(--f);background:var(--ac);color:var(--ink);border:0;border-radius:9px;padding:8px 14px;cursor:pointer}
+.placar{font:12px var(--m);color:var(--mu)}
+.tag{display:inline-block;font:600 11px var(--m);padding:1px 7px;border-radius:99px;background:var(--s2);border:1px solid var(--bd);margin-right:4px}
+</style>
+</head>
+<body>
+<h1>PROTÓTIPO · onde fica o botão de reportar e o atalho</h1>
+<p class="aviso"><b>Descartável.</b> Não é o produto, não entra na main. Clique no botão de cada variante: abre um recado (a caixinha de verdade é o <i>outro</i> protótipo). Atalho sugerido: <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd>, que funciona em qualquer tela deste protótipo. Contador: <span class="placar" id="placar">0 aberturas</span></p>
+<div class="grade">
+  <div class="moldura" id="palco"></div>
+  <aside class="nota" id="nota"></aside>
+</div>
+<div class="fundo" id="fundo"><div class="fake"><b>Aqui abriria a caixinha</b><p id="fake-txt"></p><button id="fake-ok">Entendi</button></div></div>
+<div class="barra" id="barra"></div>
+<script>
+'use strict';
+const VARIANTES={
+ A:{nome:'A · Botão ao lado do de minerar',resumo:'Um segundo botão pequeno, sempre visível, ao lado do que já existe.'},
+ B:{nome:'B · Dentro do que já existe + botão flutuante nos painéis',resumo:'No vídeo, o relato mora no menu do botão de minerar. Nos painéis, o botão flutuante do projeto de referência.'},
+ C:{nome:'C · Sem botão fixo: menu de clique direito, atalho e "Reportar" no aviso de erro',resumo:'Nada novo na tela do site. O relato aparece quando algo deu errado ou quando a pessoa o procura.'}
+};
+const TELAS={overlay:'Overlay (player)',frases:'Painel · Frases',anki:'Painel · Anki',config:'Painel · Configurações',popup:'Popup',foto:'Minerar de uma foto'};
+const q=new URLSearchParams(location.search);
+let v=VARIANTES[q.get('variant')]?q.get('variant'):'A', tela=TELAS[q.get('tela')]?q.get('tela'):'overlay';
+let aberturas=0, ctx=false, menuPopup=false, dicaFixa=false, erroNoPlayer=false;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function abrir(origem){aberturas++;$('#placar').textContent=aberturas+(aberturas===1?' abertura':' aberturas');
+  $('#fake-txt').textContent='Origem: '+origem+' (variante '+v+', tela "'+TELAS[tela]+'"). A caixinha leva a tela e a Fonte sozinha.';$('#fundo').classList.add('on')}
+$('#fake-ok').onclick=()=>$('#fundo').classList.remove('on');
+$('#fundo').onclick=e=>{if(e.target.id==='fundo')$('#fundo').classList.remove('on')};
+addEventListener('keydown',e=>{if(e.altKey&&e.shiftKey&&e.code==='KeyR'){e.preventDefault();abrir('atalho Alt+Shift+R')}if(e.key==='Escape')$('#fundo').classList.remove('on')});
+
+const lateral=(on,rel)=>`<div class="lateral"><div class="marca">Perpetual<b>Miner</b></div>
+ <div class="item ${on==='frases'?'on':''}">Frases</div><div class="item ${on==='anki'?'on':''}">Anki</div>
+ <div class="pe">${rel==='lateral'?'<div class="item rel" data-rel="item da lateral"><span>⚑</span> Reportar um problema</div>':''}<div class="item ${on==='config'?'on':''}">Configurações</div>${rel==='texto'?'<div class="rodape-link" data-rel="link no pé da lateral">Algo deu errado? Reportar</div>':''}</div></div>`;
+const flut=()=>`<button class="rep flutuante" data-rel="botão flutuante" aria-label="Reportar um problema (Alt+Shift+R)">⚑<span class="dica">Reportar um problema <kbd>Alt+Shift+R</kbd></span></button>`;
+const corpoPainel=t=>t==='frases'?`<h3>Frases</h3><div class="linha"><b>I take it for granted that…</b><br>Netflix · episódio 3</div><div class="linha"><b>Она сказала, что придёт.</b><br>YouTube</div><div class="linha"><b>…</b></div>`
+ :t==='anki'?`<h3>Conexão com o Anki</h3><div class="linha"><b>Custos</b><br>Este mês: US$ 0,0000</div><div class="linha"><b>Baralhos e termos</b></div>`
+ :`<h3>Configurações</h3><div class="linha"><b>Atalhos</b><br>Minerar legenda: Alt+S</div><div class="linha"><b>IA dos cartões</b></div><div class="linha"><b>Conta e sync</b></div>`;
+
+function telaOverlay(){
+ let ex='';
+ if(v==='A')ex=`<button class="rep ${dicaFixa?'mostrar-dica':''}" style="right:23px;bottom:150px;width:32px;height:32px" data-rel="botão ao lado do de minerar" aria-label="Reportar um problema (Alt+Shift+R)">⚑<span class="dica">Reportar um problema <kbd>Alt+Shift+R</kbd></span></button>`;
+ if(v==='B')ex=menuPopup?`<div class="mini-menu" style="right:70px;bottom:100px;top:auto;width:220px"><div data-rel="menu do botão de minerar">⚑ Reportar um problema</div><div data-rel="" class="d">Minerar legenda <kbd>Alt+S</kbd></div></div>`:'';
+ if(v==='C')ex=(erroNoPlayer?`<div class="pilula"><div><b>Não deu para minerar</b><small>Tente de novo.</small></div><button data-rel="botão do aviso de erro">Reportar</button></div>`:'')+(ctx?`<div class="menu-ctx"><div>Voltar</div><div>Salvar como…</div><hr><div class="on" data-rel="menu de clique direito">Reportar um problema com o PerpetualMiner</div><div>Inspecionar</div></div>`:'');
+ const pop=v==='B'?`<button class="minerar" id="minerar-b" style="cursor:pointer" aria-haspopup="menu" aria-label="Minerar legenda (Alt+S). Mais opções">P</button><span style="position:absolute;right:20px;bottom:86px;font:10px var(--m);color:var(--mu)">clique no P ▸ menu</span>`:`<div class="minerar">P</div>`;
+ return `<div class="player"><div class="titulo">Fonte: Netflix · O Jogo da Chance · T1 E3</div><div class="leg">I just can't take it for granted.</div>${pop}${ex}</div>`;
+}
+function telaPainel(t){
+ const rel=v==='A'?'lateral':v==='C'?'texto':'';
+ return `<div class="painel">${lateral(t,rel)}<div class="conteudo">${corpoPainel(t)}</div>${v==='B'?flut():''}</div>`;
+}
+function telaPopup(){
+ const topo=v==='B'?`<button class="mais" id="mais" aria-haspopup="menu" aria-label="Mais">⋯</button>`:v==='A'?`<button class="rep" style="position:static;width:30px;height:30px" data-rel="botão no topo do popup" aria-label="Reportar um problema">⚑</button>`:'<span></span>';
+ const pe=v==='C'?`<div class="rodape-link" data-rel="link no pé do popup">Algo deu errado? Reportar</div>`:'';
+ return `<div class="popup"><div class="topo"><b>Perpetual<span style="color:var(--ac)">Miner</span></b>${topo}</div>
+ ${v==='B'&&menuPopup?`<div class="mini-menu"><div data-rel="menu ⋯ do popup">⚑ Reportar um problema</div><div class="d">Abrir o Painel</div></div>`:''}
+ <div class="tile">Hoje<b>12 frases</b></div><div class="tile">Mineração automática<b>8 de 15</b></div>${pe}</div>`;
+}
+function telaFoto(){
+ const cab=v==='A'?`<button class="rep" style="position:static;width:32px;height:32px" data-rel="botão no cabeçalho da foto" aria-label="Reportar um problema">⚑</button>`:'<span></span>';
+ return `<div class="foto"><div class="cab"><b>Minerar de uma foto</b>${cab}</div><div class="pag">foto da página</div>
+ ${v==='B'?flut():''}${v==='C'?`<div class="rodape-link" style="margin:0 18px" data-rel="link no pé de Minerar de uma foto">Algo deu errado? Reportar</div>`:''}</div>`;
+}
+const TOQUES={
+ A:{overlay:['1 clique no ⚑','Dois botões empilhados em cima do player; o de minerar perde a exclusividade e o clique errado vira relato.','Uma zona de clique a mais sobre o site de outra pessoa; precisa do dedo certo em tela cheia.'],
+    _painel:['1 clique no item da lateral (fica sempre à vista)','Item novo na lateral, acima de Configurações.','Mais um item de menu para sempre; some em janela estreita se a lateral virar trilho.'],
+    popup:['1 clique no ⚑ do topo','Ícone no topo, ao lado do nome.','O popup tem 340 px de largura e já é apertado.'],
+    foto:['1 clique no ⚑ do cabeçalho','Fica no cabeçalho da tela.','Pequeno; some entre os controles da barra de minerar.']},
+ B:{overlay:['2 cliques: botão de minerar ▸ "Reportar um problema"','O botão de minerar ganha um menu; nada novo flutua sobre o vídeo.','Mexe no botão mais usado do produto (ADR 0036): um menu nele pode atrapalhar o clique de minerar.'],
+    _painel:['1 clique no botão flutuante (canto de baixo)','O padrão da referência: sempre à mão, em toda tela do painel.','Cobre o canto onde ficam a paginação e a barra de Minerar; precisa de espaço reservado.'],
+    popup:['2 cliques: ⋯ ▸ Reportar','Menu ⋯ novo no topo do popup.','Esconde o relato; quem tem pressa não acha.'],
+    foto:['1 clique no botão flutuante','O mesmo botão flutuante dos painéis.','A barra de Minerar fica presa na janela; o botão tem de subir.']},
+ C:{overlay:['1 clique no "Reportar" do aviso de erro; ou botão direito ▸ item do menu; ou o atalho','Zero pixels novos no site. O relato aparece quando é preciso (o aviso "Não deu para minerar") e fica à mão no menu de clique direito (a permissão contextMenus já existe).','Quem não vê erro não descobre sozinho; o menu de clique direito é escondido; o atalho precisa ser ensinado.'],
+    _painel:['1 clique no link do pé da lateral, ou o atalho','Discreto, texto e não botão.','Quase ninguém olha o pé da lateral.'],
+    popup:['1 clique no link do pé','Texto no pé, como nas políticas.','Discreto demais?'],
+    foto:['1 clique no link do pé, ou o atalho','Mesmo texto do pé.','Discreto demais?']}
+};
+function nota(){
+ const k=tela==='frases'||tela==='anki'||tela==='config'?'_painel':tela;const t=TOQUES[v][k];
+ $('#nota').innerHTML=`<h2>${esc(VARIANTES[v].nome)}</h2><p style="margin:0 0 6px">${esc(VARIANTES[v].resumo)}</p>
+ <dl><dt>Tela</dt><dd>${esc(TELAS[tela])}</dd><dt>Toques até a caixinha</dt><dd>${esc(t[0])}</dd>
+ <dt>Como fica</dt><dd>${esc(t[1])}</dd><dt>Risco</dt><dd>${esc(t[2])}</dd>
+ <dt>Atalho</dt><dd><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd> em todas as variantes. Não colide com o Alt+S de minerar; o dono pode trocar em Configurações ▸ Atalhos. Pergunta aberta: no vídeo, o atalho vale só com o foco fora de um campo de texto?</dd></dl>
+ ${tela==='overlay'&&v==='C'?`<p style="margin:10px 0 0"><label><input type="checkbox" id="chk-erro" ${erroNoPlayer?'checked':''}> simular erro ao minerar</label><br><label><input type="checkbox" id="chk-ctx" ${ctx?'checked':''}> abrir o menu de clique direito</label></p>`:''}
+ ${tela==='overlay'&&v==='A'?`<p style="margin:10px 0 0"><label><input type="checkbox" id="chk-dica" ${dicaFixa?'checked':''}> mostrar a dica do botão</label></p>`:''}`;
+ const e=$('#chk-erro');if(e)e.onchange=()=>{erroNoPlayer=e.checked;desenhar()};
+ const c=$('#chk-ctx');if(c)c.onchange=()=>{ctx=c.checked;desenhar()};
+ const d=$('#chk-dica');if(d)d.onchange=()=>{dicaFixa=d.checked;desenhar()};
+}
+function barra(){
+ $('#barra').innerHTML=Object.keys(VARIANTES).map(k=>`<button data-v="${k}" aria-pressed="${k===v}">${k}</button>`).join('')+'<span class="sep"></span>'+Object.entries(TELAS).map(([k,n])=>`<button data-t="${k}" aria-pressed="${k===tela}">${esc(n)}</button>`).join('');
+ $('#barra').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{v=b.dataset.v;menuPopup=false;desenhar()});
+ $('#barra').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tela=b.dataset.t;menuPopup=false;desenhar()});
+}
+function desenhar(){
+ $('#palco').innerHTML=tela==='overlay'?telaOverlay():tela==='popup'?telaPopup():tela==='foto'?telaFoto():telaPainel(tela);
+ $('#palco').querySelectorAll('[data-rel]').forEach(el=>{if(el.dataset.rel)el.onclick=()=>abrir(el.dataset.rel)});
+ const mb=$('#minerar-b');if(mb)mb.onclick=()=>{menuPopup=!menuPopup;desenhar()};
+ const mm=$('#mais');if(mm)mm.onclick=()=>{menuPopup=!menuPopup;desenhar()};
+ if(tela==='overlay'&&v==='C')$('#palco').oncontextmenu=e=>{e.preventDefault();ctx=true;desenhar()};else $('#palco').oncontextmenu=null;
+ history.replaceState(null,'','?variant='+v+'&tela='+tela);barra();nota();
+}
+desenhar();
+</script>
+</body>
+</html>
