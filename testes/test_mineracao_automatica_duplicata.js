@@ -36,10 +36,21 @@ function armazenamentoComPortao(dados) {
   return { area: { get: ler, set: gravar }, segurarAProximaLeitura };
 }
 
+function trancasPorNome() {
+  const filas = new Map();
+  return {
+    request(nome, fazer) {
+      const vez = (filas.get(nome) || Promise.resolve()).then(fazer);
+      filas.set(nome, vez.catch(() => {}));
+      return vez;
+    },
+  };
+}
+
 function serviceWorker(area) {
   const contexto = {
     console,
-    navigator: globalThis.navigator,
+    navigator: { locks: trancasPorNome() },
     fetch: async () => ({ ok: false }),
     setTimeout,
     clearTimeout,
@@ -62,13 +73,14 @@ function serviceWorker(area) {
 function vocabularioDoInglesSemAsPalavras() {
   return {
     cacheVersion: 2, deckName: 'PerpetualMiner::Inglês', createdAt: Date.now(),
-    words: ['rain'], terms: [], wordInfo: {}, termInfo: {},
+    words: ['the', 'left', 'harbour'], terms: [], wordInfo: {}, termInfo: {},
   };
 }
 
 function dadosDoDia() {
   return {
     pm_auto_miner_settings: { en: { enabled: true, dailyLimit: 20 }, ru: { enabled: true, dailyLimit: 20 } },
+    ankiBridgePresets: { en: { nivel: 'avancado' }, ru: { nivel: 'avancado' } },
     pm_auto_keyword_vocab_en: vocabularioDoInglesSemAsPalavras(),
     frases: [],
   };
@@ -97,7 +109,7 @@ async function aMesmaLegendaDuasVezesEmParaleloGravaUmaSoVez() {
 
 async function aMesmaLegendaEmRussoDuasVezesEmParaleloGravaUmaSoVez() {
   const dados = dadosDoDia();
-  dados.pm_auto_keyword_vocab_ru = { cacheVersion: 2, deckName: 'PerpetualMiner::Russo', createdAt: Date.now(), words: [], terms: [], wordInfo: {}, termInfo: {} };
+  dados.pm_auto_keyword_vocab_ru = { cacheVersion: 2, deckName: 'PerpetualMiner::Russo', createdAt: Date.now(), words: ['\u044f'], terms: [], wordInfo: {}, termInfo: {} };
   const { area, segurarAProximaLeitura } = armazenamentoComPortao(dados);
   const sw = serviceWorker(area);
   const russa = { texto: '\u042f \u0443\u043b\u044b\u0431\u0430\u044e\u0441\u044c', origem: 'prime', contexto: null, lang: 'ru' };
