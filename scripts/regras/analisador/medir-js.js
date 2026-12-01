@@ -14,15 +14,7 @@ const FORA_DA_ARVORE = new Set(['loc', 'start', 'end']);
 
 const { nomeDaUnidade } = require('./nomes-js');
 
-const COMO_INSTALAR = 'npm ci --prefix scripts/regras/analisador';
-
-function carregarAcorn() {
-  try {
-    return require('acorn');
-  } catch {
-    throw new Error(`a regra saude-do-codigo lê o JavaScript com o acorn, que não está instalado; rode \`${COMO_INSTALAR}\``);
-  }
-}
+const { carregarAcorn } = require('./acorn');
 
 const ehNo = valor => Boolean(valor) && typeof valor.type === 'string';
 
@@ -173,4 +165,4 @@ function medirJs(fonte) {
   return { unidades, topo: { nome, linha, cc, aninhamento, blocos, condicoes } };
 }
 
-module.exports = { medirJs, COMO_INSTALAR };
+module.exports = { medirJs };
