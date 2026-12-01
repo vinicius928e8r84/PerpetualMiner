@@ -7,7 +7,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
-const { arquivosDoGrupo, baseDaVersao, dicaDeModulo, escolherPython, interpreteDoArquivo, lerRegistro, trabalhadoresDoGrupo, tetoEmSegundos, estourouOTeto } = require('./grupos-de-teste.js');
+const { arquivosDoGrupo, baseDaVersao, dicaDeModulo, escolherPython, interpreteDoArquivo, lerRegistro, tirarOAmbienteDoCi, trabalhadoresDoGrupo, tetoEmSegundos, estourouOTeto } = require('./grupos-de-teste.js');
 const { rodarEmParalelo } = require('./unittest-em-paralelo.js');
 const { rodarArquivosEmParalelo } = require('./arquivos-em-paralelo.js');
 const { arquivosDoRepositorio } = require('./regras/comum.js');
@@ -17,7 +17,8 @@ const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const AJUDA = `uso: node scripts/testar.mjs [--listar] [<grupo>...] [-- <argumentos do comando>]
 
 Roda os grupos de teste de scripts/testes.json. Sem grupo, roda os leves (o e2e é "pesado": peça por nome).
-O Python é o de $PYTHON, senão o do .venv (scripts/preparar-python.sh o cria), senão python3.`;
+O Python é o de $PYTHON, senão o do .venv (scripts/preparar-python.sh o cria), senão python3.
+Os testes não veem GITHUB_EVENT_NAME, REGRAS_PR nem REGRAS_BASE: rodam no CI como na sua máquina.`;
 
 const COMANDOS_DO_EXECUTOR = {
   node: (grupo, arquivos) => arquivos.map(arquivo => ({ comando: interpreteDoArquivo(arquivo), argumentos: [arquivo], cwd: RAIZ })),
@@ -200,6 +201,7 @@ async function main(argv) {
     console.log(AJUDA);
     return 0;
   }
+  tirarOAmbienteDoCi(process.env);
   const { grupos } = lerRegistro(RAIZ);
   const arquivos = arquivosDoRepositorio(RAIZ);
   const nomes = pedidos.filter(p => p !== '--listar');

@@ -13,9 +13,7 @@ const semComentario = require('./sem-comentario');
 const RAIZ = path.resolve(__dirname, '..', '..');
 
 function rodarVerificar(pasta, args) {
-  const env = { ...process.env };
-  for (const nome of ['REGRAS_BASE', 'REGRAS_PR', 'GITHUB_EVENT_NAME']) delete env[nome];
-  return spawnSync('node', [path.join(__dirname, 'verificar.js'), '--raiz', pasta, ...args], { cwd: pasta, encoding: 'utf8', env });
+  return spawnSync('node', [path.join(__dirname, 'verificar.js'), '--raiz', pasta, ...args], { cwd: pasta, encoding: 'utf8' });
 }
 const real = arquivo => fs.readFileSync(path.join(RAIZ, arquivo), 'utf8');
 const linhas = fonte => fonte.split('\n').slice(0, -1);
