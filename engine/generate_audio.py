@@ -1,5 +1,4 @@
 import re
-from pathlib import Path
 from typing import Optional, Tuple
 
 if __package__:

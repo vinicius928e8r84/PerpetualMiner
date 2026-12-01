@@ -2,7 +2,6 @@ import html
 import os
 import re
 
-from . import tipo_de_nota
 from .baralhos import TipoDeNotaAlterado, TipoDeNotaAusente
 from .motor import estilos
 

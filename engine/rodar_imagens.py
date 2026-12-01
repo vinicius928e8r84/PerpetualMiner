@@ -1,6 +1,3 @@
-import image_pipeline
-
-
 MADE, SKIPPED, NONE = "made", "skipped", "none"
 DIRECT_RESULTS = {"ok": MADE, "skipped": SKIPPED}
 
