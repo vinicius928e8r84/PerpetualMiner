@@ -21,6 +21,8 @@ The extension never reaches a real Anki, Gemini or Google in the harness: the fi
 
 There is no long-lived server. The fixture (`e2e/fixtures.js`) starts a fresh Chromium with a throwaway profile per test, loads the repo root as the unpacked extension, serves the fixture pages from `e2e/pages/` on a random local port, and tears all of it down when the test ends.
 
+No Chrome de verdade (versão 137 ou mais nova) `--load-extension` é ignorado: carregue a extensão pela depuração remota (`--remote-debugging-port` com `--enable-unsafe-extension-debugging`); o Chromium do Playwright segue aceitando.
+
 One-time setup per checkout (skip if the Doctor is green):
 
 ```bash
@@ -104,6 +106,8 @@ For the PR body, quote the `drive.sh` command, the `run.log` summary line (`N pa
 ```
 
 Stops what `drive.sh` started for that run and removes the run's scratch (`tmp/`, `pw-output/`). It **keeps `evidence/`** and prints how many files remain; confirm they are still there (`ls <run-dir>/evidence`). A normal finished run leaves nothing running; the fixture already removes each test's profile. Also delete any `zz-scratch-*.spec.js` you made and leave `git status` showing only intended changes (`e2e/test-results/` is git-ignored). Run Cleanup after a failed or interrupted run too.
+
+Encerre só os processos que você iniciou e guardou (`$!` salvo num arquivo); `pkill -f <padrão>` e `killall` pegam o job de e2e de outro worker.
 
 To throw the evidence away as well when you no longer need it: `rm -rf "${PM_VERIFY_ROOT:-/tmp/pm-verify}/<run-id>"`.
 
