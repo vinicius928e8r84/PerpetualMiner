@@ -27,6 +27,8 @@
     return IDIOMAS[IDIOMA_DO_LANG[lang]].toLowerCase();
   }
 
+  const nomeDaEtapa = stage => ETAPAS.find(([etapa]) => etapa === stage)?.[1] || null;
+
   const abrindoOPerfil = new Set();
   const falhasAoAbrirOPerfil = new Set();
 
@@ -183,7 +185,13 @@
     return [retrato.etapa, retrato.pct, retrato.tom, pedido?.motivo || '', pedido?.acoes?.map(a => a.rotulo + a.emAndamento) || '', meta.textContent, causa].join('|');
   }
 
-  function criar({ situacaoDe, estadoDoJob, esquecerOEnvio, falhaAoRetomar, tentarCriarDeNovo, continuarEnvio, pedirAChave, redesenhar }) {
+  function criar({ remessa, redesenhar }) {
+    async function tentarDeNovo(envio) {
+      if (await remessa.tentarDeNovo(envio)) Veio.mostrarToastDeSucesso(textoDaVoz('ENV-14.sucesso'));
+    }
+
+    const acoes = { esquecerOEnvio: envio => remessa.esquecerOEnvio(envio), tentarDeNovo };
+
     function retratoDe(situacao) {
       const fora = FORA_DAS_ETAPAS[situacao.estado];
       if (fora) {
@@ -195,12 +203,11 @@
       return { etapa: `ENV-07.${ETAPAS[indice][1]}`, indice, fracao, pct: Math.round(((indice + fracao) / ETAPAS.length) * 100), tom: '' };
     }
 
-    function montarCartao(envio) {
-      const situacao = situacaoDe(envio);
-      const estado = envio.jobId && situacao.estado !== ESTADO.DESCONHECIDO ? estadoDoJob(envio) || { status: 'queued', stage: 'queued' } : undefined;
+    function montarCartao({ envio, situacao, estado: doJob, falhaAoRetomar }) {
+      const estado = envio.jobId && situacao.estado !== ESTADO.DESCONHECIDO ? doJob || { status: 'queued', stage: 'queued' } : undefined;
       const atualizadoEm = atualizadoEmDe(estado, envio);
       const retrato = retratoDe(situacao);
-      const pedido = pedidoDoCartao(envio, situacao, estado);
+      const pedido = pedidoDoCartao({ envio, situacao, estado, falhaAoRetomar });
       if (pedido) retrato.tom = 'calmo';
       const titulo = montarTitulo(envio);
       const cartao = elemento('section', 'envio-cartao');
@@ -210,18 +217,18 @@
       cartao.append(...montarMotivoEAcoes(pedido));
       const meta = montarLinhaDeBaixo(pedido, retrato, atualizadoEm);
       cartao.append(meta);
-      const causa = causaDoCartao(envio, estado, falhaAoRetomar(envio), atualizadoEm);
+      const causa = causaDoCartao(envio, estado, falhaAoRetomar, atualizadoEm);
       if (causa) cartao.append(Veio.montarDetalhes(causa));
       cartao.dataset.assinatura = assinaturaDoCartao(retrato, pedido, meta, causa);
       return cartao;
     }
 
-    function pedidoDoCartao(envio, situacao, estado) {
-      const falhou = Boolean(falhaAoRetomar(envio));
+    function pedidoDoCartao({ envio, situacao, estado, falhaAoRetomar }) {
+      const falhou = Boolean(falhaAoRetomar);
       const fatos = {
         envio, situacao, estado, falhou,
-        noLimite: estado ? raiz.EnvioNoLimite.pedido(envio, estado, { tentarDeNovo: () => continuarEnvio(envio), usarAChave: () => pedirAChave(envio), falhou, redesenhar }) : null,
-        acoes: { esquecerOEnvio, continuarEnvio, tentarCriarDeNovo },
+        noLimite: estado ? raiz.EnvioNoLimite.pedido(envio, estado, { tentarDeNovo: () => tentarDeNovo(envio), usarAChave: () => remessa.usarAChave(envio), falhou, redesenhar }) : null,
+        acoes,
       };
       const doEstado = Object.hasOwn(PEDIDO_DO_ESTADO, situacao.estado) ? PEDIDO_DO_ESTADO[situacao.estado] : () => SEM_PEDIDO_DO_ESTADO;
       const pedido = doEstado(fatos);
@@ -233,14 +240,14 @@
 
   const SEM_PEDIDO_DO_ESTADO = Object.freeze({});
 
-  const pedidoParaContinuar = ({ envio, acoes }) => ({ rotulo: textoDaVoz('ENV-03.tentarDeNovo'), foco: 'continuar', aoUsar: () => acoes.continuarEnvio(envio) });
+  const pedidoParaContinuar = ({ envio, acoes }) => ({ rotulo: textoDaVoz('ENV-03.tentarDeNovo'), foco: 'continuar', aoUsar: () => acoes.tentarDeNovo(envio) });
 
   const pedidoParaEsquecer = (motivo, { envio, acoes }) => ({ motivo, rotulo: textoDaVoz('ENV-23.esquecer'), foco: 'esquecer', aoUsar: () => acoes.esquecerOEnvio(envio) });
 
   const pedidoDaFalhaAoRetomar = fatos => (fatos.falhou ? { motivo: textoDaVoz('ENV-14.falha'), ...pedidoParaContinuar(fatos) } : null);
 
   function pedidoParaTentarCriarDeNovo({ envio, situacao, acoes }) {
-    return { motivo: textoDaVoz(MOTIVO_DE_NAO_COMECAR[situacao.causa]), rotulo: textoDaVoz('ENV-03.tentarDeNovo'), foco: 'tentar', aoUsar: () => acoes.tentarCriarDeNovo(envio) };
+    return { motivo: textoDaVoz(MOTIVO_DE_NAO_COMECAR[situacao.causa]), rotulo: textoDaVoz('ENV-03.tentarDeNovo'), foco: 'tentar', aoUsar: () => acoes.tentarDeNovo(envio) };
   }
 
   function pedidoDoQueTerminouSemChegar(fatos) {
@@ -315,14 +322,5 @@
     return bloco;
   }
 
-  async function recriar(remessa, envio, estado, criar) {
-    const resto = raiz.DesfechoDoEnvio.de(envio, estado).frases.naoEntraram;
-    if (!resto.length) return;
-    const novo = { id: crypto.randomUUID(), lang: envio.lang, ids: resto, jobId: null, criadoEm: Date.now(), falhaAoCriar: null };
-    envio.ids = envio.ids.filter(id => !resto.includes(id));
-    remessa.envios.push(novo);
-    await criar(novo);
-  }
-
-  raiz.CartaoDoEnvio = Object.freeze({ ETAPAS, IDIOMA_DO_LANG, nomeDoIdioma, botao, elemento, montarBlocoDoResumo, criar, recriar });
+  raiz.CartaoDoEnvio = Object.freeze({ ETAPAS, IDIOMA_DO_LANG, nomeDoIdioma, nomeDaEtapa, botao, elemento, montarBlocoDoResumo, criar });
 })(globalThis.PerpetualMiner = globalThis.PerpetualMiner || {});

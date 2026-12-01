@@ -165,15 +165,24 @@
     const naoLidos = new Set();
     let criacaoEmCurso = null;
     let situacao = null;
+    let lido = { estado: null, desconhecido: false };
     let lendo = false;
     let vez = 0;
 
-    function mudarPara(nova, lido) {
+    function mudarPara(nova, estadoLido) {
       const antes = situacao;
       situacao = nova;
       if (JSON.stringify(antes) === JSON.stringify(nova)) return;
-      for (const ouvinte of [...ouvintes]) ouvinte(nova, lido);
+      for (const ouvinte of [...ouvintes]) ouvinte(nova, estadoLido);
     }
+
+    function anotar(estado, desconhecido = false) {
+      lido = { estado, desconhecido };
+      mudarPara(situacaoDoEnvio({ jobId }, estado, { desconhecido }), estado);
+    }
+
+    const estadoDoJob = job => ({ status: job.state?.status || job.status, ...job.state });
+    const receber = job => (job ? anotar(estadoDoJob(job)) : anotar(null, true));
 
     const falhaDe = (pedido, desfecho) => ({
       falha: `${pedido} ${jobId} · ${desfecho.detalhes}`,
@@ -184,8 +193,8 @@
     async function ler(minha) {
       const desfecho = await conversa.pedir(PedidoAoAnki.verEnvio(jobId), { formato: dados => Boolean(dados.state) });
       if (minha !== vez) return false;
-      if (desfecho.ok) mudarPara(situacaoDoEnvio({ jobId }, desfecho.dados.state), desfecho.dados.state);
-      else if (desfecho.codigo === 'job_not_found') mudarPara(situacaoDoEnvio({ jobId }, null, { desconhecido: true }), null);
+      if (desfecho.ok) anotar(desfecho.dados.state);
+      else if (desfecho.codigo === 'job_not_found') anotar(null, true);
       else {
         for (const ouvinte of [...naoLidos]) ouvinte(falhaDe('POST /jobs/get', desfecho));
         return false;
@@ -264,7 +273,7 @@
       lendo = false;
     }
 
-    return Object.freeze({ criar, tentarDeNovo, usarAChave, situacao: () => situacao, aoMudar, aoNaoLer, largar });
+    return Object.freeze({ criar, tentarDeNovo, usarAChave, receber, lido: () => lido, situacao: () => situacao, aoMudar, aoNaoLer, largar });
   }
 
   raiz.EnvioAcompanhado = Object.freeze({ INTERVALO_MS: INTERVALO_DA_LEITURA_MS, acompanhar });

@@ -408,6 +408,22 @@ async function quemLeSozinhoATelaOModuloSoPede() {
 
 module.exports = { JOB, vez, conexaoDeMentira, acompanharNaMentira };
 
+async function quemRecebeOEstadoDeFora() {
+  const conexao = conexaoDeMentira();
+  const { envio, relogio, estados } = acompanharNaMentira(conexao, { jobId: JOB }, { lerSozinho: false });
+  assert.deepStrictEqual(envio.lido(), { estado: null, desconhecido: false });
+  envio.receber({ jobId: JOB, status: 'running', state: { stage: 'generate_audio', progress: { done: 1, total: 3 } } });
+  assert.deepStrictEqual(envio.lido(), { estado: { status: 'running', stage: 'generate_audio', progress: { done: 1, total: 3 } }, desconhecido: false });
+  envio.receber({ jobId: JOB, status: 'completed', state: { status: 'completed' } });
+  envio.receber(undefined);
+  assert.deepStrictEqual(envio.lido(), { estado: null, desconhecido: true });
+  assert.deepStrictEqual(estados(), [ESTADO.ANDANDO, ESTADO.CONCLUIDO, ESTADO.DESCONHECIDO]);
+  await envio.tentarDeNovo();
+  await vez();
+  assert.strictEqual(conexao.pedidos('/jobs/get'), 0);
+  assert.strictEqual(relogio.esperando(), 0);
+}
+
 if (require.main === module) (async () => {
   await doisCliquesAntesDaRespostaSaoUmPedidoSo();
   await oEnvioJaNaFilaTambemEOk();
@@ -429,6 +445,7 @@ if (require.main === module) (async () => {
   await usarAChaveNumEnvioQueTerminouEFalhaComOPedidoEACausa();
   await largarComOUsarAChaveNoArNaoComecaALer();
   await quemLeSozinhoATelaOModuloSoPede();
+  await quemRecebeOEstadoDeFora();
   console.log('test_envio_acompanhado: ok');
 })().catch(erro => {
   console.error(erro);

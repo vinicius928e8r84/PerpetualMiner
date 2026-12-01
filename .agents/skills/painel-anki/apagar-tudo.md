@@ -1,10 +1,10 @@
-# Apagar tudo and the Envio (`painel-envio.js`, `painel-perigo.js`, `lib/apagar-frases-pendente.js`)
+# Apagar tudo and the Envio (`painel-envio.js`, `painel-remessa.js`, `painel-perigo.js`, `lib/apagar-frases-pendente.js`)
 
 The decision, with what is left over, is `docs/adr/0010-apagar-tudo-so-com-a-conexao-respondendo.md`. Tests: `e2e/tests/painel-envio-apagar.spec.js` (it also holds the service worker's alarm),
 `testes/test_apagar_frases_pendente.js`, `complemento/test_envio_apagar.py`.
 
-- **The panel ends the tracking.** `Envio.apagarTudo()` (called by `painel.js` after the Zona de perigo confirmed and the Conexão answered) closes the
-  progress and the summary, forgets the remessa and writes `pm_envio` as `{ envios: [], apagarFrases: true }`: the Frases of those Envios are gone,
+- **The panel ends the tracking.** `Envio.apagarTudo()` (called by `painel.js` after the Zona de perigo confirmed and the Conexão answered) asks
+  `Remessa.esquecer()` (`painel-remessa.js`), which closes the progress and the summary (`MUDANCA.ENCERROU`), forgets the remessa and writes `pm_envio` as `{ envios: [], apagarFrases: true }`: the Frases of those Envios are gone,
   so no summary and nothing to resend (Tentar de novo would spend the key on deleted Frases; Continuar envio on an Envio the Conexão stopped does
   nothing). An Enviar still creating stops before the next `POST /jobs`, and an answer that arrives later does not bring its Envio back. Other tabs
   hear the mark through `storage.onChanged` and end their tracking too, writing and sending nothing.

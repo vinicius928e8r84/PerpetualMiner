@@ -2,137 +2,275 @@
 
 const assert = require('assert');
 const test = require('node:test');
-const {
-  preparar, rastro, lista, adiante, criado, criandoJobs, jobs, job, SEM_RESPOSTA, clicarEmEnviar, comUmEnvio, girar,
-} = require('./painel_do_envio_de_mentira.js');
+const { montar, adiante, frases, situacoes, gravadoDe, json, Remessa } = require('./remessa_em_memoria.js');
 
-test('a cada volta o relógio lê os Envios: o que a Conexão não conhece vira desconhecido e sem notícia mostra o aviso e confere a Conexão', async () => {
-  const mundo = await preparar({ selecionadas: [1, 2], respostas: { 'POST /jobs': criandoJobs(), 'POST /jobs/list': jobs(job('j1', 'running', 'translate'), job('j2', 'queued')) } });
-  await clicarEmEnviar(mundo);
-  assert.deepStrictEqual(lista(mundo), ['u1|u1:andando:null', 'u2|u2:naFila:null']);
-  mundo.respostas['POST /jobs/list'] = jobs(job('j1', 'running', 'translate'));
-  await girar(mundo);
-  assert.deepStrictEqual(rastro(mundo), ['POST /jobs/list {}', 'tetoAtualizar', 'montarCartao u1 andando', 'montarCartao u2 desconhecido', 'resumoTentarAbrir']);
-  mundo.respostas['POST /jobs/list'] = SEM_RESPOSTA;
-  await girar(mundo);
-  assert.deepStrictEqual(rastro(mundo), ['POST /jobs/list {}', 'tetoAtualizar', 'conferirConexao', 'montarCartao u1 andando', 'montarCartao u2 desconhecido', 'resumoTentarAbrir']);
-  assert.strictEqual(mundo.porId('modal-envio-sem-noticia').hidden, false);
-  mundo.respostas['POST /jobs/list'] = jobs(job('j1', 'running', 'translate'), job('j2', 'queued'));
-  await girar(mundo);
-  assert.strictEqual(mundo.porId('modal-envio-sem-noticia').hidden, true);
-  assert.deepStrictEqual(lista(mundo), ['u1|u1:andando:null', 'u2|u2:naFila:null']);
+const SEM_RESPOSTA = () => { throw new Error('Failed to fetch'); };
+const DOIS_SEGUNDOS = 2000;
+
+async function comEnvios(...ids) {
+  const mundo = await montar();
+  await mundo.remessa.enviar(frases(...ids));
+  await adiante();
+  mundo.anki.limparOsPedidos();
+  return mundo;
+}
+
+test('uma leitura só de /jobs/list a cada 2 segundos, qualquer que seja o número de Envios, e nenhum /jobs/get', async () => {
+  const mundo = await comEnvios(1, 2);
+  await mundo.relogio.passar(DOIS_SEGUNDOS * 3);
+  assert.deepStrictEqual(mundo.anki.todosOsPedidos(), ['/jobs/list', '/jobs/list', '/jobs/list']);
+  assert.strictEqual(mundo.tetoAtualizado, 4);
 });
 
-test('com a Conexão desligada o relógio confere a Conexão mesmo quando a leitura dos Envios responde', async () => {
-  const mundo = await comUmEnvio();
-  mundo.ouvinteDaConexao('desligada');
-  await girar(mundo);
-  assert.deepStrictEqual(rastro(mundo), ['POST /jobs/list {}', 'tetoAtualizar', 'conferirConexao', 'montarCartao u1 andando', 'resumoTentarAbrir']);
-  assert.strictEqual(mundo.porId('modal-envio-sem-noticia').hidden, true);
+test('a cada volta o relógio lê os Envios: o que a Conexão não conhece vira desconhecido, e sem notícia a Conexão é conferida', async () => {
+  const mundo = await comEnvios(1, 2);
+  mundo.anki.mudar('u1', { status: 'running', stage: 'generate_cards' });
+  mundo.anki.esquecer('u2');
+  await mundo.relogio.passar(DOIS_SEGUNDOS);
+  assert.deepStrictEqual(situacoes(mundo), [['u1', 'andando'], ['u2', 'desconhecido']]);
+  assert.strictEqual(mundo.remessa.foto().semNoticia, false);
+  mundo.anki.responderSempre('/jobs/list', SEM_RESPOSTA);
+  const antes = mundo.painel.conferidas;
+  await mundo.relogio.passar(DOIS_SEGUNDOS);
+  assert.deepStrictEqual([mundo.remessa.foto().semNoticia, mundo.painel.conferidas - antes], [true, 1]);
+  assert.deepStrictEqual(situacoes(mundo), [['u1', 'andando'], ['u2', 'desconhecido']]);
+  mundo.anki.voltar('/jobs/list');
+  await mundo.relogio.passar(DOIS_SEGUNDOS);
+  assert.strictEqual(mundo.remessa.foto().semNoticia, false);
 });
 
-test('um cartão com a mesma assinatura fica onde está; com outra, é trocado e o foco volta ao mesmo botão', async () => {
-  const mundo = await comUmEnvio({ 'POST /jobs/list': jobs(job('j1', 'queued')) });
-  await girar(mundo);
-  const doCartao = mundo.porId('modal-envio-lista').filhos[0];
-  mundo.documento.activeElement = doCartao.filhos[0];
-  await girar(mundo);
-  assert.strictEqual(mundo.porId('modal-envio-lista').filhos[0], doCartao);
-  mundo.respostas['POST /jobs/list'] = jobs(job('j1', 'running', 'translate'));
-  await girar(mundo);
-  const novo = mundo.porId('modal-envio-lista').filhos[0];
-  assert.notStrictEqual(novo, doCartao);
-  assert.strictEqual(mundo.documento.activeElement, novo.filhos[0]);
-  assert.deepStrictEqual(lista(mundo), ['u1|u1:andando:null']);
+test('com a Conexão desligada a Remessa confere a Conexão mesmo quando a leitura dos Envios responde, e o Envio fica parado', async () => {
+  const mundo = await comEnvios(1);
+  mundo.painel.desligada = true;
+  const antes = mundo.painel.conferidas;
+  await mundo.relogio.passar(DOIS_SEGUNDOS);
+  assert.strictEqual(mundo.painel.conferidas - antes, 1);
+  assert.strictEqual(mundo.remessa.foto().semNoticia, false);
+  assert.deepStrictEqual(situacoes(mundo), [['u1', 'parado']]);
 });
 
-test('uma remessa guardada é retomada ao abrir o painel: o que tem corpo e não tem job é criado, o resto só é acompanhado', async () => {
+test('o Envio que a Conexão manda esperar aparece com o motivo: plano no limite, teto do mês, outro perfil e perfil sumido', async () => {
+  const mundo = await comEnvios(1, 2, 3);
+  mundo.anki.mudar('u1', { status: 'running', stage: 'generate_cards', waiting: { reason: 'plan_limit' } });
+  await mundo.relogio.passar(DOIS_SEGUNDOS);
+  assert.deepStrictEqual(mundo.remessa.foto().envios.map(i => [i.situacao.estado, i.situacao.espera]), [['esperando', 'plano'], ['naFila', undefined]]);
+  for (const [motivo, espera] of [['monthly_cap', 'teto'], ['other_profile', 'outroPerfil'], ['profile_missing', 'perfilSumiu']]) {
+    mundo.anki.mudar('u1', { waiting: { reason: motivo, marked: 'Beto', profile: 'Ana' } });
+    await mundo.relogio.passar(DOIS_SEGUNDOS);
+    assert.strictEqual(mundo.remessa.foto().envios[0].situacao.espera, espera);
+  }
+});
+
+test('a foto traz o desfecho de cada Envio, o resumo por Idioma e quando o Resumo está pronto', async () => {
+  const mundo = await comEnvios(1, 2, 3);
+  assert.strictEqual(mundo.remessa.foto().pronto, false);
+  mundo.anki.mudar('u1', {
+    status: 'partial', lastError: 'generation_error', successfulPhraseIds: [1], failedPhraseIds: [3], duplicatePhraseIds: [],
+    cards: { '1-0': { status: 'added' }, '1-1': { status: 'added' }, '3-0': { status: 'failed' } },
+  });
+  mundo.anki.mudar('u2', { status: 'completed', successfulPhraseIds: [2], duplicatePhraseIds: [2], cards: { '2-0': { status: 'duplicate' } } });
+  await mundo.relogio.passar(DOIS_SEGUNDOS);
+  const foto = mundo.remessa.foto();
+  assert.deepStrictEqual(foto.envios.map(i => [i.situacao.estado, i.desfecho.frases, i.desfecho.cartoes]), [
+    ['emParte', { enviadas: [1], jaEstavam: [], naoEntraram: [3] }, { criados: 2, prontos: 2, total: 3 }],
+    ['concluido', { enviadas: [2], jaEstavam: [2], naoEntraram: [] }, { criados: 0, prontos: 1, total: 1 }],
+  ]);
+  assert.deepStrictEqual(foto.idiomas.map(i => [i.lang, i.total, i.enviadas, i.duplicadas, i.falhas, i.cartoes]), [['en', 2, [1], [], 1, 2], ['ru', 1, [], [2], 0, 0]]);
+  assert.deepStrictEqual([foto.pronto, foto.todosTerminaram, foto.algumPendente], [true, true, false]);
+});
+
+test('a Remessa para de ler quando não há Envio andando', async () => {
+  const mundo = await comEnvios(1);
+  mundo.anki.mudar('u1', { status: 'completed' });
+  await mundo.relogio.passar(DOIS_SEGUNDOS);
+  await mundo.relogio.passar(DOIS_SEGUNDOS * 2);
+  assert.strictEqual(mundo.anki.pedidos('/jobs/list'), 1);
+});
+
+test('uma Remessa guardada é retomada ao abrir o Painel: o que tem corpo e não tem job é criado, o resto só é acompanhado', async () => {
   const guardado = { envios: [
-    { id: 'a', lang: 'en', ids: [1], jobId: 'ja', criadoEm: 1, falhaAoCriar: null, baralho: 'EN' },
+    { id: 'a', lang: 'en', ids: [1], jobId: 'a', criadoEm: 1, falhaAoCriar: null, baralho: 'EN' },
     { id: 'b', lang: 'ru', ids: [2], jobId: null, criadoEm: 1, falhaAoCriar: null, baralho: 'RU', corpo: { jobId: 'b', lang: 'ru', entries: [{ phraseId: 2, line: 'x' }] } },
     { id: 'c', lang: 'en', ids: [3], jobId: null, criadoEm: 1, falhaAoCriar: { semResposta: false, causa: 'c' }, corpo: { jobId: 'c', entries: [] } },
   ] };
-  const mundo = await preparar({ guardado, respostas: { 'POST /jobs': criado('jB'), 'POST /jobs/list': jobs(job('ja', 'running', 'translate')) } });
-  assert.deepStrictEqual(rastro(mundo), [
-    'aoEntrarNaArea frases function', 'aoEntrarNaArea anki function',
-    'POST /jobs [2]', 'grava a:ja,b:jB,c:c:false', 'POST /jobs/list {}', 'tetoAtualizar', 'resumoTentarAbrir',
-  ]);
-  const sem = await preparar({ guardado: { envios: [{ id: 'z', lang: 'en', ids: [1], jobId: null, criadoEm: 1, falhaAoCriar: null }] } });
-  assert.deepStrictEqual(rastro(sem), ['aoEntrarNaArea frases function', 'aoEntrarNaArea anki function']);
+  const mundo = await montar({ guardado });
+  mundo.anki.mudar('a', { status: 'running', stage: 'generate_cards' });
+  await mundo.relogio.passar(DOIS_SEGUNDOS);
+  assert.deepStrictEqual(mundo.anki.todosOsPedidos().slice(0, 2), ['/jobs', '/jobs/list']);
+  assert.deepStrictEqual(mundo.anki.corposDe('/jobs').map(c => c.jobId), ['b']);
+  assert.deepStrictEqual(gravadoDe(mundo).envios.map(e => [e.id, e.jobId]), [['a', 'a'], ['b', 'b'], ['c', null]]);
+  assert.deepStrictEqual(situacoes(mundo), [['a', 'andando'], ['b', 'naFila'], ['c', 'naoComecou']]);
+  const sem = await montar({ guardado: { envios: [{ id: 'z', lang: 'en', ids: [1], jobId: null, criadoEm: 1, falhaAoCriar: null }] } });
+  assert.deepStrictEqual([sem.remessa.foto().ativa, sem.anki.todosOsPedidos()], [false, []]);
+});
+
+test('o Envio retomado de uma Remessa que a Conexão já terminou aparece terminado ao abrir o Painel', async () => {
+  const guardado = { envios: [{ id: 'a', lang: 'en', ids: [1], jobId: 'a', criadoEm: 1, falhaAoCriar: null, baralho: 'EN' }] };
+  const mundo = await montar({ guardado, retomar: false });
+  mundo.anki.mudar('a', { status: 'completed', successfulPhraseIds: [1] });
+  await mundo.remessa.retomar();
+  await adiante();
+  assert.deepStrictEqual(situacoes(mundo), [['a', 'concluido']]);
+  assert.strictEqual(mundo.remessa.foto().pronto, true);
 });
 
 test('o apagar das Frases pedido de outro lugar encerra o acompanhamento só quando não resta Envio e é na área local', async () => {
-  const mundo = await comUmEnvio();
-  mundo.log.length = 0;
-  mundo.aoMudarOArmazenamento({ pm_envio: { newValue: { apagarFrases: true, envios: [{}] } } }, 'local');
-  mundo.aoMudarOArmazenamento({ pm_envio: { newValue: { apagarFrases: true, envios: [] } } }, 'sync');
-  assert.deepStrictEqual(rastro(mundo), []);
-  mundo.aoMudarOArmazenamento({ pm_envio: { newValue: { apagarFrases: true, envios: [] } } }, 'local');
+  const mundo = await comEnvios(1);
+  mundo.mudancas.length = 0;
+  mundo.remessa.aoMudarOArmazenamento({ pm_envio: { newValue: { apagarFrases: true, envios: [{}] } } }, 'local');
+  mundo.remessa.aoMudarOArmazenamento({ pm_envio: { newValue: { apagarFrases: true, envios: [] } } }, 'sync');
+  assert.deepStrictEqual(mundo.mudancas, []);
+  mundo.remessa.aoMudarOArmazenamento({ pm_envio: { newValue: { apagarFrases: true, envios: [] } } }, 'local');
   await adiante();
-  assert.deepStrictEqual(rastro(mundo), ['clearInterval 1', 'fecharModal modal-envio', 'resumoDescartar']);
+  assert.deepStrictEqual(mundo.mudancas.map(([mudanca]) => mudanca), [Remessa.MUDANCA.ENCERROU]);
+  assert.deepStrictEqual([mundo.remessa.foto().ativa, mundo.relogio.repeticoes()], [false, []]);
 });
 
-test('o apagar das Frases pedido de fora, sem remessa acompanhada, não mexe em nada', async () => {
-  const mundo = await preparar();
-  mundo.log.length = 0;
-  mundo.aoMudarOArmazenamento({ pm_envio: { newValue: { apagarFrases: true, envios: [] } } }, 'local');
+test('o apagar das Frases pedido de fora, sem Remessa acompanhada, não mexe em nada', async () => {
+  const mundo = await montar();
+  mundo.remessa.aoMudarOArmazenamento({ pm_envio: { newValue: { apagarFrases: true, envios: [] } } }, 'local');
   await adiante();
-  assert.deepStrictEqual(rastro(mundo), []);
+  assert.deepStrictEqual(mundo.mudancas, []);
 });
 
-test('apagarTudo encerra, grava só a marca e pede o apagar das Frases', async () => {
-  const mundo = await comUmEnvio();
-  mundo.log.length = 0;
-  await mundo.raiz.Envio.apagarTudo();
-  assert.deepStrictEqual(rastro(mundo), ['clearInterval 1', 'fecharModal modal-envio', 'resumoDescartar', 'grava  +marca', 'apagarFrasesPedir']);
-  assert.deepStrictEqual(mundo.guardado.pm_envio, { envios: [], apagarFrases: true });
+test('Apagar tudo encerra, grava só a marca, e o Envio que ainda estava sendo criado não volta', async () => {
+  const mundo = await comEnvios(1);
+  mundo.mudancas.length = 0;
+  await mundo.remessa.esquecer();
+  assert.deepStrictEqual(mundo.mudancas.map(([mudanca]) => mudanca), [Remessa.MUDANCA.ENCERROU]);
+  assert.deepStrictEqual(gravadoDe(mundo), { envios: [], apagarFrases: true });
+  assert.deepStrictEqual([mundo.remessa.foto().fase, mundo.remessa.foto().ativa, mundo.relogio.repeticoes()], ['parada', false, []]);
+
+  const noMeio = await montar();
+  let soltar;
+  const segurada = new Promise(resolve => { soltar = resolve; });
+  noMeio.anki.responderSempre('/jobs', async corpo => { await segurada; return json(201, { jobId: corpo.jobId, status: 'queued' }); });
+  const enviando = noMeio.remessa.enviar(frases(1, 2));
+  await adiante();
+  await noMeio.remessa.esquecer();
+  soltar();
+  await enviando;
+  await adiante();
+  assert.deepStrictEqual([noMeio.anki.pedidos('/jobs'), noMeio.anki.pedidos('/jobs/list')], [1, 0]);
+  assert.deepStrictEqual(gravadoDe(noMeio), { envios: [], apagarFrases: true });
+  assert.deepStrictEqual([noMeio.remessa.foto().ativa, noMeio.relogio.repeticoes()], [false, []]);
 });
 
-test('fechar o progresso: com Envio andando só fecha; sem nenhum job esquece a remessa', async () => {
-  const andando = await comUmEnvio();
-  andando.log.length = 0;
-  await andando.porId('modal-envio-fechar').clicar();
+test('fechar o progresso: com Envio andando só fecha; sem nenhum job esquece a Remessa', async () => {
+  const andando = await comEnvios(1);
+  andando.remessa.progressoFechou();
   await adiante();
-  assert.deepStrictEqual(rastro(andando), ['fecharModal modal-envio']);
-  assert.strictEqual(andando.guardado.pm_envio.envios[0].jobId, 'j1');
-  const semJob = await comUmEnvio({ 'POST /jobs': { ok: false, status: 500, dados: { error: 'x' } } });
-  semJob.log.length = 0;
-  await semJob.porId('modal-envio-fechar').clicar();
+  assert.deepStrictEqual([andando.remessa.foto().ativa, andando.remessa.foto().progressoAberto, gravadoDe(andando).envios.map(e => e.jobId)], [true, false, ['u1']]);
+  const semJob = await montar();
+  semJob.anki.responderSempre('/jobs', () => json(500, { error: 'x' }));
+  await semJob.remessa.enviar(frases(1));
   await adiante();
-  assert.deepStrictEqual(rastro(semJob), ['fecharModal modal-envio', 'clearInterval 1', 'remove']);
-  assert.strictEqual(semJob.guardado.pm_envio, undefined);
+  semJob.remessa.progressoFechou();
+  await adiante();
+  assert.deepStrictEqual([semJob.remessa.foto().ativa, semJob.armazenamento.guardado(), semJob.relogio.repeticoes()], [false, undefined, []]);
 });
 
-test('esquecer um Envio de dois guarda o outro; esquecer o último fecha o progresso e esquece a remessa', async () => {
-  const mundo = await preparar({ selecionadas: [1, 2], respostas: { 'POST /jobs': criandoJobs(), 'POST /jobs/list': jobs(job('j1', 'running', 'translate'), job('j2', 'running', 'translate')) } });
-  await clicarEmEnviar(mundo);
-  mundo.log.length = 0;
-  await mundo.dadosDoCartao.esquecerOEnvio(mundo.resumo.estado.remessa().envios[0]);
-  await adiante();
-  assert.deepStrictEqual(rastro(mundo), ['grava u2:j2', 'montarCartao u2 andando', 'resumoTentarAbrir']);
-  mundo.log.length = 0;
-  await mundo.dadosDoCartao.esquecerOEnvio(mundo.resumo.estado.remessa().envios[0]);
-  await adiante();
-  assert.deepStrictEqual(rastro(mundo), ['fecharModal modal-envio', 'clearInterval 1', 'remove']);
-  assert.strictEqual(mundo.guardado.pm_envio, undefined);
+test('fechar o progresso com todos terminados e alguma pendência desiste das pendências e pede o Resumo depois', async () => {
+  const mundo = await comEnvios(1, 2);
+  mundo.anki.mudar('u1', { status: 'completed', successfulPhraseIds: [1] });
+  mundo.anki.mudar('u2', { status: 'failed', lastError: 'frases_apagadas' });
+  await mundo.relogio.passar(DOIS_SEGUNDOS);
+  assert.deepStrictEqual([mundo.remessa.foto().todosTerminaram, mundo.remessa.foto().algumPendente, mundo.remessa.foto().desistiuDasPendencias], [true, true, false]);
+  mundo.mudancas.length = 0;
+  mundo.remessa.progressoFechou();
+  assert.deepStrictEqual([mundo.remessa.foto().desistiuDasPendencias, mundo.mudancas.length], [true, 0]);
+  await mundo.relogio.passar(0);
+  assert.deepStrictEqual(mundo.mudancas.map(([mudanca]) => mudanca), [Remessa.MUDANCA.MUDOU]);
 });
 
-test('continuar um Envio que falhou pede de novo, avisa e volta a acompanhar', async () => {
-  const mundo = await comUmEnvio({
-    'POST /jobs/list': jobs(job('j1', 'failed', 'translate', { lastError: { code: 'x', message: 'x' } })),
-    'POST /jobs/j1/retry': { ok: true, status: 200, dados: { jobId: 'j1', status: 'queued' } },
-  });
-  await girar(mundo);
-  const envio = mundo.resumo.estado.remessa().envios[0];
-  assert.strictEqual(mundo.dadosDoCartao.situacaoDe(envio).estado, 'naoConcluido');
-  mundo.log.length = 0;
-  await mundo.dadosDoCartao.continuarEnvio(envio);
+test('esquecer um Envio de dois guarda o outro; esquecer o último encerra a Remessa e limpa o armazenamento', async () => {
+  const mundo = await comEnvios(1, 2);
+  mundo.mudancas.length = 0;
+  await mundo.remessa.esquecerOEnvio(mundo.remessa.foto().envios[0].envio);
+  assert.deepStrictEqual(gravadoDe(mundo).envios.map(e => e.id), ['u2']);
+  assert.deepStrictEqual(mundo.mudancas, [[Remessa.MUDANCA.MUDOU, 'u2:naFila']]);
+  mundo.mudancas.length = 0;
+  await mundo.remessa.esquecerOEnvio(mundo.remessa.foto().envios[0].envio);
   await adiante();
-  assert.deepStrictEqual(rastro(mundo), ['POST /jobs/retry {"jobId":"j1"}', 'toast ENV-14.sucesso', 'montarCartao u1 naFila']);
-  assert.strictEqual(mundo.dadosDoCartao.situacaoDe(envio).estado, 'naFila');
+  assert.deepStrictEqual(mundo.mudancas.map(([mudanca]) => mudanca), [Remessa.MUDANCA.ENCERROU]);
+  assert.deepStrictEqual([mundo.armazenamento.guardado(), mundo.remessa.foto().ativa, mundo.relogio.repeticoes()], [undefined, false, []]);
 });
 
-test('nomeDaEtapa traduz a etapa conhecida e devolve nulo para a que não conhece', async () => {
-  const { Envio } = (await preparar()).raiz;
-  assert.deepStrictEqual([Envio.nomeDaEtapa('translate'), Envio.nomeDaEtapa('queued'), Envio.nomeDaEtapa('x')], ['Traduzindo', 'Na fila', null]);
+test('tentar de novo um Envio que falhou pede de novo, devolve ok e volta a acompanhar', async () => {
+  const mundo = await comEnvios(1);
+  mundo.anki.mudar('u1', { status: 'failed', lastError: 'generation_error', failedPhraseIds: [1] });
+  await mundo.relogio.passar(DOIS_SEGUNDOS);
+  const envio = mundo.remessa.foto().envios[0].envio;
+  assert.strictEqual(mundo.remessa.foto().envios[0].situacao.estado, 'naoConcluido');
+  mundo.anki.limparOsPedidos();
+  assert.strictEqual(await mundo.remessa.tentarDeNovo(envio), true);
+  assert.deepStrictEqual(mundo.anki.corposDe('/jobs/retry'), [{ jobId: 'u1' }]);
+  assert.strictEqual(mundo.remessa.foto().envios[0].situacao.estado, 'naFila');
+  await mundo.relogio.passar(DOIS_SEGUNDOS);
+  assert.strictEqual(mundo.anki.pedidos('/jobs/get'), 0);
+  assert.strictEqual(mundo.anki.pedidos('/jobs/list'), 1);
+});
+
+test('tentar de novo que a Conexão recusa guarda a falha na foto, e o Envio apagado em outro navegador vira apagado', async () => {
+  const mundo = await comEnvios(1, 2);
+  mundo.anki.mudar('u1', { status: 'partial', lastError: 'openai_rate_limited' });
+  mundo.anki.mudar('u2', { status: 'failed', lastError: 'generation_error' });
+  await mundo.relogio.passar(DOIS_SEGUNDOS);
+  const [um, dois] = mundo.remessa.foto().envios.map(i => i.envio);
+  mundo.anki.responderSempre('/jobs/retry', () => json(500, { error: 'retry_failed' }));
+  assert.strictEqual(await mundo.remessa.tentarDeNovo(um), false);
+  assert.match(mundo.remessa.foto().envios[0].falhaAoRetomar, /POST \/jobs\/retry u1 · HTTP 500 · retry_failed/);
+  mundo.anki.responderSempre('/jobs/retry', () => json(409, { error: 'job_wiped' }));
+  assert.strictEqual(await mundo.remessa.tentarDeNovo(dois), false);
+  assert.strictEqual(mundo.remessa.foto().envios[1].situacao.estado, 'naoConcluido');
+  assert.strictEqual(mundo.remessa.foto().envios[1].situacao.apagadas, true);
+});
+
+test('Usar a minha chave passa pelo Envio acompanhado: ok, sem chave na Conexão e falha', async () => {
+  const mundo = await comEnvios(1);
+  const envio = mundo.remessa.foto().envios[0].envio;
+  assert.deepStrictEqual(await mundo.remessa.usarAChave(envio), { ok: true });
+  mundo.anki.responderSempre('/jobs/usar-a-chave', () => json(409, { error: 'openai_key_missing' }));
+  assert.deepStrictEqual(await mundo.remessa.usarAChave(envio), { semChave: true });
+  mundo.anki.responderSempre('/jobs/usar-a-chave', SEM_RESPOSTA);
+  assert.match((await mundo.remessa.usarAChave(envio)).falha, /POST \/jobs\/usar-a-chave u1/);
+  assert.strictEqual(mundo.anki.pedidos('/jobs/get'), 0);
+});
+
+test('o Resumo pede tentar de novo o Idioma: o Envio que a Conexão retoma volta para a fila', async () => {
+  const mundo = await comEnvios(1, 3);
+  mundo.anki.mudar('u1', { status: 'partial', lastError: 'generation_error', successfulPhraseIds: [1], failedPhraseIds: [3], cards: { '1-0': { status: 'added' } } });
+  await mundo.relogio.passar(DOIS_SEGUNDOS);
+  assert.strictEqual(mundo.remessa.foto().pronto, true);
+  mundo.remessa.resumir();
+  assert.strictEqual(mundo.remessa.foto().fase, 'resumo');
+  mundo.mudancas.length = 0;
+  await mundo.remessa.fecharOResumo('en');
+  await adiante();
+  assert.strictEqual(mundo.mudancas[0][0], Remessa.MUDANCA.ABRIR);
+  assert.strictEqual(mundo.anki.pedidos('/jobs/retry'), 1);
+  assert.deepStrictEqual(situacoes(mundo), [['u1', 'naFila']]);
+  assert.strictEqual(mundo.remessa.foto().fase, 'acompanhando');
+});
+
+test('o Resumo pede tentar de novo o Idioma de um Envio que a Conexão não retoma: o que não entrou vira um Envio novo', async () => {
+  const mundo = await comEnvios(1, 3);
+  mundo.anki.mudar('u1', { status: 'partial', wiped: true, successfulPhraseIds: [1], failedPhraseIds: [3], cards: { '1-0': { status: 'added' } } });
+  await mundo.relogio.passar(DOIS_SEGUNDOS);
+  mundo.remessa.resumir();
+  await mundo.remessa.fecharOResumo('en');
+  await adiante();
+  assert.strictEqual(mundo.anki.pedidos('/jobs/retry'), 0);
+  assert.deepStrictEqual(mundo.anki.corposDe('/jobs').slice(-1).map(c => [c.jobId, c.entries.map(e => e.phraseId)]), [['u2', [3]]]);
+  assert.deepStrictEqual(mundo.remessa.foto().envios.map(i => [i.envio.ids, i.situacao.estado]), [[[1], 'emParte'], [[3], 'naFila']]);
+  assert.deepStrictEqual(gravadoDe(mundo).envios.map(e => [e.id, e.ids, e.jobId]), [['u1', [1], 'u1'], ['u2', [3], 'u2']]);
+});
+
+test('o Resumo respondido sem tentar de novo esquece a Remessa', async () => {
+  const mundo = await comEnvios(1);
+  mundo.anki.mudar('u1', { status: 'completed', successfulPhraseIds: [1] });
+  await mundo.relogio.passar(DOIS_SEGUNDOS);
+  mundo.remessa.resumir();
+  await mundo.remessa.fecharOResumo();
+  assert.deepStrictEqual([mundo.remessa.foto().fase, mundo.remessa.foto().ativa, mundo.armazenamento.guardado()], ['parada', false, undefined]);
 });

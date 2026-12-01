@@ -43,6 +43,7 @@ A regra `indice-de-arquivos` exige uma linha, aqui ou nas outras tabelas de `doc
 | `painel/painel-ajustes.js` | The Ajustes de envio tab, one card per Idioma. |
 | `painel/painel-anki-estilo.js`, `painel/painel-anki-previa.js`, `painel/painel-anki-tipo-proprio.js`, `painel/painel-previa.css` | The Estilo do cartão of Ajustes de envio: Nível, preview and own note type. |
 | `painel/painel-envio.js`, `painel/painel-envio-estado.js` | The Envio ao Anki modal and the state machines that follow an Envio. |
+| `painel/painel-remessa.js` | The Remessa: the batch of Envios of one Enviar ao Anki. No screen; it owns `pm_envio`, the phase, the one `/jobs/list` read every 2 s shared by its `EnvioAcompanhado`, and hands the modal, the summary and the cards a photo. |
 | `painel/painel-envio-anki-fechado.js` | Enviar ao Anki with the Anki closed. |
 | `painel/painel-envio-cartao.js` | An Envio's card in the modal. |
 | `painel/painel-envio-apagar.js` | The Apagar tudo request to the Conexão. |

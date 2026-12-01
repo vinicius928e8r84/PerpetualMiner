@@ -1,8 +1,7 @@
 'use strict';
 
 (function (raiz) {
-  const { textoDaVoz, Veio, Shell, SituacaoDoEnvio, CartaoDoEnvio, FaseDaRemessa } = raiz;
-  const { FASE, EVENTO } = FaseDaRemessa;
+  const { textoDaVoz, Veio, Shell, CartaoDoEnvio } = raiz;
   const { AREAS_DO_PAINEL } = Shell;
   const porId = id => document.getElementById(id);
 
@@ -61,47 +60,40 @@
     manter.toggleAttribute('data-foco-seguro', aTirar === 0);
   }
 
-  function criar({ estado, leitura, acoes }) {
+  function criar({ remessa, doPainel, fecharOProgresso }) {
     let aberto = null;
     let resposta = null;
 
-    function prontoParaResumo() {
-      const remessa = estado.remessa();
-      if (!remessa || estado.fase() !== FASE.ACOMPANHANDO) return false;
-      return remessa.envios.some(e => e.jobId && !leitura.foraDoResumo(e)) && remessa.envios.every(leitura.terminou);
-    }
-
-    function fatosDoResumo() {
-      const envios = estado.remessa()?.envios || [];
+    function fatosDoResumo(foto) {
       return {
         naAreaDoPainel: AREAS_DO_PAINEL.includes(Shell.areaAtual()),
         outroModalAberto: outroModalAberto(),
-        pronto: prontoParaResumo(),
-        algumForaDoResumo: envios.some(leitura.foraDoResumo),
-        todosTerminaram: envios.every(leitura.terminou),
-        algumPendente: envios.some(leitura.pendente),
-        progressoAberto: Boolean(estado.progresso()),
-        desistiuDasPendencias: estado.desistiuDasPendencias(),
+        pronto: foto.pronto,
+        algumForaDoResumo: foto.algumForaDoResumo,
+        todosTerminaram: foto.todosTerminaram,
+        algumPendente: foto.algumPendente,
+        progressoAberto: foto.progressoAberto,
+        desistiuDasPendencias: foto.desistiuDasPendencias,
       };
     }
 
     function tentarAbrir() {
-      const agora = oQueFazerComOResumo(fatosDoResumo());
-      if (agora === AGORA.MOSTRAR_O_PROGRESSO) return acoes.abrirProgresso();
+      const agora = oQueFazerComOResumo(fatosDoResumo(remessa.foto()));
+      if (agora === AGORA.MOSTRAR_O_PROGRESSO) return remessa.mostrarOProgresso();
       if (agora === AGORA.ABRIR_O_RESUMO) abrirOResumo();
     }
 
     function abrirOResumo() {
-      estado.progresso()?.fechar();
-      const idiomas = SituacaoDoEnvio.contagemPorIdioma(estado.remessa().envios, leitura.situacaoDe, leitura.estadoDoJob);
+      fecharOProgresso();
+      const { idiomas } = remessa.foto();
       const enviadas = idiomas.flatMap(i => i.enviadas);
       const duplicadas = idiomas.flatMap(i => i.duplicadas);
-      const aTirar = estado.doPainel().frasesPorId(enviadas).length;
+      const aTirar = doPainel.frasesPorId(enviadas).length;
       escreverOsBlocos(idiomas, lang => responder({ tentar: lang }));
       escreverAPergunta(aTirar, enviadas.length - aTirar);
 
       resposta = null;
-      acoes.despachar(EVENTO.RESUMIR);
+      remessa.resumir();
       aberto = Veio.abrirModal(porId('modal-resumo'), { aoFechar: () => aoFechar({ enviadas, duplicadas }) });
     }
 
@@ -124,39 +116,16 @@
       resposta = null;
 
       if (dada === RESPOSTA.DESCARTAR) return;
-      acoes.despachar(EVENTO.RESPONDER, { tentar: Boolean(dada?.tentar) });
-      if (dada?.tentar) {
-        await tentarDeNovoOIdioma(dada.tentar);
-        return;
-      }
-      await acoes.esquecer();
+      await remessa.fecharOResumo(dada?.tentar);
+      if (dada?.tentar) return;
       if (dada === RESPOSTA.APAGAR) {
-        const doPainel = estado.doPainel();
         const aindaAqui = doPainel.frasesPorId(enviadas).map(f => f.id);
         await doPainel.marcarComoEnviadas(duplicadas);
         await doPainel.apagar(aindaAqui);
         if (aindaAqui.length) Veio.mostrarToastDeSucesso(textoDaVoz('ENV-11', { n: aindaAqui.length }));
       } else {
-        await estado.doPainel().marcarComoEnviadas([...enviadas, ...duplicadas]);
+        await doPainel.marcarComoEnviadas([...enviadas, ...duplicadas]);
       }
-    }
-
-    const terminouSemRetomada = envio => leitura.terminou(envio) && !SituacaoDoEnvio.retomavel(leitura.situacaoDe(envio));
-
-    async function refazerOEnvio(envio) {
-      if (!envio.jobId) await acoes.criarEnvio(envio);
-      else if (SituacaoDoEnvio.retomavel(leitura.situacaoDe(envio))) await acoes.retomar(envio);
-      const estadoDoJob = leitura.estadoDoJob(envio);
-      if (estadoDoJob && terminouSemRetomada(envio)) await CartaoDoEnvio.recriar(estado.remessa(), envio, estadoDoJob, acoes.criarEnvio);
-    }
-
-    function tentarDeNovoOIdioma(lang) {
-      acoes.abrirProgresso();
-      return acoes.recomecar(async () => {
-        for (const envio of [...estado.remessa().envios]) {
-          if (envio.lang === lang && !leitura.foraDoResumo(envio)) await refazerOEnvio(envio);
-        }
-      });
     }
 
     return { tentarAbrir, responder, fechar, descartarSeAberto };

@@ -1,6 +1,6 @@
 ---
 name: painel-anki
-description: "Use when changing or reviewing the Conexão com o Anki area of the panel: Custos, first connection, Baralhos e termos, Vocabulário, the Consertar sozinho, Ajustes de envio and the Envio ao Anki (`painel/painel-{anki*,ajustes,envio}.js`, `lib/ajustes-de-envio.js`). Reviewers: open it when the PR touches that surface. It holds the architecture notes moved out of CLAUDE.md for it (what it shows, the IDs it implements, its storage and its tests)."
+description: "Use when changing or reviewing the Conexão com o Anki area of the panel: Custos, first connection, Baralhos e termos, Vocabulário, the Consertar sozinho, Ajustes de envio and the Envio ao Anki (`painel/painel-{anki*,ajustes,envio,remessa}.js`, `lib/ajustes-de-envio.js`). Reviewers: open it when the PR touches that surface. It holds the architecture notes moved out of CLAUDE.md for it (what it shows, the IDs it implements, its storage and its tests)."
 ---
 
 # Conexão com o Anki area
@@ -165,7 +165,7 @@ Tests: `painel-conserto.spec.js`, `painel-conserto-visual.spec.js` (`test.fixme`
 
 ### Envio ao Anki (`painel-envio.js`)
 
-The Envio is its own module; `painel.js` hands it, once the first read of the history finishes (`Envio.usar`), only
+The Envio (state: the Remessa, `envio-estados.md`) is its own module; `painel.js` hands it, once the first read of the history finishes (`Envio.usar`), only
 what it does with phrases: the selection, the mining line, `apagar(ids)` (the usual delete, with
 tombstones, no toast) and `marcarComoEnviadas(ids)` (`status: 'exported'`, no toast, the selection untouched).
 
@@ -176,7 +176,7 @@ atualizado há 1 min” (ENV-08) and a collapsed Detalhes with jobId, raw stage,
 time (`updatedAt`, or creation) and `lastError`. A card that needs the person has no error box: its stage and segments turn muted; the reason is one short
 sentence and the action a gold link (`pedidoDoCartao`). One that ended partial or failed gets **Tentar de novo →** (`POST /jobs/retry`, toast ENV-14). The card's states, the reasons (`lastError`), the remessa's phases and `pm_envio`: `envio-estados.md`. Anki closed mid-Envio or the plan waiting (#158): `envio-parado.md`. On the fixed profile (`state.waiting`, #149) it is ENV-17: “Abrir <perfil>” or “Escolher perfil”. Phrases go to the Envio of their language by `ehRussa` (`lib/idioma.js`): the stored `idioma`, or the text. A `POST /jobs` that fails does not hide the Envio: its card says “Não começou”
 with the ENV-03 reason (`motivoSemResposta` when the request never got an answer), its cause in Detalhes and
-**Tentar de novo →** (re-creates only that language). While such an error is on a card (or a Continuar envio that failed, ENV-14), the summary waits: the progress modal comes back and the summary opens once it is closed, counting those phrases as failed. Every request goes through `PedidoAoAnki` (POST). The Envio's request body is built once, with
+**Tentar de novo →** (re-creates only that language). While such an error is on a card (or a Continuar envio that failed, ENV-14), the summary waits: the progress modal comes back and the summary opens once it is closed, counting those phrases as failed. The Envio's request body is built once, with
 `jobId` = the Envio's `id` (`crypto.randomUUID()`), and saved in `pm_envio` (`corpo`) **before** the first `POST /jobs`; the ENV-03
 Tentar de novo and a panel reopened with an unanswered request send those same bytes, and the Conexão answers with the
 Envio it already has (`docs/adr/0009-o-envio-roda-na-conexao-com-um-dono-por-dado.md`).

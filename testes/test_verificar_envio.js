@@ -297,14 +297,20 @@ const CENARIOS = [
 ];
 
 function ligacoesDoPainelContinuamAsMesmas() {
-  const painel = fs.readFileSync(path.join(RAIZ, 'painel/painel-envio.js'), 'utf8');
-  for (const trecho of [
-    'gravado.mudar(EnvioGravado.EVENTO.ACOMPANHAR, { envios, seAinda: () => remessa === aRemessa })',
-    'await gravado.mudar(EnvioGravado.EVENTO.APAGAR_TUDO);\n    return EnvioApagarFrases.pedir();',
-    'return gravado.mudar(EnvioGravado.EVENTO.ESQUECER);',
-    'if (situacao !== CONEXAO.DESLIGADA) EnvioApagarFrases.pedir();',
-  ]) {
-    assert.ok(painel.includes(trecho), `painel/painel-envio.js mudou o que o explorador copia dele: ${trecho}`);
+  const ligacoes = {
+    'painel/painel-remessa.js': [
+      'gravado.mudar(EnvioGravado.EVENTO.ACOMPANHAR, { envios: paraGravar(esteLote.envios), seAinda: () => lote === esteLote })',
+      'await gravado.mudar(EnvioGravado.EVENTO.APAGAR_TUDO);',
+      'return gravado.mudar(EnvioGravado.EVENTO.ESQUECER);',
+    ],
+    'painel/painel-envio.js': [
+      'await remessa.esquecer();\n    return EnvioApagarFrases.pedir();',
+      'if (situacao !== CONEXAO.DESLIGADA) EnvioApagarFrases.pedir();',
+    ],
+  };
+  for (const [arquivo, trechos] of Object.entries(ligacoes)) {
+    const painel = fs.readFileSync(path.join(RAIZ, arquivo), 'utf8');
+    for (const trecho of trechos) assert.ok(painel.includes(trecho), `${arquivo} mudou o que o explorador copia dele: ${trecho}`);
   }
 }
 

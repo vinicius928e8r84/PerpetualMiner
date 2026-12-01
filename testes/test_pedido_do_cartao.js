@@ -4,6 +4,7 @@ const assert = require('assert');
 const test = require('node:test');
 
 const falasDeUmPedido = [];
+const chamadas = [];
 const bancada = {
   limite: (envio, estado, ajudas) => { falasDeUmPedido.push(['limite', envio.id, estado.status, Object.keys(ajudas).sort()]); return { do: 'limite' }; },
   teto: (envio, estado) => ({ do: 'teto', envio: envio.id, estado: estado.status }),
@@ -13,7 +14,7 @@ const bancada = {
 
 globalThis.PerpetualMiner = {
   textoDaVoz: (id, params) => (params ? `${id}${JSON.stringify(params)}` : id),
-  Veio: { elemento: () => ({}) },
+  Veio: { elemento: () => ({}), mostrarToastDeSucesso: texto => chamadas.push(['toast', texto]) },
   Contexto: {},
   IDIOMAS: { INGLES: 'Inglês', RUSSO: 'Russo' },
   EnvioNoLimite: { pedido: (...argumentos) => bancada.limite(...argumentos) },
@@ -27,25 +28,20 @@ require('../painel/painel-envio-cartao.js');
 const { CartaoDoEnvio, SituacaoDoEnvio } = globalThis.PerpetualMiner;
 const { ESTADO, ESPERA } = SituacaoDoEnvio;
 
-const chamadas = [];
 const envio = { id: 'e1', jobId: 'job-1', lang: 'en', ids: [1, 2] };
 const estadoDoJob = { status: 'running', stage: 'generate_cards' };
 
-function criarOCartao({ falhouAoRetomar = false } = {}) {
-  return CartaoDoEnvio.criar({
-    situacaoDe: () => { throw new Error('o pedido recebe a situação pronta'); },
-    estadoDoJob: () => estadoDoJob,
+function criarOCartao({ deuCerto = false } = {}) {
+  const remessa = {
     esquecerOEnvio: e => chamadas.push(['esquecer', e.id]),
-    falhaAoRetomar: () => (falhouAoRetomar ? 'falhou' : undefined),
-    tentarCriarDeNovo: e => chamadas.push(['tentarCriarDeNovo', e.id]),
-    continuarEnvio: e => chamadas.push(['continuar', e.id]),
-    pedirAChave: e => chamadas.push(['pedirAChave', e.id]),
-    redesenhar: () => chamadas.push(['redesenhar']),
-  }).pedidoDoCartao;
+    tentarDeNovo: async e => { chamadas.push(['tentarDeNovo', e.id]); return deuCerto; },
+    usarAChave: e => chamadas.push(['pedirAChave', e.id]),
+  };
+  return CartaoDoEnvio.criar({ remessa, redesenhar: () => chamadas.push(['redesenhar']) }).pedidoDoCartao;
 }
 
 const aVer = pedido => JSON.parse(JSON.stringify(pedido, (_, valor) => (typeof valor === 'function' ? 'ƒ' : valor)));
-const pedirPara = (situacao, { falhou = false, estado = estadoDoJob, daEnvio = envio } = {}) => criarOCartao({ falhouAoRetomar: falhou })(daEnvio, situacao, estado);
+const pedirPara = (situacao, { falhou = false, estado = estadoDoJob, daEnvio = envio } = {}) => criarOCartao()({ envio: daEnvio, situacao, estado, falhaAoRetomar: falhou ? 'falhou' : undefined });
 
 const FALHA_AO_CONTINUAR = { motivo: 'ENV-14.falha', rotulo: 'ENV-03.tentarDeNovo', foco: 'continuar', aoUsar: 'ƒ' };
 
@@ -55,7 +51,7 @@ test('um Envio sem Cartão no Anki ainda: o pedido é tentar de novo, com o moti
   }
   chamadas.length = 0;
   pedirPara({ estado: ESTADO.NAO_COMECOU, causa: 'erro' }).aoUsar();
-  assert.deepStrictEqual(chamadas, [['tentarCriarDeNovo', 'e1']]);
+  assert.deepStrictEqual(chamadas, [['tentarDeNovo', 'e1']]);
 });
 
 test('o Envio que a Conexão não conhece e o que teve as Frases apagadas só pedem para esquecer, cada um com o seu motivo', () => {
@@ -91,7 +87,7 @@ test('o limite recebe as ações do Envio: tentar de novo continua o Envio, usar
   recebidas[0].tentarDeNovo();
   recebidas[0].usarAChave();
   recebidas[0].redesenhar();
-  assert.deepStrictEqual([recebidas[0].falhou, chamadas], [true, [['continuar', 'e1'], ['pedirAChave', 'e1'], ['redesenhar']]]);
+  assert.deepStrictEqual([recebidas[0].falhou, chamadas], [true, [['tentarDeNovo', 'e1'], ['pedirAChave', 'e1'], ['redesenhar']]]);
 });
 
 test('esperando o perfil marcado do Anki, o pedido é abrir o perfil; se abrir falhou, o motivo diz a falha', async () => {
@@ -146,10 +142,18 @@ test('o Envio concluído em parte ou não concluído que já foi retomado e falh
   }
 });
 
-test('a ação de tentar de novo do concluído em parte continua o Envio', () => {
+test('a ação de tentar de novo do concluído em parte pede a Remessa, e só o que deu certo avisa com o toast', async () => {
   chamadas.length = 0;
-  pedirPara({ estado: ESTADO.EM_PARTE, motivo: null }).aoUsar();
-  assert.deepStrictEqual(chamadas, [['continuar', 'e1']]);
+  await pedirPara({ estado: ESTADO.EM_PARTE, motivo: null }).aoUsar();
+  assert.deepStrictEqual(chamadas, [['tentarDeNovo', 'e1']]);
+  chamadas.length = 0;
+  const deuCerto = criarOCartao({ deuCerto: true })({ envio, situacao: { estado: ESTADO.EM_PARTE, motivo: null }, estado: estadoDoJob });
+  await deuCerto.aoUsar();
+  assert.deepStrictEqual(chamadas, [['tentarDeNovo', 'e1'], ['toast', 'ENV-14.sucesso']]);
+});
+
+test('o nome da etapa traduz a etapa conhecida e devolve nulo para a que não conhece', () => {
+  assert.deepStrictEqual(['generate_audio', 'queued', 'x'].map(CartaoDoEnvio.nomeDaEtapa), ['gerandoAudio', 'naFila', null]);
 });
 
 test('nos estados sem pedido, só a falha ao retomar faz o pedido de tentar de novo', () => {
