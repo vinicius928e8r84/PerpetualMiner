@@ -1,0 +1,46 @@
+<!doctype html>
+<!-- @generated por montar.py a partir de captura/bruto/popup-falha.html. Ninguém edita à mão. -->
+<html lang="pt-BR" data-tema="escuro"><head>
+<base href="../../../../../popup/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+
+  <meta charset="UTF-8">
+  <title>PerpetualMiner</title>
+  <link rel="stylesheet" href="../veio/tokens.css">
+  <link rel="stylesheet" href="../veio/componentes.css">
+  <link rel="stylesheet" href="../veio/componentes-formulario.css">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="popup-cabecalho">
+    <img class="veio-marca" src="../veio/icones/icone.svg" width="30" height="30" alt="PerpetualMiner">
+    <span class="veio-nome popup-nome" aria-hidden="true">Perpetual<b>Miner</b><span class="veio-cursor"></span></span>
+  </header>
+  <main class="popup-corpo">
+    <button type="button" class="popup-lembrete" id="lembrete" hidden="">
+      <span class="popup-lembrete__anel" id="lembrete-anel"></span>
+      <span class="popup-lembrete__texto"><b id="lembrete-titulo"></b><span id="lembrete-corpo">Volte de onde parou</span></span>
+      <span class="popup-lembrete__continuar" id="lembrete-continuar">Continuar configuração</span>
+    </button>
+    <button type="button" class="veio-botao veio-botao--primario veio-botao--bloco" id="abrir-painel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"></path></svg>Abrir painel</button>
+    <section class="popup-secao" aria-labelledby="titulo-automatica">
+      <h2 class="popup-titulo" id="titulo-automatica"><span id="titulo-automatica-texto">Mineração automática</span><span class="popup-titulo__lado" id="automatica-por-dia">por dia</span></h2>
+      <div class="popup-azulejos" id="azulejos"><div class="veio-azulejo popup-azulejo veio-azulejo--escolhido" data-idioma="en"><div class="popup-azulejo__topo"><b class="popup-azulejo__codigo" aria-hidden="true">EN</b><label class="veio-toggle"><input type="checkbox" role="switch" aria-label="Mineração automática em inglês" checked=""><span class="veio-toggle__trilho"></span></label></div><p class="popup-azulejo__contador"><span aria-hidden="true"><b>12</b><small>/20</small></span><span class="veio-so-leitor">12 de 20 hoje</span></p><div class="veio-medidor" aria-hidden="true"><i style="width: 60%;"></i></div><p class="popup-azulejo__espera" hidden=""><b>— esperando o Anki</b><span>Começa depois que o Anki abrir uma vez.</span></p><div class="popup-azulejo__limite"><span aria-hidden="true">limite</span><input class="popup-azulejo__campo veio-campo veio-campo--limite" type="number" min="1" max="100" step="1" inputmode="numeric" aria-label="Limite por dia em inglês" value="20"><span aria-hidden="true">/dia</span></div></div><div class="veio-azulejo popup-azulejo" data-idioma="ru"><div class="popup-azulejo__topo"><b class="popup-azulejo__codigo" aria-hidden="true">RU</b><label class="veio-toggle"><input type="checkbox" role="switch" aria-label="Mineração automática em russo"><span class="veio-toggle__trilho"></span></label></div><p class="popup-azulejo__contador"><span aria-hidden="true"><b>0</b><small>/15</small></span><span class="veio-so-leitor">0 de 15 hoje</span></p><div class="veio-medidor" aria-hidden="true"><i style="width: 0%;"></i></div><p class="popup-azulejo__espera" hidden=""><b>— esperando o Anki</b><span>Começa depois que o Anki abrir uma vez.</span></p><div class="popup-azulejo__limite"><span aria-hidden="true">limite</span><input class="popup-azulejo__campo veio-campo veio-campo--limite" type="number" min="1" max="100" step="1" inputmode="numeric" aria-label="Limite por dia em russo" value="15"><span aria-hidden="true">/dia</span></div></div></div>
+      <p class="popup-nota" id="selo-vocabulario" hidden=""><span id="selo-vocabulario-texto"></span></p>
+    </section>
+    <form class="popup-rapida" id="mineracao-rapida" novalidate="">
+      <div class="popup-rapida__campo">
+        <textarea class="veio-campo" id="frase-rapida" rows="2" aria-describedby="erro-rapida" placeholder="Cole ou escreva uma frase" aria-label="Cole ou escreva uma frase" aria-invalid="true">Break a leg</textarea>
+        <button type="submit" class="veio-botao veio-botao--secundario veio-botao--compacto" id="minerar-rapida">Minerar</button>
+      </div>
+      <div class="popup-rapida__erro" id="erro-rapida" role="alert"><p class="popup-falha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v6M12 16.5v.5"></path></svg>Não deu para minerar a frase. Tente de novo.</p></div>
+    </form>
+    <section class="popup-secao" aria-labelledby="titulo-ultimas">
+      <h2 class="popup-titulo" id="titulo-ultimas"><span id="titulo-ultimas-texto">Últimas mineradas</span><button type="button" class="veio-botao veio-botao--link popup-titulo__lado" id="ver-todas">Ver todas</button></h2>
+      <div id="ultimas" aria-live="polite"><ol class="popup-ultimas"><li class="popup-ultima"><p class="popup-ultima__texto" lang="en" title="I’m not saying it’s your fault, I’m saying it’s your responsibility.">I’m not saying it’s your fault, I’m saying it’s your <mark class="veio-palavra">responsibility</mark>.</p><p class="popup-ultima__contexto">Netflix · The Bear · T2 · E7 · hoje</p></li><li class="popup-ultima"><p class="popup-ultima__texto" lang="ru" title="Мы с тобой одной крови — ты и я.">Мы с тобой одной <mark class="veio-palavra">крови</mark> — ты и я.</p><p class="popup-ultima__contexto">Livro · Маугли · cap. 3 · hoje</p></li><li class="popup-ultima"><p class="popup-ultima__texto" lang="ru" title="Не всё то золото, что блестит.">Не всё то <mark class="veio-palavra">золото</mark>, что блестит.</p><p class="popup-ultima__contexto">YouTube · Редакция · hoje</p></li><li class="popup-ultima"><p class="popup-ultima__texto" lang="en" title="The devil is in the details.">The devil is in the <mark class="veio-palavra">details</mark>.</p><p class="popup-ultima__contexto">Web · The Atlantic · hoje</p></li><li class="popup-ultima"><p class="popup-ultima__texto" lang="en" title="We were on a break!">We were on a <mark class="veio-palavra">break</mark>!</p><p class="popup-ultima__contexto">Netflix · Friends · T3 · E15 · ontem</p></li></ol></div>
+    </section>
+  </main>
+  <footer class="popup-rodape" id="rodape"><span class="popup-rodape__texto"><span class="veio-teclas"><kbd class="veio-kbd">Alt</kbd>+<kbd class="veio-kbd">S</kbd></span> minera a legenda do vídeo</span><button class="veio-botao veio-botao--fantasma veio-botao--compacto popup-atalhos" type="button">Mudar atalho</button></footer>
+<script src="../docs/design/relato/botao-v8/prototipo.js" data-tela="popup-falha"></script>
+</body></html>

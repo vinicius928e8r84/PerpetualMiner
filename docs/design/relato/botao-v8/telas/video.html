@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Protótipo descartável · site de vídeo de mentira</title>
+<!--
+  Protótipo descartável (#958, v8). O site é de mentira; o botão flutuante é o de verdade:
+  esta página roda overlay/overlay.js, veio/componentes.js e o CSS da extensão sem mudar nada neles.
+-->
+<style>
+  @font-face { font-family: 'PerpetualMiner Manrope'; font-weight: 400 800; font-display: swap; src: url('../../../../../veio/fontes/manrope-latin.woff2') format('woff2'); }
+  @font-face { font-family: 'PerpetualMiner JetBrains Mono'; font-weight: 400 700; font-display: swap; src: url('../../../../../veio/fontes/jetbrains-mono-latin.woff2') format('woff2'); }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; background: #0b0b0d; color: #e9e9ee; font-family: Arial, Helvetica, sans-serif; display: flex; flex-direction: column; }
+  .site-topo { display: flex; align-items: center; gap: 14px; height: 48px; padding: 0 18px; flex: none; }
+  .site-logo { font-weight: 700; letter-spacing: .02em; color: #fff; white-space: nowrap; }
+  .site-logo i { display: inline-block; width: 0; height: 0; margin-right: 7px; border: 7px solid transparent; border-left: 11px solid #e5484d; border-right: 0; vertical-align: -2px; }
+  .site-busca { flex: 1; max-width: 460px; height: 30px; margin: 0 auto; border: 1px solid #2a2a31; border-radius: 15px; }
+  .site-nota { color: #6f6f7a; font-size: 12px; white-space: nowrap; }
+  .site-corpo { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; padding: 0 18px 14px; }
+  .player { position: relative; width: min(100%, calc((100vh - 150px) * 16 / 9)); aspect-ratio: 16 / 9; flex: none; overflow: hidden; border-radius: 10px; background: #000; }
+  .cena { position: absolute; inset: 0; background:
+    radial-gradient(60% 34% at 68% 47%, rgba(255, 200, 130, .55), transparent 70%),
+    linear-gradient(#232a44 0%, #4a4a68 30%, #b9795c 46%, #1b2a3a 47%, #0e1a26 100%); }
+  .cena::before { content: ''; position: absolute; left: 0; right: 0; top: 47%; height: 53%; background: repeating-linear-gradient(transparent 0 9px, rgba(255, 210, 160, .05) 9px 10px); }
+  .cena::after { content: ''; position: absolute; left: 9%; top: 39%; width: 17%; height: 9%; background: #0c1018; clip-path: polygon(0 100%, 8% 62%, 44% 62%, 46% 0, 50% 0, 52% 62%, 92% 62%, 100% 100%); }
+  .caption-window { position: absolute; left: 0; right: 0; bottom: 15%; padding: 0 12px; text-align: center; }
+  .caption-text { color: #fff; font-size: clamp(15px, 2.1vw, 28px); line-height: 1.5; background: rgba(0, 0, 0, .6); padding: 2px 8px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+  .controles { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 14px; height: 44px; padding: 0 14px; background: linear-gradient(transparent, rgba(0, 0, 0, .75)); color: #fff; font-size: 12px; }
+  .controles .barra { position: absolute; left: 14px; right: 14px; top: 0; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, .25); }
+  .controles .barra::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 37%; border-radius: 2px; background: #e5484d; }
+  .controles .tocar { width: 0; height: 0; border: 7px solid transparent; border-left: 11px solid #fff; border-right: 0; }
+  .controles .ponto { width: 16px; height: 12px; border: 2px solid #fff; border-radius: 3px; opacity: .85; }
+  .controles .empurra { margin-left: auto; }
+  .site-titulo { width: min(100%, calc((100vh - 150px) * 16 / 9)); padding-top: 12px; }
+  .site-titulo b { display: block; font-size: 16px; }
+  .site-titulo span { color: #6f6f7a; font-size: 12px; }
+</style>
+</head>
+<body>
+<header class="site-topo">
+  <span class="site-logo"><i></i>vídeos</span>
+  <span class="site-busca"></span>
+  <span class="site-nota">site de vídeo de mentira</span>
+</header>
+<main class="site-corpo">
+  <div class="player" id="player">
+    <div class="cena" aria-hidden="true"></div>
+    <div class="caption-window"><span class="caption-text" id="legenda">The quiet harbor woke before the gulls did.</span></div>
+    <div class="controles" aria-hidden="true">
+      <span class="barra"></span><span class="tocar"></span><span>12:41 / 34:02</span>
+      <span class="ponto empurra"></span><span class="ponto"></span>
+    </div>
+  </div>
+  <div class="site-titulo"><b>The Harbor · T1 · E3</b><span>Episódio de teste</span></div>
+</main>
+
+<script>
+  // O que a extensão recebe do Chrome, trocado pelo mínimo para o overlay de verdade rodar numa página solta.
+  const RAIZ_DA_EXTENSAO = new URL('../../../../../', location.href).href;
+  window.chrome = { runtime: { getURL: caminho => RAIZ_DA_EXTENSAO + caminho } };
+  // As fontes do overlay entram pelo @font-face acima (fetch não lê file://).
+  const buscar = window.fetch.bind(window);
+  window.fetch = (url, ...resto) => (/\.woff2$/.test(String(url)) ? Promise.reject(new Error('fonte pelo @font-face')) : buscar(url, ...resto));
+  // O overlay fecha o aviso em 3,5 s por um temporizador interno. O protótipo precisa segurá-lo
+  // (mouse em cima do aviso, ou a tela "falha parada"), então esse temporizador passa por aqui.
+  window.PilulaDoPrototipo = { segurar: false, parada: false };
+  const esperar = window.setTimeout.bind(window);
+  const cancelar = window.clearTimeout.bind(window);
+  window.setTimeout = (fn, ms, ...resto) => {
+    if (ms !== 3500) return esperar(fn, ms, ...resto);
+    const t = { vivo: true, n: 0 };
+    const tentar = () => {
+      if (!t.vivo) return;
+      if (window.PilulaDoPrototipo.segurar || window.PilulaDoPrototipo.parada) t.n = esperar(tentar, 250);
+      else fn();
+    };
+    t.n = esperar(tentar, ms);
+    return t;
+  };
+  window.clearTimeout = id => {
+    if (id && typeof id === 'object') { id.vivo = false; cancelar(id.n); } else cancelar(id);
+  };
+</script>
+<script src="../../../../../veio/componentes.js"></script>
+<script src="../../../../../lib/voz/catalogo.js"></script>
+<script src="../../../../../lib/voz/texto.js"></script>
+<script src="../../../../../lib/atalhos.js"></script>
+<script src="../../../../../overlay/overlay.js"></script>
+<script src="../prototipo.js" data-tela="video"></script>
+</body>
+</html>
