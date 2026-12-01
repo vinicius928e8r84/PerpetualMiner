@@ -188,6 +188,23 @@ while (!fs.existsSync(${marca(outro)})) { if (Date.now() > fim) process.exit(3);
 }
 
 {
+  const { rodarArquivosEmParalelo } = require('./arquivos-em-paralelo.js');
+  const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'pm-calado-'));
+  const calado = path.join(pasta, 'test_calado.js');
+  const falante = path.join(pasta, 'test_falante.js');
+  fs.writeFileSync(calado, "(async () => { await new Promise(() => {}); console.log('nunca chega aqui'); })();\n");
+  fs.writeFileSync(falante, "console.log('ok: chegou ao fim');\n");
+  let escrito = '';
+  const vermelhos = await rodarArquivosEmParalelo({
+    nome: 'grupo', trabalhadores: 2, escrever: pedaco => { escrito += pedaco; },
+    comandos: [calado, falante].map(arquivo => ({ comando: 'node', argumentos: [arquivo], cwd: pasta })),
+  });
+  fs.rmSync(pasta, { recursive: true, force: true });
+  assert.deepEqual(vermelhos, [calado], 'o teste que sai com 0 sem escrever nada reprova (a promessa que nunca resolve não derruba o Node), e o que escreve passa');
+  assert.ok(escrito.includes('saiu com 0 sem escrever nada'), escrito);
+}
+
+{
   assert.equal(tetoEmSegundos({}), null);
   assert.equal(tetoEmSegundos({ PM_TETO_S: '420' }), 420);
   assert.equal(tetoEmSegundos({ PM_TETO_S: 'muito' }), null);

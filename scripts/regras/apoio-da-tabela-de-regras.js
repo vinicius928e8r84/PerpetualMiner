@@ -10,6 +10,7 @@ const FORA_DAS_REGRAS = [
   { quem: 'scripts/ci/lint-do-que-mudou.js', guarda: 'nenhum achado novo do ESLint (scripts/regras/eslint.config.mjs) nem do ruff F,E9 nas linhas que a mudança acrescenta' },
   { quem: 'scripts/testar.mjs', guarda: 'o teste roda no CI como na sua máquina: não vê GITHUB_EVENT_NAME, REGRAS_PR nem REGRAS_BASE, então não precisa limpá-los' },
   { quem: 'scripts/ci/auditoria-de-dependencias.js', guarda: 'nenhuma vulnerabilidade alta ou crítica nova numa dependência que a mudança traz (npm audit no package-lock.json, pip-audit no requirements.txt)' },
+  { quem: 'scripts/arquivos-em-paralelo.js', guarda: 'um teste de Node que sai com 0 sem escrever nada reprova: pode ter parado numa promessa que nunca resolve; ele imprime uma linha ao chegar ao fim' },
 ];
 
 const ehTextoDeUmaLinha = guarda => typeof guarda === 'string' && guarda.trim() !== '' && !guarda.includes('\n');
