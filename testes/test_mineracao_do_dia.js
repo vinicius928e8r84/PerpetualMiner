@@ -58,7 +58,7 @@ async function comODiaCheioANovaLinhaNemEGravada() {
   assert.strictEqual(resultados[2].state.daily.ru.count, 2, 'o impedimento leva o estado do dia');
 }
 
-async function oLimiteDeUmIdiomaNaoSegraOOutro() {
+async function oLimiteDeUmIdiomaNaoSeguraOOutro() {
   const { dia, dados } = portas({ dados: ligados(1) });
   const { gravar } = gravador();
 
@@ -227,7 +227,7 @@ async function seOArmazenamentoGuardouODiaDeOntemOContadorNasceZerado() {
 
 (async () => {
   const casos = [
-    comODiaCheioANovaLinhaNemEGravada, oLimiteDeUmIdiomaNaoSegraOOutro, idiomaDesligadoNaoGravaNada, legendaRepetidaNaoGastaVagaNemPublica,
+    comODiaCheioANovaLinhaNemEGravada, oLimiteDeUmIdiomaNaoSeguraOOutro, idiomaDesligadoNaoGravaNada, legendaRepetidaNaoGastaVagaNemPublica,
     umaGravacaoQueFalhaNaoSomaENaoTrancaOsProximos, mudarOsAjustesEnquantoSomaNaoPerdeNemUmaSoma, baixarOLimiteAbaixoDaContaPrendeAContaNoLimite,
     ajustarPartindoDeNadaUsaOPadrao, noDiaSeguinteAContaVoltaAZeroEAVagaVolta, aViradaDoDiaRepublicaOEstadoDoNovoDia,
     cadaVagaTomadaPublicaOEstadoNovoParaAsAbas, mudarOsAjustesTambemPublica, seAPublicacaoNoArmazenamentoFalharAVagaTomadaContinuaValendo,
