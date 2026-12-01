@@ -49,17 +49,12 @@ const COMENTADO = n => Array.from({ length: n }, (_, i) => `// linha ${i + 1}`).
 const ARQUIVO_DA_BASE = 'scripts/regras/linha-de-base-sem-comentario.json';
 const PRINCIPAL = { 'scripts/regras/linha-de-base.json': '{}' };
 const base = objeto => JSON.stringify({ 'sem-comentario': objeto });
-const semEnv = () => {
-  const env = { ...process.env };
-  for (const nome of ['REGRAS_BASE', 'REGRAS_PR', 'GITHUB_EVENT_NAME']) delete env[nome];
-  return env;
-};
 
 function rodar(arquivos, ...bandeiras) {
   const pasta = repositorioDeTestes(arquivos);
   try {
     const r = spawnSync('node', [path.join(__dirname, 'verificar.js'), '--raiz', pasta, '--base', '0'.repeat(40), ...bandeiras],
-      { cwd: pasta, encoding: 'utf8', env: semEnv() });
+      { cwd: pasta, encoding: 'utf8' });
     const gravada = JSON.parse(fs.readFileSync(path.join(pasta, ARQUIVO_DA_BASE), 'utf8'))['sem-comentario'];
     return { status: r.status, saida: r.stdout, gravada };
   } finally {
@@ -102,7 +97,7 @@ function contraAMain(naMain, noRamo) {
       fs.mkdirSync(path.dirname(path.join(pasta, arquivo)), { recursive: true });
       fs.writeFileSync(path.join(pasta, arquivo), texto);
     }
-    const r2 = spawnSync('node', [path.join(__dirname, 'verificar.js'), '--raiz', pasta, '--base', 'HEAD'], { cwd: pasta, encoding: 'utf8', env: semEnv() });
+    const r2 = spawnSync('node', [path.join(__dirname, 'verificar.js'), '--raiz', pasta, '--base', 'HEAD'], { cwd: pasta, encoding: 'utf8' });
     return { status: r2.status, saida: r2.stdout };
   } finally {
     fs.rmSync(pasta, { recursive: true, force: true });

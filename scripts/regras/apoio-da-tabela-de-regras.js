@@ -8,6 +8,7 @@ const FORA_DAS_REGRAS = [
   { quem: 'Registro da PR (scripts/ci/registro-da-pr.js)', guarda: 'o corpo da PR liga a issue (Closes/Refs, "Prova que falta:"); o formato está em .github/PULL_REQUEST_TEMPLATE.md; a PR que toca .github/, scripts/regras/, scripts/ci/, scripts/ganchos/, AGENTS.md, CLAUDE.md, .claude/ ou .agents/ conta ALTA, diga o que disser o corpo (scripts/ci/caminhos-sensiveis.js)' },
   { quem: 'Linha de base refeita (scripts/ci/linha-de-base-refeita.js)', guarda: 'o commit "Linha de base: desce no merge" é refeito a partir do pai por baixar-no-merge.js e comparado' },
   { quem: 'scripts/ci/lint-do-que-mudou.js', guarda: 'nenhum achado novo do ESLint (scripts/regras/eslint.config.mjs) nem do ruff F,E9 nas linhas que a mudança acrescenta' },
+  { quem: 'scripts/testar.mjs', guarda: 'o teste roda no CI como na sua máquina: não vê GITHUB_EVENT_NAME, REGRAS_PR nem REGRAS_BASE, então não precisa limpá-los' },
   { quem: 'scripts/ci/auditoria-de-dependencias.js', guarda: 'nenhuma vulnerabilidade alta ou crítica nova numa dependência que a mudança traz (npm audit no package-lock.json, pip-audit no requirements.txt)' },
 ];
 

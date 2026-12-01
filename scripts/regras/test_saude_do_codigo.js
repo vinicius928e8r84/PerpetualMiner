@@ -156,13 +156,8 @@ for (const [arquivo, medidas] of Object.entries(DO_PAINEL)) {
 }
 
 const { raiz, git, gravar, commit } = raizTemporaria();
-const semBaseDoAmbiente = () => {
-  const env = { ...process.env };
-  for (const nome of ['REGRAS_BASE', 'REGRAS_PR', 'GITHUB_EVENT_NAME']) delete env[nome];
-  return env;
-};
 const rodar = (env = {}) => spawnSync('node', [path.join(__dirname, 'verificar.js'), '--raiz', raiz, '--base', 'main'], {
-  encoding: 'utf8', env: { ...semBaseDoAmbiente(), ...env },
+  encoding: 'utf8', env: { ...process.env, ...env },
 });
 const LINHA_DE_BASE = 'scripts/regras/linha-de-base.json';
 const comPontos = porArquivo => `${JSON.stringify({ 'saude-do-codigo': porArquivo }, null, 2)}\n`;
@@ -231,11 +226,11 @@ prova([r.status, /instale o Python 3 ou aponte PYTHON=/.test(r.stdout)], [1, tru
 
 const outraRegra = { 'tokens-veio': { 'x.css': 1 } };
 gravar({ [LINHA_DE_BASE]: `${JSON.stringify(outraRegra, null, 2)}\n` });
-r = spawnSync('node', [path.join(__dirname, 'verificar.js'), '--raiz', raiz, '--criar-linha-de-base'], { encoding: 'utf8', env: semBaseDoAmbiente() });
+r = spawnSync('node', [path.join(__dirname, 'verificar.js'), '--raiz', raiz, '--criar-linha-de-base'], { encoding: 'utf8' });
 const criada = JSON.parse(fs.readFileSync(path.join(raiz, LINHA_DE_BASE), 'utf8'));
 prova([r.status, criada['tokens-veio'], criada['saude-do-codigo']], [0, outraRegra['tokens-veio'], { 'ferramenta/a.js': 2, 'ferramenta/b.py': 1 }],
   `--criar-linha-de-base cria a da regra que chega e não toca as outras:\n${r.stdout}`);
-r = spawnSync('node', [path.join(__dirname, 'verificar.js'), '--raiz', raiz, '--criar-linha-de-base'], { encoding: 'utf8', env: semBaseDoAmbiente() });
+r = spawnSync('node', [path.join(__dirname, 'verificar.js'), '--raiz', raiz, '--criar-linha-de-base'], { encoding: 'utf8' });
 prova([r.status, /já existe com todas as regras; ela só desce/.test(r.stdout)], [1, true], `com todas as regras, recusa:\n${r.stdout}`);
 
 fs.rmSync(raiz, { recursive: true, force: true });
