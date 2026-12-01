@@ -1,5 +1,5 @@
 /*
-  PROTÓTIPO DESCARTÁVEL (#958, v8, rodada 3). Não é CSS da extensão.
+  PROTÓTIPO DESCARTÁVEL (#958, v8, rodada 4). Não é CSS da extensão.
   Tudo aqui é o que a mistura acrescenta às telas de verdade; o resto vem de veio/, popup/, painel/,
   bookreader/ e overlay/, sem mudança. Esta folha entra no documento da tela e na sombra do overlay.
 */
@@ -139,52 +139,9 @@
 }
 
 .pm-relatar:focus-visible,
-.pm-fixo:focus-visible,
-.pm-sugestao-fechar:focus-visible {
+.pm-fixo:focus-visible {
   outline: 2px solid var(--veio-accent);
   outline-offset: 2px;
-}
-
-/* Site sem suporte: a sugestão do canto, com Enviar como bug e um × para dispensar. */
-.pm-relatar--sugestao svg {
-  color: var(--veio-accent-text);
-}
-
-.pm-relatar--sugestao:hover {
-  border-color: var(--veio-accent);
-  background: var(--veio-accent-soft);
-}
-
-.pm-sugestao-fechar {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 28px;
-  height: 28px;
-  margin-right: 6px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--veio-muted);
-  cursor: pointer;
-}
-
-.pm-sugestao-fechar svg {
-  width: 14px;
-  height: 14px;
-}
-
-.pm-sugestao-fechar:hover {
-  background: var(--veio-surface-2);
-  color: var(--veio-text);
-}
-
-/* Numa janela estreita a sugestão quebra em duas linhas, em vez de passar da borda. */
-.pm-pilula--sugestao .pm-estado {
-  flex-wrap: wrap;
-  row-gap: 6px;
-  max-width: calc(100vw - 32px);
 }
 
 /* Avisos vermelhos do Painel e de Minerar de uma foto, e o baralho que falhou no Envio. */
@@ -214,7 +171,7 @@
   margin-top: 0;
 }
 
-/* ---------- O lugar fixo no vídeo: o Ícone que abre, em três variações ---------- */
+/* ---------- O lugar fixo no vídeo: o Ícone que abre, acima do botão (A) ---------- */
 
 .pm[data-desenho] .pm-pilula {
   position: relative;
@@ -299,45 +256,64 @@
   padding-left: 11px;
 }
 
-/* A · Acima do botão: o círculo centrado sobre o botão de minerar, do tamanho que cabe nele. */
+/* Acima do botão (A): o círculo centrado sobre o botão de minerar, do tamanho que cabe nele. */
 .pm-fixo--v1 {
   right: 9px;
   bottom: calc(100% + 8px);
 }
 
-/* B · Selo no botão: menor, preso na borda de cima do botão de minerar, como um selo de aviso. */
-.pm-fixo--v2 {
-  right: 30px;
-  bottom: 30px;
-  height: 22px;
-  min-width: 22px;
+/* ---------- Site sem suporte, no vídeo: o aviso no estilo do ícone A, em três versões ---------- */
+
+/* Em comum: o círculo do ícone A, que aparece um instante depois de a página carregar. O nome abre
+   sozinho (pm-fixo--aberto, versões 1 e 3) ou com o mouse. */
+.pm-fixo--sem.pm-fixo--visivel {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition-delay: 0s;
 }
 
-.pm-fixo--v2 svg {
-  width: 13px;
-  height: 13px;
-  margin: 0 4.5px;
+.pm-fixo--sem.pm-fixo--aberto .pm-fixo__nome,
+.pm-fixo--sem:hover .pm-fixo__nome,
+.pm-fixo--sem:focus-visible .pm-fixo__nome {
+  max-width: 260px;
+  padding-left: 11px;
 }
 
-.pm-fixo--v2::before {
-  inset: -6px;
+/* 1 e 2: o botão de minerar some (não há o que minerar) e o círculo fica no lugar dele. */
+.pm[data-aviso="1"] .pm-botao,
+.pm[data-aviso="2"] .pm-botao {
+  visibility: hidden;
 }
 
-/* C · Sempre à vista: o mesmo círculo da A, mas apagado em repouso; acende com o mouse no botão. */
-.pm-fixo--v3 {
+.pm-fixo--sem-1,
+.pm-fixo--sem-2 {
+  right: 9px;
+  bottom: 9px;
+}
+
+/* 2 · Ponto e mouse: só o círculo, com um ponto âmbar de "tem algo aqui"; o nome sai com o mouse. */
+.pm-fixo--sem-2::after {
+  content: '';
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--veio-accent);
+  box-shadow: 0 0 0 2px var(--veio-surface);
+}
+
+/* 3 · Botão apagado: o botão de minerar fica bem apagado, e o círculo acima dele, como no ícone A. */
+.pm[data-aviso="3"] .pm-botao {
+  opacity: .3;
+  filter: grayscale(1);
+}
+
+.pm-fixo--sem-3 {
   right: 9px;
   bottom: calc(100% + 8px);
-  visibility: visible;
-  opacity: 0.45;
-  transform: none;
-  transition: opacity 0.15s ease, box-shadow var(--veio-transicao);
-}
-
-.pm-pilula:hover .pm-fixo--v3,
-.pm-pilula:has(:focus-visible) .pm-fixo--v3,
-.pm--falou .pm-fixo--v3,
-.pm-fixo--v3.pm-fixo--preso {
-  opacity: 1;
 }
 
 /* Com erro na tela, Reportar já está dentro do aviso; com a caixinha aberta, não precisa. */
@@ -378,29 +354,7 @@
   color: var(--veio-accent-text);
 }
 
-/* Painel, B · Ícone ao lado: Configurações e o inseto na mesma linha. */
-.relato-linha {
-  display: flex;
-  gap: 4px;
-}
-
-.relato-linha > .shell-item:first-child {
-  flex: 1;
-}
-
-.shell-pe .relato-fixo--icone {
-  flex: none;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-  justify-content: center;
-  width: 44px;
-  padding: 11px 0;
-}
-
-/* Painel e Boas-vindas, C · Item com frase: o nome e, embaixo, para que serve. */
+/* Painel e Boas-vindas, Item com frase: o nome e, embaixo, para que serve. */
 .relato-rotulo {
   display: flex;
   flex-direction: column;
@@ -455,23 +409,6 @@
   flex: none;
   margin: 0 2px;
   color: var(--veio-accent-text);
-}
-
-/* Boas-vindas, B: só o ícone e o nome pequenos, sem a linha de item. */
-.bv-lista .relato-fixo--discreto {
-  align-self: flex-start;
-  padding: 10px 2px 0;
-  color: var(--veio-muted);
-  font-size: var(--veio-tam-tecla);
-}
-
-.bv-lista .relato-fixo--discreto svg {
-  width: 15px;
-  height: 15px;
-}
-
-.bv-lista .relato-fixo--discreto:hover {
-  color: var(--veio-text);
 }
 
 /* Frases: a ação de reportar a frase aparece com o mouse (ou o foco) na frase, como o botão do vídeo. */

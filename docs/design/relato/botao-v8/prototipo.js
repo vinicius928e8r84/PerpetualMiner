@@ -1,11 +1,12 @@
 /*
-  PROTÓTIPO DESCARTÁVEL (#958, v8, rodada 3). Não é código da extensão e não vai para a main.
+  PROTÓTIPO DESCARTÁVEL (#958, v8, rodada 4). Não é código da extensão e não vai para a main.
 
   Cada tela em telas/ é o DOM de verdade da extensão (gravado pelos testes visuais, ver captura/LEIA-ME.md),
   sem os scripts dela. Este arquivo põe por cima a mistura: Reportar dentro de todo aviso de erro (sem a
   tecla), um lugar fixo por tela e o atalho Alt+R, que só aparece escrito em Configurações > Atalhos.
-  Rodada 3: sem gesto; a URL escolhe a variação do lugar fixo (?v=1|2|3 = A, B, C), que no vídeo é o
-  Ícone que abre e nas páginas é o Item da lateral; ?semsuporte=1 é o popup aberto num site sem suporte.
+  Rodada 4, o que o dono fixou: no vídeo o Ícone que abre acima do botão (A), nas páginas o Item da lateral
+  com frase (C), Alt+R só em Configurações > Atalhos. A URL só escolhe a versão do aviso de site sem suporte
+  no vídeo (?v=1|2|3); ?semsuporte=1 é o popup aberto num site sem suporte.
 */
 (function () {
   'use strict';
@@ -14,7 +15,8 @@
   const TELA = eu.dataset.tela;
   const BASE = new URL('.', eu.src).href;
   const parametros = new URLSearchParams(location.search);
-  const DESENHO = ['1', '2', '3'].includes(parametros.get('v')) ? parametros.get('v') : '1';
+  // A versão do aviso de site sem suporte no vídeo (a única pergunta aberta da rodada 4).
+  const AVISO = ['1', '2', '3'].includes(parametros.get('v')) ? parametros.get('v') : '1';
   const ATALHO = { rotulo: 'Alt+R', casa: e => e.altKey && !e.shiftKey && !e.ctrlKey && !e.metaKey && e.code === 'KeyR' };
 
   const NOME_CURTO = 'Reportar';
@@ -136,7 +138,8 @@
   }
 
   function botaoDeEnviar(classe) {
-    const enviar = el('button', classe, 'Enviar ', kbd('Ctrl+Enter'));
+    // Rodada 4: sem "Ctrl+Enter" escrito no botão (a tecla continua funcionando).
+    const enviar = el('button', classe, 'Enviar');
     enviar.addEventListener('click', () => fecharCaixinha(true));
     return enviar;
   }
@@ -225,10 +228,12 @@
     });
   }
 
-  // O lugar fixo de cada tela. No Painel, o desenho vem da URL (?v=1|2|3).
+  // O lugar fixo de cada tela: no popup, o cabeçalho; no Painel, na foto e na Boas-vindas, o Item da lateral
+  // com frase (a C da rodada 3, a escolha do dono).
   function lugarFixo() {
     const cabecalho = document.querySelector('.popup-cabecalho');
-    if (cabecalho) cabecalho.append(botaoDeRelatar('relato-fixo relato-fixo--popup', icone('relato'), NOME_CURTO));
+    // No site sem suporte o aviso já traz Enviar como bug: o cabeçalho não repete o botão.
+    if (cabecalho && !SEM_SUPORTE) cabecalho.append(botaoDeRelatar('relato-fixo relato-fixo--popup', icone('relato'), NOME_CURTO));
 
     // O erro disfarçado de acerto, visto depois: a frase errada na lista. A ação aparece com o mouse na frase.
     document.querySelectorAll('.veio-frase__acoes').forEach(acoes => {
@@ -243,21 +248,10 @@
       return;
     }
 
-    // As três variações do Item da lateral (o desenho que o dono escolheu na rodada 2), todas sem a tecla.
     const configuracoes = document.querySelector('.shell-pe .shell-item[data-area="configuracoes"]');
-    if (configuracoes && DESENHO === '2') {
-      // B · Ícone ao lado: Configurações e o inseto dividem a mesma linha; o nome sai na dica do mouse.
-      const linha = el('div', 'relato-linha');
-      configuracoes.replaceWith(linha);
-      const icone_ = botaoDeRelatar('shell-item relato-fixo relato-fixo--icone', icone('relato', ''));
-      icone_.setAttribute('aria-label', NOME_FIXO);
-      linha.append(configuracoes, icone_);
-    } else if (configuracoes) {
-      // A · Item igual aos outros; C · o mesmo item com uma linha que diz para que serve.
-      const rotulo = DESENHO === '3'
-        ? el('span', 'shell-rotulo relato-rotulo', el('span', 'relato-rotulo__nome', NOME_FIXO), el('span', 'relato-rotulo__apoio', 'Algo errado? Conte aqui.'))
-        : el('span', 'shell-rotulo', NOME_FIXO);
-      const item = el('a', `shell-item relato-fixo${DESENHO === '3' ? ' relato-fixo--frase' : ''}`, icone('relato', ''), rotulo);
+    if (configuracoes) {
+      const rotulo = el('span', 'shell-rotulo relato-rotulo', el('span', 'relato-rotulo__nome', NOME_FIXO), el('span', 'relato-rotulo__apoio', 'Algo errado? Conte aqui.'));
+      const item = el('a', 'shell-item relato-fixo relato-fixo--frase', icone('relato', ''), rotulo);
       item.href = '#';
       item.title = NOME_FIXO;
       item.dataset.relato = 'abrir';
@@ -268,19 +262,11 @@
       configuracoes.after(item);
     }
     const voltar = document.querySelector('.foto-topo .foto-voltar');
-    if (voltar) {
-      const botao = DESENHO === '2'
-        ? botaoDeRelatar('veio-botao-icone relato-fixo relato-fixo--icone', icone('relato', ''))
-        : botaoDeRelatar('veio-botao veio-botao--fantasma relato-fixo', icone('relato'), NOME_FIXO);
-      if (DESENHO === '2') botao.setAttribute('aria-label', NOME_FIXO);
-      voltar.before(botao);
-    }
+    if (voltar) voltar.before(botaoDeRelatar('veio-botao veio-botao--fantasma relato-fixo', icone('relato'), NOME_FIXO));
     const passos = document.querySelector('.bv:not([hidden]) .bv-lista');
     if (passos) {
-      const conteudo = DESENHO === '3'
-        ? [icone('relato', ''), el('span', 'relato-rotulo', el('span', 'relato-rotulo__nome', NOME_FIXO), el('span', 'relato-rotulo__apoio', 'Travou num passo? Conte aqui.'))]
-        : [icone('relato', ''), NOME_FIXO];
-      passos.append(botaoDeRelatar(`bv-lista__item relato-fixo${DESENHO === '2' ? ' relato-fixo--discreto' : ''}`, ...conteudo));
+      passos.append(botaoDeRelatar('bv-lista__item relato-fixo', icone('relato', ''),
+        el('span', 'relato-rotulo', el('span', 'relato-rotulo__nome', NOME_FIXO), el('span', 'relato-rotulo__apoio', 'Travou num passo? Conte aqui.'))));
     }
   }
 
@@ -317,11 +303,11 @@
   // ---------- montagem ----------
 
   document.head.append(folhaDoPrototipo());
-  document.documentElement.dataset.desenho = DESENHO;
+  document.documentElement.dataset.aviso = AVISO;
   // O overlay de verdade, na página de vídeo de mentira: prototipo-video.js.
   const video = TELA === 'video' ? window.PrototipoDoVideo({
     el, icone, folhaDoPrototipo, botaoDeRelatar, campoDoRelato, botaoDeEnviar, teclasDaCaixinha, abrir: abrirCaixinha,
-    fechar: () => fecharCaixinha(false), parametros, DESENHO, NOME_CURTO, NOME_FIXO, NOME_LONGO, NOME_SEM_SUPORTE, SITE_SEM_SUPORTE,
+    fechar: () => fecharCaixinha(false), parametros, AVISO, NOME_CURTO, NOME_FIXO, NOME_LONGO, NOME_SEM_SUPORTE, SITE_SEM_SUPORTE,
   }) : null;
   if (video) {
     video.ligar();

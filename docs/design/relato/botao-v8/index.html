@@ -6,13 +6,14 @@
 <meta name="robots" content="noindex">
 <title>Protótipo descartável · onde fica o Reportar (#958, v8)</title>
 <!--
-  PROTÓTIPO DESCARTÁVEL (#958, v8, rodada 3). Abra este arquivo direto no navegador (file://), sem servidor.
-  Esta página é só a moldura: a barra de baixo troca a variação do lugar fixo (A, B, C) e a tela. A tela
-  mostrada é o DOM de verdade da extensão (telas/), com o CSS e as fontes lidos das pastas dela.
-  URL: index.html?tela=frases&v=2
+  PROTÓTIPO DESCARTÁVEL (#958, v8, rodada 4). Abra este arquivo direto no navegador (file://), sem servidor.
+  Esta página é só a moldura: a barra de baixo troca a tela e, no site sem suporte, a versão do aviso
+  (1, 2, 3). A tela mostrada é o DOM de verdade da extensão (telas/), com o CSS e as fontes lidos das pastas dela.
+  URL: index.html?tela=sem-suporte&v=2
 -->
 <style>
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   html, body { height: 100%; }
   body { margin: 0; display: flex; flex-direction: column; background: #17171a; color: #ececf1; font: 14px/1.4 system-ui, 'Segoe UI', sans-serif; }
 
@@ -77,7 +78,7 @@
 
 <div id="barra" class="barra">
   <span class="barra__selo">Protótipo descartável</span>
-  <div class="barra__grupo" role="group" aria-label="Variação do lugar fixo">
+  <div class="barra__grupo" role="group" aria-label="Versão do aviso de site sem suporte" id="versoes">
     <button type="button" data-v="1">1</button>
     <button type="button" data-v="2">2</button>
     <button type="button" data-v="3">3</button>
@@ -103,35 +104,31 @@
     { id: 'foto', nome: 'Minerar de uma foto · uma foto falhou', arquivo: 'telas/foto.html' },
   ];
   const ATALHO = { rotulo: 'Alt+R', casa: e => e.altKey && !e.shiftKey && !e.ctrlKey && e.code === 'KeyR' };
-  // Rodada 3: o vídeo fica com o Ícone que abre e as páginas com o Item da lateral (as escolhas do dono);
-  // A, B e C são variações deles. O popup é igual nas três.
-  const DESENHOS = { video: ['A · Acima do botão', 'B · Selo no botão', 'C · Sempre à vista'], pagina: ['A · Item', 'B · Ícone ao lado', 'C · Item com frase'], popup: ['A', 'B', 'C'] };
+  // Rodada 4: o dono fixou o vídeo (Ícone que abre, acima do botão), as páginas (Item da lateral com frase)
+  // e Alt+R só em Atalhos. A única escolha aberta é a versão do aviso de site sem suporte no vídeo.
+  const VERSOES = ['1 · Se recolhe sozinho', '2 · Ponto e mouse', '3 · Botão apagado'];
 
-  // Onde olhar em cada tela. Uma lista tem um texto por variação (A, B, C).
-  const FIXO_NO_VIDEO = [
-    'o <b>inseto</b> num círculo pequeno, centrado acima dele',
-    'o <b>inseto</b> num selo pequeno, preso na borda de cima dele',
-    'o <b>inseto</b> aceso (em repouso ele já fica ali, apagado)',
-  ];
-  const FIXO_NO_PAINEL = [
-    'Lugar fixo: um <b>item no pé da lateral</b>, igual aos outros, abaixo de Configurações.',
-    'Lugar fixo: só o <b>inseto</b>, na mesma linha de Configurações (o nome aparece com o mouse).',
-    'Lugar fixo: o <b>item no pé da lateral</b>, com uma linha que diz para que serve.',
-  ];
+  // Onde olhar em cada tela. Uma lista tem um texto por versão do aviso (1, 2, 3).
+  const FIXO_NO_VIDEO = 'o <b>inseto</b> num círculo pequeno, centrado acima dele';
+  const FIXO_NO_PAINEL = 'Lugar fixo: o <b>item no pé da lateral</b>, com uma linha que diz para que serve.';
   const GUIA = {
-    video: FIXO_NO_VIDEO.map((fixo, i) => `${i === 2 ? 'Em repouso o inseto fica apagado acima do botão de minerar.' : 'Em repouso nada aparece.'} Passe o mouse no <b>botão de minerar</b>: surge ${fixo}; com o mouse nele, abre em Reportar bug. Clique para minerar: enquanto o aviso de Frase minerada está na tela, ele fica aberto sozinho em <b>Frase errada? Reportar</b>.`),
+    video: `Em repouso nada aparece. Passe o mouse no <b>botão de minerar</b>: surge ${FIXO_NO_VIDEO}; com o mouse nele, abre em Reportar bug. Clique para minerar: enquanto o aviso de Frase minerada está na tela, ele fica aberto sozinho em <b>Frase errada? Reportar</b>.`,
     'video-falha': 'Clique no <b>botão de minerar</b> (ou Alt+S): a mineração falha e o aviso traz <b>Reportar</b> dentro dele, sem a tecla.',
-    'video-mudo': FIXO_NO_VIDEO.map(fixo => `Clique no botão de minerar: nada acontece. O mouse já está nele, e ali está ${fixo}. Parado, em 2,5 s o overlay avisa que <b>a mineração não respondeu</b>, com Reportar dentro.`),
-    'sem-suporte': 'A página tem vídeo, mas o site não está na lista da extensão. Em 1 s o aviso do canto diz que <b>o site ainda não tem suporte</b> e sugere <b>Enviar como bug</b>: a caixinha já abre com o endereço escrito. O × dispensa. O <b>ícone da extensão</b> (em cima, à direita) mostra a mesma sugestão no popup.',
-    'popup-sem-suporte': 'Aberto num site sem suporte, o popup começa pelo aviso <b>Este site ainda não tem suporte</b>, com <b>Enviar como bug</b>. O Reportar do cabeçalho continua lá.',
-    popup: 'No <b>cabeçalho</b>, à direita: ícone e nome. Igual nas três variações.',
+    'video-mudo': `Clique no botão de minerar: nada acontece. O mouse já está nele, e ali está ${FIXO_NO_VIDEO}. Parado, em 2,5 s o overlay avisa que <b>a mineração não respondeu</b>, com Reportar dentro.`,
+    'sem-suporte': [
+      'Site que a extensão não conhece. O botão de minerar não aparece: em 1 s, no lugar dele, o <b>inseto</b> abre em <b>Site sem suporte · Enviar como bug</b> e, em 6 s, se recolhe no círculo. Clique: a caixinha abre com o endereço escrito.',
+      'Site que a extensão não conhece. O botão de minerar não aparece: no lugar dele fica só o <b>inseto</b>, com um <b>ponto âmbar</b>. Com o mouse, abre em <b>Site sem suporte? Enviar como bug</b>.',
+      'Site que a extensão não conhece. O botão de minerar fica <b>apagado</b>; acima dele o <b>inseto</b> abre em <b>Site sem suporte · Enviar como bug</b> e, em 6 s, se recolhe. Clicar no botão apagado (ou Alt+S) abre o nome de novo.',
+    ],
+    'popup-sem-suporte': 'Aberto num site sem suporte, o popup começa pelo aviso <b>Este site ainda não tem suporte</b>, com <b>Enviar como bug</b>, o único botão de relato desta tela.',
+    popup: 'No <b>cabeçalho</b>, à direita: ícone e nome.',
     'popup-falha': 'No <b>cabeçalho</b> e, com a falha na tela, no fim da <b>linha vermelha</b>.',
-    frases: FIXO_NO_PAINEL.map(fixo => `${fixo} Passe o mouse numa frase: o <b>inseto</b> entre as ações dela reporta aquela frase (a frase errada, vista depois).`),
-    'anki-erro': FIXO_NO_PAINEL.map(fixo => `No <b>aviso vermelho</b>, ao lado de Tentar de novo, sem a tecla. ${fixo}`),
+    frases: `${FIXO_NO_PAINEL} Passe o mouse numa frase: o <b>inseto</b> entre as ações dela reporta aquela frase (a frase errada, vista depois).`,
+    'anki-erro': `No <b>aviso vermelho</b>, ao lado de Tentar de novo, sem a tecla. ${FIXO_NO_PAINEL}`,
     envio: 'No <b>baralho que falhou</b>, ao lado de Tentar de novo. O lugar fixo da lateral fica atrás do modal.',
-    atalhos: FIXO_NO_PAINEL.map(fixo => `A <b>linha nova em Atalhos</b>: o único lugar onde Alt+R aparece escrito. ${fixo}`),
-    'boas-vindas': ['E no <b>pé da lista de passos</b>, como item.', 'E no <b>pé da lista de passos</b>, pequeno e apagado.', 'E no <b>pé da lista de passos</b>, com uma linha que diz para que serve.'].map(fixo => `Na <b>linha vermelha da falha</b>, abaixo do campo. ${fixo}`),
-    foto: ['E no <b>topo</b>, antes de Voltar ao painel.', 'E no <b>topo</b>, só o inseto.', 'E no <b>topo</b>, antes de Voltar ao painel (igual à A).'].map(fixo => `No <b>aviso vermelho</b>, antes do ×. ${fixo}`),
+    atalhos: `A <b>linha nova em Atalhos</b>: o único lugar onde Alt+R aparece escrito. ${FIXO_NO_PAINEL}`,
+    'boas-vindas': 'Na <b>linha vermelha da falha</b>, abaixo do campo. E no <b>pé da lista de passos</b>, com uma linha que diz para que serve.',
+    foto: 'No <b>aviso vermelho</b>, antes do ×. E no <b>topo</b>, antes de Voltar ao painel.',
   };
   const COMO_ABRIU = {
     botao: 'Caixinha aberta com 1 clique.',
@@ -170,9 +167,9 @@
     quadro.src = `${tela.arquivo}?${consulta}`;
 
     escolhaDaTela.value = estado.tela;
-    const nomes = DESENHOS[tela.popup ? 'popup' : tela.arquivo === 'telas/video.html' ? 'video' : 'pagina'];
+    document.getElementById('versoes').hidden = estado.tela !== 'sem-suporte';
     document.querySelectorAll('[data-v]').forEach((botao, i) => {
-      botao.textContent = nomes[i];
+      botao.textContent = VERSOES[i];
       botao.setAttribute('aria-pressed', String(botao.dataset.v === estado.v));
     });
     const texto = GUIA[estado.tela];
