@@ -6,12 +6,11 @@ require('../lib/pedido-ao-anki.js');
 require('../lib/envio-gravado.js');
 require('../painel/painel-envio-estado.js');
 require('../painel/painel-remessa.js');
-const { ConversaComOAnki, Remessa, EnvioGravado } = globalThis.PerpetualMiner;
+const { ConversaComOAnki, Remessa, EnvioGravado, DesfechoDoEnvio } = globalThis.PerpetualMiner;
 
 const copia = valor => (valor === undefined ? valor : JSON.parse(JSON.stringify(valor)));
 const adiante = async () => { for (let i = 0; i < 40; i++) await new Promise(r => setImmediate(r)); };
 const json = (status, corpo) => ({ status, texto: JSON.stringify(corpo) });
-const FIM = ['completed', 'partial', 'failed'];
 
 const FRASES = new Map([[1, { id: 1, texto: 'hello' }], [2, { id: 2, texto: 'привет' }], [3, { id: 3, texto: 'world' }]]);
 const PRESET = { deckName: 'Baralho', imageSource: 'openverse', voz: 'alloy', nivel: 'B1' };
@@ -34,7 +33,7 @@ function conexaoDoAnki() {
   function tentarDeNovo({ jobId }) {
     const estado = envios.get(jobId);
     if (!estado) return json(404, { error: 'job_not_found' });
-    if (FIM.includes(estado.status)) envios.set(jobId, { status: 'queued', stage: 'queued', progress: {}, lastError: null });
+    if (DesfechoDoEnvio.FINS.includes(estado.status)) envios.set(jobId, { status: 'queued', stage: 'queued', progress: {}, lastError: null });
     return json(200, { jobId, status: envios.get(jobId).status });
   }
 
@@ -168,4 +167,4 @@ const situacoes = mundo => mundo.remessa.foto().envios.map(item => [item.envio.i
 const gravadoDe = mundo => mundo.armazenamento.guardado();
 const idsGravados = mundo => (gravadoDe(mundo)?.envios || []).map(e => [e.id, e.jobId]);
 
-module.exports = { montar, adiante, frases, situacoes, gravadoDe, idsGravados, json, Remessa, EnvioGravado, AJUSTES, FIM };
+module.exports = { montar, adiante, frases, situacoes, gravadoDe, idsGravados, json, Remessa, EnvioGravado, AJUSTES };
