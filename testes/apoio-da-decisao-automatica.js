@@ -33,14 +33,26 @@ function ajustesDoDia({ ligadas, contagem, limite }) {
   return { settings, daily: { date: MineracaoDoDia.diaDe(new Date(AGORA)), ...contas } };
 }
 
-function ajustesDeMentira(chamadas, dia) {
+function diaDeMentira(chamadas, dia) {
   return {
     ler: async () => ajustesDoDia(dia),
-    contarMais: async lang => { chamadas.push(['contarMais', lang]); const e = ajustesDoDia(dia); e.daily[lang].count += 1; return e; },
-    publicar: estadoNovo => chamadas.push(['publicar', estadoNovo.daily.en.count, estadoNovo.daily.ru.count]),
-    registrar: async evento => { chamadas.push(['registrar', plano(evento)]); },
+    minerarSeCouber: async (lang, gravar) => {
+      const estado = ajustesDoDia(dia);
+      const impedimento = MineracaoDoDia.impedimentoDe(estado, lang, new Date(AGORA));
+      if (impedimento) return { impedimento, state: estado };
+      const frase = await gravar();
+      if (!frase) return { impedimento: 'duplicate', state: estado };
+      chamadas.push(['contarMais', lang]);
+      estado.daily[lang].count += 1;
+      chamadas.push(['publicar', estado.daily.en.count, estado.daily.ru.count]);
+      return { frase, state: estado };
+    },
   };
 }
+
+const ajustesDeMentira = chamadas => ({
+  registrar: async evento => { chamadas.push(['registrar', plano(evento)]); },
+});
 
 function historicoDeMentira(chamadas, jaTem) {
   return {
@@ -68,7 +80,8 @@ function portas({ ligadas = ['en', 'ru'], contagem = {}, limite = 20, vocab = SA
     nivel: async lang => { niveisPedidos.push(lang); return niveis[lang] || nivel; },
     termos: termosDeMentira(chamadas, termos),
     historico: historicoDeMentira(chamadas, jaTem),
-    ajustes: ajustesDeMentira(chamadas, { ligadas, contagem, limite }),
+    dia: diaDeMentira(chamadas, { ligadas, contagem, limite }),
+    ajustes: ajustesDeMentira(chamadas),
     relogio: { agora: () => AGORA },
   };
 }
