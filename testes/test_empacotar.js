@@ -27,7 +27,7 @@ function copiarParaRaizDeTeste(entrada, raiz) {
 
 function montarRaizComManifestRuim(raiz) {
   fs.mkdirSync(path.join(raiz, 'scripts', 'ci'), { recursive: true });
-  for (const arquivo of ['scripts/empacotar-extensao.mjs', 'scripts/arquivos-do-pacote.js', 'scripts/ci/commit-verde.js']) fs.copyFileSync(arquivo, path.join(raiz, arquivo));
+  for (const arquivo of ['scripts/empacotar-extensao.mjs', 'scripts/arquivos-do-pacote.js', 'scripts/ci/commit-verde.js', 'scripts/ci/gh.js']) fs.copyFileSync(arquivo, path.join(raiz, arquivo));
   for (const entrada of fs.readdirSync('.', { withFileTypes: true })) copiarParaRaizDeTeste(entrada, raiz);
   const ruim = { ...JSON.parse(fs.readFileSync('manifest.json', 'utf8')), manifest_version: 2, name: '', description: 'x'.repeat(133), version: 'x', icons: {} };
   fs.writeFileSync(path.join(raiz, 'manifest.json'), JSON.stringify(ruim));

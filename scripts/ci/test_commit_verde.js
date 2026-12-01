@@ -6,6 +6,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { PREFIXO, nomeDaTag, avaliar, esperados, conferir, modoDoAmbiente } = require('./commit-verde.js');
+const { ambienteDoGhFalso, escreverGhFalso } = require('./gh-de-teste.js');
 
 const script = path.join(__dirname, 'commit-verde.js');
 const SHA = 'ca90cd2f0ad60b36a70847435f919f5951f97177';
@@ -112,13 +113,8 @@ assert.strictEqual(conferir({ raiz: repo, modo: 'exigir' }).ok, false, 'o commit
   assert.strictEqual(conferir({ raiz: fora, modo: 'avisar' }).ok, true);
 }
 
-const bin = path.join(pasta, 'bin');
 const chamadas = path.join(pasta, 'chamadas.jsonl');
-fs.mkdirSync(bin);
-fs.writeFileSync(path.join(bin, 'gh'), `#!/usr/bin/env node
-const fs = require('fs');
-const args = process.argv.slice(2);
-fs.appendFileSync(${JSON.stringify(chamadas)}, JSON.stringify(args) + '\\n');
+const ghFalso = escreverGhFalso(pasta, `fs.appendFileSync(${JSON.stringify(chamadas)}, JSON.stringify(args) + '\\n');
 const alvo = args.find(a => a.startsWith('repos/')) || '';
 if (alvo.includes('/compare/')) { console.log(process.env.GH_COMPARE || 'behind'); process.exit(0); }
 if (alvo.includes('/check-runs')) {
@@ -129,12 +125,11 @@ if (alvo.endsWith('/git/refs')) {
   if (process.env.GH_TAG_EXISTE) { console.error('gh: Reference already exists (HTTP 422)'); process.exit(1); }
   process.exit(0);
 }
-process.exit(1);
-`, { mode: 0o755 });
+process.exit(1);`);
 
 function marcar({ checks, compare, existe, argumentos = [] }) {
   fs.rmSync(chamadas, { force: true });
-  const env = { ...process.env, PATH: `${bin}${path.delimiter}${process.env.PATH}`, GITHUB_REPOSITORY: 'dono/repo', GH_CHECKS: JSON.stringify(checks) };
+  const env = { ...ambienteDoGhFalso(ghFalso), GITHUB_REPOSITORY: 'dono/repo', GH_CHECKS: JSON.stringify(checks) };
   if (compare) env.GH_COMPARE = compare;
   if (existe) env.GH_TAG_EXISTE = '1';
   const r = spawnSync('node', [script, 'marcar', SHA, ...argumentos], { env, encoding: 'utf8' });

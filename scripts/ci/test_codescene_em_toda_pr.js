@@ -8,6 +8,7 @@ const path = require('path');
 
 const { NOME_DO_CHECK, PRIMEIRA_PR_COBRADA, cobranca, liberacaoDoDono, situacaoDoCheck, conferir } = require('./codescene-em-toda-pr');
 const { lerYaml } = require('../yaml-de-workflow.js');
+const { ambienteDoGhFalso, escreverGhFalso } = require('./gh-de-teste.js');
 
 const RAIZ = path.resolve(__dirname, '..', '..');
 const SCRIPT = path.join(__dirname, 'codescene-em-toda-pr.js');
@@ -112,15 +113,16 @@ async function provarAEspera() {
   prova([r.ok, relogio.lidas], [false, 1], 'a liberação de um head antigo não vale para o head de agora');
 }
 
-function rodarComGhFalso(saidaDoGh, env = {}) {
+function rodarComGhFalso({ saida = '', erro = '', codigo = 0 }, env = {}) {
   const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'pm-codescene-'));
-  const gh = path.join(pasta, 'gh');
-  fs.writeFileSync(gh, `#!/bin/sh\necho "$@" >> "${pasta}/chamadas"\n${saidaDoGh}\n`);
-  fs.chmodSync(gh, 0o755);
+  const gh = escreverGhFalso(pasta, `fs.appendFileSync(${JSON.stringify(path.join(pasta, 'chamadas'))}, args.join(' ') + '\\n');
+if (${JSON.stringify(saida)}) console.log(${JSON.stringify(saida)});
+if (${JSON.stringify(erro)}) console.error(${JSON.stringify(erro)});
+process.exit(${codigo});`);
   const r = spawnSync('node', [SCRIPT], {
     encoding: 'utf8',
     env: {
-      PATH: `${pasta}:${process.env.PATH}`, GH_TOKEN: 'segredo-do-token', GITHUB_REPOSITORY: 'dono/repo', PM_PRAZO_CODESCENE_S: '0',
+      ...ambienteDoGhFalso(gh, { PATH: process.env.PATH, SystemRoot: process.env.SystemRoot }), SEGREDO_DE_TESTE: 'segredo-do-token', GITHUB_REPOSITORY: 'dono/repo', PM_PRAZO_CODESCENE_S: '0',
       PR_NUMERO: '650', PR_CORPO: 'Texto da PR', PR_HEAD: HEAD, ...env,
     },
   });
@@ -130,25 +132,25 @@ function rodarComGhFalso(saidaDoGh, env = {}) {
 }
 
 function provarOComando() {
-  const sucesso = `echo '${JSON.stringify(check(9, 'completed', 'success'))}'`;
+  const sucesso = { saida: JSON.stringify(check(9, 'completed', 'success')) };
   let r = rodarComGhFalso(sucesso);
   prova([r.status, /✓ CodeScene Code Health Review \(main\): success/.test(r.saida)], [0, true], `pelo comando, com o gh: ${r.saida}`);
   prova(r.chamadas.includes(`repos/dono/repo/commits/${HEAD}/check-runs?check_name=CodeScene%20Code%20Health%20Review%20(main)`), true,
     `pergunta ao GitHub pelos checks do head, filtrando pelo nome: ${r.chamadas}`);
-  r = rodarComGhFalso(`echo '${JSON.stringify(check(9, 'completed', 'failure'))}'`);
+  r = rodarComGhFalso({ saida: JSON.stringify(check(9, 'completed', 'failure')) });
   prova(r.status, 1, `o check reprovado sai com 1: ${r.saida}`);
-  r = rodarComGhFalso('echo "HTTP 401: Bad credentials" >&2; exit 1');
+  r = rodarComGhFalso({ erro: 'HTTP 401: Bad credentials', codigo: 1 });
   prova([r.status, r.saida.includes('segredo-do-token')], [1, false], `o erro do GitHub reprova e não mostra o token: ${r.saida}`);
   prova(r.chamadas.includes('app: .app.slug'), true, `pede o app de cada rodada: ${r.chamadas}`);
   r = rodarComGhFalso(sucesso, { PR_HEAD: 'curto' });
   prova([r.status, /PR_HEAD não é um SHA inteiro/.test(r.saida), r.chamadas], [1, true, ''], `ambiente errado é erro, não passe: ${r.saida}`);
-  r = rodarComGhFalso('exit 1', { PR_NUMERO: '600' });
+  r = rodarComGhFalso({ codigo: 1 }, { PR_NUMERO: '600' });
   prova([r.status, /isenta/.test(r.saida)], [0, true], `a PR anterior à #639 passa sem perguntar: ${r.saida}`);
   r = rodarComGhFalso(sucesso, { PR_TITULO: 'Ajusta o rótulo do botão', PR_NUMERO: '700' });
   prova([r.status, r.chamadas.includes('check-runs')], [0, true], `a PR comum, sem "CodeScene" nem "refatora" no título, também é cobrada: ${r.saida}`);
-  r = rodarComGhFalso(`echo '${JSON.stringify(check(9, 'completed', 'failure'))}'`, { PR_NUMERO: '700' });
+  r = rodarComGhFalso({ saida: JSON.stringify(check(9, 'completed', 'failure')) }, { PR_NUMERO: '700' });
   prova(r.status, 1, `a PR comum com o check vermelho é barrada: ${r.saida}`);
-  r = rodarComGhFalso('exit 1', { PR_NUMERO: '700', PR_CORPO: `Texto\n\n${LIBERACAO}` });
+  r = rodarComGhFalso({ codigo: 1 }, { PR_NUMERO: '700', PR_CORPO: `Texto\n\n${LIBERACAO}` });
   prova([r.status, /liberação do dono/.test(r.saida), r.chamadas], [0, true, ''], `a liberação do dono, pelo comando, passa sem perguntar ao GitHub: ${r.saida}`);
   r = rodarComGhFalso(sucesso, { PR_NUMERO: '64a' });
   prova([r.status, /PR_NUMERO inválido/.test(r.saida)], [1, true], `número da PR inválido é erro: ${r.saida}`);
