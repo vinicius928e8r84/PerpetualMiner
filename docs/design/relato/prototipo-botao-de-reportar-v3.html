@@ -519,9 +519,117 @@ body.pt-com-aqui #aqui { position: relative; z-index: 17; }
     if (!cacheCss.popup) cacheCss.popup = D.telas.popup.css.map(k => resolver(D.css[k])).join('\n') + '\n' + D.dentro + '\nhtml,body{overflow:hidden}';
     return cacheCss.popup;
   }
-  const documento = (css, body) => `<!DOCTYPE html><html lang="pt-BR" data-tema="escuro"><head><meta charset="utf-8"><style>${css}</style></head>${resolver(body)}</html>`;
-  const srcdocDaPagina = tela => documento(cssDaPagina(tela), (TELAS[tela].base || tela) === 'video' ? D.video.body : D.telas[tela].body);
-  const srcdocDoPopup = () => documento(cssDoPopup(), D.telas.popup.body);
+  const dadosDaPagina = tela => ({ css: cssDaPagina(tela), corpo: resolver((TELAS[tela].base || tela) === 'video' ? D.video.body : D.telas[tela].body), largura: 1280 });
+  const dadosDoPopup = () => ({ css: cssDoPopup(), corpo: resolver(D.telas.popup.body), largura: 340 });
+
+  // ---------- uma página simulada: a tela da extensão dentro de um shadow root ----------
+  // Antes cada página ia num <iframe srcdoc> e o protótipo lia iframe.contentDocument. Onde a página de decisão é servida com o
+  // cabeçalho CSP "sandbox" sem allow-same-origin (o Lavish), cada iframe aninhado ganha uma origem opaca só dele, contentDocument
+  // vale null e nada era injetado. O shadow root não cria origem: o protótipo continua alcançando a página de dentro.
+  // A Pagina imita um documento de LARGURA x ALTURA: html vira :host, body vira .pm-body, @media e vh/vw são resolvidos contra o
+  // tamanho da página (não o da janela) e position:fixed fica preso à página (contain: paint). Ela também faz o papel do "doc"
+  // que o resto do código usa (getElementById, querySelector, addEventListener, body, activeElement...).
+  const BASE_DA_PAGINA = new CSSStyleSheet();
+  BASE_DA_PAGINA.replaceSync(`
+    :host { all: initial; display: block; position: relative; overflow: hidden; contain: paint; }
+    .pm-rolagem { position: absolute; inset: 0; overflow: auto; }
+    .pm-rolagem--fixa { overflow: hidden; }
+    :where(.pm-body) { display: block; margin: 8px; } /* o que o navegador dá ao body; zero de especificidade, como o dele */
+  `);
+  const seletorDaPagina = sel => sel
+    .replace(/(?<![\w.#-])(?:html|:root)((?:\[[^\]]*\])*)(?![\w-])/g, (m, attrs) => (attrs ? `:host(${attrs})` : ':host'))
+    .replace(/(?<![\w.#-])body(?![\w-])/g, '.pm-body');
+  const midiaDaPagina = (texto, largura) => texto.replace(/\(\s*(min|max)-width\s*:\s*([\d.]+)px\s*\)/g, (m, lado, n) => ((lado === 'min' ? largura >= Number(n) : largura <= Number(n)) ? '(min-width: 0px)' : '(min-width: 99999px)'));
+  function adaptarRegras(grupo, largura) {
+    for (let i = grupo.cssRules.length - 1; i >= 0; i--) {
+      const r = grupo.cssRules[i];
+      if (r instanceof CSSFontFaceRule) grupo.deleteRule(i); // as fontes já estão no documento de fora (CSS_VEIO); dentro de um shadow root elas não valem
+      else if (r instanceof CSSStyleRule) r.selectorText = seletorDaPagina(r.selectorText);
+      else if (r instanceof CSSMediaRule) { r.media.mediaText = midiaDaPagina(r.media.mediaText, largura); adaptarRegras(r, largura); }
+      else if (r.cssRules && !(r instanceof CSSKeyframesRule)) adaptarRegras(r, largura);
+    }
+  }
+  const folhasDasPaginas = new Map();
+  function folhaDaPagina(css, largura) {
+    const chave = largura + '|' + css;
+    if (!folhasDasPaginas.has(chave)) {
+      const folha = new CSSStyleSheet();
+      folha.replaceSync(css
+        .replace(/(-?\d*\.?\d+)vh\b/g, (m, n) => `calc(var(--pm-vh) * ${Number(n) / 100})`)
+        .replace(/(-?\d*\.?\d+)vw\b/g, (m, n) => `calc(var(--pm-vw) * ${Number(n) / 100})`));
+      adaptarRegras(folha, largura);
+      folhasDasPaginas.set(chave, folha);
+    }
+    return folhasDasPaginas.get(chave);
+  }
+
+  class Pagina {
+    constructor(host, { css, corpo, largura, altura, rolar = true }) {
+      this.host = host;
+      this.largura = largura;
+      host.lang = 'pt-BR';
+      host.setAttribute('data-tema', 'escuro');
+      host.style.setProperty('--pm-vw', largura + 'px');
+      this.altura(altura);
+      this.sombra = host.attachShadow({ mode: 'open' });
+      this.sombra.adoptedStyleSheets = [BASE_DA_PAGINA, folhaDaPagina(css, largura)];
+      this.rolagem = document.createElement('div');
+      this.rolagem.className = 'pm-rolagem' + (rolar ? '' : ' pm-rolagem--fixa');
+      const lido = new DOMParser().parseFromString(`<!DOCTYPE html><html>${corpo}</html>`, 'text/html');
+      this.body = document.createElement('div');
+      this.body.className = 'pm-body';
+      for (const a of lido.body.attributes) this.body.setAttribute(a.name === 'class' ? 'class' : a.name, a.name === 'class' ? 'pm-body ' + a.value : a.value);
+      this.body.append(...[...lido.body.childNodes].map(n => document.importNode(n, true)));
+      this.rolagem.append(this.body);
+      this.sombra.append(this.rolagem);
+    }
+    // O que o resto do código espera de um document.
+    get documentElement() { return this.host; }
+    get scrollingElement() { return this.rolagem; }
+    get defaultView() { return this.host.isConnected ? window : null; }
+    get activeElement() { return this.sombra.activeElement; }
+    getElementById(id) { return this.sombra.getElementById(id); }
+    querySelector(sel) { return this.sombra.querySelector(sel); }
+    querySelectorAll(sel) { return this.sombra.querySelectorAll(sel); }
+    addEventListener(...a) { return this.sombra.addEventListener(...a); }
+    createElement(tag) { return document.createElement(tag); }
+    createRange() { return document.createRange(); }
+    // O tamanho da página (o que o iframe tinha de viewport). vh nas folhas de estilo é --pm-vh.
+    altura(px) {
+      this.host.style.height = px + 'px';
+      this.host.style.setProperty('--pm-vh', px + 'px');
+    }
+    get alto() { return this.host.clientHeight; }
+    // O fundo do body vale para a página inteira (no iframe ele ia para o canvas): copia para a área de rolagem, inclusive atrás da margem do body.
+    propagarFundo() {
+      this.rolagem.style.backgroundColor = getComputedStyle(this.body).backgroundColor;
+    }
+    // Retângulo de um elemento (ou Range) em pixels da PÁGINA, sem o encolhimento da janela e relativo ao canto dela:
+    // o que getBoundingClientRect dava dentro do iframe.
+    rect(x) {
+      const h = this.host.getBoundingClientRect();
+      const k = h.width / (this.host.offsetWidth || 1) || 1;
+      const r = x.getBoundingClientRect();
+      return { left: (r.left - h.left) / k, top: (r.top - h.top) / k, right: (r.right - h.left) / k, bottom: (r.bottom - h.top) / k, width: r.width / k, height: r.height / k };
+    }
+  }
+
+  // ---------- a janela de fora (a página de decisão que traz este protótipo num iframe) ----------
+  // Quando a de fora é de outra origem (o Lavish) não dá para ler window.top nem rolar o pai: a conversa é por postMessage.
+  // Pai ▸ filho: { pmRelato: 'medidas', medidas: { altura, topo } } (altura da janela de fora; topo deste quadro nela, em px do documento).
+  // Filho ▸ pai: { pmRelato: 'medidas?' } e { pmRelato: 'rolar', cima, baixo } (o botão, em px deste quadro: o pai rola até ele ficar à vista).
+  const numQuadro = window.parent !== window;
+  const fora = { ok: false, altura: 0, topo: 0 };
+  if (numQuadro) {
+    window.addEventListener('message', e => {
+      const m = e.data;
+      if (e.source !== window.parent || !m || m.pmRelato !== 'medidas' || !m.medidas) return;
+      Object.assign(fora, m.medidas, { ok: true });
+      for (const p of app.palcos) p.ajustarEscala();
+      medirAltura();
+    });
+    window.parent.postMessage({ pmRelato: 'medidas?' }, '*');
+  }
 
   // ---------- um palco: uma janela do Chrome com uma tela dentro ----------
   class Palco {
@@ -573,7 +681,7 @@ body.pt-com-aqui #aqui { position: relative; z-index: 17; }
               <span class="nav-perfil"></span>
               <span class="nav-bt"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg></span>
             </div>
-            <div class="nav-vista"><iframe class="nav-pagina" title="${esc(t.nome)} (variante ${this.variante})"></iframe></div>
+            <div class="nav-vista"><div class="nav-pagina" role="group" aria-label="${esc(t.nome)} (variante ${this.variante})"></div></div>
           </div>
         </div><div class="pt-aqui" aria-hidden="true"></div></div>`;
       this.escala = el.querySelector('.pt-escala');
@@ -582,21 +690,20 @@ body.pt-com-aqui #aqui { position: relative; z-index: 17; }
       this.janela = el.querySelector('.nav-janela');
       this.vista = el.querySelector('.nav-vista');
       this.botaoExt = el.querySelector('.nav-ext');
-      this.iframe = el.querySelector('.nav-pagina');
-      this.iframe.style.height = t.alt + 'px';
+      this.quadro = el.querySelector('.nav-pagina');
+      this.pagina = new Pagina(this.quadro, { ...dadosDaPagina(this.tela), altura: t.alt });
       this.rotuloContagem = el.querySelector('.pt-contagem');
       this.desenharContagem();
 
       this.janela.addEventListener('pointerdown', e => {
-        if (e.target.closest('.nav-popup')) return;
+        if (e.target.closest('.nav-popup, .nav-pagina')) return; // o que é de dentro da página (ou do popup) quem trata é a página
         if (!this.caixa) this.contar('cliques');
         if (!e.target.closest('.nav-ext')) this.fecharPopup();
       });
       this.botaoExt.addEventListener('click', () => (this.popup ? this.fecharPopup() : this.abrirPopup()));
-      this.janela.addEventListener('keydown', e => this.aoTecla(e, 'janela'));
+      this.janela.addEventListener('keydown', e => { if (!e.target.closest('.nav-popup, .nav-pagina')) this.aoTecla(e, 'janela'); });
 
-      this.iframe.addEventListener('load', () => this.instalar());
-      this.iframe.srcdoc = srcdocDaPagina(this.tela);
+      setTimeout(() => this.instalar(), 0); // depois de o chamador pôr o palco na página
       const ro = new ResizeObserver(() => this.ajustarEscala());
       ro.observe(this.moldura);
       ro.observe(this.el);
@@ -624,57 +731,36 @@ body.pt-com-aqui #aqui { position: relative; z-index: 17; }
       for (const d of [this.doc, this.docPopup]) if (d && d.documentElement) d.documentElement.style.setProperty('--rl-k', this.fator.toFixed(3));
       if (!this.posto) this.porNoBotao();
     }
-    // Altura que sobra para a moldura na janela de verdade (de fora dos iframes), com a página no topo e a barra de baixo da página de decisão.
+    // Altura que sobra para a moldura na janela de verdade (a de fora, se o protótipo está num iframe), com a página no topo e a barra de baixo da página de decisão.
     alturaLivre() {
-      let w = window;
-      let topo = this.moldura.getBoundingClientRect().top + w.scrollY;
-      try {
-        while (w !== w.top) {
-          const quadro = w.frameElement;
-          if (!quadro) throw new Error('outra origem');
-          topo += quadro.getBoundingClientRect().top + w.parent.scrollY;
-          w = w.parent;
-        }
-        return w.innerHeight - topo - 84;
-      } catch (e) {
-        return Math.min(innerHeight, (screen.availHeight || innerHeight) - 130) - topo - 214;
-      }
+      const topo = this.moldura.getBoundingClientRect().top + window.scrollY;
+      if (!numQuadro) return innerHeight - topo - 84;
+      if (fora.ok) return fora.altura - fora.topo - topo - 84;
+      return Math.min(innerHeight, (screen.availHeight || innerHeight) - 130) - topo - 214; // a de fora ainda não respondeu
     }
     // Última etapa de "pôr no botão": o botão tem de ficar na parte visível da janela de fora, acima das barras fixas
-    // (a "Enviar as respostas" da página de decisão e a "Trocar de variante" daqui). Rola, de dentro para fora, só o que falta:
-    // a página do protótipo e a de decisão. Se a de fora for de outra origem, não faz nada. Não mexe no modo lado a lado.
-    rolarJanelaAteOBotao(el, quadro) {
-      if (this.lado || !el || !quadro) return;
+    // (a "Enviar as respostas" da página de decisão e a "Trocar de variante" daqui). Rola esta página e depois pede à de fora
+    // (por mensagem) que role a dela. Não mexe no modo lado a lado.
+    rolarJanelaAteOBotao(el) {
+      if (this.lado || !el) return;
       const r0 = el.getBoundingClientRect();
       if (!r0.width || !r0.height) return;
-      const q = quadro.getBoundingClientRect();
-      const s = this.escalaAtual;
-      let cima = q.top + (quadro.clientTop + r0.top) * s;
-      let baixo = q.top + (quadro.clientTop + r0.bottom) * s;
-      let w = window;
-      try {
-        for (let n = 0; n < 4; n++) {
-          const barra = w.document.querySelector('.barra, #barra');
-          const faixa = barra && w.getComputedStyle(barra).display !== 'none' ? w.innerHeight - barra.getBoundingClientRect().top + 10 : 0;
-          const limite = w.innerHeight - faixa - 8;
-          let d = 0;
-          if (baixo > limite) d = Math.min(baixo - limite, cima - 8);
-          else if (cima < 8) d = cima - 8;
-          if (d) {
-            const antes = w.scrollY;
-            w.scrollBy(0, d);
-            d = w.scrollY - antes;
-            cima -= d;
-            baixo -= d;
-          }
-          const f = w === w.top ? null : w.frameElement;
-          if (!f) break;
-          const fr = f.getBoundingClientRect();
-          cima += fr.top + f.clientTop;
-          baixo += fr.top + f.clientTop;
-          w = w.parent;
-        }
-      } catch (e) { /* a janela de fora é de outra origem: não dá para rolar */ }
+      let cima = r0.top;
+      let baixo = r0.bottom;
+      const barra = document.querySelector('.barra, #barra');
+      const faixa = barra && getComputedStyle(barra).display !== 'none' ? innerHeight - barra.getBoundingClientRect().top + 10 : 0;
+      const limite = innerHeight - faixa - 8;
+      let d = 0;
+      if (baixo > limite) d = Math.min(baixo - limite, cima - 8);
+      else if (cima < 8) d = cima - 8;
+      if (d) {
+        const antes = window.scrollY;
+        window.scrollBy(0, d);
+        d = window.scrollY - antes;
+        cima -= d;
+        baixo -= d;
+      }
+      if (numQuadro) window.parent.postMessage({ pmRelato: 'rolar', cima, baixo }, '*');
     }
     // Ao abrir, deixa o botão de reportar à vista: rola a página de dentro (se ele ficou abaixo da dobra)
     // e, no celular, a moldura para o lado. Fora do teste de 5 s, que mede a tela como ela é.
@@ -683,19 +769,18 @@ body.pt-com-aqui #aqui { position: relative; z-index: 17; }
       const doc = this.popup ? this.docPopup : this.doc;
       const el = doc && doc.querySelector('.rl-alvo');
       if (el) {
-        const win = doc.defaultView;
-        const r = el.getBoundingClientRect();
-        if (r.bottom > win.innerHeight - 8) {
+        const r = doc.rect(el);
+        if (r.bottom > doc.alto - 8) {
           let caixa = el.parentElement;
-          while (caixa && caixa !== doc.body && !(caixa.scrollHeight > caixa.clientHeight + 4 && /auto|scroll/.test(win.getComputedStyle(caixa).overflowY))) caixa = caixa.parentElement;
-          const quanto = r.bottom - win.innerHeight + 24;
+          while (caixa && caixa !== doc.body && !(caixa.scrollHeight > caixa.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(caixa).overflowY))) caixa = caixa.parentElement;
+          const quanto = r.bottom - doc.alto + 24;
           if (caixa && caixa !== doc.body) caixa.scrollTop += quanto; else doc.scrollingElement.scrollTop += quanto;
         }
       }
       const a = this.alvos()[0];
       if (!a) return;
       this.posto = true;
-      this.rolarJanelaAteOBotao(el, this.popup || this.iframe);
+      this.rolarJanelaAteOBotao(el);
       const m = this.moldura;
       if (m.scrollWidth <= m.clientWidth) return;
       let x = a.x + a.w + 70 - m.clientWidth;
@@ -737,19 +822,17 @@ body.pt-com-aqui #aqui { position: relative; z-index: 17; }
     alvos() {
       const m0 = this.moldura.getBoundingClientRect();
       const m = { left: m0.left - this.moldura.scrollLeft, top: m0.top - this.moldura.scrollTop };
-      const s = this.escalaAtual;
       const lista = [];
       const doDocumento = (doc, quadro) => {
         if (!doc || !quadro || !quadro.isConnected) return;
-        const q = quadro.getBoundingClientRect();
         for (const el of doc.querySelectorAll('.rl-alvo')) {
           const r = el.getBoundingClientRect();
           if (!r.width || !r.height) continue;
-          lista.push({ x: q.left - m.left + r.left * s, y: q.top - m.top + r.top * s, w: r.width * s, h: r.height * s, rotulo: el.dataset.aqui || 'aqui', escondido: el.dataset.escondido === 'sim' && Number(doc.defaultView.getComputedStyle(el).opacity) < 0.3 });
+          lista.push({ x: r.left - m.left, y: r.top - m.top, w: r.width, h: r.height, rotulo: el.dataset.aqui || 'aqui', escondido: el.dataset.escondido === 'sim' && Number(getComputedStyle(el).opacity) < 0.3 });
         }
       };
       if (this.popup) doDocumento(this.docPopup, this.popup); // o popup cobre a página: só o que está nele
-      else doDocumento(this.doc, this.iframe);
+      else doDocumento(this.doc, this.quadro);
       if (this.variante === 'C' && this.ehVideo() && this.tela !== 'popup' && !this.popup && !this.cheia) {
         const r = this.botaoExt.getBoundingClientRect();
         lista.push({ x: r.left - m.left, y: r.top - m.top, w: r.width, h: r.height, rotulo: 'aqui, depois “Reportar”', barra: true });
@@ -810,7 +893,8 @@ body.pt-com-aqui #aqui { position: relative; z-index: 17; }
 
     // ----- a página -----
     instalar() {
-      const doc = this.doc = this.iframe.contentDocument;
+      const doc = this.doc = this.pagina;
+      doc.propagarFundo();
       doc.body.classList.toggle('rl-marcar', app.marcar && !this.teste);
       doc.addEventListener('pointerdown', e => {
         if (!this.caixa && !e.target.closest('.rl-caixa')) this.contar('cliques');
@@ -1023,8 +1107,8 @@ body.pt-com-aqui #aqui { position: relative; z-index: 17; }
     marcarLegenda() {
       const doc = this.doc;
       const span = doc.getElementById('legenda-texto');
-      const caixaPlayer = this.player.getBoundingClientRect();
-      const r = span.getBoundingClientRect();
+      const caixaPlayer = doc.rect(this.player);
+      const r = doc.rect(span);
       const camada = doc.createElement('div');
       camada.className = 'pm pm-camada';
       camada.dataset.tema = 'escuro';
@@ -1033,7 +1117,7 @@ body.pt-com-aqui #aqui { position: relative; z-index: 17; }
       const faixa = doc.createRange();
       faixa.setStart(no, i);
       faixa.setEnd(no, i + 4);
-      const rp = faixa.getBoundingClientRect();
+      const rp = doc.rect(faixa);
       const x = v => v - caixaPlayer.left;
       const y = v => v - caixaPlayer.top;
       camada.innerHTML = `
@@ -1085,7 +1169,7 @@ body.pt-com-aqui #aqui { position: relative; z-index: 17; }
       this.fecharPopup();
       this.player.classList.toggle('tela-cheia', ligar);
       this.janela.classList.toggle('nav-janela--cheia', ligar);
-      this.iframe.style.height = (ligar ? TELAS[this.tela].alt + 76 : TELAS[this.tela].alt) + 'px';
+      this.pagina.altura(ligar ? TELAS[this.tela].alt + 76 : TELAS[this.tela].alt);
       const balao = this.doc.querySelector('.rl-balao');
       if (balao) balao.hidden = ligar;
       if (ligar) this.avisar('Tela cheia · Esc para sair');
@@ -1107,35 +1191,33 @@ body.pt-com-aqui #aqui { position: relative; z-index: 17; }
         if (caixa) this.abrirCaixa({ onde: 'popup', como });
         return;
       }
-      const f = document.createElement('iframe');
+      const f = document.createElement('div');
       f.className = 'nav-popup';
-      f.title = 'Popup do PerpetualMiner';
-      f.style.height = '560px';
+      f.setAttribute('role', 'group');
+      f.setAttribute('aria-label', 'Popup do PerpetualMiner');
+      f.style.left = (this.botaoExt.offsetLeft + this.botaoExt.offsetWidth + 6 - 340) + 'px';
+      f.style.right = 'auto';
       this.popup = f;
       this.botaoExt.setAttribute('aria-expanded', 'true');
       const balao = this.doc && this.doc.querySelector('.rl-balao');
       if (balao) balao.remove(); // abriu o popup: o balão cumpriu o papel
-      f.addEventListener('load', () => {
-        const doc = this.docPopup = f.contentDocument;
-        doc.body.classList.toggle('rl-marcar', app.marcar && !this.teste);
-        doc.addEventListener('pointerdown', () => { if (!this.caixa) this.contar('cliques'); }, true);
-        doc.addEventListener('keydown', e => this.aoTecla(e, 'popup'), true);
-        doc.addEventListener('submit', e => e.preventDefault());
-        this.injetarNoPopup();
-        this.medirPopup();
-        this.posto = false;
-        this.ajustarEscala();
-        if (caixa) this.abrirCaixa({ onde: 'popup', como });
-      });
-      f.srcdoc = srcdocDoPopup();
-      f.style.left = (this.botaoExt.offsetLeft + this.botaoExt.offsetWidth + 6 - 340) + 'px';
-      f.style.right = 'auto';
       this.janela.append(f);
+      const doc = this.docPopup = new Pagina(f, { ...dadosDoPopup(), altura: 560, rolar: false });
+      doc.propagarFundo();
+      doc.body.classList.toggle('rl-marcar', app.marcar && !this.teste);
+      doc.addEventListener('pointerdown', () => { if (!this.caixa) this.contar('cliques'); }, true);
+      doc.addEventListener('keydown', e => this.aoTecla(e, 'popup'), true);
+      doc.addEventListener('submit', e => e.preventDefault());
+      this.injetarNoPopup();
+      this.medirPopup();
+      this.posto = false;
+      this.ajustarEscala();
+      if (caixa) this.abrirCaixa({ onde: 'popup', como });
     }
     medirPopup() {
       if (!this.popup || !this.docPopup) return;
       const b = this.docPopup.body;
-      this.popup.style.height = Math.min(600, b.scrollHeight) + 'px';
+      this.docPopup.altura(Math.min(600, b.scrollHeight));
     }
     fecharPopup() {
       if (!this.popup || this.tela === 'popup' && this.teste) return;
@@ -1200,8 +1282,8 @@ body.pt-com-aqui #aqui { position: relative; z-index: 17; }
       }
       const caixa = raiz.querySelector('.rl-caixa');
       if (de && onde !== 'popup') {
-        const rd = de.getBoundingClientRect();
-        const rc = caixa.getBoundingClientRect();
+        const rd = doc.rect(de);
+        const rc = doc.rect(caixa);
         caixa.style.transformOrigin = `${rd.left + rd.width / 2 - rc.left}px ${rd.top + rd.height / 2 - rc.top}px`;
       } else if (onde === 'player') caixa.style.transformOrigin = '100% 100%';
       const campo = caixa.querySelector('.rl-campo');
@@ -1755,6 +1837,7 @@ body.pt-com-aqui #aqui { position: relative; z-index: 17; }
   $('#barra-antes').onclick = () => passo(-1);
   $('#barra-depois').onclick = () => passo(1);
   document.addEventListener('keydown', e => {
+    if (e.target.closest && e.target.closest('.nav-pagina, .nav-popup')) return; // dentro da página simulada quem trata é a página
     if (teste.fase !== 'fora') { if (e.key === 'Escape') fecharTeste(); return; }
     if (e.key === 'Escape' && app.aqui) { trocarAqui(false); return; }
     const campo = e.target.closest && e.target.closest('input, textarea, [contenteditable]');
@@ -1767,18 +1850,17 @@ body.pt-com-aqui #aqui { position: relative; z-index: 17; }
     if (e.key === 'ArrowRight') passo(1);
   });
   window.addEventListener('resize', () => { if (teste.palco) medirPalcoDoTeste(teste.palco); });
-  // Dentro de um iframe (a página de decisão), a altura que conta é a da janela de fora.
+  // Dentro de um iframe (a página de decisão), a altura que conta é a da janela de fora (ela avisa por mensagem).
   function medirAltura() {
     let h = innerHeight;
-    const dentro = window.self !== window.top;
-    if (dentro) { try { h = Math.min(h, window.top.innerHeight); } catch (e) { h = Math.min(h, (screen.availHeight || h) - 120); } }
+    const dentro = numQuadro;
+    if (dentro) h = Math.min(h, fora.ok ? fora.altura : (screen.availHeight || h) - 120);
     document.documentElement.classList.toggle('pt-dentro', dentro);
     document.documentElement.classList.toggle('pt-baixa', h < 760);
     for (const p of app.palcos) p.ajustarEscala();
   }
   medirAltura();
   window.addEventListener('resize', medirAltura);
-  try { if (window.top !== window) window.top.addEventListener('resize', medirAltura); } catch (e) { /* outra origem: fica a medida de agora */ }
 
   trocar({});
   desenharResultados();
