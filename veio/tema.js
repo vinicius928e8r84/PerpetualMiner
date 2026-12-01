@@ -74,8 +74,6 @@
     TEMAS,
     CHAVE,
     gravarTema,
-    lerTemaGravado,
-    aoMudarTema,
     acompanharTemaGravado,
   };
 })(globalThis.PerpetualMiner = globalThis.PerpetualMiner || {});

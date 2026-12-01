@@ -73,5 +73,5 @@
     return { portas: portas(nivel), revelado };
   }
 
-  raiz.FestaNaTela = Object.freeze({ acertou, revelacao, saltar, semMovimento });
+  raiz.FestaNaTela = Object.freeze({ acertou, revelacao, saltar });
 })(globalThis.PerpetualMiner = globalThis.PerpetualMiner || {});

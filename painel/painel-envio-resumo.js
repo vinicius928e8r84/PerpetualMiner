@@ -131,5 +131,5 @@
     return { tentarAbrir, responder, fechar, descartarSeAberto };
   }
 
-  raiz.ResumoDoEnvio = Object.freeze({ RESPOSTA, AGORA, oQueFazerComOResumo, criar });
+  raiz.ResumoDoEnvio = Object.freeze({ RESPOSTA, AGORA, criar });
 })(globalThis.PerpetualMiner = globalThis.PerpetualMiner || {});
