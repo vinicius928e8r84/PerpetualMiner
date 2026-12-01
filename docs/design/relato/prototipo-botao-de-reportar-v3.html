@@ -640,6 +640,42 @@ body.pt-com-aqui #aqui { position: relative; z-index: 17; }
         return Math.min(innerHeight, (screen.availHeight || innerHeight) - 130) - topo - 214;
       }
     }
+    // Última etapa de "pôr no botão": o botão tem de ficar na parte visível da janela de fora, acima das barras fixas
+    // (a "Enviar as respostas" da página de decisão e a "Trocar de variante" daqui). Rola, de dentro para fora, só o que falta:
+    // a página do protótipo e a de decisão. Se a de fora for de outra origem, não faz nada. Não mexe no modo lado a lado.
+    rolarJanelaAteOBotao(el, quadro) {
+      if (this.lado || !el || !quadro) return;
+      const r0 = el.getBoundingClientRect();
+      if (!r0.width || !r0.height) return;
+      const q = quadro.getBoundingClientRect();
+      const s = this.escalaAtual;
+      let cima = q.top + (quadro.clientTop + r0.top) * s;
+      let baixo = q.top + (quadro.clientTop + r0.bottom) * s;
+      let w = window;
+      try {
+        for (let n = 0; n < 4; n++) {
+          const barra = w.document.querySelector('.barra, #barra');
+          const faixa = barra && w.getComputedStyle(barra).display !== 'none' ? w.innerHeight - barra.getBoundingClientRect().top + 10 : 0;
+          const limite = w.innerHeight - faixa - 8;
+          let d = 0;
+          if (baixo > limite) d = Math.min(baixo - limite, cima - 8);
+          else if (cima < 8) d = cima - 8;
+          if (d) {
+            const antes = w.scrollY;
+            w.scrollBy(0, d);
+            d = w.scrollY - antes;
+            cima -= d;
+            baixo -= d;
+          }
+          const f = w === w.top ? null : w.frameElement;
+          if (!f) break;
+          const fr = f.getBoundingClientRect();
+          cima += fr.top + f.clientTop;
+          baixo += fr.top + f.clientTop;
+          w = w.parent;
+        }
+      } catch (e) { /* a janela de fora é de outra origem: não dá para rolar */ }
+    }
     // Ao abrir, deixa o botão de reportar à vista: rola a página de dentro (se ele ficou abaixo da dobra)
     // e, no celular, a moldura para o lado. Fora do teste de 5 s, que mede a tela como ela é.
     porNoBotao() {
@@ -659,6 +695,7 @@ body.pt-com-aqui #aqui { position: relative; z-index: 17; }
       const a = this.alvos()[0];
       if (!a) return;
       this.posto = true;
+      this.rolarJanelaAteOBotao(el, this.popup || this.iframe);
       const m = this.moldura;
       if (m.scrollWidth <= m.clientWidth) return;
       let x = a.x + a.w + 70 - m.clientWidth;
