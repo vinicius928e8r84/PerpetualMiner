@@ -105,6 +105,12 @@ const versaoJaFixada = env => env.PM_VERSAO_BASE !== undefined || Boolean(env.CI
 
 const ehRamoDeTrabalho = ramo => Boolean(ramo) && !RAMOS_SEM_BASE.has(ramo);
 
+const AMBIENTE_DO_CI = ['GITHUB_EVENT_NAME', 'REGRAS_PR', 'REGRAS_BASE'];
+
+function tirarOAmbienteDoCi(env) {
+  for (const nome of AMBIENTE_DO_CI) delete env[nome];
+}
+
 function baseDaVersao(env, ramo, temOrigemMain) {
   if (versaoJaFixada(env) || !temOrigemMain) return null;
   return ehRamoDeTrabalho(ramo) ? 'origin/main' : null;
@@ -145,5 +151,5 @@ const interpreteDoArquivo = arquivo => (arquivo.endsWith('.sh') ? 'bash' : 'node
 
 module.exports = {
   travaDoE2e, comandoComTrava, SAIDA_DO_PRAZO_DA_TRAVA, tetoEmSegundos, estourouOTeto, trabalhadoresDoGrupo, ARQUIVO_DO_REGISTRO, ehArquivoDeTeste, padraoComoRegex, arquivosDoGrupo, lerRegistro, grupoDoArquivo,
-  escolherPython, dicaDeModulo, baseDaVersao, interpreteDoArquivo,
+  escolherPython, dicaDeModulo, baseDaVersao, interpreteDoArquivo, tirarOAmbienteDoCi,
 };

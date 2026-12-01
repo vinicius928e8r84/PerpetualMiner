@@ -6,6 +6,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { PREFIXO, esperados } = require('./commit-verde.js');
+const { ambienteDoGhFalso, escreverGhFalso } = require('./gh-de-teste.js');
 
 const script = path.join(__dirname, 'commit-verde.js');
 const SHA = 'ca90cd2f0ad60b36a70847435f919f5951f97177';
@@ -65,27 +66,21 @@ function conferirOsErrosDeUso() {
 }
 
 function ghDeMentira(pasta) {
-  const bin = path.join(pasta, 'bin');
   const chamadas = path.join(pasta, 'chamadas.jsonl');
-  fs.mkdirSync(bin);
-  fs.writeFileSync(path.join(bin, 'gh'), `#!/usr/bin/env node
-const fs = require('fs');
-const args = process.argv.slice(2);
-fs.appendFileSync(${JSON.stringify(chamadas)}, JSON.stringify(args) + '\\n');
+  const ghFalso = escreverGhFalso(pasta, `fs.appendFileSync(${JSON.stringify(chamadas)}, JSON.stringify(args) + '\\n');
 const alvo = args.find(a => a.startsWith('repos/')) || '';
 if (alvo.includes('/compare/')) { console.log('identical'); process.exit(0); }
 if (alvo.includes('/check-runs')) { for (const run of JSON.parse(process.env.GH_CHECKS)) console.log(JSON.stringify(run)); process.exit(0); }
-process.exit(alvo.endsWith('/git/refs') ? 0 : 1);
-`, { mode: 0o755 });
-  return { bin, chamadas };
+process.exit(alvo.endsWith('/git/refs') ? 0 : 1);`);
+  return { ghFalso, chamadas };
 }
 
 function conferirAMarcacao(pasta) {
-  const { bin, chamadas } = ghDeMentira(pasta);
+  const { ghFalso, chamadas } = ghDeMentira(pasta);
   const checks = [...esperados(), 'Vermelho'].map((name, i) => ({ name, status: 'completed', conclusion: i < esperados().length ? 'success' : 'failure' }));
   const marcar = args => {
     fs.rmSync(chamadas, { force: true });
-    const env = { ...process.env, PATH: `${bin}${path.delimiter}${process.env.PATH}`, GITHUB_REPOSITORY: 'dono/repo', GH_CHECKS: JSON.stringify(checks) };
+    const env = { ...ambienteDoGhFalso(ghFalso), GITHUB_REPOSITORY: 'dono/repo', GH_CHECKS: JSON.stringify(checks) };
     return { ...rodar(['marcar', SHA, ...args], env), criacoes: fs.readFileSync(chamadas, 'utf8').split('\n').filter(linha => linha.includes('"POST"')).length };
   };
   assert.deepStrictEqual(marcar([]), { status: 0, stdout: 'ca90cd2 não foi marcado: check vermelho: Vermelho\n', stderr: '', criacoes: 0 }, 'o check vermelho');

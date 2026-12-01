@@ -120,8 +120,10 @@ assert.match(semModulo.stdout, /error: falharam: engine/);
   const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'pm-paralelo-'));
   const falso = path.join(pasta, 'python');
   fs.writeFileSync(falso, `#!/bin/sh
-if [ "$1 $2" != "-m unittest" ] || [ "$3" = discover ]; then echo "$@" >> "${pasta}/serie"; exit 0; fi
+ambiente="$GITHUB_EVENT_NAME|$REGRAS_PR|$REGRAS_BASE|$PM_FICA"
+if [ "$1 $2" != "-m unittest" ] || [ "$3" = discover ]; then echo "$@" >> "${pasta}/serie"; echo "$ambiente" >> "${pasta}/ambiente-em-serie"; exit 0; fi
 modulo="$3"
+echo "$ambiente" >> "${pasta}/ambiente-em-paralelo"
 echo "$PYTHONPATH" > "${pasta}/pythonpath"
 touch "${pasta}/vivo.$modulo"
 [ "$(ls "${pasta}" | grep -c '^vivo\\.')" -ge 2 ] && touch "${pasta}/concorrente"
@@ -130,7 +132,7 @@ rm "${pasta}/vivo.$modulo"
 if [ "$modulo" = "$MODULO_VERMELHO" ]; then echo "FAIL: $modulo" >&2; echo "Ran 1 test in 0.0s" >&2; exit 1; fi
 echo "Ran 2 tests in 0.0s" >&2
 `, { mode: 0o755 });
-  const rodarComplemento = (env, ...extras) => spawnSync('node', [path.join(RAIZ, 'scripts', 'testar.mjs'), 'complemento', ...extras], { cwd: RAIZ, encoding: 'utf8', env: { ...process.env, PYTHON: falso, ...env } });
+  const rodarComplemento = (env, ...extras) => spawnSync('node', [path.join(RAIZ, 'scripts', 'testar.mjs'), 'complemento', ...extras], { cwd: RAIZ, encoding: 'utf8', env: { ...process.env, GITHUB_EVENT_NAME: 'pull_request', REGRAS_PR: '1', REGRAS_BASE: 'HEAD', PM_FICA: 'sim', PYTHON: falso, ...env } });
 
   const verde = rodarComplemento({});
   assert.equal(verde.status, 0, verde.stdout + verde.stderr);
@@ -156,6 +158,10 @@ echo "Ran 2 tests in 0.0s" >&2
   const comArgumentos = rodarComplemento({}, '--', '-k', 'algo');
   assert.equal(comArgumentos.status, 0, comArgumentos.stdout + comArgumentos.stderr);
   assert.match(fs.readFileSync(path.join(pasta, 'serie'), 'utf8'), /discover .*-k algo/, 'argumentos depois de -- usam o discover em série');
+  for (const arquivo of ['ambiente-em-paralelo', 'ambiente-em-serie']) {
+    const vistos = [...new Set(fs.readFileSync(path.join(pasta, arquivo), 'utf8').trim().split('\n'))];
+    assert.deepEqual(vistos, ['|||sim'], `${arquivo}: o teste não vê GITHUB_EVENT_NAME, REGRAS_PR nem REGRAS_BASE, e o resto do ambiente segue`);
+  }
   fs.rmSync(pasta, { recursive: true, force: true });
 }
 
@@ -179,6 +185,23 @@ while (!fs.existsSync(${marca(outro)})) { if (Date.now() > fim) process.exit(3);
   assert.ok(escrito.includes(`▶ grupo: node ${verde}\no verde passou\n`), escrito);
   assert.ok(escrito.includes(`▶ grupo: node ${vermelho}\no vermelho quebrou\n`), 'a saída do vermelho aparece, com o stderr');
   assert.ok(escrito.includes(`grupo: 2 arquivos, 2 em paralelo; falharam: ${vermelho}`), escrito);
+}
+
+{
+  const { rodarArquivosEmParalelo } = require('./arquivos-em-paralelo.js');
+  const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'pm-calado-'));
+  const calado = path.join(pasta, 'test_calado.js');
+  const falante = path.join(pasta, 'test_falante.js');
+  fs.writeFileSync(calado, "(async () => { await new Promise(() => {}); console.log('nunca chega aqui'); })();\n");
+  fs.writeFileSync(falante, "console.log('ok: chegou ao fim');\n");
+  let escrito = '';
+  const vermelhos = await rodarArquivosEmParalelo({
+    nome: 'grupo', trabalhadores: 2, escrever: pedaco => { escrito += pedaco; },
+    comandos: [calado, falante].map(arquivo => ({ comando: 'node', argumentos: [arquivo], cwd: pasta })),
+  });
+  fs.rmSync(pasta, { recursive: true, force: true });
+  assert.deepEqual(vermelhos, [calado], 'o teste que sai com 0 sem escrever nada reprova (a promessa que nunca resolve não derruba o Node), e o que escreve passa');
+  assert.ok(escrito.includes('saiu com 0 sem escrever nada'), escrito);
 }
 
 {

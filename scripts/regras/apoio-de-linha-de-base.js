@@ -15,9 +15,7 @@ const linhasDe = n => 'x\n'.repeat(n);
 const bytesDe = n => 'a'.repeat(n);
 
 function rodar(script, args, cwd, env = {}) {
-  const base = { ...process.env, ...env };
-  for (const nome of ['GITHUB_EVENT_NAME', 'REGRAS_PR', 'REGRAS_BASE']) if (!(nome in env)) delete base[nome];
-  const rodado = spawnSync('node', [script, ...args], { cwd, encoding: 'utf8', env: base });
+  const rodado = spawnSync('node', [script, ...args], { cwd, encoding: 'utf8', env: { ...process.env, ...env } });
   return { status: rodado.status, saida: `${rodado.stdout}${rodado.stderr}` };
 }
 

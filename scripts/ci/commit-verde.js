@@ -1,6 +1,7 @@
 'use strict';
 
-const { execFileSync, spawnSync } = require('child_process');
+const { execFileSync } = require('child_process');
+const { executarGh, executarGhSemLancar } = require('./gh.js');
 const fs = require('fs');
 const path = require('path');
 
@@ -61,7 +62,7 @@ function modoDoAmbiente(env = process.env) {
   return ['avisar', 'ignorar'].includes(env.PM_COMMIT_VERDE) ? env.PM_COMMIT_VERDE : 'exigir';
 }
 
-const gh = (...args) => execFileSync('gh', args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+const gh = (...args) => executarGh(args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
 
 function checkRunsDoCommit(repo, sha) {
   const saida = gh('api', '--paginate', `repos/${repo}/commits/${sha}/check-runs?per_page=100`, '--jq', '.check_runs[] | {name, status, conclusion}');
@@ -74,7 +75,7 @@ function estaNaMain(repo, sha) {
 }
 
 function criarTag(repo, sha, nome) {
-  const r = spawnSync('gh', ['api', '-X', 'POST', `repos/${repo}/git/refs`, '-f', `ref=refs/tags/${nome}`, '-f', `sha=${sha}`], { encoding: 'utf8' });
+  const r = executarGhSemLancar(['api', '-X', 'POST', `repos/${repo}/git/refs`, '-f', `ref=refs/tags/${nome}`, '-f', `sha=${sha}`], { encoding: 'utf8' });
   if (r.status === 0) return 'criada';
   if (/Reference already exists/i.test(`${r.stdout}${r.stderr}`)) return 'existia';
   throw new Error(`gh api não criou a tag ${nome}: ${(r.stderr || r.stdout).trim()}`);

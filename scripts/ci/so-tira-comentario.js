@@ -7,7 +7,6 @@ const { ehDocumentacao } = require('./so-documentacao.js');
 
 const LINHAS_DE_BASE = ['scripts/regras/linha-de-base.json', 'scripts/regras/linha-de-base-sem-comentario.json'];
 const ehLinhaDeBase = arquivo => LINHAS_DE_BASE.includes(arquivo);
-const SECAO_DA_CATRACA = 'sem-comentario';
 const COM_ACORN = /\.(js|mjs|cjs)$/;
 const COM_TOKENIZE = /\.py$/;
 const COM_TEXTO = /\.(css|html|sh|ya?ml)$|^scripts\/ganchos\/[^./]+$/;
@@ -19,17 +18,7 @@ function git(raiz, ...args) {
   return execFileSync('git', ['-C', raiz, ...args], { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'] });
 }
 
-const ANALISADOR = path.join(__dirname, '..', 'regras', 'analisador');
-
-function carregarAcorn() {
-  const caminho = path.join(ANALISADOR, 'node_modules', 'acorn');
-  try {
-    return require(caminho);
-  } catch {
-    execFileSync('npm', ['ci', '--prefix', ANALISADOR], { stdio: 'ignore', shell: process.platform === 'win32' });
-    return require(caminho);
-  }
-}
+const { carregarAcorn } = require('../regras/analisador/acorn');
 
 function opcoesDoAcorn(sourceType, comentarios) {
   return {

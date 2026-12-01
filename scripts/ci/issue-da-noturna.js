@@ -1,6 +1,6 @@
 'use strict';
 
-const { execFileSync } = require('child_process');
+const { executarGh } = require('./gh.js');
 
 const ROTULO = 'noturna';
 const TITULO = 'Suíte noturna vermelha na main';
@@ -12,7 +12,7 @@ function decidir(resultados) {
   return 'nada';
 }
 
-const gh = (...args) => execFileSync('gh', args, { encoding: 'utf8' });
+const gh = (...args) => executarGh(args, { encoding: 'utf8' });
 
 function issueAberta() {
   const lista = JSON.parse(gh('issue', 'list', '--label', ROTULO, '--state', 'open', '--json', 'number', '--limit', '1'));
