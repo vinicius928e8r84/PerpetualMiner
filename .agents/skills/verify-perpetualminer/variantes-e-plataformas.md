@@ -7,12 +7,12 @@ Part of [`SKILL.md`](./SKILL.md). Read it when a slice touches the Conexão com 
 | | Linux (this skill) | Mac | Windows |
 |---|---|---|---|
 | Extension in Chromium | e2e harness, headless | owner | owner (Chrome 153 has no `--load-extension`: load the folder in chrome://extensions) |
-| Conexão (Python) | `scripts/conexao-real.py`, outside Anki | inside Anki (owner) | inside Anki (owner) |
+| Conexão (Python) | `PM_CONEXAO=real` (`e2e/conexao-real/servir.py`), outside Anki | inside Anki (owner) | inside Anki (owner) |
 | Opener (Native Messaging, `anki-open-alone`) | none: `abridor.deste_computador` returns None; the e2e uses a fake host | registered in Chrome's host folder only | registered in HKCU\Software\Google\Chrome; found by Chrome 153 and Opera GX 136 |
 | Login item (`anki-no-login`) | none: `/abrir-com-o-computador` answers 501 `login_item_unsupported` | LaunchAgent | Startup-folder shortcut |
 | Key file mode | 0600 | 0600 | inherits the folder ACL (no 0600; see `docs/adr/0012-a-chave-da-openai-tem-um-dono-so.md`) |
 
-A proof says which column it ran in. The Linux cells come from `item_de_login.deste_computador` and the opener's `deste_computador` returning None outside Mac and Windows (`test_item_de_login.py`); `conexao-real.py` is created without a login item, so it answers 501 on any system and does not prove the Linux decision. The Mac and Windows columns are facts cited from `complemento/LEIA-ME.md` and the owner's Windows run of PR 205, not something this skill proves. Owner steps for Mac/Windows: `complemento/LEIA-ME.md`.
+A proof says which column it ran in. The Linux cells come from `item_de_login.deste_computador` and the opener's `deste_computador` returning None outside Mac and Windows (`test_item_de_login.py`); `servir.py` is created without a login item, so it answers 501 on any system and does not prove the Linux decision. The Mac and Windows columns are facts cited from `complemento/LEIA-ME.md` and the owner's Windows run of PR 205, not something this skill proves. Owner steps for Mac/Windows: `complemento/LEIA-ME.md`.
 
 ## The 8 variants of the Conexão
 

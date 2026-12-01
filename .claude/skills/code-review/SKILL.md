@@ -71,6 +71,8 @@ Each smell reads *what it is* → *how to fix*; match it against the diff:
 
 If the spec is missing, skip the Spec sub-agent and note this in the final report.
 
+Sem uma ferramenta de sub-agente (os briefs do PM proíbem abrir agentes), faça os dois eixos em duas passadas seguidas, cada uma escrita num arquivo antes de a outra começar, e diga no registro que foram duas passadas do mesmo revisor.
+
 ### 5. Aggregate
 
 Present the two reports under `## Standards` and `## Spec` headings, verbatim or lightly cleaned. Do **not** merge or rerank findings, because the two axes are deliberately separate (see _Why two axes_).

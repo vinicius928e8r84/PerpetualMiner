@@ -130,9 +130,26 @@ function estourouOTeto(segundos, teto) {
   return teto !== null && segundos > teto;
 }
 
+const PRAZO_DA_TRAVA_S = 1800;
+const SAIDA_DO_PRAZO_DA_TRAVA = 75;
+
+function travaDoE2e(env) {
+  if (!env.E2E_LOCK) return null;
+  const prazo = Number(env.E2E_LOCK_PRAZO_S);
+  return { caminho: env.E2E_LOCK, prazo: prazo > 0 ? prazo : PRAZO_DA_TRAVA_S };
+}
+
+function comandoComTrava(trava, quem, { comando, argumentos }) {
+  const gravarENomear = 'printf \'%s\\n\' "$0" > "$1"; shift; exec "$@"';
+  return {
+    comando: 'flock',
+    argumentos: ['-w', String(trava.prazo), '-E', String(SAIDA_DO_PRAZO_DA_TRAVA), trava.caminho, 'sh', '-c', gravarENomear, quem, trava.caminho, comando, ...argumentos],
+  };
+}
+
 const interpreteDoArquivo = arquivo => (arquivo.endsWith('.sh') ? 'bash' : 'node');
 
 module.exports = {
-  tetoEmSegundos, estourouOTeto, trabalhadoresDoGrupo, ARQUIVO_DO_REGISTRO, ehArquivoDeTeste, padraoComoRegex, arquivosDoGrupo, lerRegistro, grupoDoArquivo,
+  travaDoE2e, comandoComTrava, SAIDA_DO_PRAZO_DA_TRAVA, tetoEmSegundos, estourouOTeto, trabalhadoresDoGrupo, ARQUIVO_DO_REGISTRO, ehArquivoDeTeste, padraoComoRegex, arquivosDoGrupo, lerRegistro, grupoDoArquivo,
   escolherPython, dicaDeModulo, baseDaVersao, interpreteDoArquivo, tirarOAmbienteDoCi,
 };

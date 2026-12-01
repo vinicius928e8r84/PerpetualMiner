@@ -35,11 +35,13 @@ Saída 0: todo cenário `PASSOU`, ou `FALHOU SÓ COMO O ACHADO CONHECIDO` (hoje 
 Resultado esperado no commit de sincronia:
 
 ```
-foto-e-painel: 1320 ordens, 0 contraexemplos → PASSOU
-carregar-com-conta: 994 ordens, 0 contraexemplos → PASSOU
-legenda-e-painel: 72 ordens, 0 contraexemplos → PASSOU
-legenda-repetida: 6 ordens, 0 contraexemplos → PASSOU
+foto-e-painel: <N> ordens, 0 contraexemplos → PASSOU
+carregar-com-conta: <N> ordens, 0 contraexemplos → PASSOU
+legenda-e-painel: <N> ordens, 0 contraexemplos → PASSOU
+legenda-repetida: <N> ordens, 0 contraexemplos → PASSOU
 ```
+
+O <N> muda com o código; o que vale é "0 contraexemplos" e "PASSOU" em cada cenário.
 
 `variantes.py` quebra o código real de 6 jeitos, roda o explorador com `--um` e devolve cada arquivo (confira `git status` no fim):
 
@@ -74,9 +76,9 @@ Bug real ou erro do modelo? Erro do modelo quando: um ator falha com `TypeError`
 | `lib/historico.js` inteiro (`mudar`, `OPERACOES` com `acrescentarSe`, `proximoId`, `criar`) | rodado como está, no SW e na página |
 | `background.js` `minerar` | cenários com `SW foto` |
 | `lib/mineracao-automatica-decisao.js` `candidata`, e `background.js` `handleMineracaoAutomaticaCandidate` e `minerar` (`soSe`) | `SW legenda`; `getAutoKeywordVocabulary` é trocado por um que devolve o Vocabulário com `barely`; a duplicata é conferida em `Historico.acrescentarSe`, sob a tranca |
-| `background.js` `chromeGet`/`chromeSet` 487-495 | rodado como está |
-| `lib/sincronizacao.js` `carregar` 349-406, `juntarMarcas` 320-347 | `Sync carregar`, com uma nuvem falsa imediata |
-| `painel.js` 838 (`Historico.editar`), 1005 (`Historico.apagar`), 1148 (`Historico.marcarEnviadas`) | os atores do Painel chamam a mesma biblioteca; o `painel.js` não é carregado |
+| `background.js` `chromeGet`/`chromeSet` | rodado como está |
+| `lib/sincronizacao.js` `carregar`, `juntarMarcas` | `Sync carregar`, com uma nuvem falsa imediata |
+| `painel.js`: as chamadas a `Historico.editar`, `Historico.apagar` e `Historico.marcarEnviadas` | os atores do Painel chamam a mesma biblioteca; o `painel.js` não é carregado |
 
 Fora: o `painel.js` em si (a lista da tela, `todasFrases`), as outras chamadas do Painel (1080, 1112, 1212: as mesmas operações), a nuvem (Firestore) e os tombstones dela, `apagarTudo`, o contador do dia da Mineração automática e qualquer chave que não seja `frases`, a ordem do array (a comparação é por conjunto), o valor que cada operação devolve.
 

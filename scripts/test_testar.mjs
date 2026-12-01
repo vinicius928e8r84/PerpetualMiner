@@ -7,7 +7,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
-const { ehArquivoDeTeste, padraoComoRegex, escolherPython, dicaDeModulo, baseDaVersao, interpreteDoArquivo, trabalhadoresDoGrupo, tetoEmSegundos, estourouOTeto } = require('./grupos-de-teste.js');
+const { ehArquivoDeTeste, padraoComoRegex, escolherPython, dicaDeModulo, baseDaVersao, interpreteDoArquivo, trabalhadoresDoGrupo, tetoEmSegundos, estourouOTeto, travaDoE2e } = require('./grupos-de-teste.js');
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 delete process.env.PM_PARALELO;
@@ -266,5 +266,49 @@ assert.equal(baseDaVersao({}, 'fm/uma-tarefa', false), null);
 assert.equal(baseDaVersao({}, '', true), null);
 assert.equal(baseDaVersao({}, undefined, true), null);
 assert.equal(baseDaVersao({ CI: '' }, 'fm/uma-tarefa', true), 'origin/main');
+
+{
+  assert.equal(travaDoE2e({}), null, 'sem E2E_LOCK não há trava');
+  assert.equal(travaDoE2e({ E2E_LOCK: '' }), null);
+  assert.deepEqual(travaDoE2e({ E2E_LOCK: '/x/e2e.lock' }), { caminho: '/x/e2e.lock', prazo: 1800 });
+  assert.deepEqual(travaDoE2e({ E2E_LOCK: '/x/e2e.lock', E2E_LOCK_PRAZO_S: '90' }), { caminho: '/x/e2e.lock', prazo: 90 });
+  assert.equal(travaDoE2e({ E2E_LOCK: '/x/e2e.lock', E2E_LOCK_PRAZO_S: 'muito' }).prazo, 1800);
+
+  const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'pm-trava-'));
+  const trava = path.join(pasta, 'e2e.lock');
+  const rodou = path.join(pasta, 'rodou');
+  fs.writeFileSync(path.join(pasta, 'npx'), `#!/bin/sh\necho "$@" >> "${rodou}"\n`, { mode: 0o755 });
+  const e2e = env => {
+    const base = { ...process.env, PATH: `${pasta}:${process.env.PATH}` };
+    delete base.E2E_LOCK;
+    delete base.E2E_LOCK_PRAZO_S;
+    return spawnSync('node', [path.join(RAIZ, 'scripts', 'testar.mjs'), 'e2e', '--', 'x.spec.js'], { cwd: RAIZ, encoding: 'utf8', env: { ...base, ...env } });
+  };
+
+  const semVariavel = e2e({});
+  assert.equal(semVariavel.status, 0, semVariavel.stdout + semVariavel.stderr);
+  assert.match(fs.readFileSync(rodou, 'utf8'), /playwright test x\.spec\.js/);
+  assert.ok(!fs.existsSync(trava), 'sem E2E_LOCK nenhuma trava é criada');
+  assert.doesNotMatch(semVariavel.stdout, /esperando o e2e/);
+  fs.rmSync(rodou);
+
+  const livre = e2e({ E2E_LOCK: trava });
+  assert.equal(livre.status, 0, livre.stdout + livre.stderr);
+  assert.match(fs.readFileSync(rodou, 'utf8'), /playwright test x\.spec\.js/, 'com a trava livre o e2e roda');
+  assert.doesNotMatch(livre.stdout, /esperando o e2e/);
+  assert.match(fs.readFileSync(trava, 'utf8'), /\(PID \d+\)/, 'quem pegou a trava deixa o nome dela');
+  fs.rmSync(rodou);
+
+  fs.writeFileSync(trava, 'fm/outra-tarefa (PID 4242)\n');
+  const dono = spawn('flock', [trava, 'sleep', '5'], { stdio: 'ignore' });
+  await new Promise(resolve => setTimeout(resolve, 300));
+  const ocupada = e2e({ E2E_LOCK: trava, E2E_LOCK_PRAZO_S: '1' });
+  dono.kill();
+  assert.equal(ocupada.status, 1, ocupada.stdout + ocupada.stderr);
+  assert.match(ocupada.stdout, /esperando o e2e de fm\/outra-tarefa \(PID 4242\)/);
+  assert.match(ocupada.stdout, /não saiu em 1 s; nada foi rodado/);
+  assert.ok(!fs.existsSync(rodou), 'passado o prazo, o e2e não roda');
+  fs.rmSync(pasta, { recursive: true, force: true });
+}
 
 console.log('testar tests passed');
