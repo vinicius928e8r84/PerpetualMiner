@@ -7,7 +7,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
-const { arquivosDoGrupo, baseDaVersao, dicaDeModulo, escolherPython, interpreteDoArquivo, lerRegistro, trabalhadoresDoGrupo, tetoEmSegundos, estourouOTeto } = require('./grupos-de-teste.js');
+const { arquivosDoGrupo, baseDaVersao, dicaDeModulo, escolherPython, interpreteDoArquivo, lerRegistro, trabalhadoresDoGrupo, tetoEmSegundos, estourouOTeto, travaDoE2e, comandoComTrava, SAIDA_DO_PRAZO_DA_TRAVA } = require('./grupos-de-teste.js');
 const { rodarEmParalelo } = require('./unittest-em-paralelo.js');
 const { rodarArquivosEmParalelo } = require('./arquivos-em-paralelo.js');
 const { arquivosDoRepositorio } = require('./regras/comum.js');
@@ -130,8 +130,29 @@ function anunciarExecucao(nome, { comando, argumentos, paralelo, trabalhadores }
   console.log(`\n▶ ${nome}: ${[comando, ...argumentos].join(' ')}${paralelo ? ` (${trabalhadores} em paralelo)` : ''}`);
 }
 
+function quemSouEu() {
+  const ramo = spawnSync('git', ['rev-parse', '--abbrev-ref', 'HEAD'], { cwd: RAIZ, encoding: 'utf8' }).stdout.trim();
+  return `${ramo || 'sem ramo'} (PID ${process.pid})`;
+}
+
+function avisarDeQuemSeguraATrava(trava) {
+  if (spawnSync('flock', ['-n', trava.caminho, 'true']).status === 0) return;
+  const dono = fs.existsSync(trava.caminho) ? fs.readFileSync(trava.caminho, 'utf8').trim() : '';
+  console.log(`esperando o e2e de ${dono || 'quem está com a trava'} (até ${trava.prazo} s; ${trava.caminho})`);
+}
+
+async function rodarComTrava(trava, comando, argumentos, cwd) {
+  avisarDeQuemSeguraATrava(trava);
+  const pedido = comandoComTrava(trava, quemSouEu(), { comando, argumentos });
+  const resultado = await rodar(pedido.comando, pedido.argumentos, cwd, false);
+  if (resultado.status === SAIDA_DO_PRAZO_DA_TRAVA) console.log(`✗ a trava do e2e (${trava.caminho}) não saiu em ${trava.prazo} s; nada foi rodado`);
+  return resultado;
+}
+
 function executar(grupo, { comando, argumentos, cwd, paralelo, emParalelo }) {
   if (paralelo) return emParalelo();
+  const trava = grupo.executor === 'playwright' ? travaDoE2e(process.env) : null;
+  if (trava) return rodarComTrava(trava, comando, argumentos, cwd);
   return rodar(comando, argumentos, cwd, grupo.executor !== 'playwright');
 }
 
