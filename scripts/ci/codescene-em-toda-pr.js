@@ -1,6 +1,6 @@
 'use strict';
 
-const { execFileSync } = require('child_process');
+const { executarGh } = require('./gh.js');
 
 const NOME_DO_CHECK = 'CodeScene Code Health Review (main)';
 const PRIMEIRA_PR_COBRADA = 639;
@@ -84,7 +84,7 @@ async function conferir(pr, portas, prazoS = PRAZO_PADRAO_S) {
 }
 
 function lerChecksPeloGh(repo) {
-  return sha => execFileSync('gh', ['api', `repos/${repo}/commits/${sha}/check-runs?check_name=${encodeURIComponent(NOME_DO_CHECK)}&per_page=100`,
+  return sha => executarGh(['api', `repos/${repo}/commits/${sha}/check-runs?check_name=${encodeURIComponent(NOME_DO_CHECK)}&per_page=100`,
     '--jq', '.check_runs[] | {id, name, status, conclusion, app: .app.slug}'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
     .split('\n').filter(Boolean).map(linha => JSON.parse(linha));
 }
