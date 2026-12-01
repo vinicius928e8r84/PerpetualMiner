@@ -624,8 +624,10 @@ body.pt-com-aqui #aqui { position: relative; z-index: 17; }
     window.addEventListener('message', e => {
       const m = e.data;
       if (e.source !== window.parent || !m || m.pmRelato !== 'medidas' || !m.medidas) return;
+      const primeira = !fora.ok;
       Object.assign(fora, m.medidas, { ok: true });
-      for (const p of app.palcos) p.ajustarEscala();
+      // A primeira resposta muda a escala (a altura livre agora é a da janela de fora): o botão é posto de novo depois dela, não só antes.
+      for (const p of app.palcos) { if (primeira) p.posto = false; p.ajustarEscala(); }
       medirAltura();
     });
     window.parent.postMessage({ pmRelato: 'medidas?' }, '*');
