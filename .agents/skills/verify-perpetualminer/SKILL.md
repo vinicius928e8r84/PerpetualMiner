@@ -73,7 +73,7 @@ Env knobs: `PM_VERIFY_ROOT` (default `/tmp/pm-verify`; keep it short: Chromium's
 
 ## Driving against the real Conexão
 
-The ordinary specs talk to `fakes.anki`, a JavaScript copy of the Conexão. For a change to the key, the account or any route that carries state, also drive the real Python owner and its HTTP, outside Anki, with `scripts/conexao-real.py` and a scratch spec: the procedure, the spec and the traps are in [`conexao-real.md`](./conexao-real.md). The e2e also has a mode for whole specs, `PM_CONEXAO=real` (fixture `conexaoDoTeste`; `.agents/skills/e2e-suite/SKILL.md`).
+The ordinary specs talk to `fakes.anki`, a JavaScript copy of the Conexão. For a change to the key, the account or any route that carries state, also drive the real Python owner and its HTTP, outside Anki, with `PM_CONEXAO=real node scripts/testar.mjs e2e -- <spec>` and a scratch spec: the procedure, the spec and the traps are in [`conexao-real.md`](./conexao-real.md). The mode is for whole specs too (fixture `conexaoDoTeste`; `.agents/skills/e2e-suite/SKILL.md`).
 
 ## Evidence
 

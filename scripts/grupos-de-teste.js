@@ -127,14 +127,12 @@ function estourouOTeto(segundos, teto) {
 const PRAZO_DA_TRAVA_S = 1800;
 const SAIDA_DO_PRAZO_DA_TRAVA = 75;
 
-// A trava do e2e só existe quando E2E_LOCK aponta o arquivo dela; sem a variável, nada muda.
 function travaDoE2e(env) {
   if (!env.E2E_LOCK) return null;
   const prazo = Number(env.E2E_LOCK_PRAZO_S);
   return { caminho: env.E2E_LOCK, prazo: prazo > 0 ? prazo : PRAZO_DA_TRAVA_S };
 }
 
-// flock espera a trava até o prazo; quem a pega escreve seu nome no arquivo, e quem espera o lê.
 function comandoComTrava(trava, quem, { comando, argumentos }) {
   const gravarENomear = 'printf \'%s\\n\' "$0" > "$1"; shift; exec "$@"';
   return {

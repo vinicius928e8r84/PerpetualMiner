@@ -3,7 +3,6 @@
   "sem-comentario": {
     ".agents/skills/verificar-historico/variantes.py": 3,
     ".agents/skills/verify-perpetualminer/scripts/cleanup.sh": 1,
-    ".agents/skills/verify-perpetualminer/scripts/conexao-real.py": 4,
     ".agents/skills/verify-perpetualminer/scripts/drive.sh": 2,
     ".agents/skills/verify-perpetualminer/scripts/lib.sh": 7,
     ".agents/skills/verify-perpetualminer/scripts/test_helpers.sh": 14,
