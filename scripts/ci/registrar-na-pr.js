@@ -121,7 +121,7 @@ function titulosForaDoCodigo(linhas) {
     .map(({ indice, titulo }) => ({ indice, nivel: titulo[1].length, nome: nomeDoTitulo(titulo[2]) }));
 }
 
-const LINHA_DO_CORPO = /^(?:(?:closes|refs)\s+\S.*|prova que falta\s*:.*|sem issue|feature map unchanged)$/i;
+const LINHA_DO_CORPO = /^(?:(?:closes|refs)\s+\S.*|prova que falta\s*:.*|sem issue|feature map unchanged\b.*)$/i;
 
 function trechoDaProva(visiveis, total) {
   const titulos = titulosForaDoCodigo(visiveis);

@@ -53,6 +53,8 @@ assert.match(planejar(revisao(), pr(), 'Veredito: FINDINGS no eixo Spec').recusa
   const linhasDoCorpo = ['Closes https://github.com/dono/repo/issues/7', 'Prova que falta: o Windows.', 'Sem issue', 'feature map unchanged'];
   const semTitulo = corpoCom('**Atenção:** ALTA', '', '## Prova real', '', 'NÃO 100%', `Head: ${ANTERIOR}`, '', ...linhasDoCorpo);
   assert.strictEqual(corpoComAProva(semTitulo, secaoDaProva(HEAD, 'Rodei de novo.')), corpoCom('**Atenção:** ALTA', '', '## Prova real', '', 'PROVADO 100% REAL', `Head: ${HEAD}`, '', 'Rodei de novo.', '', ...linhasDoCorpo), 'a prova que é a última seção troca só a seção: as linhas do corpo depois dela ficam');
+  const comMotivo = corpoCom('**Atenção:** ALTA', '', '## Prova real', '', 'NÃO 100%', `Head: ${ANTERIOR}`, '', 'feature map unchanged: a prévia mostra o mesmo cartão; nada do que o usuário vê muda.');
+  assert.strictEqual(corpoComAProva(comMotivo, secaoDaProva(HEAD)), corpoCom('**Atenção:** ALTA', '', '## Prova real', '', 'PROVADO 100% REAL', `Head: ${HEAD}`, '', 'feature map unchanged: a prévia mostra o mesmo cartão; nada do que o usuário vê muda.'), 'a declaração do mapa de features com o motivo depois também fica');
   const entreTitulos = corpoCom('**Atenção:** ALTA', '', '## Prova real', '', 'NÃO 100%', `Head: ${ANTERIOR}`, '', ...linhasDoCorpo, '', '## Known limits', '', 'Nenhum.');
   assert.strictEqual(corpoComAProva(entreTitulos, secaoDaProva(HEAD)), corpoCom('**Atenção:** ALTA', '', '## Prova real', '', 'PROVADO 100% REAL', `Head: ${HEAD}`, '', ...linhasDoCorpo, '', '## Known limits', '', 'Nenhum.'));
   const noCodigo = corpoCom('**Atenção:** ALTA', '', '## Prova real', '', 'NÃO 100%', '', '```', 'Closes https://github.com/dono/repo/issues/7', '```', '', 'Sem issue');
