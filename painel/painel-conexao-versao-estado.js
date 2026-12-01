@@ -113,5 +113,5 @@
     return AO_RECEBER[evento.tipo](maquina, evento);
   }
 
-  raiz.AvisoDaVersao = { ESTADO, EVENTO, VERSAO_MINIMA, velhaDemais, inicial, proxima };
+  raiz.AvisoDaVersao = { ESTADO, EVENTO, inicial, proxima };
 })(globalThis.PerpetualMiner = globalThis.PerpetualMiner || {});

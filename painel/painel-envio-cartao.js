@@ -322,5 +322,5 @@
     return bloco;
   }
 
-  raiz.CartaoDoEnvio = Object.freeze({ ETAPAS, IDIOMA_DO_LANG, nomeDoIdioma, nomeDaEtapa, botao, elemento, montarBlocoDoResumo, criar });
+  raiz.CartaoDoEnvio = Object.freeze({ ETAPAS, nomeDoIdioma, nomeDaEtapa, botao, elemento, montarBlocoDoResumo, criar });
 })(globalThis.PerpetualMiner = globalThis.PerpetualMiner || {});
