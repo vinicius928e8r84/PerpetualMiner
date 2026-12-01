@@ -21,6 +21,15 @@ Three pure pieces, no screen, proven without a browser by `node testes/test_esta
 - **What is stored: `EnvioGravado` (`lib/envio-gravado.js`).** The only writer of `pm_envio`, for the panel and the service worker:
   `proximo(gravado, evento)` over `acompanhar`, `esquecer`, `apagarTudo`, `confirmou`. `confirmou` reads again after the Conexão answered, so
   an Envio created while the Apagar tudo waited stays.
+- **The batch: `Remessa.criar({ conversa, armazenamento, relogio, ajustes, conexao, doPainel })` (`painel-remessa.js`, no DOM).** Everything one Enviar ao Anki
+  sends, one Envio per Idioma. It owns the batch, `pm_envio` (through `EnvioGravado`), the `FaseDaRemessa` phase and the one `/jobs/list` read every 2 s; the
+  Anki's connection, the storage, the clock and the Painel's phrases come in as ports, so the tests give it a Conexão, a storage and a clock in memory
+  (`testes/remessa_em_memoria.js`). `foto()` is what the screens read: the phase, each Envio with its `situacao`, `estado`, `desfecho` (`DesfechoDoEnvio`) and the
+  reason a retry failed, the summary by Idioma and the facts the summary needs (`pronto`, `todosTerminaram`, `algumPendente`…). `aoMudar(ouvinte)` calls back with the photo and
+  `MUDANCA.MUDOU`, `ABRIR` (show the progress) or `ENCERROU` (Apagar tudo: close the progress, drop the summary). The actions: `enviar(frases)`, `retomar()`,
+  `tentarDeNovo(envio)` (creates again the Envio that did not start, resumes the one that ended), `usarAChave(envio)`, `esquecerOEnvio(envio)`, `esquecer()` (Apagar tudo), and for the modal
+  and the summary `progressoAbriu`/`progressoFechou`, `resumir`, `fecharOResumo(lang)`. `painel-envio.js` only draws the photo; `painel-envio-resumo.js` and `painel-envio-cartao.js` receive the Remessa, never
+  a bag of functions. Proven by `node testes/test_painel_envio_criar.js` and `node testes/test_painel_envio_acompanhar.js`.
 - **One Envio followed: `EnvioAcompanhado.acompanhar({ jobId } | corpo)` (C3, [decision](../../../docs/adr/0009-o-envio-roda-na-conexao-com-um-dono-por-dado.md)).** What the
   screens of the Envio share, below the remessa: `criar()` (with the `corpo`: `POST /jobs`; an Envio the Conexão already had that ended
   `failed`/`partial` is retried before the first read; `{ ok }`, `{ apagado }`, `{ falha, semResposta, status }`), `tentarDeNovo()` (`POST /jobs/retry`; a second call before the answer is the same request;
@@ -29,10 +38,10 @@ Three pure pieces, no screen, proven without a browser by `node testes/test_esta
   reading), `largar()`. Its first user is the Custos tab's **Continuar envio**
   (`painel-anki-continuar.js`): the detail re-reads `/analytics/jobs` at each change without the loading look, so it goes Na fila → the stage
   → Concluído by itself. The second is the Boas-vindas' first Envio (`painel-boas-vindas-envio.js`): `criar` with the frozen request,
-  a read every 1 s, `aoNaoLer` → the Conexão's reason. The progress modal (the remessa) sits on top of it too (step 3): each Envio with a `jobId` has its
+  a read every 1 s, `aoNaoLer` → the Conexão's reason. The Remessa sits on top of it too: each Envio with a `jobId` has its
   `EnvioAcompanhado` with `lerSozinho: false`, and its **Tentar de novo** and **Usar a minha chave** (`usarAChave()`: `POST /jobs/usar-a-chave`;
-  `{ ok }`, `{ semChave }` for `409 openai_key_missing`, `{ falha }`) go through it; the modal still reads all its Envios in one
-  `/jobs/list` every 2 s, so nothing reads `/jobs/get` there. Proven by `node testes/test_envio_acompanhado.js` and
+  `{ ok }`, `{ semChave }` for `409 openai_key_missing`, `{ falha }`) go through it. The Remessa reads all its Envios in one
+  `/jobs/list` every 2 s and hands each one its job (`receber(job)`, `lido()` gives back the state and whether the Conexão knows it), so nothing reads `/jobs/get` there. Proven by `node testes/test_envio_acompanhado.js` and
   `node testes/test_envio_acompanhado_criar.js` (the `criar`),
   `e2e/tests/painel-anki-continuar.spec.js`, `e2e/tests/boas-vindas-envio.spec.js` and the modal's specs (`painel-envio-limite.spec.js`,
   `painel-envio-estados.spec.js`).
