@@ -5,7 +5,7 @@ function opcao(q,o){
   return `<label class="op${rec?' op-rec':''}"><input type="radio" name="${q}" value="${esc(texto)}" data-k="${chave}"><span>${esc(texto)} ${rec?'<span class="rec">recomendo</span>':''}</span></label>`;
 }
 function pergunta(n,p){
-  const fig=p.fig?`<figure><iframe src="${p.fig[0]}" title="${esc(p.fig[1])}" loading="lazy"></iframe><figcaption>${esc(p.fig[1])}</figcaption></figure>`:'';
+  const fig=p.fig?`<figure><iframe src="${p.fig[0]}" title="${esc(p.fig[1])}" loading="lazy"></iframe><figcaption>${esc(p.fig[1])} · <a href="${p.fig[0]}" target="_blank" rel="noopener">abrir em tela cheia</a></figcaption></figure>`:'';
   return `<section class="q" data-lavish-question="${p.id}" id="${p.id}"><h3><span class="n">${n}</span>${esc(p.t)}</h3><p class="corpo">${p.corpo}</p>${fig}<div class="ops" role="radiogroup" aria-label="${esc(p.t)}">${p.ops.map(o=>opcao(p.id,o)).join('')}</div><label class="outra">Outra resposta ou comentário (opcional)<textarea name="${p.id}-comentario" rows="2" placeholder="Escreva aqui se nenhuma serve ou se quer mudar algo"></textarea></label></section>`;
 }
 let contador=0;
