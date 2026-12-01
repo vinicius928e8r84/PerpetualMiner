@@ -1,0 +1,356 @@
+/*
+  PROTÓTIPO DESCARTÁVEL (#958, v8). Não é CSS da extensão.
+  Tudo aqui é o que as propostas acrescentam às telas de verdade; o resto vem de veio/, popup/, painel/,
+  bookreader/ e overlay/, sem mudança. Esta folha entra no documento da tela e na sombra do overlay.
+*/
+
+/* ---------- O que as três propostas têm em comum ---------- */
+
+.relato-icone {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+
+/* A caixinha (dublê: o desenho dela é outra pergunta do mapa). Nas telas da extensão, é um veio-modal. */
+.relato-scrim {
+  z-index: 90;
+  /* Só no protótipo: numa janela estreita, a moldura diz qual pedaço da tela larga aparece. */
+  left: var(--janela-x, 0);
+  width: var(--janela-largura, auto);
+}
+
+.relato .veio-modal__titulo {
+  margin-bottom: 12px;
+}
+
+.relato__campo {
+  display: block;
+  width: 100%;
+  min-height: 96px;
+  resize: vertical;
+  line-height: 1.45;
+}
+
+.relato__enviar .veio-kbd {
+  border-color: currentColor;
+  opacity: 0.75;
+}
+
+/* No popup a caixinha ocupa o popup inteiro, que é pequeno. */
+.relato-scrim--popup {
+  padding: 10px;
+  align-items: start;
+}
+
+.relato-scrim--popup .relato {
+  padding: 16px;
+}
+
+/* A caixinha no overlay: cartão solto, perto do botão flutuante, com os tokens do overlay. */
+.pm-relato {
+  position: fixed;
+  z-index: 2;
+  display: grid;
+  gap: 10px;
+  width: min(300px, calc(100vw - 16px));
+  padding: 14px;
+  border: 1px solid var(--veio-border);
+  border-radius: var(--veio-raio-painel);
+  background: var(--veio-surface);
+  color: var(--veio-text);
+  font-family: var(--veio-fonte-ui);
+  box-shadow: var(--veio-sombra);
+  pointer-events: auto;
+}
+
+.pm-relato__titulo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: var(--veio-tam-card);
+  font-weight: var(--veio-peso-titulo);
+}
+
+.pm-relato__campo {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 72px;
+  padding: 9px 11px;
+  border: 1px solid var(--veio-border-strong);
+  border-radius: var(--veio-raio-input);
+  background: var(--veio-bg);
+  color: var(--veio-text);
+  font-family: var(--veio-fonte-ui);
+  font-size: var(--veio-tam-corpo);
+  line-height: 1.45;
+  resize: none;
+}
+
+.pm-relato__campo:focus {
+  border-color: var(--veio-accent);
+  outline: none;
+}
+
+.pm-relato__campo::placeholder {
+  color: var(--veio-muted);
+}
+
+.pm-relato__acoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+/* A linha nova em Configurações > Atalhos usa só as classes que já existem (cfg-atalho). */
+
+/* ---------- Proposta A: Reportar anda junto com o erro ---------- */
+
+/* Overlay: a ação entra na pílula de erro, ao lado do texto. */
+.pm-relatar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  height: 30px;
+  margin-right: 4px;
+  padding: 0 12px;
+  border: 1px solid var(--veio-border-strong);
+  border-radius: var(--veio-raio-pilula);
+  background: transparent;
+  color: var(--veio-text);
+  font-family: var(--veio-fonte-ui);
+  font-size: var(--veio-tam-apoio);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color var(--veio-transicao), background var(--veio-transicao);
+}
+
+.pm-relatar:hover {
+  border-color: var(--veio-danger);
+  background: var(--veio-danger-soft);
+}
+
+.pm-relatar:focus-visible,
+.pm-satelite:focus-visible {
+  outline: 2px solid var(--veio-accent);
+  outline-offset: 2px;
+}
+
+.pm-relatar .veio-kbd {
+  padding: 0 5px;
+  border-bottom-width: 1px;
+  border-radius: var(--veio-raio-tecla);
+  color: var(--veio-muted);
+  font-size: var(--veio-tam-micro);
+  line-height: 1.4;
+}
+
+@media (max-width: 560px) {
+  .pm-relatar .veio-kbd {
+    display: none;
+  }
+}
+
+/* Popup e Boas-vindas: a linha de falha ganha o link no fim. */
+.popup-falha .relato-no-erro,
+.bv-falha .relato-no-erro {
+  display: inline;
+  margin-left: 2px;
+  color: inherit;
+  font-size: inherit;
+  font-weight: 600;
+  vertical-align: baseline;
+}
+
+/* Popup: segunda linha do rodapé, com a mesma gramática da primeira (tecla, o que faz, ação). */
+.relato-quebra {
+  flex-basis: 100%;
+  height: 0;
+}
+
+/* Envio: Tentar de novo e Reportar lado a lado, no baralho que falhou. */
+.relato-par {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.envio-resumo__baralho .relato-par .veio-botao {
+  margin-top: 0;
+}
+
+/* ---------- Proposta B: um lugar fixo por tela ---------- */
+
+/* Overlay: um satélite pequeno sobe do botão de minerar quando o mouse chega perto ou a pílula abre. */
+.pm[data-proposta="b"] .pm-pilula {
+  position: relative;
+}
+
+.pm-satelite {
+  position: absolute;
+  right: 8px;
+  bottom: calc(100% + 8px);
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--veio-surface);
+  color: var(--veio-muted);
+  box-shadow: 0 0 0 1px var(--veio-border), var(--veio-sombra);
+  cursor: pointer;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(6px) scale(0.9);
+  transition: opacity 0.15s ease 0.45s, transform 0.15s ease 0.45s, visibility 0s linear 0.6s, color var(--veio-transicao);
+}
+
+.pm-pilula:hover .pm-satelite,
+.pm-pilula:focus-within .pm-satelite,
+.pm-pilula--aberta .pm-satelite,
+.pm-satelite--preso {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition-delay: 0s;
+}
+
+.pm-satelite:hover {
+  color: var(--veio-text);
+}
+
+.pm-satelite svg {
+  width: 15px;
+  height: 15px;
+}
+
+.pm-satelite:hover .pm-dica,
+.pm-satelite:focus-visible .pm-dica {
+  display: flex;
+}
+
+/* Painel: item no pé da lateral, igual ao de Configurações. Popup, foto e Boas-vindas: ver prototipo.js. */
+.popup-cabecalho .relato-fixo {
+  margin-left: auto;
+  color: var(--veio-muted);
+}
+
+.popup-cabecalho .relato-fixo:hover {
+  color: var(--veio-text);
+}
+
+.foto-topo .relato-fixo {
+  margin-left: auto;
+  color: var(--veio-muted);
+}
+
+.foto-topo .relato-fixo + .foto-voltar {
+  margin-left: 0;
+}
+
+.bv-lista .relato-fixo {
+  margin-top: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--veio-border);
+  border-radius: 0;
+  cursor: pointer;
+}
+
+.bv-lista .relato-fixo:hover {
+  color: var(--veio-text);
+}
+
+.bv-lista .relato-fixo svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  margin: 0 3px;
+}
+
+.bv-lista .relato-fixo .veio-kbd {
+  margin-left: auto;
+}
+
+/* ---------- Proposta C: sem botão (atalho e clique direito) ---------- */
+
+.pm-dica-relato {
+  display: block;
+  margin-top: 3px;
+  padding-top: 3px;
+  border-top: 1px solid var(--veio-border);
+  color: var(--veio-muted);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* O menu do clique direito é do Chrome, não da extensão: aqui é um desenho dele, sem as cores do Veio. */
+.cromo-menu {
+  position: fixed;
+  z-index: 2147483647;
+  min-width: 250px;
+  max-width: calc(100vw - 16px);
+  margin: 0;
+  padding: 4px 0;
+  border: 1px solid #5f6368;
+  border-radius: 8px;
+  background: #292a2d;
+  color: #e8eaed;
+  font: 13px/1.3 'Segoe UI', system-ui, sans-serif;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+  list-style: none;
+}
+
+.cromo-menu li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 28px 6px 12px;
+  color: #9aa0a6;
+  white-space: nowrap;
+}
+
+.cromo-menu li::before {
+  content: '';
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+.cromo-menu .cromo-menu__linha {
+  height: 1px;
+  margin: 4px 0;
+  padding: 0;
+  background: #3c4043;
+}
+
+.cromo-menu .cromo-menu__linha::before {
+  display: none;
+}
+
+.cromo-menu .cromo-menu__nosso {
+  color: #e8eaed;
+  cursor: pointer;
+}
+
+.cromo-menu .cromo-menu__nosso::before {
+  display: none;
+}
+
+.cromo-menu .cromo-menu__nosso:hover,
+.cromo-menu .cromo-menu__nosso:focus-visible {
+  background: #3c4043;
+  outline: none;
+}
+
+.cromo-menu img {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}

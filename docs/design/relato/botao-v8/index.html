@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Protótipo descartável · onde fica o Reportar (#958, v8)</title>
+<!--
+  PROTÓTIPO DESCARTÁVEL (#958, v8). Abra este arquivo direto no navegador (file://), sem servidor.
+  Esta página é só a moldura: a barra de baixo troca a proposta, a tela e o atalho. A tela mostrada é o
+  DOM de verdade da extensão (telas/), com o CSS e as fontes lidos das pastas dela.
+  URL: index.html?tela=anki-erro&p=a&atalho=r
+-->
+<style>
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; display: flex; flex-direction: column; background: #17171a; color: #ececf1; font: 14px/1.4 system-ui, 'Segoe UI', sans-serif; }
+
+  #palco { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  #tela { display: block; flex: 1; width: 100%; min-height: 0; border: 0; background: #111; }
+
+  /* O popup aparece como no Chrome: pendurado no ícone da extensão. A barra do Chrome é um desenho. */
+  .cromo { display: none; align-items: center; gap: 10px; height: 44px; padding: 0 12px; flex: none; background: #35363a; border-bottom: 1px solid #202124; }
+  .cromo__endereco { flex: 1; min-width: 0; height: 28px; padding: 0 14px; border-radius: 14px; background: #202124; color: #9aa0a6; font-size: 13px; line-height: 28px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cromo__icone { display: grid; place-items: center; width: 32px; height: 32px; flex: none; border-radius: 50%; background: #4a4b50; }
+  .cromo__icone img { width: 20px; height: 20px; }
+  .palco--popup .cromo { display: flex; }
+  .palco--popup { background: #26272b; overflow: auto; }
+  .palco--popup #tela { flex: none; align-self: flex-end; width: 340px; max-width: 100%; height: 420px; margin: 0 8px 8px 0; border-radius: 0 0 10px 10px; box-shadow: 0 10px 30px rgba(0, 0, 0, .55); }
+  .palco__nota { display: none; margin: auto 16px 12px; color: #9aa0a6; font-size: 13px; }
+  .palco--popup .palco__nota { display: block; }
+
+  /* O Painel é uma página de computador: numa janela estreita ele mantém a largura e o palco rola. */
+  .palco--larga { overflow: auto; }
+  .palco--larga #tela { min-width: 1040px; }
+
+  #barra { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 8px 12px; border-top: 2px dashed #f0b429; background: #101012; }
+  .barra__selo { padding: 3px 8px; border-radius: 4px; background: #f0b429; color: #17171a; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
+  .barra__grupo { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+  .barra__rotulo { color: #a1a1ad; font-size: 13px; }
+  .barra button, .barra select { min-height: 34px; padding: 0 12px; border: 1px solid #45454f; border-radius: 6px; background: #222227; color: inherit; font: inherit; cursor: pointer; }
+  .barra select { max-width: 100%; }
+  .barra button[aria-pressed="true"] { border-color: #f0b429; background: #f0b429; color: #17171a; font-weight: 700; }
+  .barra button:focus-visible, .barra select:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+  .barra__guia { flex: 1 1 320px; min-width: 0; }
+  .barra__guia b { color: #f0b429; }
+  #resultado { display: block; color: #a1a1ad; font-size: 13px; }
+  #resultado[data-aberta] { color: #7ee2a8; font-weight: 600; }
+  #arraste { color: #a1a1ad; }
+
+  @media (max-width: 600px) {
+    #barra { gap: 6px 8px; padding: 6px 10px 8px; }
+    .barra__selo { order: -1; padding: 1px 6px; font-size: 11px; }
+    .barra__rotulo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .barra__grupo { flex: 1 1 auto; }
+    .barra__grupo[role="group"] { flex-basis: 100%; }
+    .barra__grupo[role="group"] button { flex: 1; padding: 0 6px; }
+    .barra select { width: 100%; }
+    .barra__guia { flex-basis: 100%; font-size: 13px; }
+    .palco--popup .palco__nota { display: none; }
+    .palco--popup #tela { margin: 0 auto 8px; align-self: center; }
+    .cromo__icone { margin-right: calc(50% - 150px); }
+  }
+</style>
+</head>
+<body>
+<div id="palco">
+  <div class="cromo" aria-hidden="true">
+    <span class="cromo__endereco">qualquer página</span>
+    <span class="cromo__icone"><img src="../../../../veio/icones/icone.svg" alt=""></span>
+  </div>
+  <iframe id="tela" title="Tela da extensão"></iframe>
+  <p class="palco__nota">O popup abre pelo ícone da extensão, na barra do Chrome (desenho acima).</p>
+</div>
+
+<div id="barra" class="barra">
+  <span class="barra__selo">Protótipo descartável</span>
+  <div class="barra__grupo" role="group" aria-label="Proposta">
+    <button type="button" data-p="a">A · No erro</button>
+    <button type="button" data-p="b">B · Lugar fixo</button>
+    <button type="button" data-p="c">C · Sem botão</button>
+  </div>
+  <label class="barra__grupo"><span class="barra__rotulo">Tela</span> <select id="escolha-tela"></select></label>
+  <label class="barra__grupo"><span class="barra__rotulo">Atalho</span>
+    <select id="escolha-atalho"><option value="r">Alt+R</option><option value="s">Alt+Shift+S</option></select>
+  </label>
+  <div class="barra__guia"><span id="guia"></span> <span id="arraste" hidden>Tela de computador: arraste para os lados.</span><span id="resultado"></span></div>
+</div>
+
+<script>
+  const TELAS = [
+    { id: 'video', nome: 'Vídeo · a mineração dá certo', arquivo: 'telas/video.html' },
+    { id: 'video-falha', nome: 'Vídeo · a mineração falha', arquivo: 'telas/video.html', extra: 'falha=1' },
+    { id: 'popup', nome: 'Popup · dia normal', arquivo: 'telas/popup.html', popup: true },
+    { id: 'popup-falha', nome: 'Popup · falha ao minerar', arquivo: 'telas/popup-falha.html', popup: true },
+    { id: 'frases', nome: 'Painel · Frases', arquivo: 'telas/frases.html', larga: true },
+    { id: 'anki-erro', nome: 'Painel · Conexão com o Anki, com erro', arquivo: 'telas/anki-erro.html', larga: true },
+    { id: 'envio', nome: 'Painel · Envio concluído em parte', arquivo: 'telas/envio.html', larga: true },
+    { id: 'atalhos', nome: 'Painel · Configurações, Atalhos', arquivo: 'telas/atalhos.html', larga: true },
+    { id: 'boas-vindas', nome: 'Boas-vindas · passo que falhou', arquivo: 'telas/boas-vindas.html' },
+    { id: 'foto', nome: 'Minerar de uma foto · uma foto falhou', arquivo: 'telas/foto.html' },
+  ];
+  const ATALHOS = {
+    r: { rotulo: 'Alt+R', casa: e => e.altKey && !e.shiftKey && !e.ctrlKey && e.code === 'KeyR' },
+    s: { rotulo: 'Alt+Shift+S', casa: e => e.altKey && e.shiftKey && !e.ctrlKey && e.code === 'KeyS' },
+  };
+
+  // Onde olhar em cada tela, por proposta. {atalho} vira a tecla escolhida.
+  const PAINEL_B = 'No <b>pé da lateral</b>, abaixo de Configurações.';
+  const SEM_BOTAO = 'Nenhum botão novo. <b>{atalho}</b>, ou <b>botão direito</b> e Reportar um problema.';
+  const GUIA = {
+    a: {
+      video: 'Sem erro, nada aparece no vídeo. Clique no botão de minerar para ver a frase minerada. Daqui, reportar é <b>{atalho}</b>.',
+      'video-falha': 'Clique no <b>botão de minerar</b> (ou Alt+S): a mineração falha e o aviso traz <b>Reportar</b>.',
+      popup: 'No <b>rodapé</b>: a segunda linha, com a mesma forma da linha do atalho de minerar.',
+      'popup-falha': 'Na <b>linha vermelha da falha</b>, e também no rodapé.',
+      frases: 'Sem erro na tela, nada muda. <b>{atalho}</b> abre a caixinha.',
+      'anki-erro': 'No <b>aviso vermelho</b>, ao lado de Tentar de novo.',
+      envio: 'No <b>baralho que falhou</b>, ao lado de Tentar de novo.',
+      atalhos: 'A <b>linha nova em Atalhos</b> (é igual nas três propostas).',
+      'boas-vindas': 'Na <b>linha vermelha da falha</b>, abaixo do campo.',
+      foto: 'No <b>aviso vermelho</b>, antes do ×.',
+    },
+    b: {
+      video: 'Passe o mouse no <b>botão de minerar</b>: o botão pequeno sobe acima dele.',
+      'video-falha': 'Clique no botão de minerar: com o aviso aberto, o <b>botão pequeno</b> aparece acima dele.',
+      popup: 'No <b>cabeçalho</b>, à direita.',
+      'popup-falha': 'No <b>cabeçalho</b>, à direita.',
+      frases: PAINEL_B,
+      'anki-erro': PAINEL_B,
+      envio: 'O lugar fixo fica <b>atrás do modal</b>: com ele aberto, só <b>{atalho}</b> alcança.',
+      atalhos: PAINEL_B + ' E a linha nova em Atalhos.',
+      'boas-vindas': 'No <b>pé da lista de passos</b>.',
+      foto: 'No <b>topo</b>, antes de Voltar ao painel.',
+    },
+    c: {
+      video: SEM_BOTAO + ' A dica do botão de minerar ensina o atalho (passe o mouse).',
+      'video-falha': SEM_BOTAO,
+      popup: SEM_BOTAO + ' O rodapé ensina o atalho.',
+      'popup-falha': SEM_BOTAO + ' O rodapé ensina o atalho.',
+      frases: SEM_BOTAO,
+      'anki-erro': SEM_BOTAO,
+      envio: SEM_BOTAO,
+      atalhos: SEM_BOTAO + ' A linha nova em Atalhos ensina o atalho.',
+      'boas-vindas': SEM_BOTAO,
+      foto: SEM_BOTAO,
+    },
+  };
+  const COMO_ABRIU = {
+    botao: 'Caixinha aberta com 1 clique.',
+    atalho: 'Caixinha aberta com 1 toque: {atalho}.',
+    menu: 'Caixinha aberta com 2 cliques: botão direito e o item do menu.',
+    url: 'Caixinha aberta pela URL.',
+  };
+
+  const parametros = new URLSearchParams(location.search);
+  const estado = {
+    tela: TELAS.some(t => t.id === parametros.get('tela')) ? parametros.get('tela') : 'video-falha',
+    p: ['a', 'b', 'c'].includes(parametros.get('p')) ? parametros.get('p') : 'a',
+    atalho: ATALHOS[parametros.get('atalho')] ? parametros.get('atalho') : 'r',
+  };
+  const DE_PASSAGEM = ['minerar', 'parada', 'abrir', 'preso'].filter(nome => parametros.has(nome));
+
+  const palco = document.getElementById('palco');
+  const quadro = document.getElementById('tela');
+  const escolhaDaTela = document.getElementById('escolha-tela');
+  const escolhaDoAtalho = document.getElementById('escolha-atalho');
+  const guia = document.getElementById('guia');
+  const resultado = document.getElementById('resultado');
+
+  for (const tela of TELAS) escolhaDaTela.add(new Option(tela.nome, tela.id));
+
+  const comAtalho = texto => texto.replaceAll('{atalho}', ATALHOS[estado.atalho].rotulo);
+
+  function mostrar() {
+    const tela = TELAS.find(t => t.id === estado.tela);
+    const consulta = new URLSearchParams({ p: estado.p, atalho: estado.atalho });
+    if (tela.extra) new URLSearchParams(tela.extra).forEach((valor, nome) => consulta.set(nome, valor));
+    for (const nome of DE_PASSAGEM) consulta.set(nome, '1');
+    palco.classList.toggle('palco--popup', Boolean(tela.popup));
+    palco.classList.toggle('palco--larga', Boolean(tela.larga));
+    palco.scrollLeft = 0;
+    document.getElementById('arraste').hidden = palco.scrollWidth <= palco.clientWidth + 1;
+    quadro.style.height = '';
+    quadro.src = `${tela.arquivo}?${consulta}`;
+
+    escolhaDaTela.value = estado.tela;
+    escolhaDoAtalho.value = estado.atalho;
+    document.querySelectorAll('[data-p]').forEach(botao => botao.setAttribute('aria-pressed', String(botao.dataset.p === estado.p)));
+    guia.innerHTML = comAtalho(GUIA[estado.p][estado.tela]);
+    resultado.textContent = 'Toques até a caixinha abrir: ainda não abriu.';
+    delete resultado.dataset.aberta;
+    history.replaceState(null, '', `?${new URLSearchParams({ ...estado, ...Object.fromEntries(DE_PASSAGEM.map(n => [n, '1'])) })}`);
+  }
+
+  document.querySelectorAll('[data-p]').forEach(botao => botao.addEventListener('click', () => { estado.p = botao.dataset.p; mostrar(); }));
+  escolhaDaTela.addEventListener('change', () => { estado.tela = escolhaDaTela.value; mostrar(); });
+  escolhaDoAtalho.addEventListener('change', () => { estado.atalho = escolhaDoAtalho.value; mostrar(); });
+
+  // O atalho vale mesmo com o foco na barra: a moldura repassa para a tela.
+  document.addEventListener('keydown', evento => {
+    if (!ATALHOS[estado.atalho].casa(evento)) return;
+    evento.preventDefault();
+    quadro.contentWindow.postMessage({ pmRelato: true, pedido: 'atalho' }, '*');
+  });
+
+  // Numa janela estreita a tela larga rola dentro do palco. A tela fica sabendo qual pedaço dela aparece,
+  // para a caixinha abrir nesse pedaço.
+  function dizerAJanela() {
+    const larga = palco.classList.contains('palco--larga');
+    quadro.contentWindow.postMessage({ pmRelato: true, janela: larga ? { x: palco.scrollLeft, largura: palco.clientWidth } : null }, '*');
+  }
+  palco.addEventListener('scroll', dizerAJanela);
+  window.addEventListener('resize', dizerAJanela);
+
+  window.addEventListener('message', evento => {
+    const dados = evento.data;
+    if (!dados?.pmRelato || evento.source !== quadro.contentWindow) return;
+    if (dados.pronta && palco.classList.contains('palco--popup')) quadro.style.height = `${Math.min(dados.altura, 600)}px`;
+    // A tela diz onde está o que interessa (o botão novo, o menu): o palco rola até lá.
+    if (dados.foco && palco.scrollWidth > palco.clientWidth + 1) {
+      palco.scrollLeft = dados.foco.x + dados.foco.largura / 2 - palco.clientWidth / 2;
+    }
+    if (dados.pronta) {
+      document.getElementById('arraste').hidden = palco.scrollWidth <= palco.clientWidth + 1;
+      dizerAJanela();
+    }
+    if (dados.caixinha === 'aberta') {
+      resultado.textContent = comAtalho(COMO_ABRIU[dados.origem] || '');
+      resultado.dataset.aberta = '';
+    } else if (dados.caixinha === 'enviada') {
+      resultado.textContent = 'Relato enviado (de mentira). A caixinha fechou.';
+      delete resultado.dataset.aberta;
+    } else if (dados.caixinha === 'fechada') {
+      resultado.textContent = 'Caixinha fechada sem enviar.';
+      delete resultado.dataset.aberta;
+    }
+  });
+
+  mostrar();
+</script>
+</body>
+</html>
