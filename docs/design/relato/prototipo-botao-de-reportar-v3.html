@@ -379,7 +379,7 @@ body.pt-com-aqui #aqui { position: relative; z-index: 17; }
     C: {
       nome: 'Quieta, mas mostra uma vez onde fica',
       curto: 'Mostra uma vez',
-      resumo: 'No vídeo, nada novo parado. Na primeira vez, um balão aponta o ícone do PerpetualMiner na barra (“Algo deu errado? Clique aqui e depois em Reportar”), uma vez só. No Painel, uma aba “Reportar problema” na borda direita, como as abas de “Feedback” dos sites. No popup, “Reportar” no cabeçalho.',
+      resumo: 'No vídeo, a pílula branca “Reportar” fica colada no botão de minerar, como na A. A diferença da C é o resto: na primeira vez, um balão aponta o ícone do PerpetualMiner na barra (“Algo deu errado? Clique aqui e depois em Reportar”), uma vez só. No Painel, uma aba “Reportar problema” na borda direita, como as abas de “Feedback” dos sites. No popup, “Reportar” no cabeçalho.',
     },
   };
   const EM_TODAS = 'Em todas as variantes: o aviso “Não deu para minerar” traz “Reportar problema” em destaque, o aviso de erro da Conexão também, e o popup tem “Reportar” no cabeçalho (o lugar que o dono aprovou na caixinha). Nenhum caminho é só um ícone sem texto.';
@@ -399,7 +399,7 @@ body.pt-com-aqui #aqui { position: relative; z-index: 17; }
     video: {
       A: [{ c: 1, t: 0, como: 'Pílula “Reportar” colada à esquerda do botão de minerar. Fica lá sempre que o botão aparece.' }, { c: 1, t: 0, como: 'Logo depois de uma falha: “Reportar problema” em destaque dentro do aviso (ligue “Fazer a mineração falhar” e clique no botão de minerar).' }],
       B: [{ c: 1, t: 0, como: 'Mexa o mouse sobre o vídeo: a pílula “Reportar problema” aparece ao lado do botão de minerar, junto com a barra do player. Parado 3 s, ela some.' }, { c: 1, t: 0, como: 'Logo depois de uma falha: “Reportar problema” em destaque dentro do aviso.' }],
-      C: [{ c: 2, t: 0, como: 'Ícone do PerpetualMiner na barra ▸ “Reportar” no cabeçalho do popup. Na primeira vez, um balão aponta esse ícone.' }, { c: 1, t: 0, como: 'Logo depois de uma falha: “Reportar problema” em destaque dentro do aviso.' }],
+      C: [{ c: 1, t: 0, como: 'Pílula “Reportar” colada à esquerda do botão de minerar. Extra: ícone do PerpetualMiner na barra ▸ “Reportar” no cabeçalho do popup (na primeira vez, um balão aponta esse ícone).' }, { c: 1, t: 0, como: 'Logo depois de uma falha: “Reportar problema” em destaque dentro do aviso.' }],
     },
     frases: {
       A: [{ c: 1, t: 0, como: 'Botão “Reportar problema” no topo da tela, ao lado de Minerar frases.' }],
@@ -439,7 +439,7 @@ body.pt-com-aqui #aqui { position: relative; z-index: 17; }
       popup: ['O cabeçalho do popup ganha um botão de texto, ao lado da marca.'],
     },
     C: {
-      video: ['Depois do balão, o caminho no vídeo depende de lembrar do ícone na barra. Esse ícone muitas vezes fica escondido no quebra-cabeça das extensões, e aí o balão aponta para o lugar errado.', 'Em tela cheia a barra do Chrome some: sobra o atalho e o aviso de falha.', 'O balão aparece no site dos outros (uma vez só, e some com “Entendi”).'],
+      video: ['A pílula fica sobre o vídeo dos outros a sessão inteira, como na A (é o preço de o botão estar sempre à vista).', 'O balão do primeiro uso aponta o ícone na barra, que muitas vezes fica escondido no quebra-cabeça das extensões; por isso o botão não depende dele.', 'O balão aparece no site dos outros (uma vez só, e some com “Entendi”).'],
       painel: ['Uma aba presa na borda direita de toda tela. Na lista de Frases ela passa por cima da ponta das linhas mais largas.'],
       popup: ['O cabeçalho do popup ganha um botão de texto, ao lado da marca.'],
     },
@@ -830,12 +830,12 @@ body.pt-com-aqui #aqui { position: relative; z-index: 17; }
       const abrir = (b, como, onde = 'modal') => b.addEventListener('click', () => this.abrirCaixa({ onde, de: b, como }));
 
       if (tela === 'video') {
-        if (v === 'A' || v === 'B') {
-          const texto = v === 'A' ? 'Reportar' : 'Reportar problema';
+        if (v === 'A' || v === 'B' || v === 'C') {
+          const texto = v === 'B' ? 'Reportar problema' : 'Reportar';
           const b = novo(`<button class="rl-pilula${v === 'B' ? ' rl-pilula--comControles' : ''} rl-novo rl-alvo" type="button" aria-label="Reportar um problema${atalhoAgora() ? ` (${rotulo()})` : ''}" title="Reportar um problema${comAtalho()}" ${v === 'B' ? 'data-escondido="sim"' : ''}>${svg('bandeira')}<span>${texto}</span></button>`);
           doc.getElementById('pm').append(b);
           doc.getElementById('pm-host').classList.add('rl-tem-pilula');
-          abrir(b, v === 'A' ? 'pílula “Reportar” ao lado do botão de minerar' : 'mexeu o mouse ▸ pílula “Reportar problema”', 'player');
+          abrir(b, v === 'B' ? 'mexeu o mouse ▸ pílula “Reportar problema”' : 'pílula “Reportar” ao lado do botão de minerar', 'player');
         }
         if (v === 'C' && this.primeiroUso && this.tela !== 'popup') this.mostrarBalao();
         return;
@@ -1333,9 +1333,9 @@ body.pt-com-aqui #aqui { position: relative; z-index: 17; }
     const ehVideo = (TELAS[tela].base || tela) === 'video';
     const a = atalhoAgora();
     const lin = (c, como, ruim = false) => `<li><span class="pt-custo${ruim ? ' pt-custo--ruim' : ''}">${c}</span><span>${como}</span></li>`;
-    const cheia = v === 'C'
-      ? (a && !a.soComFoco ? `A barra do Chrome some: sobra o atalho ${teclas(rotulo())} e o aviso de falha.` : 'A barra do Chrome some: sobra só o aviso de falha. É preciso sair da tela cheia (Esc) e usar a barra.')
-      : v === 'A' ? 'A pílula continua no player: 1 clique.' : 'A pílula aparece ao mexer o mouse, também em tela cheia: 1 clique.';
+    const cheia = v === 'B'
+      ? 'A pílula aparece ao mexer o mouse, também em tela cheia: 1 clique.'
+      : 'A pílula continua no player: 1 clique.';
     const linhaAtalho = !a ? lin('—', 'Sem atalho nesta experiência: só o botão.')
       : a.soComFoco ? lin('1 tecla', `${teclas('R')} sozinho, só com o PerpetualMiner em foco${ehVideo ? ' (no vídeo: enquanto o aviso de falha está aberto)' : ' (fora de campos de texto)'}.`)
         : lin(plural(a.teclas, 'tecla', 'teclas'), `${teclas(rotulo())} de qualquer tela.`);
@@ -1350,7 +1350,7 @@ body.pt-com-aqui #aqui { position: relative; z-index: 17; }
         <p class="pt-legenda">Caminho principal: o botão com texto</p>
         <ul class="pt-caminhos">
           ${caminhos.map(x => lin(custo(x), esc(x.como))).join('')}
-          ${ehVideo ? `<li><span class="pt-custo${v === 'C' ? ' pt-custo--ruim' : ''}">tela cheia</span><span>${cheia}</span></li>` : ''}
+          ${ehVideo ? `<li><span class="pt-custo">tela cheia</span><span>${cheia}</span></li>` : ''}
         </ul>
         <p class="pt-legenda" style="margin-top:12px">Atalho: bônus para quem gosta</p>
         <ul class="pt-caminhos">${linhaAtalho}</ul>
@@ -1626,7 +1626,7 @@ body.pt-com-aqui #aqui { position: relative; z-index: 17; }
     const linhas = [
       ['Vídeo, tudo indo bem', t => CAMINHOS.video[t][0], 'video'],
       ['Vídeo, logo depois de uma falha', t => CAMINHOS.video[t][1], 'video'],
-      ['Vídeo em tela cheia', t => (t === 'C' ? cheiaC : CAMINHOS.video[t][0]), 'video'],
+      ['Vídeo em tela cheia', t => CAMINHOS.video[t][0], 'video'],
       ['Frases', t => CAMINHOS.frases[t][0], 'frases'],
       ['Conexão com o Anki', t => CAMINHOS.anki[t][0], 'anki'],
       ['Configurações', t => CAMINHOS.config[t][0], 'config'],
