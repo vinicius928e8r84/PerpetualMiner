@@ -113,7 +113,6 @@ async function provarAEspera() {
   prova([r.ok, relogio.lidas], [false, 1], 'a liberação de um head antigo não vale para o head de agora');
 }
 
-// O gh falso responde `saida` no stdout, `erro` no stderr e sai com `codigo`.
 function rodarComGhFalso({ saida = '', erro = '', codigo = 0 }, env = {}) {
   const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'pm-codescene-'));
   const gh = escreverGhFalso(pasta, `fs.appendFileSync(${JSON.stringify(path.join(pasta, 'chamadas'))}, args.join(' ') + '\\n');
