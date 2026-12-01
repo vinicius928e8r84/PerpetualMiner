@@ -18,17 +18,7 @@ function git(raiz, ...args) {
   return execFileSync('git', ['-C', raiz, ...args], { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'] });
 }
 
-const ANALISADOR = path.join(__dirname, '..', 'regras', 'analisador');
-
-function carregarAcorn() {
-  const caminho = path.join(ANALISADOR, 'node_modules', 'acorn');
-  try {
-    return require(caminho);
-  } catch {
-    execFileSync('npm', ['ci', '--prefix', ANALISADOR], { stdio: 'ignore', shell: process.platform === 'win32' });
-    return require(caminho);
-  }
-}
+const { carregarAcorn } = require('../regras/analisador/acorn');
 
 function opcoesDoAcorn(sourceType, comentarios) {
   return {
