@@ -121,17 +121,22 @@ function titulosForaDoCodigo(linhas) {
     .map(({ indice, titulo }) => ({ indice, nivel: titulo[1].length, nome: nomeDoTitulo(titulo[2]) }));
 }
 
-function trechoDaProva(titulos, total) {
+const LINHA_DO_CORPO = /^(?:(?:closes|refs)\s+\S.*|prova que falta\s*:.*|sem issue|feature map unchanged\b.*)$/i;
+
+function trechoDaProva(visiveis, total) {
+  const titulos = titulosForaDoCodigo(visiveis);
   const inicio = titulos.findIndex(({ nome }) => nome === SECAO_DA_PROVA.toLowerCase());
   if (inicio < 0) return null;
   const seguinte = titulos.slice(inicio + 1).find(({ nivel }) => nivel <= titulos[inicio].nivel);
-  return { inicio: titulos[inicio].indice, fim: seguinte ? seguinte.indice : total };
+  const fimDoTitulo = seguinte ? seguinte.indice : total;
+  const doCorpo = indicesForaDoCodigo(visiveis).find(indice => indice > titulos[inicio].indice && indice < fimDoTitulo && LINHA_DO_CORPO.test(visiveis[indice].trim()));
+  return { inicio: titulos[inicio].indice, fim: doCorpo === undefined ? fimDoTitulo : doCorpo };
 }
 
 function corpoComAProva(corpo, secao) {
   const linhas = String(corpo || '').split(/\r?\n/);
   const visiveis = linhas.join('\n').replace(/<!--[^]*?(?:-->|$)/g, trecho => trecho.replace(/[^\n]/g, ' ')).split('\n');
-  const trecho = trechoDaProva(titulosForaDoCodigo(visiveis), linhas.length);
+  const trecho = trechoDaProva(visiveis, linhas.length);
   if (!trecho) return `${linhas.join('\n').replace(/\s+$/, '')}\n\n${secao}\n`;
   return [...linhas.slice(0, trecho.inicio), secao, '', ...linhas.slice(trecho.fim)].join('\n');
 }
