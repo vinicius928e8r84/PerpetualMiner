@@ -117,7 +117,7 @@
       return;
     }
     const voltarPara = document.activeElement;
-    caixinha = TELA === 'video' ? montarCaixinhaNoOverlay() : montarCaixinhaNaTela();
+    caixinha = video ? video.montarCaixinha() : montarCaixinhaNaTela();
     caixinha.voltarPara = voltarPara;
     caixinha.campo.focus();
     avisarAMoldura({ caixinha: 'aberta', origem });
@@ -327,125 +327,22 @@
     c() {
       const rodape = document.querySelector('.popup-rodape');
       if (rodape) {
-        rodape.append(el('span', 'relato-quebra'),
-          el('span', 'popup-rodape__texto', teclas(ATALHO.rotulo), ' reporta um problema'));
+        const ensina = el('span', 'popup-rodape__texto', teclas(ATALHO.rotulo), ' reporta um problema');
+        ensina.dataset.relato = 'linha';
+        rodape.append(el('span', 'relato-quebra'), ensina);
       }
     },
   };
 
-  // ---------- o overlay de verdade, numa página de vídeo de mentira ----------
-
-  function ligarOVideo() {
-    const { Overlay, textoDaVoz } = PerpetualMiner;
-    const player = document.getElementById('player');
-    const legenda = document.getElementById('legenda');
-
-    Overlay.definirRotulo(textoDaVoz('MIN-07.comAtalho', { atalho: 'Alt+S' }), { nome: textoDaVoz('MIN-07.semAtalho'), tecla: 'Alt+S' });
-    Overlay.mostrarBotao(player);
-
-    function minerar() {
-      if (FALHA) {
-        Overlay.mostrar({ tipo: 'erro', icone: 'alerta', titulo: textoDaVoz('MIN-03.titulo'), dica: textoDaVoz('MIN-03.dica') });
-        return;
-      }
-      Overlay.mostrar({
-        tipo: 'sucesso',
-        icone: 'legenda',
-        titulo: textoDaVoz('MIN-01'),
-        frase: legenda.textContent,
-        palavras: ['harbor'],
-        meta: 'EN',
-        lugar: () => {
-          const faixa = document.createRange();
-          faixa.selectNode(legenda);
-          return faixa;
-        },
-      });
-    }
-
-    Overlay.aoClicar(minerar);
-    document.addEventListener('keydown', evento => {
-      if (evento.altKey && !evento.shiftKey && !evento.ctrlKey && evento.code === 'KeyS') {
-        evento.preventDefault();
-        minerar();
-      }
-    });
-
-    const sombra = document.querySelector('perpetualminer-overlay').shadowRoot;
-    sombra.append(folhaDoPrototipo());
-    const pm = sombra.querySelector('.pm');
-    const pilula = sombra.querySelector('.pm-pilula');
-    const estado = sombra.querySelector('.pm-estado');
-    pm.dataset.proposta = PROPOSTA;
-
-    // O aviso não some enquanto o mouse ou o foco está nele (a extensão de verdade precisaria fazer o mesmo).
-    const segurar = valor => () => { window.PilulaDoPrototipo.segurar = valor; };
-    pilula.addEventListener('mouseenter', segurar(true));
-    pilula.addEventListener('mouseleave', segurar(false));
-    pilula.addEventListener('focusin', segurar(true));
-    pilula.addEventListener('focusout', segurar(false));
-
-    if (PROPOSTA === 'a') {
-      new MutationObserver(() => {
-        const erro = pilula.classList.contains('pm-pilula--erro') && estado.childElementCount;
-        if (erro && !estado.querySelector('.pm-relatar')) {
-          estado.append(botaoDeRelatar('pm-relatar', NOME_CURTO, kbd(ATALHO.rotulo)));
-        }
-      }).observe(estado, { childList: true });
-    }
-
-    if (PROPOSTA === 'b') {
-      const dica = el('span', 'pm-dica', el('span', 'pm-dica-nome', NOME_FIXO, kbd(ATALHO.rotulo)));
-      const satelite = botaoDeRelatar('pm-satelite', icone('relato', ''), dica);
-      satelite.setAttribute('aria-label', `${NOME_FIXO} (${ATALHO.rotulo})`);
-      pilula.append(satelite);
-      if (parametros.has('preso')) satelite.classList.add('pm-satelite--preso');
-    }
-
-    if (PROPOSTA === 'c') {
-      const dica = sombra.querySelector('.pm-dica');
-      dica?.append(el('span', 'pm-dica-relato', `${NOME_FIXO} `, kbd(ATALHO.rotulo)));
-    }
-
-    return { sombra, pm };
-  }
-
-  let overlay = null;
-
-  function montarCaixinhaNoOverlay() {
-    const { sombra, pm } = overlay;
-    const fechar = el('button', 'veio-botao-icone', icone('fechar', ''));
-    fechar.setAttribute('aria-label', 'Fechar');
-    fechar.addEventListener('click', () => fecharCaixinha(false));
-    const campo = campoDoRelato('pm-relato__campo', 3);
-    const cartao = el('div', 'pm-relato', el('div', 'pm-relato__titulo', NOME_LONGO, fechar), campo,
-      el('div', 'pm-relato__acoes', botaoDeEnviar('veio-botao veio-botao--primario veio-botao--compacto relato__enviar')));
-    cartao.setAttribute('role', 'dialog');
-    cartao.setAttribute('aria-label', NOME_LONGO);
-    cartao.addEventListener('keydown', teclasDaCaixinha);
-    cartao.addEventListener('keyup', evento => evento.stopPropagation());
-    cartao.addEventListener('keypress', evento => evento.stopPropagation());
-    pm.append(cartao);
-
-    // Fica acima do botão flutuante; sem espaço em cima, vai para o lado dele. Nunca sai da janela.
-    const botao = sombra.querySelector('.pm-botao').getBoundingClientRect();
-    const { width, height } = cartao.getBoundingClientRect();
-    const margem = 8;
-    let esquerda = botao.right - width;
-    let cima = botao.top - 10 - height;
-    if (cima < margem) {
-      cima = Math.max(margem, Math.min(botao.bottom - height, innerHeight - height - margem));
-      esquerda = botao.left - 10 - width;
-    }
-    cartao.style.left = `${Math.max(margem, Math.min(esquerda, innerWidth - width - margem))}px`;
-    cartao.style.top = `${Math.max(margem, cima)}px`;
-    return { no: cartao, campo };
-  }
-
   // ---------- montagem ----------
 
   document.head.append(folhaDoPrototipo());
-  if (TELA === 'video') overlay = ligarOVideo();
+  // O overlay de verdade, na página de vídeo de mentira: prototipo-video.js.
+  const video = TELA === 'video' ? window.PrototipoDoVideo({
+    el, icone, kbd, folhaDoPrototipo, botaoDeRelatar, campoDoRelato, botaoDeEnviar, teclasDaCaixinha,
+    fechar: () => fecharCaixinha(false), parametros, PROPOSTA, ATALHO, NOME_CURTO, NOME_FIXO, NOME_LONGO,
+  }) : null;
+  if (video) video.ligar();
   else PROPOSTAS[PROPOSTA]();
   linhaEmAtalhos();
 
@@ -463,7 +360,7 @@
   // Para as capturas: ?minerar=1 aperta o botão de minerar, ?parada=1 deixa o aviso na tela, ?abrir=1 abre a caixinha.
   window.addEventListener('load', () => setTimeout(() => {
     if (parametros.has('parada') && window.PilulaDoPrototipo) window.PilulaDoPrototipo.parada = true;
-    if (parametros.has('minerar') && TELA === 'video') overlay.sombra.querySelector('.pm-botao').click();
+    if (parametros.has('minerar') && video) video.minerar();
     if (parametros.has('abrir')) abrirCaixinha('url');
   }, 350));
 })();

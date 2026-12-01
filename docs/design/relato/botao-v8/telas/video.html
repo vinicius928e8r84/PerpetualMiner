@@ -28,7 +28,7 @@
     linear-gradient(#232a44 0%, #4a4a68 30%, #b9795c 46%, #1b2a3a 47%, #0e1a26 100%); }
   .cena::before { content: ''; position: absolute; left: 0; right: 0; top: 47%; height: 53%; background: repeating-linear-gradient(transparent 0 9px, rgba(255, 210, 160, .05) 9px 10px); }
   .cena::after { content: ''; position: absolute; left: 9%; top: 39%; width: 17%; height: 9%; background: #0c1018; clip-path: polygon(0 100%, 8% 62%, 44% 62%, 46% 0, 50% 0, 52% 62%, 92% 62%, 100% 100%); }
-  .caption-window { position: absolute; left: 0; right: 0; bottom: 15%; padding: 0 12px; text-align: center; }
+  .caption-window { position: absolute; left: 0; right: 0; bottom: max(15%, 52px); padding: 0 12px; text-align: center; }
   .caption-text { color: #fff; font-size: clamp(15px, 2.1vw, 28px); line-height: 1.5; background: rgba(0, 0, 0, .6); padding: 2px 8px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
   .controles { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 14px; height: 44px; padding: 0 14px; background: linear-gradient(transparent, rgba(0, 0, 0, .75)); color: #fff; font-size: 12px; }
   .controles .barra { position: absolute; left: 14px; right: 14px; top: 0; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, .25); }
@@ -91,6 +91,7 @@
 <script src="../../../../../lib/voz/texto.js"></script>
 <script src="../../../../../lib/atalhos.js"></script>
 <script src="../../../../../overlay/overlay.js"></script>
+<script src="../prototipo-video.js"></script>
 <script src="../prototipo.js" data-tela="video"></script>
 </body>
 </html>

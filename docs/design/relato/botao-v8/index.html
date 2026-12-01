@@ -24,7 +24,9 @@
   .cromo__endereco { flex: 1; min-width: 0; height: 28px; padding: 0 14px; border-radius: 14px; background: #202124; color: #9aa0a6; font-size: 13px; line-height: 28px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .cromo__icone { display: grid; place-items: center; width: 32px; height: 32px; flex: none; border-radius: 50%; background: #4a4b50; }
   .cromo__icone img { width: 20px; height: 20px; }
-  .palco--popup .cromo { display: flex; }
+  button.cromo__icone { padding: 0; border: 0; color: inherit; cursor: pointer; }
+  button.cromo__icone:hover, button.cromo__icone:focus-visible { background: #5f6066; outline: 2px solid #f0b429; outline-offset: 1px; }
+  .palco--popup .cromo, .palco--cromo .cromo { display: flex; }
   .palco--popup { background: #26272b; overflow: auto; }
   .palco--popup #tela { flex: none; align-self: flex-end; width: 340px; max-width: 100%; height: 420px; margin: 0 8px 8px 0; border-radius: 0 0 10px 10px; box-shadow: 0 10px 30px rgba(0, 0, 0, .55); }
   .palco__nota { display: none; margin: auto 16px 12px; color: #9aa0a6; font-size: 13px; }
@@ -65,9 +67,9 @@
 </head>
 <body>
 <div id="palco">
-  <div class="cromo" aria-hidden="true">
-    <span class="cromo__endereco">qualquer página</span>
-    <span class="cromo__icone"><img src="../../../../veio/icones/icone.svg" alt=""></span>
+  <div class="cromo">
+    <span class="cromo__endereco" id="endereco">qualquer página</span>
+    <button type="button" class="cromo__icone" id="icone-da-extensao" aria-label="Ícone da extensão: abre o popup" title="Ícone da extensão: abre o popup"><img src="../../../../veio/icones/icone.svg" alt=""></button>
   </div>
   <iframe id="tela" title="Tela da extensão"></iframe>
   <p class="palco__nota">O popup abre pelo ícone da extensão, na barra do Chrome (desenho acima).</p>
@@ -91,6 +93,8 @@
   const TELAS = [
     { id: 'video', nome: 'Vídeo · a mineração dá certo', arquivo: 'telas/video.html' },
     { id: 'video-falha', nome: 'Vídeo · a mineração falha', arquivo: 'telas/video.html', extra: 'falha=1' },
+    { id: 'video-mudo', nome: 'Vídeo · minerar não reage (falha sem aviso)', arquivo: 'telas/video.html', extra: 'mudo=1' },
+    { id: 'sem-suporte', nome: 'Site sem suporte · o botão de minerar nem aparece', arquivo: 'telas/video.html', extra: 'semoverlay=1', cromo: true },
     { id: 'popup', nome: 'Popup · dia normal', arquivo: 'telas/popup.html', popup: true },
     { id: 'popup-falha', nome: 'Popup · falha ao minerar', arquivo: 'telas/popup-falha.html', popup: true },
     { id: 'frases', nome: 'Painel · Frases', arquivo: 'telas/frases.html', larga: true },
@@ -112,6 +116,8 @@
     a: {
       video: 'Sem erro, nada aparece no vídeo. Clique no botão de minerar para ver a frase minerada. Daqui, reportar é <b>{atalho}</b>.',
       'video-falha': 'Clique no <b>botão de minerar</b> (ou Alt+S): a mineração falha e o aviso traz <b>Reportar</b>.',
+      'video-mudo': 'Clique no botão de minerar (ou Alt+S): nada acontece. Em 2,5 s o overlay avisa que <b>a mineração não respondeu</b> e traz <b>Reportar</b>. Sem esperar: <b>{atalho}</b>.',
+      'sem-suporte': 'Aqui o botão de minerar não aparece. Tente minerar com <b>Alt+S</b>: o aviso que já existe hoje traz <b>Reportar</b>. Direto: <b>{atalho}</b>. Ou o <b>ícone da extensão</b> (em cima, à direita) e Reportar no rodapé do popup.',
       popup: 'No <b>rodapé</b>: a segunda linha, com a mesma forma da linha do atalho de minerar.',
       'popup-falha': 'Na <b>linha vermelha da falha</b>, e também no rodapé.',
       frases: 'Sem erro na tela, nada muda. <b>{atalho}</b> abre a caixinha.',
@@ -124,6 +130,8 @@
     b: {
       video: 'Passe o mouse no <b>botão de minerar</b>: o botão pequeno sobe acima dele.',
       'video-falha': 'Clique no botão de minerar: com o aviso aberto, o <b>botão pequeno</b> aparece acima dele.',
+      'video-mudo': 'Clique no botão de minerar: nada acontece. O mouse já está nele e o <b>botão pequeno</b> está logo acima. Ou <b>{atalho}</b>.',
+      'sem-suporte': 'Sem botão de minerar, não há botão pequeno. O lugar fixo aqui é o <b>ícone da extensão</b> (em cima, à direita): Reportar bug fica no cabeçalho do popup. Ou <b>{atalho}</b>.',
       popup: 'No <b>cabeçalho</b>, à direita.',
       'popup-falha': 'No <b>cabeçalho</b>, à direita.',
       frases: PAINEL_B,
@@ -136,6 +144,8 @@
     c: {
       video: SEM_BOTAO + ' A dica do botão de minerar ensina o atalho (passe o mouse).',
       'video-falha': SEM_BOTAO,
+      'video-mudo': 'Clique no botão de minerar: nada acontece. ' + SEM_BOTAO + ' A dica do botão de minerar ensina o atalho.',
+      'sem-suporte': 'Aqui o botão de minerar não aparece. ' + SEM_BOTAO + ' Os dois funcionam igual sem ele.',
       popup: SEM_BOTAO + ' O rodapé ensina o atalho.',
       'popup-falha': SEM_BOTAO + ' O rodapé ensina o atalho.',
       frases: SEM_BOTAO,
@@ -148,6 +158,7 @@
   };
   const COMO_ABRIU = {
     botao: 'Caixinha aberta com 1 clique.',
+    popup: 'Caixinha aberta com 2 cliques: o ícone da extensão e Reportar.',
     atalho: 'Caixinha aberta com 1 toque: {atalho}.',
     menu: 'Caixinha aberta com 2 cliques: botão direito e o item do menu.',
     url: 'Caixinha aberta pela URL.',
@@ -179,6 +190,8 @@
     for (const nome of DE_PASSAGEM) consulta.set(nome, '1');
     palco.classList.toggle('palco--popup', Boolean(tela.popup));
     palco.classList.toggle('palco--larga', Boolean(tela.larga));
+    palco.classList.toggle('palco--cromo', Boolean(tela.cromo));
+    document.getElementById('endereco').textContent = tela.cromo ? 'um site que a extensão não conhece' : 'qualquer página';
     palco.scrollLeft = 0;
     document.getElementById('arraste').hidden = palco.scrollWidth <= palco.clientWidth + 1;
     quadro.style.height = '';
@@ -194,6 +207,11 @@
   }
 
   document.querySelectorAll('[data-p]').forEach(botao => botao.addEventListener('click', () => { estado.p = botao.dataset.p; mostrar(); }));
+  // O ícone da extensão existe em qualquer página: ele abre o popup.
+  document.getElementById('icone-da-extensao').addEventListener('click', () => {
+    if (!TELAS.find(t => t.id === estado.tela).popup) estado.tela = 'popup';
+    mostrar();
+  });
   escolhaDaTela.addEventListener('change', () => { estado.tela = escolhaDaTela.value; mostrar(); });
   escolhaDoAtalho.addEventListener('change', () => { estado.atalho = escolhaDoAtalho.value; mostrar(); });
 
@@ -221,12 +239,17 @@
     if (dados.foco && palco.scrollWidth > palco.clientWidth + 1) {
       palco.scrollLeft = dados.foco.x + dados.foco.largura / 2 - palco.clientWidth / 2;
     }
+    // O popup pode ser mais alto que a janela: o palco desce até o botão novo.
+    if (dados.pronta && palco.classList.contains('palco--popup')) {
+      palco.scrollTop = dados.foco ? Math.max(0, quadro.offsetTop + dados.foco.y + dados.foco.altura + 16 - palco.clientHeight) : 0;
+    }
     if (dados.pronta) {
       document.getElementById('arraste').hidden = palco.scrollWidth <= palco.clientWidth + 1;
       dizerAJanela();
     }
     if (dados.caixinha === 'aberta') {
-      resultado.textContent = comAtalho(COMO_ABRIU[dados.origem] || '');
+      const popup = dados.origem === 'botao' && palco.classList.contains('palco--popup');
+      resultado.textContent = comAtalho(COMO_ABRIU[popup ? 'popup' : dados.origem] || '');
       resultado.dataset.aberta = '';
     } else if (dados.caixinha === 'enviada') {
       resultado.textContent = 'Relato enviado (de mentira). A caixinha fechou.';
