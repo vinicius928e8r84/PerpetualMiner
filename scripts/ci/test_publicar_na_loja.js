@@ -127,6 +127,38 @@ const CASOS = {
     await assert.rejects(rodar(m), /publicação.*REJECTED/);
     assert(!m.feito.releases.length, 'sem publicação aceita não há tag nem release');
   },
+  async respostaRealDaLojaSemRevisaoELidaComoLivre() {
+    const corpoReal = { publishedItemRevisionStatus: { state: 'PUBLISHED', distributionChannels: [{ crxVersion: '5.0.1' }] } };
+    const loja = lojaFalsa({ corpoDoEstado: corpoReal });
+    assert.deepStrictEqual(await loja.cliente.estado(), { emRevisao: false, versaoPublicada: '5.0.1' }, 'sem submittedItemRevisionStatus não há nada em revisão');
+    const doisCanais = { publishedItemRevisionStatus: { state: 'PUBLISHED', distributionChannels: [{ crxVersion: '5.0.9' }, { crxVersion: '5.0.10' }, {}] } };
+    assert.strictEqual((await lojaFalsa({ corpoDoEstado: doisCanais }).cliente.estado()).versaoPublicada, '5.0.10', 'a versão publicada é a maior dos canais');
+    assert.deepStrictEqual(await lojaFalsa({ corpoDoEstado: {} }).cliente.estado(), { emRevisao: false, versaoPublicada: null }, 'item sem nada publicado');
+  },
+  async soDecidirNaBranchDaPrDizOQueFariaSemEnviarNada() {
+    const corpoReal = { publishedItemRevisionStatus: { state: 'PUBLISHED', distributionChannels: [{ crxVersion: '5.0.1' }] } };
+    const m = mundo({ verde: VERMELHO, tagsDoRepo: [], loja: lojaFalsa({ corpoDoEstado: corpoReal }) });
+    const r = await rodar(m, { ...ENV, CWS_SO_DECIDIR: '1' });
+    assert(r.soDecidir && !r.publicou);
+    assert(/não está verde/.test(r.motivo) && /Se a ponta fosse verde: publicaria a versão 5\.0\.2/.test(r.motivo), r.motivo);
+    assert.deepStrictEqual(m.loja.chamadas, ['POST /token', 'GET /v2/item:fetchStatus'], 'só decidir só lê o estado da loja');
+    assert.deepStrictEqual([m.feito.empacotado, m.feito.releases], [[], []], 'nem pacote, nem tag, nem release');
+  },
+  async soDecidirDeUmaPontaVerdeDizQuePublicaria() {
+    const m = mundo({ tagsDoRepo: [] });
+    const r = await rodar(m, { ...ENV, CWS_SO_DECIDIR: '1' });
+    assert(/Decisão: publicaria a versão 5\.0\.2/.test(r.motivo), r.motivo);
+    assert(!mexeuNaLoja(m.loja) && !m.feito.empacotado.length);
+  },
+  async soDecidirComVersaoEmRevisaoDizQueNaoPublicaria() {
+    const m = mundo({ loja: lojaFalsa({ submetida: 'PENDING_REVIEW' }) });
+    const r = await rodar(m, { ...ENV, CWS_SO_DECIDIR: '1' });
+    assert(/Decisão: já há uma versão em revisão/.test(r.motivo), r.motivo);
+    assert(!mexeuNaLoja(m.loja));
+  },
+  async soDecidirSemSegredoFalhaComoSempre() {
+    await assert.rejects(rodar(mundo(), { CWS_SO_DECIDIR: '1' }), /faltam segredos/);
+  },
   async releaseSaiDoGh() {
     const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'pm-loja-gh-'));
     const registro = path.join(pasta, 'chamadas.json');

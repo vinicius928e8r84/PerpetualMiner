@@ -9,6 +9,7 @@ const json = (corpo, status = 200) => ({ ok: status < 400, status, text: async (
 const rotaDe = url => url.replace(/^https:\/\/[^/]+/, '').replace(/publishers\/[^/]+\/items\/[^/:]+/, 'item');
 
 function estadoDaLoja(loja) {
+  if (loja.corpoDoEstado) return json(loja.corpoDoEstado);
   return json({
     submittedItemRevisionStatus: loja.submetida ? { state: loja.submetida } : undefined,
     publishedItemRevisionStatus: { state: 'PUBLISHED', distributionChannels: [{ crxVersion: loja.versaoPublicada }] },

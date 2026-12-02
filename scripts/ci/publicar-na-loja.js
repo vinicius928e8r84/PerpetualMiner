@@ -48,6 +48,20 @@ async function enviarEPublicar({ loja, versao, sha, ultima, ambiente }) {
   return estado;
 }
 
+const seTrataComoVerde = { ok: true, mensagem: '' };
+
+function textoDaDecisao(decisao, versao) {
+  return decisao.publicar ? `publicaria a versão ${versao} (${decisao.motivo})` : decisao.motivo;
+}
+
+function resultadoDoSoDecidir({ decisao, seVerde, versao }) {
+  return {
+    publicou: false,
+    soDecidir: true,
+    motivo: `nada foi enviado, tag nem release criados. Decisão: ${textoDaDecisao(decisao, versao)}. Se a ponta fosse verde: ${textoDaDecisao(seVerde, versao)}`,
+  };
+}
+
 async function executar({ env, ambiente }) {
   const faltam = segredosQueFaltam(env);
   if (faltam.length) throw new Error(`faltam segredos do repositório para publicar na loja: ${faltam.join(', ')} (como obtê-los: docs/loja/publicacao.md)`);
@@ -55,15 +69,18 @@ async function executar({ env, ambiente }) {
   const { headSha, verde, tags } = ambiente.lerGit();
   const ultima = ultimaEnviada(tags);
   const estadoDaLoja = await loja.estado();
-  const decisao = decidir({ headSha, verde, ultima, emRevisao: estadoDaLoja.emRevisao });
-  if (!decisao.publicar) return { publicou: false, motivo: decisao.motivo };
+  const situacao = { headSha, verde, ultima, emRevisao: estadoDaLoja.emRevisao };
+  const decisao = decidir(situacao);
   const versao = proximaVersao([ambiente.manifesto().version, ultima?.versao, estadoDaLoja.versaoPublicada]);
+  if (env.CWS_SO_DECIDIR === '1') return resultadoDoSoDecidir({ decisao, seVerde: decidir({ ...situacao, verde: seTrataComoVerde }), versao });
+  if (!decisao.publicar) return { publicou: false, motivo: decisao.motivo };
   const estado = await enviarEPublicar({ loja, versao, sha: headSha, ultima, ambiente });
   return { publicou: true, versao, motivo: `a versão ${versao} foi enviada à loja (${estado}) a partir de ${headSha.slice(0, 7)}` };
 }
 
 function registrar(resultado) {
-  const linha = `${resultado.publicou ? 'Publicado' : 'Não publicado'}: ${resultado.motivo}`;
+  const rotulo = resultado.publicou ? 'Publicado' : (resultado.soDecidir ? 'Só decidir' : 'Não publicado');
+  const linha = `${rotulo}: ${resultado.motivo}`;
   console.log(linha);
   if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### Publicação na Chrome Web Store\n\n${linha}\n`);
 }

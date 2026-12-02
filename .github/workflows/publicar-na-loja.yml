@@ -4,6 +4,17 @@ on:
   schedule:
     - cron: '30 8 * * *'
   workflow_dispatch:
+    inputs:
+      so_decidir:
+        description: Só decidir (lê o estado da loja e escreve no resumo o que faria; sem upload, publish, tag nem release)
+        type: boolean
+        default: false
+  pull_request:
+    paths:
+      - .github/workflows/publicar-na-loja.yml
+      - scripts/ci/publicar-na-loja.js
+      - scripts/ci/loja-*.js
+      - scripts/empacotar-extensao.mjs
 
 permissions:
   contents: write
@@ -15,7 +26,7 @@ concurrency:
 jobs:
   publicar:
     name: Publicar na Chrome Web Store
-    if: ${{ github.ref == 'refs/heads/main' }}
+    if: ${{ github.ref == 'refs/heads/main' || inputs.so_decidir || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) }}
     runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '"ubuntu-24.04"') }}
     timeout-minutes: 30
     steps:
@@ -29,6 +40,7 @@ jobs:
       - run: node scripts/ci/publicar-na-loja.js
         env:
           GH_TOKEN: ${{ github.token }}
+          CWS_SO_DECIDIR: ${{ (github.event_name == 'pull_request' || inputs.so_decidir) && '1' || '0' }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           CWS_EXTENSION_ID: ${{ secrets.CWS_EXTENSION_ID }}
           CWS_PUBLISHER_ID: ${{ secrets.CWS_PUBLISHER_ID }}

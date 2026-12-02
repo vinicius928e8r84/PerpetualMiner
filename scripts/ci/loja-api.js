@@ -1,5 +1,7 @@
 'use strict';
 
+const { compararVersoes } = require('./loja-decisao.js');
+
 const SEGREDOS = ['EXTENSION_ID', 'PUBLISHER_ID', 'CLIENT_ID', 'CLIENT_SECRET', 'REFRESH_TOKEN'].map(nome => `CWS_${nome}`);
 const ENDERECO_DO_OAUTH = 'https://oauth2.googleapis.com/token';
 const RAIZ_DA_API = 'https://chromewebstore.googleapis.com';
@@ -14,6 +16,8 @@ async function lerResposta(resposta, oQueFazia) {
   if (!resposta.ok) throw new Error(`${oQueFazia}: a Chrome Web Store respondeu ${resposta.status}: ${texto.slice(0, 500)}`);
   return texto ? JSON.parse(texto) : {};
 }
+
+const maiorVersaoDosCanais = (canais = []) => canais.map(canal => canal.crxVersion).filter(Boolean).reduce((maior, versao) => (!maior || compararVersoes(versao, maior) > 0 ? versao : maior), null);
 
 async function obterToken(env, buscar) {
   const corpo = new URLSearchParams({
@@ -54,7 +58,7 @@ function criarCliente({ env, buscar = globalThis.fetch, dormir = segundos => new
       const bruto = await situacao();
       return {
         emRevisao: bruto.submittedItemRevisionStatus?.state === 'PENDING_REVIEW',
-        versaoPublicada: bruto.publishedItemRevisionStatus?.distributionChannels?.[0]?.crxVersion ?? null,
+        versaoPublicada: maiorVersaoDosCanais(bruto.publishedItemRevisionStatus?.distributionChannels),
       };
     },
     async enviar(bytesDoZip) {

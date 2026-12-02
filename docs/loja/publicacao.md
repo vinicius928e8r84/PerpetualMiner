@@ -16,6 +16,10 @@ Quando publica:
 - Sobe o zip (upload), pede a publicação (publish) e, só se a loja aceitou, cria a tag `extensao/vX.Y.Z` e a release no GitHub, com o zip anexado.
 - Se o envio ou a publicação falham, o workflow termina vermelho e não cria tag; no dia seguinte tenta a mesma versão de novo. Se a loja aceitou a publicação e só a tag ou a release falhou, a versão fica em revisão na loja e o workflow não envia outra até ela sair da revisão; crie a tag `extensao/vX.Y.Z` na mão, no commit enviado, antes disso.
 
+## Só decidir
+
+Com a entrada `so_decidir` do workflow (Run workflow › marcar "Só decidir"), ou com `CWS_SO_DECIDIR=1` no script, ele lê de verdade o estado da loja, calcula a decisão e a versão e escreve no resumo da execução o que faria, sem upload, publish, tag nem release. Escreve duas decisões: a de agora e a que valeria se a ponta fosse verde, porque um commit fora da `main` nunca tem a tag `verde/*`. Numa PR de mesmo repositório que mexe no workflow ou nos scripts dele, o workflow roda sozinho nesse modo; o modo só decidir é o único que roda fora da `main`.
+
 ## Segredos do repositório
 
 Settings › Secrets and variables › Actions. O workflow falha logo no começo, dizendo quais faltam, se algum não existir. Os nomes:
@@ -48,4 +52,4 @@ Settings › Secrets and variables › Actions. O workflow falha logo no começo
 
    O campo `refresh_token` da resposta é o `CWS_REFRESH_TOKEN`. O `code` vale poucos minutos e uma vez só.
 6. **Guardar.** `gh secret set CWS_EXTENSION_ID` (e os outros quatro), colando o valor quando o comando pedir. Não ponha nenhum deles em arquivo do repositório.
-7. **Conferir.** Rode o workflow na mão. Se a `main` estiver verde e mudada, essa execução já publica; o resumo da execução diz o que fez ou por que não fez.
+7. **Conferir.** Rode o workflow na mão com "Só decidir" marcado: o resumo diz o que ele faria, sem enviar nada. Sem marcar, e com a `main` verde e mudada, essa execução já publica.
