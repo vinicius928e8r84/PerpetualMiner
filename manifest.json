@@ -25,7 +25,7 @@
     "https://www.googleapis.com/*",
     "https://securetoken.googleapis.com/*",
     "https://identitytoolkit.googleapis.com/*",
-    "https://relatos.perpetualminer.example/*"
+    "https://relato.perpetualminer.com/*"
   ],
   "icons": {
     "16": "veio/icones/icone-16.png",
