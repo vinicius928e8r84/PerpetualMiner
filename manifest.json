@@ -48,7 +48,7 @@
   "content_scripts": [
     {
       "matches": ["<all_urls>"],
-      "js": ["lib/voz/catalogo.js", "lib/voz/catalogo-configuracoes.js", "lib/voz/catalogo-anki.js", "lib/voz/catalogo-boas-vindas.js", "lib/voz/catalogo-envio.js", "lib/voz/texto.js", "lib/idioma.js", "lib/mineracao.js", "lib/mineracao-do-dia.js", "lib/contexto-do-site.js", "lib/mineracao-automatica-na-pagina.js", "lib/atalhos.js", "veio/componentes.js", "overlay/overlay.js", "lib/legenda-da-pagina.js", "lib/legenda-da-amazon.js", "content.js"],
+      "js": ["lib/voz/catalogo.js", "lib/voz/catalogo-configuracoes.js", "lib/voz/catalogo-anki.js", "lib/voz/catalogo-boas-vindas.js", "lib/voz/catalogo-envio.js", "lib/voz/catalogo-relato.js", "lib/voz/texto.js", "lib/idioma.js", "lib/mineracao.js", "lib/mineracao-do-dia.js", "lib/contexto-do-site.js", "lib/mineracao-automatica-na-pagina.js", "lib/atalhos.js", "lib/relato-gravado.js", "lib/relato-do-video.js", "veio/componentes.js", "veio/caixinha-de-relato.js", "overlay/overlay.js", "lib/legenda-da-pagina.js", "lib/legenda-da-amazon.js", "content.js"],
       "all_frames": true
     }
   ],
@@ -56,7 +56,7 @@
     {
       "resources": [
         "painel/painel.html", "bookreader/bookreader.html",
-        "veio/tokens.css", "veio/componentes.css", "overlay/overlay.css", "veio/icones/icone.svg", "veio/fontes/*.woff2"
+        "veio/tokens.css", "veio/componentes.css", "veio/caixinha-de-relato.css", "overlay/overlay.css", "veio/icones/icone.svg", "veio/fontes/*.woff2"
       ],
       "matches": ["<all_urls>"]
     }

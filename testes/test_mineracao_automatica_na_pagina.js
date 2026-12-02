@@ -6,7 +6,7 @@ const path = require('path');
 const vm = require('vm');
 
 const RAIZ = path.resolve(__dirname, '..');
-const NAO_RODAM_AQUI = ['lib/atalhos.js', 'veio/componentes.js', 'overlay/overlay.js'];
+const NAO_RODAM_AQUI = ['lib/atalhos.js', 'veio/componentes.js', 'veio/caixinha-de-relato.js', 'overlay/overlay.js'];
 const SILENCIO_DA_LEGENDA_MS = 650;
 const INICIO = 1_000_000;
 
@@ -51,6 +51,7 @@ function chromeDaPagina(pagina, { estado, aoMandar }) {
 function overlayDaPagina(pagina, { haBotao, falhaNaTela }) {
   return {
     aoClicar: () => undefined,
+    aoReportar: () => undefined,
     definirRotulo: () => undefined,
     mostrarBotao: () => undefined,
     temBotao: () => haBotao,

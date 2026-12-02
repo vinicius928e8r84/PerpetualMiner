@@ -12,16 +12,6 @@
   let passoDaBoasVindas = null;
   Configuracao.acompanhar(retrato => { passoDaBoasVindas = retrato.passoQueFalta; });
 
-  const textosDaCaixinha = () => ({
-    titulo: textoDaVoz('REL-02.titulo'),
-    rotuloDoCampo: textoDaVoz('REL-02.rotuloDoCampo'),
-    dicaDoCampo: textoDaVoz('REL-02.dicaDoCampo'),
-    enviar: textoDaVoz('REL-02.enviar'),
-    fechar: textoDaVoz('REL-02.fechar'),
-    consentimento: textoDaVoz('REL-03.consentimento'),
-    entendi: textoDaVoz('REL-03.entendi'),
-  });
-
   function areaDoPainel() {
     const { area, aba, secao } = Shell.enderecoAtual();
     if (area === 'anki') return `painel/anki/${aba}`;
@@ -110,7 +100,7 @@
 
   async function abrir() {
     CaixinhaDeRelato.abrir({
-      textos: textosDaCaixinha(),
+      textos: CaixinhaDeRelato.textosDaVoz(textoDaVoz),
       consentido: await gravado.consentiu(),
       aoConsentir: () => gravado.consentir(),
       aoEnviar: enviar,
