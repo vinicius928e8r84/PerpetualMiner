@@ -122,17 +122,24 @@ const vazio = () => ({ erros: [], trilha: [] });
     ],
   };
   const relato = RelatoMontagem.montar({ instalacao: 'i', descricao: '', origem: { tela: 'painel/frases', por: 'lugar-fixo' }, ambiente: {}, fontes: { log }, agora: 100 * SEGUNDO });
-  assert.deepStrictEqual(relato.publico.erros, [{ id: 'e-7f3a', contexto: 'painel', nome: 'TypeError', arquivo: 'lib/a.js', linha: 4, vezes: 1, haSegundos: 10 }]);
-  assert.strictEqual(relato.publico.ultimoErro, 'e-7f3a');
-  assert.deepStrictEqual(relato.publico.trilha, [
-    { haSegundos: 42, tipo: 'tela', codigo: 'painel/frases' },
-    { haSegundos: 8, tipo: 'acao', codigo: 'MINERAR falhou' },
-    { haSegundos: 8, tipo: 'mensagem', codigo: 'MIN-03' },
+  const noFio = JSON.parse(JSON.stringify(relato));
+  assert.deepStrictEqual(noFio.publico.erros, [{ contexto: 'painel', nome: 'TypeError', arquivo: 'lib/a.js', linha: 4, vezes: 1, quando: '1970-01-01T00:01Z' }]);
+  assert.strictEqual(noFio.publico.idDoUltimoErro, 'e-7f3a');
+  assert.deepStrictEqual(noFio.publico.trilha, [
+    { ha: 42, tipo: 'tela', codigo: 'painel/frases' },
+    { ha: 8, tipo: 'acao', codigo: 'MINERAR', resultado: 'falhou' },
+    { ha: 8, tipo: 'mensagem', codigo: 'MIN-03' },
   ]);
-  assert.doesNotMatch(JSON.stringify(relato.publico), /falhou em|exemplo|site\.com/, 'nenhuma mensagem na parte pública');
-  assert.deepStrictEqual(relato.privado.mensagens, [{ id: 'e-7f3a', mensagem: 'falhou em com' }]);
+  assert.doesNotMatch(JSON.stringify(noFio.publico), /falhou em|exemplo|site\.com/, 'nenhuma mensagem na parte pública');
+  assert.deepStrictEqual(noFio.privado, { mensagensDosErros: ['falhou em com'] });
 
-  const limpo = RelatoMontagem.montar({ instalacao: 'i', descricao: '', origem: {}, ambiente: {}, fontes: {}, agora: 0 });
-  assert.deepStrictEqual([limpo.publico.erros, limpo.publico.trilha, limpo.publico.ultimoErro, limpo.privado], [[], [], null, { mensagens: [] }]);
+  const limpo = JSON.parse(JSON.stringify(RelatoMontagem.montar({ instalacao: 'i', descricao: '', origem: {}, ambiente: {}, fontes: {}, agora: 0 })));
+  assert.deepStrictEqual([limpo.publico.erros, limpo.publico.trilha, limpo.publico.idDoUltimoErro, limpo.privado], [[], [], undefined, { mensagensDosErros: [] }]);
+  const { validar } = await import('../relato/worker/src/validar.mjs');
+  const { ESQUEMA_DO_RELATO } = await import('../relato/worker/src/esquema.mjs');
+  const ambiente = { versao: '5.0.1', idioma: 'pt-BR', tema: 'escuro', janela: { largura: 1280, altura: 800 }, agente: 'Chrome/131.0.0.0 Windows' };
+  const completo = JSON.parse(JSON.stringify(RelatoMontagem.montar({ instalacao: 'instalacao-1', descricao: '', origem: { tela: 'painel/frases', por: 'lugar-fixo' }, ambiente, fontes: { log }, agora: 100 * SEGUNDO })));
+  const aceito = validar(completo, ESQUEMA_DO_RELATO);
+  assert.deepStrictEqual([aceito.publico.erros, aceito.publico.trilha, aceito.publico.idDoUltimoErro, aceito.privado], [completo.publico.erros, completo.publico.trilha, completo.publico.idDoUltimoErro, completo.privado], 'o Worker aceita o anel, a trilha e as mensagens sem descartar nada');
   console.log('ok log recente');
 })().catch(falha => { console.error(falha); process.exit(1); });

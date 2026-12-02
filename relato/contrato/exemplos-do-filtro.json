@@ -1,0 +1,84 @@
+{
+  "filtro": [
+    {
+      "entrada": "",
+      "texto": "",
+      "tirouAlgo": false
+    },
+    {
+      "entrada": "   ",
+      "texto": "",
+      "tirouAlgo": false
+    },
+    {
+      "entrada": "A legenda sumiu depois do anúncio.",
+      "texto": "A legenda sumiu depois do anúncio.",
+      "tirouAlgo": false
+    },
+    {
+      "entrada": "Pode ser e/ou ele/ela, 50% das vezes.",
+      "texto": "Pode ser e/ou ele/ela, 50% das vezes.",
+      "tirouAlgo": false
+    },
+    {
+      "entrada": "Abri https://exemplo.com/video?v=1 e travou",
+      "texto": "Abri e travou",
+      "tirouAlgo": true
+    },
+    {
+      "entrada": "Veja (www.exemplo.com) agora",
+      "texto": "Veja agora",
+      "tirouAlgo": true
+    },
+    {
+      "entrada": "exemplo.com/caminho some",
+      "texto": "some",
+      "tirouAlgo": true
+    },
+    {
+      "entrada": "Escrevi para ana@exemplo.com e para @dono",
+      "texto": "Escrevi para e para",
+      "tirouAlgo": true
+    },
+    {
+      "entrada": "Erro em chrome-extension://abcdefghijklmnop/lib/x.js:10",
+      "texto": "Erro em",
+      "tirouAlgo": true
+    },
+    {
+      "entrada": "Está em C:\\pasta\\x.txt e em /srv/dados/x.txt e em ~/x",
+      "texto": "Está em e em e em",
+      "tirouAlgo": true
+    },
+    {
+      "entrada": "Minha chave é sk-abcdefgh12345678 e AIzaSyABCDEFGHIJ",
+      "texto": "Minha chave é e",
+      "tirouAlgo": true
+    },
+    {
+      "entrada": "linha 1\n\n\n\nlinha 2",
+      "texto": "linha 1\n\nlinha 2",
+      "tirouAlgo": false
+    },
+    {
+      "entrada": "ＡＢＣ＠ｅｘ.com ficou",
+      "texto": "ficou",
+      "tirouAlgo": true
+    },
+    {
+      "entrada": "a\u200b@\u200bb ficou",
+      "texto": "ficou",
+      "tirouAlgo": true
+    },
+    {
+      "entrada": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "texto": "",
+      "tirouAlgo": true
+    },
+    {
+      "entrada": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "texto": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "tirouAlgo": false
+    }
+  ]
+}

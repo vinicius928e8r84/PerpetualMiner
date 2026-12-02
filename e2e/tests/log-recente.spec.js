@@ -169,15 +169,14 @@ test.describe('O log recente no relato', () => {
 
     await expect.poll(() => fakes.relatos.relatosRecebidos()).toHaveLength(1);
     const [{ corpo }] = fakes.relatos.relatosRecebidos();
-    expect(corpo.publico.erros).toEqual([{ id, contexto: 'painel', nome: 'Error', arquivo: ARQUIVO_DO_ERRO, linha: linhaDoErro, vezes: 1, haSegundos: expect.any(Number) }]);
-    expect(corpo.publico.ultimoErro).toBe(id);
-    expect(corpo.publico.trilha).toEqual([{ haSegundos: expect.any(Number), tipo: 'tela', codigo: 'painel/frases' }]);
+    expect(corpo.publico.erros).toEqual([{ contexto: 'painel', nome: 'Error', arquivo: ARQUIVO_DO_ERRO, linha: linhaDoErro, vezes: 1, quando: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}Z$/) }]);
+    expect(corpo.publico.idDoUltimoErro).toBe(id);
+    expect(corpo.publico.trilha).toEqual([{ ha: expect.any(Number), tipo: 'tela', codigo: 'painel/frases' }]);
     expect(JSON.stringify(corpo.publico)).not.toContain('ana@');
     expect(JSON.stringify(corpo.publico)).not.toContain(TEXTO_DO_ERRO);
-    expect(corpo.privado.mensagens).toHaveLength(1);
-    expect(corpo.privado.mensagens[0].id).toBe(id);
-    expect(corpo.privado.mensagens[0].mensagem).toContain(TEXTO_DO_ERRO);
-    expect(corpo.privado.mensagens[0].mensagem).not.toContain('ana@');
+    expect(corpo.privado.mensagensDosErros).toHaveLength(1);
+    expect(corpo.privado.mensagensDosErros[0]).toContain(TEXTO_DO_ERRO);
+    expect(corpo.privado.mensagensDosErros[0]).not.toContain('ana@');
     await estadoFinalEm('o consentimento', async () => (await extensao.lerStorage(['pm_relato_consentido'])).pm_relato_consentido, true);
   });
 });

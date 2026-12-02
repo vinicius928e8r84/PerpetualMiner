@@ -24,7 +24,7 @@ function criarFakeRelatos() {
   }
 
   return {
-    padrao: /^https:\/\/relatos\.perpetualminer\.example\//,
+    padrao: /^https:\/\/relato\.perpetualminer\.com\//,
     tratar,
     /** @estado-guardado Os relatos que o Worker falso recebeu, na ordem, com o corpo que a extensão mandou. */
     relatosRecebidos() { return recebidos.map(relato => structuredClone(relato)); },

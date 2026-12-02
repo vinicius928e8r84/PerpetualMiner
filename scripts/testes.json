@@ -7,6 +7,7 @@
       "arquivos": [
         "complemento/test_*.js",
         "scripts/ci/test_*.js",
+        "relato/worker/test/test_*.mjs",
         "testes/test_*.js"
       ]
     },

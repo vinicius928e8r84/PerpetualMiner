@@ -93,11 +93,11 @@ test.describe('Reportar bug no Painel', () => {
     const { pm_instalacao: instalacao } = await extensao.lerStorage(['pm_instalacao']);
 
     expect([metodo, caminho]).toEqual(['POST', '/relatos']);
-    expect(corpo).toMatchObject({ formato: 1, instalacao, privado: { mensagens: [] }, descricao: '' });
+    expect(corpo).toMatchObject({ formato: 1, instalacao, privado: { mensagensDosErros: [] }, descricao: '' });
     expect(instalacao).toMatch(/^[0-9a-f-]{36}$/);
     expect(Object.keys(corpo.publico).sort()).toEqual([
       'ajustesDeEnvio', 'atalhos', 'boasVindas', 'conexao', 'conta', 'envio', 'erros', 'hora', 'ia', 'idioma', 'janela', 'mineracaoAutomatica',
-      'navegador', 'por', 'tela', 'tema', 'trilha', 'ultimoErro', 'versao',
+      'navegador', 'por', 'tela', 'tema', 'trilha', 'idDoUltimoErro', 'versao',
     ]);
     expect(corpo.publico).toMatchObject({
       tela: 'painel/anki/ajustes',
