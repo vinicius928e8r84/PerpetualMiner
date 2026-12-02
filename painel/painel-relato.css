@@ -31,3 +31,30 @@
   font-size: var(--veio-tam-tecla);
   font-weight: 500;
 }
+
+.relato-selo {
+  flex: none;
+  min-width: 20px;
+  padding: 1px 6px;
+  border-radius: var(--veio-raio-pilula);
+  background: var(--veio-accent);
+  color: var(--veio-accent-ink);
+  font-family: var(--veio-fonte-mono);
+  font-size: var(--veio-tam-legenda);
+  font-weight: var(--veio-peso-num);
+  line-height: 1.4;
+  text-align: center;
+}
+
+.relato-faixa {
+  margin-bottom: 14px;
+}
+
+@media (max-width: 999px) {
+  .relato-selo {
+    position: absolute;
+    top: 4px;
+    right: 8px;
+    box-shadow: 0 0 0 2px var(--veio-surface-2);
+  }
+}

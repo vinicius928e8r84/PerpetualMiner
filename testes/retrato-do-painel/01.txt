@@ -60,11 +60,13 @@
       <a class="shell-item" data-area="configuracoes" href="#configuracoes">
        <span data-icone="configuracoes">
        <span class="shell-rotulo" data-voz="SHL-01.configuracoes">
-      <button class="relato-fixo shell-item" id="relato-abrir" type="button">
+      <button aria-describedby="relato-guardados-descricao" class="relato-fixo shell-item" id="relato-abrir" type="button">
        <span data-icone="relato">
        <span class="relato-rotulo shell-rotulo">
         <span class="relato-rotulo__nome" data-voz="REL-01.nome">
         <span class="relato-rotulo__apoio" data-voz="REL-01.apoio">
+       <span aria-hidden="true" class="relato-selo" hidden id="relato-selo">
+      <span hidden id="relato-guardados-descricao">
       <a class="shell-chip" href="#configuracoes/conta" id="shell-chip">
        <span aria-hidden="true" class="shell-avatar" id="shell-avatar">
        <span class="shell-chip__quem shell-rotulo">
