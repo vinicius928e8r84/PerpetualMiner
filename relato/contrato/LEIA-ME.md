@@ -17,3 +17,5 @@ Mudar só um lado quebra um teste, que diz o exemplo.
 | `indisponivel` | 5xx | Fica na fila; por ora, "Não deu para enviar agora". Sem rede é o mesmo caso. |
 
 A **parte pública** do pedido é a lista fechada de `lib/relato-montagem.js`, copiada campo a campo (ADR 0061). A **parte privada** é `{}` nesta fatia: o identificador da instalação vai ao lado, em `instalacao`.
+
+`exemplos-do-privado.json` (um pedido com a parte privada inteira e três imagens) e `exemplos-do-filtro.json` (entradas e saídas do filtro do texto livre) são do Worker (`relato/worker/`, #973). Os testes do Worker leem os dois; `testes/test_relato_filtro.js` lê o do filtro, para o filtro da extensão e o do Worker não se afastarem.
