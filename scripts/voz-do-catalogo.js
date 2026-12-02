@@ -8,7 +8,7 @@ const CAMINHO_DO_HTML = path.join(PASTA_DA_VOZ, 'catalogo.html');
 const AREAS = {
   'popup-e-pagina': 'Popup e página', foto: 'Minerar de uma foto', 'painel-frases': 'Painel · Frases', envio: 'Envio ao Anki',
   'painel-anki': 'Painel · Conexão com o Anki', configuracoes: 'Configurações', 'boas-vindas': 'Boas-vindas (primeira execução)', global: 'Global',
-  nivel: 'Continuação do catálogo (catalogo-nivel.js)',
+  nivel: 'Continuação do catálogo (catalogo-nivel.js)', relato: 'Reportar bug (catalogo-relato.js)',
 };
 
 const lerNotas = nome => JSON.parse(fs.readFileSync(path.join(PASTA_DA_VOZ, nome), 'utf8'));
@@ -25,6 +25,7 @@ function carregarCatalogo() {
   require('../lib/voz/catalogo-boas-vindas.js');
   require('../lib/voz/catalogo-envio.js');
   require('../lib/voz/catalogo-nivel.js');
+  require('../lib/voz/catalogo-relato.js');
   catalogoCarregado = globalThis.PerpetualMiner.CATALOGO_DA_VOZ;
   return catalogoCarregado;
 }

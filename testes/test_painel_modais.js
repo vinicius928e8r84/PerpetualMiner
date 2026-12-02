@@ -6,7 +6,7 @@ const fs = require('fs');
 const { lerHtml, acharTodos, canonicaDoFalso, impressaoDigital } = require('./arvore_do_html.js');
 const { prepararAPagina } = require('./painel_de_mentira.js');
 
-const IMPRESSAO_DA_PAGINA = '8de5a2a6dd157402cda07b621039e058607e56acf999194187593428b60b7c16';
+const IMPRESSAO_DA_PAGINA = '05ec63cadecedf7c6a8132e8e92889aeecab80f0a83b68b651d65f2b088328eb';
 const IMPRESSAO_DA_AREA_DE_FRASES = '4516bb6201ac8714705853e639fe3ea490f8f2609a71f9738718eeec4842e15d';
 const IMPRESSAO_DA_AREA_DO_ANKI = 'e3dce991cf5fb66076b4da6138b6de7de45f7abc689fe421f3d9bb9e777594ba';
 const IMPRESSAO_DA_AREA_DE_CONFIGURACOES = 'f93fd4b4eb4f91e69366935979e95a97a28cc8ea38a11ce5181aca9610279153';

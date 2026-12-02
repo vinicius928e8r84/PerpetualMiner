@@ -57,6 +57,7 @@ Each feature file starts with an H1 and one paragraph of user-visible behavior, 
 - [Chave do Gemini](./configuracoes-gemini.md): the key of Minerar de uma foto, masked, replaced, refused when empty.
 - [Zona de perigo](./configuracoes-perigo.md): Apagar todas as frases without and with an account, with the OpenAI key, with the cloud down.
 - [Aparência](./configuracoes-aparencia.md): the Escuro/Claro theme of the panel and the popup.
+- [Reportar bug in the Painel](./relato-do-painel.md): the fixed item in the sidebar, the box, the one-time consent, the closed relato and the notice after sending.
 
 ## Other surfaces (not driven through the browser)
 

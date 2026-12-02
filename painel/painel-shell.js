@@ -237,6 +237,7 @@
     aoAbrirASecao,
     aoEntrarNaArea,
     areaAtual,
+    enderecoAtual: () => lerEndereco(location.hash),
     mascararChave,
     mostrarTotalDeFrases,
   };

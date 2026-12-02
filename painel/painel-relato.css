@@ -1,0 +1,33 @@
+.relato-fixo {
+  width: 100%;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  font-size: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.shell-item.relato-fixo svg {
+  color: var(--veio-accent-text);
+}
+
+.relato-rotulo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.relato-rotulo__nome,
+.relato-rotulo__apoio {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.relato-rotulo__apoio {
+  color: var(--veio-muted);
+  font-size: var(--veio-tam-tecla);
+  font-weight: 500;
+}

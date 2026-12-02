@@ -8,7 +8,7 @@ const PASTAS_DE_RUNTIME = [...PASTAS_DA_EXTENSAO, 'conexao'];
 const FORA_DO_PACOTE = [/^veio\/README\.md$/, /^test_.*\.js$/];
 
 const PASTAS_QUE_NAO_SAO_RUNTIME = [
-  '.claude', '.git', 'complemento', 'dist', 'docs', 'e2e', 'engine', 'node_modules', 'preview', 'scripts', 'test-results',
+  '.claude', '.git', 'complemento', 'dist', 'docs', 'e2e', 'engine', 'node_modules', 'preview', 'relato', 'scripts', 'test-results',
 ];
 
 function ehDaExtensao(caminho) {
