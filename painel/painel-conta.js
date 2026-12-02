@@ -321,6 +321,7 @@
     mostrarConta,
     mostrarSincronizacao,
     mostrarFalhaNoLogin,
+    sincronizacaoAtual: () => ({ estado: estado.sincronizacao?.situacao ?? null, codigo: estado.sincronizacao?.codigo ?? null }),
     aoPedir,
     montarCartao,
   };

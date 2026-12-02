@@ -13,6 +13,7 @@ function prepararAPagina({ ids = [] } = {}) {
   require('../lib/voz/catalogo-boas-vindas.js');
   require('../lib/voz/catalogo-envio.js');
   require('../lib/voz/catalogo-nivel.js');
+  require('../lib/voz/catalogo-relato.js');
   require('../lib/voz/texto.js');
   require('../veio/componentes.js');
   const conteudo = documento.createElement('main');

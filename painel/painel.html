@@ -7,11 +7,13 @@
 <script src="/veio/tema.js"></script>
   <link rel="stylesheet" href="/veio/componentes.css">
   <link rel="stylesheet" href="/veio/componentes-formulario.css">
+<link rel="stylesheet" href="/veio/caixinha-de-relato.css">
   <link rel="stylesheet" href="painel.css">
   <link rel="stylesheet" href="painel-configuracoes.css">
   <link rel="stylesheet" href="painel-frases.css">
   <link rel="stylesheet" href="painel-envio.css">
   <link rel="stylesheet" href="painel-boas-vindas.css">
+  <link rel="stylesheet" href="painel-relato.css">
   <link rel="stylesheet" href="painel-anki.css">
   <link rel="stylesheet" href="painel-primeira-conexao.css">
   <link rel="stylesheet" href="painel-ia-modelo.css">
@@ -60,6 +62,13 @@
       <span data-icone="configuracoes"></span>
       <span class="shell-rotulo" data-voz="SHL-01.configuracoes"></span>
     </a>
+    <button class="shell-item relato-fixo" id="relato-abrir" type="button">
+      <span data-icone="relato"></span>
+      <span class="shell-rotulo relato-rotulo">
+        <span class="relato-rotulo__nome" data-voz="REL-01.nome"></span>
+        <span class="relato-rotulo__apoio" data-voz="REL-01.apoio"></span>
+      </span>
+    </button>
     <a class="shell-chip" id="shell-chip" href="#configuracoes/conta">
       <span class="shell-avatar" id="shell-avatar" aria-hidden="true"></span>
       <span class="shell-chip__quem shell-rotulo">
@@ -82,16 +91,21 @@
 <script src="/lib/voz/catalogo-boas-vindas.js"></script>
 <script src="/lib/voz/catalogo-envio.js"></script>
 <script src="/lib/voz/catalogo-nivel.js"></script>
+<script src="/lib/voz/catalogo-relato.js"></script>
 <script src="/lib/voz/texto.js"></script>
 <script src="/lib/ajustes-de-envio.js"></script>
 <script src="/lib/quiz-de-nivel.js"></script>
 <script src="/lib/festa-do-quiz.js"></script>
 <script src="/lib/som-do-quiz.js"></script>
 <script src="/veio/componentes.js"></script>
+<script src="/veio/caixinha-de-relato.js"></script>
 <script src="/lib/idioma.js"></script>
 <script src="/lib/mineracao.js"></script>
 <script src="/lib/txt-de-frases.js"></script>
 <script src="/lib/mineracao-do-dia.js"></script>
+<script src="/lib/relato-filtro.js"></script>
+<script src="/lib/relato-gravado.js"></script>
+<script src="/lib/relato-envio.js"></script>
 <script src="/lib/mineracao-automatica.js"></script>
 <script src="/lib/contexto.js"></script>
 <script src="/lib/filtro-das-frases.js"></script>
@@ -103,6 +117,7 @@
 <script src="/lib/chave-legada.js"></script>
 <script src="/lib/chave-da-openai.js"></script>
 <script src="/lib/configuracao.js"></script>
+<script src="/lib/relato-montagem.js"></script>
 <script src="/lib/ankiweb.js"></script>
 <script src="/lib/abridor.js"></script>
 <script src="/lib/abrir-o-anki.js"></script>
@@ -116,6 +131,7 @@
 <script src="esqueleto-frases.js"></script>
 <script src="painel-shell.js"></script>
 <script src="painel-conta.js"></script>
+<script src="painel-relato.js"></script>
 <script src="painel-atalhos.js"></script>
 <script src="painel-conexao-arraste.js"></script>
 <script src="painel-anki-primeira-conexao-estado.js"></script>

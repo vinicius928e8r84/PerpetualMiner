@@ -5,16 +5,21 @@
   <script src="/lib/voz/catalogo-boas-vindas.js">
   <script src="/lib/voz/catalogo-envio.js">
   <script src="/lib/voz/catalogo-nivel.js">
+  <script src="/lib/voz/catalogo-relato.js">
   <script src="/lib/voz/texto.js">
   <script src="/lib/ajustes-de-envio.js">
   <script src="/lib/quiz-de-nivel.js">
   <script src="/lib/festa-do-quiz.js">
   <script src="/lib/som-do-quiz.js">
   <script src="/veio/componentes.js">
+  <script src="/veio/caixinha-de-relato.js">
   <script src="/lib/idioma.js">
   <script src="/lib/mineracao.js">
   <script src="/lib/txt-de-frases.js">
   <script src="/lib/mineracao-do-dia.js">
+  <script src="/lib/relato-filtro.js">
+  <script src="/lib/relato-gravado.js">
+  <script src="/lib/relato-envio.js">
   <script src="/lib/mineracao-automatica.js">
   <script src="/lib/contexto.js">
   <script src="/lib/filtro-das-frases.js">
@@ -26,6 +31,7 @@
   <script src="/lib/chave-legada.js">
   <script src="/lib/chave-da-openai.js">
   <script src="/lib/configuracao.js">
+  <script src="/lib/relato-montagem.js">
   <script src="/lib/ankiweb.js">
   <script src="/lib/abridor.js">
   <script src="/lib/abrir-o-anki.js">
@@ -39,6 +45,7 @@
   <script src="esqueleto-frases.js">
   <script src="painel-shell.js">
   <script src="painel-conta.js">
+  <script src="painel-relato.js">
   <script src="painel-atalhos.js">
   <script src="painel-conexao-arraste.js">
   <script src="painel-anki-primeira-conexao-estado.js">
