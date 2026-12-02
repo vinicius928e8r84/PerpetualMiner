@@ -23,5 +23,5 @@ Preconditions: `doctor.sh` green. The Worker is the fake `fakes.relatos` (`e2e/f
 
 ## Gotchas
 
-- The Worker address is `relato.perpetualminer.com` (`RelatoEnvio.ENDERECO_DO_WORKER`; the Worker itself is in `relato/worker/`); the e2e fake answers at it.
+- The Worker address is a provisional domain (`RelatoEnvio.ENDERECO_DO_WORKER`); the e2e fake answers at it.
 - Nothing is kept when the sending fails in this slice.
