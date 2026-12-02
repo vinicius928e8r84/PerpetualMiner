@@ -8,17 +8,17 @@ Ele publica só quando as três condições valem, nesta ordem; qualquer outra c
 
 1. **A `main` mudou** desde a última versão enviada. A última versão enviada é a maior tag `extensao/vX.Y.Z`, e "mudou" quer dizer que a ponta da `main` é outro commit que o dessa tag.
 2. **A `main` está verde.** A ponta tem a tag `verde/*`, que o workflow `Commit verde` põe quando a Noturna e os testes da `main` passaram (`docs/adr/0017-o-que-vai-para-a-loja-sai-de-um-commit-verde.md`). Sem a tag, nada vai: a ponta ainda estava testando, ou falhou.
-3. **Não há versão em revisão na loja.** O workflow não envia por cima de uma versão em revisão: só registra e tenta de novo no dia seguinte.
+3. **Não há versão em revisão na loja.** O workflow não envia por cima de uma versão submetida em revisão (`PENDING_REVIEW`) nem aprovada e esperando a publicação (`STAGED`): só registra e tenta de novo no dia seguinte. Um rascunho da ficha da loja (textos, imagens) não é submissão e não segura o envio.
 
 Quando publica:
 
-- A versão nova é a maior entre a do `manifest.json`, a da última tag e a publicada na loja, com o último número somado de 1. Ninguém edita o `manifest.json` nem faz commit: a versão entra só no zip (`node scripts/empacotar-extensao.mjs --versao X.Y.Z`), montado como sempre, do commit verde e sem a `key`.
+- A versão nova é a maior entre a do `manifest.json`, a da última tag, a publicada na loja e a da última submissão, com o último número somado de 1. Ninguém edita o `manifest.json` nem faz commit: a versão entra só no zip (`node scripts/empacotar-extensao.mjs --versao X.Y.Z`), montado como sempre, do commit verde e sem a `key`.
 - Sobe o zip (upload), pede a publicação (publish) e, só se a loja aceitou, cria a tag `extensao/vX.Y.Z` e a release no GitHub, com o zip anexado.
 - Se o envio ou a publicação falham, o workflow termina vermelho e não cria tag; no dia seguinte tenta a mesma versão de novo. Se a loja aceitou a publicação e só a tag ou a release falhou, a versão fica em revisão na loja e o workflow não envia outra até ela sair da revisão; crie a tag `extensao/vX.Y.Z` na mão, no commit enviado, antes disso.
 
 ## Só decidir
 
-Com a entrada `so_decidir` do workflow (Run workflow › marcar "Só decidir"), ou com `CWS_SO_DECIDIR=1` no script, ele lê de verdade o estado da loja, calcula a decisão e a versão e escreve no resumo da execução o que faria, sem upload, publish, tag nem release. Escreve duas decisões: a de agora e a que valeria se a ponta fosse verde, porque um commit fora da `main` nunca tem a tag `verde/*`. Numa PR de mesmo repositório que mexe no workflow ou nos scripts dele, o workflow roda sozinho nesse modo; o modo só decidir é o único que roda fora da `main`.
+Com a entrada `so_decidir` do workflow (Run workflow › marcar "Só decidir"), ou com `CWS_SO_DECIDIR=1` no script, ele lê de verdade o estado da loja, calcula a decisão e a versão e escreve no resumo da execução o que faria, sem upload, publish, tag nem release. A linha diz qual commit foi avaliado. Numa PR de mesmo repositório que mexe no workflow ou nos scripts dele, o workflow roda sozinho nesse modo, num job só de leitura (`contents: read`), e avalia a ponta de `origin/main` (o SHA, as tags `verde/*` e a última `extensao/v*` que ela alcança), não o merge commit da PR: a decisão é a que a `main` teria agora. Fora da PR, avalia o commit do checkout; o modo só decidir é o único que roda fora da `main`.
 
 ## Segredos do repositório
 

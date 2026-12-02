@@ -1,19 +1,22 @@
 'use strict';
 
 const assert = require('assert');
+const { execFileSync } = require('child_process');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { compararVersoes, proximaVersao, nomeDaTag, ultimaEnviada, decidir } = require('./loja-decisao.js');
 const { segredosQueFaltam } = require('./loja-api.js');
 const { ENV, lojaFalsa } = require('./loja-de-teste.js');
-const { executar, criarRelease } = require('./publicar-na-loja.js');
+const { executar, criarRelease, lerGit } = require('./publicar-na-loja.js');
 const { escreverGhFalso } = require('./gh-de-teste.js');
 
 const SHA_NOVO = 'b'.repeat(40);
 const SHA_ENVIADO = 'a'.repeat(40);
 const VERDE = { ok: true, mensagem: 'bbbbbbb é um commit verde (verde/2026-12-02-bbbbbbb)' };
 const VERMELHO = { ok: false, mensagem: 'commit sem registro de verde: bbbbbbb não tem tag verde/*' };
+const CORPO_REAL_DA_LOJA = { publishedItemRevisionStatus: { state: 'PUBLISHED', distributionChannels: [{ crxVersion: '5.0.1' }] } };
+const SO_DECIDIR_NA_PR = { ...ENV, CWS_SO_DECIDIR: '1', GITHUB_EVENT_NAME: 'pull_request' };
 
 assert.strictEqual(compararVersoes('5.0.10', '5.0.9') > 0, true, 'compara número a número, não texto');
 assert.strictEqual(compararVersoes('5.0', '5.0.0'), 0);
@@ -41,11 +44,14 @@ assert.deepStrictEqual(segredosQueFaltam(ENV), []);
 assert.deepStrictEqual(segredosQueFaltam({ ...ENV, CWS_REFRESH_TOKEN: '  ', CWS_CLIENT_ID: undefined }), ['CWS_CLIENT_ID', 'CWS_REFRESH_TOKEN']);
 
 function mundo({ loja = lojaFalsa(), verde = VERDE, tagsDoRepo = tags.slice(0, 1).map(tag => ({ ...tag, sha: SHA_ENVIADO })), manifesto = '5.0.1' } = {}) {
-  const feito = { empacotado: [], releases: [] };
+  const feito = { empacotado: [], releases: [], refs: [] };
   const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'pm-loja-teste-'));
   const ambiente = {
     loja: loja.cliente,
-    lerGit: () => ({ headSha: SHA_NOVO, verde, tags: tagsDoRepo }),
+    lerGit: ({ ref }) => {
+      feito.refs.push(ref);
+      return { headSha: SHA_NOVO, verde, tags: tagsDoRepo };
+    },
     manifesto: () => ({ version: manifesto }),
     empacotar: versao => {
       feito.empacotado.push(versao);
@@ -58,10 +64,28 @@ function mundo({ loja = lojaFalsa(), verde = VERDE, tagsDoRepo = tags.slice(0, 1
   return { loja, feito, ambiente };
 }
 
-const mexeuNaLoja = loja => loja.chamadas.some(chamada => /:(upload|publish)$/.test(chamada));
+const chamouNaLoja = (loja, ...rotas) => loja.chamadas.some(chamada => rotas.some(rota => chamada.endsWith(rota)));
+const mexeuNaLoja = loja => chamouNaLoja(loja, ':upload', ':publish');
 
 const rodar = (m, env = ENV) => executar({ env, ambiente: m.ambiente });
-const publicouNaLoja = loja => loja.chamadas.some(chamada => chamada.endsWith(':publish'));
+
+function repositorioComAMainVerdeEUmaPr() {
+  const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'pm-loja-git-'));
+  const git = (...args) => execFileSync('git', ['-C', repo, '-c', 'user.name=t', '-c', 'user.email=t@t', ...args], { encoding: 'utf8' }).trim();
+  const commit = mensagem => {
+    git('commit', '-q', '--allow-empty', '-m', mensagem);
+    return git('rev-parse', 'HEAD');
+  };
+  git('init', '-q');
+  commit('enviado');
+  git('tag', 'extensao/v5.0.1');
+  const main = commit('ponta da main');
+  git('tag', 'verde/2026-12-02-ponta');
+  git('update-ref', 'refs/remotes/origin/main', main);
+  const pr = commit('merge commit da PR');
+  git('tag', 'extensao/v9.9.9');
+  return { repo, main, pr };
+}
 
 const CASOS = {
   async publicaDaUltimaVersaoEnviada() {
@@ -120,7 +144,7 @@ const CASOS = {
   async envioQueFalhouNaoPublica() {
     const m = mundo({ loja: lojaFalsa({ uploadState: 'FAILED' }) });
     await assert.rejects(rodar(m), /envio do pacote.*FAILED/);
-    assert(!publicouNaLoja(m.loja) && !m.feito.releases.length, 'envio que falhou não publica nem cria release');
+    assert(!chamouNaLoja(m.loja, ':publish') && !m.feito.releases.length, 'envio que falhou não publica nem cria release');
   },
   async publicacaoRecusadaNaoCriaRelease() {
     const m = mundo({ loja: lojaFalsa({ estadoDoPublish: 'REJECTED' }) });
@@ -128,21 +152,58 @@ const CASOS = {
     assert(!m.feito.releases.length, 'sem publicação aceita não há tag nem release');
   },
   async respostaRealDaLojaSemRevisaoELidaComoLivre() {
-    const corpoReal = { publishedItemRevisionStatus: { state: 'PUBLISHED', distributionChannels: [{ crxVersion: '5.0.1' }] } };
-    const loja = lojaFalsa({ corpoDoEstado: corpoReal });
-    assert.deepStrictEqual(await loja.cliente.estado(), { emRevisao: false, versaoPublicada: '5.0.1' }, 'sem submittedItemRevisionStatus não há nada em revisão');
+    const loja = lojaFalsa({ corpoDoEstado: CORPO_REAL_DA_LOJA });
+    assert.deepStrictEqual(await loja.cliente.estado(), { emRevisao: false, versaoPublicada: '5.0.1', versaoSubmetida: null }, 'sem submittedItemRevisionStatus não há nada em revisão');
     const doisCanais = { publishedItemRevisionStatus: { state: 'PUBLISHED', distributionChannels: [{ crxVersion: '5.0.9' }, { crxVersion: '5.0.10' }, {}] } };
     assert.strictEqual((await lojaFalsa({ corpoDoEstado: doisCanais }).cliente.estado()).versaoPublicada, '5.0.10', 'a versão publicada é a maior dos canais');
-    assert.deepStrictEqual(await lojaFalsa({ corpoDoEstado: {} }).cliente.estado(), { emRevisao: false, versaoPublicada: null }, 'item sem nada publicado');
+    assert.deepStrictEqual(await lojaFalsa({ corpoDoEstado: {} }).cliente.estado(), { emRevisao: false, versaoPublicada: null, versaoSubmetida: null }, 'item sem nada publicado');
   },
-  async soDecidirNaBranchDaPrDizOQueFariaSemEnviarNada() {
-    const corpoReal = { publishedItemRevisionStatus: { state: 'PUBLISHED', distributionChannels: [{ crxVersion: '5.0.1' }] } };
-    const m = mundo({ verde: VERMELHO, tagsDoRepo: [], loja: lojaFalsa({ corpoDoEstado: corpoReal }) });
-    const r = await rodar(m, { ...ENV, CWS_SO_DECIDIR: '1' });
+  async versaoAprovadaEsperandoPublicacaoTambemNaoEnvia() {
+    const m = mundo({ loja: lojaFalsa({ submetida: 'STAGED' }) });
+    const r = await rodar(m);
+    assert(!r.publicou && /em revisão/.test(r.motivo), r.motivo);
+    assert(!mexeuNaLoja(m.loja), 'STAGED já ocupa a vez da próxima versão: nada sobe');
+  },
+  async submetidaRecusadaNaoSegura() {
+    for (const submetida of ['REJECTED', 'CANCELLED']) {
+      const r = await rodar(mundo({ loja: lojaFalsa({ submetida }) }));
+      assert.strictEqual(r.publicou, true, `uma submissão ${submetida} não está na fila da loja`);
+    }
+  },
+  async passaDaVersaoQueALojaTemSubmetida() {
+    const m = mundo({ tagsDoRepo: [], loja: lojaFalsa({ submetida: 'REJECTED', versaoSubmetida: '5.0.4' }) });
+    assert.strictEqual((await rodar(m)).versao, '5.0.5', 'a loja já recebeu 5.0.4 numa submissão: a versão nova passa dela');
+  },
+  async soDecidirNaPrPedeAPontaDaMain() {
+    const m = mundo({ tagsDoRepo: [], loja: lojaFalsa({ corpoDoEstado: CORPO_REAL_DA_LOJA }) });
+    const r = await rodar(m, SO_DECIDIR_NA_PR);
     assert(r.soDecidir && !r.publicou);
-    assert(/não está verde/.test(r.motivo) && /Se a ponta fosse verde: publicaria a versão 5\.0\.2/.test(r.motivo), r.motivo);
+    assert.deepStrictEqual(m.feito.refs, ['origin/main'], 'na PR, a decisão lê a ponta da main, não o commit da PR');
+    assert(/Avaliado: origin\/main em bbbbbbb\. Decisão: publicaria a versão 5\.0\.2/.test(r.motivo), r.motivo);
+    assert(!/Se a ponta fosse/.test(r.motivo), 'nenhuma decisão hipotética');
     assert.deepStrictEqual(m.loja.chamadas, ['POST /token', 'GET /v2/item:fetchStatus'], 'só decidir só lê o estado da loja');
     assert.deepStrictEqual([m.feito.empacotado, m.feito.releases], [[], []], 'nem pacote, nem tag, nem release');
+  },
+  async foraDaPrAvaliaOProprioCommit() {
+    const m = mundo();
+    await rodar(m);
+    await rodar(m, { ...ENV, CWS_SO_DECIDIR: '1' });
+    await rodar(m, { ...ENV, GITHUB_EVENT_NAME: 'pull_request' });
+    assert.deepStrictEqual(m.feito.refs, ['HEAD', 'HEAD', 'HEAD'], 'só o modo só decidir da PR troca o commit avaliado; o envio de verdade publica o que está no checkout');
+  },
+  async lerGitDaPontaDaMainIgnoraOCommitDaPr() {
+    const { repo, main, pr } = repositorioComAMainVerdeEUmaPr();
+    const daMain = lerGit({ raiz: repo, ref: 'origin/main' });
+    assert.strictEqual(daMain.headSha, main);
+    assert(daMain.verde.ok && /verde\/2026-12-02-ponta/.test(daMain.verde.mensagem), daMain.verde.mensagem);
+    assert.deepStrictEqual(daMain.tags.map(({ nome }) => nome), ['extensao/v5.0.1'], 'só as tags que a main alcança');
+    const daPr = lerGit({ raiz: repo, ref: 'HEAD' });
+    assert.strictEqual(daPr.headSha, pr);
+    assert(!daPr.verde.ok, 'o commit da PR não tem verde/*');
+    const m = mundo({ loja: lojaFalsa({ corpoDoEstado: CORPO_REAL_DA_LOJA }) });
+    m.ambiente.lerGit = ({ ref }) => lerGit({ raiz: repo, ref });
+    const r = await rodar(m, SO_DECIDIR_NA_PR);
+    assert(r.motivo.includes(`Avaliado: origin/main em ${main.slice(0, 7)}. Decisão: publicaria a versão 5.0.2`), r.motivo);
   },
   async soDecidirDeUmaPontaVerdeDizQuePublicaria() {
     const m = mundo({ tagsDoRepo: [] });

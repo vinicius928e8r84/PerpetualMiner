@@ -11,7 +11,7 @@ const rotaDe = url => url.replace(/^https:\/\/[^/]+/, '').replace(/publishers\/[
 function estadoDaLoja(loja) {
   if (loja.corpoDoEstado) return json(loja.corpoDoEstado);
   return json({
-    submittedItemRevisionStatus: loja.submetida ? { state: loja.submetida } : undefined,
+    submittedItemRevisionStatus: loja.submetida ? { state: loja.submetida, distributionChannels: [{ crxVersion: loja.versaoSubmetida }] } : undefined,
     publishedItemRevisionStatus: { state: 'PUBLISHED', distributionChannels: [{ crxVersion: loja.versaoPublicada }] },
     lastAsyncUploadState: loja.enviado && loja.esperasDoEnvio-- > 0 ? 'IN_PROGRESS' : loja.uploadState,
   });
@@ -43,7 +43,7 @@ function responder(loja, url, opcoes) {
 }
 
 function lojaFalsa(inicial = {}) {
-  const loja = { versaoPublicada: '5.0.1', submetida: null, uploadState: 'SUCCEEDED', esperasDoEnvio: 0, estadoDoPublish: 'PENDING_REVIEW', tokenValido: true, ...inicial, chamadas: [] };
+  const loja = { versaoPublicada: '5.0.1', submetida: null, versaoSubmetida: '5.0.1', uploadState: 'SUCCEEDED', esperasDoEnvio: 0, estadoDoPublish: 'PENDING_REVIEW', tokenValido: true, ...inicial, chamadas: [] };
   loja.cliente = criarCliente({ env: ENV, buscar: async (url, opcoes) => responder(loja, url, opcoes), dormir: async () => {} });
   return loja;
 }

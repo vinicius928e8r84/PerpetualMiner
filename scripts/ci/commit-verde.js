@@ -38,15 +38,15 @@ function tagsDoCommit(sha, raiz = RAIZ) {
   return saida.split('\n').map(linha => linha.trim()).filter(Boolean);
 }
 
-function conferir({ raiz = RAIZ, modo = 'exigir' } = {}) {
+function conferir({ raiz = RAIZ, modo = 'exigir', ref = 'HEAD' } = {}) {
   if (modo === 'ignorar') return { ok: true, mensagem: '' };
   const falha = motivo => ({ ok: modo !== 'exigir', mensagem: `commit sem registro de verde: ${motivo}` });
   let sha;
   let sujo;
   let tags;
   try {
-    sha = git(raiz, 'rev-parse', 'HEAD').trim();
-    sujo = git(raiz, 'status', '--porcelain').trim() !== '';
+    sha = git(raiz, 'rev-parse', ref).trim();
+    sujo = ref === 'HEAD' && git(raiz, 'status', '--porcelain').trim() !== '';
     tags = tagsDoCommit(sha, raiz);
   } catch (erro) {
     return falha(`não consegui ler o git (${erro.message.split('\n')[0]})`);

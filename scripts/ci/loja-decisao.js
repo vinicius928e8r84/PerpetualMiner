@@ -35,7 +35,7 @@ function ultimaEnviada(tags) {
 function decidir({ headSha, verde, ultima, emRevisao }) {
   if (ultima && ultima.sha === headSha) return { publicar: false, motivo: `a main não mudou desde a versão ${ultima.versao} enviada à loja (${headSha.slice(0, 7)})` };
   if (!verde.ok) return { publicar: false, motivo: `a main não está verde, então nada foi enviado: ${verde.mensagem}` };
-  if (emRevisao) return { publicar: false, motivo: 'já há uma versão em revisão na loja; nada foi enviado e o envio de hoje fica para o próximo dia' };
+  if (emRevisao) return { publicar: false, motivo: 'já há uma versão em revisão na loja (ou aprovada e esperando a publicação); nada foi enviado e o envio de hoje fica para o próximo dia' };
   return { publicar: true, motivo: ultima ? `a main mudou desde a versão ${ultima.versao}` : 'nenhuma versão foi enviada por este fluxo ainda' };
 }
 

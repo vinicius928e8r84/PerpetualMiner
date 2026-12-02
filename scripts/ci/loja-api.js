@@ -6,6 +6,7 @@ const SEGREDOS = ['EXTENSION_ID', 'PUBLISHER_ID', 'CLIENT_ID', 'CLIENT_SECRET', 
 const ENDERECO_DO_OAUTH = 'https://oauth2.googleapis.com/token';
 const RAIZ_DA_API = 'https://chromewebstore.googleapis.com';
 const ESTADOS_ACEITOS_NO_PUBLISH = ['PENDING_REVIEW', 'STAGED', 'PUBLISHED', 'PUBLISHED_TO_TESTERS'];
+const ESTADOS_QUE_ESPERAM_A_LOJA = ['PENDING_REVIEW', 'STAGED'];
 const TENTATIVAS_DO_ENVIO = 30;
 const SEGUNDOS_ENTRE_TENTATIVAS = 10;
 
@@ -55,10 +56,11 @@ function criarCliente({ env, buscar = globalThis.fetch, dormir = segundos => new
 
   return {
     async estado() {
-      const bruto = await situacao();
+      const { submittedItemRevisionStatus: submetida, publishedItemRevisionStatus: publicada } = await situacao();
       return {
-        emRevisao: bruto.submittedItemRevisionStatus?.state === 'PENDING_REVIEW',
-        versaoPublicada: maiorVersaoDosCanais(bruto.publishedItemRevisionStatus?.distributionChannels),
+        emRevisao: ESTADOS_QUE_ESPERAM_A_LOJA.includes(submetida?.state),
+        versaoPublicada: maiorVersaoDosCanais(publicada?.distributionChannels),
+        versaoSubmetida: maiorVersaoDosCanais(submetida?.distributionChannels),
       };
     },
     async enviar(bytesDoZip) {
