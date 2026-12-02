@@ -1,16 +1,12 @@
 'use strict';
 
-const fs = require('fs');
-const path = require('path');
 const { test, expect } = require('../fixtures');
 const { estadoFinalEm } = require('../estado-final');
 
-const ATE_O_TEXTO_FORA_DO_CATALOGO = 'Texto fora do catálogo da Voz';
-const ARQUIVO_DO_ERRO = 'lib/voz/texto.js';
+const TEXTO_DO_ERRO = 'falha de teste';
+const ARQUIVO_DO_ERRO = 'lib/idioma.js';
+const linhaDoErro = 26;
 const LEGENDA = 'The quiet harbor woke before the gulls did.';
-
-const linhaDoErro = fs.readFileSync(path.join(__dirname, '..', '..', ARQUIVO_DO_ERRO), 'utf8')
-  .split('\n').findIndex(linha => linha.includes(ATE_O_TEXTO_FORA_DO_CATALOGO)) + 1;
 
 const doPacote = (contexto, extras = {}) => ({ contexto, nome: 'Error', arquivo: ARQUIVO_DO_ERRO, linha: linhaDoErro, vezes: 1, ...extras });
 
@@ -18,16 +14,21 @@ const guardados = async extensao => (await extensao.lerStorage(['pm_log_erros'])
 const lerAnel = extensao => async () => (await guardados(extensao)).map(({ quando, mensagem, id, ...resto }) => resto);
 const lerTrilha = extensao => async () => ((await extensao.lerStorage(['pm_log_trilha'])).pm_log_trilha ?? []).map(passo => `${passo.tipo} ${passo.codigo}`);
 
-const quebrarNoPacote = (alvo, id = 'XXX-00') => alvo.evaluate(idDoTexto => { setTimeout(() => globalThis.PerpetualMiner.textoDaVoz(idDoTexto), 0); }, id);
+const lancarDoPacote = ({ texto, arquivo, linha }) => {
+  const erro = new Error(texto);
+  erro.stack = `Error: ${texto}\n    at f (${chrome.runtime.getURL(arquivo)}:${linha}:5)`;
+  setTimeout(() => { throw erro; }, 0);
+};
+const quebrarNoPacote = (alvo, texto = TEXTO_DO_ERRO) => alvo.evaluate(lancarDoPacote, { texto, arquivo: ARQUIVO_DO_ERRO, linha: linhaDoErro });
 
-async function noScriptDeConteudo(page, extensao, funcao) {
+async function noScriptDeConteudo(page, extensao, expressao) {
   const sessao = await page.context().newCDPSession(page);
   const mundos = [];
   sessao.on('Runtime.executionContextCreated', ({ context }) => mundos.push(context));
   await sessao.send('Runtime.enable');
   const mundo = mundos.find(candidato => candidato.origin === `chrome-extension://${extensao.id}` && candidato.auxData?.type === 'isolated');
   expect(mundo, 'o script de conteúdo da extensão tem o seu mundo na página').toBeTruthy();
-  await sessao.send('Runtime.evaluate', { expression: `(${funcao})()`, contextId: mundo.id });
+  await sessao.send('Runtime.evaluate', { expression: expressao, contextId: mundo.id });
 }
 
 const recusarSo = (extensao, chaves) => extensao.serviceWorker.evaluate(proibidas => {
@@ -78,10 +79,9 @@ test.describe('O log recente: anel de erros', () => {
 
   test('uma promessa recusada no Painel também entra, com o nome do erro', async ({ page, extensao }) => {
     await page.goto(extensao.url('painel.html#frases'));
-    await page.evaluate(() => { setTimeout(() => globalThis.PerpetualMiner.textoDaVoz('XXX-00'), 0); });
     await page.evaluate(() => { Promise.reject(Object.assign(new RangeError('x'), { stack: `RangeError: x\n    at f (${chrome.runtime.getURL('painel/painel.js')}:7:3)` })); });
 
-    await estadoFinalEm('o anel do Painel', lerAnel(extensao), [doPacote('painel'), { contexto: 'painel', nome: 'RangeError', arquivo: 'painel/painel.js', linha: 7, vezes: 1 }]);
+    await estadoFinalEm('o anel do Painel', lerAnel(extensao), [{ contexto: 'painel', nome: 'RangeError', arquivo: 'painel/painel.js', linha: 7, vezes: 1 }]);
   });
 
   test('no script de conteúdo entra o erro da extensão e não entra o da página', async ({ page, paginas, extensao }) => {
@@ -90,7 +90,7 @@ test.describe('O log recente: anel de erros', () => {
       setTimeout(() => { throw new TypeError('quebra do site'); }, 0);
       Promise.reject(new Error('promessa do site'));
     });
-    await noScriptDeConteudo(page, extensao, () => { setTimeout(() => globalThis.PerpetualMiner.textoDaVoz('XXX-00'), 0); });
+    await noScriptDeConteudo(page, extensao, `(${lancarDoPacote})(${JSON.stringify({ texto: TEXTO_DO_ERRO, arquivo: ARQUIVO_DO_ERRO, linha: linhaDoErro })})`);
 
     await estadoFinalEm('o anel do script de conteúdo', lerAnel(extensao), [doPacote('pagina')]);
   });
@@ -158,7 +158,7 @@ test.describe('O log recente no relato', () => {
   test('o anel sai sem a mensagem na parte pública, e a mensagem filtrada vai na privada', async ({ page, extensao, fakes }) => {
     await extensao.gravarStorage({ pm_relato_consentido: true });
     await page.goto(extensao.url('painel.html#frases'));
-    await quebrarNoPacote(page, 'ana@exemplo.com');
+    await quebrarNoPacote(page, `${TEXTO_DO_ERRO} ana@exemplo.com`);
     await estadoFinalEm('o anel do Painel', lerAnel(extensao), [doPacote('painel')]);
     const [{ id, mensagem }] = await guardados(extensao);
     expect(id).toMatch(/^e-[0-9a-f]{4}$/);
@@ -173,8 +173,11 @@ test.describe('O log recente no relato', () => {
     expect(corpo.publico.ultimoErro).toBe(id);
     expect(corpo.publico.trilha).toEqual([{ haSegundos: expect.any(Number), tipo: 'tela', codigo: 'painel/frases' }]);
     expect(JSON.stringify(corpo.publico)).not.toContain('ana@');
-    expect(JSON.stringify(corpo.publico)).not.toContain(ATE_O_TEXTO_FORA_DO_CATALOGO);
-    expect(corpo.privado).toEqual({ mensagens: [{ id, mensagem: `${ATE_O_TEXTO_FORA_DO_CATALOGO}:` }] });
+    expect(JSON.stringify(corpo.publico)).not.toContain(TEXTO_DO_ERRO);
+    expect(corpo.privado.mensagens).toHaveLength(1);
+    expect(corpo.privado.mensagens[0].id).toBe(id);
+    expect(corpo.privado.mensagens[0].mensagem).toContain(TEXTO_DO_ERRO);
+    expect(corpo.privado.mensagens[0].mensagem).not.toContain('ana@');
     await estadoFinalEm('o consentimento', async () => (await extensao.lerStorage(['pm_relato_consentido'])).pm_relato_consentido, true);
   });
 });
