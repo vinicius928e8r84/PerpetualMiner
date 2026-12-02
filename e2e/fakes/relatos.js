@@ -9,9 +9,11 @@ const CONTRATO = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 're
 function criarFakeRelatos() {
   const recebidos = [];
   const fila = [];
+  let semRede = false;
 
   async function tratar(route) {
     recebidos.push({ metodo: route.request().method(), caminho: new URL(route.request().url()).pathname, corpo: route.request().postDataJSON() });
+    if (semRede) return route.abort('internetdisconnected');
     const resposta = fila.length ? fila.shift() : CONTRATO.respostas.criado;
     if (resposta.semRede) return route.abort('internetdisconnected');
     return responderJson(route, resposta.status, resposta.corpo);
@@ -30,6 +32,8 @@ function criarFakeRelatos() {
     relatosRecebidos() { return recebidos.map(relato => structuredClone(relato)); },
     responder,
     ficarSemRede() { fila.push({ semRede: true }); },
+    cortarARede() { semRede = true; },
+    devolverARede() { semRede = false; },
   };
 }
 
