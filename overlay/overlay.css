@@ -89,6 +89,14 @@
   max-width: 240px;
 }
 
+.pm-pilula--aberta.pm-pilula--erro:has(.pm-relatar) .pm-corpo {
+  max-width: min(480px, 70vw);
+}
+
+.pm-pilula--erro:has(.pm-relatar) .pm-texto {
+  max-width: 320px;
+}
+
 .pm-titulo {
   display: block;
   font-size: var(--veio-tam-apoio);

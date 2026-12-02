@@ -56,7 +56,7 @@
     {
       "resources": [
         "painel/painel.html", "bookreader/bookreader.html",
-        "veio/tokens.css", "veio/componentes.css", "veio/caixinha-de-relato.css", "overlay/overlay.css", "veio/icones/icone.svg", "veio/fontes/*.woff2"
+        "veio/tokens.css", "veio/componentes.css", "veio/componentes-formulario.css", "veio/caixinha-de-relato.css", "overlay/overlay.css", "veio/icones/icone.svg", "veio/fontes/*.woff2"
       ],
       "matches": ["<all_urls>"]
     }

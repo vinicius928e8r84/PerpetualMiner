@@ -135,7 +135,7 @@ async function montarORelatoDoVideo({ descricao, por, codigo, ambiente, video })
       janela: ambiente?.janela,
       tema: 'escuro',
     },
-    fontes: { armazenamento: await chromeGet(RelatoMontagem.CHAVES_DO_ARMAZENAMENTO) },
+    fontes: { armazenamento: await chromeGet(RelatoMontagem.CHAVES_DO_ARMAZENAMENTO), ia: { planoDoChatGPT: null } },
     video,
     agora: Date.now(),
   });

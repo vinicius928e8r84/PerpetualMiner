@@ -4,7 +4,7 @@
   const { elemento } = raiz.Veio;
   const TAG_DO_HOST = 'perpetualminer-overlay';
   const FEEDBACK_SOME_EM_MS = 3500;
-  const ESTILOS = ['veio/tokens.css', 'veio/componentes.css', 'veio/caixinha-de-relato.css', 'overlay/overlay.css'];
+  const ESTILOS = ['veio/tokens.css', 'veio/componentes.css', 'veio/componentes-formulario.css', 'veio/caixinha-de-relato.css', 'overlay/overlay.css'];
   const TECLAS_DO_PLAYER = ['keydown', 'keyup', 'keypress'];
   const PREVIA_CURTA = 32;
   const PALAVRA_PERTO_DO_COMECO = 16;
