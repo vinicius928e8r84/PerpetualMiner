@@ -8,7 +8,7 @@ Cole nos campos correspondentes da aba Práticas de privacidade (a loja pede uma
 |---|---|
 | `storage` | Guarda no navegador (`storage.local`) as frases mineradas, as configurações, os atalhos, a chave do Gemini informada pela pessoa, os 4 últimos caracteres da chave da OpenAI (a chave inteira fica na Conexão com o Anki do computador e, com conta Google, numa cópia em texto na conta, em `usuarios/{uid}/segredos/openai`) e a sessão da conta (no IndexedDB). Usa também o `storage.sync` para as marcas de exclusão de frases (só o identificador da frase e a data), que o próprio navegador sincroniza entre os computadores da pessoa. |
 | `unlimitedStorage` | O histórico de frases e os caches de vocabulário crescem com o uso contínuo e passam do limite padrão de 10 MB do armazenamento local. |
-| `alarms` | Mantém a mineração automática e seus contadores atualizados na virada do dia, inclusive nas páginas já abertas. |
+| `alarms` | Mantém a mineração automática e seus contadores atualizados na virada do dia, inclusive nas páginas já abertas, e reenvia de tempos em tempos os relatos de "Reportar bug" que ficaram guardados por falta de internet. |
 | `contextMenus` | Cria o item "Minerar com PerpetualMiner" no menu de clique direito sobre texto selecionado. |
 | `identity` | Login opcional com a conta Google (`launchWebAuthFlow`) para sincronizar as frases entre computadores. |
 | `tabs` | Encontra e foca a aba do painel da própria extensão em vez de abrir outra, lê o título da aba para nomear a fonte da frase minerada pelo menu de contexto e avisa as abas abertas quando o estado da mineração automática muda. |
