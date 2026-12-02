@@ -99,12 +99,20 @@ function manifestoSemChave(texto) {
   return Buffer.from(semChave, 'utf8');
 }
 
-function lerParaOZip(arquivo) {
-  const bytes = fs.readFileSync(path.join(RAIZ, arquivo));
-  return arquivo === 'manifest.json' ? manifestoSemChave(bytes.toString('utf8')) : bytes;
+function manifestoComVersao(texto, versao) {
+  const comVersao = texto.replace(/^([ \t]*"version"[ \t]*:[ \t]*)"[^"\n]*"/m, `$1"${versao}"`);
+  if (JSON.parse(comVersao).version !== versao) throw new Error('não consegui pôr a versão pedida no manifest do pacote');
+  return comVersao;
 }
 
-function montarZip(arquivos) {
+function lerParaOZip(arquivo, versao) {
+  const bytes = fs.readFileSync(path.join(RAIZ, arquivo));
+  if (arquivo !== 'manifest.json') return bytes;
+  const semChave = manifestoSemChave(bytes.toString('utf8'));
+  return versao ? Buffer.from(manifestoComVersao(semChave.toString('utf8'), versao), 'utf8') : semChave;
+}
+
+function montarZip(arquivos, versao) {
   const HORA_DOS_REPRODUZIVEL = 0;
   const DATA_DOS_2020_01_01 = ((2020 - 1980) << 9) | (1 << 5) | 1;
   const partes = [];
@@ -113,7 +121,7 @@ function montarZip(arquivos) {
 
   for (const arquivo of arquivos) {
     const nome = Buffer.from(arquivo, 'utf8');
-    const conteudo = lerParaOZip(arquivo);
+    const conteudo = lerParaOZip(arquivo, versao);
     const comprimido = zlib.deflateRawSync(conteudo, { level: 9 });
     const crc = crc32(conteudo);
 
@@ -146,6 +154,17 @@ function pastaDeSaida() {
   return i === -1 ? path.join(RAIZ, 'dist') : path.resolve(process.argv[i + 1]);
 }
 
+function versaoDoPacote(manifesto) {
+  const i = process.argv.indexOf('--versao');
+  if (i === -1) return manifesto.version;
+  const pedida = process.argv[i + 1] ?? '';
+  if (!VERSAO_VALIDA.test(pedida)) {
+    console.error(`--versao ${pedida}: deve ter de 1 a 4 números separados por ponto (ex.: 5.0.2)`);
+    process.exit(1);
+  }
+  return pedida;
+}
+
 function formatarTamanho(bytes) {
   return bytes < 1024 * 1024 ? `${(bytes / 1024).toFixed(1)} KB` : `${(bytes / 1024 / 1024).toFixed(2)} MB`;
 }
@@ -163,12 +182,13 @@ const verde = conferirCommitVerde({ raiz: RAIZ, modo: modoDoAmbiente() });
 if (verde.mensagem) console.error(verde.mensagem);
 if (!verde.ok) process.exit(1);
 
+const versao = versaoDoPacote(manifesto);
 const saida = pastaDeSaida();
 fs.mkdirSync(saida, { recursive: true });
-const destino = path.join(saida, `perpetualminer-${manifesto.version}.zip`);
-const zip = montarZip(arquivos);
+const destino = path.join(saida, `perpetualminer-${versao}.zip`);
+const zip = montarZip(arquivos, versao);
 fs.writeFileSync(destino, zip);
 
-console.log(`${manifesto.name} ${manifesto.version}: ${arquivos.length} arquivos`);
+console.log(`${manifesto.name} ${versao}: ${arquivos.length} arquivos`);
 for (const arquivo of arquivos) console.log(`  ${arquivo}`);
 console.log(`\n${destino}\n${formatarTamanho(zip.length)}`);

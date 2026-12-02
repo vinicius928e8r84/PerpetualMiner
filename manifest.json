@@ -24,7 +24,8 @@
     "https://firestore.googleapis.com/*",
     "https://www.googleapis.com/*",
     "https://securetoken.googleapis.com/*",
-    "https://identitytoolkit.googleapis.com/*"
+    "https://identitytoolkit.googleapis.com/*",
+    "https://relatos.perpetualminer.example/*"
   ],
   "icons": {
     "16": "veio/icones/icone-16.png",

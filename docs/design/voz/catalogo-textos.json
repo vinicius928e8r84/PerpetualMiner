@@ -980,5 +980,17 @@
   "BRG-52.chaveAParear": "Este navegador ainda não está conectado ao Anki, e é a Conexão que confere a chave. Conecte-o para conferir.",
   "ENV-24.pedindo": "Enviando o pedido",
   "ENV-24.apagado": "As frases deste Envio foram apagadas da Conexão com o Anki.",
-  "ENV-22.demora": "O Anki segue sem responder. Se ele estiver na tela de perfis, abra o perfil; se estiver sincronizando, espere a sincronização terminar. O Envio continua sozinho."
+  "ENV-22.demora": "O Anki segue sem responder. Se ele estiver na tela de perfis, abra o perfil; se estiver sincronizando, espere a sincronização terminar. O Envio continua sozinho.",
+  "REL-01.nome": "Reportar bug",
+  "REL-01.apoio": "Algo errado? Conte aqui.",
+  "REL-02.titulo": "Reportar um problema",
+  "REL-02.rotuloDoCampo": "O que aconteceu?",
+  "REL-02.dicaDoCampo": "O que aconteceu? Pode enviar em branco.",
+  "REL-02.enviar": "Enviar",
+  "REL-02.fechar": "Fechar",
+  "REL-03.consentimento": "O relato leva uma captura da tela e dados técnicos, que só o dono vê.",
+  "REL-03.entendi": "Entendi",
+  "REL-04.enviado": "Relato enviado",
+  "REL-04.ver": "Ver",
+  "REL-04.naoDeu": "Não deu para enviar agora"
 }

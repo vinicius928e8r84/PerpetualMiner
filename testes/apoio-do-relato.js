@@ -1,0 +1,13 @@
+'use strict';
+
+const ARQUIVOS_DO_RELATO = ['relato-filtro', 'mineracao-do-dia', 'ajustes-de-envio', 'atalhos', 'configuracao', 'relato-montagem'];
+
+function carregarORelato(extras = []) {
+  globalThis.PerpetualMiner = {};
+  globalThis.chrome = { storage: { local: { get() {}, set() {} }, onChanged: { addListener() {} } } };
+  globalThis.PerpetualMiner.textoDaVoz = id => id;
+  for (const arquivo of [...ARQUIVOS_DO_RELATO, ...extras]) require(`../lib/${arquivo}.js`);
+  return globalThis.PerpetualMiner;
+}
+
+module.exports = { carregarORelato };

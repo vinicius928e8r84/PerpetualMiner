@@ -110,6 +110,21 @@ assert(!('key' in manifestoDoZip), 'o manifest dentro do zip não pode ter "key"
 const { key, ...restoDoRepo } = manifestoDoRepo;
 assert.deepStrictEqual(manifestoDoZip, restoDoRepo, 'o manifest do zip só pode diferir pela "key"');
 
+{
+  const pasta = path.join(saida, 'com-versao');
+  const comVersao = spawnSync('node', ['scripts/empacotar-extensao.mjs', '--saida', pasta, '--versao', '99.1.2'], { encoding: 'utf8', env: { ...process.env, PM_COMMIT_VERDE: 'ignorar' } });
+  assert.strictEqual(comVersao.status, 0, comVersao.stderr);
+  const zipComVersao = fs.readFileSync(path.join(pasta, 'perpetualminer-99.1.2.zip'));
+  const { version: versaoDoZip, ...restoComVersao } = JSON.parse(lerDoZip(zipComVersao, 'manifest.json'));
+  const { version: _versaoDoRepo, ...restoSemVersao } = restoDoRepo;
+  assert.strictEqual(versaoDoZip, '99.1.2', '--versao é a versão do manifest dentro do zip');
+  assert.deepStrictEqual(restoComVersao, restoSemVersao, '--versao não muda mais nada no manifest');
+  const invalida = spawnSync('node', ['scripts/empacotar-extensao.mjs', '--saida', path.join(saida, 'versao-ruim'), '--versao', 'abc'], { encoding: 'utf8', env: { ...process.env, PM_COMMIT_VERDE: 'ignorar' } });
+  assert.strictEqual(invalida.status, 1);
+  assert(/--versao abc: deve ter de 1 a 4 números/.test(invalida.stderr), invalida.stderr);
+  assert(!fs.existsSync(path.join(saida, 'versao-ruim')), 'versão inválida não escreve pacote');
+}
+
 const ARQUIVO_DA_CONEXAO = 'conexao/perpetualminer.ankiaddon';
 assert(arquivos.includes(ARQUIVO_DA_CONEXAO), `falta ${ARQUIVO_DA_CONEXAO} no pacote da loja`);
 const arquivoDaConexao = lerBytesDoZip(zip, ARQUIVO_DA_CONEXAO);

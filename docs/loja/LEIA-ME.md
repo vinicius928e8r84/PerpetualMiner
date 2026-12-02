@@ -24,3 +24,5 @@ node loja/validar.js
 ```
 
 O gerador (`e2e/loja/gerar-imagens.spec.js`) abre a extensão desempacotada no Chromium, com a rede falsificada, e escreve aqui. O `validar.js` confere tamanho e ausência de alfa de cada arquivo e se a tabela acima bate com `e2e/loja/imagens.js`, onde ficam os nomes, tamanhos e campos. O gerador fica fora de `e2e/tests`, então o `npm test` não regera as imagens.
+
+A publicação diária do pacote (as regras, os segredos e como obtê-los) está em [publicacao.md](publicacao.md).
