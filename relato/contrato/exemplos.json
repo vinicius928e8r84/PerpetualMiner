@@ -1,0 +1,45 @@
+{
+  "pedido": {
+    "metodo": "POST",
+    "caminho": "/relatos",
+    "corpo": {
+      "formato": 1,
+      "instalacao": "11111111-2222-4333-8444-555555555555",
+      "publico": {
+        "versao": "5.0.1",
+        "navegador": { "chrome": 131, "sistema": "Windows" },
+        "idioma": "pt-BR",
+        "janela": { "largura": 1366, "altura": 768 },
+        "tema": "escuro",
+        "tela": "painel/frases",
+        "por": "lugar-fixo",
+        "mineracaoAutomatica": {
+          "en": { "ligada": true, "hoje": 7, "limite": 30 },
+          "ru": { "ligada": false, "hoje": 0, "limite": 20 },
+          "ultimoEvento": { "quando": "2026-12-02T14:04Z", "acao": "skip", "motivo": "too_short", "idioma": "en" }
+        },
+        "boasVindas": { "passo": "ia", "terminou": false, "jaConectouAoAnki": true },
+        "conexao": { "respondeu": true, "versao": "1.4.0", "pareada": true, "perfilEscolhido": true },
+        "envio": { "etapa": "wait_anki", "terminouComo": "em_parte", "cartoes": 3, "falhas": 1, "codigos": ["anki_write_failed"] },
+        "ajustesDeEnvio": {
+          "en": { "nivel": "intermediario", "imagens": "gerada-por-ia", "vozDaPalavra": "com", "vozDaFrase": "co.uk", "reserva": "nenhuma", "frente": "lacuna" },
+          "ru": { "nivel": "iniciante", "imagens": "foto-real", "vozDaPalavra": "ru", "vozDaFrase": "ru", "reserva": "openai", "frente": "frase_com_audio" }
+        },
+        "ia": { "modo": "chave-da-openai", "geminiConfigurado": true },
+        "conta": { "entrou": true, "sync": { "estado": "parcial", "codigo": "quota" } },
+        "atalhos": { "legenda": "Alt+S", "selecao": null },
+        "hora": "2026-12-02T14:05Z"
+      },
+      "privado": {},
+      "descricao": "A legenda sumiu depois do anúncio."
+    }
+  },
+  "respostas": {
+    "criado": { "status": 201, "corpo": { "issue": 123, "url": "https://github.com/exemplo/PerpetualMiner/issues/123" } },
+    "repetido": { "status": 200, "corpo": { "issue": 123, "url": "https://github.com/exemplo/PerpetualMiner/issues/123", "repetido": true } },
+    "emRevisao": { "status": 202, "corpo": { "emRevisao": true } },
+    "formato": { "status": 400, "corpo": { "erro": "formato" } },
+    "limite": { "status": 429, "corpo": { "tentarDepoisDe": 3600 } },
+    "indisponivel": { "status": 503, "corpo": null }
+  }
+}
