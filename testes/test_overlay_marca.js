@@ -34,6 +34,7 @@ class OverlayDeTeste {
     this.contexto.globalThis = this.contexto;
     this.rodar('veio/componentes.js');
     this.contexto.PerpetualMiner.Atalhos = { digitandoNumCampo: () => false };
+    this.contexto.PerpetualMiner.textoDaVoz = id => id;
     this.rodar('overlay/overlay.js');
     this.Overlay = this.contexto.PerpetualMiner.Overlay;
     this.player = this.documento.createElement('div');

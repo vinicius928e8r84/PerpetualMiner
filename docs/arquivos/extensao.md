@@ -63,6 +63,7 @@ A regra `indice-de-arquivos` exige uma linha, aqui ou em [testes-e-ferramentas.m
 | `lib/auto-recarregar.js` | Reloads an unpacked extension when its files change. |
 | `lib/relato-filtro.js` | The filter of the free text of a relato (Reportar bug): takes out (does not mask) addresses, e-mails, paths, keys and long runs, and cuts at 2,000 characters. |
 | `lib/relato-montagem.js` | The closed list of what a relato carries on its own (public part) and the one place that knows it; copies field by field, never a whole stored object (ADR 0061). |
+| `lib/relato-do-video.js` | What a relato made on the video carries (content script side): the clean address (no `?`/`#`, only the video id of known players), the caption's shape (tags, classes, attribute names, no text), time, Frase; the public/private parts `RelatoMontagem` then filters. |
 | `lib/relato-gravado.js` | The installation identifier (random, created once, never tied to the account) and the one-time consent of the relato, in the local storage. |
 | `lib/relato-envio.js` | The client of the relato Worker: the address as a constant (provisional domain), `POST /relatos`, and each answer of the contract read into a result. |
 | `veio/caixinha-de-relato.js` + `veio/caixinha-de-relato.css` | The relato box as a Veio component: one optional field, one Enviar button, the one-time consent line, Ctrl+Enter and Esc (the key is never written). |

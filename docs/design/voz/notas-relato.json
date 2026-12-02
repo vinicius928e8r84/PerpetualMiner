@@ -26,5 +26,12 @@
     "hoje": "(não existe)",
     "marca": "novo",
     "nota": "Um aviso curto depois de Enviar. Relato enviado, com Ver (abre a issue pública, só quando há uma); Não deu para enviar agora, para qualquer falha (sem rede, limite, intermediário fora). Guardar e reenviar é a fatia seguinte (#972)."
+  },
+  "REL-05": {
+    "estado": "O Reportar no vídeo",
+    "categoria": "rotulo",
+    "hoje": "(não existe)",
+    "marca": "novo",
+    "nota": "Dois nomes do círculo com o inseto no overlay do vídeo. \"Reportar\" é o botão dentro do aviso de falha (MIN-03, MIN-04 e os outros). \"Frase errada? Reportar\" é o nome do círculo logo depois de minerar, enquanto o aviso de Frase minerada está na tela; com o mouse sobre o botão de minerar o círculo diz só o nome fixo (REL-01.nome)."
   }
 }

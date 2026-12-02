@@ -992,5 +992,7 @@
   "REL-03.entendi": "Entendi",
   "REL-04.enviado": "Relato enviado",
   "REL-04.ver": "Ver",
-  "REL-04.naoDeu": "Não deu para enviar agora"
+  "REL-04.naoDeu": "Não deu para enviar agora",
+  "REL-05.reportar": "Reportar",
+  "REL-05.fraseErrada": "Frase errada? Reportar"
 }
