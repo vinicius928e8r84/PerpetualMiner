@@ -1,6 +1,8 @@
 'use strict';
 
 const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
 
 globalThis.PerpetualMiner = {};
 require('../lib/relato-filtro.js');
@@ -12,23 +14,10 @@ const dito = (entrada, esperado, tirou) => {
   assert.strictEqual(saida.tirouAlgo, tirou, `tirouAlgo de ${JSON.stringify(entrada)}`);
 };
 
-dito('', '', false);
-dito('   ', '', false);
+const { filtro: CASOS } = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'relato', 'contrato', 'exemplos-do-filtro.json'), 'utf8'));
+assert(CASOS.length >= 16, 'o contrato do filtro tem os casos');
+for (const caso of CASOS) dito(caso.entrada, caso.texto, caso.tirouAlgo);
 dito(undefined, '', false);
-dito('A legenda sumiu depois do anúncio.', 'A legenda sumiu depois do anúncio.', false);
-dito('Pode ser e/ou ele/ela, 50% das vezes.', 'Pode ser e/ou ele/ela, 50% das vezes.', false);
-dito('Abri https://exemplo.com/video?v=1 e travou', 'Abri e travou', true);
-dito('Veja (www.exemplo.com) agora', 'Veja agora', true);
-dito('exemplo.com/caminho some', 'some', true);
-dito('Escrevi para ana@exemplo.com e para @dono', 'Escrevi para e para', true);
-dito('Erro em chrome-extension://abcdefghijklmnop/lib/x.js:10', 'Erro em', true);
-dito('Está em C:\\pasta\\x.txt e em /srv/dados/x.txt e em ~/x', 'Está em e em e em', true);
-dito('Minha chave é sk-abcdefgh12345678 e AIzaSyABCDEFGHIJ', 'Minha chave é e', true);
-dito('linha 1\n\n\n\nlinha 2', 'linha 1\n\nlinha 2', false);
-dito('ＡＢＣ＠ｅｘ.com ficou', 'ficou', true);
-dito('a\u200B@\u200Bb ficou', 'ficou', true);
-dito('x'.repeat(LIMITE_DE_UMA_PALAVRA + 1), '', true);
-dito('x'.repeat(LIMITE_DE_UMA_PALAVRA), 'x'.repeat(LIMITE_DE_UMA_PALAVRA), false);
 
 const comTudo = filtrar(`${'palavra '.repeat(400)}`);
 assert.strictEqual([...comTudo.texto].length <= LIMITE_DA_DESCRICAO, true, 'a descrição é cortada em 2.000 caracteres');

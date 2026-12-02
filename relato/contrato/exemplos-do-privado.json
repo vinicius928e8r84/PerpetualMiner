@@ -1,0 +1,193 @@
+{
+  "pedidoCompleto": {
+    "metodo": "POST",
+    "caminho": "/relatos",
+    "corpo": {
+      "formato": 1,
+      "instalacao": "11111111-2222-4333-8444-555555555555",
+      "publico": {
+        "versao": "5.0.1",
+        "navegador": {
+          "chrome": 131,
+          "sistema": "Windows"
+        },
+        "idioma": "pt-BR",
+        "janela": {
+          "largura": 1366,
+          "altura": 768
+        },
+        "tema": "escuro",
+        "tela": "overlay",
+        "por": "frase-errada",
+        "mineracaoAutomatica": {
+          "en": {
+            "ligada": true,
+            "hoje": 7,
+            "limite": 30
+          },
+          "ru": {
+            "ligada": false,
+            "hoje": 0,
+            "limite": 20
+          },
+          "ultimoEvento": {
+            "quando": "2026-12-02T14:04Z",
+            "acao": "skip",
+            "motivo": "too_short",
+            "idioma": "en"
+          }
+        },
+        "boasVindas": {
+          "passo": "ia",
+          "terminou": false,
+          "jaConectouAoAnki": true
+        },
+        "conexao": {
+          "respondeu": true,
+          "versao": "1.4.0",
+          "pareada": true,
+          "perfilEscolhido": true
+        },
+        "envio": {
+          "etapa": "wait_anki",
+          "terminouComo": "em_parte",
+          "cartoes": 3,
+          "falhas": 1,
+          "codigos": [
+            "anki_write_failed"
+          ]
+        },
+        "ajustesDeEnvio": {
+          "en": {
+            "nivel": "intermediario",
+            "imagens": "gerada-por-ia",
+            "vozDaPalavra": "com",
+            "vozDaFrase": "co.uk",
+            "reserva": "nenhuma",
+            "frente": "lacuna"
+          },
+          "ru": {
+            "nivel": "iniciante",
+            "imagens": "foto-real",
+            "vozDaPalavra": "ru",
+            "vozDaFrase": "ru",
+            "reserva": "openai",
+            "frente": "frase_com_audio"
+          }
+        },
+        "ia": {
+          "modo": "chave-da-openai",
+          "geminiConfigurado": true
+        },
+        "conta": {
+          "entrou": true,
+          "sync": {
+            "estado": "parcial",
+            "codigo": "quota"
+          }
+        },
+        "atalhos": {
+          "legenda": "Alt+S",
+          "selecao": null
+        },
+        "hora": "2026-12-02T14:05Z",
+        "codigo": "MIN-03",
+        "trilha": [
+          {
+            "ha": 42,
+            "tipo": "tela",
+            "codigo": "painel/frases"
+          },
+          {
+            "ha": 8,
+            "tipo": "acao",
+            "codigo": "MINERAR",
+            "resultado": "falhou"
+          },
+          {
+            "ha": 8,
+            "tipo": "mensagem",
+            "codigo": "MIN-03"
+          }
+        ],
+        "erros": [
+          {
+            "contexto": "service-worker",
+            "nome": "TypeError",
+            "arquivo": "background.js",
+            "linha": 412,
+            "vezes": 3,
+            "quando": "2026-12-02T14:03Z"
+          }
+        ],
+        "idDoUltimoErro": "e-7f3a",
+        "fila": 0,
+        "video": {
+          "fonte": "netflix",
+          "leitor": "tabela",
+          "haVideo": true,
+          "videos": 1,
+          "telaCheia": true,
+          "tocando": false,
+          "idiomaDaCaptura": "en",
+          "ultimaTentativa": "MIN-03",
+          "botao": "no-player",
+          "tentado": {
+            "tabela": true,
+            "haviaTrack": false,
+            "candidatosVisuais": 0
+          }
+        },
+        "frase": {
+          "fonte": "netflix",
+          "idioma": "en",
+          "palavra": "auto",
+          "estado": "pendente",
+          "termos": 2
+        }
+      },
+      "privado": {
+        "captura": "data:image/jpeg;base64,/9j/4AcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBw==",
+        "anexos": [
+          "data:image/png;base64,iVBORwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBw==",
+          "data:image/webp;base64,UklGRgcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBw=="
+        ],
+        "endereco": "https://www.netflix.com/watch/80100172",
+        "legenda": {
+          "texto": "I would not have said that.",
+          "forma": [
+            {
+              "tag": "span",
+              "classes": [
+                "player-timedtext-text-container"
+              ],
+              "atributos": [
+                "style"
+              ]
+            }
+          ]
+        },
+        "tempoDoVideo": {
+          "atual": 1234.5,
+          "duracao": 3600
+        },
+        "ultimaTentativaDeMinerar": "Não deu para guardar a linha.",
+        "frase": {
+          "texto": "I would not have said that.",
+          "palavras": [
+            "said"
+          ],
+          "contexto": {
+            "fonte": "Netflix",
+            "titulo": "Um título",
+            "detalhe": "T1:E3"
+          }
+        },
+        "mensagensDosErros": [
+          "Cannot read properties of undefined (reading \"texto\")"
+        ]
+      },
+      "descricao": "A legenda sumiu depois do anúncio."
+    }
+  }
+}

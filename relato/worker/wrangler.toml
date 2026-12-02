@@ -1,0 +1,24 @@
+name = "perpetualminer-relato"
+main = "src/index.mjs"
+compatibility_date = "2026-12-01"
+
+routes = [{ pattern = "relato.perpetualminer.com", custom_domain = true }]
+
+[vars]
+REPO_PUBLICO = "vinicius928e8r84/PerpetualMiner"
+REPO_PRIVADO = "vinicius928e8r84/PerpetualMiner-relatos"
+MODELO_DE_TITULO = "@cf/meta/llama-3.1-8b-instruct"
+
+[ai]
+binding = "AI"
+
+[[durable_objects.bindings]]
+name = "ESTADO"
+class_name = "EstadoDoRelato"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["EstadoDoRelato"]
+
+[observability]
+enabled = false
