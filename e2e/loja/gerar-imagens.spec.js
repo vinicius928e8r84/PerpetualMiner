@@ -134,6 +134,14 @@ test('captura 5: popup da barra com a mineração automática do dia', async ({ 
   await salvar(page, IMAGENS.captura5);
 });
 
+test('promoção grande 1400x560 sobre o fundo do tema', async ({ page, paginas }) => {
+  await page.setViewportSize({ width: IMAGENS.promoGrande.largura, height: IMAGENS.promoGrande.altura });
+  await page.goto(paginas.url('loja-promo-grande.html'));
+  await expect(page.locator('img')).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  await salvar(page, IMAGENS.promoGrande);
+});
+
 test('promoção pequena 440x280 e ícone 128 sobre o fundo do tema', async ({ page, paginas }) => {
   await page.setViewportSize({ width: IMAGENS.promo.largura, height: IMAGENS.promo.altura });
   await page.goto(paginas.url('loja-promo.html'));
