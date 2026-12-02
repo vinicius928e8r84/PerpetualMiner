@@ -40,7 +40,11 @@ function carregarAConfiguracao(gravado = {}) {
     },
   });
   vm.runInContext(lerDaLib('configuracao.js'), contexto);
-  contexto.PerpetualMiner.Configuracao.acompanhar(retrato => retratos.push(comoValor(retrato.estado)));
+  const passos = [];
+  contexto.PerpetualMiner.Configuracao.acompanhar(retrato => {
+    retratos.push(comoValor(retrato.estado));
+    passos.push([retrato.passoQueFalta, retrato.enderecoParaContinuar]);
+  });
   const avisar = (mudancas, area = 'local') => {
     for (const ouvinte of aoMudarOStorage) ouvinte(mudancas, area);
   };
@@ -53,7 +57,7 @@ function carregarAConfiguracao(gravado = {}) {
     }
     avisar(mudancas, area);
   };
-  return { retratos, avisar, mudar, noDisco, CHAVE_DO_NIVEL: contexto.PerpetualMiner.AjustesDeEnvio.CHAVE };
+  return { retratos, passos, avisar, mudar, noDisco, CHAVE_DO_NIVEL: contexto.PerpetualMiner.AjustesDeEnvio.CHAVE };
 }
 
 const ESTADO_SEM_NADA_GRAVADO = {
@@ -112,6 +116,14 @@ const LEITURAS = [
     progresso: { agoraNao: [], concluida: false },
   }],
 ];
+
+function oPassoQueFaltaVaiNoRetrato() {
+  const semNada = carregarAConfiguracao({});
+  assert.deepStrictEqual(semNada.passos.at(-1), ['minerar', '#boas-vindas/minerar'], 'sem nada gravado falta o primeiro passo');
+  const comFrase = carregarAConfiguracao({ frases: [{ id: 1 }] });
+  assert.notStrictEqual(comFrase.passos.at(-1)[0], 'minerar', 'com uma Frase o primeiro passo já foi');
+  assert.strictEqual(comFrase.passos.at(-1)[1], `#boas-vindas/${comFrase.passos.at(-1)[0]}`);
+}
 
 function cadaChaveGravadaChegaAoEstadoAoAbrir() {
   for (const [nome, gravado, muda] of LEITURAS) {
@@ -190,6 +202,7 @@ function aContaComOutraChaveAvisaDuasVezes() {
 }
 
 cadaChaveGravadaChegaAoEstadoAoAbrir();
+oPassoQueFaltaVaiNoRetrato();
 soOQueMudouNoStorageMudaNoEstado();
 aMudancaForaDoStorageLocalNaoConta();
 aContaNovaELidaDoStorage();

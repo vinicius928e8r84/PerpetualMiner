@@ -1,12 +1,16 @@
 'use strict';
 
 (function (raiz) {
-  const { textoDaVoz, Veio, CaixinhaDeRelato, RelatoGravado, RelatoMontagem, RelatoEnvio, Shell, Conta, ConexaoAnki } = raiz;
+  const { textoDaVoz, Veio, CaixinhaDeRelato, RelatoGravado, RelatoMontagem, RelatoEnvio, Shell, Conta, ConexaoAnki, Configuracao, ConversaComOAnki, PedidoAoAnki } = raiz;
   const { RESULTADO } = RelatoEnvio;
   const { SITUACAO } = ConexaoAnki;
 
   const gravado = RelatoGravado.criar(chrome.storage.local);
   const mensageiro = RelatoEnvio.criar();
+  const PRAZO_DO_PLANO_MS = 2000;
+
+  let passoDaBoasVindas = null;
+  Configuracao.acompanhar(retrato => { passoDaBoasVindas = retrato.passoQueFalta; });
 
   const textosDaCaixinha = () => ({
     titulo: textoDaVoz('REL-02.titulo'),
@@ -50,12 +54,28 @@
   function doEnvio(armazenamento) {
     const envios = armazenamento.pm_envio?.envios;
     if (!Array.isArray(envios) || !envios.length) return null;
-    return { etapa: null, terminouComo: null, cartoes: envios.length, falhas: null, codigos: [] };
+    const cartoes = envios.reduce((soma, { ids }) => soma + (Array.isArray(ids) ? ids.length : 0), 0);
+    return { etapa: null, terminouComo: null, cartoes, falhas: null, codigos: [] };
+  }
+
+  async function daIA() {
+    const situacao = ConexaoAnki.situacao();
+    if (situacao === SITUACAO.CONECTANDO) return { planoDoChatGPT: null };
+    if (situacao !== SITUACAO.LIGADA) return { planoDoChatGPT: false };
+    const { status, dados } = await ConversaComOAnki.pedir(PedidoAoAnki.estadoDoChatGPT(), { prazoMs: PRAZO_DO_PLANO_MS });
+    return { planoDoChatGPT: status === 200 && typeof dados?.conectada === 'boolean' ? dados.conectada : null };
   }
 
   async function lerAsFontes() {
     const armazenamento = await chrome.storage.local.get(RelatoMontagem.CHAVES_DO_ARMAZENAMENTO);
-    return { armazenamento, conexao: daConexao(), envio: doEnvio(armazenamento), sync: Conta.sincronizacaoAtual() };
+    return {
+      armazenamento,
+      conexao: daConexao(),
+      envio: doEnvio(armazenamento),
+      sync: Conta.sincronizacaoAtual(),
+      boasVindas: { passo: passoDaBoasVindas },
+      ia: await daIA(),
+    };
   }
 
   async function montarORelato(descricao) {
@@ -81,7 +101,11 @@
   }
 
   async function enviar(descricao) {
-    avisarDoResultado(await mensageiro.enviar(await montarORelato(descricao)));
+    try {
+      avisarDoResultado(await mensageiro.enviar(await montarORelato(descricao)));
+    } catch {
+      avisarDoResultado({ resultado: RESULTADO.INDISPONIVEL });
+    }
   }
 
   async function abrir() {

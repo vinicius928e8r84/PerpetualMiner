@@ -113,6 +113,38 @@ test.describe('Reportar bug no Painel', () => {
     await estadoFinal(extensao, { pm_instalacao: instalacao });
   });
 
+  test('o Envio conta Cartões, a Boas-vindas diz o passo e a IA diz o plano do ChatGPT', async ({ page, extensao, fakes }) => {
+    await jaConsentiu(extensao);
+    fakes.chatgpt.definir('conectada');
+    await extensao.gravarStorage({
+      pm_plano_do_chatgpt_avisado: true,
+      pm_envio: { envios: [{ id: 'a', lang: 'en', ids: [1, 2, 3], jobId: null, criadoEm: 1, falhaAoCriar: null }, { id: 'b', lang: 'ru', ids: [4], jobId: null, criadoEm: 1, falhaAoCriar: null }] },
+    });
+    await abrirOPainel(page, extensao);
+    await abrirACaixinha(page);
+    await enviar(page).click();
+
+    await expect.poll(() => fakes.relatos.relatosRecebidos()).toHaveLength(1);
+    const [{ corpo }] = fakes.relatos.relatosRecebidos();
+    expect(corpo.publico.envio.cartoes).toBe(4);
+    expect(corpo.publico.boasVindas.passo).toBe('minerar');
+    expect(corpo.publico.ia.modo).toBe('plano-do-chatgpt');
+    await estadoFinal(extensao, { pm_relato_consentido: true });
+  });
+
+  test('se o relato falha antes de sair, a pessoa vê "Não deu para enviar agora" e nada chega ao Worker', async ({ page, extensao, fakes }) => {
+    await jaConsentiu(extensao);
+    await abrirOPainel(page, extensao);
+    await abrirACaixinha(page);
+    await page.evaluate(() => { chrome.storage.local.get = () => Promise.reject(new Error('armazenamento fora do ar')); });
+    await enviar(page).click();
+
+    await expect(page.locator('.veio-toast', { hasText: 'Não deu para enviar agora' })).toBeVisible();
+    await expect(caixinha(page)).toHaveCount(0);
+    expect(fakes.relatos.relatosRecebidos()).toEqual([]);
+    await estadoFinal(extensao, { pm_relato_consentido: true });
+  });
+
   test('a descrição sai filtrada e nada pessoal do armazenamento vai junto', async ({ page, extensao, fakes }) => {
     await jaConsentiu(extensao);
     await extensao.semearSessao({ uid: 'uid-da-ana', email: 'ana.souza@example.com', displayName: 'Ana Souza' });

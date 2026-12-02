@@ -105,6 +105,7 @@ assert.strictEqual(montar({ origem: { tela: 'painel/frases', por: 'qualquer' } }
 assert.strictEqual(montar({ origem: { ...ORIGEM, codigo: 'MIN-03' } }).publico.codigo, 'MIN-03');
 assert.strictEqual('codigo' in montar({ origem: { ...ORIGEM, codigo: 'Frase minerada: texto' } }).publico, false, 'só um código da Voz vira código');
 assert.strictEqual(montar({ fontes: { ia: { planoDoChatGPT: true } } }).publico.ia.modo, 'plano-do-chatgpt');
+assert.strictEqual(montar({ fontes: { ia: { planoDoChatGPT: null } } }).publico.ia.modo, null, 'sem saber se o plano está em uso, o modo vai como desconhecido e não como um valor errado');
 assert.strictEqual(montar({ ambiente: { ...AMBIENTE, agente: 'Mozilla/5.0 (X11; Linux x86_64) Chrome/99.0.1 Safari/537.36 ana@example.com' } }).publico.navegador.sistema, 'Linux');
 assert.strictEqual(montar({ ambiente: { ...AMBIENTE, idioma: 'ana@example.com', versao: 'a@b' } }).publico.idioma, null);
 
