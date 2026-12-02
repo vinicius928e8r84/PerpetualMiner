@@ -37,9 +37,12 @@ assert.strictEqual(contrato.pedido.metodo, 'POST');
 assert.strictEqual(contrato.pedido.caminho, RelatoEnvio.CAMINHO);
 assert.strictEqual(exemplo.formato, RelatoMontagem.FORMATO);
 
+const ISSUE = 'https://github.com/exemplo/PerpetualMiner/issues/123';
+const enviado = repetido => ({ resultado: RESULTADO.ENVIADO, url: ISSUE, repetido });
+
 const ESPERADO = {
-  criado: { resultado: RESULTADO.ENVIADO, url: 'https://github.com/exemplo/PerpetualMiner/issues/123', repetido: false },
-  repetido: { resultado: RESULTADO.ENVIADO, url: 'https://github.com/exemplo/PerpetualMiner/issues/123', repetido: true },
+  criado: enviado(false),
+  repetido: enviado(true),
   emRevisao: { resultado: RESULTADO.EM_REVISAO },
   formato: { resultado: RESULTADO.RECUSADO },
   limite: { resultado: RESULTADO.LIMITE, tentarDepoisDe: 3600 },
@@ -56,15 +59,17 @@ assert.deepStrictEqual(Object.keys(contrato.respostas).sort(), Object.keys(ESPER
     };
     const dito = await RelatoEnvio.criar({ buscar, endereco: 'https://relatos.exemplo.test' }).enviar(exemplo);
     assert.deepStrictEqual(dito, ESPERADO[nome], `a resposta ${nome} (${status})`);
-    assert.strictEqual(pedidos[0].endereco, 'https://relatos.exemplo.test/relatos');
-    assert.strictEqual(pedidos[0].opcoes.method, 'POST');
-    assert.strictEqual(pedidos[0].opcoes.credentials, 'omit');
-    assert.deepStrictEqual(JSON.parse(pedidos[0].opcoes.body), exemplo);
+    const { endereco, opcoes } = pedidos[0];
+    assert.deepStrictEqual(
+      { endereco, method: opcoes.method, credentials: opcoes.credentials, body: JSON.parse(opcoes.body) },
+      { endereco: 'https://relatos.exemplo.test/relatos', method: 'POST', credentials: 'omit', body: exemplo },
+    );
   }
 
-  const semRede = await RelatoEnvio.criar({ buscar: async () => { throw new TypeError('Failed to fetch'); } }).enviar(exemplo);
+  const enviarCom = buscar => RelatoEnvio.criar({ buscar }).enviar(exemplo);
+  const semRede = await enviarCom(async () => { throw new TypeError('Failed to fetch'); });
   assert.deepStrictEqual(semRede, { resultado: RESULTADO.INDISPONIVEL }, 'sem rede');
-  const deOutroLugar = await RelatoEnvio.criar({ buscar: async () => ({ status: 201, json: async () => ({ issue: 1, url: 'https://exemplo.test/x' }) }) }).enviar(exemplo);
+  const deOutroLugar = await enviarCom(async () => ({ status: 201, json: async () => ({ issue: 1, url: 'https://exemplo.test/x' }) }));
   assert.strictEqual(deOutroLugar.url, null, 'só um endereço do GitHub vira link');
 
   console.log('ok: o contrato do relato tem um exemplo de cada resposta e a extensão o entende');
