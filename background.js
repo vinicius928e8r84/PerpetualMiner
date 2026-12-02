@@ -1,6 +1,6 @@
 'use strict';
 
-importScripts('lib/voz/catalogo.js', 'lib/voz/catalogo-configuracoes.js', 'lib/voz/catalogo-anki.js', 'lib/voz/catalogo-boas-vindas.js', 'lib/voz/catalogo-envio.js', 'lib/voz/texto.js', 'lib/idioma.js', 'lib/mineracao.js', 'lib/ajustes-de-envio.js', 'lib/mineracao-do-dia.js', 'lib/vocabulario-da-mineracao.js', 'lib/palavras-frequentes-en.js', 'lib/palavras-frequentes-ru.js', 'lib/palavras-frequentes.js', 'lib/palavras-gramaticais.js', 'lib/palavra-em-duvida.js', 'lib/palavra-automatica.js', 'lib/mineracao-automatica-decisao.js', 'lib/pedido-ao-anki.js', 'lib/termos-da-linha.js', 'lib/pareamento.js', 'lib/envio-gravado.js', 'lib/apagar-frases-pendente.js', 'lib/historico.js', 'lib/nuvem-do-firestore.js', 'lib/sincronizacao.js');
+importScripts('lib/voz/catalogo.js', 'lib/voz/catalogo-configuracoes.js', 'lib/voz/catalogo-anki.js', 'lib/voz/catalogo-boas-vindas.js', 'lib/voz/catalogo-envio.js', 'lib/voz/texto.js', 'lib/idioma.js', 'lib/mineracao.js', 'lib/ajustes-de-envio.js', 'lib/mineracao-do-dia.js', 'lib/vocabulario-da-mineracao.js', 'lib/palavras-frequentes-en.js', 'lib/palavras-frequentes-ru.js', 'lib/palavras-frequentes.js', 'lib/palavras-gramaticais.js', 'lib/palavra-em-duvida.js', 'lib/palavra-automatica.js', 'lib/mineracao-automatica-decisao.js', 'lib/pedido-ao-anki.js', 'lib/termos-da-linha.js', 'lib/pareamento.js', 'lib/envio-gravado.js', 'lib/apagar-frases-pendente.js', 'lib/historico.js', 'lib/nuvem-do-firestore.js', 'lib/sincronizacao.js', 'lib/relato-envio.js', 'lib/relato-fila.js');
 const { textoDaVoz, detectarIdioma, idiomaDe, IDIOMAS, MineracaoDoDia, Mineracao, MineracaoAutomatica, VocabularioDaMineracao, PalavraAutomatica, AjustesDeEnvio, TermosDaLinha, ConversaComOAnki, Sincronizacao } = PerpetualMiner;
 
 if (chrome.storage.local.setAccessLevel) {
@@ -118,7 +118,15 @@ function atenderCandidataDaMineracaoAutomatica(request, remetente, responder) {
   return true;
 }
 
+let relatoFila = null;
+
+function atenderORelato(request, remetente, responder) {
+  return relatoFila.atender(request, remetente, responder);
+}
+
 const ATENDENTES_DE_MENSAGEM = Object.freeze({
+  [PerpetualMiner.RelatoFila.MENSAGEM.ENVIAR]: { atender: atenderORelato },
+  [PerpetualMiner.RelatoFila.MENSAGEM.TENTAR_AGORA]: { atender: atenderORelato },
   COPIAR_NO_FRAME_DE_CIMA: { soDeUmaAba: true, atender: copiarNoFrameDeCima },
   HA_VIDEO_EM_OUTRO_FRAME: { soDeUmaAba: true, atender: haVideoEmOutroFrame },
   MINERAR: { atender: minerarDoPedido },
@@ -298,6 +306,7 @@ chrome.storage.onChanged.addListener((changes, area) => {
 agendarViradaDoDia();
 atualizarBadgeDaToolbar();
 PerpetualMiner.ApagarFrasesPendente.ligar({ chrome });
+relatoFila = PerpetualMiner.RelatoFila.ligar({ chrome });
 
 function chromeGet(defaults) {
   return new Promise(resolve => chrome.storage.local.get(defaults, resolve));
