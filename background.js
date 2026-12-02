@@ -1,7 +1,7 @@
 'use strict';
 
-importScripts('lib/voz/catalogo.js', 'lib/voz/catalogo-configuracoes.js', 'lib/voz/catalogo-anki.js', 'lib/voz/catalogo-boas-vindas.js', 'lib/voz/catalogo-envio.js', 'lib/voz/texto.js', 'lib/idioma.js', 'lib/mineracao.js', 'lib/ajustes-de-envio.js', 'lib/mineracao-do-dia.js', 'lib/vocabulario-da-mineracao.js', 'lib/palavras-frequentes-en.js', 'lib/palavras-frequentes-ru.js', 'lib/palavras-frequentes.js', 'lib/palavras-gramaticais.js', 'lib/palavra-em-duvida.js', 'lib/palavra-automatica.js', 'lib/mineracao-automatica-decisao.js', 'lib/pedido-ao-anki.js', 'lib/termos-da-linha.js', 'lib/pareamento.js', 'lib/envio-gravado.js', 'lib/apagar-frases-pendente.js', 'lib/historico.js', 'lib/nuvem-do-firestore.js', 'lib/sincronizacao.js');
-const { textoDaVoz, detectarIdioma, idiomaDe, IDIOMAS, MineracaoDoDia, Mineracao, MineracaoAutomatica, VocabularioDaMineracao, PalavraAutomatica, AjustesDeEnvio, TermosDaLinha, ConversaComOAnki, Sincronizacao } = PerpetualMiner;
+importScripts('lib/log-recente.js', 'lib/log-recente-gravado.js', 'lib/log-recente-do-contexto.js', 'lib/voz/catalogo.js', 'lib/voz/catalogo-configuracoes.js', 'lib/voz/catalogo-anki.js', 'lib/voz/catalogo-boas-vindas.js', 'lib/voz/catalogo-envio.js', 'lib/voz/texto.js', 'lib/idioma.js', 'lib/mineracao.js', 'lib/ajustes-de-envio.js', 'lib/mineracao-do-dia.js', 'lib/vocabulario-da-mineracao.js', 'lib/palavras-frequentes-en.js', 'lib/palavras-frequentes-ru.js', 'lib/palavras-frequentes.js', 'lib/palavras-gramaticais.js', 'lib/palavra-em-duvida.js', 'lib/palavra-automatica.js', 'lib/mineracao-automatica-decisao.js', 'lib/pedido-ao-anki.js', 'lib/termos-da-linha.js', 'lib/pareamento.js', 'lib/envio-gravado.js', 'lib/apagar-frases-pendente.js', 'lib/historico.js', 'lib/nuvem-do-firestore.js', 'lib/sincronizacao.js');
+const { textoDaVoz, detectarIdioma, idiomaDe, IDIOMAS, MineracaoDoDia, Mineracao, MineracaoAutomatica, VocabularioDaMineracao, PalavraAutomatica, AjustesDeEnvio, TermosDaLinha, ConversaComOAnki, Sincronizacao, LogRecenteDoContexto } = PerpetualMiner;
 
 if (chrome.storage.local.setAccessLevel) {
   chrome.storage.local.setAccessLevel({ accessLevel: 'TRUSTED_CONTEXTS' })
@@ -92,8 +92,19 @@ function minerarDoPedido(request, remetente, responder) {
   const palavras = palavrasEscolhidas(request);
   const salvar = palavras ? minerar : salvarComPalavraAutomatica;
   salvar(capturaDoPedido(request, palavras), { comNuvem: !request.semNuvem })
-    .then(frase => responder({ ok: true, frase }))
-    .catch(err => responder({ ok: false, error: err?.message || 'save_failed' }));
+    .then(frase => {
+      LogRecenteDoContexto.acao('MINERAR', 'ok');
+      responder({ ok: true, frase });
+    })
+    .catch(err => {
+      LogRecenteDoContexto.acao('MINERAR', 'falhou');
+      responder({ ok: false, error: err?.message || 'save_failed' });
+    });
+  return true;
+}
+
+function guardarOLogRecente(request, remetente, responder) {
+  LogRecenteDoContexto.receber(request.lote).then(ok => responder({ ok }));
   return true;
 }
 
@@ -122,6 +133,7 @@ const ATENDENTES_DE_MENSAGEM = Object.freeze({
   COPIAR_NO_FRAME_DE_CIMA: { soDeUmaAba: true, atender: copiarNoFrameDeCima },
   HA_VIDEO_EM_OUTRO_FRAME: { soDeUmaAba: true, atender: haVideoEmOutroFrame },
   MINERAR: { atender: minerarDoPedido },
+  LOG_RECENTE: { soDeUmaAba: true, atender: guardarOLogRecente },
   MINERACAO_AUTOMATICA_GET_STATE: { atender: responderEstadoDaMineracaoAutomatica },
   MINERACAO_AUTOMATICA_SET_SETTINGS: { atender: guardarAjustesDaMineracaoAutomatica },
   MINERACAO_AUTOMATICA_CANDIDATE: { atender: atenderCandidataDaMineracaoAutomatica },

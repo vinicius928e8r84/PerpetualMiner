@@ -63,7 +63,7 @@ for (const proibido of ['uid-da-ana', 'Ana Souza', 'ya29', 'Lisboa', 'Secreto', 
 assert.deepStrictEqual(Object.keys(corpo).sort(), ['descricao', 'formato', 'instalacao', 'privado', 'publico']);
 assert.strictEqual(corpo.formato, 1);
 assert.strictEqual(corpo.instalacao, '11111111-2222-4333-8444-555555555555');
-assert.deepStrictEqual(corpo.privado, {});
+assert.deepStrictEqual(corpo.privado, { mensagens: [] });
 assert.strictEqual(corpo.descricao, 'Travou. Escrevi para e abri');
 
 assert.deepStrictEqual(corpo.publico, {
@@ -89,6 +89,9 @@ assert.deepStrictEqual(corpo.publico, {
   ia: { modo: 'chave-da-openai', geminiConfigurado: true },
   conta: { entrou: true, sync: { estado: 'parcial', codigo: 'quota' } },
   atalhos: { legenda: 'Alt+S', selecao: null },
+  erros: [],
+  ultimoErro: null,
+  trilha: [],
   hora: '2026-12-02T14:05Z',
 }, 'a parte pública é a lista fechada, campo a campo');
 

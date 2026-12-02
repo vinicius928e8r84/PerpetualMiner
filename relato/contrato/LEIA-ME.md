@@ -16,4 +16,6 @@ Mudar só um lado quebra um teste, que diz o exemplo.
 | `limite` | 429 | Fica na fila, com `tentarDepoisDe` em segundos; por ora, "Não deu para enviar agora". |
 | `indisponivel` | 5xx | Fica na fila; por ora, "Não deu para enviar agora". Sem rede é o mesmo caso. |
 
-A **parte pública** do pedido é a lista fechada de `lib/relato-montagem.js`, copiada campo a campo (ADR 0061). A **parte privada** é `{}` nesta fatia: o identificador da instalação vai ao lado, em `instalacao`.
+A **parte pública** do pedido é a lista fechada de `lib/relato-montagem.js`, copiada campo a campo (ADR 0061). A **parte privada** leva, por ora, só `mensagens`: a mensagem de cada erro do anel, passada pelo filtro e ligada ao erro pelo `id`. O identificador da instalação vai ao lado, em `instalacao`.
+
+O **anel** (`erros`, até 20) e a **trilha** (até 30) vêm de `lib/log-recente.js`: o anel leva contexto, nome do erro, arquivo e linha do pacote, `vezes` e `haSegundos`, **sem a mensagem**; `ultimoErro` é o `id` do último; a trilha leva `haSegundos`, `tipo` (`tela`, `mensagem`, `acao`) e `codigo` (uma tela da lista fechada, um código da Voz ou `MINERAR`, `ENVIAR_AO_ANKI`, `LER_FOTO` com `ok` ou `falhou`).
