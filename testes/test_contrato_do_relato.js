@@ -4,11 +4,9 @@ const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 
-globalThis.PerpetualMiner = {};
-globalThis.chrome = { storage: { local: { get() {}, set() {} }, onChanged: { addListener() {} } } };
-globalThis.PerpetualMiner.textoDaVoz = id => id;
-for (const arquivo of ['relato-filtro', 'mineracao-do-dia', 'ajustes-de-envio', 'atalhos', 'configuracao', 'relato-montagem', 'relato-envio']) require(`../lib/${arquivo}.js`);
-const { RelatoMontagem, RelatoEnvio } = globalThis.PerpetualMiner;
+const { carregarORelato } = require('./apoio-do-relato');
+
+const { RelatoMontagem, RelatoEnvio } = carregarORelato(['relato-envio']);
 const { RESULTADO } = RelatoEnvio;
 
 const contrato = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'relato', 'contrato', 'exemplos.json'), 'utf8'));

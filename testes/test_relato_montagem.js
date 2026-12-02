@@ -2,11 +2,9 @@
 
 const assert = require('assert');
 
-globalThis.PerpetualMiner = {};
-globalThis.chrome = { storage: { local: { get() {}, set() {} }, onChanged: { addListener() {} } } };
-globalThis.PerpetualMiner.textoDaVoz = id => id;
-for (const arquivo of ['relato-filtro', 'mineracao-do-dia', 'ajustes-de-envio', 'atalhos', 'configuracao', 'relato-montagem']) require(`../lib/${arquivo}.js`);
-const { RelatoMontagem, Atalhos } = globalThis.PerpetualMiner;
+const { carregarORelato } = require('./apoio-do-relato');
+
+const { RelatoMontagem, Atalhos } = carregarORelato();
 
 const AGORA = Date.UTC(2026, 11, 2, 14, 5, 42, 123);
 const ORIGEM = { tela: 'painel/anki/ajustes', por: 'lugar-fixo' };
