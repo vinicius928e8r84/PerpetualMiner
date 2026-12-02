@@ -43,6 +43,8 @@ prova([medidas(TABELA).length, medirJs(TABELA).topo.cc], [13, 1], 'fora de uma f
 prova(pontuar(medirJs(js('function sem() {', '  return 1;', '}'))), [], 'o topo sem desvio não pontua');
 prova(pontuar(rodarOPython({ 'a.py': py('import sys', ...Array.from({ length: 10 }, (_, i) => `if sys.argv[${i}]:`).flatMap(linha => [linha, '    pass'])) })['a.py'])
   .map(({ unidade, medida, pontos }) => [unidade, medida, pontos]), [['(topo do arquivo)', 'complexidade', 3]], 'no Python, o topo do módulo também');
+prova(Object.keys(rodarOPython({ 'utf8.py': py("texto = 'não é ASCII: ação, coração, ”aspas”'", 'print(texto)') })['utf8.py']).includes('erro'), false,
+  'o Python lê o stdin em UTF-8 em qualquer sistema (no Windows o padrão é cp1252 e o texto não ASCII quebrava o medidor)');
 
 prova(medidas(js('function padroes(a, b, c) {', '  a ||= 1;', '  b &&= 2;', '  c ??= 3;', '  a += 1;', '  return [a, b, c];', '}')), [['padroes', 4]],
   '||=, &&= e ??= são desvios; += não');
