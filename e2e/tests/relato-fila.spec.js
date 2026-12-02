@@ -30,8 +30,36 @@ async function relatar(page, descricao) {
 const descricoesRecebidas = fakes => fakes.relatos.relatosRecebidos().map(({ corpo }) => corpo.descricao);
 const descricoesGuardadas = async extensao => ((await extensao.lerStorage([CHAVE]))[CHAVE]?.relatos ?? []).map(({ corpo }) => corpo.descricao);
 
+const FILA_VAZIA = { relatos: [], esperarAte: null };
+const alarmeDaFila = extensao => extensao.serviceWorker.evaluate(nome => chrome.alarms.get(nome).then(alarme => alarme ?? null), ALARME);
 const dispararOAlarmeJa = extensao => extensao.serviceWorker.evaluate(nome => chrome.alarms.create(nome, { when: Date.now() + 100 }), ALARME);
 const esperarATrancaDaFilaSoltar = extensao => extensao.serviceWorker.evaluate(() => navigator.locks.request('pm-relatos-guardados', () => {}));
+
+async function relatarEEsperarATentativa({ page, extensao, fakes }, descricao) {
+  const antes = descricoesRecebidas(fakes).length;
+  await relatar(page, descricao);
+  await expect.poll(() => descricoesRecebidas(fakes).length).toBeGreaterThan(antes);
+  await esperarATrancaDaFilaSoltar(extensao);
+}
+
+async function guardarSemRede({ page, extensao, fakes }, descricao) {
+  fakes.relatos.cortarARede();
+  await abrirOPainel(page, extensao);
+  await relatarEEsperarATentativa({ page, extensao, fakes }, descricao);
+  await expect(selo(page)).toHaveText('1');
+  return descricoesRecebidas(fakes).length;
+}
+
+async function conferirQueSaiu({ page, fakes }, tentativas, esperadas) {
+  await expect(selo(page)).toBeHidden();
+  await expect(faixa(page)).toHaveCount(0);
+  expect(descricoesRecebidas(fakes).slice(tentativas)).toEqual(esperadas);
+}
+
+async function tentarAgoraEEsperar({ page, extensao }) {
+  await tentarAgora(page).click();
+  await esperarATrancaDaFilaSoltar(extensao);
+}
 
 test.describe('Relato guardado sem internet', () => {
   test('sem rede o relato fica guardado, o selo mostra 1 e o Painel mostra "1 relato guardado · Tentar agora"', async ({ page, extensao, fakes }) => {
@@ -53,11 +81,9 @@ test.describe('Relato guardado sem internet', () => {
   });
 
   test('com a rede de volta a fila sai sozinha, na ordem em que foi feita, e o selo some', async ({ page, extensao, fakes, context }) => {
-    fakes.relatos.cortarARede();
-    await abrirOPainel(page, extensao);
+    await guardarSemRede({ page, extensao, fakes }, 'primeiro');
     await context.setOffline(true);
-    await relatar(page, 'primeiro');
-    await relatar(page, 'segundo');
+    await relatarEEsperarATentativa({ page, extensao, fakes }, 'segundo');
     await expect(selo(page)).toHaveText('2');
     await expect(faixa(page)).toContainText('2 relatos guardados');
     const tentativas = descricoesRecebidas(fakes).length;
@@ -65,88 +91,65 @@ test.describe('Relato guardado sem internet', () => {
     fakes.relatos.devolverARede();
     await context.setOffline(false);
 
-    await expect(selo(page)).toBeHidden();
-    await expect(faixa(page)).toHaveCount(0);
-    expect(descricoesRecebidas(fakes).slice(tentativas)).toEqual(['primeiro', 'segundo']);
-    await estadoFinal(extensao, { [CHAVE]: { relatos: [] } });
+    await conferirQueSaiu({ page, fakes }, tentativas, ['primeiro', 'segundo']);
+    await estadoFinal(extensao, { [CHAVE]: FILA_VAZIA });
   });
 
   test('"Tentar agora" manda a fila na hora', async ({ page, extensao, fakes }) => {
-    fakes.relatos.cortarARede();
-    await abrirOPainel(page, extensao);
-    await relatar(page, 'à mão');
-    await expect(selo(page)).toHaveText('1');
-    const tentativas = descricoesRecebidas(fakes).length;
+    const tentativas = await guardarSemRede({ page, extensao, fakes }, 'à mão');
 
     fakes.relatos.devolverARede();
     await tentarAgora(page).click();
 
-    await expect(selo(page)).toBeHidden();
-    expect(descricoesRecebidas(fakes).slice(tentativas)).toEqual(['à mão']);
-    await estadoFinal(extensao, { [CHAVE]: { relatos: [] } });
+    await conferirQueSaiu({ page, fakes }, tentativas, ['à mão']);
+    await estadoFinal(extensao, { [CHAVE]: FILA_VAZIA });
   });
 
   test('o alarme manda a fila sem ninguém fazer nada', async ({ page, extensao, fakes }) => {
-    fakes.relatos.cortarARede();
-    await abrirOPainel(page, extensao);
-    await relatar(page, 'pelo alarme');
-    await expect(selo(page)).toHaveText('1');
-    await expect.poll(() => extensao.serviceWorker.evaluate(nome => chrome.alarms.get(nome).then(alarme => alarme?.periodInMinutes ?? null), ALARME)).toBe(15);
-    const tentativas = descricoesRecebidas(fakes).length;
+    const tentativas = await guardarSemRede({ page, extensao, fakes }, 'pelo alarme');
+    await expect.poll(async () => (await alarmeDaFila(extensao))?.periodInMinutes).toBe(15);
 
     fakes.relatos.devolverARede();
     await dispararOAlarmeJa(extensao);
 
-    await expect(selo(page)).toBeHidden();
-    expect(descricoesRecebidas(fakes).slice(tentativas)).toEqual(['pelo alarme']);
-    await estadoFinal(extensao, { [CHAVE]: { relatos: [] } });
-    await expect.poll(() => extensao.serviceWorker.evaluate(nome => chrome.alarms.get(nome).then(alarme => alarme ?? null), ALARME)).toBeNull();
+    await conferirQueSaiu({ page, fakes }, tentativas, ['pelo alarme']);
+    await estadoFinal(extensao, { [CHAVE]: FILA_VAZIA });
+    await expect.poll(() => alarmeDaFila(extensao)).toBeNull();
   });
 
   test('429 com tentarDepoisDe: nada sai antes do prazo, nem pelo "Tentar agora"', async ({ page, extensao, fakes }) => {
     fakes.relatos.responder('limite');
     await abrirOPainel(page, extensao);
-    await relatar(page, 'no limite');
+    await relatarEEsperarATentativa({ page, extensao, fakes }, 'no limite');
     await expect(avisoDeGuardado(page)).toBeVisible();
     await expect(selo(page)).toHaveText('1');
     const { relatos: [{ id }], esperarAte } = (await extensao.lerStorage([CHAVE]))[CHAVE];
     expect(esperarAte - Date.now()).toBeGreaterThan(3_500_000);
     expect(esperarAte - Date.now()).toBeLessThanOrEqual(3_600_000);
     expect(id).toEqual(expect.any(String));
-    expect(descricoesRecebidas(fakes)).toEqual(['no limite']);
 
-    await tentarAgora(page).click();
-    await esperarATrancaDaFilaSoltar(extensao);
+    await tentarAgoraEEsperar({ page, extensao });
+    await adiantarORelogioDoServiceWorker(extensao.serviceWorker, 3_599_000);
+    await tentarAgoraEEsperar({ page, extensao });
     expect(descricoesRecebidas(fakes)).toEqual(['no limite']);
     await expect(selo(page)).toHaveText('1');
-
-    await adiantarORelogioDoServiceWorker(extensao.serviceWorker, 3_599_000);
-    await tentarAgora(page).click();
-    await esperarATrancaDaFilaSoltar(extensao);
-    expect(descricoesRecebidas(fakes)).toEqual(['no limite']);
 
     await adiantarORelogioDoServiceWorker(extensao.serviceWorker, 2_000);
     await tentarAgora(page).click();
-    await expect(selo(page)).toBeHidden();
-    expect(descricoesRecebidas(fakes)).toEqual(['no limite', 'no limite']);
-    await estadoFinal(extensao, { [CHAVE]: { relatos: [], esperarAte: null } });
+
+    await conferirQueSaiu({ page, fakes }, 0, ['no limite', 'no limite']);
+    await estadoFinal(extensao, { [CHAVE]: FILA_VAZIA });
   });
 
   test('400: o relato recusado por formato sai da fila e não volta', async ({ page, extensao, fakes }) => {
-    fakes.relatos.cortarARede();
-    await abrirOPainel(page, extensao);
-    await relatar(page, 'malformado');
-    await expect(selo(page)).toHaveText('1');
-    const tentativas = descricoesRecebidas(fakes).length;
+    const tentativas = await guardarSemRede({ page, extensao, fakes }, 'malformado');
 
     fakes.relatos.devolverARede();
     fakes.relatos.responder('formato');
-    await tentarAgora(page).click();
+    await tentarAgoraEEsperar({ page, extensao });
 
-    await expect(selo(page)).toBeHidden();
-    await esperarATrancaDaFilaSoltar(extensao);
-    expect(descricoesRecebidas(fakes).slice(tentativas)).toEqual(['malformado']);
-    await estadoFinal(extensao, { [CHAVE]: { relatos: [] } });
+    await conferirQueSaiu({ page, fakes }, tentativas, ['malformado']);
+    await estadoFinal(extensao, { [CHAVE]: FILA_VAZIA });
   });
 
   test('o 21º relato tira o mais velho', async ({ page, extensao, fakes }) => {
