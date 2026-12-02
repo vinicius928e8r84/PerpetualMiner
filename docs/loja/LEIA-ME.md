@@ -11,8 +11,9 @@ Todas são PNG de 24 bits, sem transparência, feitas com frases de exemplo (nad
 | `captura-4.png` | 1280×800 | **Capturas de tela**, 4ª: Configurações (atalhos, chave do Gemini, aparência) |
 | `captura-5.png` | 1280×800 | **Capturas de tela**, 5ª: popup da barra, com o contador da mineração automática do dia |
 | `promo-pequena-440x280.png` | 440×280 | **Imagem promocional pequena** |
+| `promo-grande-1400x560.png` | 1400×560 | **Imagem promocional grande** |
 
-A imagem promocional grande (1400×560) é dispensável num item não listado.
+O item é público na Chrome Web Store, então a imagem promocional grande também é enviada.
 
 ## Como regerar
 

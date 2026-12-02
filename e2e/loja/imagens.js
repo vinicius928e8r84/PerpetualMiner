@@ -10,6 +10,7 @@ const IMAGENS = {
   captura4: { arquivo: 'captura-4.png', ...CAPTURA, campo: '**Capturas de tela**, 4ª: Configurações (atalhos, chave do Gemini, aparência)' },
   captura5: { arquivo: 'captura-5.png', ...CAPTURA, campo: '**Capturas de tela**, 5ª: popup da barra, com o contador da mineração automática do dia' },
   promo: { arquivo: 'promo-pequena-440x280.png', largura: 440, altura: 280, campo: '**Imagem promocional pequena**' },
+  promoGrande: { arquivo: 'promo-grande-1400x560.png', largura: 1400, altura: 560, campo: '**Imagem promocional grande**' },
 };
 
 const linhaDaTabela = ({ arquivo, largura, altura, campo }) => `| \`${arquivo}\` | ${largura}×${altura} | ${campo} |`;
