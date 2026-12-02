@@ -6,7 +6,7 @@ const os = require('os');
 const path = require('path');
 const { execFileSync } = require('child_process');
 
-const DOMINIO = 'relatos.perpetualminer.example';
+const DOMINIO = 'relato.perpetualminer.com';
 const CONTRATO = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', '..', 'relato', 'contrato', 'exemplos.json'), 'utf8'));
 
 function certificadoDeUmDia() {
