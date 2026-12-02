@@ -109,7 +109,7 @@
 
   const criouOEnvio = desfecho => desfecho.ok && Boolean(desfecho.dados.jobId);
 
-  function criar({ conversa, armazenamento, relogio, ajustes, conexao, doPainel, novoId = () => globalThis.crypto.randomUUID() }) {
+  function criar({ conversa, armazenamento, relogio, ajustes, conexao, doPainel, aoCriar = () => {}, novoId = () => globalThis.crypto.randomUUID() }) {
     const gravado = EnvioGravado.criar(armazenamento);
     const ouvintes = new Set();
     const falhasAoRetomar = new Map();
@@ -205,6 +205,7 @@
     }
 
     function anotarOQueOAnkiRespondeu(envio, desfecho) {
+      aoCriar(criouOEnvio(desfecho));
       if (!criouOEnvio(desfecho)) {
         envio.falhaAoCriar = falhaDoPedido(desfecho);
         return;

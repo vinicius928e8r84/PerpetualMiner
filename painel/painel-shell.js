@@ -74,8 +74,15 @@
     return { area: 'frases' };
   }
 
+  function telaDoEndereco({ area, aba, secao }) {
+    if (area === 'anki') return `painel/anki/${aba}`;
+    if (area === 'configuracoes') return secao ? `painel/configuracoes/${secao}` : 'painel/configuracoes';
+    return `painel/${area}`;
+  }
+
   function aplicarEndereco() {
     const endereco = lerEndereco(location.hash);
+    raiz.LogRecenteDoContexto.tela(telaDoEndereco(endereco));
     const entrou = endereco.area !== estado.area;
     estado.area = endereco.area;
 
@@ -238,6 +245,7 @@
     aoEntrarNaArea,
     areaAtual,
     enderecoAtual: () => lerEndereco(location.hash),
+    telaAtual: () => telaDoEndereco(lerEndereco(location.hash)),
     mascararChave,
     mostrarTotalDeFrases,
   };

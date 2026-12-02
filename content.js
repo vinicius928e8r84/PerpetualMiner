@@ -1,4 +1,4 @@
-const { detectarIdioma, Atalhos, Overlay, textoDaVoz, IDIOMAS, Mineracao, ContextoDoSite, LegendaDaPagina, LegendaDaAmazon, MineracaoAutomaticaNaPagina } = PerpetualMiner;
+const { detectarIdioma, Atalhos, Overlay, textoDaVoz, IDIOMAS, Mineracao, ContextoDoSite, LegendaDaPagina, LegendaDaAmazon, MineracaoAutomaticaNaPagina, LogRecenteDoContexto } = PerpetualMiner;
 const { lugarDaLegenda, normalizarTexto, obterVideoAtivo, videoVisivel } = LegendaDaPagina;
 
 let _atalhos = { ...Atalhos.ATALHOS_PADRAO };
@@ -75,6 +75,7 @@ async function minerarCaptura(captura, { copia = false } = {}) {
   }
   let titulo = textoDaVoz('MIN-05');
   if (copia) titulo = copiou ? textoDaVoz('MIN-01') : textoDaVoz('MIN-02');
+  LogRecenteDoContexto.visto(titulo);
   Overlay.mostrar({
     tipo: 'sucesso',
     icone: copia ? 'legenda' : 'selecao',
@@ -91,6 +92,7 @@ function siglaDoIdioma(idioma) {
 }
 
 function mostrarFalha(id) {
+  LogRecenteDoContexto.mensagem(id);
   Overlay.mostrar({ tipo: 'erro', icone: 'alerta', titulo: textoDaVoz(`${id}.titulo`), dica: textoDaVoz(`${id}.dica`) });
 }
 
