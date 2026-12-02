@@ -110,7 +110,7 @@ assert.strictEqual(montar({ fontes: { ia: { planoDoChatGPT: true } } }).publico.
 assert.strictEqual(montar({ ambiente: { ...AMBIENTE, agente: 'Mozilla/5.0 (X11; Linux x86_64) Chrome/99.0.1 Safari/537.36 ana@example.com' } }).publico.navegador.sistema, 'Linux');
 assert.strictEqual(montar({ ambiente: { ...AMBIENTE, idioma: 'ana@example.com', versao: 'a@b' } }).publico.idioma, null);
 
-for (const tela of RelatoMontagem.AREAS) assert.strictEqual(montar({ origem: { tela, por: 'atalho' } }).publico.tela, tela);
+for (const tela of RelatoMontagem.AREAS) assert.strictEqual(montar({ origem: { tela, por: 'lugar-fixo' } }).publico.tela, tela);
 assert(RelatoMontagem.CHAVES_DO_ARMAZENAMENTO.every(chave => !['frases', 'pm_user_info_completo', 'pm_firebase_auth', 'pm_anki_baralhos', 'pm_anki_vocabulario'].includes(chave)), 'o que nunca se lê não está na lista de leitura');
 
 console.log('ok: o relato leva só a lista fechada e nada do que é pessoal');

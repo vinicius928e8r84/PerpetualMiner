@@ -1,0 +1,34 @@
+.relato .veio-modal__titulo {
+  margin-bottom: 12px;
+}
+
+.relato__campo {
+  display: block;
+  width: 100%;
+  min-height: 96px;
+  resize: vertical;
+}
+
+.relato__consentimento {
+  display: flex;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 12px;
+  color: var(--veio-muted);
+  font-size: var(--veio-tam-legenda);
+  line-height: 1.4;
+}
+
+.relato__consentimento-texto {
+  flex: 1;
+  margin: 0;
+}
+
+.relato .veio-modal__acoes {
+  margin-top: 16px;
+}
+
+.relato__enviar:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

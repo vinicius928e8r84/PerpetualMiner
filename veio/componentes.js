@@ -8,6 +8,7 @@
   };
 
   const DURACAO_MINIMA_DO_TOAST = 2600;
+  const DURACAO_DO_TOAST_COM_LIGACAO = 9000;
 
   const MS_POR_CARACTERE = 55;
 
@@ -20,6 +21,7 @@
   const DESENHOS = {
     busca: ['<circle cx="11" cy="11" r="7"/>', '<path d="M20 20l-4-4"/>'],
     fechar: ['<path d="M6 6l12 12M18 6L6 18"/>'],
+    relato: ['<path d="M8 10.5a4 4 0 0 1 8 0v4.5a4 4 0 0 1-8 0Z"/>', '<path d="M9.5 3.5 11 6M14.5 3.5 13 6M8 13H4.5M16 13h3.5M8.3 9.8 5.5 8M15.7 9.8 18.5 8M8.4 16.6 5.5 18.5M15.6 16.6l2.9 1.9"/>'],
     certo: ['<path d="M4 12l5 5L20 6"/>'],
     arquivo: ['<path d="M14 3H6v18h12V7z"/>', '<path d="M14 3v4h4M9 13h6M9 17h6"/>'],
     copiar: ['<rect x="9" y="9" width="12" height="12" rx="2"/>', '<path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>'],
@@ -226,25 +228,31 @@
     no.focus();
   }
 
-  function duracaoDoToast(texto) {
+  function duracaoDoToast(texto, ligacao) {
+    if (ligacao) return DURACAO_DO_TOAST_COM_LIGACAO;
     return DURACAO_MINIMA_DO_TOAST + texto.length * MS_POR_CARACTERE;
   }
 
-  function mostrarToastDeSucesso(texto, { dentroDe = document.body, aoSumir } = {}) {
+  function ligacaoDoToast({ rotulo, href }, documento) {
+    return Object.assign(criar('a', 'veio-toast__ligacao', rotulo, documento), { href, target: '_blank', rel: 'noopener noreferrer' });
+  }
+
+  function mostrarToastDeSucesso(texto, { dentroDe = document.body, aoSumir, ligacao, tom = 'sucesso' } = {}) {
     const documento = dentroDe.ownerDocument;
     const toast = documento.createElement('div');
     toast.className = 'veio-toast';
-    toast.dataset.veioToast = 'sucesso';
+    toast.dataset.veioToast = tom;
 
     const ponto = documento.createElement('span');
     ponto.className = 'veio-toast__ponto';
     toast.append(ponto, documento.createTextNode(texto));
+    if (ligacao) toast.append(ligacaoDoToast(ligacao, documento));
 
     regiaoDeToasts(dentroDe).append(toast);
     setTimeout(() => {
       toast.remove();
       if (aoSumir) aoSumir();
-    }, duracaoDoToast(texto));
+    }, duracaoDoToast(texto, ligacao));
 
     return toast;
   }
