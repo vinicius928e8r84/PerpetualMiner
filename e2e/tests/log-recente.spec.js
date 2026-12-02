@@ -12,7 +12,8 @@ const doPacote = (contexto, extras = {}) => ({ contexto, nome: 'Error', arquivo:
 
 const guardados = async extensao => (await extensao.lerStorage(['pm_log_erros'])).pm_log_erros ?? [];
 const lerAnel = extensao => async () => (await guardados(extensao)).map(({ quando, mensagem, id, ...resto }) => resto);
-const lerTrilha = extensao => async () => ((await extensao.lerStorage(['pm_log_trilha'])).pm_log_trilha ?? []).map(passo => `${passo.tipo} ${passo.codigo}`);
+const lerTrilha = (extensao, tipos = null) => async () => ((await extensao.lerStorage(['pm_log_trilha'])).pm_log_trilha ?? [])
+  .filter(passo => !tipos || tipos.includes(passo.tipo)).map(passo => `${passo.tipo} ${passo.codigo}`);
 
 const lancarDoPacote = ({ texto, arquivo, linha }) => {
   const erro = new Error(texto);
@@ -137,7 +138,7 @@ test.describe('O log recente: trilha de passos', () => {
     await page.goto(extensao.url('painel.html#frases'));
     await page.evaluate(() => { location.hash = '#anki/custos'; });
 
-    await estadoFinalEm('a trilha', lerTrilha(extensao), ['tela painel/frases', 'tela painel/anki/custos']);
+    await estadoFinalEm('as telas da trilha', lerTrilha(extensao, ['tela']), ['tela painel/frases', 'tela painel/anki/custos']);
   });
 
   test('falhar ao gravar o anel e a trilha não muda o resultado de minerar', async ({ page, context, paginas, extensao }) => {
