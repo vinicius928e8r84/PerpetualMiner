@@ -11,7 +11,7 @@ const ehPython = arquivo => arquivo.endsWith('.py');
 
 function rodarOPython(fontes) {
   const python = process.env.PYTHON || 'python3';
-  const resultado = spawnSync(python, ['-I', MEDIDOR_DO_PYTHON], {
+  const resultado = spawnSync(python, ['-I', '-X', 'utf8', MEDIDOR_DO_PYTHON], {
     input: JSON.stringify(fontes), encoding: 'utf8', maxBuffer: 256 * 1024 * 1024,
   });
   if (resultado.error) {
