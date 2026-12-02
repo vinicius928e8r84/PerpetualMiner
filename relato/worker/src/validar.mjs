@@ -68,16 +68,25 @@ function validarLista(valor, esquema, caminho) {
 }
 
 function bytesDoBase64(base64) {
-  return Math.floor((base64.length * 3) / 4) - (base64.endsWith('==') ? 2 : base64.endsWith('=') ? 1 : 0);
+  const preenchimento = base64.length - base64.replace(/=+$/, '').length;
+  return Math.floor((base64.length * 3) / 4) - preenchimento;
+}
+
+function separarDataUrl(valor, caminho) {
+  if (typeof valor !== 'string') throw new ErroDeFormato(caminho, 'tem de ser uma imagem em data URL');
+  const achado = DATA_URL.exec(valor.slice(0, 80));
+  if (!achado) throw new ErroDeFormato(caminho, 'não é uma data URL em base64');
+  return { mime: achado[1], base64: valor.slice(achado[0].length) };
+}
+
+function conferirOBase64(base64, caminho) {
+  if (base64.length % 4 !== 0 || !BASE64.test(base64)) throw new ErroDeFormato(caminho, 'base64 inválido');
 }
 
 function validarImagem(valor, esquema, caminho) {
-  if (typeof valor !== 'string') throw new ErroDeFormato(caminho, 'tem de ser uma imagem em data URL');
-  const [cabecalho, mime] = DATA_URL.exec(valor.slice(0, 80)) || [];
-  if (!cabecalho) throw new ErroDeFormato(caminho, 'não é uma data URL em base64');
+  const { mime, base64 } = separarDataUrl(valor, caminho);
   if (!esquema.tipos.includes(mime)) throw new ErroDeFormato(caminho, 'tipo de imagem não aceito');
-  const base64 = valor.slice(cabecalho.length);
-  if (base64.length % 4 !== 0 || !BASE64.test(base64)) throw new ErroDeFormato(caminho, 'base64 inválido');
+  conferirOBase64(base64, caminho);
   if (bytesDoBase64(base64) > esquema.maximoDeBytes) throw new ErroDeFormato(caminho, 'imagem grande demais');
   return { mime, base64 };
 }
