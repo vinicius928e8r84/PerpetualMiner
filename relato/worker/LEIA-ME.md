@@ -10,7 +10,7 @@ O intermediário entre a caixinha "Reportar bug" da extensão (#971) e o GitHub 
 
 | Resposta | Status | Quando |
 |---|---|---|
-| `criado` | 201 | As duas issues foram abertas. |
+| `criado` | 201 | As duas issues foram abertas. Se a pública falhou antes, a nova tentativa abre só a pública que faltou e liga à privada que já existe. |
 | `repetido` | 200 | Já havia um relato igual nas últimas 24 h: vira comentário "mais uma pessoa viu" nas duas issues. |
 | `emRevisao` | 202 | O filtro tirou algo da descrição: só a issue privada existe, com `revisar-antes-de-publicar`. |
 | `formato` | 400 | Corpo que não é JSON, grande demais, ou fora do esquema. Não gasta o limite. |
@@ -28,8 +28,9 @@ Segredos (`wrangler secret put <nome>`; nada disso está no código):
 | `GITHUB_APP_ID` | O App ID do GitHub App. |
 | `GITHUB_APP_CHAVE_PRIVADA` | A chave privada do App (PEM, PKCS#1 ou PKCS#8; `\n` literais são aceitos). |
 | `GITHUB_APP_INSTALACAO_ID` | O ID da instalação do App nos dois repositórios. |
+| `SEGREDO_DO_IP` | Uma sequência aleatória longa (por exemplo, `openssl rand -hex 32`): a chave do HMAC-SHA-256 que resume o IP. Sem ela o Worker responde 500 e não toca o GitHub. |
 
-Variáveis em `wrangler.toml`: `REPO_PUBLICO`, `REPO_PRIVADO`, `MODELO_DE_TITULO`. Bindings: `AI` (o título) e `ESTADO` (o Durable Object `EstadoDoRelato`, que guarda só contadores e as impressões dos relatos; o IP entra como um resumo SHA-256 na chave do contador e nunca em issue nenhuma). O App precisa de "Issues: write" nos dois repositórios e "Contents: write" no privado.
+Variáveis em `wrangler.toml`: `REPO_PUBLICO`, `REPO_PRIVADO`, `MODELO_DE_TITULO`. Bindings: `AI` (o título) e `ESTADO` (o Durable Object `EstadoDoRelato`, que guarda só contadores e as impressões dos relatos; o IP entra só como um HMAC-SHA-256 com `SEGREDO_DO_IP` na chave do contador (sem o segredo não se volta ao IP) e nunca em issue nenhuma). O App precisa de "Issues: write" nos dois repositórios e "Contents: write" no privado.
 
 ## Os arquivos
 

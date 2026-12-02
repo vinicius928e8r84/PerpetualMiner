@@ -13,26 +13,41 @@ const quantosAnexos = relato => relato.privado.anexos?.length ?? 0;
 const desfechoDeRevisao = () => ({ status: EM_REVISAO, corpo: { emRevisao: true } });
 
 async function publicar(contexto, privada, d) {
-  const { relato, descricao, impressao, titulo } = contexto;
+  const { relato, descricao, impressao, titulo, vezes = 1 } = contexto;
   const publica = await d.publico.abrir({
     titulo,
     corpo: corpoPublico({ publico: relato.publico, descricao, privada: { repo: d.nomeDoRepoPrivado, numero: privada.numero }, anexos: quantosAnexos(relato) }),
     etiquetas: [...ETIQUETAS_PUBLICAS],
   });
-  await d.estado.guardarImpressao(impressao, { publica, privada: privada.numero, vezes: 1 });
+  await d.estado.guardarImpressao(impressao, { publica, privada: privada.numero, vezes });
   const corpo = corpoPrivado({ ...contexto, publica: { repo: d.repoPublico, ...publica } });
   await d.privado.reescrever(privada.numero, corpo);
   return { status: CRIADO, corpo: { issue: publica.numero, url: publica.url } };
 }
+
+const semAsImagens = relato => {
+  const { captura, anexos, ...resto } = relato.privado;
+  return { ...relato, privado: resto };
+};
 
 async function criar(contexto, d) {
   const { relato, tirouAlgo, impressao, titulo } = contexto;
   const imagens = await d.privado.guardarImagens(relato.privado, d.sortear());
   const completo = { ...contexto, imagens, publica: null };
   const privada = await d.privado.abrir({ titulo, corpo: corpoPrivado(completo), etiquetas: tirouAlgo ? [ETIQUETA_DE_REVISAO] : [] });
-  if (!tirouAlgo) return publicar(completo, privada, d);
-  await d.estado.guardarImpressao(impressao, { publica: null, privada: privada.numero, vezes: 1 });
-  return desfechoDeRevisao();
+  if (tirouAlgo) {
+    await d.estado.guardarImpressao(impressao, { publica: null, privada: privada.numero, vezes: 1 });
+    return desfechoDeRevisao();
+  }
+  const faltaAPublica = { relato: semAsImagens(relato), descricao: contexto.descricao, titulo, imagens };
+  await d.estado.guardarImpressao(impressao, { publica: null, privada: privada.numero, vezes: 1, faltaAPublica });
+  return publicar(completo, privada, d);
+}
+
+async function completar({ impressao }, conhecida, d) {
+  const { relato, descricao, titulo, imagens } = conhecida.faltaAPublica;
+  const contexto = { relato, descricao, tirouAlgo: false, impressao, titulo, imagens, vezes: conhecida.vezes };
+  return publicar(contexto, { numero: conhecida.privada }, d);
 }
 
 async function repetir({ relato, impressao }, conhecida, d) {
@@ -50,6 +65,7 @@ export async function relatar(relato, d) {
   const impressao = await impressaoDe(relato, filtrada.texto);
   const conhecida = await d.estado.buscarImpressao(impressao);
   const contexto = { relato, descricao: filtrada.texto, tirouAlgo: filtrada.tirouAlgo, impressao };
+  if (conhecida?.faltaAPublica) return completar(contexto, conhecida, d);
   if (conhecida) return repetir(contexto, conhecida, d);
   const titulo = await d.titulador.titular({ publico: relato.publico, descricao: filtrada.texto });
   return criar({ ...contexto, titulo }, d);

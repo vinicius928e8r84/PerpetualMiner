@@ -55,7 +55,8 @@ export function umGitHubFalso({ chave = umaChave('pkcs8').privateKey, falhaEm = 
     const caminho = new URL(url).pathname;
     const corpo = body === undefined ? undefined : JSON.parse(body);
     chamadas.push({ metodo: method, caminho, cabecalhos: headers, corpo });
-    if (falhaEm({ metodo: method, caminho })) return resposta(500, {});
+    const falha = falhaEm({ metodo: method, caminho });
+    if (falha) return resposta(typeof falha === 'number' ? falha : 500, {});
     if (caminho.endsWith('/access_tokens')) return resposta(201, { token: 'token-da-instalacao', expires_at: new Date(AGORA + 3600 * 1000).toISOString() });
     const issue = /^\/repos\/([^/]+\/[^/]+)\/issues$/.exec(caminho);
     if (method === 'POST' && issue) {
@@ -77,12 +78,14 @@ export function umAmbiente(github, extras = {}) {
     REPO_PUBLICO,
     REPO_PRIVADO,
     MODELO_DE_TITULO: '@cf/modelo/qualquer',
+    SEGREDO_DO_IP: 'segredo-so-dos-testes',
     ...extras,
   };
   return env;
 }
 
-export function umWorker({ github = umGitHubFalso(), env = {}, agora = AGORA } = {}) {
+export function umWorker({ github = umGitHubFalso(), env = {}, agora: inicio = AGORA } = {}) {
+  let agora = inicio;
   const memoria = new Memoria();
   let sorteios = 0;
   const dependencias = montarDependencias(umAmbiente(github, env), {
@@ -102,7 +105,8 @@ export function umWorker({ github = umGitHubFalso(), env = {}, agora = AGORA } =
     return { status: saida.status, corpo: texto ? JSON.parse(texto) : null, cabecalhos: saida.headers };
   }
 
-  return { enviar, github, memoria };
+  const passar = segundos => { agora += segundos * 1000; };
+  return { enviar, github, memoria, passar };
 }
 
 export const copiaDoPedido = () => structuredClone(contrato.pedido.corpo);

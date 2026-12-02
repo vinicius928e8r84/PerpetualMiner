@@ -94,14 +94,20 @@ function secoesDoPrivado(privado) {
   });
 }
 
-const ligacaoComAPublica = publica => (publica ? [`Relato público: ${publica.repo}#${publica.numero} (${publica.url})`] : ['Sem issue pública: o filtro tirou algo da descrição; publique à mão depois de revisar.']);
+const SEM_PUBLICA_POR_REVISAO = 'Sem issue pública: o filtro tirou algo da descrição; publique à mão depois de revisar.';
+const SEM_PUBLICA_AINDA = 'A issue pública ainda não foi aberta (o GitHub não aceitou agora); ela é ligada aqui quando abrir.';
+
+const ligacaoComAPublica = (publica, tirouAlgo) => {
+  if (publica) return [`Relato público: ${publica.repo}#${publica.numero} (${publica.url})`];
+  return [tirouAlgo ? SEM_PUBLICA_POR_REVISAO : SEM_PUBLICA_AINDA];
+};
 
 const descricaoRecebida = (original, tirouAlgo) => (tirouAlgo ? ['## Descrição recebida (antes do filtro)', bloco(original)] : []);
 
 export function corpoPrivado({ relato, descricao, tirouAlgo, imagens, publica }) {
   const partes = [
     `Instalação: \`${relato.instalacao}\``,
-    ...ligacaoComAPublica(publica),
+    ...ligacaoComAPublica(publica, tirouAlgo),
     '## Descrição',
     descricao === '' ? SEM_DESCRICAO : citar(descricao),
     ...descricaoRecebida(relato.descricao, tirouAlgo),

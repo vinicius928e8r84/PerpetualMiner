@@ -10,7 +10,7 @@ export function montarDependencias(env, { buscar = (...pedido) => fetch(...pedid
   const github = criarGitHub({ buscar, appId: env.GITHUB_APP_ID, chavePrivada: env.GITHUB_APP_CHAVE_PRIVADA, instalacao: env.GITHUB_APP_INSTALACAO_ID, agora, cache });
   return {
     estado,
-    limites: criarLimites(estado),
+    limites: criarLimites(estado, env.SEGREDO_DO_IP),
     publico: issuesDe(github, env.REPO_PUBLICO),
     privado: destinoPrivadoNoGitHub({ github, repo: env.REPO_PRIVADO, agora }),
     titulador: criarTitulador({ ia: env.AI, modelo: env.MODELO_DE_TITULO, prazoEmMs: prazoDaIAEmMs }),
