@@ -202,21 +202,36 @@ test.describe('Reportar bug no Painel', () => {
     });
   }
 
-  for (const falha of ['limite', 'indisponivel', 'formato', 'semRede']) {
-    test(`falha de envio (${falha}): só diz "Não deu para enviar agora"`, async ({ page, extensao, fakes }) => {
+  for (const falha of ['limite', 'indisponivel', 'semRede']) {
+    test(`falha de envio (${falha}): o relato fica guardado e a pessoa é avisada`, async ({ page, extensao, fakes }) => {
       await jaConsentiu(extensao);
       if (falha === 'semRede') fakes.relatos.ficarSemRede();
       else fakes.relatos.responder(falha);
       await abrirOPainel(page, extensao);
       await abrirACaixinha(page);
-      await campo(page).fill('não vai');
+      await campo(page).fill('não vai agora');
       await enviar(page).click();
 
-      await expect(page.locator('.veio-toast', { hasText: 'Não deu para enviar agora' })).toBeVisible();
+      await expect(page.locator('.veio-toast', { hasText: 'Relato guardado. Sai sozinho quando a internet voltar.' })).toBeVisible();
       await expect(page.locator('.veio-toast', { hasText: 'Relato enviado' })).toHaveCount(0);
       await expect(caixinha(page)).toHaveCount(0);
       await expect.poll(() => fakes.relatos.relatosRecebidos().length).toBe(1);
-      await estadoFinal(extensao, { pm_relato_consentido: true });
+      await estadoFinal(extensao, { pm_relato_consentido: true, pm_relatos_guardados: { relatos: [{ corpo: { descricao: 'não vai agora' } }] } });
     });
   }
+
+  test('falha de envio (formato): o relato recusado não fica guardado e a pessoa é avisada', async ({ page, extensao, fakes }) => {
+    await jaConsentiu(extensao);
+    fakes.relatos.responder('formato');
+    await abrirOPainel(page, extensao);
+    await abrirACaixinha(page);
+    await campo(page).fill('mal formado');
+    await enviar(page).click();
+
+    await expect(page.locator('.veio-toast', { hasText: 'Não deu para enviar agora' })).toBeVisible();
+    await expect(page.locator('.veio-toast', { hasText: 'Relato guardado' })).toHaveCount(0);
+    await expect(caixinha(page)).toHaveCount(0);
+    await expect.poll(() => fakes.relatos.relatosRecebidos().length).toBe(1);
+    await estadoFinal(extensao, { pm_relato_consentido: true, pm_relatos_guardados: { relatos: [] } });
+  });
 });

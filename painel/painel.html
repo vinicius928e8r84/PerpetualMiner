@@ -62,13 +62,15 @@
       <span data-icone="configuracoes"></span>
       <span class="shell-rotulo" data-voz="SHL-01.configuracoes"></span>
     </a>
-    <button class="shell-item relato-fixo" id="relato-abrir" type="button">
+    <button class="shell-item relato-fixo" id="relato-abrir" type="button" aria-describedby="relato-guardados-descricao">
       <span data-icone="relato"></span>
       <span class="shell-rotulo relato-rotulo">
         <span class="relato-rotulo__nome" data-voz="REL-01.nome"></span>
         <span class="relato-rotulo__apoio" data-voz="REL-01.apoio"></span>
       </span>
+      <span class="relato-selo" id="relato-selo" aria-hidden="true" hidden></span>
     </button>
+    <span id="relato-guardados-descricao" hidden></span>
     <a class="shell-chip" id="shell-chip" href="#configuracoes/conta">
       <span class="shell-avatar" id="shell-avatar" aria-hidden="true"></span>
       <span class="shell-chip__quem shell-rotulo">
@@ -106,6 +108,7 @@
 <script src="/lib/relato-filtro.js"></script>
 <script src="/lib/relato-gravado.js"></script>
 <script src="/lib/relato-envio.js"></script>
+<script src="/lib/relato-fila.js"></script>
 <script src="/lib/mineracao-automatica.js"></script>
 <script src="/lib/contexto.js"></script>
 <script src="/lib/filtro-das-frases.js"></script>

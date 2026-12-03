@@ -25,6 +25,13 @@
     "categoria": "status",
     "hoje": "(não existe)",
     "marca": "novo",
-    "nota": "Um aviso curto depois de Enviar. Relato enviado, com Ver (abre a issue pública, só quando há uma); Não deu para enviar agora, para qualquer falha (sem rede, limite, intermediário fora). Guardar e reenviar é a fatia seguinte (#972)."
+    "nota": "Um aviso curto depois de Enviar. Relato enviado, com Ver (abre a issue pública, só quando há uma). Relato guardado: sem internet, com o intermediário fora ou no limite, o relato fica na fila e sai sozinho, sem perguntar nada (Q3). Não deu para enviar agora: só quando o relato nem chegou a sair (a montagem falhou) ou o intermediário o recusou por formato."
+  },
+  "REL-05": {
+    "estado": "A fila de relatos guardados",
+    "categoria": "status",
+    "hoje": "(não existe)",
+    "marca": "novo",
+    "nota": "O selo com o número no item Reportar bug e a faixa do Painel \"N relatos guardados · Tentar agora\", que só aparecem enquanto há relato na fila. Tentar agora manda a fila na hora (mas um 429 com tentarDepoisDe ainda segura até o prazo)."
   }
 }
