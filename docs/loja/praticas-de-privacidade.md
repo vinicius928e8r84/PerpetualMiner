@@ -1,6 +1,6 @@
 # Práticas de privacidade da Chrome Web Store
 
-As respostas da aba **Práticas de privacidade** do painel da loja, coerentes com a política inteira (`privacidade.html` e `privacy.html`, nesta pasta; a data da versão está no topo delas). As justificativas por permissão e o campo "Host permission use" estão em [permissoes.md](permissoes.md). Texto nenhum daqui é publicado sozinho: quem cola é a pessoa que cuida da ficha da loja.
+As respostas da aba **Práticas de privacidade** do painel da loja, coerentes com a política inteira, na versão de 3 de dezembro de 2026 (`privacidade.html` e `privacy.html`, que entram em `docs/loja/` numa PR seguinte da #974; as seções citadas abaixo são as dessa versão). As justificativas por permissão e o campo "Host permission use" estão em [permissoes.md](permissoes.md). Texto nenhum daqui é publicado sozinho: quem cola é a pessoa que cuida da ficha da loja.
 
 **Política de privacidade (campo de endereço):** `https://perpetualminer.com/privacidade/`. O texto no ar só muda quando `privacidade.html` e `privacy.html` forem para o site.
 
