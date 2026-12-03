@@ -992,5 +992,8 @@
   "REL-03.entendi": "Entendi",
   "REL-04.enviado": "Relato enviado",
   "REL-04.ver": "Ver",
-  "REL-04.naoDeu": "Não deu para enviar agora"
+  "REL-04.naoDeu": "Não deu para enviar agora",
+  "REL-04.guardado": "Relato guardado. Sai sozinho quando a internet voltar.",
+  "REL-05.guardados": "{n} {n|relato guardado|relatos guardados}",
+  "REL-05.tentarAgora": "Tentar agora"
 }

@@ -1,12 +1,13 @@
 'use strict';
 
 (function (raiz) {
-  const { textoDaVoz, Veio, CaixinhaDeRelato, RelatoGravado, RelatoMontagem, RelatoEnvio, Shell, Conta, ConexaoAnki, Configuracao, ConversaComOAnki, PedidoAoAnki } = raiz;
+  const { textoDaVoz, Veio, CaixinhaDeRelato, RelatoGravado, RelatoMontagem, RelatoEnvio, RelatoFila, Shell, Conta, ConexaoAnki, Configuracao, ConversaComOAnki, PedidoAoAnki } = raiz;
   const { RESULTADO } = RelatoEnvio;
+  const { MENSAGEM } = RelatoFila;
   const { SITUACAO } = ConexaoAnki;
 
+  const porId = id => document.getElementById(id);
   const gravado = RelatoGravado.criar(chrome.storage.local);
-  const mensageiro = RelatoEnvio.criar();
   const PRAZO_DO_PLANO_MS = 2000;
 
   let passoDaBoasVindas = null;
@@ -95,14 +96,26 @@
       Veio.mostrarToastDeSucesso(textoDaVoz('REL-04.enviado'), { ligacao });
     } else if (resposta.resultado === RESULTADO.EM_REVISAO) {
       Veio.mostrarToastDeSucesso(textoDaVoz('REL-04.enviado'));
+    } else if (resposta.resultado === RelatoFila.GUARDADO) {
+      Veio.mostrarToastDeSucesso(textoDaVoz('REL-04.guardado'));
     } else {
       Veio.mostrarToastDeSucesso(textoDaVoz('REL-04.naoDeu'), { tom: 'erro' });
     }
   }
 
+  async function pedirAoFundo(pedido) {
+    try {
+      const resposta = await chrome.runtime.sendMessage(pedido);
+      return resposta?.ok === true ? resposta : null;
+    } catch {
+      return null;
+    }
+  }
+
   async function enviar(descricao) {
     try {
-      avisarDoResultado(await mensageiro.enviar(await montarORelato(descricao)));
+      const resposta = await pedirAoFundo({ type: MENSAGEM.ENVIAR, relato: await montarORelato(descricao) });
+      avisarDoResultado(resposta?.desfecho ?? { resultado: RESULTADO.INDISPONIVEL });
     } catch {
       avisarDoResultado({ resultado: RESULTADO.INDISPONIVEL });
     }
@@ -117,10 +130,58 @@
     });
   }
 
+  let guardados = 0;
+  let faixa = null;
+
+  const tentarAgora = () => pedirAoFundo({ type: MENSAGEM.TENTAR_AGORA });
+
+  function montarAFaixa() {
+    const aviso = Veio.montarAviso({
+      texto: '',
+      tom: 'info',
+      acao: { rotulo: textoDaVoz('REL-05.tentarAgora'), aoUsar: tentarAgora },
+      fechavel: false,
+    });
+    aviso.id = 'relato-faixa';
+    aviso.classList.add('relato-faixa');
+    document.querySelector('.shell-conteudo').prepend(aviso);
+    return aviso;
+  }
+
+  function desenharAFila() {
+    const texto = guardados ? textoDaVoz('REL-05.guardados', { n: guardados }) : '';
+    porId('relato-selo').hidden = guardados === 0;
+    porId('relato-selo').textContent = guardados || '';
+    porId('relato-guardados-descricao').textContent = texto;
+    if (!guardados) {
+      faixa?.remove();
+      faixa = null;
+      return;
+    }
+    faixa ??= montarAFaixa();
+    faixa.querySelector('.veio-aviso__texto').textContent = texto;
+  }
+
+  function guardarAContagem(valor) {
+    const novo = RelatoFila.quantos(valor);
+    if (novo === guardados) return;
+    guardados = novo;
+    desenharAFila();
+  }
+
+  function acompanharAFila() {
+    chrome.storage.local.get({ [RelatoFila.CHAVE]: null }).then(lido => guardarAContagem(lido[RelatoFila.CHAVE]));
+    chrome.storage.onChanged.addListener((mudancas, area) => {
+      if (area === 'local' && RelatoFila.CHAVE in mudancas) guardarAContagem(mudancas[RelatoFila.CHAVE].newValue);
+    });
+    window.addEventListener('online', () => { if (guardados) tentarAgora(); });
+  }
+
   function iniciar() {
-    const item = document.getElementById('relato-abrir');
+    const item = porId('relato-abrir');
     item.title = textoDaVoz('REL-01.nome');
     item.addEventListener('click', abrir);
+    acompanharAFila();
   }
 
   iniciar();
