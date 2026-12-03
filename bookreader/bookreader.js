@@ -233,6 +233,7 @@
   }
 
   function guardarOResultado(foto, { textos, falha }) {
+    raiz.LogRecenteDoContexto.acao('LER_FOTO', falha ? 'falhou' : 'ok');
     if (falha) {
       foto.status = STATUS.FALHOU;
       foto.falha = classificarFalha(falha);

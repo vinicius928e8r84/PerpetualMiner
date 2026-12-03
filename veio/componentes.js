@@ -238,14 +238,11 @@
   }
 
   function mostrarToastDeSucesso(texto, { dentroDe = document.body, aoSumir, ligacao, tom = 'sucesso' } = {}) {
+    raiz.LogRecenteDoContexto?.visto(texto);
     const documento = dentroDe.ownerDocument;
-    const toast = documento.createElement('div');
-    toast.className = 'veio-toast';
+    const toast = criar('div', 'veio-toast', null, documento);
     toast.dataset.veioToast = tom;
-
-    const ponto = documento.createElement('span');
-    ponto.className = 'veio-toast__ponto';
-    toast.append(ponto, documento.createTextNode(texto));
+    toast.append(criar('span', 'veio-toast__ponto', null, documento), documento.createTextNode(texto));
     if (ligacao) toast.append(ligacaoDoToast(ligacao, documento));
 
     regiaoDeToasts(dentroDe).append(toast);
@@ -282,6 +279,7 @@
     documento = document,
   }) {
     exigirRotuloDeFechar(fechavel, rotuloDeFechar);
+    raiz.LogRecenteDoContexto?.visto(texto);
     const { classe, papel } = aparenciaDoAviso(tom);
     const aviso = documento.createElement('div');
     aviso.className = classe;

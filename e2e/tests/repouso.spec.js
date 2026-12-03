@@ -13,6 +13,7 @@ test('card da IA com um perfil: parado, não escreve na Conexão nem no Firestor
   await abrirComRelogio(relogioParado, page, extensao, 'ia');
   await expect(cardDaIA(page).locator('.cfg-resumo')).toHaveText('••••••••aaaa');
 
+  await assentar([{ page, extensao }], { esperar: '/ia/estado' });
   await emRepouso(page, { ciclos: CICLOS, fakes, extensao, esperar: '/ia/estado' });
 
   await expect(cardDaIA(page).locator('.cfg-resumo')).toHaveText('••••••••aaaa');
@@ -27,6 +28,7 @@ test('card da IA com o ChatGPT conectado: parado, só relê o login e não escre
   await abrirComRelogio(relogioParado, page, extensao, 'ia');
   await expect(cardDaIA(page)).toContainText('Usando o plano do ChatGPT');
 
+  await assentar([{ page, extensao }], { esperar: '/ia/chatgpt/estado' });
   await emRepouso(page, { ciclos: CICLOS, fakes, extensao, esperar: '/ia/chatgpt/estado' });
 
   await expect(cardDaIA(page)).toContainText('Usando o plano do ChatGPT');
@@ -58,6 +60,7 @@ test('Conta e sincronização com um perfil: parado, não escreve na Conexão ne
   await abrirComRelogio(relogioParado, page, extensao, 'conta');
   await expect(cardDaConta(page)).toContainText('Sincronizado');
 
+  await assentar([{ page, extensao }]);
   await emRepouso(page, { ciclos: CICLOS, fakes, extensao });
 
   await expect(cardDaConta(page)).toContainText('Sincronizado');

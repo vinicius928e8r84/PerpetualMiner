@@ -1,7 +1,7 @@
 'use strict';
 
 (function (raiz) {
-  const { textoDaVoz, Veio, CaixinhaDeRelato, RelatoGravado, RelatoMontagem, RelatoEnvio, RelatoFila, Shell, Conta, ConexaoAnki, Configuracao, ConversaComOAnki, PedidoAoAnki } = raiz;
+  const { textoDaVoz, Veio, CaixinhaDeRelato, RelatoGravado, RelatoMontagem, RelatoEnvio, RelatoFila, Shell, Conta, ConexaoAnki, Configuracao, ConversaComOAnki, PedidoAoAnki, LogRecenteDoContexto } = raiz;
   const { RESULTADO } = RelatoEnvio;
   const { MENSAGEM } = RelatoFila;
   const { SITUACAO } = ConexaoAnki;
@@ -22,13 +22,6 @@
     consentimento: textoDaVoz('REL-03.consentimento'),
     entendi: textoDaVoz('REL-03.entendi'),
   });
-
-  function areaDoPainel() {
-    const { area, aba, secao } = Shell.enderecoAtual();
-    if (area === 'anki') return `painel/anki/${aba}`;
-    if (area === 'configuracoes') return secao ? `painel/configuracoes/${secao}` : 'painel/configuracoes';
-    return `painel/${area}`;
-  }
 
   function ambienteDoPainel() {
     return {
@@ -76,6 +69,7 @@
       sync: Conta.sincronizacaoAtual(),
       boasVindas: { passo: passoDaBoasVindas },
       ia: await daIA(),
+      log: await LogRecenteDoContexto.ler(),
     };
   }
 
@@ -83,7 +77,7 @@
     return RelatoMontagem.montar({
       instalacao: await gravado.instalacao(),
       descricao,
-      origem: { tela: areaDoPainel(), por: 'lugar-fixo' },
+      origem: { tela: Shell.telaAtual(), por: 'lugar-fixo' },
       ambiente: ambienteDoPainel(),
       fontes: await lerAsFontes(),
       agora: Date.now(),
