@@ -193,6 +193,7 @@ cenario('cada falha da leitura diz a sua causa no cartão e na coluna, e a chave
     assert.strictEqual(retrato.coluna, `«perigo»FOT-11.titulo{"n":1}${causa}${botoes}`, nome);
     assert.deepStrictEqual(retrato.avisos, [], nome);
     assert.strictEqual(retrato.lista, null, nome);
+    assert.deepStrictEqual(pagina.registro.acoes, ['LER_FOTO falhou'], `${nome}: a falha da leitura vai para a trilha`);
   }
 });
 

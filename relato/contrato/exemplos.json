@@ -28,9 +28,16 @@
         "ia": { "modo": "chave-da-openai", "geminiConfigurado": true },
         "conta": { "entrou": true, "sync": { "estado": "parcial", "codigo": "quota" } },
         "atalhos": { "legenda": "Alt+S", "selecao": null },
+        "trilha": [
+          { "ha": 42, "tipo": "tela", "codigo": "painel/frases" },
+          { "ha": 8, "tipo": "acao", "codigo": "MINERAR", "resultado": "falhou" },
+          { "ha": 8, "tipo": "mensagem", "codigo": "MIN-03" }
+        ],
+        "erros": [{ "contexto": "painel", "nome": "TypeError", "arquivo": "lib/mineracao.js", "linha": 42, "vezes": 3, "quando": "2026-12-02T14:03Z" }],
+        "idDoUltimoErro": "e-7f3a",
         "hora": "2026-12-02T14:05Z"
       },
-      "privado": {},
+      "privado": { "mensagensDosErros": ["Cannot read properties of undefined"] },
       "descricao": "A legenda sumiu depois do anúncio."
     }
   },
