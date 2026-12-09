@@ -260,14 +260,19 @@ function relatarPelaCaixinha(descricao, { por, codigo, dados }) {
         ambiente: { janela: { largura: window.innerWidth, altura: window.innerHeight } },
         video: dados,
     };
-    const dizer = ok => Overlay.mostrar(ok
-        ? { tipo: 'sucesso', icone: 'relato', titulo: textoDaVoz('REL-04.enviado') }
-        : { tipo: 'erro', icone: 'alerta', titulo: textoDaVoz('REL-04.naoDeu') });
+    const dizer = resposta => Overlay.mostrar(avisoDoRelato(resposta));
     try {
-        chrome.runtime.sendMessage(pedido, resposta => dizer(!chrome.runtime.lastError && resposta?.ok === true));
+        chrome.runtime.sendMessage(pedido, resposta => dizer(chrome.runtime.lastError ? null : resposta));
     } catch {
-        dizer(false);
+        dizer(null);
     }
+}
+
+function avisoDoRelato(resposta) {
+    if (!resposta?.ok) return { tipo: 'erro', icone: 'alerta', titulo: textoDaVoz('REL-04.naoDeu') };
+    if (resposta.guardado) return { tipo: 'sucesso', icone: 'relato', titulo: textoDaVoz('REL-04.guardado') };
+    const ligacao = resposta.url ? { rotulo: textoDaVoz('REL-04.ver'), href: resposta.url } : null;
+    return { tipo: 'sucesso', icone: 'relato', titulo: textoDaVoz('REL-04.enviado'), ligacao };
 }
 
 function dadosDoVideoParaORelato({ por, tocando }) {

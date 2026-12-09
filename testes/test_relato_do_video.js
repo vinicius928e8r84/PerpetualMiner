@@ -70,6 +70,7 @@ assert.strictEqual(relato.publico.por, 'aviso-de-erro');
 assert.strictEqual(relato.publico.codigo, 'MIN-03');
 assert.deepStrictEqual(relato.publico.video, dados.publico);
 assert.deepStrictEqual(relato.privado, {
+  mensagensDosErros: [],
   endereco: 'https://www.netflix.com/watch/80100172',
   legenda: { texto: 'I would not have said that.', forma: forma.map(f => ({ tag: f.tag, classes: f.classes, atributos: f.atributos })) },
   tempoDoVideo: { atual: 1234.5, duracao: 3600 },
@@ -81,7 +82,7 @@ const publico = JSON.stringify(relato.publico);
 for (const privado of ['netflix.com', '80100172', 'I would not', 'Um título', 'said', 'caption-text']) assert(!publico.includes(privado), `${privado} é do privado e saiu no público`);
 
 assert.strictEqual(montar(null).privado.endereco, undefined, 'sem vídeo na mensagem, a parte privada fica vazia');
-assert.deepStrictEqual(montar(null).privado, {});
+assert.deepStrictEqual(montar(null).privado, { mensagensDosErros: [] });
 assert.strictEqual('video' in montar(null).publico, false);
 
 const hostil = montar({

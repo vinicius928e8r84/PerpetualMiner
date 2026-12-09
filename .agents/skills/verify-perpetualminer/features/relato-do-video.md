@@ -7,8 +7,11 @@ Over the video, the overlay has a small circle with the bug above the mine butto
 - `relato-video-circulo` the circle is hidden until the mouse is on the mine button, sits above it, and opens the box.
 - `relato-video-player` the box covers only the player, keeps the field focused, has no Ctrl+Enter text; keys typed in it do not reach the site's player.
 - `relato-video-pausa` a playing video pauses on open and plays again on close; a paused one stays paused.
-- `relato-video-frase-errada` after a mining the circle opens as **Frase errada? Reportar** and goes away with the notice; the relato says `por: frase-errada` and carries the Frase with Palavras and Contexto.
+- `relato-video-frase-errada` after a mining the circle opens as **Frase errada? Reportar**, keeps that name and size under the mouse, and goes away with the notice; the relato says `por: frase-errada` and carries the Frase with Palavras and Contexto.
 - `relato-video-aviso` a failure notice has **Reportar**; it waits while the mouse is on it; the relato says `por: aviso-de-erro` with the code, and MIN-03 carries the text that was tried.
+- `relato-video-resposta` the pill says **Relato enviado** with **Ver** (opens the issue in a new tab, and the pill waits while the mouse is on it); with no answer from the Worker it says **Relato guardado. Sai sozinho quando a internet voltar.**; a refusal says **Não deu para enviar agora**.
+- `relato-video-iframe` with the player in a cross-origin iframe the circle, the box and the notice stay inside the iframe.
+- `relato-video-foco` closing the box returns the focus to the mine button.
 - `relato-video-parte-publica` Fonte, reader (`tabela`, `faixa-nativa`, `visual`, `nenhum`), videos, full screen, playing, Idioma of the last capture, last result, button place.
 - `relato-video-parte-privada` clean address (no query or hash), caption text and its shape (tag, classes, attribute names of the element and up to 3 ancestors), current time and duration.
 

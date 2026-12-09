@@ -86,7 +86,7 @@
 
     const fixo = montarOFixo();
     pilula.append(botao, corpo, fixo);
-    pilula.addEventListener('mouseleave', () => { if (mostrandoFalha()) agendarOFim(); });
+    pilula.addEventListener('mouseleave', () => { if (esperandoOMouse()) agendarOFim(); });
     const camada = elemento('div', 'pm-marca');
     camada.setAttribute('aria-hidden', 'true');
     const descricaoDoContador = elemento('span', 'veio-so-leitor');
@@ -221,15 +221,14 @@
     return Boolean(host?.isConnected && !partes.pilula.classList.contains('pm-pilula--livre'));
   }
 
-  function mostrandoFalha() {
-    return Boolean(partes?.pilula.classList.contains('pm-pilula--aberta')
-      && partes.pilula.classList.contains('pm-pilula--erro'));
-  }
+  const mostrandoFalha = () => Boolean(partes?.pilula.matches('.pm-pilula--aberta.pm-pilula--erro'));
+
+  const esperandoOMouse = () => Boolean(partes?.pilula.matches('.pm-pilula--aberta:is(.pm-pilula--erro, :has(.pm-ver))'));
 
   function agendarOFim() {
     clearTimeout(temporizador);
     temporizador = setTimeout(() => {
-      if (!(mostrandoFalha() && partes.pilula.matches(':hover'))) fecharTudo();
+      if (!(esperandoOMouse() && partes.pilula.matches(':hover'))) fecharTudo();
     }, FEEDBACK_SOME_EM_MS);
   }
 
@@ -247,7 +246,7 @@
     agendarOFim();
   }
 
-  function abrirPilula({ tipo, icone, titulo, dica = '', frase = '', palavras = [], meta = '', codigo = null }) {
+  function abrirPilula({ tipo, icone, titulo, dica = '', frase = '', palavras = [], meta = '', codigo = null, ligacao = null }) {
     const { pilula, estado } = partes;
     const palavra = palavras[0] || '';
 
@@ -267,6 +266,7 @@
     estado.replaceChildren(montarIcone(icone), texto);
     if (meta) estado.append(montarMeta(meta));
     if (tipo === 'erro' && codigo) estado.append(montarOReportar(codigo));
+    if (ligacao) estado.append(Object.assign(elemento('a', 'pm-ver', ligacao.rotulo), { href: ligacao.href, target: '_blank', rel: 'noopener' }));
 
     pilula.classList.toggle('pm-pilula--erro', tipo === 'erro');
     pilula.classList.add('pm-pilula--aberta');
@@ -502,6 +502,7 @@
         cobertura.remove();
         pm.classList.remove('pm--relatando');
         caixinha = null;
+        if (temBotao()) partes.botao.focus({ preventScroll: true });
         if (aoFechar) aoFechar();
       },
       dentroDe: cobertura,

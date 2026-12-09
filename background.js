@@ -131,6 +131,7 @@ function atenderCandidataDaMineracaoAutomatica(request, remetente, responder) {
 
 const relatoGravado = PerpetualMiner.RelatoGravado.criar({ get: chromeGet, set: chromeSet });
 const RESULTADO_DO_RELATO = PerpetualMiner.RelatoEnvio.RESULTADO;
+const relatoEnvio = PerpetualMiner.RelatoEnvio.criar();
 const RELATADO_PELO_VIDEO = [RESULTADO_DO_RELATO.ENVIADO, RESULTADO_DO_RELATO.EM_REVISAO, PerpetualMiner.RelatoFila.GUARDADO];
 
 async function montarORelatoDoVideo({ descricao, por, codigo, ambiente, video }) {
@@ -155,9 +156,9 @@ async function montarORelatoDoVideo({ descricao, por, codigo, ambiente, video })
 function relatarDoVideo(request, remetente, responder) {
   if (remetente.id !== chrome.runtime.id || !remetente.tab) return;
   montarORelatoDoVideo(request)
-    .then(corpo => relatoFila.enfileirar(corpo))
+    .then(corpo => relatoFila.enfileirar(corpo).catch(() => relatoEnvio.enviar(corpo)))
     .catch(() => ({ resultado: RESULTADO_DO_RELATO.INDISPONIVEL }))
-    .then(desfecho => responder({ ok: RELATADO_PELO_VIDEO.includes(desfecho.resultado), desfecho }));
+    .then(({ resultado, url = null }) => responder({ ok: RELATADO_PELO_VIDEO.includes(resultado), guardado: resultado === PerpetualMiner.RelatoFila.GUARDADO, url }));
   return true;
 }
 

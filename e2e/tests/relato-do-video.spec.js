@@ -67,6 +67,7 @@ test.describe('Reportar no vídeo', () => {
     expect(await videoTocando(page)).toBe(false);
     await page.keyboard.press('Escape');
     await expect(caixinha(page)).toHaveCount(0);
+    await expect(botaoDeMinerar(page)).toBeFocused();
     await expect.poll(() => videoTocando(page)).toBe(true);
 
     await page.evaluate(() => document.querySelector('video').pause());
@@ -222,15 +223,100 @@ test.describe('Reportar no vídeo', () => {
     await expect.poll(() => relatosRecebidos(fakes)).toHaveLength(1);
   });
 
-  test('sem Worker alcançável, o player diz "Não deu para enviar agora"', async ({ page, paginas, extensao, fakes }) => {
+  test('sem Worker alcançável, o relato fica guardado e o player diz que sai sozinho', async ({ page, paginas, extensao, fakes }) => {
     await abrirPlayer(page, paginas, extensao);
-    fakes.relatos.ficarSemRede();
+    fakes.relatos.cortarARede();
     await botaoDeMinerar(page).hover();
     await circulo(page).click();
     await enviar(page).click();
 
-    await expect(aviso(page)).toContainText('Não deu para enviar agora');
+    await expect(aviso(page)).toContainText('Relato guardado. Sai sozinho quando a internet voltar.');
+    await expect(aviso(page).getByRole('link', { name: 'Ver' })).toHaveCount(0);
+    await extensao.serviceWorker.evaluate(() => navigator.locks.request('pm-relatos-guardados', () => {}));
+    const { pm_relatos_guardados: guardados } = await extensao.lerStorage(['pm_relatos_guardados']);
+    expect(guardados.relatos).toHaveLength(1);
+  });
+
+  test('o relato enviado traz o "Ver" no aviso, que abre a issue, e o aviso espera o mouse sair para sumir', async ({ page, paginas, extensao, relogioParado }) => {
+    const relogio = await relogioParado();
+    await abrirPlayer(page, paginas, extensao);
+    await botaoDeMinerar(page).hover();
+    await circulo(page).click();
+    await enviar(page).click();
+
+    await expect(aviso(page)).toContainText('Relato enviado');
+    const ver = aviso(page).getByRole('link', { name: 'Ver' });
+    await expect(ver).toHaveAttribute('href', 'https://github.com/exemplo/PerpetualMiner/issues/123');
+    await expect(ver).toHaveAttribute('target', '_blank');
+    await ver.hover();
+    await relogio.avancar(6000);
+    await expect(ver).toBeVisible();
+
+    await page.mouse.move(2, 2);
+    await relogio.avancar(3600);
+    await expect(aviso(page)).toHaveText('');
     await estadoFinal(extensao, { pm_relato_consentido: true });
+  });
+
+  test('o "Frase errada? Reportar" não muda de nome nem de tamanho quando o mouse chega nele', async ({ page, paginas, extensao, relogioParado }) => {
+    await relogioParado();
+    await abrirPlayer(page, paginas, extensao);
+
+    await page.keyboard.press('Alt+KeyS');
+    await expect(circulo(page)).toHaveText(FRASE_ERRADA, { useInnerText: true });
+    const antes = await circulo(page).boundingBox();
+
+    await circulo(page).hover();
+    await page.waitForTimeout(500);
+    await expect(circulo(page)).toHaveText(FRASE_ERRADA, { useInnerText: true });
+    const depois = await circulo(page).boundingBox();
+    expect(depois.width).toBeCloseTo(antes.width, 0);
+    expect(depois.x).toBeCloseTo(antes.x, 0);
+    await estadoFinal(extensao, { pm_relato_consentido: true });
+  });
+
+  test('espaço, k e f digitados na caixinha ficam na caixinha: o vídeo não toca, não pausa e não entra em tela cheia', async ({ page, paginas, extensao }) => {
+    await abrirPlayer(page, paginas, extensao);
+    await page.evaluate(() => {
+      window.teclasQueChegaramAoPlayer = [];
+      for (const tipo of ['keydown', 'keyup', 'keypress']) {
+        document.querySelector('.player').addEventListener(tipo, evento => window.teclasQueChegaramAoPlayer.push(`${tipo}:${evento.key}`));
+      }
+    });
+    await botaoDeMinerar(page).hover();
+    await circulo(page).click();
+    await campo(page).pressSequentially('a k f b');
+
+    await expect(campo(page)).toHaveValue('a k f b');
+    expect(await page.evaluate(() => window.teclasQueChegaramAoPlayer)).toEqual([]);
+    expect(await page.evaluate(() => Boolean(document.fullscreenElement))).toBe(false);
+    await page.keyboard.press('Escape');
+    await expect(caixinha(page)).toHaveCount(0);
+    await estadoFinal(extensao, { pm_relato_consentido: true });
+  });
+
+  test('com o player dentro de um iframe de outra origem, o círculo e a caixinha ficam dentro do iframe e o relato sai', async ({ page, paginas, extensao, fakes }) => {
+    await extensao.gravarStorage({ pm_relato_consentido: true });
+    await page.goto(paginas.url(`player-em-iframe.html?player=${encodeURIComponent(paginas.urlCruzada('player.html'))}`));
+    const player = page.frameLocator('#player');
+    const botao = player.getByRole('button', { name: 'Minerar legenda (Alt+S)', exact: true });
+    await expect(botao).toBeVisible();
+
+    await botao.hover();
+    await player.locator('perpetualminer-overlay .pm-fixo').click();
+    const caixa = player.getByRole('dialog', { name: 'Reportar um problema' });
+    await expect(caixa).toBeVisible();
+    const [doIframe, daCaixa] = [await page.locator('#player').boundingBox(), await caixa.boundingBox()];
+    expect(daCaixa.x).toBeGreaterThanOrEqual(doIframe.x);
+    expect(daCaixa.y).toBeGreaterThanOrEqual(doIframe.y);
+    expect(daCaixa.x + daCaixa.width).toBeLessThanOrEqual(doIframe.x + doIframe.width);
+    expect(daCaixa.y + daCaixa.height).toBeLessThanOrEqual(doIframe.y + doIframe.height);
+
+    await caixa.getByRole('textbox', { name: 'O que aconteceu?' }).fill('No iframe');
+    await caixa.getByRole('button', { name: 'Enviar', exact: true }).click();
+    await expect(player.getByRole('status')).toContainText('Relato enviado');
+    await expect.poll(() => relatosRecebidos(fakes)).toHaveLength(1);
+    expect(relatosRecebidos(fakes)[0].corpo.descricao).toBe('No iframe');
   });
 
   test('em tela cheia o círculo e a caixinha continuam à vista, dentro do player', async ({ page, paginas, extensao }) => {
