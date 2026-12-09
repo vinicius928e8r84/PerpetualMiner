@@ -33,6 +33,11 @@ async function tocar(page) {
 const videoTocando = page => page.evaluate(() => !document.querySelector('video').paused);
 const relatosRecebidos = fakes => fakes.relatos.relatosRecebidos();
 
+async function caixaParada(no) {
+  await no.evaluate(el => Promise.allSettled(el.getAnimations({ subtree: true }).map(animacao => animacao.finished)));
+  return no.boundingBox();
+}
+
 test.describe('Reportar no vídeo', () => {
   test('o círculo só aparece com o mouse no botão de minerar e um clique abre a caixinha dentro do player', async ({ page, paginas, extensao }) => {
     await abrirPlayer(page, paginas, extensao);
@@ -264,12 +269,11 @@ test.describe('Reportar no vídeo', () => {
 
     await page.keyboard.press('Alt+KeyS');
     await expect(circulo(page)).toHaveText(FRASE_ERRADA, { useInnerText: true });
-    const antes = await circulo(page).boundingBox();
+    const antes = await caixaParada(circulo(page));
 
     await circulo(page).hover();
-    await page.waitForTimeout(500);
     await expect(circulo(page)).toHaveText(FRASE_ERRADA, { useInnerText: true });
-    const depois = await circulo(page).boundingBox();
+    const depois = await caixaParada(circulo(page));
     expect(depois.width).toBeCloseTo(antes.width, 0);
     expect(depois.x).toBeCloseTo(antes.x, 0);
     await estadoFinal(extensao, { pm_relato_consentido: true });
