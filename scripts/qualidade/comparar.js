@@ -164,3 +164,5 @@ function compararRepositorio({ medicoes, doQlty, notas }) {
 }
 
 module.exports = { compararArquivo, compararRepositorio, ondeMaisDiscordam, somarContagens, somarVereditos };
+
+// prova do gate: linha nova numa função existente
