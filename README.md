@@ -199,3 +199,5 @@ Agentes começam por [`AGENTS.md`](AGENTS.md). O papel de cada arquivo está em 
 PerpetualMiner is a Chrome extension for people learning English or Russian. It saves sentences from video captions, web pages and photos of book pages, then sends them to Anki as cards with audio and an image. The Anki side is an add-on, [AnkiWeb code 1108882947](https://ankiweb.net/shared/info/1108882947).
 
 The interface is in Brazilian Portuguese only. The contributor docs for agents, [`AGENTS.md`](AGENTS.md) and [`CODING_STANDARDS.md`](CODING_STANDARDS.md), are in English.
+
+<!-- prova do gate CodeScene depois da VPS nova -->
