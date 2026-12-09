@@ -1,4 +1,7 @@
   <iframe hidden id="abridor-ponte" src="../abridor/ponte.html">
+  <script src="/lib/log-recente.js">
+  <script src="/lib/log-recente-gravado.js">
+  <script src="/lib/log-recente-do-contexto.js">
   <script src="/lib/voz/catalogo.js">
   <script src="/lib/voz/catalogo-configuracoes.js">
   <script src="/lib/voz/catalogo-anki.js">
@@ -20,6 +23,7 @@
   <script src="/lib/relato-filtro.js">
   <script src="/lib/relato-gravado.js">
   <script src="/lib/relato-envio.js">
+  <script src="/lib/relato-fila.js">
   <script src="/lib/mineracao-automatica.js">
   <script src="/lib/contexto.js">
   <script src="/lib/filtro-das-frases.js">
@@ -31,6 +35,7 @@
   <script src="/lib/chave-legada.js">
   <script src="/lib/chave-da-openai.js">
   <script src="/lib/configuracao.js">
+  <script src="/lib/relato-do-log.js">
   <script src="/lib/relato-montagem.js">
   <script src="/lib/ankiweb.js">
   <script src="/lib/abridor.js">

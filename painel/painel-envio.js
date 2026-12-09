@@ -1,7 +1,7 @@
 'use strict';
 
 (function (raiz) {
-  const { textoDaVoz, Veio, Shell, ConexaoAnki, ConversaComOAnki, EnvioApagarFrases, AjustesDeEnvio, CartaoDoEnvio, EnvioComOAnkiFechado, FaseDaRemessa, ResumoDoEnvio, Remessa } = raiz;
+  const { textoDaVoz, Veio, Shell, ConexaoAnki, ConversaComOAnki, EnvioApagarFrases, AjustesDeEnvio, CartaoDoEnvio, EnvioComOAnkiFechado, FaseDaRemessa, ResumoDoEnvio, Remessa, LogRecenteDoContexto } = raiz;
   const { nomeDoIdioma, nomeDaEtapa } = CartaoDoEnvio;
   const { MUDANCA } = Remessa;
   const { AREAS_DO_PAINEL } = Shell;
@@ -39,6 +39,7 @@
     ajustes: AjustesDeEnvio,
     conexao: daConexao,
     doPainel,
+    aoCriar: criou => LogRecenteDoContexto.acao('ENVIAR_AO_ANKI', criou ? 'ok' : 'falhou'),
   });
   const { montarCartao } = CartaoDoEnvio.criar({ remessa, redesenhar: () => desenharProgresso(remessa.foto()) });
   const resumoDoEnvio = ResumoDoEnvio.criar({ remessa, doPainel, fecharOProgresso: () => progresso?.fechar() });

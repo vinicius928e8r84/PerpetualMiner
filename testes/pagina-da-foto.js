@@ -264,6 +264,7 @@ function montarContexto({ documento, veio, chrome, registro, gemini, gravar }) {
         },
       },
       Veio: veio,
+      LogRecenteDoContexto: { acao: (nome, resultado) => registro.acoes.push(`${nome} ${resultado}`) },
     },
   });
   for (const arquivo of scriptsDaPagina()) vm.runInContext(fs.readFileSync(arquivo, 'utf8'), contexto, { filename: arquivo });
@@ -296,7 +297,7 @@ async function abrirPagina({
   gravar = async () => ({ ok: true }), abas = [],
 } = {}) {
   const registro = {
-    pedidos: [], gravacoes: [], toasts: [], confirmacoes: [], gravados: [], revogadas: [], mensagens: [],
+    pedidos: [], gravacoes: [], toasts: [], confirmacoes: [], gravados: [], revogadas: [], mensagens: [], acoes: [],
     abas, abasCriadas: [], abasMudadas: [], janelas: [],
   };
   const documento = montarDocumento();

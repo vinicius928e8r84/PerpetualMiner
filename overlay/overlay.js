@@ -110,7 +110,7 @@
     const nome = elemento('span', 'pm-fixo__nome');
     nome.append(
       elemento('span', 'pm-fixo__nome-mouse', raiz.textoDaVoz('REL-01.nome')),
-      elemento('span', 'pm-fixo__nome-depois', raiz.textoDaVoz('REL-05.fraseErrada')),
+      elemento('span', 'pm-fixo__nome-depois', raiz.textoDaVoz('REL-06.fraseErrada')),
     );
     fixo.append(raiz.Veio.iconeVeio('relato'), nome);
     fixo.addEventListener('click', () => {
@@ -124,7 +124,7 @@
   function montarOReportar(codigo) {
     const reportar = elemento('button', 'pm-relatar');
     reportar.type = 'button';
-    reportar.append(raiz.Veio.iconeVeio('relato'), raiz.textoDaVoz('REL-05.reportar'));
+    reportar.append(raiz.Veio.iconeVeio('relato'), raiz.textoDaVoz('REL-06.reportar'));
     reportar.addEventListener('click', () => {
       fecharTudo();
       aoReportarNoAviso({ por: 'aviso-de-erro', codigo });

@@ -47,6 +47,7 @@ cenario('as frases aparecem por foto, todas marcadas, com a contagem e o botão 
     contagem: 'FOT-09{"n":3}',
     minerar: '«manual»FOT-12{"n":3}',
   });
+  assert.deepStrictEqual(pagina.registro.acoes, ['LER_FOTO ok', 'LER_FOTO ok', 'LER_FOTO ok'], 'cada foto lida vai para a trilha, com o resultado');
 });
 
 cenario('desmarcar uma frase, e depois todas, muda o botão e a caixa de todas', async () => {
