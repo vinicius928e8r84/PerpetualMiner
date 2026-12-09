@@ -5,6 +5,7 @@ const fs = require('fs');
 const http = require('http');
 const os = require('os');
 const path = require('path');
+const { pathToFileURL } = require('url');
 
 const raiz = path.join(__dirname, '..', '..', '..');
 const { chromium } = require(path.join(raiz, 'e2e', 'node_modules', '@playwright', 'test'));
@@ -97,8 +98,8 @@ async function receber(worker, quantos) {
 }
 
 async function conferirNoEsquemaDoWorker(corpo) {
-  const { validar } = await import(path.join(raiz, 'relato', 'worker', 'src', 'validar.mjs'));
-  const { ESQUEMA_DO_RELATO } = await import(path.join(raiz, 'relato', 'worker', 'src', 'esquema.mjs'));
+  const { validar } = await import(pathToFileURL(path.join(raiz, 'relato', 'worker', 'src', 'validar.mjs')));
+  const { ESQUEMA_DO_RELATO } = await import(pathToFileURL(path.join(raiz, 'relato', 'worker', 'src', 'esquema.mjs')));
   assert.deepStrictEqual(validar(corpo, ESQUEMA_DO_RELATO), corpo, 'o Worker aceita o relato sem tirar nenhum campo');
 }
 
