@@ -242,4 +242,24 @@ test.describe('Anexar imagem no relato', () => {
     expect(corpo.privado.anexos).toEqual([dataUrlDe(png)]);
     await estadoFinal(extensao, { [CHAVE]: FILA_VAZIA });
   });
+
+  test('em Minerar de uma foto, a imagem solta na caixinha vira anexo do relato e não entra na fila de fotos', async ({ page, extensao, fakes }) => {
+    await extensao.gravarStorage({ geminiApiKey: 'chave-de-teste', pm_relato_consentido: true });
+    await page.goto(extensao.url('bookreader/bookreader.html'));
+    await expect(page.getByRole('heading', { name: 'Minerar de uma foto' })).toBeVisible();
+    await page.locator('header.foto-topo').getByRole('button', { name: 'Reportar', exact: true }).click();
+    await expect(caixinha(page)).toBeVisible();
+
+    const png = await imagem(page);
+    await arrastar(page, [png]);
+    await expect(miniaturas(page)).toHaveCount(1);
+    await expect(page.getByRole('list', { name: 'Fotos' }).getByRole('listitem')).toHaveCount(0);
+
+    const corpo = await enviarEReceber(page, fakes);
+    expect(corpo.publico.tela).toBe('minerar-foto');
+    expect(corpo.privado.anexos).toEqual([dataUrlDe(png)]);
+    await expect(page.getByRole('list', { name: 'Fotos' }).getByRole('listitem')).toHaveCount(0);
+    expect(fakes.gemini.chamadas).toHaveLength(0);
+    await estadoFinal(extensao, { [CHAVE]: FILA_VAZIA });
+  });
 });

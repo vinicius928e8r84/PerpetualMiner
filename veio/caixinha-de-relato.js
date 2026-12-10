@@ -99,6 +99,11 @@
 
   const temArquivos = evento => Boolean(evento.dataTransfer?.types?.includes('Files'));
 
+  function ficarComOArrasto(evento) {
+    evento.preventDefault();
+    evento.stopPropagation();
+  }
+
   function ligarOsAnexos({ scrim, dialogo, anexos: partes }, textos, documento) {
     const anexos = [];
     let leitura = Promise.resolve();
@@ -145,14 +150,14 @@
 
     function soltar(evento) {
       if (!temArquivos(evento)) return;
-      evento.preventDefault();
+      ficarComOArrasto(evento);
       dialogo.classList.remove(CLASSE_DE_SOLTAR);
       anexar(evento.dataTransfer.files);
     }
 
     function arrastarPorCima(evento) {
       if (!temArquivos(evento)) return;
-      evento.preventDefault();
+      ficarComOArrasto(evento);
       evento.dataTransfer.dropEffect = 'copy';
       dialogo.classList.add(CLASSE_DE_SOLTAR);
     }
