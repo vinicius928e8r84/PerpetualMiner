@@ -22,6 +22,20 @@ O que isso garante: o produto provado de verdade foi o commit que tem o código 
 
 Um commit novo na PR muda o head, e o head novo não está no lote: o check barra, e a prova se refaz num lote novo ou no head. Um lote vale só para os heads que ele contém; uma PR de fora do lote continua pedindo a sua própria prova.
 
+## Com a ferramenta
+
+`scripts/prova/lote.js` faz a montagem, a prova e o registro abaixo numa rodada só, quando a prova real de cada PR é um roteiro de `scripts/prova/roteiros/` (`<n>-conduzir.js`, que sai com 0 e imprime uma linha `ok:` por item):
+
+```sh
+node scripts/prova/lote.js --prs 1001,1002              # ensaio: monta o lote, roda os roteiros e mostra o que publicaria
+node scripts/prova/lote.js --prs 1001,1002 --publicar   # empurra o branch de lote e publica a prova em cada PR
+```
+
+- O lote: o branch `prova/lote-<assunto>` parte da `origin/main`, numa árvore de trabalho à parte, e recebe o head exato de cada PR (`refs/pull/<n>/head`), um merge por PR, na ordem de `--prs`; a mensagem de cada merge anota o SHA. A PR que conflita fica de fora, como “próximo lote”, sem nada publicado nela.
+- A prova: no commit de lote, os roteiros que cada PR traz (os `scripts/prova/roteiros/*-conduzir.js` do diff dela) rodam um por vez, com `PM_HEAVY_RUN` antes (padrão `nice -n 10`) e, sem tela, `xvfb-run`. O navegador é o que o roteiro abre: a extensão só carrega no Chromium do Playwright (`channel: 'chromium'`), e não no `chrome-headless-shell`.
+- O registro: para cada PR do lote, `registrar-na-pr.js prova --lote <SHA>` com `--cobertura total` quando todos os roteiros dela passaram, e `parcial` com o motivo na nota quando um falhou ou a PR não traz roteiro. Antes, a ferramenta relê o head da PR: se ele mudou durante o lote, nada é publicado e a PR vai para o próximo lote.
+- A tabela PR, head, resultado e motivo sai no fim e fica em `resultado.md`, nas evidências, com o log e as capturas de cada roteiro.
+
 ## Como o lote se monta
 
 Uma branch nova (nunca uma branch das PRs) que parte da `main` e junta os heads por merge, um a um:
