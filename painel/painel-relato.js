@@ -1,7 +1,7 @@
 'use strict';
 
 (function (raiz) {
-  const { textoDaVoz, Atalhos, Veio, CaixinhaDeRelato, RelatoGravado, RelatoMontagem, RelatoEnvio, RelatoFila, Shell, Conta, ConexaoAnki, Configuracao, ConversaComOAnki, PedidoAoAnki, LogRecenteDoContexto } = raiz;
+  const { textoDaVoz, Atalhos, Veio, CaixinhaDeRelato, RelatoGravado, RelatoMontagem, RelatoDaFrase, RelatoEnvio, RelatoFila, Shell, Conta, ConexaoAnki, Configuracao, ConversaComOAnki, PedidoAoAnki, LogRecenteDoContexto } = raiz;
   const { RESULTADO } = RelatoEnvio;
   const { MENSAGEM } = RelatoFila;
   const { SITUACAO } = ConexaoAnki;
@@ -63,13 +63,14 @@
     };
   }
 
-  async function montarORelato(descricao, por) {
+  async function montarORelato(descricao, { por, frase }) {
     return RelatoMontagem.montar({
       instalacao: await gravado.instalacao(),
       descricao,
       origem: { tela: Shell.telaAtual(), por },
       ambiente: ambienteDoPainel(),
       fontes: await lerAsFontes(),
+      frase,
       agora: Date.now(),
     });
   }
@@ -96,21 +97,22 @@
     }
   }
 
-  async function enviar(descricao, por) {
+  async function enviar(descricao, origem) {
     try {
-      const resposta = await pedirAoFundo({ type: MENSAGEM.ENVIAR, relato: await montarORelato(descricao, por) });
+      const resposta = await pedirAoFundo({ type: MENSAGEM.ENVIAR, relato: await montarORelato(descricao, origem) });
       avisarDoResultado(resposta?.desfecho ?? { resultado: RESULTADO.INDISPONIVEL });
     } catch {
       avisarDoResultado({ resultado: RESULTADO.INDISPONIVEL });
     }
   }
 
-  async function abrir({ por = 'lugar-fixo' } = {}) {
+  async function abrir({ frase = null, por = frase ? 'frase-da-lista' : 'lugar-fixo' } = {}) {
+    const daFrase = frase && RelatoDaFrase.montar(frase);
     CaixinhaDeRelato.abrir({
       textos: CaixinhaDeRelato.textosDaVoz(textoDaVoz),
       consentido: await gravado.consentiu(),
       aoConsentir: () => gravado.consentir(),
-      aoEnviar: descricao => enviar(descricao, por),
+      aoEnviar: descricao => enviar(descricao, { por, frase: daFrase }),
     });
   }
 
