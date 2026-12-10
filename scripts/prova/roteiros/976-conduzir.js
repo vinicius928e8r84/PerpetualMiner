@@ -151,6 +151,33 @@ async function janelaGrandeReduzida(context, worker, idDaExtensao) {
   await page.close();
 }
 
+const TELAS_QUE_TAMBEM_CAPTURAM = [
+  { nome: 'Boas-vindas', endereco: 'painel/painel.html#boas-vindas', tela: /^boas-vindas\//, arquivo: '6-captura-da-boas-vindas.jpg', botao: page => page.getByRole('navigation', { name: 'Passos da configuração' }).getByRole('button', { name: /Reportar bug/ }) },
+  { nome: 'Minerar de uma foto', endereco: 'bookreader/bookreader.html', tela: /^minerar-foto$/, arquivo: '7-captura-de-minerar-de-uma-foto.jpg', botao: page => page.locator('header.foto-topo').getByRole('button', { name: 'Reportar', exact: true }) },
+];
+
+async function outraTelaComCaptura(context, worker, idDaExtensao, { nome, endereco, tela, arquivo, botao }) {
+  const page = await context.newPage();
+  await page.goto(`chrome-extension://${idDaExtensao}/${endereco}`);
+  await botao(page).waitFor();
+  await page.bringToFront();
+  const caixinha = page.getByRole('dialog', { name: 'Reportar um problema' });
+  const corpo = await relatoQueChega(worker, async () => {
+    await botao(page).click();
+    await caixinha.waitFor();
+    await caixinha.getByRole('button', { name: 'Enviar', exact: true }).click();
+  });
+  assert.match(corpo.publico.tela, tela);
+  assert.match(corpo.privado.captura ?? '', JPEG, `a captura da ${nome} é um JPEG em data URL`);
+  const bytes = bytesDaImagem(corpo.privado.captura);
+  fs.writeFileSync(evidencia(arquivo), bytes);
+  assert.ok(bytes.length <= TETO, `a captura cabe no teto: ${bytes.length} bytes`);
+  assert.doesNotMatch(JSON.stringify(corpo.publico), /captura|base64/, 'a captura não vai na parte pública');
+  await oWorkerAceita(corpo);
+  passo(`o Reportar de ${nome} (tela ${corpo.publico.tela}) leva a captura, ${bytes.length} bytes, só na parte privada, aceita pelo esquema`);
+  await page.close();
+}
+
 async function popupSemCaptura(context, worker, idDaExtensao) {
   const page = await context.newPage();
   await page.setViewportSize({ width: 340, height: 600 });
@@ -204,9 +231,10 @@ async function conduzir() {
   try {
     const sw = context.serviceWorkers()[0] || await context.waitForEvent('serviceworker');
     const idDaExtensao = new URL(sw.url()).host;
-    await sw.evaluate(dados => chrome.storage.local.set(dados), { pm_relato_consentido: true });
+    await sw.evaluate(dados => chrome.storage.local.set(dados), { pm_relato_consentido: true, geminiApiKey: 'chave-da-prova' });
     await capturaDoPainelSemACaixinha(context, worker, idDaExtensao);
     await janelaGrandeReduzida(context, worker, idDaExtensao);
+    for (const outra of TELAS_QUE_TAMBEM_CAPTURAM) await outraTelaComCaptura(context, worker, idDaExtensao, outra);
     await popupSemCaptura(context, worker, idDaExtensao);
     await falhaNaoImpede(context, worker, sw, idDaExtensao);
     console.log(`evidências em ${process.env.EVIDENCIAS}`);
