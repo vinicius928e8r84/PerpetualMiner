@@ -71,8 +71,12 @@ figure {
   max-width: 460px;
 }
 
-.foto-voltar {
+.foto-relato {
   margin-left: auto;
+}
+
+.foto-relato svg {
+  color: var(--veio-accent-text);
 }
 
 .foto-rotulo {

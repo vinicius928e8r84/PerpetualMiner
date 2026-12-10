@@ -8,6 +8,7 @@
   <script src="../veio/tema.js"></script>
   <link rel="stylesheet" href="../veio/componentes.css">
   <link rel="stylesheet" href="../veio/componentes-formulario.css">
+  <link rel="stylesheet" href="../veio/caixinha-de-relato.css">
   <link rel="stylesheet" href="bookreader.css">
 </head>
 <body>
@@ -24,6 +25,9 @@
         <input class="veio-campo" id="foto-livro" type="text" autocomplete="off" spellcheck="false"
                data-voz-placeholder="FOT-22.exemplo">
       </label>
+      <button class="veio-botao veio-botao--fantasma foto-relato" id="foto-relato" type="button">
+        <span data-icone="relato"></span><span data-voz="REL-06.reportar"></span>
+      </button>
       <button class="veio-botao veio-botao--fantasma foto-voltar" id="foto-voltar" type="button">
         <span data-icone="anterior"></span><span data-voz="FOT-22.voltar"></span>
       </button>
@@ -98,13 +102,25 @@
   <script src="../lib/voz/catalogo-anki.js"></script>
   <script src="../lib/voz/catalogo-boas-vindas.js"></script>
   <script src="../lib/voz/catalogo-envio.js"></script>
+  <script src="../lib/voz/catalogo-relato.js"></script>
   <script src="../lib/voz/texto.js"></script>
   <script src="../veio/componentes.js"></script>
+  <script src="../veio/caixinha-de-relato.js"></script>
   <script src="../lib/idioma.js"></script>
   <script src="../lib/mineracao.js"></script>
   <script src="leitura-do-gemini.js"></script>
   <script src="abrir-o-painel.js"></script>
   <script src="coluna-da-foto.js"></script>
   <script src="bookreader.js"></script>
+  <script src="../lib/relato-filtro.js"></script>
+  <script src="../lib/relato-gravado.js"></script>
+  <script src="../lib/relato-envio.js"></script>
+  <script src="../lib/relato-fila.js"></script>
+  <script src="../lib/mineracao-do-dia.js"></script>
+  <script src="../lib/ajustes-de-envio.js"></script>
+  <script src="../lib/atalhos.js"></script>
+  <script src="../lib/relato-do-log.js"></script>
+  <script src="../lib/relato-montagem.js"></script>
+  <script src="bookreader-relato.js"></script>
 </body>
 </html>
