@@ -23,7 +23,7 @@ function codificadorFalso(tamanhoDe) {
   };
 }
 
-(async () => {
+async function aCompressaoBaixaAQualidadeEDepoisALargura() {
   assert.strictEqual(TETO, 1.5 * 1024 * 1024, 'o teto é de 1,5 MB');
   assert.strictEqual(RelatoCaptura.bytesDe('data:image/jpeg;base64,QUJD'), 3);
   assert.strictEqual(RelatoCaptura.bytesDe('data:image/jpeg;base64,QUI='), 2);
@@ -61,57 +61,62 @@ function codificadorFalso(tamanhoDe) {
     assert.strictEqual(await RelatoCaptura.comprimir({ largura: 1440, codificar }), null, 'o que não cabe nem na menor largura não sai');
     assert.ok(pedidos.at(-1).largura >= LARGURA_MINIMA && pedidos.every(({ largura }) => largura >= LARGURA_MINIMA), 'a largura não desce da mínima');
   }
+}
 
-  {
-    const chamadas = [];
-    const tabs = { captureVisibleTab: async (janela, opcoes) => { chamadas.push([janela, opcoes]); return 'data:image/jpeg;base64,QUJD'; } };
-    const atender = RelatoCaptura.criarAtendente({ tabs, idDaExtensao: ID });
-    const pedir = remetente => new Promise(resolve => {
-      const assincrono = atender({ type: MENSAGEM }, remetente, resolve);
-      if (assincrono !== true) resolve('sem resposta');
-    });
+async function oServiceWorkerSoCapturaOPainelNaAbaDaFrente() {
+  const chamadas = [];
+  const tabs = { captureVisibleTab: async (janela, opcoes) => { chamadas.push([janela, opcoes]); return 'data:image/jpeg;base64,QUJD'; } };
+  const atender = RelatoCaptura.criarAtendente({ tabs, idDaExtensao: ID });
+  const pedir = remetente => new Promise(resolve => {
+    const assincrono = atender({ type: MENSAGEM }, remetente, resolve);
+    if (assincrono !== true) resolve('sem resposta');
+  });
 
-    assert.deepStrictEqual(await pedir({ id: ID, url: PAINEL, tab: { id: 4, windowId: 9, active: true } }), { ok: true, imagem: 'data:image/jpeg;base64,QUJD' });
-    assert.deepStrictEqual(chamadas, [[9, { format: 'jpeg', quality: RelatoCaptura.QUALIDADE_DA_CAPTURA * 100 }]], 'captura a aba visível da janela do Painel, já em JPEG');
-    assert.ok(RelatoCaptura.QUALIDADES.every(qualidade => qualidade < RelatoCaptura.QUALIDADE_DA_CAPTURA), 'a captura acima do teto só é recodificada numa qualidade menor que a dela');
+  assert.deepStrictEqual(await pedir({ id: ID, url: PAINEL, tab: { id: 4, windowId: 9, active: true } }), { ok: true, imagem: 'data:image/jpeg;base64,QUJD' });
+  assert.deepStrictEqual(chamadas, [[9, { format: 'jpeg', quality: RelatoCaptura.QUALIDADE_DA_CAPTURA * 100 }]], 'captura a aba visível da janela do Painel, já em JPEG');
+  assert.ok(RelatoCaptura.QUALIDADES.every(qualidade => qualidade < RelatoCaptura.QUALIDADE_DA_CAPTURA), 'a captura acima do teto só é recodificada numa qualidade menor que a dela');
 
-    assert.deepStrictEqual(await pedir({ id: ID, url: `chrome-extension://${ID}/popup/popup.html` }), { ok: false }, 'o popup não leva captura');
-    assert.deepStrictEqual(await pedir({ id: ID, url: 'https://www.youtube.com/watch?v=1', tab: { id: 5, windowId: 9, active: true } }), { ok: false }, 'uma página de site não é capturada por aqui');
-    assert.deepStrictEqual(await pedir({ id: 'outra', url: `chrome-extension://outra/painel.html`, tab: { id: 6, windowId: 9, active: true } }), { ok: false });
-    assert.deepStrictEqual(await pedir({ id: ID, url: PAINEL, tab: { id: 7, windowId: 9, active: false } }), { ok: false }, 'o Painel numa aba de trás não captura a aba da frente');
-    assert.strictEqual(chamadas.length, 1, 'nenhuma captura fora do Painel');
+  assert.deepStrictEqual(await pedir({ id: ID, url: `chrome-extension://${ID}/popup/popup.html` }), { ok: false }, 'o popup não leva captura');
+  assert.deepStrictEqual(await pedir({ id: ID, url: 'https://www.youtube.com/watch?v=1', tab: { id: 5, windowId: 9, active: true } }), { ok: false }, 'uma página de site não é capturada por aqui');
+  assert.deepStrictEqual(await pedir({ id: 'outra', url: `chrome-extension://outra/painel.html`, tab: { id: 6, windowId: 9, active: true } }), { ok: false });
+  assert.deepStrictEqual(await pedir({ id: ID, url: PAINEL, tab: { id: 7, windowId: 9, active: false } }), { ok: false }, 'o Painel numa aba de trás não captura a aba da frente');
+  assert.strictEqual(chamadas.length, 1, 'nenhuma captura fora do Painel');
 
-    const recusa = RelatoCaptura.criarAtendente({ tabs: { captureVisibleTab: async () => { throw new Error("Either the '<all_urls>' or 'activeTab' permission is required."); } }, idDaExtensao: ID });
-    const resposta = await new Promise(resolve => recusa({ type: MENSAGEM }, { id: ID, url: PAINEL, tab: { id: 4, windowId: 9, active: true } }, resolve));
-    assert.deepStrictEqual(resposta, { ok: false }, 'a captura recusada responde sem imagem');
-  }
+  const recusa = RelatoCaptura.criarAtendente({ tabs: { captureVisibleTab: async () => { throw new Error("Either the '<all_urls>' or 'activeTab' permission is required."); } }, idDaExtensao: ID });
+  const resposta = await new Promise(resolve => recusa({ type: MENSAGEM }, { id: ID, url: PAINEL, tab: { id: 4, windowId: 9, active: true } }, resolve));
+  assert.deepStrictEqual(resposta, { ok: false }, 'a captura recusada responde sem imagem');
+}
 
-  {
-    const falhas = [];
-    const registrar = (nome, resultado) => falhas.push(`${nome} ${resultado}`);
-    const comprimir = async imagem => `${imagem}-comprimida`;
+async function aPaginaComprimeSoOQuePassaDoTetoEAFalhaVaiParaATrilha() {
+  const falhas = [];
+  const registrar = (nome, resultado) => falhas.push(`${nome} ${resultado}`);
+  const comprimir = async imagem => `${imagem}-comprimida`;
 
-    const CRUA_GRANDE = jpegDe(TETO + 1);
-    const deu = await RelatoCaptura.capturar({ pedir: async pedido => ({ ok: pedido.type === MENSAGEM, imagem: CRUA_GRANDE }), comprimir, registrar });
-    assert.strictEqual(await deu.imagem, `${CRUA_GRANDE}-comprimida`, 'a captura acima do teto é comprimida');
-    const CRUA_PEQUENA = jpegDe(90 * 1024);
-    const cabe = await RelatoCaptura.capturar({ pedir: async () => ({ ok: true, imagem: CRUA_PEQUENA }), comprimir: async () => assert.fail('a captura que já cabe não é recodificada'), registrar });
-    assert.strictEqual(await cabe.imagem, CRUA_PEQUENA, 'a captura que já cabe no teto vai como veio');
-    assert.deepStrictEqual(falhas, []);
+  const CRUA_GRANDE = jpegDe(TETO + 1);
+  const deu = await RelatoCaptura.capturar({ pedir: async pedido => ({ ok: pedido.type === MENSAGEM, imagem: CRUA_GRANDE }), comprimir, registrar });
+  assert.strictEqual(await deu.imagem, `${CRUA_GRANDE}-comprimida`, 'a captura acima do teto é comprimida');
+  const CRUA_PEQUENA = jpegDe(90 * 1024);
+  const cabe = await RelatoCaptura.capturar({ pedir: async () => ({ ok: true, imagem: CRUA_PEQUENA }), comprimir: async () => assert.fail('a captura que já cabe não é recodificada'), registrar });
+  assert.strictEqual(await cabe.imagem, CRUA_PEQUENA, 'a captura que já cabe no teto vai como veio');
+  assert.deepStrictEqual(falhas, []);
 
-    const recusada = await RelatoCaptura.capturar({ pedir: async () => ({ ok: false }), comprimir, registrar });
-    assert.strictEqual(await recusada.imagem, null, 'a captura recusada deixa o relato sem imagem');
-    const quebrada = await RelatoCaptura.capturar({ pedir: async () => { throw new Error('sem service worker'); }, comprimir, registrar });
-    assert.strictEqual(await quebrada.imagem, null);
-    const grandeDemais = await RelatoCaptura.capturar({ pedir: async () => ({ ok: true, imagem: CRUA_GRANDE }), comprimir: async () => null, registrar });
-    assert.strictEqual(await grandeDemais.imagem, null);
-    const naoDecodificou = await RelatoCaptura.capturar({ pedir: async () => ({ ok: true, imagem: CRUA_GRANDE }), comprimir: async () => { throw new Error('decode'); }, registrar });
-    assert.strictEqual(await naoDecodificou.imagem, null);
-    const demorada = await RelatoCaptura.capturar({ pedir: () => new Promise(() => {}), comprimir, registrar, prazoMs: 20 });
-    assert.strictEqual(await demorada.imagem, null, 'a captura que não responde no prazo não segura a caixinha');
-    assert.deepStrictEqual(falhas, Array(5).fill('CAPTURAR_A_TELA falhou'), 'cada falha vai para a trilha');
-  }
+  const recusada = await RelatoCaptura.capturar({ pedir: async () => ({ ok: false }), comprimir, registrar });
+  assert.strictEqual(await recusada.imagem, null, 'a captura recusada deixa o relato sem imagem');
+  const quebrada = await RelatoCaptura.capturar({ pedir: async () => { throw new Error('sem service worker'); }, comprimir, registrar });
+  assert.strictEqual(await quebrada.imagem, null);
+  const grandeDemais = await RelatoCaptura.capturar({ pedir: async () => ({ ok: true, imagem: CRUA_GRANDE }), comprimir: async () => null, registrar });
+  assert.strictEqual(await grandeDemais.imagem, null);
+  const naoDecodificou = await RelatoCaptura.capturar({ pedir: async () => ({ ok: true, imagem: CRUA_GRANDE }), comprimir: async () => { throw new Error('decode'); }, registrar });
+  assert.strictEqual(await naoDecodificou.imagem, null);
+  const demorada = await RelatoCaptura.capturar({ pedir: () => new Promise(() => {}), comprimir, registrar, prazoMs: 20 });
+  assert.strictEqual(await demorada.imagem, null, 'a captura que não responde no prazo não segura a caixinha');
+  assert.deepStrictEqual(falhas, Array(5).fill('CAPTURAR_A_TELA falhou'), 'cada falha vai para a trilha');
+}
 
+(async () => {
+  await aCompressaoBaixaAQualidadeEDepoisALargura();
+  await oServiceWorkerSoCapturaOPainelNaAbaDaFrente();
+  await aPaginaComprimeSoOQuePassaDoTetoEAFalhaVaiParaATrilha();
   console.log('ok: a captura cabe no teto, só sai do Painel e a falha vai para a trilha');
 })().catch(erro => {
   console.error(erro);
