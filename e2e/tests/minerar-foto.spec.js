@@ -706,10 +706,10 @@ test('os controles têm nome, e o teclado chega à escolha de fotos e ao Livro',
 
   await expect(page.getByLabel('Livro')).toHaveAttribute('placeholder', 'Ex.: Atomic Habits');
   await page.getByLabel('Livro').focus();
-  await page.keyboard.press('Tab');
-  await expect(page.getByRole('button', { name: 'Voltar ao painel' })).toBeFocused();
-  await page.keyboard.press('Tab');
-  await expect(page.getByRole('button', { name: 'Escolher' })).toBeFocused();
+  for (const nome of ['Reportar', 'Voltar ao painel', 'Escolher']) {
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('button', { name: nome, exact: true })).toBeFocused();
+  }
 
   await expect(filaDeFotos(page)).toHaveAttribute('aria-live', 'polite');
 
