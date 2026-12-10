@@ -36,4 +36,4 @@ Para ver a página cheia, sem gastar nada: `python3 gerar.py --simular` e recarr
 - **Os adaptadores de fora da OpenAI** (Runware ou Cloudflare, SiliconFlow, BFL, Recraft, Ideogram) não estão escritos: são o `a_escrever` do `gerar.py`. Cada um pede a doc lida e uma chamada de teste, o que só dá com a chave.
 - **O adaptador da OpenAI** (`formato_openai`, o modelo de hoje e o `quality: low`) está escrito, mas nunca rodou.
 - **O custo medido:** hoje a linha grava o preço de tabela e guarda o `usage` que a API devolver. Converter `usage` em dólar fica para quando houver uma resposta real para ler.
-- 40 Cartões nos 8 modelos, pelo preço de tabela: cerca de US$ 1,89 (R$ 10,80).
+- 40 Cartões nos 8 modelos, pelo preço de tabela: cerca de US$ 1,88 (R$ 10,75).

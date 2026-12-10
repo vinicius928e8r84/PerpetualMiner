@@ -1,133 +1,239 @@
 // Protótipo descartável de #1044. Supõe as recomendações ★ de #1041 e #1036, ainda sem resposta do dono.
-(function () {
-  "use strict";
-  var B = window.BENCHMARK;
-  var $ = function (id) { return document.getElementById(id); };
-  if (!B) { $("aviso").hidden = false; $("aviso").textContent = "Falta o dados.js: rode python3 gerar.py nesta pasta."; return; }
+"use strict";
 
-  var GUARDA = "pm-benchmark-imagem-votos";
-  var votos = JSON.parse(localStorage.getItem(GUARDA) || "{}"); // { "<cartao>": { "<modelo>": true }, ... }; cartão visto sem voto = {}
-  var atual = 0;
-  var porPar = {};
-  B.resultados.forEach(function (r) { porPar[r.cartao + "|" + r.modelo] = r; });
-  var comImagem = B.resultados.filter(function (r) { return r.arquivo; });
-  var simulado = B.resultados.some(function (r) { return r.status === "simulado"; });
+const SEM_DADOS = { suposicao: "", gerado_em: "", cambio_brl_por_usd: 0, modelos: [], cartoes: [], resultados: [] };
+const B = window.BENCHMARK || SEM_DADOS;
+const GUARDA = "pm-benchmark-imagem-votos";
+const $ = (id) => document.getElementById(id);
 
-  // Ordem das imagens: embaralhada por Cartão, sempre a mesma para o mesmo Cartão (teste cego).
-  function ordem(cartao) {
-    var s = 0, i;
-    for (i = 0; i < cartao.id.length; i++) s = (s * 31 + cartao.id.charCodeAt(i)) >>> 0;
-    var lista = B.modelos.slice();
-    for (i = lista.length - 1; i > 0; i--) {
-      s = (s * 1664525 + 1013904223) >>> 0;
-      var j = s % (i + 1), t = lista[i]; lista[i] = lista[j]; lista[j] = t;
-    }
-    return lista;
+// votos: { "<cartão>": { "<modelo>": true } }. Cartão visto sem nenhuma marcada fica com {}.
+let votos = JSON.parse(localStorage.getItem(GUARDA) || "{}");
+let atual = 0;
+const porPar = new Map(B.resultados.map((r) => [`${r.cartao}|${r.modelo}`, r]));
+const comImagem = B.resultados.filter((r) => r.arquivo);
+const simulado = B.resultados.some((r) => r.status === "simulado");
+
+const guardar = () => localStorage.setItem(GUARDA, JSON.stringify(votos));
+const votosDe = (cartao) => votos[cartao.id] || {};
+const numero = (n, casas) => n.toFixed(casas).replace(".", ",");
+const dinheiro = (usd) => `US$ ${numero(usd, 4)} (R$ ${numero(usd * B.cambio_brl_por_usd, 4)})`;
+
+function avisar(texto) {
+  $("aviso").hidden = false;
+  $("aviso").textContent = texto;
+}
+
+// ---------------------------------------------------------------- teste cego
+function sementeDe(texto) {
+  let semente = 0;
+  for (const letra of texto) semente = (semente * 31 + letra.charCodeAt(0)) >>> 0;
+  return semente;
+}
+
+// A ordem das imagens é embaralhada por Cartão, e é sempre a mesma para o mesmo Cartão.
+function ordemCega(cartao) {
+  const lista = B.modelos.slice();
+  let semente = sementeDe(cartao.id);
+  for (let i = lista.length - 1; i > 0; i--) {
+    semente = (semente * 1664525 + 1013904223) >>> 0;
+    const j = semente % (i + 1);
+    [lista[i], lista[j]] = [lista[j], lista[i]];
   }
+  return lista;
+}
 
-  function guardar() { localStorage.setItem(GUARDA, JSON.stringify(votos)); }
-  function dinheiro(usd) {
-    return "US$ " + usd.toFixed(4).replace(".", ",") + " <small>(R$ " + (usd * B.cambio_brl_por_usd).toFixed(4).replace(".", ",") + ")</small>";
-  }
-
-  function mostrarCartao() {
-    var c = B.cartoes[atual], meus = votos[c.id] || {};
-    $("passo").textContent = "Cartão " + (atual + 1) + " de " + B.cartoes.length;
-    $("termo").textContent = c.termo;
-    $("frase").textContent = c.frase;
-    var grade = $("grade");
-    grade.textContent = "";
-    ordem(c).forEach(function (m) {
-      var r = porPar[c.id + "|" + m.id], vaga;
-      if (r && r.arquivo) {
-        vaga = document.createElement("button");
-        vaga.type = "button";
-        vaga.className = "vaga" + (meus[m.id] ? " serve" : "");
-        vaga.setAttribute("aria-pressed", meus[m.id] ? "true" : "false");
-        var img = document.createElement("img");
-        img.src = r.arquivo; img.alt = "imagem candidata"; img.loading = "lazy";
-        vaga.appendChild(img);
-        vaga.onclick = function () {
-          var v = votos[c.id] = votos[c.id] || {};
-          if (v[m.id]) delete v[m.id]; else v[m.id] = true;
-          guardar(); mostrarCartao();
-        };
-      } else {
-        vaga = document.createElement("div");
-        vaga.className = "vaga vazia";
-        vaga.style.display = "grid"; vaga.style.placeItems = "center";
-        vaga.textContent = r && r.status === "falhou" ? "o modelo falhou" : "sem imagem ainda";
-      }
-      grade.appendChild(vaga);
-    });
-    var marcadas = Object.keys(meus).length, ultimo = atual === B.cartoes.length - 1;
-    $("proximo").textContent = (marcadas ? marcadas + " serve" + (marcadas > 1 ? "m" : "") : "Nenhuma serve") + (ultimo ? " · Ver o resultado →" : " · Próximo →");
-    $("voltar").disabled = atual === 0;
-  }
-
-  function avancar() {
-    var c = B.cartoes[atual];
-    votos[c.id] = votos[c.id] || {}; guardar(); // visto, mesmo sem nenhuma marcada
-    if (atual === B.cartoes.length - 1) return mostrarResultado();
-    atual++; mostrarCartao(); window.scrollTo(0, 0);
-  }
-
-  function mediana(v) {
-    if (!v.length) return null;
-    v = v.slice().sort(function (a, b) { return a - b; });
-    var m = Math.floor(v.length / 2);
-    return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2;
-  }
-
-  function mostrarResultado() {
-    $("julgar").hidden = true; $("resultado").hidden = false;
-    var julgados = B.cartoes.filter(function (c) { return votos[c.id]; });
-    $("resumo").textContent = julgados.length + " de " + B.cartoes.length + " Cartões julgados. " +
-      (comImagem.length ? "" : "Nenhuma imagem gerada ainda: os preços abaixo são de tabela e nada foi gasto.") +
-      (simulado ? " Imagens SIMULADAS: tempo e gasto são inventados." : "");
-    var corpo = $("linhas");
-    corpo.textContent = "";
-    B.modelos.map(function (m) {
-      var meus = B.resultados.filter(function (r) { return r.modelo === m.id && r.arquivo; });
-      var vistos = meus.filter(function (r) { return votos[r.cartao]; });
-      var serviu = vistos.filter(function (r) { return votos[r.cartao][m.id]; }).length;
-      return { m: m, vistos: vistos.length, serviu: serviu, taxa: vistos.length ? serviu / vistos.length : -1,
-        tempo: mediana(meus.map(function (r) { return r.segundos; })), gasto: meus.reduce(function (s, r) { return s + (r.usd || 0); }, 0), feitas: meus.length };
-    }).sort(function (a, b) { return b.taxa - a.taxa || a.m.usd_por_imagem - b.m.usd_por_imagem; }).forEach(function (l) {
-      var tr = document.createElement("tr");
-      if (l.m.linha_de_base) tr.className = "base";
-      tr.innerHTML = "<td></td><td>" + (l.vistos ? l.serviu + " de " + l.vistos + " (" + Math.round(l.taxa * 100) + "%)" : "sem voto") + "</td>" +
-        "<td>" + dinheiro(l.m.usd_por_imagem) + " <small>tabela</small></td>" +
-        "<td>" + (l.tempo === null ? "sem medida" : l.tempo.toFixed(1).replace(".", ",") + " s") + "</td>" +
-        "<td>" + (l.feitas ? dinheiro(l.gasto) + " <small>em " + l.feitas + " imagens</small>" : "nada") + "</td>";
-      tr.firstChild.textContent = l.m.nome;
-      corpo.appendChild(tr);
-    });
-  }
-
-  $("suposicao").textContent = B.suposicao + " · protótipo descartável de #1044 · dados de " + B.gerado_em;
-  if (!comImagem.length) {
-    $("aviso").hidden = false;
-    $("aviso").textContent = "Nenhuma imagem gerada ainda: os adaptadores estão desligados até as chaves de #1042. Esta é a página pronta, com o espaço de cada imagem.";
-  } else if (simulado) {
-    $("aviso").hidden = false;
-    $("aviso").textContent = "Imagens SIMULADAS (desenhos locais, nenhuma API chamada): servem só para ver a página cheia.";
-  }
-  $("proximo").onclick = avancar;
-  $("voltar").onclick = function () { if (atual > 0) { atual--; mostrarCartao(); } };
-  $("pular").onclick = mostrarResultado;
-  $("rever").onclick = function () { $("resultado").hidden = true; $("julgar").hidden = false; mostrarCartao(); };
-  $("limpar").onclick = function () { if (confirm("Apagar todos os votos deste navegador?")) { votos = {}; guardar(); atual = 0; $("rever").onclick(); } };
-  $("baixar").onclick = function () {
-    var saida = { suposicao: B.suposicao, dados_de: B.gerado_em, simulado: simulado, votos: votos };
-    var a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([JSON.stringify(saida, null, 1)], { type: "application/json" }));
-    a.download = "votos-benchmark-imagem.json"; a.click();
-  };
-  document.addEventListener("keydown", function (e) {
-    if ($("julgar").hidden) return;
-    if (e.key === "Enter") { e.preventDefault(); avancar(); }
-    else if (/^[1-9]$/.test(e.key)) { var v = $("grade").children[Number(e.key) - 1]; if (v && v.click && v.tagName === "BUTTON") v.click(); }
-  });
+// ------------------------------------------------------------------- julgar
+function alternarVoto(cartao, modelo) {
+  const meus = { ...votosDe(cartao) };
+  if (meus[modelo.id]) delete meus[modelo.id];
+  else meus[modelo.id] = true;
+  votos[cartao.id] = meus;
+  guardar();
   mostrarCartao();
-})();
+}
+
+function vagaComImagem(cartao, modelo, resultado) {
+  const serve = Boolean(votosDe(cartao)[modelo.id]);
+  const vaga = document.createElement("button");
+  vaga.type = "button";
+  vaga.className = "vaga";
+  vaga.classList.toggle("serve", serve);
+  vaga.setAttribute("aria-pressed", String(serve));
+  const imagem = document.createElement("img");
+  imagem.src = resultado.arquivo;
+  imagem.alt = "imagem candidata";
+  vaga.append(imagem);
+  vaga.onclick = () => alternarVoto(cartao, modelo);
+  return vaga;
+}
+
+function vagaVazia(resultado) {
+  const vaga = document.createElement("div");
+  vaga.className = "vaga vazia";
+  vaga.textContent = resultado ? "o modelo falhou" : "sem imagem ainda";
+  return vaga;
+}
+
+function vagaDe(cartao, modelo) {
+  const resultado = porPar.get(`${cartao.id}|${modelo.id}`);
+  const temImagem = Boolean(resultado?.arquivo);
+  return temImagem ? vagaComImagem(cartao, modelo, resultado) : vagaVazia(resultado);
+}
+
+const CONTAGEM = ["Nenhuma serve", "1 serve"];
+const contagem = (marcadas) => CONTAGEM[marcadas] || `${marcadas} servem`;
+const ehOUltimo = () => atual === B.cartoes.length - 1;
+
+function mostrarCartao() {
+  const cartao = B.cartoes[atual];
+  const destino = ehOUltimo() ? "Ver o resultado →" : "Próximo →";
+  $("passo").textContent = `Cartão ${atual + 1} de ${B.cartoes.length}`;
+  $("termo").textContent = cartao.termo;
+  $("frase").textContent = cartao.frase;
+  $("grade").replaceChildren(...ordemCega(cartao).map((modelo) => vagaDe(cartao, modelo)));
+  $("proximo").textContent = `${contagem(Object.keys(votosDe(cartao)).length)} · ${destino}`;
+  $("voltar").disabled = atual === 0;
+}
+
+function avancar() {
+  const cartao = B.cartoes[atual];
+  votos[cartao.id] = votosDe(cartao); // visto, mesmo sem nenhuma marcada
+  guardar();
+  if (ehOUltimo()) {
+    mostrarResultado();
+    return;
+  }
+  atual++;
+  mostrarCartao();
+  window.scrollTo(0, 0);
+}
+
+function voltar() {
+  atual = Math.max(0, atual - 1);
+  mostrarCartao();
+}
+
+// ---------------------------------------------------------------- resultado
+function mediana(valores) {
+  if (!valores.length) return null;
+  const v = valores.slice().sort((a, b) => a - b);
+  const meio = Math.floor(v.length / 2);
+  return v.length % 2 ? v[meio] : (v[meio - 1] + v[meio]) / 2;
+}
+
+function placarDe(modelo) {
+  const feitas = comImagem.filter((r) => r.modelo === modelo.id);
+  const vistas = feitas.filter((r) => votos[r.cartao]);
+  const serviu = vistas.filter((r) => votos[r.cartao][modelo.id]).length;
+  return {
+    modelo,
+    feitas: feitas.length,
+    vistas: vistas.length,
+    serviu,
+    taxa: vistas.length ? serviu / vistas.length : -1,
+    tempo: mediana(feitas.map((r) => r.segundos)),
+    gasto: feitas.reduce((soma, r) => soma + r.usd, 0),
+  };
+}
+
+const melhorPrimeiro = (a, b) => b.taxa - a.taxa || a.modelo.usd_por_imagem - b.modelo.usd_por_imagem;
+const celulaServiu = (p) => (p.vistas ? `${p.serviu} de ${p.vistas} (${Math.round(p.taxa * 100)}%)` : "sem voto");
+const celulaTempo = (p) => (p.tempo === null ? "sem medida" : `${numero(p.tempo, 1)} s`);
+const celulaGasto = (p) => (p.feitas ? `${dinheiro(p.gasto)} em ${p.feitas} imagens` : "nada");
+
+function celula(texto) {
+  const td = document.createElement("td");
+  td.textContent = texto;
+  return td;
+}
+
+function linhaDoPlacar(placar) {
+  const tr = document.createElement("tr");
+  tr.classList.toggle("base", Boolean(placar.modelo.linha_de_base));
+  const textos = [
+    placar.modelo.nome,
+    celulaServiu(placar),
+    `${dinheiro(placar.modelo.usd_por_imagem)} de tabela`,
+    celulaTempo(placar),
+    celulaGasto(placar),
+  ];
+  tr.append(...textos.map(celula));
+  return tr;
+}
+
+function textoDoResumo() {
+  const julgados = B.cartoes.filter((c) => votos[c.id]).length;
+  const partes = [`${julgados} de ${B.cartoes.length} Cartões julgados.`];
+  if (!comImagem.length) partes.push("Nenhuma imagem gerada ainda: os preços abaixo são de tabela e nada foi gasto.");
+  if (simulado) partes.push("Imagens SIMULADAS: tempo e gasto são inventados.");
+  return partes.join(" ");
+}
+
+function mostrarResultado() {
+  $("julgar").hidden = true;
+  $("resultado").hidden = false;
+  $("resumo").textContent = textoDoResumo();
+  $("linhas").replaceChildren(...B.modelos.map(placarDe).sort(melhorPrimeiro).map(linhaDoPlacar));
+}
+
+function voltarAJulgar() {
+  $("resultado").hidden = true;
+  $("julgar").hidden = false;
+  mostrarCartao();
+}
+
+function apagarVotos() {
+  if (!confirm("Apagar todos os votos deste navegador?")) return;
+  votos = {};
+  guardar();
+  atual = 0;
+  voltarAJulgar();
+}
+
+function baixarVotos() {
+  const saida = { suposicao: B.suposicao, dados_de: B.gerado_em, simulado, votos };
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([JSON.stringify(saida, null, 1)], { type: "application/json" }));
+  link.download = "votos-benchmark-imagem.json";
+  link.click();
+}
+
+// ------------------------------------------------------------------ teclado
+function marcarPelaTecla(tecla) {
+  const vaga = $("grade").children[Number(tecla) - 1];
+  if (vaga?.tagName === "BUTTON") vaga.click();
+}
+
+function aoTeclar(evento) {
+  if ($("julgar").hidden) return;
+  if (evento.key === "Enter") {
+    evento.preventDefault();
+    avancar();
+    return;
+  }
+  if (/^[1-9]$/.test(evento.key)) marcarPelaTecla(evento.key);
+}
+
+// ------------------------------------------------------------------- começo
+function avisoDoEstado() {
+  if (!comImagem.length) return "Nenhuma imagem gerada ainda: os adaptadores estão desligados até as chaves de #1042. Esta é a página pronta, com o espaço de cada imagem.";
+  if (simulado) return "Imagens SIMULADAS (desenhos locais, nenhuma API chamada): servem só para ver a página cheia.";
+  return "";
+}
+
+function iniciar() {
+  $("suposicao").textContent = `${B.suposicao} · protótipo descartável de #1044 · dados de ${B.gerado_em}`;
+  const aviso = avisoDoEstado();
+  if (aviso) avisar(aviso);
+  $("proximo").onclick = avancar;
+  $("voltar").onclick = voltar;
+  $("pular").onclick = mostrarResultado;
+  $("rever").onclick = voltarAJulgar;
+  $("limpar").onclick = apagarVotos;
+  $("baixar").onclick = baixarVotos;
+  document.addEventListener("keydown", aoTeclar);
+  mostrarCartao();
+}
+
+if (window.BENCHMARK) iniciar();
+else avisar("Falta o dados.js: rode python3 gerar.py nesta pasta.");
