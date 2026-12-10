@@ -108,7 +108,7 @@
     }
   }
 
-  async function abrir({ frase = null, tela = null, doPasso = null, por = frase ? 'frase-da-lista' : 'lugar-fixo' } = {}) {
+  async function abrirDepoisDaCaptura({ frase = null, tela = null, doPasso = null, por = frase ? 'frase-da-lista' : 'lugar-fixo' } = {}) {
     const captura = await RelatoCaptura.pedir();
     const deOnde = { por, frase: frase && RelatoDaFrase.montar(frase), tela, doPasso, captura };
     CaixinhaDeRelato.abrir({
@@ -118,6 +118,9 @@
       aoEnviar: (descricao, anexos) => enviar(descricao, { ...deOnde, anexos }),
     });
   }
+
+  let abrindo = null;
+  const abrir = opcoes => (abrindo ||= abrirDepoisDaCaptura(opcoes).finally(() => { abrindo = null; }));
 
   const semModalAberto = () => !document.querySelector('.veio-scrim:not([hidden])');
   let daTelaDaFrente = () => null;

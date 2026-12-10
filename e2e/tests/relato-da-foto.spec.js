@@ -2,6 +2,7 @@
 
 const { test, expect } = require('../fixtures');
 const { estadoFinal } = require('../estado-final');
+const { capturaQueDemora } = require('../captura-que-demora');
 
 const CHAVE = 'chave-de-teste';
 const FRASES_DA_PAGINA = ['The ferry left without a single passenger.', 'She folded the map along its oldest crease.'];
@@ -122,6 +123,22 @@ test.describe('Reportar em Minerar de uma foto', () => {
     expect(corpo.publico).toMatchObject({ tela: 'minerar-foto', por: 'atalho', atalhos: { reportar: 'Alt+R' } });
     expect(corpo.publico.fotos).toEqual({ quantas: 1, itens: [{ estado: 'lida', codigo: null, tipo: 'image/png', tamanho: PNG_1X1.length }] });
     expect(JSON.stringify(corpo)).not.toContain('IMG_0001');
+    await estadoFinal(extensao, { pm_relato_consentido: true });
+  });
+
+  test('dois cliques em "Reportar" e um Alt+R enquanto a captura demora abrem uma caixinha só', async ({ page, extensao, fakes }) => {
+    const capturasPedidas = await capturaQueDemora(extensao);
+    await abrirAPagina(page, extensao, { pm_relato_consentido: true });
+    await reportar(page).click();
+    await reportar(page).click();
+    await page.keyboard.press('Alt+KeyR');
+
+    await expect(caixinha(page)).toBeVisible();
+    expect(await capturasPedidas(), 'só o primeiro pedido captura a tela').toBe(1);
+    await expect(caixinha(page)).toHaveCount(1);
+    await enviar(page).click();
+    await expect.poll(() => fakes.relatos.relatosRecebidos()).toHaveLength(1);
+    expect(fakes.relatos.relatosRecebidos()[0].corpo.publico).toMatchObject({ tela: 'minerar-foto', por: 'lugar-fixo' });
     await estadoFinal(extensao, { pm_relato_consentido: true });
   });
 });

@@ -20,6 +20,7 @@ A regra `indice-de-arquivos` exige uma linha, aqui ou em `extensao.md`, para cad
 | `scripts/qualidade/`, `.qlty/qlty.toml` | The second, informative opinion on Code Health. |
 | `complemento/` | The Conexão com o Anki as an Anki add-on (`complemento/LEIA-ME.md`). |
 | `e2e/` | The Playwright suite that runs the unpacked extension in Chromium (`docs/testes.md`, skill `e2e-suite`). |
+| `e2e/captura-que-demora.js` | `capturaQueDemora`: makes the service worker's `chrome.tabs.captureVisibleTab` wait 800 ms and count its calls, so a spec can ask for the relato again while the capture is still running. |
 | `e2e/estado-final.js` | `estadoFinal`: the e2e check of what ended up stored after a test acts. |
 | `e2e/relogio-parado.js` | `pararRelogio`: the one place that sets up the test clock; `pararORelogioDoServiceWorker` stops the service worker's `Date.now()` at an absolute instant. |
 | `e2e/resposta-de-minerar.js` | The test hook that holds the service worker's answer to `MINERAR` by holding its write of `frases` until the test releases it. |

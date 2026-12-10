@@ -2,6 +2,7 @@
 
 const { test, expect } = require('../fixtures');
 const { estadoFinal, estadoFinalEm } = require('../estado-final');
+const { capturaQueDemora } = require('../captura-que-demora');
 
 const AREAS = [
   { endereco: '#frases', tela: 'painel/frases' },
@@ -312,6 +313,28 @@ test.describe('Reportar bug no Painel', () => {
     const [{ corpo }] = fakes.relatos.relatosRecebidos();
     expect(corpo.privado, 'a captura mostraria o site, não o Painel').not.toHaveProperty('captura');
     expect(corpo.publico.trilha).toContainEqual(expect.objectContaining({ tipo: 'acao', codigo: 'CAPTURAR_TELA', resultado: 'falhou' }));
+    await estadoFinal(extensao, { pm_relato_consentido: true });
+  });
+
+  test('dois cliques em "Reportar bug" e um Alt+R enquanto a captura demora abrem uma caixinha só, e ela abre de novo depois de fechada', async ({ page, extensao, fakes }) => {
+    await jaConsentiu(extensao);
+    const capturasPedidas = await capturaQueDemora(extensao);
+    await abrirOPainel(page, extensao);
+    await itemDoRelato(page).click();
+    await itemDoRelato(page).click();
+    await page.keyboard.press('Alt+R');
+
+    await expect(caixinha(page)).toBeVisible();
+    expect(await capturasPedidas(), 'só o primeiro pedido captura a tela').toBe(1);
+    await expect(caixinha(page)).toHaveCount(1);
+
+    await page.keyboard.press('Escape');
+    await expect(caixinha(page)).toHaveCount(0);
+    await abrirACaixinha(page);
+    await enviar(page).click();
+    await expect.poll(() => fakes.relatos.relatosRecebidos()).toHaveLength(1);
+    expect(fakes.relatos.relatosRecebidos()[0].corpo.privado.captura).toMatch(/^data:image\/jpeg;base64,/);
+    expect(await capturasPedidas()).toBe(2);
     await estadoFinal(extensao, { pm_relato_consentido: true });
   });
 });

@@ -56,7 +56,7 @@
     }
   }
 
-  async function abrir({ por = 'lugar-fixo' } = {}) {
+  async function abrirDepoisDaCaptura({ por = 'lugar-fixo' } = {}) {
     const captura = await RelatoCaptura.pedir();
     const deOnde = { fotos: FotosDaPagina.paraORelato(), por, captura };
     CaixinhaDeRelato.abrir({
@@ -66,6 +66,9 @@
       aoEnviar: (descricao, anexos) => enviar(descricao, { ...deOnde, anexos }),
     });
   }
+
+  let abrindo = null;
+  const abrir = opcoes => (abrindo ||= abrirDepoisDaCaptura(opcoes).finally(() => { abrindo = null; }));
 
   const semModalAberto = () => !document.querySelector('.veio-scrim:not([hidden])');
 
