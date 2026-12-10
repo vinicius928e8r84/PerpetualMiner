@@ -1,4 +1,4 @@
-# Site sem suporte pela procura, nunca pela tabela de players
+# Site sem suporte pela procura de legenda, nunca pela tabela de players
 
 Uma página com vídeo onde a extensão não acha legenda ganha o círculo com o ponto âmbar no lugar do botão de minerar ("Site sem suporte · Enviar como bug") e o aviso no topo do popup ("Este site ainda não tem suporte."), como pede a spec #970.
 
