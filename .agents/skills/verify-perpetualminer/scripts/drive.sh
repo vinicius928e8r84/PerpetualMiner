@@ -15,22 +15,26 @@ fi
 if [ -n "$(ls -A "$RUN/evidence" 2>/dev/null)" ]; then
   echo "run $ID already holds evidence in $RUN/evidence: refused, it would be overwritten. Use a new run-id." >&2; exit 2
 fi
-mkdir -p "$RUN/evidence" "$RUN/tmp"
-pm_registrar_dono "$RUN" $$ "$AQUI/drive.sh"
-
 LIMITADOR="${PM_HEAVY_RUN:-}"
 [ -z "$LIMITADOR" ] && [ -x /tmp/fm-heavy-run.sh ] && LIMITADOR=/tmp/fm-heavy-run.sh
+[ -z "$LIMITADOR" ] && LIMITADOR="nice -n 10"
+CARGA="$RAIZ/scripts/prova/carga.js"
+WORKERS="$(node "$CARGA" workers)" || exit 2
+
+mkdir -p "$RUN/evidence" "$RUN/tmp"
+pm_registrar_dono "$RUN" $$ "$AQUI/drive.sh"
 
 cd "$RAIZ/e2e" || exit 2
 export PM_EVIDENCE_DIR="$RUN/evidence" TMPDIR="$RUN/tmp" PLAYWRIGHT_JSON_OUTPUT_NAME="$RUN/evidence/report.json"
 {
   echo "run $ID  commit $(git rev-parse --short HEAD)  $(date -u +%FT%TZ)"
   echo "args: $*"
+  echo "workers: $WORKERS, $(node "$CARGA"); limiter: $LIMITADOR"
 } > "$RUN/evidence/run.log"
 
 set -m
 ( sh -c 'ps -o pgid= -p $$' | tr -d ' ' > "$RUN/tmp/pgid"
-  $LIMITADOR npx --no-install playwright test "$@" --workers="${PM_WORKERS:-2}" --reporter=list,json --output="$RUN/pw-output" 2>&1
+  $LIMITADOR npx --no-install playwright test "$@" --workers="$WORKERS" --reporter=list,json --output="$RUN/pw-output" 2>&1
   echo $? > "$RUN/tmp/exit-code" ) < /dev/null | tee -a "$RUN/evidence/run.log" &
 for _ in $(seq 100); do [ -s "$RUN/tmp/pgid" ] && break; sleep 0.05; done
 GRUPO="$(cat "$RUN/tmp/pgid" 2>/dev/null)"
