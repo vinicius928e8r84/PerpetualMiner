@@ -8,8 +8,15 @@
 
   const visivel = no => no.getClientRects().length > 0 && no.textContent.trim() !== '';
 
+  function semOReportar(no) {
+    const copia = no.cloneNode(true);
+    copia.querySelectorAll('.relato-no-erro, .relato-no-aviso').forEach(reportar => reportar.remove());
+    return copia;
+  }
+
   function codigoNo(no) {
-    for (const parte of [no, ...no.querySelectorAll('*')]) {
+    const limpo = semOReportar(no);
+    for (const parte of [limpo, ...limpo.querySelectorAll('*')]) {
       const codigo = codigoDoTexto(parte.textContent.trim());
       if (codigo) return codigo;
     }

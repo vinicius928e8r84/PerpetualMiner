@@ -101,6 +101,32 @@
     return ['en', 'ru'].filter(lang => porLang.has(lang)).map(lang => porLang.get(lang));
   }
 
+  const TERMINOU_COMO = Object.freeze({
+    [ESTADO.CONCLUIDO]: 'concluido', [ESTADO.EM_PARTE]: 'em_parte', [ESTADO.NAO_CONCLUIDO]: 'nao_concluido',
+    [ESTADO.NAO_COMECOU]: 'nao_comecou', [ESTADO.APAGADO]: 'apagado', [ESTADO.DESCONHECIDO]: 'desconhecido',
+  });
+  const ENTRARAM_AO_MENOS_EM_PARTE = new Set([TERMINOU_COMO[ESTADO.CONCLUIDO], TERMINOU_COMO[ESTADO.EM_PARTE]]);
+
+  function comoTerminou(itens) {
+    const fins = new Set(itens.map(({ situacao }) => TERMINOU_COMO[situacao.estado] ?? null));
+    if (fins.has(null)) return null;
+    if (fins.size === 1) return [...fins][0];
+    return [...fins].some(fim => ENTRARAM_AO_MENOS_EM_PARTE.has(fim)) ? TERMINOU_COMO[ESTADO.EM_PARTE] : TERMINOU_COMO[ESTADO.NAO_CONCLUIDO];
+  }
+
+  function paraORelato(itens) {
+    if (!itens.length) return null;
+    const oQueNaoEntrou = itens.find(({ situacao }) => situacao.estado !== ESTADO.CONCLUIDO) ?? itens[0];
+    const naoEntraram = ({ envio, estado, situacao }) => (terminou(situacao) ? desfechoDoEnvio(envio, estado).frases.naoEntraram.length : 0);
+    return {
+      etapa: oQueNaoEntrou.estado?.stage ?? null,
+      terminouComo: comoTerminou(itens),
+      cartoes: itens.reduce((soma, { envio }) => soma + (envio.ids?.length ?? 0), 0),
+      falhas: itens.reduce((soma, item) => soma + naoEntraram(item), 0),
+      codigos: [...new Set(itens.map(({ estado }) => estado?.lastError).filter(Boolean))],
+    };
+  }
+
   const AJUDA = Object.freeze({ TENTAR: 'tentar', TROCAR_A_CHAVE: 'trocarAChave', USAR_A_CHAVE: 'usarAChave', ESCOLHER_QUEM_PAGA: 'escolherQuemPaga', GERENCIAR_USO: 'gerenciarUso' });
   const daVoz = id => (id && !id.includes('.') ? `ONB-23.${id}` : id);
   const motivo = (fala, ajuda, { noPainel = fala, chave = ajuda !== AJUDA.TENTAR } = {}) => Object.freeze({ fala: daVoz(fala), noPainel: daVoz(noPainel), ajuda, chave });
@@ -125,7 +151,7 @@
   });
   const doCodigo = codigo => (Object.hasOwn(MOTIVOS, codigo ?? '') ? MOTIVOS[codigo] : SEM_MOTIVO);
 
-  raiz.SituacaoDoEnvio = Object.freeze({ ESTADO, ESPERA, AJUDA, situacaoDoEnvio, terminou, retomavel, foraDoResumo, contagemPorIdioma, doCodigo });
+  raiz.SituacaoDoEnvio = Object.freeze({ ESTADO, ESPERA, AJUDA, situacaoDoEnvio, terminou, retomavel, foraDoResumo, contagemPorIdioma, doCodigo, paraORelato });
 
   const FASE = Object.freeze({ PARADA: 'parada', CRIANDO: 'criando', ACOMPANHANDO: 'acompanhando', RESUMO: 'resumo' });
   const EVENTO = Object.freeze({

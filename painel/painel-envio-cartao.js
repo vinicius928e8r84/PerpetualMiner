@@ -154,10 +154,17 @@
     return pedido.ligacao ? [acao, ligacaoDeUso(pedido.ligacao, 'veio-botao veio-botao--link envio-cartao__acao')] : [acao];
   }
 
+  function reportarAFalha(retrato) {
+    if (!retrato.falhou) return [];
+    const reportar = Veio.botaoDeReportar?.(retrato.etapa.split('.')[0], { classe: 'veio-botao veio-botao--link relato-no-aviso' });
+    return reportar ? [reportar] : [];
+  }
+
   function montarLinhaDeBaixo(pedido, retrato, atualizadoEm) {
     const atualizado = textoDaVoz('ENV-08.atualizado', { quando: Contexto.haQuanto(atualizadoEm) });
     const meta = elemento('div', 'envio-cartao__meta');
     if (temAcaoSolta(pedido)) meta.append(...montarAcaoSolta(pedido));
+    meta.append(...reportarAFalha(retrato));
     meta.append(elemento('span', '', retrato.indice == null ? atualizado : `${etapaDeSete(retrato)} · ${atualizado}`));
     return meta;
   }
@@ -196,7 +203,7 @@
       const fora = FORA_DAS_ETAPAS[situacao.estado];
       if (fora) {
         const andou = !NAO_ANDOU.includes(situacao.estado);
-        return { etapa: fora[0], tom: fora[1], fim: situacao.estado !== ESTADO.CRIANDO, semEtapas: !andou, pct: andou ? 100 : 0 };
+        return { etapa: fora[0], tom: fora[1], falhou: fora[1] === 'erro', fim: situacao.estado !== ESTADO.CRIANDO, semEtapas: !andou, pct: andou ? 100 : 0 };
       }
       const indice = Math.max(0, ETAPAS.findIndex(([stage]) => stage === situacao.etapa));
       const fracao = situacao.total > 0 ? Math.min(1, situacao.feitos / situacao.total) : 0;
@@ -298,6 +305,11 @@
     return raiz.AjustesDeEnvio.nomeDoBaralho(baralho || raiz.AjustesDeEnvio.atual()[lang].deckName);
   }
 
+  function comOReportar(tentar, codigo) {
+    const reportar = Veio.botaoDeReportar?.(codigo, { classe: 'veio-botao veio-botao--fantasma veio-botao--compacto relato-no-aviso' });
+    return reportar ? elemento('div', 'relato-par', tentar, reportar) : tentar;
+  }
+
   function montarBlocoDoResumo(idioma, aoTentar) {
     const bloco = elemento('section', 'envio-resumo__baralho');
     bloco.setAttribute('role', 'group');
@@ -317,7 +329,7 @@
       bloco.append(elemento('p', 'envio-resumo__linha envio-resumo__linha--erro', textoDaVoz('ENV-10.naoEntraram', { n: idioma.falhas })), ...linhasDoMotivo(idioma.codigo));
       const tentar = botao(textoDaVoz('ENV-10.tentarDeNovo'), 'tentar', () => aoTentar(idioma.lang));
       tentar.prepend(Veio.iconeVeio('atualizar'));
-      bloco.append(tentar);
+      bloco.append(comOReportar(tentar, 'ENV-10'));
     }
     return bloco;
   }

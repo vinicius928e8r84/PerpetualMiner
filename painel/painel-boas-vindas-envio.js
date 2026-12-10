@@ -67,6 +67,8 @@
   function noDaFalha({ fala, chave }, { aoTentar, aoTrocarAChave }) {
     const botoes = [botao('primario', 'ONB-23.tentarDeNovo', aoTentar)];
     if (chave) botoes.push(botao('secundario', 'ONB-23.trocarAChave', aoTrocarAChave));
+    const reportar = Veio.botaoDeReportar?.(fala.split('.')[0]);
+    if (reportar) botoes.push(reportar);
     const titulo = elemento('h3', 'bv-envio__titulo', Veio.iconeVeio('alerta'), textoDaVoz('ONB-23.falhou'));
     const falha = elemento('div', 'bv-envio__falha', titulo, elemento('p', 'bv-texto', textoDaVoz(fala)), elemento('div', 'bv-envio__acoes', ...botoes));
     falha.setAttribute('role', 'alert');
@@ -77,6 +79,7 @@
     const resposta = await ConversaComOAnki.pedir(PedidoAoAnki.abrirNoAnki(guid));
     erro.replaceChildren(...(resposta.ok ? [] : [Veio.iconeVeio('alerta'), textoDaVoz('ONB-23.naoAbriu')]));
     erro.hidden = Boolean(resposta.ok);
+    if (!resposta.ok) Veio.reportarNoFimDaFrase?.(erro);
   }
 
   function noDoErroAoAbrir() {

@@ -173,6 +173,23 @@
   height: 14px;
 }
 
+.envio-resumo__baralho .relato-par {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.envio-resumo__baralho .relato-par .veio-botao {
+  margin-top: 0;
+}
+
+.envio-cartao__meta .relato-no-aviso {
+  gap: 6px;
+  margin-right: auto;
+  font-size: inherit;
+}
+
 .envio-resumo__historico {
   margin-top: 18px;
   padding-top: 16px;
