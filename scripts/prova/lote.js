@@ -22,7 +22,7 @@ Prova real em lote (docs/prova-em-lote.md), numa rodada só:
   2. no commit de lote, roda o roteiro de cada PR (os scripts/prova/roteiros/*-conduzir.js que a PR traz),
      um por vez, com PM_HEAVY_RUN (padrão: nice -n 10) e PM_WORKERS (padrão: 1 com a carga de 1 min acima
      dos núcleos, 2 com folga; scripts/prova/carga.js); o Chromium sem janela, e o xvfb-run só para o roteiro
-     que abre janela (headless: false ou HEADED) numa máquina sem tela;
+     que abre janela (headless: false, HEADED, ou o 981-conduzir.js, que a abre pelo 981-bolha.js) numa máquina sem tela;
   3. para cada PR do lote, chama scripts/ci/registrar-na-pr.js prova --lote <SHA>: --cobertura total
      (PROVADO 100% REAL) se todos os roteiros dela passaram, parcial (com o motivo na nota) se não.
 
@@ -104,7 +104,10 @@ function montarOLote({ raiz, prs, branch, pasta }) {
   return { base, lote: git(pasta, 'rev-parse', 'HEAD'), mesclados };
 }
 
-const abreJanela = (textoDoRoteiro, env) => Boolean(env.HEADED) || /headless:\s*false\b/.test(textoDoRoteiro);
+const ROTEIROS_QUE_ABREM_JANELA_POR_UM_AJUDANTE = new Set(['981-conduzir.js']);
+
+const abreJanela = ({ nome, texto }, env) =>
+  Boolean(env.HEADED) || /headless:\s*false\b/.test(texto) || ROTEIROS_QUE_ABREM_JANELA_POR_UM_AJUDANTE.has(nome);
 
 const semTelaComXvfb = (env, temXvfb) => !env.DISPLAY && temXvfb;
 
@@ -125,7 +128,7 @@ function rodarUmRoteiro(roteiro, { pasta, evidencias, env, temXvfb }) {
   const nome = path.basename(roteiro, '.js');
   const destino = path.join(evidencias, nome);
   fs.mkdirSync(destino, { recursive: true });
-  const prefixo = prefixoDoRoteiro(env, temXvfb, abreJanela(fs.readFileSync(path.join(pasta, roteiro), 'utf8'), env));
+  const prefixo = prefixoDoRoteiro(env, temXvfb, abreJanela({ nome: path.basename(roteiro), texto: fs.readFileSync(path.join(pasta, roteiro), 'utf8') }, env));
   const [comando, ...args] = [...prefixo, 'node', roteiro, destino];
   const feito = spawnSync(comando, args, { cwd: pasta, env, encoding: 'utf8', timeout: PRAZO_DO_ROTEIRO, maxBuffer: 64 * 1024 * 1024 });
   const saida = feito.stdout || '';

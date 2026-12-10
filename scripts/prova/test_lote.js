@@ -164,9 +164,14 @@ function oNavegadorLeve() {
   assert.deepStrictEqual(prefixoDoRoteiro({ DISPLAY: ':0' }, true, true), ['nice', '-n', '10'], 'com tela, só o nice');
   assert.deepStrictEqual(prefixoDoRoteiro({}, false, true), ['nice', '-n', '10'], 'sem xvfb-run na máquina');
   assert.deepStrictEqual(prefixoDoRoteiro({ PM_HEAVY_RUN: 'flock /tmp/x nice -n 10', DISPLAY: ':0' }, true, true), ['flock', '/tmp/x', 'nice', '-n', '10'], 'PM_HEAVY_RUN troca o limitador');
-  assert.strictEqual(abreJanela("chromium.launchPersistentContext(p, { channel: 'chromium', headless: !process.env.HEADED })", {}), false, 'o roteiro sem janela');
-  assert.strictEqual(abreJanela("chromium.launchPersistentContext(p, { channel: 'chromium', headless: false })", {}), true, 'headless: false abre janela');
-  assert.strictEqual(abreJanela("{ headless: !process.env.HEADED }", { HEADED: '1' }), true, 'HEADED pede a janela');
+  const roteiroDe = texto => ({ nome: '11-conduzir.js', texto });
+  assert.strictEqual(abreJanela(roteiroDe("chromium.launchPersistentContext(p, { channel: 'chromium', headless: !process.env.HEADED })"), {}), false, 'o roteiro sem janela');
+  assert.strictEqual(abreJanela(roteiroDe("chromium.launchPersistentContext(p, { channel: 'chromium', headless: false })"), {}), true, 'headless: false abre janela');
+  assert.strictEqual(abreJanela(roteiroDe("{ headless: !process.env.HEADED }"), { HEADED: '1' }), true, 'HEADED pede a janela');
+  const roteiros = path.join(__dirname, 'roteiros');
+  const comJanela = fs.readdirSync(roteiros).filter(nome => nome.endsWith('-conduzir.js'))
+    .filter(nome => abreJanela({ nome, texto: fs.readFileSync(path.join(roteiros, nome), 'utf8') }, {}));
+  assert.deepStrictEqual(comJanela, ['981-conduzir.js'], 'dos roteiros de hoje, só o 981 (que abre o Chromium pelo 981-bolha.js, sem --headless) ganha a tela virtual; os outros rodam sem janela');
   assert.strictEqual(comandoParaLer([path.join(os.homedir(), 'trava'), 'xvfb-run', '-s', '-screen 0 1280x800x24']), "~/trava xvfb-run -s '-screen 0 1280x800x24'", 'o comando na nota se copia e não mostra a pasta da pessoa');
 }
 
