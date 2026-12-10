@@ -46,6 +46,16 @@ def ordem_embaralhada(id_do_cartao, nomes):
     return sorted(nomes, key=lambda n: hashlib.sha1((id_do_cartao + n).encode()).hexdigest())
 
 
+def _motivo(dados):
+    if dados.get("erro"):
+        return dados["erro"]
+    if dados.get("motivo"):
+        return dados["motivo"]
+    if dados.get("vistas"):
+        return "%d foto(s) vistas, nenhuma passou no filtro" % dados["vistas"]
+    return "a busca não devolveu nada"
+
+
 def fileira(letra, nome, fonte, dados):
     fotos = []
     for c in dados["candidatas"]:
@@ -54,7 +64,7 @@ def fileira(letra, nome, fonte, dados):
                      % (escape(c["pagina"] or "", True), escape(c["miniatura"] or "", True),
                         escape(c["titulo"], True), escape(dica.strip(), True)))
     if not fotos:
-        motivo = dados.get("erro") or dados.get("motivo") or "a busca não devolveu nada"
+        motivo = _motivo(dados)
         fotos = ['<span class="vazio">Nenhuma foto</span> <span class="nome">&nbsp;(%s)</span>' % escape(motivo)]
     return ('<div class="fileira"><div class="letra">Fileira %s<span class="nome">%s · %d foto(s)</span></div>'
             '<div class="fotos">%s</div></div>' % (letra, escape(fonte["nome"]), len(dados["candidatas"]), "".join(fotos)))
