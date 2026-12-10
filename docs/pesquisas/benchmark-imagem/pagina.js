@@ -1,185 +1,207 @@
-// Protótipo descartável de #1044. Supõe as recomendações ★ de #1041 e #1036, ainda sem resposta do dono.
 "use strict";
 
-const SEM_DADOS = { suposicao: "", gerado_em: "", cambio_brl_por_usd: 0, modelos: [], cartoes: [], resultados: [] };
-const B = window.BENCHMARK || SEM_DADOS;
-const GUARDA = "pm-benchmark-imagem-votos";
+const B = window.BENCHMARK;
 const $ = (id) => document.getElementById(id);
+const LADOS = ["esquerda", "direita"];
+const NOMES = { en: "inglês", ru: "russo" };
+const TECLAS = { ArrowLeft: "esquerda", ArrowDown: "iguais", ArrowRight: "direita" };
 
-// votos: { "<cartão>": { "<modelo>": true } }. Cartão visto sem nenhuma marcada fica com {}.
-let votos = JSON.parse(localStorage.getItem(GUARDA) || "{}");
+let votos = {};
 let atual = 0;
-const porPar = new Map(B.resultados.map((r) => [`${r.cartao}|${r.modelo}`, r]));
-const comImagem = B.resultados.filter((r) => r.arquivo);
-const simulado = B.resultados.some((r) => r.status === "simulado");
 
-const guardar = () => localStorage.setItem(GUARDA, JSON.stringify(votos));
-const votosDe = (cartao) => votos[cartao.id] || {};
+const guarda = () => `pm-benchmark-imagem-pares-${B.estado}`;
+const guardar = () => localStorage.setItem(guarda(), JSON.stringify(votos));
 const numero = (n, casas) => n.toFixed(casas).replace(".", ",");
-const dinheiro = (usd) => `US$ ${numero(usd, 4)} (R$ ${numero(usd * B.cambio_brl_por_usd, 4)})`;
+const dinheiro = (usd, casas = 4) => `US$ ${numero(usd, casas)} (R$ ${numero(usd * B.cambio_brl_por_usd, casas)})`;
+const porcento = (taxa) => `${Math.round(taxa * 100)}%`;
+const nomeDoIdioma = (idioma) => NOMES[idioma] || idioma;
+const nomeDoModelo = (id) => B.modelos.find((m) => m.id === id)?.nome || id;
 
-function avisar(texto) {
-  $("aviso").hidden = false;
-  $("aviso").textContent = texto;
+function elemento(tag, texto, classe) {
+  const novo = document.createElement(tag);
+  novo.textContent = texto;
+  if (classe) novo.className = classe;
+  return novo;
 }
 
-// ---------------------------------------------------------------- teste cego
-function sementeDe(texto) {
-  let semente = 0;
-  for (const letra of texto) semente = (semente * 31 + letra.charCodeAt(0)) >>> 0;
-  return semente;
+function votoDe(par) {
+  return votos[par.id] || { voto: null, grave: { esquerda: false, direita: false } };
 }
 
-// A ordem das imagens é embaralhada por Cartão, e é sempre a mesma para o mesmo Cartão.
-function ordemCega(cartao) {
-  const lista = B.modelos.slice();
-  let semente = sementeDe(cartao.id);
-  for (let i = lista.length - 1; i > 0; i--) {
-    semente = (semente * 1664525 + 1013904223) >>> 0;
-    const j = semente % (i + 1);
-    [lista[i], lista[j]] = [lista[j], lista[i]];
-  }
-  return lista;
-}
-
-// ------------------------------------------------------------------- julgar
-function alternarVoto(cartao, modelo) {
-  const meus = { ...votosDe(cartao) };
-  if (meus[modelo.id]) delete meus[modelo.id];
-  else meus[modelo.id] = true;
-  votos[cartao.id] = meus;
-  guardar();
-  mostrarCartao();
-}
-
-function vagaComImagem(cartao, modelo, resultado) {
-  const serve = Boolean(votosDe(cartao)[modelo.id]);
-  const vaga = document.createElement("button");
-  vaga.type = "button";
-  vaga.className = "vaga";
-  vaga.classList.toggle("serve", serve);
-  vaga.setAttribute("aria-pressed", String(serve));
-  const imagem = document.createElement("img");
-  imagem.src = resultado.arquivo;
-  imagem.alt = "imagem candidata";
-  vaga.append(imagem);
-  vaga.onclick = () => alternarVoto(cartao, modelo);
-  return vaga;
-}
-
-function vagaVazia(resultado) {
-  const vaga = document.createElement("div");
-  vaga.className = "vaga vazia";
-  vaga.textContent = resultado ? "o modelo falhou" : "sem imagem ainda";
-  return vaga;
-}
-
-function vagaDe(cartao, modelo) {
-  const resultado = porPar.get(`${cartao.id}|${modelo.id}`);
-  const temImagem = Boolean(resultado?.arquivo);
-  return temImagem ? vagaComImagem(cartao, modelo, resultado) : vagaVazia(resultado);
-}
-
-const CONTAGEM = ["Nenhuma serve", "1 serve"];
-const contagem = (marcadas) => CONTAGEM[marcadas] || `${marcadas} servem`;
-const ehOUltimo = () => atual === B.cartoes.length - 1;
-
-function mostrarCartao() {
-  const cartao = B.cartoes[atual];
-  const destino = ehOUltimo() ? "Ver o resultado →" : "Próximo →";
-  $("passo").textContent = `Cartão ${atual + 1} de ${B.cartoes.length}`;
+function mostrarPar() {
+  const par = B.pares[atual];
+  const cartao = B.cartoes.find((c) => c.id === par.cartao);
+  const meu = votoDe(par);
+  $("passo").textContent = `Par ${atual + 1} de ${B.pares.length}`;
   $("termo").textContent = cartao.termo;
   $("frase").textContent = cartao.frase;
-  $("grade").replaceChildren(...ordemCega(cartao).map((modelo) => vagaDe(cartao, modelo)));
-  $("proximo").textContent = `${contagem(Object.keys(votosDe(cartao)).length)} · ${destino}`;
+  for (const lado of LADOS) {
+    $(`img-${lado}`).src = par[lado];
+    $(`grave-${lado}`).checked = meu.grave[lado];
+  }
+  for (const botao of document.querySelectorAll("[data-voto]")) botao.classList.toggle("escolhido", botao.dataset.voto === meu.voto);
   $("voltar").disabled = atual === 0;
 }
 
-function avancar() {
-  const cartao = B.cartoes[atual];
-  votos[cartao.id] = votosDe(cartao); // visto, mesmo sem nenhuma marcada
+function gravesMarcados() {
+  return { esquerda: $("grave-esquerda").checked, direita: $("grave-direita").checked };
+}
+
+function votar(voto) {
+  votos[B.pares[atual].id] = { voto, grave: gravesMarcados() };
   guardar();
-  if (ehOUltimo()) {
+  if (atual === B.pares.length - 1) {
     mostrarResultado();
     return;
   }
   atual++;
-  mostrarCartao();
-  window.scrollTo(0, 0);
+  mostrarPar();
+}
+
+function marcarGrave() {
+  const par = B.pares[atual];
+  if (!votos[par.id]) return;
+  votos[par.id].grave = gravesMarcados();
+  guardar();
 }
 
 function voltar() {
   atual = Math.max(0, atual - 1);
-  mostrarCartao();
+  mostrarPar();
 }
 
-// ---------------------------------------------------------------- resultado
-function mediana(valores) {
-  if (!valores.length) return null;
-  const v = valores.slice().sort((a, b) => a - b);
-  const meio = Math.floor(v.length / 2);
-  return v.length % 2 ? v[meio] : (v[meio - 1] + v[meio]) / 2;
+function doLadoDoCandidato(par) {
+  const meu = votos[par.id];
+  if (!meu) return null;
+  const outro = par.candidato_na === "esquerda" ? "direita" : "esquerda";
+  const resultado = { iguais: "empata", [par.candidato_na]: "ganha", [outro]: "perde" }[meu.voto];
+  return { resultado, grave: meu.grave[par.candidato_na], graveDeHoje: meu.grave[outro] };
 }
 
-function placarDe(modelo) {
-  const feitas = comImagem.filter((r) => r.modelo === modelo.id);
-  const vistas = feitas.filter((r) => votos[r.cartao]);
-  const serviu = vistas.filter((r) => votos[r.cartao][modelo.id]).length;
-  return {
-    modelo,
-    feitas: feitas.length,
-    vistas: vistas.length,
-    serviu,
-    taxa: vistas.length ? serviu / vistas.length : -1,
-    tempo: mediana(feitas.map((r) => r.segundos)),
-    gasto: feitas.reduce((soma, r) => soma + r.usd, 0),
+function placarDoDono(pares) {
+  const lidos = pares.map(doLadoDoCandidato).filter(Boolean);
+  const bons = lidos.filter((v) => v.resultado !== "perde").length;
+  const graves = lidos.filter((v) => v.grave).length;
+  const taxa = lidos.length ? bons / lidos.length : null;
+  const completo = pares.length > 0 && lidos.length === pares.length;
+  const passou = completo && taxa >= B.regua.minimo_empata_ou_ganha && graves === 0;
+  return { pares: pares.length, julgados: lidos.length, bons, graves, taxa, completo, passou };
+}
+
+const paresDe = (idioma, modelo) => B.pares.filter((p) => p.tipo === "finalista" && p.idioma === idioma && p.candidato === modelo);
+
+function fraseDoFinalista(idioma, modelo) {
+  const placar = placarDoDono(paresDe(idioma, modelo));
+  const nome = `${nomeDoModelo(modelo)}, em ${nomeDoIdioma(idioma)}`;
+  if (!placar.completo) return [`${nome}: faltam ${placar.pares - placar.julgados} de ${placar.pares} pares.`, ""];
+  const conta = `empata ou ganha em ${placar.bons} de ${placar.julgados} (${porcento(placar.taxa)}), ${placar.graves} erro(s) grave(s)`;
+  if (placar.passou) return [`${nome}: PASSOU. No seu voto, ${conta}.`, "passou"];
+  return [`${nome}: NÃO PASSOU. No seu voto, ${conta}. ${depoisDeReprovar(idioma)}`, "reprovou"];
+}
+
+function depoisDeReprovar(idioma) {
+  const proximo = B.por_idioma[idioma].na_fila[0];
+  if (!proximo) return `Ninguém mais passou no juiz forte: em ${nomeDoIdioma(idioma)} continua a imagem de hoje.`;
+  return `O próximo mais barato que passou no juiz forte é ${nomeDoModelo(proximo)}: o LEIA-ME diz como gerar os pares dele.`;
+}
+
+function fraseSemFinalista(idioma) {
+  const motivo = B.por_idioma[idioma].escolhidos_por === "juiz" ? "o juiz forte cortou todos os candidatos" : "ainda não há imagens";
+  return [`Em ${nomeDoIdioma(idioma)}: nenhum finalista (${motivo}). Continua a imagem de hoje.`, ""];
+}
+
+function frasesDoIdioma(idioma) {
+  const finalistas = B.por_idioma[idioma].finalistas;
+  if (!finalistas.length) return [fraseSemFinalista(idioma)];
+  return finalistas.map((modelo) => fraseDoFinalista(idioma, modelo));
+}
+
+function fraseDoControle() {
+  const pares = B.pares.filter((p) => p.tipo === "controle");
+  const lidos = pares.map((p) => votos[p.id]).filter(Boolean);
+  if (!pares.length) return [];
+  const iguais = lidos.filter((v) => v.voto === "iguais").length;
+  return [[`Controle (a imagem de hoje contra ela mesma, gerada duas vezes): você disse "iguais" em ${iguais} de ${lidos.length} pares julgados (${pares.length} no total). O resto é o quanto o seu próprio julgamento varia.`, ""]];
+}
+
+function mostrarVeredito() {
+  const frases = [...B.idiomas.flatMap(frasesDoIdioma), ...fraseDoControle()];
+  $("veredito").replaceChildren(...frases.map(([texto, classe]) => elemento("p", texto, classe)));
+}
+
+function celulaDoJuiz(modelo) {
+  if (modelo.papel !== "candidato") return [modelo.papel === "controle" ? "controle" : "linha de base"];
+  const julgados = B.idiomas.filter((idioma) => modelo.juiz[idioma].julgados);
+  if (!julgados.length) return ["sem juiz"];
+  const nota = (idioma) => `${nomeDoIdioma(idioma)} ${porcento(modelo.juiz[idioma].taxa)}${modelo.juiz[idioma].passou ? "" : " (cortado)"}`;
+  return julgados.map(nota);
+}
+
+function celulaDoDono(modelo) {
+  const nota = (idioma) => {
+    const placar = placarDoDono(paresDe(idioma, modelo.id));
+    return `finalista em ${nomeDoIdioma(idioma)}: ${placar.bons} de ${placar.julgados}`;
   };
+  return modelo.finalista_em.map(nota);
 }
 
-const melhorPrimeiro = (a, b) => b.taxa - a.taxa || a.modelo.usd_por_imagem - b.modelo.usd_por_imagem;
-const celulaServiu = (p) => (p.vistas ? `${p.serviu} de ${p.vistas} (${Math.round(p.taxa * 100)}%)` : "sem voto");
-const celulaTempo = (p) => (p.tempo === null ? "sem medida" : `${numero(p.tempo, 1)} s`);
-const celulaGasto = (p) => (p.feitas ? `${dinheiro(p.gasto)} em ${p.feitas} imagens` : "nada");
+const ehSimulado = () => B.estado === "simulado";
 
-function celula(texto) {
+function celulaDoPreco(modelo) {
+  if (modelo.usd_medio === null) return [dinheiro(modelo.usd_por_imagem), "de tabela"];
+  if (ehSimulado()) return [dinheiro(modelo.usd_medio), "de tabela (simulado)"];
+  return [dinheiro(modelo.usd_medio), modelo.usd_medido ? "medido" : "de tabela"];
+}
+
+function celulaDoTempo(modelo) {
+  if (modelo.segundos === null) return ["sem medida"];
+  return ehSimulado() ? ["simulado"] : [`${numero(modelo.segundos, 1)} s`];
+}
+
+const celulaDoGasto = (modelo) => (modelo.imagens ? [dinheiro(modelo.gasto), `em ${modelo.imagens} imagens`] : ["nada"]);
+
+function celula(linhas) {
   const td = document.createElement("td");
-  td.textContent = texto;
+  td.append(...linhas.map((linha) => elemento("div", linha)));
   return td;
 }
 
-function linhaDoPlacar(placar) {
+function linhaDoModelo(modelo) {
   const tr = document.createElement("tr");
-  tr.classList.toggle("base", Boolean(placar.modelo.linha_de_base));
-  const textos = [
-    placar.modelo.nome,
-    celulaServiu(placar),
-    `${dinheiro(placar.modelo.usd_por_imagem)} de tabela`,
-    celulaTempo(placar),
-    celulaGasto(placar),
-  ];
-  tr.append(...textos.map(celula));
+  const nome = elemento("td", modelo.nome);
+  nome.append(elemento("small", [modelo.conta, modelo.falhas ? `${modelo.falhas} falha(s)` : "", modelo.nota || ""].filter(Boolean).join(" · ")));
+  const celulas = [celulaDoJuiz(modelo), celulaDoDono(modelo), celulaDoPreco(modelo), celulaDoTempo(modelo), celulaDoGasto(modelo)];
+  tr.append(nome, ...celulas.map(celula));
   return tr;
 }
 
-function textoDoResumo() {
-  const julgados = B.cartoes.filter((c) => votos[c.id]).length;
-  const partes = [`${julgados} de ${B.cartoes.length} Cartões julgados.`];
-  if (!comImagem.length) partes.push("Nenhuma imagem gerada ainda: os preços abaixo são de tabela e nada foi gasto.");
-  if (simulado) partes.push("Imagens SIMULADAS: tempo e gasto são inventados.");
-  return partes.join(" ");
+const RESUMOS = {
+  vazio: () => "Nenhuma imagem gerada ainda: faltam as chaves de #1042. Os preços abaixo são os de tabela e nada foi gasto.",
+  simulado: () => "Tudo abaixo é SIMULADO, inclusive tempo, custo e vereditos.",
+  real: () => `Gasto até agora: ${dinheiro(B.gasto, 2)}.`,
+};
+
+function textoDoJuiz() {
+  const corte = porcento(B.regua.minimo_empata_ou_ganha);
+  const fez = B.juiz.pares ? `comparou ${B.juiz.pares} pares com a imagem de hoje por ${dinheiro(B.juiz.gasto, 2)}` : "ainda não rodou";
+  return `Juiz forte: ${B.juiz.modelo}, ${fez}. Ele corta quem empata ou ganha em menos de ${corte} dos ${B.cartoes_no_conjunto} Cartões, em cada Idioma; o mais barato que sobra vira finalista e vai para o seu voto.`;
 }
 
 function mostrarResultado() {
+  const julgados = B.pares.filter((p) => votos[p.id]).length;
   $("julgar").hidden = true;
   $("resultado").hidden = false;
-  $("resumo").textContent = textoDoResumo();
-  $("linhas").replaceChildren(...B.modelos.map(placarDe).sort(melhorPrimeiro).map(linhaDoPlacar));
+  $("resumo").textContent = `${julgados} de ${B.pares.length} pares julgados. ${RESUMOS[B.estado]()}`;
+  $("sobre-o-juiz").textContent = textoDoJuiz();
+  mostrarVeredito();
+  $("linhas").replaceChildren(...B.modelos.map(linhaDoModelo));
+  $("rever").disabled = !B.pares.length;
 }
 
 function voltarAJulgar() {
   $("resultado").hidden = true;
   $("julgar").hidden = false;
-  mostrarCartao();
+  mostrarPar();
 }
 
 function apagarVotos() {
@@ -187,53 +209,49 @@ function apagarVotos() {
   votos = {};
   guardar();
   atual = 0;
-  voltarAJulgar();
+  if (B.pares.length) voltarAJulgar();
+  else mostrarResultado();
 }
 
 function baixarVotos() {
-  const saida = { suposicao: B.suposicao, dados_de: B.gerado_em, simulado, votos };
+  const pares = B.pares.map(({ id, cartao, idioma, candidato, tipo, candidato_na }) => ({ id, cartao, idioma, candidato, tipo, candidato_na, ...votoDe({ id }) }));
+  const saida = { estado: B.estado, dados_de: B.gerado_em, regua: B.regua, pares };
   const link = document.createElement("a");
   link.href = URL.createObjectURL(new Blob([JSON.stringify(saida, null, 1)], { type: "application/json" }));
-  link.download = "votos-benchmark-imagem.json";
+  link.download = `votos-benchmark-imagem-${B.estado}.json`;
   link.click();
 }
 
-// ------------------------------------------------------------------ teclado
-function marcarPelaTecla(tecla) {
-  const vaga = $("grade").children[Number(tecla) - 1];
-  if (vaga?.tagName === "BUTTON") vaga.click();
-}
-
 function aoTeclar(evento) {
-  if ($("julgar").hidden) return;
-  if (evento.key === "Enter") {
-    evento.preventDefault();
-    avancar();
-    return;
-  }
-  if (/^[1-9]$/.test(evento.key)) marcarPelaTecla(evento.key);
+  const voto = TECLAS[evento.key];
+  if ($("julgar").hidden || !voto) return;
+  evento.preventDefault();
+  votar(voto);
 }
 
-// ------------------------------------------------------------------- começo
-function avisoDoEstado() {
-  if (!comImagem.length) return "Nenhuma imagem gerada ainda: os adaptadores estão desligados até as chaves de #1042. Esta é a página pronta, com o espaço de cada imagem.";
-  if (simulado) return "Imagens SIMULADAS (desenhos locais, nenhuma API chamada): servem só para ver a página cheia.";
-  return "";
-}
-
-function iniciar() {
-  $("suposicao").textContent = `${B.suposicao} · protótipo descartável de #1044 · dados de ${B.gerado_em}`;
-  const aviso = avisoDoEstado();
-  if (aviso) avisar(aviso);
-  $("proximo").onclick = avancar;
+function ligarBotoes() {
+  for (const botao of document.querySelectorAll("[data-voto]")) botao.onclick = () => votar(botao.dataset.voto);
+  for (const lado of LADOS) $(`grave-${lado}`).onchange = marcarGrave;
   $("voltar").onclick = voltar;
   $("pular").onclick = mostrarResultado;
   $("rever").onclick = voltarAJulgar;
   $("limpar").onclick = apagarVotos;
   $("baixar").onclick = baixarVotos;
   document.addEventListener("keydown", aoTeclar);
-  mostrarCartao();
 }
 
-if (window.BENCHMARK) iniciar();
-else avisar("Falta o dados.js: rode python3 gerar.py nesta pasta.");
+function iniciar() {
+  const validos = new Set(B.pares.map((p) => p.id));
+  const guardados = JSON.parse(localStorage.getItem(guarda()) || "{}");
+  votos = Object.fromEntries(Object.entries(guardados).filter(([id]) => validos.has(id)));
+  $("faixa").textContent = `Protótipo descartável de #1044 · ${B.decisoes} · dados de ${B.gerado_em}`;
+  $("simulado").hidden = B.estado !== "simulado";
+  ligarBotoes();
+  const falta = B.pares.findIndex((p) => !votos[p.id]);
+  atual = Math.max(0, falta);
+  if (falta >= 0) voltarAJulgar();
+  else mostrarResultado();
+}
+
+if (B) iniciar();
+else $("faixa").textContent = "Falta o dados.js: rode python3 gerar.py nesta pasta.";

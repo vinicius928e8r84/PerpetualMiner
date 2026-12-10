@@ -7,15 +7,14 @@
 <link rel="stylesheet" href="pagina.css">
 </head>
 <body>
-<p class="suposicao" id="suposicao">Supõe as recomendações ★ de #1041 e #1036, ainda sem resposta do dono</p>
+<p class="faixa" id="faixa"></p>
+<p class="simulado" id="simulado" hidden>DADOS SIMULADOS: as imagens são desenhos, os vereditos do juiz foram sorteados e os custos são os de tabela. Nenhuma API foi chamada e nada aqui mede modelo nenhum.</p>
 
-<main id="julgar">
+<main id="julgar" hidden>
   <header>
-    <h1>Qual imagem serve para este Cartão?</h1>
-    <p class="como">Clique em toda imagem que serve. Você não sabe qual modelo fez qual.</p>
+    <h1>Qual imagem serve melhor a este Cartão?</h1>
+    <p class="como">Uma das duas é a imagem de hoje; você não sabe qual. Marque "erro grave" na imagem que ensinaria errado: outro sentido do Termo, texto na imagem ou parte absurda.</p>
   </header>
-
-  <p class="aviso" id="aviso" hidden></p>
 
   <section class="cartao">
     <p class="passo" id="passo"></p>
@@ -23,24 +22,39 @@
     <p class="frase" id="frase"></p>
   </section>
 
-  <div class="grade" id="grade"></div>
+  <div class="par">
+    <figure>
+      <img id="img-esquerda" alt="imagem da esquerda">
+      <label><input type="checkbox" id="grave-esquerda"> erro grave nesta</label>
+    </figure>
+    <figure>
+      <img id="img-direita" alt="imagem da direita">
+      <label><input type="checkbox" id="grave-direita"> erro grave nesta</label>
+    </figure>
+  </div>
 
-  <nav class="botoes">
-    <button id="voltar" type="button">← Voltar</button>
-    <button id="proximo" type="button" class="principal">Nenhuma serve · Próximo →</button>
+  <nav class="votos">
+    <button type="button" data-voto="esquerda">← Esquerda melhor</button>
+    <button type="button" data-voto="iguais">Iguais</button>
+    <button type="button" data-voto="direita">Direita melhor →</button>
   </nav>
-  <p class="rodape"><button id="pular" type="button" class="link">Ir direto ao resultado</button> · teclas 1 a 8 marcam, Enter avança</p>
+  <p class="rodape"><button id="voltar" type="button" class="link">← Par anterior</button> · <button id="pular" type="button" class="link">Ir ao resultado</button> · teclas: ← esquerda, ↓ iguais, → direita</p>
 </main>
 
 <main id="resultado" hidden>
   <header>
-    <h1>Resultado: quem serviu, quanto custa, quanto demora</h1>
+    <h1>Resultado</h1>
     <p class="como" id="resumo"></p>
   </header>
-  <table>
-    <thead><tr><th>Modelo</th><th>Serviu em</th><th>Por imagem</th><th>Tempo (mediana)</th><th>Gasto no benchmark</th></tr></thead>
-    <tbody id="linhas"></tbody>
-  </table>
+  <section id="veredito" class="veredito"></section>
+  <h2>Todos os modelos</h2>
+  <p class="como" id="sobre-o-juiz"></p>
+  <div class="rolagem">
+    <table>
+      <thead><tr><th>Modelo</th><th>Juiz forte: empata ou ganha</th><th>Seu voto</th><th>Por imagem</th><th>Tempo (mediana)</th><th>Gasto</th></tr></thead>
+      <tbody id="linhas"></tbody>
+    </table>
+  </div>
   <nav class="botoes">
     <button id="rever" type="button">← Voltar a julgar</button>
     <button id="baixar" type="button" class="principal">Baixar os votos (.json)</button>
