@@ -39,6 +39,11 @@
   border-radius: 0;
 }
 
+.bv-lista .relato-rotulo__nome,
+.bv-lista .relato-rotulo__apoio {
+  white-space: normal;
+}
+
 .bv-lista .relato-fixo svg {
   flex: none;
   width: 18px;

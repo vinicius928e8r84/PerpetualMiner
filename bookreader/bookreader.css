@@ -71,7 +71,9 @@ figure {
   max-width: 460px;
 }
 
-.foto-relato {
+.foto-topo__acoes {
+  display: flex;
+  gap: 4px;
   margin-left: auto;
 }
 
