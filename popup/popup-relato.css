@@ -52,8 +52,7 @@
   font-size: inherit;
 }
 
-#relatos-guardados-texto::after {
-  content: '·';
+.popup-relatos-guardados__ponto {
   margin: 0 6px;
 }
 
