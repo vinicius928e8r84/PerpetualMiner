@@ -216,5 +216,12 @@
     "hoje": "(não existe)",
     "marca": "novo",
     "nota": "Nos Ajustes de envio (#162, o russo desde o #163). Os textos são os do #134, com o idioma em minúsculas."
+  },
+  "BRG-53": {
+    "estado": "Ajustes de envio: configurar com a sua IA",
+    "categoria": "status",
+    "hoje": "(não existe)",
+    "marca": "novo",
+    "nota": "No alto da aba Ajustes de envio (#998), um card fechado por padrão. Copiar o prompt põe na área de transferência o pedido que a IA da pessoa responde com um bloco JSON; colada a resposta, Conferir a resposta mostra cada mudança como “Inglês · Nível: Iniciante → Intermediário” e quantos itens ficaram de fora (chave desconhecida, valor fora das opções, ou o Nível que tiraria a Frente Produção). Aplicar grava só o que aparece na lista; Desfazer volta ao que era, e recusa o Idioma cujos ajustes mudaram depois. Nada da resposta é executado."
   }
 }

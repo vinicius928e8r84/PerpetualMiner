@@ -112,6 +112,7 @@
       <p class="anki-nota" data-voz="BRG-33.ajustes" hidden id="anki-ajustes-nota">
       <div class="ajustes" id="ajustes">
        <div class="ajustes-aviso" id="ajustes-aviso">
+       <div id="ajustes-prompt-lugar">
        <div class="ajustes-cards shell-cards" data-voz-aria="BRG-07.idiomas" id="ajustes-cards" role="group">
     <section aria-labelledby="titulo-configuracoes" class="shell-area" data-area="configuracoes" hidden>
      <header class="shell-cabecalho">

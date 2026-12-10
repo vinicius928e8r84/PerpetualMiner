@@ -11,6 +11,7 @@
   <script src="/lib/voz/catalogo-relato.js">
   <script src="/lib/voz/texto.js">
   <script src="/lib/ajustes-de-envio.js">
+  <script src="/lib/ajustes-por-prompt.js">
   <script src="/lib/quiz-de-nivel.js">
   <script src="/lib/festa-do-quiz.js">
   <script src="/lib/som-do-quiz.js">
@@ -100,6 +101,7 @@
   <script src="painel-anki-tipo-proprio.js">
   <script src="painel-anki-estilo.js">
   <script src="painel-ajustes.js">
+  <script src="painel-ajustes-por-prompt.js">
   <script src="painel-minerar-frases.js">
   <script src="painel-frases-cartao.js">
   <script src="painel-frases-acoes.js">
