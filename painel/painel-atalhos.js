@@ -5,14 +5,15 @@
   const { elemento } = Veio;
   const { ACOES } = Atalhos;
 
-  const PARTE_DO_CATALOGO = { [ACOES.LEGENDA]: 'minerarLegenda', [ACOES.SELECAO]: 'minerarSelecao' };
+  const PARTE_DO_CATALOGO = { [ACOES.LEGENDA]: 'minerarLegenda', [ACOES.SELECAO]: 'minerarSelecao', [ACOES.REPORTAR]: 'reportar' };
+  const DE_MINERAR = [ACOES.LEGENDA, ACOES.SELECAO];
 
   function ehOEscSozinho(evento) {
     const semModificador = !evento.altKey && !evento.ctrlKey && !evento.shiftKey && !evento.metaKey;
     return evento.type === 'keydown' && evento.key === 'Escape' && semModificador;
   }
 
-  function montarGravadorDeAtalhos(corpo, { prefixo, lugar = corpo }) {
+  function montarGravadorDeAtalhos(corpo, { prefixo, lugar = corpo, acoes = DE_MINERAR }) {
     const estado = {
       atalhos: { ...Atalhos.ATALHOS_PADRAO },
       gravando: null,
@@ -21,7 +22,7 @@
     const linhas = new Map();
     let restaurar = null;
 
-    corpo.append(...Object.values(ACOES).map(montarLinha), montarRestaurar());
+    corpo.append(...acoes.map(montarLinha), montarRestaurar());
     Atalhos.acompanharAtalhos(atalhos => {
       estado.atalhos = atalhos;
       desenhar();
@@ -65,7 +66,7 @@
       botao.type = 'button';
       botao.addEventListener('click', restaurarOPadrao);
       restaurar = elemento('div', 'cfg-atalho cfg-atalho--restaurar',
-        elemento('span', 'cfg-nota', textoDaVoz('CFG-22')), botao);
+        elemento('span', 'cfg-nota', textoDaVoz(acoes.includes(ACOES.REPORTAR) ? 'CFG-22.comReportar' : 'CFG-22.minerar')), botao);
       return restaurar;
     }
 
@@ -83,7 +84,7 @@
         aviso.hidden = !texto;
         aviso.textContent = texto;
       }
-      restaurar.hidden = Atalhos.estaNoPadrao(estado.atalhos);
+      restaurar.hidden = Atalhos.estaNoPadrao(estado.atalhos, acoes);
       restaurar.querySelector('button').disabled = !!estado.gravando;
     }
 
@@ -103,8 +104,8 @@
       estado.aviso = null;
       Atalhos.guardarTodasAsSolturas(true);
       desenhar();
-      document.addEventListener('keydown', aoGravar, true);
-      document.addEventListener('mousedown', aoGravar, true);
+      window.addEventListener('keydown', aoGravar, true);
+      window.addEventListener('mousedown', aoGravar, true);
     }
 
     function pararDeGravar() {
@@ -112,8 +113,8 @@
       estado.gravando = null;
       estado.aviso = null;
       Atalhos.guardarTodasAsSolturas(false);
-      document.removeEventListener('keydown', aoGravar, true);
-      document.removeEventListener('mousedown', aoGravar, true);
+      window.removeEventListener('keydown', aoGravar, true);
+      window.removeEventListener('mousedown', aoGravar, true);
       desenhar();
       return acao;
     }
@@ -134,8 +135,8 @@
       evento.stopImmediatePropagation();
       if (novo.type === 'mouse') Atalhos.guardarSolturaDoBotao(novo.button);
 
-      const outra = acao === ACOES.LEGENDA ? ACOES.SELECAO : ACOES.LEGENDA;
-      if (Atalhos.mesmoAtalho(novo, estado.atalhos[outra])) {
+      const outra = Object.values(ACOES).find(dela => dela !== acao && Atalhos.mesmoAtalho(novo, estado.atalhos[dela]));
+      if (outra) {
         estado.aviso = { acao, texto: textoDaVoz('CFG-19', { acao: textoDaVoz(`CFG-11.${PARTE_DO_CATALOGO[outra]}`) }) };
         desenhar();
         return;
@@ -150,15 +151,15 @@
     }
 
     function restaurarOPadrao() {
-      estado.atalhos = { ...Atalhos.ATALHOS_PADRAO };
+      estado.atalhos = { ...estado.atalhos, ...Object.fromEntries(acoes.map(acao => [acao, Atalhos.ATALHOS_PADRAO[acao]])) };
       desenhar();
-      linhas.get(ACOES.LEGENDA).botao.focus();
-      Atalhos.restaurarAtalhosPadrao();
+      linhas.get(acoes[0]).botao.focus();
+      Atalhos.restaurarAtalhosPadrao(acoes);
     }
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    montarGravadorDeAtalhos(document.getElementById('cfg-atalhos-corpo'), { prefixo: 'cfg' });
+    montarGravadorDeAtalhos(document.getElementById('cfg-atalhos-corpo'), { prefixo: 'cfg', acoes: Object.values(ACOES) });
   });
 
   raiz.GravadorDeAtalhos = { montar: montarGravadorDeAtalhos };
