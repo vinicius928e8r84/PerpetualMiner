@@ -77,7 +77,7 @@ jobs:
           PM_VERSAO_NO_LANCAMENTO: ${{ github.event_name == 'push' && '1' || '' }}
 
   e2e:
-    name: e2e (${{ matrix.fatia }}/8)
+    name: e2e (${{ matrix.fatia }}/12)
     runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '"ubuntu-24.04"') }}
     timeout-minutes: 20
     env:
@@ -85,7 +85,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        fatia: [1, 2, 3, 4, 5, 6, 7, 8]
+        fatia: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
     steps:
       - uses: actions/checkout@v5
         with:
