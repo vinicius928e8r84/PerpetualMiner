@@ -115,5 +115,5 @@
 }
 
 .relato__aviso:empty {
-  display: none;
+  margin: 0;
 }
