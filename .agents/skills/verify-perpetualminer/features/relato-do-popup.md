@@ -5,7 +5,7 @@ The popup header has **Reportar** on the right (2 clicks from anywhere: the exte
 ## Sub-features
 
 - `relato-popup-item` **Reportar** sits in the header, right side, on every popup state; its accessible name is `Reportar` and its description is `N relatos guardados` when there are any; Tab visits it first, before **Abrir painel**, with a visible focus.
-- `relato-popup-box` the box opens inside the popup (top-aligned), with the field focused and the one-time consent, as in [relato-do-painel.md](./relato-do-painel.md) › `relato-box` and `relato-consent`.
+- `relato-popup-box` the box opens inside the popup (top-aligned), with the field focused and the one-time consent, as in [relato-do-painel.md](./relato-do-painel.md) › `relato-box`, `relato-attach` and `relato-consent`.
 - `relato-popup-payload` `publico.tela` is `popup`, `publico.por` is `lugar-fixo`, `publico.janela` is the popup size; `publico.popup` is `{ quadrosDaMineracao: { en, ru }, aviso }`: each tile is `carregando`, `falhou`, `desligada`, `ligada`, `no_limite` or `esperando_o_anki`, and `aviso` is `POP-16`, `POP-17` or `null` (a closed list in `RelatoMontagem`; anything else leaves as `null`); `privado` has no capture.
 - `relato-popup-queue` with relatos in `pm_relatos_guardados` the Reportar shows the seal with the count and the popup shows the line; **Tentar agora** sends the queue (`RELATOS_TENTAR_AGORA`), and the seal and the line go away when it is empty. The queue itself is [relato-do-painel.md](./relato-do-painel.md) › `relato-queue`.
 
@@ -25,3 +25,4 @@ Preconditions: `doctor.sh` green. The Worker is the fake `fakes.relatos`.
 
 - The real popup is a Chrome bubble the harness cannot click; the specs load the same page in a tab at 340×600.
 - The tile state is read from the screen at the click on Reportar, not from the storage: it is what the person saw.
+- **Anexar imagem** in the bubble opens Chrome's native file picker; on Windows and Linux the bubble can lose focus and close when the picker opens (the box and its text go with it). The harness cannot see this (it intercepts the picker); paste and drop work in the bubble. Check it by hand in a real bubble.

@@ -59,7 +59,7 @@
     };
   }
 
-  async function montarORelato(descricao, popup, video) {
+  async function montarORelato(descricao, popup, { video, anexos }) {
     return RelatoMontagem.montar({
       instalacao: await gravado.instalacao(),
       descricao,
@@ -72,6 +72,7 @@
       },
       popup,
       video,
+      anexos,
       agora: Date.now(),
     });
   }
@@ -98,9 +99,9 @@
     }
   }
 
-  async function enviar(descricao, popup, video) {
+  async function enviar(descricao, popup, extras) {
     try {
-      const resposta = await pedirAoFundo({ type: MENSAGEM.ENVIAR, relato: await montarORelato(descricao, popup, video) });
+      const resposta = await pedirAoFundo({ type: MENSAGEM.ENVIAR, relato: await montarORelato(descricao, popup, extras) });
       avisarDoResultado(resposta?.desfecho ?? { resultado: RESULTADO.INDISPONIVEL });
     } catch {
       avisarDoResultado({ resultado: RESULTADO.INDISPONIVEL });
@@ -113,7 +114,7 @@
       textos: video ? CaixinhaDeRelato.textosDoSiteSemSuporte(textoDaVoz) : CaixinhaDeRelato.textosDaVoz(textoDaVoz),
       consentido: await gravado.consentiu(),
       aoConsentir: () => gravado.consentir(),
-      aoEnviar: descricao => enviar(descricao, popup, video),
+      aoEnviar: (descricao, anexos) => enviar(descricao, popup, { video, anexos }),
     });
   }
 
@@ -132,11 +133,11 @@
     const resposta = await siteSemSuporteDaAba();
     if (!resposta) return;
     const aviso = Veio.montarAviso({
-      abertura: textoDaVoz('REL-07.aviso'),
-      texto: textoDaVoz('REL-07.apoio'),
+      abertura: textoDaVoz('REL-08.aviso'),
+      texto: textoDaVoz('REL-08.apoio'),
       icone: 'info',
       tom: 'info',
-      acao: { rotulo: textoDaVoz('REL-07.enviar'), aoUsar: () => abrir({ video: resposta.video }) },
+      acao: { rotulo: textoDaVoz('REL-08.enviar'), aoUsar: () => abrir({ video: resposta.video }) },
       fechavel: false,
     });
     aviso.id = 'sem-suporte';

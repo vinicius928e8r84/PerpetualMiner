@@ -48,7 +48,7 @@
   "content_scripts": [
     {
       "matches": ["<all_urls>"],
-      "js": ["lib/log-recente.js", "lib/log-recente-gravado.js", "lib/log-recente-do-contexto.js", "lib/voz/catalogo.js", "lib/voz/catalogo-configuracoes.js", "lib/voz/catalogo-anki.js", "lib/voz/catalogo-boas-vindas.js", "lib/voz/catalogo-envio.js", "lib/voz/catalogo-relato.js", "lib/voz/texto.js", "lib/idioma.js", "lib/mineracao.js", "lib/mineracao-do-dia.js", "lib/contexto-do-site.js", "lib/mineracao-automatica-na-pagina.js", "lib/atalhos.js", "lib/relato-gravado.js", "lib/relato-do-video.js", "veio/componentes.js", "veio/caixinha-de-relato.js", "overlay/geometria-do-texto.js", "overlay/overlay.js", "lib/legenda-da-pagina.js", "lib/legenda-da-amazon.js", "lib/procura-da-legenda.js", "content.js"],
+      "js": ["lib/log-recente.js", "lib/log-recente-gravado.js", "lib/log-recente-do-contexto.js", "lib/voz/catalogo.js", "lib/voz/catalogo-configuracoes.js", "lib/voz/catalogo-anki.js", "lib/voz/catalogo-boas-vindas.js", "lib/voz/catalogo-envio.js", "lib/voz/catalogo-relato.js", "lib/voz/texto.js", "lib/idioma.js", "lib/mineracao.js", "lib/mineracao-do-dia.js", "lib/contexto-do-site.js", "lib/mineracao-automatica-na-pagina.js", "lib/atalhos.js", "lib/relato-gravado.js", "lib/relato-do-video.js", "veio/componentes.js", "lib/relato-anexos.js", "veio/caixinha-de-relato.js", "overlay/geometria-do-texto.js", "overlay/overlay.js", "lib/legenda-da-pagina.js", "lib/legenda-da-amazon.js", "lib/procura-da-legenda.js", "content.js"],
       "all_frames": true
     }
   ],

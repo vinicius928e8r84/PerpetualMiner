@@ -127,7 +127,7 @@
   function montarOCirculoSemSuporte() {
     const circulo = elemento('button', 'pm-sem-suporte');
     circulo.type = 'button';
-    const nome = raiz.textoDaVoz('REL-07.nome');
+    const nome = raiz.textoDaVoz('REL-08.nome');
     circulo.setAttribute('aria-label', nome);
     circulo.append(raiz.Veio.iconeVeio('relato'), elemento('span', 'pm-sem-suporte__nome', nome));
     circulo.addEventListener('click', () => {

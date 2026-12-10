@@ -1,6 +1,6 @@
 'use strict';
 
-importScripts('lib/log-recente.js', 'lib/log-recente-gravado.js', 'lib/log-recente-do-contexto.js', 'lib/voz/catalogo.js', 'lib/voz/catalogo-configuracoes.js', 'lib/voz/catalogo-anki.js', 'lib/voz/catalogo-boas-vindas.js', 'lib/voz/catalogo-envio.js', 'lib/voz/texto.js', 'lib/idioma.js', 'lib/mineracao.js', 'lib/ajustes-de-envio.js', 'lib/mineracao-do-dia.js', 'lib/vocabulario-da-mineracao.js', 'lib/palavras-frequentes-en.js', 'lib/palavras-frequentes-ru.js', 'lib/palavras-frequentes.js', 'lib/palavras-gramaticais.js', 'lib/palavra-em-duvida.js', 'lib/palavra-automatica.js', 'lib/mineracao-automatica-decisao.js', 'lib/pedido-ao-anki.js', 'lib/termos-da-linha.js', 'lib/pareamento.js', 'lib/envio-gravado.js', 'lib/apagar-frases-pendente.js', 'lib/historico.js', 'lib/nuvem-do-firestore.js', 'lib/sincronizacao.js', 'lib/atalhos.js', 'lib/relato-filtro.js', 'lib/relato-do-log.js', 'lib/relato-montagem.js', 'lib/relato-gravado.js', 'lib/relato-envio.js', 'lib/relato-fila.js');
+importScripts('lib/log-recente.js', 'lib/log-recente-gravado.js', 'lib/log-recente-do-contexto.js', 'lib/voz/catalogo.js', 'lib/voz/catalogo-configuracoes.js', 'lib/voz/catalogo-anki.js', 'lib/voz/catalogo-boas-vindas.js', 'lib/voz/catalogo-envio.js', 'lib/voz/texto.js', 'lib/idioma.js', 'lib/mineracao.js', 'lib/ajustes-de-envio.js', 'lib/mineracao-do-dia.js', 'lib/vocabulario-da-mineracao.js', 'lib/palavras-frequentes-en.js', 'lib/palavras-frequentes-ru.js', 'lib/palavras-frequentes.js', 'lib/palavras-gramaticais.js', 'lib/palavra-em-duvida.js', 'lib/palavra-automatica.js', 'lib/mineracao-automatica-decisao.js', 'lib/pedido-ao-anki.js', 'lib/termos-da-linha.js', 'lib/pareamento.js', 'lib/envio-gravado.js', 'lib/apagar-frases-pendente.js', 'lib/historico.js', 'lib/nuvem-do-firestore.js', 'lib/sincronizacao.js', 'lib/atalhos.js', 'lib/relato-filtro.js', 'lib/relato-do-log.js', 'lib/relato-anexos.js', 'lib/relato-montagem.js', 'lib/relato-gravado.js', 'lib/relato-envio.js', 'lib/relato-fila.js');
 const { textoDaVoz, detectarIdioma, idiomaDe, IDIOMAS, MineracaoDoDia, Mineracao, MineracaoAutomatica, VocabularioDaMineracao, PalavraAutomatica, AjustesDeEnvio, TermosDaLinha, ConversaComOAnki, Sincronizacao, LogRecenteDoContexto } = PerpetualMiner;
 
 if (chrome.storage.local.setAccessLevel) {
@@ -134,7 +134,7 @@ const RESULTADO_DO_RELATO = PerpetualMiner.RelatoEnvio.RESULTADO;
 const relatoEnvio = PerpetualMiner.RelatoEnvio.criar();
 const RELATADO_PELO_VIDEO = [RESULTADO_DO_RELATO.ENVIADO, RESULTADO_DO_RELATO.EM_REVISAO, PerpetualMiner.RelatoFila.GUARDADO];
 
-async function montarORelatoDoVideo({ descricao, por, codigo, ambiente, video }) {
+async function montarORelatoDoVideo({ descricao, anexos, por, codigo, ambiente, video }) {
   const { RelatoMontagem } = PerpetualMiner;
   return RelatoMontagem.montar({
     instalacao: await relatoGravado.instalacao(),
@@ -149,6 +149,7 @@ async function montarORelatoDoVideo({ descricao, por, codigo, ambiente, video })
     },
     fontes: { armazenamento: await chromeGet(RelatoMontagem.CHAVES_DO_ARMAZENAMENTO), ia: { planoDoChatGPT: null }, log: await LogRecenteDoContexto.ler() },
     video,
+    anexos,
     agora: Date.now(),
   });
 }

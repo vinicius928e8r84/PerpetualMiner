@@ -43,6 +43,7 @@ const CONTEXTOS_DE_ERRO = ['service-worker', 'painel', 'popup', 'pagina', 'foto'
 const TIPOS_DA_TRILHA = ['tela', 'mensagem', 'acao'];
 const AREAS_DO_ANKI = ['custos', 'baralhos', 'vocabulario', 'ajustes', 'envios'];
 const BOTOES = ['no-player', 'no-canto'];
+const RESULTADOS_SEM_CODIGO = ['sem-resposta'];
 const PALAVRAS_DA_FRASE = ['auto', 'termo'];
 const ESTADOS_DA_FRASE = ['enviada', 'pendente'];
 const ESTADOS_DO_PASSO = ['falhou', 'esperando'];
@@ -82,7 +83,7 @@ const video = objeto({
   telaCheia: logico,
   tocando: logico,
   idiomaDaCaptura: opcao(IDIOMAS),
-  ultimaTentativa: codigo,
+  ultimaTentativa: opcao([FORMAS.codigoDaVoz, ...RESULTADOS_SEM_CODIGO]),
   botao: opcao(BOTOES),
   tentado: objeto({ tabela: logico, haviaTrack: logico, candidatosVisuais: contagem }),
 });
