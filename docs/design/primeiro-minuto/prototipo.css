@@ -236,7 +236,8 @@ body {
 .andamento .veio-marca { width: 22px; height: 22px; }
 .andamento--pronto { color: var(--veio-success); }
 
-.depois { animation: chegar .45s var(--veio-curva-saida) both; animation-delay: var(--quando, 0s); }
+.depois { animation: aparecer .45s var(--veio-curva-saida) both; animation-delay: var(--quando, 0s); }
+@keyframes aparecer { from { opacity: 0; visibility: hidden; translate: 0 6px; } }
 .sem-animar :is(.depois, .ao-lado, .no-centro, .na-legenda) { animation: none; }
 .depois { display: grid; gap: 10px; }
 .caminho { margin: 0; color: var(--veio-muted); font-family: var(--veio-fonte-mono); font-size: var(--veio-tam-apoio); font-weight: 600; }
