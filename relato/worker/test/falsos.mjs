@@ -25,16 +25,8 @@ class Memoria {
     this.alarme = null;
   }
 
-  async getAlarm() {
-    return this.alarme;
-  }
-
   async setAlarm(quando) {
     this.alarme = quando;
-  }
-
-  async deleteAlarm() {
-    this.alarme = null;
   }
 
   async get(chave) {
