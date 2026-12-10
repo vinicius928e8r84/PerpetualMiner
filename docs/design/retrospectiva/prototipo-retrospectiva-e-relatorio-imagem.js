@@ -90,6 +90,18 @@ const ENFEITES = {
     });
     return 7 * passo;
   },
+  ano(c, y) {
+    const passo = 27;
+    const esquerda = LARGURA - MARGEM - 31 * passo + 4;
+    ANO.dias.forEach((dia) => {
+      c.fillStyle = corDoTema(`--calor-${dia.nivel}`);
+      c.beginPath();
+      c.roundRect(esquerda + (dia.d - 1) * passo, y + dia.m * passo, passo - 4, passo - 4, 5);
+      c.fill();
+    });
+    D.nomesDosMeses.forEach((mes, m) => escrever(c, mes, [MARGEM, y + m * passo + 18], LETRA.mes));
+    return 12 * passo;
+  },
   mes(c, y) {
     const dias = ANO.dias.filter((dia) => dia.m === MES.indice);
     const passo = (LARGURA - 2 * MARGEM) / dias.length;
@@ -168,7 +180,7 @@ const numerosDoMes = () => [
 const doAno = (arquivo, titulo, enfeite) => ({ arquivo, titulo, enfeite, periodo: String(D.ano), numeros: numerosDoAno(), serie: D.titulos[0][0] });
 const IMAGENS = {
   'retro-a': () => doAno(`seu-ano-minerado-${D.ano}`, 'Seu ano minerado'),
-  'retro-ab': () => doAno(`seu-ano-minerado-${D.ano}`, 'Seu ano minerado', 'calor'),
+  'retro-ab': () => doAno(`seu-ano-minerado-${D.ano}`, 'Seu ano minerado', 'ano'),
   'retro-b': () => doAno(`a-lavra-de-${D.ano}`, `A lavra de ${D.ano}`, 'calor'),
   'retro-c': () => doAno(`o-veio-de-${D.ano}`, 'O veio que você abriu', 'veio'),
   'retro-mes': () => ({ arquivo: `${MES.nome.toLowerCase()}-${D.ano}`, titulo: `${MES.nome} de ${D.ano}`, enfeite: 'mes', periodo: 'do mês', numeros: numerosDoMes(), serie: MES.titulo[0] }),
@@ -192,7 +204,7 @@ function pintarImagem(tela) {
 }
 
 const moldeDaImagem = (id) => `<div class="imagem"><canvas class="imagem-tela" data-imagem-de="${id}" role="img" aria-label="A imagem para baixar, só com números e Idiomas"></canvas>
-  <label class="deixar"><input type="checkbox" data-deixar-serie> Mostrar o nome da série mais minerada</label></div>`;
+  <label class="deixar"><input type="checkbox" class="veio-checkbox" data-deixar-serie> Mostrar o nome da série mais minerada</label></div>`;
 
 function baixarImagem(tela) {
   const nome = `perpetualminer-${dadosDaImagem(tela.dataset.imagemDe).arquivo}.png`;

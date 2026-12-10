@@ -32,6 +32,10 @@ const linhaDoEstudo = (e) => `<b class="ouro num">${fmt(e.amadureceram)}</b> ama
 let relogioDoToast;
 function avisar(texto) {
   const t = $('#toast');
+  if (!t) {
+    PerpetualMiner.Veio.mostrarToastDeSucesso(texto);
+    return;
+  }
   t.textContent = texto;
   t.classList.add('visivel');
   clearTimeout(relogioDoToast);

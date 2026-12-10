@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="pt-BR" data-tema="escuro" data-total="fora" data-semana="cheia" data-notas="dentro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protótipo · Design final: Sua semana e Seu ano minerado (#1055)</title>
+<link rel="stylesheet" href="../../../veio/tokens.css">
+<link rel="stylesheet" href="../../../veio/componentes.css">
+<link rel="stylesheet" href="../../../veio/componentes-formulario.css">
+<link rel="stylesheet" href="../../../painel/painel.css">
+<link rel="stylesheet" href="../../../painel/painel-frases.css">
+<link rel="stylesheet" href="../../../painel/painel-relato.css">
+<link rel="stylesheet" href="prototipo-design-final.css">
+<link rel="stylesheet" href="prototipo-design-final-ano.css">
+</head>
+<body>
+
+<header class="proto">
+  <p class="proto-texto"><b>Protótipo · #1055 · design final.</b> As duas telas escolhidas, com os estilos do Painel de verdade. <b>Tudo simulado:</b> perfil de teste, respostas fixas do tutor, sem IA e sem rede.</p>
+  <nav class="proto-grupo" aria-label="Tela">
+    <a class="proto-aba" href="#semana" data-tela="semana">Sua semana</a>
+    <a class="proto-aba" href="#ano" data-tela="ano">Seu ano minerado</a>
+  </nav>
+  <div class="proto-grupo">
+    <button class="proto-aba" id="chave-parada" aria-pressed="false">Semana parada</button>
+    <button class="proto-aba" id="chave-total" aria-pressed="false">Com o total de Frases</button>
+    <button class="proto-aba" id="chave-notas" aria-pressed="true">Notas do protótipo</button>
+    <button class="proto-aba" id="chave-tema" aria-pressed="false">Tema claro</button>
+    <a class="proto-ligacao" href="prototipo-retrospectiva-e-relatorio.html">Variantes anteriores</a>
+  </div>
+</header>
+
+<div class="front">
+  <div class="shell">
+    <aside class="shell-lateral">
+      <div class="shell-marca">
+        <img class="veio-marca" src="../../../veio/icones/icone.svg" width="30" height="30" alt="PerpetualMiner">
+        <span class="veio-nome shell-rotulo" aria-hidden="true">Perpetual<b>Miner</b><span class="veio-cursor"></span></span>
+      </div>
+      <nav class="shell-nav" aria-label="Navegação do painel">
+        <div class="shell-topo">
+          <a class="shell-item" href="#semana" aria-current="page"><span data-icone="frases"></span><span class="shell-rotulo">Frases</span><span class="shell-contador" aria-hidden="true">1.284</span></a>
+          <a class="shell-item" data-finge="No protótipo só a área de Frases abre."><span data-icone="anki"></span><span class="shell-rotulo">Conexão com o Anki</span><span class="shell-ponto" data-estado="ligada" aria-hidden="true"></span></a>
+        </div>
+        <div class="shell-pe">
+          <a class="shell-item" data-finge="No protótipo só a área de Frases abre."><span data-icone="configuracoes"></span><span class="shell-rotulo">Configurações</span></a>
+          <button class="shell-item relato-fixo" type="button" data-finge="No protótipo só a área de Frases abre.">
+            <span data-icone="relato"></span>
+            <span class="shell-rotulo relato-rotulo"><span class="relato-rotulo__nome">Reportar bug</span><span class="relato-rotulo__apoio">Algo errado? Conte aqui.</span></span>
+          </button>
+          <a class="shell-chip" data-finge="No protótipo só a área de Frases abre.">
+            <span class="shell-avatar shell-avatar--vazio" aria-hidden="true">?</span>
+            <span class="shell-chip__quem shell-rotulo"><span class="shell-chip__nome">Sem conta</span><span class="shell-chip__estado">Só neste computador</span></span>
+          </a>
+        </div>
+      </nav>
+    </aside>
+    <main class="shell-conteudo" id="conteudo"></main>
+  </div>
+
+  <div class="veio-scrim ano-scrim" id="ano-scrim" hidden>
+    <div class="ano-palco" role="dialog" aria-labelledby="ano-titulo">
+      <button class="veio-botao-icone ano-seta" data-passo="-1" aria-label="Quadro anterior" title="Quadro anterior"><span data-icone="anterior"></span></button>
+      <div class="ano">
+        <div class="ano-topo"><div class="ano-veio" aria-hidden="true"></div><button class="veio-botao-icone" data-fechar-ano aria-label="Fechar" title="Fechar"><span data-icone="fechar"></span></button></div>
+        <div class="ano-quadros" id="ano-quadros"></div>
+        <div class="ano-pe"><span class="num ano-conta" aria-live="polite"></span><span class="ano-acoes"></span></div>
+      </div>
+      <button class="veio-botao-icone ano-seta" data-passo="1" aria-label="Próximo quadro" title="Próximo quadro"><span data-icone="proxima"></span></button>
+    </div>
+  </div>
+</div>
+
+<script src="../../../veio/componentes.js"></script>
+<script src="prototipo-retrospectiva-e-relatorio-dados.js"></script>
+<script src="prototipo-retrospectiva-e-relatorio-pecas.js"></script>
+<script src="prototipo-retrospectiva-e-relatorio-imagem.js"></script>
+<script src="prototipo-design-final-painel.js"></script>
+<script src="prototipo-design-final-semana.js"></script>
+<script src="prototipo-design-final-ano.js"></script>
+<script src="prototipo-design-final.js"></script>
+</body>
+</html>
