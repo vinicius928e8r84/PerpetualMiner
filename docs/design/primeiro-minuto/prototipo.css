@@ -1,0 +1,264 @@
+/* PROTÓTIPO DESCARTÁVEL (#1051). Cor, tipo e raio saem dos tokens da Veio;
+   as cores escritas aqui são só as do desenho que faz de foto e de vídeo. */
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--veio-bg);
+  color: var(--veio-text);
+  font-family: var(--veio-fonte-ui);
+  font-size: var(--veio-tam-corpo);
+}
+
+/* ── moldura do protótipo ───────────────────────────────────────── */
+.proto-barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding: 8px 16px;
+  border-bottom: 1px dashed var(--veio-border-strong);
+  font-size: var(--veio-tam-apoio);
+}
+.proto-supoe {
+  margin: 0;
+  padding: 3px 10px;
+  border-radius: var(--veio-raio-pilula);
+  background: var(--veio-accent-soft);
+  color: var(--veio-accent-text);
+  font-weight: 700;
+}
+.proto-variantes { display: flex; gap: 4px; margin-left: auto; }
+.proto-variantes button {
+  padding: 6px 12px;
+  border: 1px solid var(--veio-border);
+  border-radius: var(--veio-raio-pilula);
+  background: transparent;
+  color: var(--veio-muted);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.proto-variantes button[aria-pressed="true"] {
+  border-color: var(--veio-accent);
+  background: var(--veio-accent-soft);
+  color: var(--veio-text);
+}
+.proto-suposicoes { flex-basis: 100%; color: var(--veio-muted); }
+.proto-suposicoes summary { cursor: pointer; }
+.proto-suposicoes ul { margin: 6px 0 4px; padding-left: 18px; line-height: 1.6; }
+
+.proto-palco { max-width: 1080px; margin: 20px auto 40px; padding: 0 16px; }
+
+/* ── janela de navegador de mentira ─────────────────────────────── */
+.janela {
+  overflow: hidden;
+  border: 1px solid var(--veio-border);
+  border-radius: var(--veio-raio-painel);
+  background: var(--veio-surface);
+  box-shadow: var(--veio-sombra);
+}
+.janela__topo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--veio-border);
+  background: var(--veio-surface-2);
+  color: var(--veio-muted);
+  font-size: var(--veio-tam-legenda);
+}
+.janela__aba {
+  padding: 4px 12px;
+  border-radius: var(--veio-raio-input);
+  background: var(--veio-surface);
+  color: var(--veio-text);
+  font-weight: 600;
+}
+.janela__endereco {
+  flex: 1;
+  padding: 4px 12px;
+  border-radius: var(--veio-raio-pilula);
+  background: var(--veio-bg);
+  font-family: var(--veio-fonte-mono);
+}
+.janela__relogio { font-family: var(--veio-fonte-mono); color: var(--veio-accent-text); font-weight: 700; }
+.janela__corpo { position: relative; min-height: 600px; background: var(--veio-bg); }
+
+/* ── loja (passo 0) ─────────────────────────────────────────────── */
+.loja { display: grid; place-items: center; min-height: 600px; padding: 32px; text-align: center; }
+.loja .veio-marca { width: 88px; height: 88px; }
+.loja h1 { margin: 18px 0 6px; font-size: var(--veio-tam-display); letter-spacing: var(--veio-tracking-display); }
+.loja p { margin: 0 0 22px; color: var(--veio-muted); font-size: var(--veio-tam-destaque); }
+.botao-grande { padding: 13px 26px; font-size: var(--veio-tam-destaque); }
+
+/* ── vídeo de mentira ───────────────────────────────────────────── */
+.video { position: relative; height: 600px; overflow: hidden; background: #0b1a2a; }
+.video > svg.cena { position: absolute; inset: 0; width: 100%; height: 100%; }
+.video--parado > svg.cena { filter: brightness(.45); }
+.video--parado .video__legenda { left: calc((100% - 400px) / 2); max-width: calc(100% - 440px); white-space: normal; }
+.video--parado .video__barra { right: 400px; }
+.video__barra {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 14px;
+  background: linear-gradient(transparent, rgba(0, 0, 0, .7));
+  color: #fff; font-family: var(--veio-fonte-mono); font-size: var(--veio-tam-legenda);
+}
+.video__barra i { flex: 1; height: 3px; border-radius: 2px; background: linear-gradient(90deg, #fff 22%, rgba(255, 255, 255, .3) 22%); }
+.video__legenda {
+  position: absolute; left: 50%; bottom: 64px; transform: translateX(-50%);
+  max-width: 86%;
+  padding: 8px 16px;
+  border-radius: var(--veio-raio-input);
+  background: rgba(0, 0, 0, .78);
+  color: #fff;
+  font-size: 22px; font-weight: 600; line-height: 1.4; text-align: center; white-space: nowrap;
+}
+.video__legenda button {
+  padding: 0 2px; border: 0; border-radius: 4px; background: transparent;
+  color: inherit; font: inherit; cursor: pointer;
+}
+.video__legenda button:hover { background: var(--veio-accent); color: var(--veio-accent-ink); }
+.video__legenda button.chama { box-shadow: 0 2px 0 var(--veio-accent); animation: chamar 1.2s ease-in-out infinite; }
+@keyframes chamar { 50% { background: rgba(245, 184, 61, .4); } }
+
+/* a IA do PerpetualMiner em cima do vídeo (o overlay é sempre escuro) */
+.ilha {
+  position: absolute; left: 50%; bottom: 122px; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 16px 9px 10px;
+  border: 1px solid var(--veio-border-strong);
+  border-radius: var(--veio-raio-pilula);
+  background: var(--veio-surface);
+  box-shadow: var(--veio-sombra-ilha);
+  font-size: var(--veio-tam-destaque); font-weight: 700; white-space: nowrap;
+  animation: subir var(--veio-mov-porta) var(--veio-curva-saida) both;
+}
+.ilha .veio-marca { width: 26px; height: 26px; }
+.ilha small { color: var(--veio-muted); font-size: var(--veio-tam-apoio); font-weight: 600; }
+.ilha--canto { left: auto; right: 18px; bottom: 60px; transform: none; }
+.ilha--topo { bottom: auto; top: 18px; }
+@keyframes subir { from { opacity: 0; translate: 0 12px; } }
+
+.ao-lado {
+  position: absolute; top: 0; right: 0; bottom: 0;
+  display: flex; flex-direction: column; justify-content: center; gap: 12px;
+  width: 400px; padding: 18px;
+  border-left: 1px solid var(--veio-border);
+  background: var(--veio-bg);
+  animation: entrar var(--veio-mov-porta) var(--veio-curva-saida) both;
+}
+@keyframes entrar { from { translate: 100% 0; } }
+
+/* ── o Cartão ───────────────────────────────────────────────────── */
+.cartao {
+  flex: none;
+  width: 100%; max-width: 364px;
+  overflow: hidden;
+  border: 1px solid var(--veio-border);
+  border-radius: var(--veio-raio-card);
+  background: var(--veio-surface);
+}
+.cartao--pronto { animation: acerto var(--veio-mov-brilho) ease-out forwards; animation-delay: var(--espera, 0s); }
+@keyframes acerto {
+  0% { box-shadow: 0 0 0 0 var(--veio-accent); border-color: var(--veio-accent); }
+  100% { box-shadow: 0 0 0 14px transparent; border-color: var(--veio-accent); }
+}
+.cartao__foto { position: relative; height: 150px; background: var(--veio-surface-2); }
+.cartao__foto svg { display: block; width: 100%; height: 100%; }
+.cartao__corpo { display: grid; gap: 8px; padding: 14px 16px 16px; }
+.cartao__termo { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.cartao__termo b { font-size: var(--veio-tam-hero); font-weight: var(--veio-peso-display); letter-spacing: var(--veio-tracking-display); }
+.cartao__termo span { color: var(--veio-muted); font-family: var(--veio-fonte-mono); font-size: var(--veio-tam-apoio); }
+.cartao__ouvir { margin-left: auto; }
+.cartao__significado { margin: 0; font-size: var(--veio-tam-destaque); line-height: 1.45; }
+.cartao__significado b { color: var(--veio-accent-text); }
+.cartao__frase {
+  margin: 0; padding-top: 10px;
+  border-top: 1px solid var(--veio-border);
+  font-size: var(--veio-tam-frase); line-height: var(--veio-altura-frase);
+}
+.cartao__frase small { display: block; color: var(--veio-muted); font-size: var(--veio-tam-apoio); }
+.cartao__pe { display: flex; gap: 6px; align-items: center; color: var(--veio-muted); font-size: var(--veio-tam-legenda); }
+
+/* cada parte do Cartão chega na sua vez: é isso que a pessoa vê enquanto ele é feito */
+.parte { position: relative; }
+.cartao--fazendo .parte { animation: chegar .45s var(--veio-curva-saida) both; animation-delay: var(--quando); }
+.cartao--fazendo .parte::before {
+  content: ""; position: absolute; inset: 0; z-index: 1;
+  border-radius: 6px;
+  background: var(--veio-surface-2);
+  animation: sumir .01s linear var(--quando) both, pulsar var(--veio-esqueleto) ease-in-out infinite;
+}
+@keyframes pulsar { 50% { background: var(--veio-border); } }
+@keyframes chegar { from { opacity: .2; translate: 0 6px; } }
+@keyframes sumir { to { opacity: 0; visibility: hidden; } }
+
+.andamento { display: flex; align-items: center; gap: 8px; min-height: 24px; font-weight: 700; font-size: var(--veio-tam-destaque); }
+.andamento .veio-marca { width: 22px; height: 22px; }
+.andamento--pronto { color: var(--veio-success); }
+
+.depois { animation: chegar .45s var(--veio-curva-saida) both; animation-delay: var(--quando, 0s); }
+.acoes { display: flex; flex-wrap: wrap; gap: 8px; }
+.adivinhou { margin: 0; color: var(--veio-muted); font-size: var(--veio-tam-apoio); }
+.pedidos { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.pedidos > span { color: var(--veio-muted); font-size: var(--veio-tam-apoio); font-weight: 600; }
+
+/* ── B: conversa na Boas-vindas ─────────────────────────────────── */
+.conversa { display: flex; flex-direction: column; gap: 12px; max-width: 620px; margin: 0 auto; padding: 28px 20px 36px; }
+.fala { display: flex; gap: 10px; align-items: flex-start; animation: chegar .45s var(--veio-curva-saida) both; animation-delay: var(--quando, 0s); }
+.fala > .veio-marca { width: 30px; height: 30px; }
+.fala__texto {
+  padding: 10px 14px;
+  border: 1px solid var(--veio-border);
+  border-radius: 4px var(--veio-raio-card) var(--veio-raio-card) var(--veio-raio-card);
+  background: var(--veio-surface);
+  font-size: var(--veio-tam-destaque); line-height: 1.45;
+}
+.fala--pessoa { justify-content: flex-end; }
+.fala--pessoa .fala__texto { border-radius: var(--veio-raio-card) 4px var(--veio-raio-card) var(--veio-raio-card); border-color: transparent; background: var(--veio-accent-soft); }
+.fala__corpo { display: grid; gap: 10px; min-width: 0; }
+.fala .andamento .veio-marca { display: none; }
+.escolhas { display: grid; gap: 8px; }
+.escolhas .veio-botao { justify-content: flex-start; padding: 11px 16px; font-size: var(--veio-tam-frase); white-space: normal; text-align: left; }
+
+/* ── C: cartão primeiro ─────────────────────────────────────────── */
+.vitrine { display: grid; justify-items: center; gap: 20px; padding: 30px 20px 34px; text-align: center; }
+.vitrine h1 { margin: 0; font-size: var(--veio-tam-display); letter-spacing: var(--veio-tracking-display); }
+.vitrine__par { display: grid; grid-template-columns: minmax(0, 300px) auto minmax(0, 364px); align-items: center; gap: 22px; text-align: left; }
+.vitrine__frase {
+  padding: 16px 18px;
+  border-radius: var(--veio-raio-input);
+  background: #000; color: #fff;
+  font-size: 20px; font-weight: 600; line-height: 1.4;
+}
+.rotulo { display: block; margin-bottom: 8px; color: var(--veio-muted); font-size: var(--veio-tam-legenda); font-weight: var(--veio-peso-legenda); letter-spacing: var(--veio-tracking-legenda); text-transform: uppercase; }
+.seta { color: var(--veio-accent-text); font-size: 34px; font-weight: 800; }
+
+/* ── fim ────────────────────────────────────────────────────────── */
+.fim { display: grid; justify-items: center; align-content: center; gap: 16px; min-height: 600px; padding: 32px; text-align: center; }
+.fim h1 { margin: 0; font-size: var(--veio-tam-display); letter-spacing: var(--veio-tracking-display); }
+.fim p { max-width: 520px; margin: 0; color: var(--veio-muted); font-size: var(--veio-tam-destaque); line-height: 1.5; }
+.fim__numeros { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+.fim__numeros div { min-width: 150px; padding: 14px 18px; border: 1px solid var(--veio-border); border-radius: var(--veio-raio-card); background: var(--veio-surface); }
+.fim__numeros b { display: block; font-family: var(--veio-fonte-mono); font-size: var(--veio-tam-hero); color: var(--veio-accent-text); }
+
+.aviso-proto {
+  position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%);
+  padding: 8px 14px;
+  border: 1px dashed var(--veio-border-strong);
+  border-radius: var(--veio-raio-pilula);
+  background: var(--veio-surface-2);
+  font-size: var(--veio-tam-apoio);
+}
+
+@media (max-width: 860px) {
+  .ao-lado { position: static; width: auto; border-left: 0; }
+  .video { height: auto; min-height: 600px; }
+  .video--parado .video__legenda { display: none; }
+  .vitrine__par { grid-template-columns: 1fr; justify-items: center; }
+  .seta { rotate: 90deg; }
+}
