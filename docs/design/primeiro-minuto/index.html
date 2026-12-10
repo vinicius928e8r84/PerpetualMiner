@@ -8,35 +8,85 @@
 <link rel="stylesheet" href="../../../veio/tokens.css">
 <link rel="stylesheet" href="../../../veio/componentes.css">
 <link rel="stylesheet" href="prototipo.css">
+<link rel="stylesheet" href="telas.css">
 </head>
 <body>
 <header class="proto-barra">
-  <p class="proto-supoe">Supõe as recomendações ★ de #1050, ainda sem resposta do dono</p>
-  <nav class="proto-variantes" aria-label="Variante">
-    <button type="button" data-variante="A">A · ao lado</button>
-    <button type="button" data-variante="B">B · no centro</button>
-    <button type="button" data-variante="C">C · na legenda</button>
-  </nav>
-  <button type="button" class="veio-botao veio-botao--contorno veio-botao--compacto" data-recomecar>Recomeçar</button>
-  <button type="button" class="veio-botao veio-botao--contorno veio-botao--compacto" data-ritmo title="Quanto a montagem do Cartão demora neste protótipo">Espera: 10 s</button>
-  <details class="proto-suposicoes">
-    <summary>O que este protótipo supõe</summary>
-    <ul>
-      <li>★1: o primeiro Cartão aparece <b>antes</b> do Anki, feito no nosso serviço e mostrado no navegador.</li>
-      <li>★2: a IA fala <b>em cima do vídeo</b>; a instalação só diz “abra um vídeo com legenda”, com um de exemplo.</li>
-      <li>★3: a IA começa sozinha; a pessoa não escreve nada.</li>
-      <li>★4: a IA adivinha o Idioma, a tradução, o Baralho e o atalho de fábrica; o Nível começa em Intermediário e ela só pergunta “fácil, bom ou difícil?” depois do Cartão.</li>
-      <li>★5: o “uau” é o Cartão se montando na frente da pessoa em cerca de 10 s, com o vídeo pausado, e no fim a linha “legenda → Cartão → Anki”.</li>
-      <li>★6: a Boas-vindas de 9 passos sai; o Anki é pedido ao mandar o Cartão.</li>
-      <li>★7: até 10 Cartões antes de a IA pedir o Anki.</li>
-      <li>Já decidido: o aceite dos dados é 1 toque antes do primeiro envio, e entra no minuto.</li>
-      <li>As três variantes só mudam <b>onde</b> o balão e o Cartão aparecem em cima do vídeo. Resposta da IA fixa, Frase de teste, a “foto” e o vídeo são desenhos. Nada é gravado nem enviado.</li>
-    </ul>
+  <div class="proto-topo">
+    <strong>Protótipo descartável · o primeiro minuto (#1051)</strong>
+    <span class="proto-simulado">Tudo simulado: nenhuma IA, rede ou Anki de verdade</span>
+    <button type="button" class="veio-botao veio-botao--contorno veio-botao--compacto" data-ritmo title="Quanto o Cartão demora neste protótipo. É inventado: o tempo de verdade ainda não foi medido.">Espera simulada: 10 s</button>
+    <button type="button" class="veio-botao veio-botao--contorno veio-botao--compacto" data-recomecar>Recomeçar</button>
+  </div>
+
+  <details class="proto-decide" open>
+  <summary>As 3 perguntas que este protótipo decide (ficaram do #1050). Troque uma opção e a mesma tela muda.</summary>
+  <div class="proto-perguntas">
+    <section class="proto-pergunta" aria-labelledby="pergunta-1">
+      <h2 id="pergunta-1"><i>1</i> O primeiro Cartão sai antes ou depois do Anki?</h2>
+      <div class="proto-opcoes">
+        <button type="button" data-escolha="anki" data-opcao="antes">Antes do Anki</button>
+        <button type="button" data-escolha="anki" data-opcao="depois">Depois do Anki</button>
+      </div>
+      <p data-explica="anki"></p>
+    </section>
+    <section class="proto-pergunta" aria-labelledby="pergunta-2">
+      <h2 id="pergunta-2"><i>2</i> Onde a IA fala com a pessoa?</h2>
+      <div class="proto-opcoes">
+        <button type="button" data-escolha="lugar" data-opcao="aba">Aba da instalação</button>
+        <button type="button" data-escolha="lugar" data-opcao="painel">Painel</button>
+        <button type="button" data-escolha="lugar" data-opcao="dois">Os dois</button>
+      </div>
+      <p data-explica="lugar"></p>
+    </section>
+    <section class="proto-pergunta" aria-labelledby="pergunta-3">
+      <h2 id="pergunta-3"><i>3</i> Qual é o momento do “uau”?</h2>
+      <div class="proto-opcoes">
+        <button type="button" data-escolha="uau" data-opcao="monta">Monta na frente</button>
+        <button type="button" data-escolha="uau" data-opcao="pronto">Pronto de uma vez</button>
+        <button type="button" data-escolha="uau" data-opcao="noanki">Já no Anki</button>
+      </div>
+      <p data-explica="uau"></p>
+    </section>
+  </div>
   </details>
+
+  <nav id="trilho" class="proto-trilho" aria-label="Passos deste caminho, com o relógio simulado"></nav>
 </header>
 
 <main id="palco" class="proto-palco"></main>
 
+<footer class="proto-rodape">
+  <details>
+    <summary>Nota do protótipo sobre esta tela (abra depois do teste dos 3 segundos)</summary>
+    <ul id="nota"></ul>
+  </details>
+  <details>
+    <summary>O que já está decidido no #1050 e é igual em todas as opções</summary>
+    <ul>
+      <li><b>A IA começa sozinha.</b> Ela fala primeiro, supõe o que pode pelo que vê e só pergunta com botões, uma pergunta curta de cada vez. A pessoa não escreve nada.</li>
+      <li><b>O que ela adivinha:</b> o Idioma do Cartão (pela legenda), o idioma da tradução (pelo navegador) e o Baralho (cria um pelo Idioma ao mandar ao Anki). O atalho é o de fábrica, Alt + S, e aparece na tela.</li>
+      <li><b>O Nível</b> começa em Intermediário e é a única pergunta: “fácil, bom ou difícil?”, depois do primeiro Cartão. Nenhuma pergunta antes dele.</li>
+      <li><b>A Boas-vindas de 9 passos sai.</b> Cada ajuste é pedido quando faz falta: o Anki ao mandar o primeiro Cartão, a Conta ao querer sync. As telas continuam em Configurações.</li>
+      <li><b>Sem o Anki, só 1 Cartão.</b> Depois dele a IA pede o Anki.</li>
+      <li>O aceite dos dados é 1 toque antes do primeiro envio (#1052).</li>
+    </ul>
+  </details>
+  <details>
+    <summary>O que é simulado</summary>
+    <ul>
+      <li>A resposta da IA é fixa: um Cartão gravado (<i>lighthouse</i>), feito de uma Frase de teste.</li>
+      <li>A espera do Cartão (10 s ou 3 s) e o relógio do trilho são inventados: ninguém mediu ainda quanto o Cartão de verdade demora. O relógio é só da prova e nunca aparece para a pessoa (#1057).</li>
+      <li>A foto, o vídeo, o Anki do computador e o do celular são desenhos. “Ouvir” usa a voz do próprio navegador.</li>
+      <li>O botão tracejado “Simular: o Anki respondeu” faz de conta que a pessoa ligou o Anki.</li>
+      <li>Nada é gravado nem enviado: nenhuma IA, rede, Conta ou Anki de verdade, e nenhum gasto.</li>
+    </ul>
+  </details>
+</footer>
+
+<script src="simulado.js"></script>
+<script src="desenhos.js"></script>
+<script src="telas.js"></script>
 <script src="prototipo.js"></script>
 </body>
 </html>
