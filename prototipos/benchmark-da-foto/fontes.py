@@ -36,6 +36,7 @@ def _texto(r, chave):
 def _candidata_openverse(r, bateu=None):
     return {
         "miniatura": r.get("thumbnail"),
+        "original": r.get("url"),
         "pagina": r.get("foreign_landing_url"),
         "titulo": _texto(r, "title"),
         "licenca": ("%s %s" % (_texto(r, "license"), _texto(r, "license_version"))).strip(),
@@ -152,6 +153,7 @@ def _candidata_commons(p):
     titulo = p.get("title", "").replace("File:", "")
     return {
         "miniatura": info["thumburl"].split("?")[0],
+        "original": info.get("url"),
         "pagina": info.get("descriptionurl"),
         "titulo": titulo,
         "licenca": licenca,

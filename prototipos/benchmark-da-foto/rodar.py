@@ -10,23 +10,20 @@ PASTA = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, PASTA)
 import rede  # noqa: E402
 from fontes import FONTES, MINIATURA, MINIATURA_COMMONS, conceito_do_wikidata  # noqa: E402
-from juizes import JUIZES, juizes_ligados  # noqa: E402
 
 OPENVERSE = ("openverse_hoje", "openverse_filtrado")
 WIKIMEDIA = ("commons_p180", "wikidata_p18")
 FIOS_DO_OPENVERSE = 8
-CAMPOS = ("id", "idioma", "classe", "termo", "frase")
-SOBRE = ("Supõe as recomendações ★ de #1041 (a régua) e o conjunto de teste da #1036, ainda sem resposta do dono. "
-         "Só as partes grátis do benchmark da foto (#1043).")
+CAMPOS = ("id", "idioma", "classe", "termo", "frase", "contexto")
+SOBRE = ("As buscas grátis do benchmark da foto (#1043), nas 60 Frases de teste da #1036. "
+         "Estas são as fotos guardadas: os juízes (julgar.py) escolhem entre elas, sem buscar de novo.")
 GERADO = "@generated por prototipos/benchmark-da-foto/rodar.py. DO NOT EDIT: rode o roteiro de novo."
 
 
 class Rodada:
-    def __init__(self, conceitos, saida, ligados):
+    def __init__(self, conceitos, saida):
         self.conceitos = conceitos
         self.saida = saida
-        self.ligados = ligados
-        self.gasto = 0.0
 
 
 def _ler_json(nome):
@@ -85,32 +82,12 @@ def _buscar_tudo(frases, conceitos):
     return saida
 
 
-def _parar_no_teto(rodada, juiz):
-    if not JUIZES[juiz]["pago"]:
-        return
-    if rodada.gasto > float(os.environ["TETO_USD"]):
-        sys.exit("Teto de US$ %s atingido: parei." % os.environ["TETO_USD"])
-
-
-def _julgar(rodada, juiz, frase, candidatas):
-    veredito = JUIZES[juiz]["fn"](frase, candidatas, JUIZES[juiz])
-    rodada.gasto += veredito.get("custo_usd") or 0.0
-    _parar_no_teto(rodada, juiz)
-    return veredito
-
-
-def _fonte_julgada(rodada, frase, nome):
-    r = rodada.saida[(frase["id"], nome)]
-    r["escolhas"] = {juiz: _julgar(rodada, juiz, frase, r["candidatas"]) for juiz in rodada.ligados}
-    return r
-
-
 def _cartao(rodada, frase):
     conceito = rodada.conceitos[frase["id"]]
-    cartao = {campo: frase[campo] for campo in CAMPOS}
+    cartao = {campo: frase.get(campo) for campo in CAMPOS}
     cartao["consulta"] = conceito["consulta"]
     cartao["wikidata"] = conceito["_wd"]
-    cartao["fontes"] = {nome: _fonte_julgada(rodada, frase, nome) for nome in FONTES}
+    cartao["fontes"] = {nome: rodada.saida[(frase["id"], nome)] for nome in FONTES}
     return cartao
 
 
@@ -140,8 +117,6 @@ def _resultado(rodada, cartoes):
         "gerado_em": time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime()),
         "miniatura_px": {"openverse": MINIATURA, "commons": MINIATURA_COMMONS},
         "fontes": {n: {"nome": f["nome"], "explica": f["explica"]} for n, f in FONTES.items()},
-        "juizes": {n: {"pago": j["pago"], "ligado": n in rodada.ligados} for n, j in JUIZES.items()},
-        "gasto_usd": rodada.gasto,
         "pedidos_novos": rede.pedidos,
         "resumo": {nome: _resumo_da_fonte(cartoes, nome) for nome in FONTES},
         "cartoes": cartoes,
@@ -157,12 +132,11 @@ def _mostrar(resultado):
     for nome, r in resultado["resumo"].items():
         print("%-20s sem foto em %2d de %d Cartões; %3d fotos iriam ao juiz; erros: %d"
               % (nome, r["sem_foto"], r["cartoes"], r["fotos_ao_juiz"], r["erros"]))
-    print("Gasto: US$ %.2f. Pedidos novos: %s" % (resultado["gasto_usd"], rede.pedidos))
+    print("Buscas grátis: gasto US$ 0. Pedidos novos: %s" % rede.pedidos)
 
 
 def _argumentos():
-    ap = argparse.ArgumentParser(description="Benchmark da foto (#1043): só as fontes grátis; juízes pagos desligados.")
-    ap.add_argument("--juizes-pagos", default="", help="nomes separados por vírgula; DESLIGADO por padrão (#1042)")
+    ap = argparse.ArgumentParser(description="Benchmark da foto (#1043): as buscas grátis. Os juízes rodam depois, em julgar.py.")
     ap.add_argument("--so", default="", help="ids separados por vírgula, para um teste rápido")
     ap.add_argument("--prazo-s", type=int, default=0, help="segundos; depois disso nenhum pedido novo sai")
     return ap.parse_args()
@@ -176,12 +150,11 @@ def _marcar_o_prazo(segundos):
 def main():
     args = _argumentos()
     _marcar_o_prazo(args.prazo_s)
-    ligados = juizes_ligados([nome.strip() for nome in args.juizes_pagos.split(",") if nome.strip()])
     frases = _frases(args.so)
     conceitos = _ler_json("conceitos.json")["conceitos"]
     for frase in frases:
         conceitos[frase["id"]]["_wd"] = conceito_do_wikidata(conceitos[frase["id"]])
-    rodada = Rodada(conceitos, _buscar_tudo(frases, conceitos), ligados)
+    rodada = Rodada(conceitos, _buscar_tudo(frases, conceitos))
     resultado = _resultado(rodada, [_cartao(rodada, frase) for frase in frases])
     _gravar(resultado)
     _mostrar(resultado)
