@@ -184,7 +184,7 @@
       </div>
       <p>O Anki entra agora, como o passo seguinte: “Ligar o Anki” leva os cartões guardados para lá. Quem não liga continua fazendo cartões.</p>
       <div class="acoes">
-        <button type="button" class="veio-botao veio-botao--primario">Ligar o Anki</button>
+        <button type="button" class="veio-botao veio-botao--primario" data-passo-do-anki>Ligar o Anki</button>
         <button type="button" class="veio-botao veio-botao--contorno" data-recomecar>Ver de novo</button>
       </div>
     </div>`);
@@ -338,27 +338,36 @@
     window.speechSynthesis.speak(fala);
   }
 
+  function escolherPalavra(palavra) {
+    if (palavra !== 'lighthouse') return avisar('No protótipo, só “lighthouse” tem resposta gravada.');
+    estado.termo = 'lighthouse';
+    return ir(estado.passo + 1);
+  }
+
+  function desfazer() {
+    if (!estado.anterior) return;
+    Object.assign(estado, estado.anterior, { anterior: null });
+    mostrar({ semAnimar: true });
+  }
+
+  const ACOES = {
+    variante: (d) => recomecar(d.variante),
+    recomecar: () => recomecar(),
+    ir: (d) => ir(Number(d.ir)),
+    ouvir: () => ouvir(),
+    frase: (d) => { estado.termo = d.frase; ir(2); },
+    palavra: (d) => escolherPalavra(d.palavra),
+    estilo: (d) => ajustar({ estilo: d.estilo }),
+    semFoto: () => ajustar({ semFoto: true }),
+    desfazer: () => desfazer(),
+    passoDoAnki: () => avisar('Fora deste protótipo: aqui começa o passo do Anki.'),
+  };
+
   document.addEventListener('click', (evento) => {
     const alvo = evento.target.closest('button');
     if (!alvo) return;
-    const d = alvo.dataset;
-    if ('variante' in d) return recomecar(d.variante);
-    if ('recomecar' in d) return recomecar();
-    if ('ir' in d) return ir(Number(d.ir));
-    if ('ouvir' in d) return ouvir();
-    if ('frase' in d) { estado.termo = d.frase; return ir(2); }
-    if ('palavra' in d) {
-      if (d.palavra !== 'lighthouse') return avisar('No protótipo, só “lighthouse” tem resposta gravada.');
-      estado.termo = 'lighthouse';
-      return ir(estado.passo + 1);
-    }
-    if ('estilo' in d) return ajustar({ estilo: d.estilo });
-    if ('semFoto' in d) return ajustar({ semFoto: true });
-    if ('desfazer' in d && estado.anterior) {
-      Object.assign(estado, estado.anterior, { anterior: null });
-      return mostrar({ semAnimar: true });
-    }
-    if (alvo.textContent.trim() === 'Ligar o Anki') return avisar('Fora deste protótipo: aqui começa o passo do Anki.');
+    const nome = Object.keys(ACOES).find((acao) => acao in alvo.dataset);
+    if (nome) ACOES[nome](alvo.dataset);
   });
 
   const doEndereco = /^#([ABC])(\d)$/.exec(location.hash);
