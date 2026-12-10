@@ -10,6 +10,7 @@ const { parseArgs } = require('util');
 const raiz = path.join(__dirname, '..', '..', '..');
 const { chromium } = require(path.join(raiz, 'e2e', 'node_modules', '@playwright', 'test'));
 const { paginaDeEnsaio } = require('./931-kinopoisk-ensaio');
+const { escreverSemMostrar, apagarAoInterromper } = require('./931-sigilo');
 
 const AJUDA = `uso: node scripts/prova/roteiros/931-kinopoisk.js <pasta das evidências> [--proxy <socks5://host:porta>] [--titulo <endereço de um título>] [--ensaio]
 
@@ -46,6 +47,8 @@ function abrirOChromium(pasta, proxy) {
     viewport: { width: 1280, height: 800 },
     locale: 'ru-RU',
     proxy: proxy ? { server: proxy } : undefined,
+    handleSIGINT: false,
+    handleSIGTERM: false,
     args: [`--disable-extensions-except=${raiz}`, `--load-extension=${raiz}`, '--window-size=1280,800', '--window-position=0,0'],
   });
 }
@@ -56,6 +59,7 @@ async function foto(page, nome) {
 
 function perguntarNoTerminal(pergunta) {
   const terminal = readline.createInterface({ input: process.stdin, output: process.stdout });
+  terminal.on('SIGINT', () => process.emit('SIGINT'));
   return new Promise(fim => terminal.question(`${pergunta}: `, resposta => {
     terminal.close();
     fim(resposta.trim());
@@ -102,11 +106,11 @@ async function entrarNoYandex(page, pasta) {
   await aceitarOsCookies(page);
   const email = process.env.PROVA_YANDEX_EMAIL || await perguntar('o e-mail da conta Yandex', path.join(pasta, 'email'));
   await page.getByRole('radio', { name: /^(Email|Почта)$/ }).check({ force: true }).catch(() => {});
-  await page.getByRole('textbox').first().fill(email);
+  await escreverSemMostrar(page.getByRole('textbox').first(), email, 'o e-mail');
   await page.getByRole('button', { name: /^(Next|Войти|Далее)$/ }).click();
   const campo = page.locator('input[autocomplete="one-time-code"], input[inputmode="numeric"]').first();
   await campo.waitFor({ timeout: 60000 });
-  await campo.fill(await perguntar('o código que o Yandex mandou ao e-mail', path.join(pasta, 'codigo')));
+  await escreverSemMostrar(campo, await perguntar('o código que o Yandex mandou ao e-mail', path.join(pasta, 'codigo')), 'o código');
   await page.waitForURL(url => url.hostname.endsWith('kinopoisk.ru'), { timeout: 120000 });
   passo('a conta Yandex entrou por e-mail, sem o botão do Google, e voltou ao Kinopoisk');
 }
@@ -227,7 +231,7 @@ async function provarNoKinopoisk(context, opcoes, pasta) {
 
 function apagarOsRestos(pasta, comEvidenciasFora) {
   const restos = comEvidenciasFora ? [''] : ['perfil', 'email', 'codigo'];
-  for (const resto of restos) fs.rmSync(path.join(pasta, resto), { recursive: true, force: true });
+  for (const resto of restos) fs.rmSync(path.join(pasta, resto), { recursive: true, force: true, maxRetries: 5 });
 }
 
 async function conduzir() {
@@ -236,6 +240,7 @@ async function conduzir() {
   process.env.EVIDENCIAS = opcoes.evidencias || path.join(pasta, 'evidencias');
   fs.mkdirSync(process.env.EVIDENCIAS, { recursive: true });
   const context = await abrirOChromium(pasta, opcoes.proxy);
+  apagarAoInterromper({ fechar: () => context.close(), apagar: () => apagarOsRestos(pasta, Boolean(opcoes.evidencias)) });
   try {
     await provarNoKinopoisk(context, opcoes, pasta);
     console.log(`evidências em ${process.env.EVIDENCIAS}`);
