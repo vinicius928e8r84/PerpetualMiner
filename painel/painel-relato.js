@@ -1,7 +1,7 @@
 'use strict';
 
 (function (raiz) {
-  const { textoDaVoz, Atalhos, Veio, CaixinhaDeRelato, RelatoGravado, RelatoMontagem, RelatoDaFrase, RelatoEnvio, RelatoFila, Shell, Conta, ConexaoAnki, Configuracao, ConversaComOAnki, PedidoAoAnki, LogRecenteDoContexto } = raiz;
+  const { textoDaVoz, Atalhos, Veio, CaixinhaDeRelato, RelatoGravado, RelatoMontagem, RelatoDaFrase, RelatoCaptura, RelatoEnvio, RelatoFila, Shell, Conta, ConexaoAnki, Configuracao, ConversaComOAnki, PedidoAoAnki, LogRecenteDoContexto } = raiz;
   const { RESULTADO } = RelatoEnvio;
   const { MENSAGEM } = RelatoFila;
   const { SITUACAO } = ConexaoAnki;
@@ -63,7 +63,7 @@
     };
   }
 
-  async function montarORelato(descricao, { por, frase, tela, doPasso }) {
+  async function montarORelato(descricao, { por, frase, tela, doPasso, captura }) {
     return RelatoMontagem.montar({
       instalacao: await gravado.instalacao(),
       descricao,
@@ -71,6 +71,7 @@
       ambiente: ambienteDoPainel(),
       fontes: await lerAsFontes(doPasso),
       frase,
+      captura,
       agora: Date.now(),
     });
   }
@@ -97,9 +98,10 @@
     }
   }
 
-  async function enviar(descricao, deOnde) {
+  async function enviar(descricao, { captura, ...deOnde }) {
     try {
-      const resposta = await pedirAoFundo({ type: MENSAGEM.ENVIAR, relato: await montarORelato(descricao, deOnde) });
+      const relato = await montarORelato(descricao, { ...deOnde, captura: await captura.imagem });
+      const resposta = await pedirAoFundo({ type: MENSAGEM.ENVIAR, relato });
       avisarDoResultado(resposta?.desfecho ?? { resultado: RESULTADO.INDISPONIVEL });
     } catch {
       avisarDoResultado({ resultado: RESULTADO.INDISPONIVEL });
@@ -108,11 +110,12 @@
 
   async function abrir({ frase = null, tela = null, doPasso = null, por = frase ? 'frase-da-lista' : 'lugar-fixo' } = {}) {
     const deOnde = { por, frase: frase && RelatoDaFrase.montar(frase), tela, doPasso };
+    const captura = await RelatoCaptura.capturar();
     CaixinhaDeRelato.abrir({
       textos: CaixinhaDeRelato.textosDaVoz(textoDaVoz),
       consentido: await gravado.consentiu(),
       aoConsentir: () => gravado.consentir(),
-      aoEnviar: descricao => enviar(descricao, deOnde),
+      aoEnviar: descricao => enviar(descricao, { ...deOnde, captura }),
     });
   }
 
