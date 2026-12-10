@@ -30,6 +30,7 @@
         "scripts/prova/test_*.js",
         "scripts/qualidade/test_*.js",
         "scripts/test_testar.mjs",
+        "scripts/test_testar_em_paralelo.mjs",
         "scripts/test_yaml_de_workflow.js"
       ]
     },
