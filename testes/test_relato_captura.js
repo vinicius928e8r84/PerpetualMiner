@@ -72,18 +72,20 @@ async function oServiceWorkerSoCapturaOPainelNaAbaDaFrente() {
     if (assincrono !== true) resolve('sem resposta');
   });
 
-  assert.deepStrictEqual(await pedir({ id: ID, url: PAINEL, tab: { id: 4, windowId: 9, active: true } }), { ok: true, imagem: 'data:image/jpeg;base64,QUJD' });
+  assert.deepStrictEqual(await pedir({ id: ID, url: PAINEL, frameId: 0, tab: { id: 4, windowId: 9, active: true } }), { ok: true, imagem: 'data:image/jpeg;base64,QUJD' });
   assert.deepStrictEqual(chamadas, [[9, { format: 'jpeg', quality: RelatoCaptura.QUALIDADE_DA_CAPTURA * 100 }]], 'captura a aba visível da janela do Painel, já em JPEG');
   assert.ok(RelatoCaptura.QUALIDADES.every(qualidade => qualidade < RelatoCaptura.QUALIDADE_DA_CAPTURA), 'a captura acima do teto só é recodificada numa qualidade menor que a dela');
 
   assert.deepStrictEqual(await pedir({ id: ID, url: `chrome-extension://${ID}/popup/popup.html` }), { ok: false }, 'o popup não leva captura');
   assert.deepStrictEqual(await pedir({ id: ID, url: 'https://www.youtube.com/watch?v=1', tab: { id: 5, windowId: 9, active: true } }), { ok: false }, 'uma página de site não é capturada por aqui');
   assert.deepStrictEqual(await pedir({ id: 'outra', url: `chrome-extension://outra/painel.html`, tab: { id: 6, windowId: 9, active: true } }), { ok: false });
-  assert.deepStrictEqual(await pedir({ id: ID, url: PAINEL, tab: { id: 7, windowId: 9, active: false } }), { ok: false }, 'o Painel numa aba de trás não captura a aba da frente');
-  assert.strictEqual(chamadas.length, 1, 'nenhuma captura fora do Painel');
+  assert.deepStrictEqual(await pedir({ id: ID, url: PAINEL, frameId: 0, tab: { id: 7, windowId: 9, active: false } }), { ok: false }, 'o Painel numa aba de trás não captura a aba da frente');
+  assert.deepStrictEqual(await pedir({ id: ID, url: `chrome-extension://${ID}/bookreader/bookreader.html`, frameId: 0, tab: { id: 8, windowId: 9, active: true } }), { ok: true, imagem: 'data:image/jpeg;base64,QUJD' }, 'Minerar de uma foto, numa aba, também captura');
+  assert.deepStrictEqual(await pedir({ id: ID, url: PAINEL, frameId: 3, tab: { id: 5, windowId: 9, active: true } }), { ok: false }, 'o Painel dentro de um iframe de um site não captura o site');
+  assert.strictEqual(chamadas.length, 2, 'nenhuma captura fora das páginas da extensão numa aba');
 
   const recusa = RelatoCaptura.criarAtendente({ tabs: { captureVisibleTab: async () => { throw new Error("Either the '<all_urls>' or 'activeTab' permission is required."); } }, idDaExtensao: ID });
-  const resposta = await new Promise(resolve => recusa({ type: MENSAGEM }, { id: ID, url: PAINEL, tab: { id: 4, windowId: 9, active: true } }, resolve));
+  const resposta = await new Promise(resolve => recusa({ type: MENSAGEM }, { id: ID, url: PAINEL, frameId: 0, tab: { id: 4, windowId: 9, active: true } }, resolve));
   assert.deepStrictEqual(resposta, { ok: false }, 'a captura recusada responde sem imagem');
 }
 
