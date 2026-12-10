@@ -21,6 +21,20 @@ class No {
     this.atributos[nome] = String(valor);
   }
 
+  getAttribute(nome) {
+    return this.atributos[nome] ?? null;
+  }
+
+  querySelector(seletor) {
+    const classe = seletor.slice(1);
+    return descendentes(this).slice(1).find(no => String(no.className).split(' ').includes(classe)) ?? null;
+  }
+
+  insertBefore(novo, antes) {
+    const lugar = antes ? this.filhos.indexOf(antes) : this.filhos.length;
+    this.filhos.splice(lugar, 0, novo);
+  }
+
   addEventListener(tipo, funcao) {
     this.ouvintes[tipo] = funcao;
   }
@@ -41,6 +55,7 @@ const documento = {
 const contexto = vm.createContext({ document: documento });
 contexto.globalThis = contexto;
 vm.runInContext(fs.readFileSync('veio/componentes.js', 'utf8'), contexto);
+vm.runInContext(fs.readFileSync('veio/reportar-no-aviso.js', 'utf8'), contexto);
 const { montarAviso } = contexto.PerpetualMiner.Veio;
 
 const descendentes = no => [no, ...no.filhos.filter(filho => filho instanceof No).flatMap(descendentes)];
@@ -130,6 +145,42 @@ const erroDe = abrir => {
   const aviso = montarAviso({ texto: 'x', fechavel: false, documento: outro });
   assert.strictEqual(aviso.dono, 'outro');
   assert.strictEqual(da(aviso, 'veio-aviso__texto').dono, 'outro');
+}
+
+{
+  assert.deepStrictEqual(da(montarAviso({ texto: 'Falhou', rotuloDeFechar: 'Ocultar' }), 'veio-aviso__acoes').filhos.map(filho => filho.className), ['veio-botao-icone'],
+    'sem quem receba o relato, o aviso não mostra Reportar');
+
+  const reportados = [];
+  contexto.PerpetualMiner.codigoDoTexto = texto => ({ 'Não deu para carregar os custos.': 'BRG-04', 'Não deu para ler a foto 2.': 'FOT-11' })[texto] ?? null;
+  contexto.PerpetualMiner.Veio.reportarNosAvisos({ rotulo: 'Reportar', titulo: 'Reportar bug', aoReportar: ({ codigo }) => reportados.push(codigo) });
+
+  const usou = () => {};
+  const aviso = montarAviso({ texto: 'Não deu para carregar os custos.', acao: { rotulo: 'Tentar de novo', aoUsar: usou }, rotuloDeFechar: 'Ocultar' });
+  const acoes = da(aviso, 'veio-aviso__acoes');
+  assert.deepStrictEqual(acoes.filhos.map(filho => filho.className),
+    ['veio-botao veio-botao--contorno', 'veio-botao veio-botao--fantasma relato-no-aviso', 'veio-botao-icone'], 'o Reportar fica entre a ação e o fechar');
+  const reportar = acoes.filhos[1];
+  assert.strictEqual(reportar.type, 'button');
+  assert.strictEqual(reportar.title, 'Reportar bug');
+  assert.strictEqual(todosDa(reportar, 'svg').length, 1, 'com o inseto');
+  assert.strictEqual(textoDe(reportar), 'Reportar');
+  reportar.ouvintes.click();
+  assert.deepStrictEqual(reportados, ['BRG-04'], 'o clique leva o código da Voz do texto do aviso');
+
+  const semFechar = montarAviso({ texto: 'Outro texto', fechavel: false });
+  const [unico] = da(semFechar, 'veio-aviso__acoes').filhos;
+  assert.strictEqual(unico.className, 'veio-botao veio-botao--fantasma relato-no-aviso');
+  unico.ouvintes.click();
+  assert.strictEqual(reportados[1], null, 'o texto fora do catálogo vai sem código');
+
+  const comAbertura = montarAviso({ texto: 'Texto livre', abertura: 'Não deu para ler a foto 2.', fechavel: false });
+  da(comAbertura, 'veio-aviso__acoes').filhos[0].ouvintes.click();
+  assert.strictEqual(reportados[2], 'FOT-11', 'sem código no texto, vale o da abertura');
+
+  assert.deepStrictEqual(da(montarAviso({ texto: 'Só informa', tom: 'info', fechavel: false }), 'veio-aviso__acoes').filhos, [], 'o aviso que só informa não é erro: sem Reportar');
+  contexto.PerpetualMiner.Veio.reportarNosAvisos(null);
+  assert.deepStrictEqual(da(montarAviso({ texto: 'x', fechavel: false }), 'veio-aviso__acoes').filhos, [], 'sem quem receba, sem Reportar de novo');
 }
 
 assert.strictEqual(erroDe(() => montarAviso({ texto: 'x' })), 'O aviso precisa do rótulo de fechar, vindo do catálogo da Voz');

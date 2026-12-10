@@ -96,6 +96,30 @@ function provarAContagemPorIdioma() {
   ]);
 }
 
+function provarOQueOEnvioContaAoRelato() {
+  const item = (envio, job) => ({ envio, estado: job, situacao: situacaoDoEnvio(envio, job, { agora: AGORA }) });
+  const emParte = item({ id: 'a', jobId: 'a', lang: 'en', baralho: 'PM::Baralho da Ana', ids: [1, 2, 3] },
+    { status: 'partial', stage: 'wait_anki', lastError: 'anki_write_failed', successfulPhraseIds: [1, 2], failedPhraseIds: [3] });
+  const concluido = item({ id: 'b', jobId: 'b', lang: 'ru', ids: [4] }, { status: 'completed', stage: 'done', successfulPhraseIds: [4] });
+  const andando = item({ id: 'c', jobId: 'c', lang: 'en', ids: [5, 6] }, rodando({ lastError: 'openai_rate_limited' }));
+
+  assert.strictEqual(SituacaoDoEnvio.paraORelato([]), null, 'sem Envio, o relato não leva o campo');
+  assert.deepStrictEqual(SituacaoDoEnvio.paraORelato([concluido, emParte]),
+    { etapa: 'wait_anki', terminouComo: 'em_parte', cartoes: 4, falhas: 1, codigos: ['anki_write_failed'] },
+    'a Etapa é a do Envio que não entrou inteiro, e nenhum nome de Baralho vai junto');
+  assert.deepStrictEqual(SituacaoDoEnvio.paraORelato([concluido]),
+    { etapa: 'done', terminouComo: 'concluido', cartoes: 1, falhas: 0, codigos: [] });
+  assert.deepStrictEqual(SituacaoDoEnvio.paraORelato([concluido, andando]),
+    { etapa: 'generate_cards', terminouComo: null, cartoes: 3, falhas: 0, codigos: ['openai_rate_limited'] },
+    'enquanto um Envio anda, ainda não terminou, e as frases dele não contam como falha');
+  const falhou = item({ id: 'd', jobId: 'd', lang: 'en', ids: [7] }, { status: 'failed', stage: 'generate_cards', lastError: 'openai_key_rejected' });
+  assert.strictEqual(SituacaoDoEnvio.paraORelato([falhou]).terminouComo, 'nao_concluido');
+  assert.strictEqual(SituacaoDoEnvio.paraORelato([falhou, concluido]).terminouComo, 'em_parte', 'um entrou e outro não: o todo entrou em parte');
+  const semCriar = item({ id: 'e', jobId: null, lang: 'en', ids: [8], falhaAoCriar: { semResposta: true, causa: 'x' } }, null);
+  assert.deepStrictEqual(SituacaoDoEnvio.paraORelato([semCriar]),
+    { etapa: null, terminouComo: 'nao_comecou', cartoes: 1, falhas: 1, codigos: [] });
+}
+
 function provarQueOResumoContaOsCartoesCriados() {
   const cartao = (frase, status) => ({ phraseId: frase, status, error: null });
   const contar = (ids, job) => {
@@ -252,6 +276,7 @@ async function provarOGravadoNoStorage() {
   provarOQueCadaEstadoPermite();
   provarAContagemPorIdioma();
   provarQueOResumoContaOsCartoesCriados();
+  provarOQueOEnvioContaAoRelato();
   provarOsMotivosDeCadaCodigo();
   provarQueCadaCodigoTemTextoNaVoz();
   provarAsTransicoesDaFase();
