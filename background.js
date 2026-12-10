@@ -1,6 +1,6 @@
 'use strict';
 
-importScripts('lib/log-recente.js', 'lib/log-recente-gravado.js', 'lib/log-recente-do-contexto.js', 'lib/voz/catalogo.js', 'lib/voz/catalogo-configuracoes.js', 'lib/voz/catalogo-anki.js', 'lib/voz/catalogo-boas-vindas.js', 'lib/voz/catalogo-envio.js', 'lib/voz/texto.js', 'lib/idioma.js', 'lib/mineracao.js', 'lib/ajustes-de-envio.js', 'lib/mineracao-do-dia.js', 'lib/vocabulario-da-mineracao.js', 'lib/palavras-frequentes-en.js', 'lib/palavras-frequentes-ru.js', 'lib/palavras-frequentes.js', 'lib/palavras-gramaticais.js', 'lib/palavra-em-duvida.js', 'lib/palavra-automatica.js', 'lib/mineracao-automatica-decisao.js', 'lib/pedido-ao-anki.js', 'lib/termos-da-linha.js', 'lib/pareamento.js', 'lib/envio-gravado.js', 'lib/apagar-frases-pendente.js', 'lib/historico.js', 'lib/nuvem-do-firestore.js', 'lib/sincronizacao.js', 'lib/atalhos.js', 'lib/relato-filtro.js', 'lib/relato-do-log.js', 'lib/relato-anexos.js', 'lib/relato-montagem.js', 'lib/relato-gravado.js', 'lib/relato-envio.js', 'lib/relato-fila.js');
+importScripts('lib/log-recente.js', 'lib/log-recente-gravado.js', 'lib/log-recente-do-contexto.js', 'lib/voz/catalogo.js', 'lib/voz/catalogo-configuracoes.js', 'lib/voz/catalogo-anki.js', 'lib/voz/catalogo-boas-vindas.js', 'lib/voz/catalogo-envio.js', 'lib/voz/texto.js', 'lib/idioma.js', 'lib/mineracao.js', 'lib/ajustes-de-envio.js', 'lib/mineracao-do-dia.js', 'lib/vocabulario-da-mineracao.js', 'lib/palavras-frequentes-en.js', 'lib/palavras-frequentes-ru.js', 'lib/palavras-frequentes.js', 'lib/palavras-gramaticais.js', 'lib/palavra-em-duvida.js', 'lib/palavra-automatica.js', 'lib/mineracao-automatica-decisao.js', 'lib/pedido-ao-anki.js', 'lib/termos-da-linha.js', 'lib/pareamento.js', 'lib/envio-gravado.js', 'lib/apagar-frases-pendente.js', 'lib/historico.js', 'lib/nuvem-do-firestore.js', 'lib/sincronizacao.js', 'lib/atalhos.js', 'lib/relato-filtro.js', 'lib/relato-do-log.js', 'lib/relato-anexos.js', 'lib/relato-montagem.js', 'lib/relato-gravado.js', 'lib/relato-envio.js', 'lib/relato-fila.js', 'lib/relato-captura.js');
 const { textoDaVoz, detectarIdioma, idiomaDe, IDIOMAS, MineracaoDoDia, Mineracao, MineracaoAutomatica, VocabularioDaMineracao, PalavraAutomatica, AjustesDeEnvio, TermosDaLinha, ConversaComOAnki, Sincronizacao, LogRecenteDoContexto } = PerpetualMiner;
 
 if (chrome.storage.local.setAccessLevel) {
@@ -157,7 +157,7 @@ async function montarORelatoDoVideo({ descricao, anexos, por, codigo, ambiente, 
 function relatarDoVideo(request, remetente, responder) {
   if (remetente.id !== chrome.runtime.id || !remetente.tab) return;
   montarORelatoDoVideo(request)
-    .then(corpo => relatoFila.enfileirar(corpo).catch(() => relatoEnvio.enviar(corpo)))
+    .then(corpo => relatoFila.enfileirarOuEnviar(corpo, relatoEnvio.enviar))
     .catch(() => ({ resultado: RESULTADO_DO_RELATO.INDISPONIVEL }))
     .then(({ resultado, url = null }) => responder({ ok: RELATADO_PELO_VIDEO.includes(resultado), guardado: resultado === PerpetualMiner.RelatoFila.GUARDADO, url }));
   return true;
@@ -180,6 +180,7 @@ const ATENDENTES_DE_MENSAGEM = Object.freeze({
   MINERACAO_AUTOMATICA_SET_SETTINGS: { atender: guardarAjustesDaMineracaoAutomatica },
   MINERACAO_AUTOMATICA_CANDIDATE: { atender: atenderCandidataDaMineracaoAutomatica },
   RELATAR_DO_VIDEO: { atender: relatarDoVideo },
+  [PerpetualMiner.RelatoCaptura.MENSAGEM]: { soDeUmaAba: true, atender: PerpetualMiner.RelatoCaptura.criarOAtendente() },
 });
 
 function aoReceberMensagem(request, remetente, responder) {

@@ -5,6 +5,7 @@ const { execFileSync, spawnSync } = require('child_process');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const { cargaDaMaquina, descreverACarga, limitador, workersDaProva } = require('./carga');
 
 const REGISTRAR = path.join(__dirname, '..', 'ci', 'registrar-na-pr.js');
 const ROTEIRO = /^scripts\/prova\/roteiros\/[^/]+-conduzir\.js$/;
@@ -19,7 +20,10 @@ Prova real em lote (docs/prova-em-lote.md), numa rodada só:
      (--no-ff, na ordem dada) o head exato de cada PR (refs/pull/<n>/head), anotando o SHA no merge;
      a PR que conflita fica de fora e sai como "próximo lote";
   2. no commit de lote, roda o roteiro de cada PR (os scripts/prova/roteiros/*-conduzir.js que a PR traz),
-     um por vez, com PM_HEAVY_RUN (padrão: nice -n 10) e, sem tela, xvfb-run;
+     um por vez, com PM_HEAVY_RUN (padrão: nice -n 10) e PM_WORKERS (padrão: 1 com a carga de 1 min acima
+     dos núcleos, 2 com folga; scripts/prova/carga.js); o Chromium sem janela, e o xvfb-run só para o roteiro
+     que abre janela (HEADED, ou headless: false ou spawn(chromium.executablePath()) sem --headless nele ou num
+     require('./…') dele, como o 981-bolha.js do 981 e do 987) numa máquina sem tela;
   3. para cada PR do lote, chama scripts/ci/registrar-na-pr.js prova --lote <SHA>: --cobertura total
      (PROVADO 100% REAL) se todos os roteiros dela passaram, parcial (com o motivo na nota) se não.
 
@@ -101,9 +105,33 @@ function montarOLote({ raiz, prs, branch, pasta }) {
   return { base, lote: git(pasta, 'rev-parse', 'HEAD'), mesclados };
 }
 
-function prefixoDoRoteiro(env, temXvfb) {
-  const limitador = (env.PM_HEAVY_RUN || 'nice -n 10').split(/\s+/).filter(Boolean);
-  return [...limitador, ...(!env.DISPLAY && temXvfb ? TELA_VIRTUAL : [])];
+const ABRE_O_CHROMIUM_PELO_EXECUTAVEL = /spawn\(\s*chromium\.executablePath\(\)/;
+
+const pedeJanela = texto =>
+  /headless:\s*false\b/.test(texto) || (ABRE_O_CHROMIUM_PELO_EXECUTAVEL.test(texto) && !/--headless\b/.test(texto));
+
+const ajudantesDe = texto =>
+  [...texto.matchAll(/require\(\s*'\.\/([^'/]+?)(?:\.js)?'\s*\)/g)].map(([, nome]) => `${nome}.js`);
+
+function algumArquivoPedeJanela(nomes, ler, vistos) {
+  return nomes.some(nome => {
+    if (vistos.has(nome)) return false;
+    vistos.add(nome);
+    const texto = ler(nome);
+    return texto != null && (pedeJanela(texto) || algumArquivoPedeJanela(ajudantesDe(texto), ler, vistos));
+  });
+}
+
+const abreJanela = ({ nome, texto }, env, ler = () => null) =>
+  Boolean(env.HEADED) || pedeJanela(texto) || algumArquivoPedeJanela(ajudantesDe(texto), ler, new Set([nome]));
+
+const lerSeExistir = arquivo => (fs.existsSync(arquivo) ? fs.readFileSync(arquivo, 'utf8') : null);
+
+const semTelaComXvfb = (env, temXvfb) => !env.DISPLAY && temXvfb;
+
+function prefixoDoRoteiro(env, temXvfb, comJanela) {
+  const telaVirtual = comJanela && semTelaComXvfb(env, temXvfb);
+  return [...limitador(env), ...(telaVirtual ? TELA_VIRTUAL : [])];
 }
 
 const temXvfbRun = () => spawnSync('sh', ['-c', 'command -v xvfb-run'], { stdio: 'ignore' }).status === 0;
@@ -114,10 +142,13 @@ function linhaDoErro(saida, erro) {
   return (doErro || saida.trim().split('\n').pop() || 'sem saída').slice(0, 300);
 }
 
-function rodarUmRoteiro(roteiro, { pasta, evidencias, env, prefixo }) {
+function rodarUmRoteiro(roteiro, { pasta, evidencias, env, temXvfb }) {
   const nome = path.basename(roteiro, '.js');
   const destino = path.join(evidencias, nome);
   fs.mkdirSync(destino, { recursive: true });
+  const pastaDoRoteiro = path.join(pasta, path.dirname(roteiro));
+  const comJanela = abreJanela({ nome: path.basename(roteiro), texto: fs.readFileSync(path.join(pasta, roteiro), 'utf8') }, env, ajudante => lerSeExistir(path.join(pastaDoRoteiro, ajudante)));
+  const prefixo = prefixoDoRoteiro(env, temXvfb, comJanela);
   const [comando, ...args] = [...prefixo, 'node', roteiro, destino];
   const feito = spawnSync(comando, args, { cwd: pasta, env, encoding: 'utf8', timeout: PRAZO_DO_ROTEIRO, maxBuffer: 64 * 1024 * 1024 });
   const saida = feito.stdout || '';
@@ -161,8 +192,8 @@ const argumentoParaLer = argumento => {
 
 const comandoParaLer = partes => partes.map(argumentoParaLer).join(' ');
 
-function ondeRodou({ ambiente, prefixo }) {
-  return `- Onde: ${ambiente}, com \`${comandoParaLer(prefixo)}\` antes de cada roteiro, um roteiro por vez; o navegador é o que o roteiro abre (o Chromium do Playwright com a extensão sem empacotar do commit de lote, num perfil novo).`;
+function ondeRodou({ ambiente, env, carga }) {
+  return `- Onde: ${ambiente}, ${carga}, com \`${comandoParaLer(limitador(env))}\` antes de cada roteiro, um roteiro por vez, \`PM_WORKERS=${env.PM_WORKERS}\`; o navegador é o que o roteiro abre (o Chromium do Playwright com a extensão sem empacotar do commit de lote, num perfil novo, sem janela a não ser que o roteiro peça; o comando de cada roteiro está no log dele).`;
 }
 
 function osOutrosRoteiros(pr, resultados) {
@@ -229,7 +260,7 @@ function prepararAsDependencias(pasta) {
 }
 
 function guardarOResultado(evidencias, resultado) {
-  fs.writeFileSync(path.join(evidencias, 'resultado.md'), `Lote \`${resultado.lote}\` (branch \`${resultado.branch}\`)\n\n${tabela(resultado.resultados)}\n`);
+  fs.writeFileSync(path.join(evidencias, 'resultado.md'), `Lote \`${resultado.lote}\` (branch \`${resultado.branch}\`), ${resultado.carga}\n\n${tabela(resultado.resultados)}\n`);
   fs.writeFileSync(path.join(evidencias, 'resultado.json'), `${JSON.stringify(resultado, null, 2)}\n`);
 }
 
@@ -245,18 +276,20 @@ function provarEPublicar(opcoes, dependencias, contexto) {
 }
 
 function executarOLote(opcoes, dependencias = {}) {
-  const env = opcoes.env || process.env;
+  const medida = (dependencias.carga || cargaDaMaquina)();
+  const doAmbiente = opcoes.env || process.env;
+  const env = { ...doAmbiente, PM_WORKERS: String(workersDaProva(doAmbiente, medida)) };
   const branch = `prova/lote-${opcoes.assunto}`;
   const evidencias = path.resolve(opcoes.evidencias || fs.mkdtempSync(path.join(os.tmpdir(), 'pm-lote-evidencias-')));
   fs.mkdirSync(evidencias, { recursive: true });
   const pasta = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'pm-lote-')), 'repo');
   const contexto = {
     raiz: opcoes.raiz, prs: opcoes.prs, branch, pasta, evidencias, env, publicar: opcoes.publicar,
-    prefixo: prefixoDoRoteiro(env, temXvfbRun()), ambiente: `${os.type()} ${os.release()}, ${env.DISPLAY ? `tela ${env.DISPLAY}` : 'sem tela'}`,
+    temXvfb: temXvfbRun(), carga: descreverACarga(medida), ambiente: `${os.type()} ${os.release()}, ${env.DISPLAY ? `tela ${env.DISPLAY}` : 'sem tela'}`,
   };
   try {
     const resultados = provarEPublicar(opcoes, dependencias, contexto);
-    const resultado = { lote: contexto.lote, base: contexto.base, branch, pasta, evidencias, resultados, codigo: tudoCerto(resultados, opcoes.publicar) ? 0 : 1 };
+    const resultado = { lote: contexto.lote, base: contexto.base, branch, pasta, carga: contexto.carga, evidencias, resultados, codigo: tudoCerto(resultados, opcoes.publicar) ? 0 : 1 };
     guardarOResultado(evidencias, resultado);
     return resultado;
   } finally {
@@ -280,10 +313,10 @@ function main(argv) {
   const resultado = opcoes && comOErroDeUso(() => executarOLote({ ...opcoes, raiz: process.cwd() }));
   if (!resultado) return 2;
   for (const pr of resultado.resultados) if (pr.registro) console.log(`\n--- PR #${pr.numero}, o registrador:\n${pr.registro.saida.trim()}`);
-  console.log(`\nLote ${resultado.lote} (branch ${resultado.branch})${opcoes.publicar ? '' : ' (ensaio: nada foi empurrado nem publicado; repita com --publicar)'}\n\n${tabela(resultado.resultados)}\n\nevidências em ${resultado.evidencias}`);
+  console.log(`\nLote ${resultado.lote} (branch ${resultado.branch}), ${resultado.carga}${opcoes.publicar ? '' : ' (ensaio: nada foi empurrado nem publicado; repita com --publicar)'}\n\n${tabela(resultado.resultados)}\n\nevidências em ${resultado.evidencias}`);
   return resultado.codigo;
 }
 
 if (require.main === module) process.exitCode = main(process.argv.slice(2));
 
-module.exports = { comandoParaLer, executarOLote, lerArgumentos, prefixoDoRoteiro, publicarPorPr, tabela };
+module.exports = { abreJanela, comandoParaLer, executarOLote, lerArgumentos, prefixoDoRoteiro, publicarPorPr, tabela };

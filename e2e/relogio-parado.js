@@ -23,11 +23,22 @@ async function pararRelogio(page, { em = AGORA_DOS_TESTES, prazoDoTeste = 0 } = 
   };
 }
 
-async function adiantarORelogioDoServiceWorker(serviceWorker, tempoMs) {
-  await serviceWorker.evaluate(tempo => {
-    const dataAgora = Date.now.bind(Date);
-    Date.now = () => dataAgora() + tempo;
-  }, tempoMs);
+async function pararOTempoDaAba(page) {
+  const sessao = await page.context().newCDPSession(page);
+  await sessao.send('Emulation.setVirtualTimePolicy', { policy: 'pause' });
+  return {
+    avancar: async tempo => {
+      const gasto = new Promise(resolver => sessao.once('Emulation.virtualTimeBudgetExpired', resolver));
+      await sessao.send('Emulation.setVirtualTimePolicy', { policy: 'advance', budget: tempo });
+      await gasto;
+    },
+  };
 }
 
-module.exports = { pararRelogio, montarRelogio, adiantarORelogioDoServiceWorker, AGORA_DOS_TESTES };
+async function pararORelogioDoServiceWorker(serviceWorker, em = AGORA_DOS_TESTES) {
+  const instante = new Date(em).getTime();
+  await serviceWorker.evaluate(parado => { Date.now = () => parado; }, instante);
+  return instante;
+}
+
+module.exports = { pararRelogio, pararOTempoDaAba, montarRelogio, pararORelogioDoServiceWorker, AGORA_DOS_TESTES };

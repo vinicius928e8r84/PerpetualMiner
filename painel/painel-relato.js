@@ -1,7 +1,7 @@
 'use strict';
 
 (function (raiz) {
-  const { textoDaVoz, Atalhos, Veio, CaixinhaDeRelato, RelatoGravado, RelatoMontagem, RelatoDaFrase, RelatoEnvio, RelatoFila, Shell, Conta, ConexaoAnki, Configuracao, ConversaComOAnki, PedidoAoAnki, LogRecenteDoContexto } = raiz;
+  const { textoDaVoz, Atalhos, Veio, CaixinhaDeRelato, RelatoGravado, RelatoMontagem, RelatoDaFrase, RelatoEnvio, RelatoFila, RelatoCaptura, Shell, Conta, ConexaoAnki, Configuracao, ConversaComOAnki, PedidoAoAnki, LogRecenteDoContexto } = raiz;
   const { RESULTADO } = RelatoEnvio;
   const { MENSAGEM } = RelatoFila;
   const { SITUACAO } = ConexaoAnki;
@@ -65,7 +65,7 @@
     };
   }
 
-  async function montarORelato(descricao, { por, codigo, frase, tela, doPasso, anexos }) {
+  async function montarORelato(descricao, { por, codigo, frase, tela, doPasso, anexos, captura }) {
     return RelatoMontagem.montar({
       instalacao: await gravado.instalacao(),
       descricao,
@@ -74,6 +74,7 @@
       fontes: await lerAsFontes(doPasso),
       frase,
       anexos,
+      captura,
       agora: Date.now(),
     });
   }
@@ -109,8 +110,9 @@
     }
   }
 
-  async function abrir({ frase = null, tela = null, doPasso = null, codigo = null, por = frase ? 'frase-da-lista' : 'lugar-fixo' } = {}) {
-    const deOnde = { por, codigo, frase: frase && RelatoDaFrase.montar(frase), tela, doPasso };
+  async function abrirDepoisDaCaptura({ frase = null, tela = null, doPasso = null, codigo = null, por = frase ? 'frase-da-lista' : 'lugar-fixo' } = {}) {
+    const captura = await RelatoCaptura.pedir();
+    const deOnde = { por, codigo, frase: frase && RelatoDaFrase.montar(frase), tela, doPasso, captura };
     CaixinhaDeRelato.abrir({
       textos: CaixinhaDeRelato.textosDaVoz(textoDaVoz),
       consentido: await gravado.consentiu(),
@@ -118,6 +120,9 @@
       aoEnviar: (descricao, anexos) => enviar(descricao, { ...deOnde, anexos }),
     });
   }
+
+  let abrindo = null;
+  const abrir = opcoes => (abrindo ||= abrirDepoisDaCaptura(opcoes).finally(() => { abrindo = null; }));
 
   const semModalAberto = () => !document.querySelector('.veio-scrim:not([hidden])');
   let daTelaDaFrente = () => null;

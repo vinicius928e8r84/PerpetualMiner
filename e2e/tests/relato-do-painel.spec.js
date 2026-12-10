@@ -1,7 +1,8 @@
 'use strict';
 
 const { test, expect } = require('../fixtures');
-const { estadoFinal } = require('../estado-final');
+const { estadoFinal, estadoFinalEm } = require('../estado-final');
+const { capturaQueDemora } = require('../captura-que-demora');
 
 const AREAS = [
   { endereco: '#frases', tela: 'painel/frases' },
@@ -23,6 +24,26 @@ async function abrirOPainel(page, extensao, endereco = '#frases') {
 async function abrirACaixinha(page) {
   await itemDoRelato(page).click();
   await expect(caixinha(page)).toBeVisible();
+}
+
+const TETO_DA_CAPTURA_EM_BYTES = 1.5 * 1024 * 1024;
+const bytesDaCaptura = captura => Buffer.from(captura.slice(captura.indexOf(',') + 1), 'base64').length;
+
+function diferencaMediaNoRetanguloDaCaixinha(page, captura, imagem, caixa) {
+  return page.evaluate(async ({ captura, imagem, caixa }) => {
+    const { innerWidth: largura, innerHeight: altura } = window;
+    async function pixels(endereco) {
+      const bitmap = await createImageBitmap(await (await fetch(endereco)).blob());
+      const tela = new OffscreenCanvas(largura, altura);
+      const contexto = tela.getContext('2d');
+      contexto.drawImage(bitmap, 0, 0, largura, altura);
+      return contexto.getImageData(Math.round(caixa.x), Math.round(caixa.y), Math.round(caixa.width), Math.round(caixa.height)).data;
+    }
+    const [a, b] = await Promise.all([pixels(captura), pixels(imagem)]);
+    let soma = 0;
+    for (let i = 0; i < a.length; i += 4) soma += Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]);
+    return soma / (a.length / 4) / 3;
+  }, { captura, imagem: `data:image/png;base64,${imagem.toString('base64')}`, caixa });
 }
 
 async function jaConsentiu(extensao) {
@@ -233,5 +254,87 @@ test.describe('Reportar bug no Painel', () => {
     await expect(caixinha(page)).toHaveCount(0);
     await expect.poll(() => fakes.relatos.relatosRecebidos().length).toBe(1);
     await estadoFinal(extensao, { pm_relato_consentido: true, pm_relatos_guardados: { relatos: [] } });
+  });
+
+  test('o relato leva a captura da tela na parte privada, abaixo do teto e sem a caixinha na imagem', async ({ page, extensao, fakes }) => {
+    await jaConsentiu(extensao);
+    await abrirOPainel(page, extensao, '#frases');
+    await page.mouse.move(0, 0);
+    const semACaixinha = await page.screenshot({ animations: 'disabled' });
+    await abrirACaixinha(page);
+    const caixa = await caixinha(page).boundingBox();
+    const comACaixinha = await page.screenshot({ animations: 'disabled' });
+    await enviar(page).click();
+
+    await expect.poll(() => fakes.relatos.relatosRecebidos()).toHaveLength(1);
+    const [{ corpo }] = fakes.relatos.relatosRecebidos();
+    const { captura } = corpo.privado;
+    expect(captura).toMatch(/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/);
+    expect(bytesDaCaptura(captura)).toBeLessThanOrEqual(TETO_DA_CAPTURA_EM_BYTES);
+    expect(JSON.stringify(corpo.publico)).not.toContain('base64');
+
+    const longeDaTela = await diferencaMediaNoRetanguloDaCaixinha(page, captura, comACaixinha, caixa);
+    const pertoDaTela = await diferencaMediaNoRetanguloDaCaixinha(page, captura, semACaixinha, caixa);
+    expect(pertoDaTela, 'a captura é a tela de antes de a caixinha abrir').toBeLessThan(5);
+    expect(longeDaTela, 'a medida enxerga a caixinha quando ela está na imagem').toBeGreaterThan(pertoDaTela + 5);
+    await estadoFinal(extensao, { pm_relato_consentido: true });
+  });
+
+  test('se a captura falha, o relato sai sem a imagem e a trilha marca a falha', async ({ page, extensao, fakes }) => {
+    await jaConsentiu(extensao);
+    await extensao.serviceWorker.evaluate(() => {
+      chrome.tabs.captureVisibleTab = () => Promise.reject(new Error('Either the \'<all_urls>\' or \'activeTab\' permission is required.'));
+    });
+    await abrirOPainel(page, extensao, '#frases');
+    await abrirACaixinha(page);
+    await enviar(page).click();
+
+    await expect(page.locator('.veio-toast', { hasText: 'Relato enviado' })).toBeVisible();
+    const [{ corpo }] = fakes.relatos.relatosRecebidos();
+    expect(corpo.privado).not.toHaveProperty('captura');
+    expect(corpo.publico.trilha).toContainEqual(expect.objectContaining({ tipo: 'acao', codigo: 'CAPTURAR_TELA', resultado: 'falhou' }));
+    const trilha = async () => ((await extensao.lerStorage(['pm_log_trilha'])).pm_log_trilha ?? []).map(passo => passo.codigo);
+    await estadoFinalEm('a captura que falhou, na trilha', async () => (await trilha()).includes('CAPTURAR_TELA falhou'), true);
+  });
+
+  test('o Painel posto num iframe de um site manda o relato sem captura, porque a aba visível é o site', async ({ page, paginas, extensao, fakes }) => {
+    await jaConsentiu(extensao);
+    await page.goto(paginas.url('texto.html'));
+    await page.evaluate(endereco => {
+      const quadro = document.createElement('iframe');
+      Object.assign(quadro, { src: endereco, width: 1000, height: 700 });
+      document.body.append(quadro);
+    }, extensao.url('painel.html#frases'));
+    const painel = page.frameLocator('iframe');
+    await painel.getByRole('button', { name: /Reportar bug/ }).click();
+    await painel.getByRole('dialog', { name: 'Reportar um problema' }).getByRole('button', { name: 'Enviar', exact: true }).click();
+
+    await expect.poll(() => fakes.relatos.relatosRecebidos()).toHaveLength(1);
+    const [{ corpo }] = fakes.relatos.relatosRecebidos();
+    expect(corpo.privado, 'a captura mostraria o site, não o Painel').not.toHaveProperty('captura');
+    expect(corpo.publico.trilha).toContainEqual(expect.objectContaining({ tipo: 'acao', codigo: 'CAPTURAR_TELA', resultado: 'falhou' }));
+    await estadoFinal(extensao, { pm_relato_consentido: true });
+  });
+
+  test('dois cliques em "Reportar bug" e um Alt+R enquanto a captura demora abrem uma caixinha só, e ela abre de novo depois de fechada', async ({ page, extensao, fakes }) => {
+    await jaConsentiu(extensao);
+    const capturasPedidas = await capturaQueDemora(extensao);
+    await abrirOPainel(page, extensao);
+    await itemDoRelato(page).click();
+    await itemDoRelato(page).click();
+    await page.keyboard.press('Alt+R');
+
+    await expect(caixinha(page)).toBeVisible();
+    expect(await capturasPedidas(), 'só o primeiro pedido captura a tela').toBe(1);
+    await expect(caixinha(page)).toHaveCount(1);
+
+    await page.keyboard.press('Escape');
+    await expect(caixinha(page)).toHaveCount(0);
+    await abrirACaixinha(page);
+    await enviar(page).click();
+    await expect.poll(() => fakes.relatos.relatosRecebidos()).toHaveLength(1);
+    expect(fakes.relatos.relatosRecebidos()[0].corpo.privado.captura).toMatch(/^data:image\/jpeg;base64,/);
+    expect(await capturasPedidas()).toBe(2);
+    await estadoFinal(extensao, { pm_relato_consentido: true });
   });
 });
