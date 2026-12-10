@@ -205,6 +205,56 @@ test.describe('Reportar em Configurações > Atalhos', () => {
   });
 });
 
+test.describe('Um atalho de minerar já gravado em Alt+R fica com a tecla', () => {
+  const ALT_R_GRAVADO = { ...ALT_R, button: null, label: 'Alt+R' };
+
+  test('com Minerar legenda em Alt+R, Alt+R no vídeo minera a legenda e não abre a caixinha', async ({ page, paginas, extensao, fakes }) => {
+    await extensao.gravarStorage({ pm_atalho_legenda: ALT_R_GRAVADO });
+    await page.goto(paginas.url('player.html'));
+    await expect(page.getByRole('button', { name: /^Minerar legenda/ })).toBeVisible();
+
+    await page.keyboard.press('Alt+KeyR');
+    await expect(page.getByRole('status')).toContainText('Frase minerada');
+    await expect.poll(async () => (await extensao.frases()).map(frase => frase.texto)).toEqual(['The quiet harbor woke before the gulls did.']);
+    await expect(caixinha(page)).toHaveCount(0);
+    expect(relatosRecebidos(fakes)).toEqual([]);
+  });
+
+  test('com Minerar seleção em Alt+R, Alt+R com um texto selecionado minera a seleção e não abre a caixinha', async ({ page, paginas, extensao }) => {
+    await extensao.gravarStorage({ pm_atalho: ALT_R_GRAVADO });
+    await page.goto(paginas.url('player.html'));
+    await expect(page.getByRole('button', { name: /^Minerar legenda/ })).toBeVisible();
+    await page.evaluate(() => {
+      const trecho = document.createRange();
+      trecho.selectNodeContents(document.querySelector('#legenda'));
+      window.getSelection().addRange(trecho);
+    });
+
+    await page.keyboard.press('Alt+KeyR');
+    await expect.poll(async () => (await extensao.frases()).length).toBe(1);
+    await expect(caixinha(page)).toHaveCount(0);
+  });
+
+  test('Configurações > Atalhos avisa na linha Reportar que o Alt+R é do Minerar legenda, e o aviso some ao gravar outra tecla', async ({ page, extensao }) => {
+    await extensao.gravarStorage({ pm_atalho_legenda: ALT_R_GRAVADO });
+    await page.goto(extensao.url('painel.html#configuracoes/atalhos'));
+    await expect(tecla(page, 'Minerar legenda')).toHaveText('Alt+R');
+    await expect(tecla(page, 'Reportar')).toHaveText('Alt+R');
+
+    await expect(linha(page, 'Reportar').getByRole('alert')).toHaveText('Esse atalho também é do Minerar legenda, que fica com ele. Grave outro.');
+    await expect(linha(page, 'Minerar legenda').getByRole('alert')).toBeHidden();
+    await apertarNoCorpo(page, 'Alt+KeyR');
+    await page.waitForTimeout(300);
+    await expect(caixinha(page)).toHaveCount(0);
+
+    await gravar(page, 'Reportar').click();
+    await page.keyboard.press('Control+Shift+KeyB');
+    await expect(tecla(page, 'Reportar')).toHaveText('Ctrl+Shift+B');
+    await expect(linha(page, 'Reportar').getByRole('alert')).toBeHidden();
+    await estadoFinal(extensao, { pm_atalho_reportar: { type: 'keyboard', code: 'KeyB', ctrlKey: true, shiftKey: true, altKey: false } });
+  });
+});
+
 test.describe('"Alt+R" só aparece escrito em Configurações > Atalhos', () => {
   const semAltR = texto => expect(texto).not.toContain('Alt+R');
 
