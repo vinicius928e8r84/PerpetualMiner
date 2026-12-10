@@ -53,11 +53,11 @@ Each feature file starts with an H1 and one paragraph of user-visible behavior, 
 - [Automatic mining and the toolbar badge](./mineracao-automatica.md): the popup tiles and limit, the counter on the page, the badge and tooltip, the day turn.
 - [Mining the caption on Max](./legenda-da-max.md): the spoken line, never the episode name.
 - [The toolbar popup](./popup.md): Abrir painel, the last 5, empty states, the shortcut footer, the Anki seal.
-- [Atalhos](./configuracoes-atalhos.md): recording the shortcut of Minerar legenda and Minerar seleção, duplicates, restoring the defaults.
+- [Atalhos](./configuracoes-atalhos.md): recording the shortcut of Minerar legenda, Minerar seleção and Reportar, duplicates, restoring the defaults.
 - [Chave do Gemini](./configuracoes-gemini.md): the key of Minerar de uma foto, masked, replaced, refused when empty.
 - [Zona de perigo](./configuracoes-perigo.md): Apagar todas as frases without and with an account, with the OpenAI key, with the cloud down.
 - [Aparência](./configuracoes-aparencia.md): the Escuro/Claro theme of the panel and the popup.
-- [Reportar bug in the Painel](./relato-do-painel.md): the fixed item in the sidebar, the box, the one-time consent, the closed relato and the notice after sending.
+- [Reportar bug in the Painel](./relato-do-painel.md): the fixed item in the sidebar, the box, the one-time consent, the closed relato and the notice after sending; the same box from the Boas-vindas step list and the top of Minerar de uma foto.
 - [Reportar in the popup](./relato-do-popup.md): Reportar in the header, the box inside the popup, the relato with the tile state and no capture, the seal and Tentar agora.
 - [Reportar no vídeo](./relato-do-video.md): the circle above the mine button, Frase errada? Reportar, the Reportar in failure notices and the box inside the player.
 

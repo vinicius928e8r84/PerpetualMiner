@@ -289,5 +289,12 @@
     "hoje": "(não existe)",
     "marca": "novo",
     "nota": "No Avançado do card (#157). O aviso é âmbar; o que o Envio trocou, uma linha verde."
+  },
+  "CFG-47": {
+    "estado": "Atalho do Reportar tomado por um de minerar",
+    "categoria": "erro",
+    "hoje": "(não existe)",
+    "marca": "novo",
+    "nota": "Inline na linha Reportar, em `danger`, enquanto o atalho dele for o mesmo de Minerar legenda ou Minerar seleção (gravado antes de o Reportar existir); o de minerar fica com a tecla e o Reportar não abre por ela até ganhar outra."
   }
 }

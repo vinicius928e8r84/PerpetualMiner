@@ -98,12 +98,12 @@ dentro do pacote da loja (sem permissão nova). A versão e o arquivo são dados
 
 ```bash
 python3 complemento/versao_no_merge.py [--versao 0.4.34]   # pula as reservadas; --versao dá uma
-git push origin main
+node scripts/empurrar-a-versao.js   # PM_APP_DA_VERSAO_*: pelo App (--help)
 ```
 
 Mudou um byte do pacote? Sobe a `VERSAO` (o número depois do maior do `versoes.json`) e o troca nos exemplos de `contrato/`,
 registra o hash, refaz o arquivo, roda os testes e faz o commit `Conexão X.Y.Z: versão dada no merge`; senão, não faz nada.
-`test_pacote.py` os cobra aí e no lançamento. Reprovou o `Lançamento`: falta dar a versão, rode `python3 complemento/versao_no_merge.py` na main.
+`test_pacote.py` os cobra aí e no lançamento. Reprovou o `Lançamento`: falta dar a versão.
 
 ## Ensaio do dono, no Mac
 

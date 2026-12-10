@@ -66,7 +66,7 @@ test('a abertura lista os 9 passos e Começar leva ao passo 1', async ({ page, e
     /^Adicionar a chave do Gemini\s*opcional$/,
     'Enviar o primeiro cartão',
   ]);
-  await expect(lista(page).getByRole('button')).toHaveCount(11);
+  await expect(lista(page).getByRole('button')).toHaveCount(12);
   await expect(itemDaLista(page, 'Boas-vindas')).toHaveAttribute('aria-current', 'step');
 
   await botaoDoCard(page, 'Começar').click();

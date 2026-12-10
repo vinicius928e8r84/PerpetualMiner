@@ -88,7 +88,7 @@ assert.deepStrictEqual(corpo.publico, {
   },
   ia: { modo: 'chave-da-openai', geminiConfigurado: true },
   conta: { entrou: true, sync: { estado: 'parcial', codigo: 'quota' } },
-  atalhos: { legenda: 'Alt+S', selecao: null },
+  atalhos: { legenda: 'Alt+S', selecao: null, reportar: 'Alt+R' },
   erros: [],
   idDoUltimoErro: undefined,
   trilha: [],
@@ -97,7 +97,9 @@ assert.deepStrictEqual(corpo.publico, {
 
 const vazio = montar();
 assert.strictEqual(vazio.descricao, '', 'a descrição vazia sai vazia');
-assert.deepStrictEqual(vazio.publico.atalhos, { legenda: Atalhos.ATALHOS_PADRAO.legenda.label, selecao: null }, 'sem nada gravado vale o atalho padrão');
+assert.deepStrictEqual(vazio.publico.atalhos, { legenda: Atalhos.ATALHOS_PADRAO.legenda.label, selecao: null, reportar: 'Alt+R' }, 'sem nada gravado vale o atalho padrão');
+assert.strictEqual(montar({ fontes: { armazenamento: { pm_atalho_reportar: { type: 'keyboard', code: 'KeyB', ctrlKey: true, label: 'Ctrl+B' } } } }).publico.atalhos.reportar, 'Ctrl+B', 'o atalho do Reportar gravado vai como foi gravado');
+assert.strictEqual(montar({ origem: { tela: 'painel/frases', por: 'atalho' } }).publico.por, 'atalho', 'o relato aberto pelo atalho diz atalho');
 assert.strictEqual(vazio.publico.ia.modo, 'nenhum');
 assert.strictEqual(vazio.publico.envio, null);
 assert.strictEqual(vazio.publico.mineracaoAutomatica.ultimoEvento, null);

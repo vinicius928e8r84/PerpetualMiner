@@ -113,7 +113,7 @@ To be or not to be, that is the question`;
 
   function classificarFalha(erro) {
     const { id } = CAUSAS_EM_ORDEM.find(({ aplica }) => aplica(erro));
-    return { causa: textoDaVoz(id), chaveRecusada: ehChaveRecusada(erro) };
+    return { causa: textoDaVoz(id), codigo: id.split('.')[0], chaveRecusada: ehChaveRecusada(erro) };
   }
 
   raiz.LeituraDoGemini = Object.freeze({ tipoDaFoto, lerAsMarcacoes, classificarFalha });

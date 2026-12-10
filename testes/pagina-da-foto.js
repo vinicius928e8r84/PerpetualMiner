@@ -6,6 +6,7 @@ const vm = require('vm');
 
 const RAIZ = path.join(__dirname, '..');
 const PAGINA = path.join(RAIZ, 'bookreader/bookreader.html');
+const O_RELATO_SE_PROVA_NO_CHROMIUM = 'bookreader-relato.js';
 
 const IDS_DA_PAGINA = [
   'foto-livro', 'foto-voltar', 'foto-fotos-total', 'foto-envio-formatos', 'foto-cancelar', 'foto-progresso',
@@ -17,7 +18,7 @@ const IDS_DA_PAGINA = [
 function scriptsDaPagina() {
   const html = fs.readFileSync(PAGINA, 'utf8');
   return [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map(achado => achado[1])
-    .filter(src => !src.startsWith('../'))
+    .filter(src => !src.startsWith('../') && src !== O_RELATO_SE_PROVA_NO_CHROMIUM)
     .map(src => path.join(RAIZ, 'bookreader', src));
 }
 

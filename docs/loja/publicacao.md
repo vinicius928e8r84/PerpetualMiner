@@ -14,6 +14,7 @@ Quando publica:
 
 - A versão nova é a maior entre a do `manifest.json`, a da última tag, a publicada na loja e a da última submissão, com o último número somado de 1. Ninguém edita o `manifest.json` nem faz commit: a versão entra só no zip (`node scripts/empacotar-extensao.mjs --versao X.Y.Z`), montado como sempre, do commit verde e sem a `key`.
 - Sobe o zip (upload), pede a publicação (publish) e, só se a loja aceitou, cria a tag `extensao/vX.Y.Z` e a release no GitHub, com o zip anexado.
+- Se a loja recusa a publicação com `INVALID_ITEM_METADATA`, o pacote subiu, mas a ficha do item no painel do desenvolvedor tem uma pendência (aba Listagem da loja, Práticas de privacidade ou Distribuição). A API não diz qual: o painel lista o que falta em "Por que não posso enviar?", ao lado do botão de enviar para revisão. O erro no log traz o corpo inteiro da resposta da loja.
 - Se o envio ou a publicação falham, o workflow termina vermelho e não cria tag; no dia seguinte tenta a mesma versão de novo. Se a loja aceitou a publicação e só a tag ou a release falhou, a versão fica em revisão na loja e o workflow não envia outra até ela sair da revisão; crie a tag `extensao/vX.Y.Z` na mão, no commit enviado, antes disso.
 
 ## Só decidir
