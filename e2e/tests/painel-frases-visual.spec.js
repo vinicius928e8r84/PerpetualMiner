@@ -105,7 +105,7 @@ test('a barra com a página inteira marcada, oferecendo todas as frases', async 
   await expect(page).toHaveScreenshot('frases-barra-todas.png');
 });
 
-test('as 4 ações do cartão, à vista no hover', async ({ page, extensao }) => {
+test('as 5 ações do cartão, com o inseto do relato, à vista no hover', async ({ page, extensao }) => {
   await extensao.gravarStorage({ frases: FRASES });
   await abrirFrases(page, extensao);
   await primeiroCartao(page).hover();

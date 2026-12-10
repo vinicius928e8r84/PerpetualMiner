@@ -29,7 +29,7 @@ todas, the count (PAI-06), “Selecionar todas as N frases” once the whole pag
 across pages), and Editar contexto · Apagar · Enviar ao Anki. The page checkbox stays at its start,
 with its label only for the screen reader.
 
-The card's four icon actions (PAI-30) appear on hover and on focus. **Editar texto** swaps the text for a field in
+The card's five icon actions (PAI-30) appear on hover and on focus. **Reportar** (the bug, before Apagar) opens the relato box with that Frase (`frase-da-lista`, see the `relato-do-painel` feature). **Editar texto** swaps the text for a field in
 place (PAI-33: Enter saves, Esc cancels, Cancelar · Salvar texto, no toast — the change is on screen, PAI-16);
 `edicaoDeTexto` holds the phrase and the draft, so a redraw does not lose it. **Editar contexto** opens the same modal
 for 1 phrase (fields filled, no toast) and for N (fields blank stay as they are, toast PAI-22). **Apagar** opens one
