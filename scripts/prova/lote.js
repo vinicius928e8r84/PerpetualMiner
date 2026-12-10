@@ -9,6 +9,7 @@ const path = require('path');
 const REGISTRAR = path.join(__dirname, '..', 'ci', 'registrar-na-pr.js');
 const ROTEIRO = /^scripts\/prova\/roteiros\/[^/]+-conduzir\.js$/;
 const PRAZO_DO_ROTEIRO = 20 * 60 * 1000;
+const GRAVOU = /^Corpo gravado/m;
 const TELA_VIRTUAL = ['xvfb-run', '-a', '-s', '-screen 0 1280x800x24'];
 
 const AJUDA = `uso: node scripts/prova/lote.js --prs <n,n,...> [--publicar] [--assunto <nome>] [--evidencias <pasta>]
@@ -153,8 +154,15 @@ function cabecalhoDaNota(pr, { lote, branch, base, resultados }) {
   ];
 }
 
+const argumentoParaLer = argumento => {
+  const semAPasta = argumento.split(os.homedir()).join('~');
+  return /^[\w@%+=:,./~-]+$/.test(semAPasta) ? semAPasta : `'${semAPasta.replace(/'/g, "'\\''")}'`;
+};
+
+const comandoParaLer = partes => partes.map(argumentoParaLer).join(' ');
+
 function ondeRodou({ ambiente, prefixo }) {
-  return `- Onde: ${ambiente}, com \`${prefixo.join(' ')}\` antes de cada roteiro, um roteiro por vez; o navegador é o que o roteiro abre (o Chromium do Playwright com a extensão sem empacotar do commit de lote, num perfil novo).`;
+  return `- Onde: ${ambiente}, com \`${comandoParaLer(prefixo)}\` antes de cada roteiro, um roteiro por vez; o navegador é o que o roteiro abre (o Chromium do Playwright com a extensão sem empacotar do commit de lote, num perfil novo).`;
 }
 
 function osOutrosRoteiros(pr, resultados) {
@@ -192,8 +200,7 @@ function publicarUma(pr, contexto, { registrar, headAgora }) {
   const args = ['prova', '--pr', String(pr.numero), '--lote', contexto.lote, '--cobertura', cobertura, '--nota', nota, ...(contexto.publicar ? ['--publicar'] : [])];
   const registro = registrar(args, contexto.raiz);
   fs.writeFileSync(path.join(path.dirname(nota), 'registrador.log'), registro.saida);
-  const recusou = /Nada foi publicado|✗/.test(registro.saida) || registro.status === 2;
-  return { ...pr, registro, publicado: contexto.publicar && !recusou };
+  return { ...pr, registro, publicado: contexto.publicar && GRAVOU.test(registro.saida) };
 }
 
 function publicarPorPr(contexto, dependencias = {}) {
@@ -279,4 +286,4 @@ function main(argv) {
 
 if (require.main === module) process.exitCode = main(process.argv.slice(2));
 
-module.exports = { executarOLote, lerArgumentos, prefixoDoRoteiro, publicarPorPr, tabela };
+module.exports = { comandoParaLer, executarOLote, lerArgumentos, prefixoDoRoteiro, publicarPorPr, tabela };

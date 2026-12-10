@@ -5,7 +5,7 @@ const { execFileSync, spawnSync } = require('child_process');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { executarOLote, lerArgumentos, prefixoDoRoteiro, publicarPorPr, tabela } = require('./lote.js');
+const { comandoParaLer, executarOLote, lerArgumentos, prefixoDoRoteiro, publicarPorPr, tabela } = require('./lote.js');
 const LOTE = path.join(__dirname, 'lote.js');
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'teste-lote-'));
@@ -60,7 +60,7 @@ function registradorFalso() {
   const registrar = (args, cwd) => {
     const valor = nome => args[args.indexOf(nome) + 1];
     chamadas.push({ args, cwd, pr: Number(valor('--pr')), nota: fs.readFileSync(valor('--nota'), 'utf8') });
-    return { status: valor('--cobertura') === 'total' ? 0 : 1, saida: `registrador: PR ${valor('--pr')}` };
+    return { status: valor('--cobertura') === 'total' ? 0 : 1, saida: `registrador: PR ${valor('--pr')}\n${args.includes('--publicar') ? 'Corpo gravado.' : ''}` };
   };
   return { chamadas, registrar };
 }
@@ -118,13 +118,20 @@ function publicarEmpurraOLoteEPulaOHeadQueMudou(heads) {
   const feito = executarOLote({ raiz, prs: [1, 4], assunto: 'publicado', evidencias: path.join(tmp, 'ev2'), publicar: true, env: AMBIENTE }, { registrar });
   assert.strictEqual(git(origem, 'rev-parse', 'refs/heads/prova/lote-publicado'), feito.lote, 'com --publicar o branch de lote vai para a origin');
   assert(chamadas.every(c => c.args.includes('--publicar')));
+  assert.deepStrictEqual(feito.resultados.map(r => [r.numero, r.publicado]), [[1, true], [4, true]], 'as duas PRs do lote foram publicadas');
 
   const resultados = [{ numero: 1, head: heads[1], resultado: 'passou', oks: ['ok: x'], roteiros: [] }];
+  const contexto = { raiz, lote: feito.lote, branch: 'prova/lote-publicado', base: feito.base, resultados, evidencias: path.join(tmp, 'ev3'), publicar: true, ambiente: 'Linux', prefixo: ['nice'] };
   const outro = registradorFalso();
-  const publicados = publicarPorPr({ raiz, lote: feito.lote, branch: 'prova/lote-publicado', base: feito.base, resultados, evidencias: path.join(tmp, 'ev3'), publicar: true, ambiente: 'Linux' }, { registrar: outro.registrar, headAgora: () => 'f'.repeat(40) });
+  const publicados = publicarPorPr(contexto, { registrar: outro.registrar, headAgora: () => 'f'.repeat(40) });
   assert.deepStrictEqual(outro.chamadas, [], 'o head que mudou durante o lote não recebe a prova');
   assert.strictEqual(publicados[0].resultado, 'próximo lote');
   assert.match(publicados[0].motivo, /head mudou para ffffffff/);
+
+  const gravouEOCheckReclamou = () => ({ status: 1, saida: 'Corpo gravado (a edição do corpo dispara o check).\n✗ O registro da PR não vale: o /code-review é de outro head' });
+  assert.strictEqual(publicarPorPr(contexto, { registrar: gravouEOCheckReclamou, headAgora: () => heads[1] })[0].publicado, true, 'gravou: o que o check diz depois é de outra parte do registro');
+  const recusou = () => ({ status: 1, saida: '✗ Nada foi publicado na PR 1: o check não aceitaria esta prova' });
+  assert.strictEqual(publicarPorPr(contexto, { registrar: recusou, headAgora: () => heads[1] })[0].publicado, false, 'o registrador recusou');
 }
 
 function oBranchQueJaExisteNaoEhRefeito() {
@@ -150,6 +157,7 @@ function oNavegadorLeve() {
   assert.deepStrictEqual(prefixoDoRoteiro({ DISPLAY: ':0' }, true), ['nice', '-n', '10'], 'com tela, só o nice');
   assert.deepStrictEqual(prefixoDoRoteiro({}, false), ['nice', '-n', '10'], 'sem xvfb-run na máquina');
   assert.deepStrictEqual(prefixoDoRoteiro({ PM_HEAVY_RUN: 'flock /tmp/x nice -n 10', DISPLAY: ':0' }, true), ['flock', '/tmp/x', 'nice', '-n', '10'], 'PM_HEAVY_RUN troca o limitador');
+  assert.strictEqual(comandoParaLer([path.join(os.homedir(), 'trava'), 'xvfb-run', '-s', '-screen 0 1280x800x24']), "~/trava xvfb-run -s '-screen 0 1280x800x24'", 'o comando na nota se copia e não mostra a pasta da pessoa');
 }
 
 try {
