@@ -137,7 +137,7 @@ assert(lerBytesDoZip(arquivoDaConexao, '__init__.py').length > 0, 'o .ankiaddon 
 const guiaDaLoja = fs.readFileSync('docs/loja/permissoes.md', 'utf8');
 const bloco = guiaDaLoja.match(/\*\*Campo "Host permission use"\*\*[^\n]*\n\n(> [^\n]*)/);
 assert(bloco, 'falta o bloco "Host permission use" em docs/loja/permissoes.md');
-const hostsDoBloco = [...bloco[1].matchAll(/`(https?:\/\/[^`]+)`/g)].map(m => m[1]);
+const hostsDoBloco = [...new Set([...bloco[1].matchAll(/`(https?:\/\/[^`]+|<all_urls>)`/g)].map(m => m[1]))];
 assert.deepStrictEqual(
   [...hostsDoBloco].sort(),
   [...manifestoDoRepo.host_permissions].sort(),
