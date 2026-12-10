@@ -13,6 +13,7 @@ A regra `indice-de-arquivos` exige uma linha, aqui ou em [testes-e-ferramentas.m
 | `lib/nuvem-do-firestore.js` | The conversation with Firestore: the field codec, the cloud errors and the HTTP calls. Loaded before `lib/sincronizacao.js`. |
 | `lib/sincronizacao.js` | Cloud sync of the Histórico. |
 | `popup/popup.html/js/css` | The popup (skill `popup`). |
+| `popup/popup-relato.js` + `popup/popup-relato.css` | Reportar in the popup header: the relato box inside the popup, the relato that carries the state of the Mineração automática tiles and the line warning (POP-16, POP-17) and no capture, the seal with the number of saved relatos and the "N relatos guardados · Tentar agora" line. |
 | `lib/ranking.js` | The group ranking of the level quiz. |
 | `lib/atalhos.js` | The recorded shortcuts: storage, defaults and event matching. |
 | `lib/chave-legada.js` | The old `pm-segredos` store of the OpenAI key (open, read, clear) and the old `pm_chave_openai` marks. Temporary: delete it, its `<script>` in `painel/painel.html` and the migration in `limparLegado` after 2027-03-01. |

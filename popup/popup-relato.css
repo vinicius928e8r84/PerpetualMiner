@@ -1,0 +1,66 @@
+.relato-fixo--popup {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  padding: 6px 11px 6px 9px;
+  border: 1px solid var(--veio-border);
+  border-radius: var(--veio-raio-pilula);
+  background: transparent;
+  color: var(--veio-text);
+  font-family: var(--veio-fonte-ui);
+  font-size: var(--veio-tam-apoio);
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.relato-fixo--popup:hover {
+  border-color: var(--veio-accent);
+  background: var(--veio-surface-2);
+}
+
+.relato-fixo--popup svg {
+  width: 16px;
+  height: 16px;
+  color: var(--veio-accent-text);
+}
+
+.relato-selo {
+  min-width: 18px;
+  padding: 1px 5px;
+  border-radius: var(--veio-raio-pilula);
+  background: var(--veio-accent);
+  color: var(--veio-accent-ink);
+  font-family: var(--veio-fonte-mono);
+  font-size: var(--veio-tam-legenda);
+  font-weight: var(--veio-peso-num);
+  line-height: 1.4;
+  text-align: center;
+}
+
+.relato-selo[hidden],
+.popup-relatos-guardados[hidden] {
+  display: none;
+}
+
+.popup-relatos-guardados {
+  margin: 0;
+}
+
+.popup-relatos-guardados .veio-botao--link {
+  font-size: inherit;
+}
+
+.popup-relatos-guardados__ponto {
+  margin: 0 6px;
+}
+
+.veio-scrim.relato-scrim {
+  padding: 10px;
+  align-items: start;
+}
+
+.relato-scrim .relato {
+  padding: 16px;
+}

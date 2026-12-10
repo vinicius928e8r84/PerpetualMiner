@@ -58,6 +58,7 @@ Each feature file starts with an H1 and one paragraph of user-visible behavior, 
 - [Zona de perigo](./configuracoes-perigo.md): Apagar todas as frases without and with an account, with the OpenAI key, with the cloud down.
 - [Aparência](./configuracoes-aparencia.md): the Escuro/Claro theme of the panel and the popup.
 - [Reportar bug in the Painel](./relato-do-painel.md): the fixed item in the sidebar, the box, the one-time consent, the closed relato and the notice after sending.
+- [Reportar in the popup](./relato-do-popup.md): Reportar in the header, the box inside the popup, the relato with the tile state and no capture, the seal and Tentar agora.
 - [Reportar no vídeo](./relato-do-video.md): the circle above the mine button, Frase errada? Reportar, the Reportar in failure notices and the box inside the player.
 
 ## Other surfaces (not driven through the browser)
