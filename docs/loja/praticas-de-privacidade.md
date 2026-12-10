@@ -17,7 +17,7 @@ A pergunta da loja é "Que dados do usuário o item coleta?". Marque só estes q
 | Conteúdo do site | Sim | A legenda e o texto selecionado (as Frases), a foto de Minerar de uma foto, que vai ao Gemini, e, no Reportar bug, a captura da tela, a legenda na tela e o endereço da página (seções 1, 4 e 12). |
 | Atividade do usuário | Sim | O Reportar bug leva a trilha dos últimos passos na extensão (telas e ações, só por código) e o estado da Mineração automática e do Envio (seção 12). |
 | Histórico da web | Não | O endereço e o título do vídeo ou da página entram como origem da Frase, e o endereço da página, no relato, mas a extensão não registra os sites que a pessoa visita (seções 1 e 6). |
-| Localização | Não | O endereço IP nunca é guardado: o Worker do Reportar bug o usa só para calcular um resumo que não volta ao IP, que dura até 24 horas (seção 12). |
+| Localização | Não | O endereço IP nunca é guardado: o Worker do Reportar bug o usa só para calcular um resumo que não volta ao IP, que dura até 1 hora, pois um alarme do Worker o apaga no fim da hora, mesmo sem outro relato (seção 12). |
 | Comunicações pessoais | Não | A descrição do relato é um aviso ao dono do projeto, não uma conversa entre pessoas; ela passa por um filtro e vai a uma issue. |
 | Informações de saúde | Não | A extensão não toca nelas. |
 | Informações financeiras e de pagamento | Não | A extensão não toca nelas. A chave da OpenAI é uma credencial (autenticação), não um dado de pagamento. |
