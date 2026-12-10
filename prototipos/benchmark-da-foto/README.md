@@ -35,6 +35,7 @@ Miniaturas: 600 px no Openverse; 500 px no Commons (ele só serve larguras padr�
 ## O que não rodou
 
 - **Juízes pagos:** declarados em `juizes.py` e desligados. Só rodam com `--juizes-pagos`, a chave no ambiente e `TETO_USD` (#1042). Faltam o id do modelo e o preço de cada um, a ler na página do fornecedor. **O caminho pago nunca foi executado.**
+- **O conceito de 6 Termos** (hindsight, complacency, чинить, совесть, надежда, справедливость): a dica escrita à mão não bateu com nenhuma descrição do Wikidata e o Termo ficou sem conceito. Isso pesa contra o Commons e a imagem principal; 30 das 60 Frases tiveram conceito.
 - **O texto do Cartão:** a consulta de cena, o rótulo em inglês e a dica do conceito são respostas fixas, escritas à mão em `conceitos.json`, no lugar do que o modelo de texto devolveria.
 
 ## Rodar de novo
