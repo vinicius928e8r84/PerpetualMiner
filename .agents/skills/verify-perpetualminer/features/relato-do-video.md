@@ -14,6 +14,7 @@ Over the video, the overlay has a small circle with the bug above the mine butto
 - `relato-video-iframe` with the player in a cross-origin iframe the circle, the box and the notice stay inside the iframe.
 - `relato-video-atalho` on a page with a video, the Reportar shortcut (default Alt+R, `pm_atalho_reportar`) opens the box inside the player and the relato says `por: atalho`; in a text field of the site, or on a page with no video, the key goes to the site untouched.
 - `relato-video-anexos` the box in the player attaches images like the Painel's ([relato-do-painel.md](./relato-do-painel.md) › `relato-attach`); the content script sends them with the relato and the service worker filters them again before `privado.anexos`.
+- `relato-video-captura` every way in (the circle, **Frase errada?**, the failure notice's Reportar, Alt+R and the site-sem-suporte circle) sends `privado.captura` (JPEG under 1.5 MB, the box not in the image); if the capture fails the relato leaves without it and the trail has `acao CAPTURAR_TELA falhou`; a second click or Alt+R while the capture runs opens no second box.
 - `relato-video-foco` closing the box returns the focus to the mine button.
 - `relato-video-parte-publica` Fonte, reader (`tabela`, `faixa-nativa`, `visual`, `nenhum`), videos, full screen, playing, Idioma of the last capture, last result, button place.
 - `relato-video-parte-privada` clean address (no query or hash), caption text and its shape (tag, classes, attribute names of the element and up to 3 ancestors), current time and duration.
@@ -26,7 +27,7 @@ Over the video, the overlay has a small circle with the bug above the mine butto
 
 Preconditions: `doctor.sh` green. The Worker is the fake `fakes.relatos`.
 
-- **Flow.** `drive.sh relato relato-do-video.spec`; read the body with `fakes.relatos.relatosRecebidos()`.
+- **Flow.** `drive.sh relato relato-do-video.spec`; read the body with `fakes.relatos.relatosRecebidos()`. The capture: `drive.sh relato relato-do-video-captura.spec`, and for the site-sem-suporte circle `site-sem-suporte.spec -g "o clique no círculo"`.
 - **No answer from the service worker.** `drive.sh relato minerar-sem-resposta.spec` (the hook in `e2e/resposta-de-minerar.js` holds the service worker's write of `frases`, and so the `MINERAR` answer; the clock is `relogioParado`).
 - **Shortcut.** `drive.sh relato relato-atalho.spec` (`-g "no vídeo"`, `-g "não é engolido"`).
 - **Looks.** `overlay-visual.spec.js` (hover, MIN-01..04, MIN-10 now show the circle and the Reportar; MIN-12 waits for the owner's approval in a `test.fixme`).
@@ -35,4 +36,4 @@ Preconditions: `doctor.sh` green. The Worker is the fake `fakes.relatos`.
 
 - `publico.video.tocando` is whether the video was playing when the box opened, not at send time.
 - A live stream has no duration: `tempoDoVideo.duracao` is left out.
-- The screen capture in the video is a later slice (#985).
+- The relato carries the screen capture like the Painel's (`relato-capture` in [relato-do-painel.md](./relato-do-painel.md)); here the content script asks before the box opens (`RELATO_CAPTURAR_TELA`, from any frame: a player in a cross-origin iframe captures the whole tab), the video pauses first, and it goes only in `privado.captura` (`relato-video-captura`). The popup's site-sem-suporte relato still has none.
