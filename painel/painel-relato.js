@@ -1,7 +1,7 @@
 'use strict';
 
 (function (raiz) {
-  const { textoDaVoz, Veio, CaixinhaDeRelato, RelatoGravado, RelatoMontagem, RelatoDaFrase, RelatoEnvio, RelatoFila, Shell, Conta, ConexaoAnki, Configuracao, ConversaComOAnki, PedidoAoAnki, LogRecenteDoContexto } = raiz;
+  const { textoDaVoz, Atalhos, Veio, CaixinhaDeRelato, RelatoGravado, RelatoMontagem, RelatoDaFrase, RelatoEnvio, RelatoFila, Shell, Conta, ConexaoAnki, Configuracao, ConversaComOAnki, PedidoAoAnki, LogRecenteDoContexto } = raiz;
   const { RESULTADO } = RelatoEnvio;
   const { MENSAGEM } = RelatoFila;
   const { SITUACAO } = ConexaoAnki;
@@ -63,11 +63,11 @@
     };
   }
 
-  async function montarORelato(descricao, frase) {
+  async function montarORelato(descricao, { por, frase }) {
     return RelatoMontagem.montar({
       instalacao: await gravado.instalacao(),
       descricao,
-      origem: { tela: Shell.telaAtual(), por: frase ? 'frase-da-lista' : 'lugar-fixo' },
+      origem: { tela: Shell.telaAtual(), por },
       ambiente: ambienteDoPainel(),
       fontes: await lerAsFontes(),
       frase,
@@ -97,24 +97,26 @@
     }
   }
 
-  async function enviar(descricao, frase) {
+  async function enviar(descricao, origem) {
     try {
-      const resposta = await pedirAoFundo({ type: MENSAGEM.ENVIAR, relato: await montarORelato(descricao, frase) });
+      const resposta = await pedirAoFundo({ type: MENSAGEM.ENVIAR, relato: await montarORelato(descricao, origem) });
       avisarDoResultado(resposta?.desfecho ?? { resultado: RESULTADO.INDISPONIVEL });
     } catch {
       avisarDoResultado({ resultado: RESULTADO.INDISPONIVEL });
     }
   }
 
-  async function abrir({ frase = null } = {}) {
+  async function abrir({ frase = null, por = frase ? 'frase-da-lista' : 'lugar-fixo' } = {}) {
     const daFrase = frase && RelatoDaFrase.montar(frase);
     CaixinhaDeRelato.abrir({
       textos: CaixinhaDeRelato.textosDaVoz(textoDaVoz),
       consentido: await gravado.consentiu(),
       aoConsentir: () => gravado.consentir(),
-      aoEnviar: descricao => enviar(descricao, daFrase),
+      aoEnviar: descricao => enviar(descricao, { por, frase: daFrase }),
     });
   }
+
+  const semModalAberto = () => !document.querySelector('.veio-scrim:not([hidden])');
 
   let guardados = 0;
   let faixa = null;
@@ -167,6 +169,7 @@
     const item = porId('relato-abrir');
     item.title = textoDaVoz('REL-01.nome');
     item.addEventListener('click', () => abrir());
+    Atalhos.ouvirOAtalho(Atalhos.ACOES.REPORTAR, () => abrir({ por: 'atalho' }), { quando: semModalAberto });
     acompanharAFila();
   }
 

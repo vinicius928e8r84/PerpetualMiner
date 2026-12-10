@@ -248,10 +248,11 @@ test('o repetido vale também para o botão do mouse, pelo nome do outro atalho'
   expect((await atalhosGravados(extensao)).pm_atalho_legenda).toBeUndefined();
 });
 
-test('Restaurar atalhos padrão só aparece fora do padrão e grava {legenda: Alt+S, seleção: nenhum} na hora', async ({ page, extensao }) => {
+test('Restaurar atalhos padrão só aparece fora do padrão e grava {legenda: Alt+S, seleção: nenhum, reportar: Alt+R} na hora', async ({ page, extensao }) => {
   await extensao.gravarStorage({
     pm_atalho: SELECAO_NO_BOTAO_VOLTAR_EM_INGLES,
     pm_atalho_legenda: { type: 'keyboard', code: 'KeyK', altKey: false, ctrlKey: true, shiftKey: true },
+    pm_atalho_reportar: { type: 'keyboard', code: 'KeyB', altKey: false, ctrlKey: true, shiftKey: true, label: 'Ctrl+Shift+B' },
   });
   await page.addInitScript(() => {
     window.__confirmacoes = 0;
@@ -259,15 +260,17 @@ test('Restaurar atalhos padrão só aparece fora do padrão e grava {legenda: Al
   });
   await abrirAtalhos(page, extensao);
 
-  await expect(cardDeAtalhos(page)).toContainText('Padrão: Minerar legenda em Alt+S, Minerar seleção sem atalho.');
+  await expect(cardDeAtalhos(page)).toContainText('Padrão: Minerar legenda em Alt+S, Minerar seleção sem atalho, Reportar em Alt+R.');
   await restaurar(page).click();
 
   await expect(tecla(page, 'Minerar legenda')).toHaveText('Alt+S');
   await expect(tecla(page, 'Minerar seleção')).toHaveText('Sem atalho');
+  await expect(tecla(page, 'Reportar')).toHaveText('Alt+R');
   await expect(restaurar(page)).toHaveCount(0);
   const gravados = await atalhosGravados(extensao);
   expect(gravados.pm_atalho).toBeNull();
   expect(gravados.pm_atalho_legenda).toMatchObject(ALT_S);
+  expect((await extensao.lerStorage(['pm_atalho_reportar'])).pm_atalho_reportar).toMatchObject({ type: 'keyboard', code: 'KeyR', altKey: true });
   expect(await page.evaluate(() => window.__confirmacoes)).toBe(0);
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.locator('.veio-toast')).toHaveCount(0);
