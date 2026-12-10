@@ -1,16 +1,11 @@
 #!/usr/bin/env python3
-"""Monta pagina.html a partir de resultados.json: as fotos de cada busca, lado a lado, por Termo.
-
-Supõe as recomendações ★ de #1041 (a régua) e o conjunto de teste da #1036,
-ainda sem resposta do dono. PROTÓTIPO DESCARTÁVEL (#1043).
-"""
 import hashlib
 import json
 import os
 from html import escape
 
 PASTA = os.path.dirname(os.path.abspath(__file__))
-REAL_POR_DOLAR = 5.71  # o câmbio usado na #1042 (lido em 2026-12-10)
+REAL_POR_DOLAR = 5.71
 CLASSES = {"concreto": "concreto", "abstrato": "abstrato", "expressao": "expressão"}
 IDIOMAS = {"en": "Inglês", "ru": "Russo"}
 
@@ -48,7 +43,6 @@ function filtrar(botao){
 
 
 def ordem_embaralhada(id_do_cartao, nomes):
-    """A mesma ordem a cada geração, diferente em cada Cartão: quem julga não sabe qual busca é qual."""
     return sorted(nomes, key=lambda n: hashlib.sha1((id_do_cartao + n).encode()).hexdigest())
 
 
@@ -103,8 +97,10 @@ def main():
     botoes = [("todos", "Todos (%d)" % len(r["cartoes"])), ("en", "Inglês"), ("ru", "Russo"),
               ("concreto", "Concretos"), ("abstrato", "Abstratos"), ("expressao", "Expressões")]
     html = [
-        "<!doctype html>\n<!-- @generated por prototipos/benchmark-da-foto/pagina.py. DO NOT EDIT: rode o roteiro de novo. -->\n",
-        '<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">',
+        "<!doctype html>\n",
+        '<html lang="pt-BR"><head><meta charset="utf-8">\n',
+        '<meta name="generator" content="@generated por prototipos/benchmark-da-foto/pagina.py. DO NOT EDIT: rode o roteiro de novo.">\n',
+        '<meta name="viewport" content="width=device-width,initial-scale=1">',
         "<title>Benchmark da foto: as buscas grátis, lado a lado</title><style>%s</style></head><body>" % CSS,
         '<div class="aviso">Protótipo descartável (#1043). <b>Supõe as recomendações ★ de #1041 (a régua) e o conjunto de teste da #1036, '
         "ainda sem resposta do dono.</b> Frases de teste inventadas; nenhum dado do dono; gasto: US$ %s (R$ %s).</div>"
