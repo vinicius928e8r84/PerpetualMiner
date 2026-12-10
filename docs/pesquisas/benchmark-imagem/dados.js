@@ -2,7 +2,7 @@
 window.BENCHMARK = {
  "estado": "simulado",
  "decisoes": "Segue a régua de #1041, o conjunto de teste de #1036 e as contas e o teto de #1042",
- "gerado_em": "2026-12-10 22:30 UTC",
+ "gerado_em": "2026-12-10 22:41 UTC",
  "cambio_brl_por_usd": 5.71,
  "regua": {
   "sobre": "#1041: 10 pares de imagem gerada para o dono, passa quem empata ou ganha em 80% sem erro grave. Cada Idioma passa sozinho: 5 pares por Idioma, contra o candidato mais barato que passou no juiz forte naquele Idioma. O ticket não diz quantos dos 10 pares de controle ficam com a imagem: 2 é escolha deste protótipo.",
@@ -21,10 +21,10 @@ window.BENCHMARK = {
   "ru"
  ],
  "juiz": {
-  "modelo": "anthropic/claude-opus-5.5",
+  "modelo": "x-ai/grok-4.7",
   "pares": 440,
   "falhas": 0,
-  "gasto": 7.04
+  "gasto": 5.28
  },
  "por_idioma": {
   "en": {
@@ -47,7 +47,7 @@ window.BENCHMARK = {
    ]
   }
  },
- "gasto": 12.62434,
+ "gasto": 10.86434,
  "modelos": [
   {
    "id": "hoje",
@@ -60,7 +60,7 @@ window.BENCHMARK = {
    "falhas": 0,
    "usd_medio": 0.01317,
    "usd_medido": true,
-   "segundos": 0.01,
+   "segundos": 0.0,
    "gasto": 0.5268,
    "papel": "linha_de_base",
    "finalista_em": [],
@@ -94,7 +94,7 @@ window.BENCHMARK = {
    "falhas": 0,
    "usd_medio": 0.00588,
    "usd_medido": true,
-   "segundos": 0.01,
+   "segundos": 0.0,
    "gasto": 0.2352,
    "papel": "candidato",
    "finalista_em": [],
@@ -130,7 +130,7 @@ window.BENCHMARK = {
    "falhas": 0,
    "usd_medio": 0.014,
    "usd_medido": true,
-   "segundos": 0.01,
+   "segundos": 0.0,
    "gasto": 0.56,
    "papel": "candidato",
    "finalista_em": [],
@@ -166,7 +166,7 @@ window.BENCHMARK = {
    "falhas": 0,
    "usd_medio": 0.009,
    "usd_medido": true,
-   "segundos": 0.01,
+   "segundos": 0.0,
    "gasto": 0.36,
    "papel": "candidato",
    "finalista_em": [],
@@ -202,7 +202,7 @@ window.BENCHMARK = {
    "falhas": 0,
    "usd_medio": 0.007,
    "usd_medido": true,
-   "segundos": 0.01,
+   "segundos": 0.0,
    "gasto": 0.28,
    "papel": "candidato",
    "finalista_em": [],
@@ -238,7 +238,7 @@ window.BENCHMARK = {
    "falhas": 0,
    "usd_medio": 0.005,
    "usd_medido": true,
-   "segundos": 0.01,
+   "segundos": 0.0,
    "gasto": 0.2,
    "papel": "candidato",
    "finalista_em": [
@@ -277,7 +277,7 @@ window.BENCHMARK = {
    "falhas": 0,
    "usd_medio": 0.003,
    "usd_medido": true,
-   "segundos": 0.01,
+   "segundos": 0.0,
    "gasto": 0.12,
    "papel": "candidato",
    "finalista_em": [],
@@ -313,7 +313,7 @@ window.BENCHMARK = {
    "falhas": 0,
    "usd_medio": 0.008,
    "usd_medido": true,
-   "segundos": 0.01,
+   "segundos": 0.0,
    "gasto": 0.32,
    "papel": "candidato",
    "finalista_em": [],
@@ -349,7 +349,7 @@ window.BENCHMARK = {
    "falhas": 0,
    "usd_medio": 0.015,
    "usd_medido": true,
-   "segundos": 0.01,
+   "segundos": 0.0,
    "gasto": 0.6,
    "papel": "candidato",
    "finalista_em": [],
@@ -385,7 +385,7 @@ window.BENCHMARK = {
    "falhas": 0,
    "usd_medio": 0.0184,
    "usd_medido": true,
-   "segundos": 0.01,
+   "segundos": 0.0,
    "gasto": 0.736,
    "papel": "candidato",
    "finalista_em": [],
@@ -421,7 +421,7 @@ window.BENCHMARK = {
    "falhas": 0,
    "usd_medio": 0.018,
    "usd_medido": true,
-   "segundos": 0.01,
+   "segundos": 0.0,
    "gasto": 0.72,
    "papel": "candidato",
    "finalista_em": [],
@@ -457,7 +457,7 @@ window.BENCHMARK = {
    "falhas": 0,
    "usd_medio": 0.0225,
    "usd_medido": true,
-   "segundos": 0.01,
+   "segundos": 0.0,
    "gasto": 0.9,
    "papel": "candidato",
    "finalista_em": [],

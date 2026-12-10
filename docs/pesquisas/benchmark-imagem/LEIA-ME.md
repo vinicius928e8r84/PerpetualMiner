@@ -25,10 +25,10 @@ Abra `pagina.html` no navegador, direto do disco, sem servidor. Ela mostra 12 pa
 ## A rodada de verdade, quando as chaves existirem
 
 1. O dono põe `OPENROUTER_API_KEY=`, `FAL_KEY=` e `TETO_USD=30` em `~/.config/benchmarks-pm.env` (#1042). O protótipo lê o arquivo e nunca imprime nem grava uma chave.
-2. Teste barato antes: `python3 gerar.py --gastar --teto 1 --limite 2`. São 2 Cartões em cada modelo mais o juiz, cerca de US$ 0,82 no pior caso. É a primeira vez que os adaptadores encontram as APIs reais; leia as falhas no resumo.
+2. Teste barato antes: `python3 gerar.py --gastar --teto 1 --limite 2`. São 2 Cartões em cada modelo mais o juiz, cerca de US$ 0,73 no pior caso. É a primeira vez que os adaptadores encontram as APIs reais; leia as falhas no resumo.
 3. A rodada inteira: `python3 gerar.py --gastar --teto 15`.
 
-Pelo preço de tabela, a rodada inteira sai por cerca de US$ 12,60 (R$ 72): US$ 5,60 de imagens e US$ 7,04 do juiz forte. No pior caso conhecido sobe para US$ 14,30 (R$ 82): o motor de hoje não manda `quality`, e se a OpenAI escolher `high` a imagem de hoje custa US$ 0,053 em vez de US$ 0,013.
+Pelo preço de tabela, a rodada inteira sai por cerca de US$ 10,90 (R$ 62): US$ 5,60 de imagens e US$ 5,28 do juiz forte. No pior caso conhecido sobe para US$ 12,50 (R$ 72): o motor de hoje não manda `quality`, e se a OpenAI escolher `high` a imagem de hoje custa US$ 0,053 em vez de US$ 0,013.
 
 Uma chamada paga só sai se tudo isto valer junto:
 
@@ -63,7 +63,7 @@ Os endpoints, os parâmetros e os preços de tabela estão em `modelos.json`, li
 
 Três pontos em que o ticket não fecha o número e o protótipo escolheu (todos em `modelos.json`):
 
-- **O juiz é `anthropic/claude-opus-5.5`,** pelo OpenRouter. Nenhum candidato de imagem é da Anthropic, como a régua pede. Trocar é mudar `juiz.modelo_na_api` e `juiz.usd_por_par`; com o `claude-sonnet-5.5` o juiz sai pela metade.
+- **O juiz é `x-ai/grok-4.7`,** pelo OpenRouter, o mesmo nos três benchmarks. Nenhum candidato é da xAI, como a régua pede. É provisório: o dono pode trocar, mudando `juiz.modelo_na_api`, `juiz.max_tokens` e `juiz.usd_por_par`. A alternativa é o melhor Mistral com visão, `mistralai/mistral-large-4-0`, que sairia por cerca de US$ 1,85 nos 440 pares em vez de US$ 5,28.
 - **2 pares de controle** dos 10 da régua ficam com a imagem.
 - **O corte do juiz é o mesmo 80% do dono.** A régua diz só "corta o que perde".
 
@@ -71,6 +71,7 @@ Três pontos em que o ticket não fecha o número e o protótipo escolheu (todos
 
 - **Nenhum adaptador encontrou a API real.** O formato do pedido e da resposta vem da documentação do OpenRouter (Image API, `POST /api/v1/images`) e da fal (`POST https://fal.run/<endpoint>`). O simulador foi escrito pela mesma leitura, então ele não pega um erro de leitura.
 - **O custo medido da fal** depende do cabeçalho `X-Fal-Billable-Units`. Se ele não vier, a linha grava o preço de tabela e a página diz "de tabela".
+- **O raciocínio do juiz.** O Grok 4.7 raciocina antes de responder, e o raciocínio conta no limite de saída (`juiz.max_tokens`, 1.000). Se o limite acabar antes da resposta, o par é cobrado e fica sem veredito, com a falha "o juiz não respondeu em JSON". O teste de 2 Cartões mostra isso em 22 pares; o conserto é subir `juiz.max_tokens` e `juiz.usd_por_par`.
 - **O tamanho das imagens para o juiz.** Cada par vai com as duas imagens inteiras, em base64. Uma PNG muito grande pode passar do limite do juiz; a falha fica escrita e o par fica sem veredito.
 
 ## Os arquivos

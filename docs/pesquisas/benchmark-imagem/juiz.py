@@ -73,7 +73,7 @@ def julgar(juiz, conta, comparacao):
     """comparacao: o Cartão, o id do modelo e os caminhos das duas imagens (hoje, candidato)."""
     lado = lado_do_candidato(comparacao["cartao"]["id"], comparacao["modelo"])
     em_ordem = (comparacao["candidato"], comparacao["hoje"]) if lado == "A" else (comparacao["hoje"], comparacao["candidato"])
-    corpo = {"model": juiz["modelo_na_api"], "max_tokens": 300, "provider": {"data_collection": "deny"},
+    corpo = {"model": juiz["modelo_na_api"], "max_tokens": juiz["max_tokens"], "provider": {"data_collection": "deny"},
              "messages": mensagens(comparacao["cartao"], *em_ordem)}
     resposta = pedir(conta.base + "/chat/completions", corpo, {"Authorization": "Bearer " + conta.chave})
     texto = ((resposta.corpo.get("choices") or [{}])[0].get("message") or {}).get("content")

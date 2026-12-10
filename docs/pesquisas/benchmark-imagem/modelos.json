@@ -20,10 +20,11 @@
     "reprovados_pelo_dono": {"en": [], "ru": []}
   },
   "juiz": {
-    "sobre": "O juiz forte de #1041: outra família que os candidatos (nenhum candidato é da Anthropic). Trocar de juiz é trocar 'modelo_na_api' e 'usd_por_par'. O preço por par é uma conta: 2 imagens 1024x1024 mais a ficha, a US$ 4 e 20 por milhão de tokens.",
+    "sobre": "O juiz forte de #1041, o mesmo nos três benchmarks: outra família que os candidatos (nenhum candidato é da xAI). Provisório: o dono pode trocar, mudando 'modelo_na_api', 'max_tokens' e 'usd_por_par'. O preço por par é uma conta, a US$ 2 e 6 por milhão de tokens (lido em 2026-12-10): cerca de 3.000 tokens de entrada (2 imagens 1024x1024 mais a ficha) e até 'max_tokens' de saída, que inclui o raciocínio do modelo.",
     "conta": "openrouter",
-    "modelo_na_api": "anthropic/claude-opus-5.5",
-    "usd_por_par": 0.016,
+    "modelo_na_api": "x-ai/grok-4.7",
+    "max_tokens": 1000,
+    "usd_por_par": 0.012,
     "ligado": true
   },
   "modelos": [
