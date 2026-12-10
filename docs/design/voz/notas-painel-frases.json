@@ -232,7 +232,7 @@
     "categoria": "status",
     "hoje": "Editar texto da frase · Editar metadados · Copiar frase · Apagar frase (só title)",
     "marca": "novo",
-    "nota": "As 4 ações só-ícone de cada cartão; o nome é o rótulo para o leitor de tela e o tooltip."
+    "nota": "As 5 ações só-ícone de cada cartão; o nome é o rótulo para o leitor de tela e o tooltip. Reportar (o inseto, #980) abre a caixinha do relato com esta Frase."
   },
   "PAI-31": {
     "estado": "Selecionar a página",

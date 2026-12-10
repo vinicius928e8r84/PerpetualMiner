@@ -1,7 +1,7 @@
 'use strict';
 
 (function (raiz) {
-  const { textoDaVoz, Veio, CaixinhaDeRelato, RelatoGravado, RelatoMontagem, RelatoEnvio, RelatoFila, Shell, Conta, ConexaoAnki, Configuracao, ConversaComOAnki, PedidoAoAnki, LogRecenteDoContexto } = raiz;
+  const { textoDaVoz, Veio, CaixinhaDeRelato, RelatoGravado, RelatoMontagem, RelatoDaFrase, RelatoEnvio, RelatoFila, Shell, Conta, ConexaoAnki, Configuracao, ConversaComOAnki, PedidoAoAnki, LogRecenteDoContexto } = raiz;
   const { RESULTADO } = RelatoEnvio;
   const { MENSAGEM } = RelatoFila;
   const { SITUACAO } = ConexaoAnki;
@@ -63,13 +63,14 @@
     };
   }
 
-  async function montarORelato(descricao) {
+  async function montarORelato(descricao, frase) {
     return RelatoMontagem.montar({
       instalacao: await gravado.instalacao(),
       descricao,
-      origem: { tela: Shell.telaAtual(), por: 'lugar-fixo' },
+      origem: { tela: Shell.telaAtual(), por: frase ? 'frase-da-lista' : 'lugar-fixo' },
       ambiente: ambienteDoPainel(),
       fontes: await lerAsFontes(),
+      frase,
       agora: Date.now(),
     });
   }
@@ -96,21 +97,22 @@
     }
   }
 
-  async function enviar(descricao) {
+  async function enviar(descricao, frase) {
     try {
-      const resposta = await pedirAoFundo({ type: MENSAGEM.ENVIAR, relato: await montarORelato(descricao) });
+      const resposta = await pedirAoFundo({ type: MENSAGEM.ENVIAR, relato: await montarORelato(descricao, frase) });
       avisarDoResultado(resposta?.desfecho ?? { resultado: RESULTADO.INDISPONIVEL });
     } catch {
       avisarDoResultado({ resultado: RESULTADO.INDISPONIVEL });
     }
   }
 
-  async function abrir() {
+  async function abrir({ frase = null } = {}) {
+    const daFrase = frase && RelatoDaFrase.montar(frase);
     CaixinhaDeRelato.abrir({
       textos: CaixinhaDeRelato.textosDaVoz(textoDaVoz),
       consentido: await gravado.consentiu(),
       aoConsentir: () => gravado.consentir(),
-      aoEnviar: enviar,
+      aoEnviar: descricao => enviar(descricao, daFrase),
     });
   }
 
@@ -164,7 +166,7 @@
   function iniciar() {
     const item = porId('relato-abrir');
     item.title = textoDaVoz('REL-01.nome');
-    item.addEventListener('click', abrir);
+    item.addEventListener('click', () => abrir());
     acompanharAFila();
   }
 

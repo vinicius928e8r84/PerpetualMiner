@@ -13,7 +13,7 @@ const FrasesAcoes = PerpetualMiner.FrasesAcoes;
 const FrasesNuvem = PerpetualMiner.FrasesNuvem;
 const FrasesSelecao = PerpetualMiner.FrasesSelecao;
 const FrasesFiltros = PerpetualMiner.FrasesFiltros;
-const { Sincronizacao, EntradaComGoogle, Historico } = PerpetualMiner;
+const { Sincronizacao, EntradaComGoogle, Historico, RelatoDoPainel } = PerpetualMiner;
 const { mostrarToastDeSucesso, abrirModal, montarAviso, criar } = PerpetualMiner.Veio;
 const { filtrarFrases, foiEnviadaAoAnki, STATUS_ENVIADA_AO_ANKI } = PerpetualMiner.FiltroDasFrases;
 
@@ -35,6 +35,7 @@ let modalAberto        = null;
 
 const ACOES_DA_LISTA = [
   { seletor: '[data-action="copy"]', fazer: alvo => copiarFrase(alvo.dataset.id) },
+  { seletor: '[data-action="report"]', fazer: alvo => RelatoDoPainel.abrir({ frase: todasFrases.find(f => String(f.id) === alvo.dataset.id) }) },
   { seletor: '[data-action="delete"]', fazer: alvo => FrasesAcoes.pedirParaApagar([Number(alvo.dataset.id)]) },
   { seletor: '[data-action="edit"]', fazer: alvo => FrasesAcoes.abrirEditarContexto([Number(alvo.dataset.id)]) },
   { seletor: '[data-action="salvar-texto"], [data-action="cancelar-texto"]', fazer: alvo => FrasesCartao.terminarEdicaoDeTexto(alvo.dataset.action === 'salvar-texto') },

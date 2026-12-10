@@ -112,6 +112,7 @@
       botaoIcone('texto', textoDaVoz('PAI-30.editarTexto'), 'edit-text', f.id),
       botaoIcone('contexto', textoDaVoz('PAI-30.editarContexto'), 'edit', f.id),
       botaoIcone('copiar', textoDaVoz('PAI-30.copiar'), 'copy', f.id),
+      botaoIcone('relato', textoDaVoz('PAI-30.reportar'), 'report', f.id),
       comoPerigo(botaoIcone('apagar', textoDaVoz('PAI-30.apagar'), 'delete', f.id)));
     return acoes;
   }
