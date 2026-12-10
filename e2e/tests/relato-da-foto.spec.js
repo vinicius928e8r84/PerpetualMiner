@@ -2,6 +2,7 @@
 
 const { test, expect } = require('../fixtures');
 const { estadoFinal } = require('../estado-final');
+const { capturaQueDemora } = require('../captura-que-demora');
 
 const CHAVE = 'chave-de-teste';
 const FRASES_DA_PAGINA = ['The ferry left without a single passenger.', 'She folded the map along its oldest crease.'];
@@ -46,7 +47,7 @@ test.describe('Reportar em Minerar de uma foto', () => {
     await expect(caixinha(page)).toHaveCount(0);
   });
 
-  test('o relato diz minerar-foto e traz o estado, o tipo e o tamanho de cada foto, sem nome de arquivo, sem imagem e sem as frases', async ({ page, extensao, fakes }) => {
+  test('o relato diz minerar-foto e traz o estado, o tipo e o tamanho de cada foto, sem nome de arquivo, sem a foto e sem as frases, e a captura da tela só no privado', async ({ page, extensao, fakes }) => {
     fakes.gemini.responderFrases(FRASES_DA_PAGINA);
     fakes.gemini.falhar(429, 'Resource has been exhausted (e.g. check quota).');
     const soltarATerceira = fakes.gemini.segurarFrases([]);
@@ -75,7 +76,8 @@ test.describe('Reportar em Minerar de uma foto', () => {
     for (const pessoal of ['IMG_0001', 'pagina secreta', 'diario', PNG_1X1.toString('base64').slice(0, 24), FRASES_DA_PAGINA[0], 'O Livro da Ana']) {
       expect(tudo).not.toContain(pessoal);
     }
-    expect(Object.keys(corpo.privado)).toEqual(['mensagensDosErros']);
+    expect(Object.keys(corpo.privado).sort()).toEqual(['captura', 'mensagensDosErros']);
+    expect(corpo.privado.captura, 'a captura é da tela, nunca a foto do livro').toMatch(/^data:image\/jpeg;base64,/);
 
     soltarATerceira();
     await expect(fotoNaFila(page, 'diario.webp')).toContainText('Sem marcações');
@@ -121,6 +123,22 @@ test.describe('Reportar em Minerar de uma foto', () => {
     expect(corpo.publico).toMatchObject({ tela: 'minerar-foto', por: 'atalho', atalhos: { reportar: 'Alt+R' } });
     expect(corpo.publico.fotos).toEqual({ quantas: 1, itens: [{ estado: 'lida', codigo: null, tipo: 'image/png', tamanho: PNG_1X1.length }] });
     expect(JSON.stringify(corpo)).not.toContain('IMG_0001');
+    await estadoFinal(extensao, { pm_relato_consentido: true });
+  });
+
+  test('dois cliques em "Reportar" e um Alt+R enquanto a captura demora abrem uma caixinha só', async ({ page, extensao, fakes }) => {
+    const capturasPedidas = await capturaQueDemora(extensao);
+    await abrirAPagina(page, extensao, { pm_relato_consentido: true });
+    await reportar(page).click();
+    await reportar(page).click();
+    await page.keyboard.press('Alt+KeyR');
+
+    await expect(caixinha(page)).toBeVisible();
+    expect(await capturasPedidas(), 'só o primeiro pedido captura a tela').toBe(1);
+    await expect(caixinha(page)).toHaveCount(1);
+    await enviar(page).click();
+    await expect.poll(() => fakes.relatos.relatosRecebidos()).toHaveLength(1);
+    expect(fakes.relatos.relatosRecebidos()[0].corpo.publico).toMatchObject({ tela: 'minerar-foto', por: 'lugar-fixo' });
     await estadoFinal(extensao, { pm_relato_consentido: true });
   });
 });
