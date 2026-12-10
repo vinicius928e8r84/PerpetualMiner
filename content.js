@@ -73,8 +73,12 @@ function _ativarCaptura(texto, evento) {
   });
 }
 
+const ESPERA_DA_RESPOSTA_EM_MS = 2500;
+
 async function minerarCaptura(captura, { copia = false } = {}) {
-  const [copiou, resposta] = await Promise.all([copia && copiar(captura.texto), Mineracao.minerar(captura)]);
+  const semResposta = setTimeout(() => mostrarFalha('MIN-12', captura.texto, 'sem-resposta'), ESPERA_DA_RESPOSTA_EM_MS);
+  const respondeu = Mineracao.minerar(captura).finally(() => clearTimeout(semResposta));
+  const [copiou, resposta] = await Promise.all([copia && copiar(captura.texto), respondeu]);
   if (!resposta?.ok) {
     mostrarFalha('MIN-03', captura.texto);
     return;
@@ -100,9 +104,9 @@ function siglaDoIdioma(idioma) {
   return codigoDoIdioma(idioma).toUpperCase();
 }
 
-function mostrarFalha(id, textoTentado = null) {
+function mostrarFalha(id, textoTentado = null, resultado = id) {
   LogRecenteDoContexto.mensagem(id);
-  ultimaTentativa = { codigo: id, texto: textoTentado };
+  ultimaTentativa = { codigo: resultado, texto: textoTentado };
   Overlay.mostrar({ tipo: 'erro', icone: 'alerta', titulo: textoDaVoz(`${id}.titulo`), dica: textoDaVoz(`${id}.dica`), codigo: id });
 }
 
