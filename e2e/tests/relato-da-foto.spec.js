@@ -96,4 +96,31 @@ test.describe('Reportar em Minerar de uma foto', () => {
     expect(JSON.stringify(corpo)).not.toContain(CHAVE);
     await estadoFinal(extensao, { pm_relato_consentido: true, geminiApiKey: CHAVE });
   });
+
+  test('Alt+R abre a caixinha e o relato diz minerar-foto e atalho, com as fotos; no campo Livro e com a caixinha aberta, Alt+R não abre outra', async ({ page, extensao, fakes }) => {
+    fakes.gemini.responderFrases(FRASES_DA_PAGINA);
+    await abrirAPagina(page, extensao, { pm_relato_consentido: true });
+    await page.locator('#foto-arquivo').setInputFiles([{ name: 'IMG_0001-da-Ana.png', mimeType: 'image/png', buffer: PNG_1X1 }]);
+    await page.getByRole('button', { name: 'Ler marcações' }).click();
+    await expect(fotoNaFila(page, 'IMG_0001-da-Ana.png')).toContainText('2 frases');
+
+    await page.getByLabel('Livro').focus();
+    await page.keyboard.press('Alt+KeyR');
+    await expect(page.getByLabel('Livro')).toBeFocused();
+    await expect(caixinha(page)).toHaveCount(0);
+
+    await page.getByRole('heading', { name: 'Minerar de uma foto' }).click();
+    await page.keyboard.press('Alt+KeyR');
+    await expect(caixinha(page)).toBeVisible();
+    await page.keyboard.press('Alt+KeyR');
+    await expect(caixinha(page)).toHaveCount(1);
+    await enviar(page).click();
+
+    await expect.poll(() => fakes.relatos.relatosRecebidos()).toHaveLength(1);
+    const [{ corpo }] = fakes.relatos.relatosRecebidos();
+    expect(corpo.publico).toMatchObject({ tela: 'minerar-foto', por: 'atalho', atalhos: { reportar: 'Alt+R' } });
+    expect(corpo.publico.fotos).toEqual({ quantas: 1, itens: [{ estado: 'lida', codigo: null, tipo: 'image/png', tamanho: PNG_1X1.length }] });
+    expect(JSON.stringify(corpo)).not.toContain('IMG_0001');
+    await estadoFinal(extensao, { pm_relato_consentido: true });
+  });
 });
