@@ -1,13 +1,14 @@
 # Atalhos
 
-Configurações › Atalhos is where a person records the key combination (or an extra mouse button) for **Minerar legenda** (default Alt+S) and **Minerar seleção** (default none). They apply to every page open in Chrome without reloading it; the popup footer follows them.
+Configurações › Atalhos is where a person records the key combination (or an extra mouse button) for **Minerar legenda** (default Alt+S), **Minerar seleção** (default none) and **Reportar** (default Alt+R, opens the report box of the current screen). They apply to every page open in Chrome without reloading it; the popup footer follows them.
 
 ## Sub-features
 
-- `atalhos-card` the card shows the two rows with the current shortcut (`Alt+S`, and `Sem atalho` dashed for the selection) and a **Gravar atalho** per row; a shortcut stored with an English label (`Alt+Mouse Back`) shows in Portuguese (`Alt+Botão voltar`); the closed row summarises (`Legenda Ctrl+Shift+K`, `Seleção Sem atalho`).
+- `atalhos-card` the card shows the three rows with the current shortcut (`Alt+S`, and `Sem atalho` dashed for the selection) and a **Gravar atalho** per row; a shortcut stored with an English label (`Alt+Mouse Back`) shows in Portuguese (`Alt+Botão voltar`); the closed row summarises (`Legenda Ctrl+Shift+K`, `Seleção Sem atalho`).
 - `atalhos-record` recording: the next combination becomes the shortcut (`pm_atalho_legenda` / `pm_atalho` with `type`, `code`, modifiers), the pill says `Pressione as teclas ou um botão extra do mouse…`, the button becomes **Cancelar** and the other row's is unavailable. A key without Ctrl, Alt or Shift (not even with Meta) and only modifier keys do not record; Esc without modifier cancels; leaving the card cancels; left and right mouse clicks do not record; an extra mouse button does (and the page does not navigate back while recording).
-- `atalhos-duplicate` a shortcut already used by the other action is refused with `Esse atalho já é do Minerar legenda. Grave outro.` (danger colour); recording goes on and nothing is stored until a free combination is pressed.
-- `atalhos-restore` **Restaurar atalhos padrão** appears only when something is off the default (`Padrão: Minerar legenda em Alt+S, Minerar seleção sem atalho.`), stores legenda Alt+S and selection none at once, with no confirm, modal or toast, and keeps the focus on the first row's button.
+- `atalhos-duplicate` a shortcut already used by another action is refused with `Esse atalho já é do Minerar legenda. Grave outro.` (or `… do Reportar.`, danger colour); recording goes on and nothing is stored until a free combination is pressed.
+- `atalhos-restore` **Restaurar atalhos padrão** appears only when something is off the default (`Padrão: Minerar legenda em Alt+S, Minerar seleção sem atalho, Reportar em Alt+R.`), stores legenda Alt+S, selection none and `pm_atalho_reportar` Alt+R at once, with no confirm, modal or toast, and keeps the focus on the first row's button.
+- `atalhos-reportar` the Reportar row (`pm_atalho_reportar`) applies at once in the Painel and in an open player; `Alt+R` is written nowhere else (not in the Boas-vindas, the popup, the overlay or Minerar de uma foto), and the Boas-vindas shortcut step records only the two mining rows.
 - `atalhos-effect` a new combination mines in an already open player without reloading; the old default stops mining; with no caption shortcut, Alt+S does not mine; a recorded selection shortcut mines the selected text.
 
 ## How to get to it (user POV)
@@ -21,6 +22,7 @@ Preconditions: `doctor.sh` green. Recording is driven by real key presses (`page
 
 - **Card and recording.** `drive.sh atalhos configuracoes-atalhos.spec`. `-g "aberto, o card mostra"`: `Alt+S` and `Sem atalho` with the dashed class, no Restaurar. `-g "gravar Ctrl\+Shift\+K"`: after recording, the row says `Ctrl+Shift+K`, `pm_atalho_legenda` matches `{ type: 'keyboard', code: 'KeyK', ctrlKey: true, shiftKey: true, altKey: false }`, and in an open player Alt+S mines nothing while Ctrl+Shift+K saves the caption.
 - **Refused and restore.** `-g "um atalho repetido é recusado"` (stored shortcuts stay `{}` until `Alt+D`), `-g "Restaurar atalhos padrão só aparece"` (`pm_atalho` null, `pm_atalho_legenda` Alt+S, zero `confirm()` calls).
+- **Reportar.** `drive.sh atalhos relato-atalho.spec` (`-g "Configurações > Atalhos"`: the row, recording `Ctrl+Shift+B`, the conflict both ways, restore; `-g "só aparece escrito"`: the text search across the screens).
 - **Edges.** `-g "Esc sem modificador"`, `-g "uma tecla sem Ctrl"`, `-g "sair do card cancela"`, `-g "clique esquerdo e direito"`, `-g "botão voltar"`, `-g "pelo teclado"`, `-g "o leitor de tela ouve"`, and the reduced-motion pairs (`-g "movimento reduzido"`).
 
 ## Gotchas

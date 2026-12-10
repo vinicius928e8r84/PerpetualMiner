@@ -109,17 +109,17 @@ both screens is `fixme` in `perfil-fixo-visual.spec.js` until the owner approves
 
 ### Shortcuts (`painel-atalhos.js`, `lib/atalhos.js`)
 
-Two recorded shortcuts, each recorded in its own row of the Configurações › Atalhos card: **Minerar legenda**
-(`pm_atalho_legenda`, default Alt+S) and **Minerar seleção** (today's `pm_atalho`, default none). A shortcut is a
+Three recorded shortcuts, each recorded in its own row of the Configurações › Atalhos card: **Minerar legenda**
+(`pm_atalho_legenda`, default Alt+S), **Minerar seleção** (`pm_atalho`, none), **Reportar** (`pm_atalho_reportar`, Alt+R). A shortcut is a
 key with at least one of Ctrl/Alt/Shift (a bare key would take that letter from every text field) or an extra mouse
 button (middle, back, forward, others as “Botão N do mouse”), also with modifiers. Meta is never recorded, and an
 event with Meta never matches. While recording (CFG-13) the row's key becomes a pulsing gold pill and its button Cancelar; the other
 row's button is disabled; Esc without a modifier cancels, and so does leaving the card (closing it, another address
 or area); left and right clicks do not record, so Cancelar stays
 clickable; back and forward do not navigate. A combination that already
-belongs to the other shortcut is refused with CFG-19 in `danger` and recording goes on. A saved key flashes once, no
+belongs to another shortcut is refused with CFG-19 in `danger` and recording goes on. A saved key flashes once, no
 toast. “Restaurar atalhos padrão” (CFG-21/22) shows only when something differs from the defaults and writes
-`{legenda: Alt+S, seleção: null}` at once, with no confirmation and no toast.
+`{legenda: Alt+S, seleção: null, reportar: Alt+R}` at once, with no confirmation and no toast.
 
 `lib/atalhos.js` is the one owner of the stored shape, the defaults, the PT-BR label (`rotuloDoAtalho`, rebuilt from
 the fields, so a label stored in English shows in PT-BR) and matching (`mesmoAtalho`, `correspondeAoAtalho`).
