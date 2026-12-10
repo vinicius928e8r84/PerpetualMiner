@@ -39,18 +39,19 @@ function montarQuadros() {
   const maiorMes = Math.max(...D.meses);
   const quadros = [
     `<div class="quadro quadro--capa" style="--corte:var(--veio-surface)">${cristal(120)}<div class="ano">${D.ano}</div><h2>Seu ano minerado</h2><p class="mudo">Perfil de teste · toque para começar</p></div>`,
-    `<div class="quadro"><p class="legenda">Você minerou</p><div class="numerao">${fmtGrande(D.frases)}</div><h2>Frases em ${D.ano}</h2><p class="mudo">Em <b class="ouro num">${D.diasAtivos}</b> dias diferentes. A primeira foi em 3 de janeiro.</p></div>`,
-    `<div class="quadro"><p class="legenda">Seus Idiomas</p><h2>Três Idiomas, um na frente</h2>${barras(D.idiomas)}<p class="mudo">O russo foi o que mais cresceu: de <b class="ouro num">9</b> Frases em janeiro para <b class="ouro num">61</b> em novembro.</p></div>`,
-    `<div class="quadro"><p class="legenda">De onde veio</p><h2>Mais da metade saiu do YouTube</h2>${barras(D.fontes)}<p class="mudo">O que você mais minerou: <b class="ouro">${D.tituloCampeao.nome}</b> (${D.tituloCampeao.tipo}), <b class="num">${D.tituloCampeao.frases}</b> Frases. Quase sempre às <b class="num">${D.horaPreferida}</b>.</p></div>`,
+    `<div class="quadro"><p class="legenda">Você minerou</p><div class="numerao">${fmtGrande(D.frases)}</div><h2>Frases em ${D.ano}</h2><p class="mudo">Com <b class="ouro num">${fmt(D.termosNovos)}</b> Termos novos, em <b class="ouro num">${D.diasAtivos}</b> dias diferentes. A primeira foi em 3 de janeiro.</p></div>`,
+    `<div class="quadro"><p class="legenda">Seus Idiomas</p><h2>Dois Idiomas, um na frente</h2>${barras(D.idiomas)}<p class="mudo">O russo foi o que mais cresceu: de <b class="ouro num">9</b> Frases em janeiro para <b class="ouro num">61</b> em novembro.</p></div>`,
+    `<div class="quadro"><p class="legenda">O que você mais minerou</p><h2>Uma série ficou na frente</h2>${barras(D.titulos)}<p class="mudo">Séries, filmes e canais (aqui, nomes de teste). Na imagem para mostrar, o nome só aparece se você deixar.</p></div>`,
     `<div class="quadro"><p class="legenda">Seu melhor mês</p><h2>Novembro: <span class="ouro num">${D.meses[melhorMes]}</span> Frases</h2>
       <div class="meses">${D.meses.map((n, i) => `<div class="mes${i === melhorMes ? ' melhor' : ''}"><i style="height:${(n / maiorMes * 100).toFixed(0)}%"></i>${D.nomesDosMeses[i][0].toUpperCase()}</div>`).join('')}</div>
       <p class="mudo"><b class="ouro num">${ANO.sequencia}</b> dias seguidos minerando, de 1 a 23 de novembro. Melhor dia: ${D.melhorDia.quando}, <b class="num">${D.melhorDia.frases}</b> Frases.</p></div>`,
     `<div class="quadro"><p class="legenda">E virou memória</p><div class="numerao">${fmtGrande(D.cartoes)}</div><h2>Cartões no Anki</h2><div>${pilhaAnki()}</div>
-      <p class="mudo"><b class="ouro num">${D.anki.maduro}</b> já são Maduros: você lembra deles por mais de 21 dias. <span class="selo-dado" title="Hoje só existe a foto de agora do Anki; nenhuma revisão é lida (pesquisa #1048).">“quantos amadureceram em ${D.ano}” pede dado novo</span></p></div>`,
+      <p class="mudo"><b class="ouro num">${D.anki.maduro}</b> já são Maduros: você lembra deles por mais de 21 dias. <br><b class="ouro num">${D.doEstudo.amadureceram}</b> amadureceram em ${D.ano}, em <b class="num">${D.doEstudo.diasDeEstudo}</b> dias de estudo. ${SELO_DAS_REVISOES}</p></div>`,
     `<div class="quadro"><p class="legenda">Para mostrar</p><h2>Seu ${D.ano} numa imagem</h2>
       <div class="cartao-mostrar" style="--corte:var(--veio-bg)"><div style="display:flex;justify-content:space-between;align-items:center">${marca()}<span class="num mudo">${D.ano}</span></div><div class="corte"></div>
-      <div class="grade"><span><b>${fmt(D.frases)}</b>Frases</span><span><b>${D.idiomas.length}</b>Idiomas</span><span><b>${D.diasAtivos}</b>dias minerando</span><span><b>${fmt(D.cartoes)}</b>Cartões</span></div></div>
-      <p class="mudo" style="font-size:12.5px">Só os números vão na imagem. Nenhuma Frase sua sai daqui.</p></div>`,
+      <div class="grade"><span><b>${fmt(D.frases)}</b>Frases</span><span><b>${fmt(D.termosNovos)}</b>Termos novos</span><span><b>${fmt(D.cartoes)}</b>Cartões no Anki</span><span><b>${D.anki.maduro}</b>palavras Maduras</span></div><span class="mudo">${D.idiomas.map(([i]) => i).join(" · ")}<span id="serie-na-imagem" hidden> · mais minerada: ${D.titulos[0][0]}</span></span></div>
+      <label class="deixar"><input type="checkbox" id="deixar-serie"> Mostrar o nome da série mais minerada</label>
+      <p class="mudo" style="font-size:12.5px">A imagem nasce neste computador. Nenhuma Frase sua vai nela.</p></div>`,
   ];
   const el = $('#quadros');
   el.innerHTML = `<div class="quadros-veio">${quadros.map(() => '<i></i>').join('')}</div>${quadros.join('')}
@@ -65,9 +66,10 @@ function montarQuadros() {
     pontos.forEach((p, n) => p.classList.toggle('visto', n <= atual));
     $('#quadros-conta').textContent = `${atual + 1}/${lista.length}`;
     $('#quadros-acoes').innerHTML = atual === lista.length - 1
-      ? '<button class="botao botao--fantasma" data-recomecar>Ver de novo</button> <button class="botao botao--primario" data-finge="No protótipo nada é copiado: aqui a imagem iria para a área de transferência.">Copiar imagem</button>'
+      ? '<button class="botao botao--fantasma" data-recomecar>Ver de novo</button> <button class="botao botao--primario" data-finge="No protótipo nada é baixado: aqui a imagem seria gerada neste computador.">Baixar imagem</button>'
       : '';
   };
+  el.addEventListener('change', (e) => { if (e.target.id === 'deixar-serie') $('#serie-na-imagem').hidden = !e.target.checked; });
   el.addEventListener('click', (e) => {
     if (e.target.closest('[data-recomecar]')) return mostrar(0);
     const b = e.target.closest('[data-passo]');
@@ -82,6 +84,26 @@ function montarQuadros() {
 }
 
 /* ---------- Retrospectiva B ---------- */
+const tresBlocos = () => `<div class="poster-tres">
+    <div><h3>Idiomas</h3>${barras(D.idiomas)}</div>
+    <div><h3>Mais minerados</h3>${barras(D.titulos)}</div>
+    <div><h3>No Anki hoje · <span class="num">${fmt(D.cartoes)}</span> Cartões</h3>${pilhaAnki()}
+      <p style="margin:10px 0 0;font-size:12.5px"><b class="ouro num">${D.doEstudo.amadureceram}</b> amadureceram em ${D.ano} · <b class="num">${D.doEstudo.diasDeEstudo}</b> dias de estudo<br>${SELO_DAS_REVISOES}</p></div>
+  </div>`;
+
+function montarMes() {
+  const dias = ANO.dias.filter((dia) => dia.m === MES.indice);
+  $('#do-mes').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;--corte:var(--veio-surface)">${marca()}<span class="legenda">${MES.nome} de ${D.ano} · perfil de teste</span></div>
+    <h2>${MES.nome}: <span class="ouro num">${MES.frases}</span> Frases, seu melhor mês até aqui.</h2>
+    <div><div class="calor calor--mes" aria-label="O mês dia a dia">${dias.map((dia) => `<i class="n${dia.nivel}" title="dia ${dia.d}"></i>`).join('')}</div>
+      <p style="margin:10px 0 0"><b class="ouro num">${MES.diasAtivos}</b> dias com mineração · <b class="ouro num">${ANO.sequencia}</b> seguidos · melhor dia: ${D.melhorDia.quando}, <b class="num">${D.melhorDia.frases}</b> Frases</p></div>
+    <div class="mes-numeros"><span><b>${MES.termosNovos}</b>Termos novos</span><span><b>${MES.cartoes}</b>Cartões no Anki</span><span><b>${D.anki.maduro}</b>palavras Maduras hoje</span><span><b>${MES.amadureceram}</b>amadureceram no mês ${SELO_DAS_REVISOES}</span></div>
+    <p style="margin:0">Mais minerada: <b class="ouro">${MES.titulo[0]}</b>, <b class="num">${MES.titulo[1]}</b> Frases.</p>
+    <div class="poster-pe"><span class="mudo" style="font-size:12.5px">${MES.desde} A imagem nasce neste computador; nenhuma Frase vai nela.</span>
+      <button class="botao botao--primario" data-finge="No protótipo nada é baixado: aqui o mês viraria uma imagem.">Baixar imagem</button></div>`;
+}
+
 function montarPoster() {
   const inicio = (new Date(D.ano, 0, 1).getDay() + 6) % 7;
   const celulas = '<i class="v"></i>'.repeat(inicio) + ANO.dias.map((x) => `<i class="n${x.nivel}" title="${x.d} ${D.nomesDosMeses[x.m]}"></i>`).join('');
@@ -90,14 +112,10 @@ function montarPoster() {
     <h2>Em ${D.ano} você minerou <span class="ouro num">${fmt(D.frases)}</span> Frases em <span class="ouro num">${D.idiomas.length}</span> Idiomas.</h2>
     <div><div class="calor" aria-label="O ano dia a dia">${celulas}</div>
       <div class="calor-meses">${D.nomesDosMeses.map((m) => `<span>${m}</span>`).join('')}</div>
-      <p style="margin:10px 0 0"><b class="ouro num">${D.diasAtivos}</b> dias com mineração · maior sequência: <b class="ouro num">${ANO.sequencia}</b> dias (1 a 23 de novembro) · melhor mês: novembro, <b class="num">${D.meses[melhorMes]}</b> Frases</p></div>
-    <div class="poster-tres">
-      <div><h3>Idiomas</h3>${barras(D.idiomas)}</div>
-      <div><h3>De onde veio</h3>${barras(D.fontes)}</div>
-      <div><h3>No Anki hoje · <span class="num">${fmt(D.cartoes)}</span> Cartões</h3>${pilhaAnki()}</div>
-    </div>
-    <div class="poster-pe"><span class="mudo" style="font-size:12.5px">Só os números vão na imagem. Nenhuma Frase sua sai daqui.</span>
-      <button class="botao botao--primario" data-finge="No protótipo nada é copiado: aqui esta página viraria uma imagem.">Copiar imagem</button></div>`;
+      <p style="margin:10px 0 0"><b class="ouro num">${fmt(D.termosNovos)}</b> Termos novos · <b class="ouro num">${D.diasAtivos}</b> dias com mineração · maior sequência: <b class="ouro num">${ANO.sequencia}</b> dias (1 a 23 de novembro) · melhor mês: novembro, <b class="num">${D.meses[melhorMes]}</b> Frases</p></div>
+    ${tresBlocos()}
+    <div class="poster-pe"><span class="mudo" style="font-size:12.5px">${D.desde} A imagem nasce neste computador; nenhuma Frase vai nela.</span>
+      <button class="botao botao--primario" data-finge="No protótipo nada é baixado: aqui esta página viraria uma imagem.">Baixar imagem</button></div>`;
 }
 
 /* ---------- Retrospectiva C ---------- */
@@ -129,52 +147,55 @@ function montarCorte() {
       <rect width="${L}" height="${A}" fill="var(--rocha-2)"/>${fundo}
       <polygon class="veio-forma" points="${forma}"/>${porCima}
     </svg>
-    <div class="poster-tres">
-      <div><h3>Idiomas</h3>${barras(D.idiomas)}</div>
-      <div><h3>De onde veio</h3>${barras(D.fontes)}</div>
-      <div><h3>No Anki hoje · <span class="num">${fmt(D.cartoes)}</span> Cartões</h3>${pilhaAnki()}</div>
-    </div>
-    <div class="poster-pe"><span class="mudo" style="font-size:12.5px">Só os números vão na imagem. Nenhuma Frase sua sai daqui.</span>
-      <button class="botao botao--primario" data-finge="No protótipo nada é copiado: aqui o veio viraria uma imagem.">Copiar imagem</button></div>`;
+    ${tresBlocos()}
+    <div class="poster-pe"><span class="mudo" style="font-size:12.5px">${D.desde} A imagem nasce neste computador; nenhuma Frase vai nela.</span>
+      <button class="botao botao--primario" data-finge="No protótipo nada é baixado: aqui o veio viraria uma imagem.">Baixar imagem</button></div>`;
 }
 
 /* ---------- Relatório da semana ---------- */
-function montarPainel(el) {
-  const S = SEMANA, delta = S.frases - S.anterior, maiorDia = Math.max(...S.dias.map(([, n]) => n));
-  const diasAtivos = S.dias.filter(([, n]) => n > 0).length;
-  const enviar = `<button class="botao botao--primario" data-finge="No protótipo nada é enviado: aqui as ${S.semCartao} Frases iriam para o Envio ao Anki.">Enviar as ${S.semCartao} que faltam ao Anki</button>`;
-  const variantes = {
+function variantesDaSemana() {
+  const S = SEMANA, delta = S.frases - S.anterior;
+  const sugestao = `<span><b>Sugestão:</b> ${S.sugestao}</span>`;
+  const porIdioma = S.idiomas.map(([idioma, frases, cartoes, maduras]) => `<span class="chip">${idioma} · <b>${frases}</b> Frases · <b>${cartoes}</b> Cartões · <b>${maduras}</b> Maduras</span>`).join('');
+  return {
     1: `<div class="semana">
-        <div class="semana-cab"><span class="legenda">Sua semana · ${S.periodo}</span><button class="botao botao--fantasma" style="padding:2px 8px" data-ir="retro-a">Ver ${D.ano} inteiro</button></div>
-        <div class="semana-principal"><span class="grande">${S.frases}</span>
-          <span><span class="rotulo">Frases mineradas</span><br><span class="delta">▲ ${delta} a mais que na semana passada</span></span>
-          <div class="dias" aria-label="${diasAtivos} de 7 dias">${S.dias.map(([d, n]) => `<div class="dia${n ? '' : ' zero'}" title="${n} Frases"><i style="height:${n ? (n / maiorDia * 100).toFixed(0) : 0}%"></i>${d}</div>`).join('')}</div></div>
-        <div class="semana-idiomas">${S.idiomas.map(([i, n]) => `<span class="chip">${i} <b>${n}</b></span>`).join('')}<span class="chip">${diasAtivos} de 7 dias</span></div>
-        <div class="semana-pe"><span><b class="num">${S.cartoes}</b> viraram Cartão · <span class="mudo">custo da semana <span class="num">US$ ${S.custoDolar}</span> (<span class="num">R$ ${S.custoReal}</span>)</span></span>${enviar}</div>
+        <div class="semana-cab"><span class="legenda">Sua semana · ${S.periodo}</span><button class="botao botao--fantasma" style="padding:2px 8px" data-ir="retro-mes">Ver novembro inteiro</button></div>
+        <div class="semana-tres">
+          <span><b>${S.frases}</b>Frases mineradas<br><span class="delta">▲ ${delta} a mais que na semana passada</span></span>
+          <span><b>${S.cartoes}</b>Cartões chegaram ao Anki</span>
+          <span><b>${S.maduras}</b>palavras Maduras hoje</span></div>
+        <div class="semana-idiomas">${porIdioma}</div>
+        <div class="semana-pe">${sugestao}</div>
       </div>`,
-    2: `<div class="conversa" id="conversa">
+    2: `<div class="conversa">
         <div class="fala" style="--corte:var(--veio-bg)">${cristal(30)}<div class="balao"><span class="legenda" style="display:block;margin-bottom:4px">Sua semana · ${S.periodo}</span>
-          Semana boa: <b>${S.frases}</b> Frases, <b>${delta}</b> a mais que na passada. O russo <b>dobrou</b> (12, contra 6). Ficaram <b>${S.semCartao}</b> Frases sem virar Cartão.
-          <div style="margin-top:12px">${enviar}</div></div></div>
-        <div class="perguntas" id="perguntas">${Object.keys(RESPOSTAS_FIXAS).map((p) => `<button class="chip" data-pergunta="${p}">${p}</button>`).join('')}</div>
+          Semana boa: <b>${S.frases}</b> Frases, <b>${delta}</b> a mais que na passada. <b>${S.cartoes}</b> viraram Cartão no Anki, e você já tem <b>${S.maduras}</b> palavras Maduras.
+          <span style="display:block;margin-top:8px;font-size:13.5px">${sugestao}</span></div></div>
+        <div class="perguntas">${Object.keys(RESPOSTAS_FIXAS).map((p) => `<button class="chip" data-pergunta="${p}">${p}</button>`).join('')}</div>
       </div>`,
-    3: `<div class="faixa"><span class="legenda">Sua semana</span><span><b class="ouro num">${S.frases}</b> Frases <span class="delta">▲ ${delta}</span></span><span class="mudo">${diasAtivos} de 7 dias · ${S.semCartao} sem Cartão</span>
-        <button class="botao" data-finge="No protótipo nada é enviado.">Enviar as ${S.semCartao}</button><button class="botao botao--fantasma" style="margin-left:0;padding:6px 8px" aria-label="Fechar" data-fechar>✕</button></div>`,
+    3: `<div class="faixa"><span class="legenda">Sua semana</span><span><b class="ouro num">${S.frases}</b> Frases <span class="delta">▲ ${delta}</span></span><span><b class="num">${S.cartoes}</b> Cartões</span><span><b class="num">${S.maduras}</b> Maduras</span>
+        <button class="botao" data-finge="No protótipo: aqui abriria a sugestão da semana (${S.sugestao})">Ver a sugestão</button><button class="botao botao--fantasma" style="margin-left:0;padding:6px 8px" aria-label="Fechar" data-fechar>✕</button></div>`,
   };
+}
+
+function responderPergunta(painel, botao) {
+  const pergunta = botao.dataset.pergunta;
+  botao.remove();
+  $('.perguntas', painel).insertAdjacentHTML('beforebegin',
+    `<div class="fala fala--pessoa"><div class="balao">${pergunta}</div></div>
+     <div class="fala" style="--corte:var(--veio-bg)">${cristal(30)}<div class="balao">${RESPOSTAS_FIXAS[pergunta]}<span class="fixo">resposta fixa do protótipo, sem IA</span></div></div>`);
+}
+
+function montarPainel(el) {
   el.innerHTML = `<aside class="painel-lado" style="--corte:var(--veio-surface)"><div style="padding:0 6px 12px">${marca()}</div>
       <span class="item atual">Frases</span><span class="item">Conexão com o Anki</span><span class="item">Configurações</span></aside>
-    <div class="painel-corpo"><h1>Frases</h1>${variantes[el.dataset.variante]}
+    <div class="painel-corpo"><h1>Frases</h1>${variantesDaSemana()[el.dataset.variante]}
       ${FRASES_DE_TESTE.map(([f, de]) => `<div class="frase"><span>${f}</span><small>${de}</small></div>`).join('')}</div>`;
   el.addEventListener('click', (e) => {
-    const p = e.target.closest('[data-pergunta]');
-    if (p) {
-      const pergunta = p.dataset.pergunta;
-      p.remove();
-      $('#perguntas', el).insertAdjacentHTML('beforebegin',
-        `<div class="fala fala--pessoa"><div class="balao">${pergunta}</div></div>
-         <div class="fala" style="--corte:var(--veio-bg)">${cristal(30)}<div class="balao">${RESPOSTAS_FIXAS[pergunta]}<span class="fixo">resposta fixa do protótipo, sem IA</span></div></div>`);
-    }
-    if (e.target.closest('[data-fechar]')) e.target.closest('.faixa').remove();
+    const pergunta = e.target.closest('[data-pergunta]');
+    if (pergunta) responderPergunta(el, pergunta);
+    const fechar = e.target.closest('[data-fechar]');
+    if (fechar) fechar.closest('.faixa').remove();
     const ir = e.target.closest('[data-ir]');
     if (ir) abrir(ir.dataset.ir);
   });
@@ -188,6 +209,7 @@ function abrir(id) {
   if (location.hash.slice(1) !== id) history.replaceState(null, '', '#' + id);
   if (id === 'retro-a') { if (mostrarQuadro) mostrarQuadro(0); else montarQuadros(); }
   if (id === 'retro-b') montarPoster();
+  if (id === 'retro-mes') montarMes();
   if (id === 'retro-c') montarCorte();
 }
 document.querySelectorAll('.proto-aba[data-tela]').forEach((b) => b.addEventListener('click', () => abrir(b.dataset.tela)));
