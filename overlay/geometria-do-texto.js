@@ -16,12 +16,16 @@
     const pedacos = [];
     const andador = document.createTreeWalker(comum, NodeFilter.SHOW_TEXT);
     for (let no = andador.nextNode(); no; no = andador.nextNode()) {
-      if (!faixa.intersectsNode(no)) continue;
-      const inicio = no === faixa.startContainer ? faixa.startOffset : 0;
-      const fim = no === faixa.endContainer ? faixa.endOffset : no.length;
-      if (fim > inicio) pedacos.push({ no, inicio, fim });
+      const pedaco = faixa.intersectsNode(no) && pedacoDoNo(faixa, no);
+      if (pedaco) pedacos.push(pedaco);
     }
     return pedacos;
+  }
+
+  function pedacoDoNo(faixa, no) {
+    const inicio = no === faixa.startContainer ? faixa.startOffset : 0;
+    const fim = no === faixa.endContainer ? faixa.endOffset : no.length;
+    return fim > inicio ? { no, inicio, fim } : null;
   }
 
   function retangulos(no, inicio, fim) {
@@ -34,18 +38,24 @@
   function juntarPorLinha(caixas) {
     const linhasDoTexto = [];
     for (const r of caixas) {
-      const mesma = linhasDoTexto.find(l => r.top < l.bottom - l.height / 2 && r.bottom > l.top + l.height / 2);
-      if (!mesma) {
-        linhasDoTexto.push({ left: r.left, right: r.right, top: r.top, bottom: r.bottom, height: r.height });
-        continue;
-      }
-      mesma.left = Math.min(mesma.left, r.left);
-      mesma.right = Math.max(mesma.right, r.right);
-      mesma.top = Math.min(mesma.top, r.top);
-      mesma.bottom = Math.max(mesma.bottom, r.bottom);
-      mesma.height = mesma.bottom - mesma.top;
+      const mesma = linhasDoTexto.find(linha => naMesmaLinha(linha, r));
+      if (mesma) estenderALinha(mesma, r);
+      else linhasDoTexto.push({ left: r.left, right: r.right, top: r.top, bottom: r.bottom, height: r.height });
     }
     return linhasDoTexto.sort((a, b) => a.top - b.top || a.left - b.left);
+  }
+
+  function naMesmaLinha(linha, r) {
+    const meio = linha.height / 2;
+    return r.top < linha.bottom - meio && r.bottom > linha.top + meio;
+  }
+
+  function estenderALinha(linha, r) {
+    linha.left = Math.min(linha.left, r.left);
+    linha.right = Math.max(linha.right, r.right);
+    linha.top = Math.min(linha.top, r.top);
+    linha.bottom = Math.max(linha.bottom, r.bottom);
+    linha.height = linha.bottom - linha.top;
   }
 
   function grifosDasPalavras(pedacos, palavras) {
@@ -57,11 +67,15 @@
       if (achada < 0) continue;
       const inicio = cursor + achada;
       const fim = inicio + palavra.length;
-      if (letraEm(texto, inicio - 1) || letraEm(texto, fim)) continue;
+      if (!palavraInteira(texto, inicio, fim)) continue;
       cursor = fim;
       caixas.push(...retangulosDoTrecho(pedacos, inicio, fim));
     }
     return caixas;
+  }
+
+  function palavraInteira(texto, inicio, fim) {
+    return !letraEm(texto, inicio - 1) && !letraEm(texto, fim);
   }
 
   function letraEm(texto, posicao) {

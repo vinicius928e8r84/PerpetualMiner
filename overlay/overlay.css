@@ -534,9 +534,10 @@
   display: inline-flex;
 }
 
-.pm--sem-suporte .pm-botao,
-.pm--sem-suporte .pm-fixo,
-.pm--sem-suporte .pm-pilula--livre .pm-sem-suporte,
+.pm--sem-suporte .pm-pilula:not(.pm-pilula--aberta) .pm-botao,
+.pm--sem-suporte .pm-pilula:not(.pm-pilula--aberta) .pm-fixo,
+.pm-pilula--aberta .pm-sem-suporte,
+.pm-pilula--livre .pm-sem-suporte,
 .pm--relatando .pm-sem-suporte {
   display: none;
 }
