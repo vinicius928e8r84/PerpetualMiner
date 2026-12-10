@@ -62,8 +62,10 @@ function overlayDaPagina(pagina, { haBotao, falhaNaTela }) {
 }
 
 const ATALHOS_DA_PAGINA = {
-  ATALHOS_PADRAO: { legenda: null, selecao: null },
+  ACOES: { LEGENDA: 'legenda', SELECAO: 'selecao', REPORTAR: 'reportar' },
+  ATALHOS_PADRAO: { legenda: null, selecao: null, reportar: null },
   acompanharAtalhos: () => undefined,
+  ouvirOAtalho: () => undefined,
   rotuloDoAtalho: () => '',
   correspondeAoAtalho: () => false,
   digitandoNumCampo: () => false,
