@@ -13,7 +13,7 @@ A regra `indice-de-arquivos` exige uma linha, aqui ou em `extensao.md`, para cad
 | `scripts/gerar-catalogo-da-voz.js`, `scripts/conferir-voz.js`, `scripts/voz-do-catalogo.js` | Generates and checks the derived copies of the Voice catalog. |
 | `scripts/yaml-de-workflow.js` | Reads workflow YAML for the CI tests. |
 | `scripts/ci/` | The code the workflows run: required checks, the green commit, the PR body checks (and the sensitive paths that make a PR ALTA), the lint and dependency audit of what a change adds, the test selection. |
-| `scripts/prova/` | The real-proof scripts: one script per PR in `roteiros/` (`<n>-conduzir.js` and its `<n>.md`), and `lote.js`, which builds a batch branch from several PRs, runs their scripts on it and records the proof on each PR ([prova-em-lote.md](../prova-em-lote.md)). |
+| `scripts/prova/` | The real-proof scripts: one script per PR in `roteiros/` (`<n>-conduzir.js` and its `<n>.md`), and `lote.js`, which builds a batch branch from several PRs, runs their scripts on it and records the proof on each PR ([prova-em-lote.md](../prova-em-lote.md)), and `carga.js`, the weight of a proof on the host (the limiter, `nice -n 10` by default, and 1 Playwright worker when the 1-minute load is above the number of cores), read by `lote.js` and by the `drive.sh` of the verify-perpetualminer skill. |
 | `scripts/ganchos/` | The size limit hook (`scripts/ganchos/LEIA-ME.md`). |
 | `scripts/regras/` | The review rules a script can check, one file per rule (the secret, personal-data, binary and debug locks among them), with the baseline and the proofs (`node scripts/regras/verificar.js --help`). |
 | `scripts/qualidade/`, `.qlty/qlty.toml` | The second, informative opinion on Code Health. |
