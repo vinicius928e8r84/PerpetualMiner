@@ -34,6 +34,9 @@
   };
   const ADIVINHADO = 'inglês · Intermediário · explicação em português';
   const MARCA = '<img class="veio-marca" src="../../../veio/icones/icone.svg" alt="PerpetualMiner">';
+  // A pesquisa #1046 diz que a loja pede o aceite dentro da extensão antes do primeiro envio:
+  // aqui ele é uma linha junto do primeiro gesto, e não uma tela a mais.
+  const ACEITE = '<small class="aceite">Ao clicar, a frase vai para a IA do PerpetualMiner. <u>Saiba mais</u></small>';
 
   const estado = { variante: 'A', passo: 0, termo: 'lighthouse', estilo: 'padrao', semFoto: false, anterior: null };
   const palco = document.getElementById('palco');
@@ -198,7 +201,7 @@
     loja,
     () => janela('Vídeo de teste', 'video-de-teste.example/watch', '0:08', video({
       legendaClicavel: true,
-      extra: `<div class="ilha">${MARCA}<span>Clique numa palavra que você não conhece</span></div>`,
+      extra: `<div class="ilha">${MARCA}<span>Clique numa palavra que você não conhece${ACEITE}</span></div>`,
     })),
     () => janela('Vídeo de teste', 'video-de-teste.example/watch', '0:15', video({
       parado: true,
@@ -229,6 +232,7 @@
           <button type="button" class="veio-botao veio-botao--contorno" data-frase="lighthouse">${fraseDe('lighthouse')}</button>
           <button type="button" class="veio-botao veio-botao--contorno" data-frase="umbrella">${fraseDe('umbrella')}</button>
         </div>
+        ${ACEITE}
       </div></div>
     </div>`),
     () => janela('PerpetualMiner', 'PerpetualMiner › Boas-vindas', '0:14', `<div class="conversa">
@@ -264,7 +268,7 @@
     },
     () => janela('Vídeo de teste', 'video-de-teste.example/watch', '0:20', video({
       legendaClicavel: true,
-      extra: `<div class="ilha ilha--topo">${MARCA}<span>Clique numa palavra da legenda</span></div>`,
+      extra: `<div class="ilha ilha--topo">${MARCA}<span>Clique numa palavra da legenda${ACEITE}</span></div>`,
     })),
     () => janela('Vídeo de teste', 'video-de-teste.example/watch', '0:28', video({
       parado: true,

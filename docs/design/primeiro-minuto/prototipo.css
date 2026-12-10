@@ -138,7 +138,8 @@ body {
   animation: subir var(--veio-mov-porta) var(--veio-curva-saida) both;
 }
 .ilha .veio-marca { width: 26px; height: 26px; }
-.ilha small { color: var(--veio-muted); font-size: var(--veio-tam-apoio); font-weight: 600; }
+.aceite { display: block; margin-top: 2px; color: var(--veio-muted); font-size: var(--veio-tam-legenda); font-weight: 600; }
+.ilha { border-radius: var(--veio-raio-selecao); }
 .ilha--canto { left: auto; right: 18px; bottom: 60px; transform: none; }
 .ilha--topo { bottom: auto; top: 18px; }
 @keyframes subir { from { opacity: 0; translate: 0 12px; } }
