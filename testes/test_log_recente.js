@@ -117,6 +117,7 @@ const vazio = () => ({ erros: [], trilha: [] });
       { tipo: 'tela', codigo: 'painel/frases', quando: 58 * SEGUNDO },
       { tipo: 'acao', codigo: 'MINERAR falhou', quando: 92 * SEGUNDO },
       { tipo: 'mensagem', codigo: 'MIN-03', quando: 92 * SEGUNDO },
+      { tipo: 'acao', codigo: 'CAPTURAR_A_TELA falhou', quando: 94 * SEGUNDO },
       { tipo: 'tela', codigo: 'https://site.com/segredo', quando: 95 * SEGUNDO },
       { tipo: 'acao', codigo: 'APAGAR_TUDO ok', quando: 95 * SEGUNDO },
     ],
@@ -129,6 +130,7 @@ const vazio = () => ({ erros: [], trilha: [] });
     { ha: 42, tipo: 'tela', codigo: 'painel/frases' },
     { ha: 8, tipo: 'acao', codigo: 'MINERAR', resultado: 'falhou' },
     { ha: 8, tipo: 'mensagem', codigo: 'MIN-03' },
+    { ha: 6, tipo: 'acao', codigo: 'CAPTURAR_A_TELA', resultado: 'falhou' },
   ]);
   assert.doesNotMatch(JSON.stringify(noFio.publico), /falhou em|exemplo|site\.com/, 'nenhuma mensagem na parte pública');
   assert.deepStrictEqual(noFio.privado, { mensagensDosErros: ['falhou em com'] });

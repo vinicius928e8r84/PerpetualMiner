@@ -117,4 +117,19 @@ assert.strictEqual(montar({ ambiente: { ...AMBIENTE, idioma: 'ana@example.com', 
 for (const tela of RelatoMontagem.AREAS) assert.strictEqual(montar({ origem: { tela, por: 'lugar-fixo' } }).publico.tela, tela);
 assert(RelatoMontagem.CHAVES_DO_ARMAZENAMENTO.every(chave => !['frases', 'pm_user_info_completo', 'pm_firebase_auth', 'pm_anki_baralhos', 'pm_anki_vocabulario'].includes(chave)), 'o que nunca se lê não está na lista de leitura');
 
-console.log('ok: o relato leva só a lista fechada e nada do que é pessoal');
+const CAPTURA = `data:image/jpeg;base64,/9j/${'A'.repeat(4000)}`;
+const comCaptura = montar({ captura: CAPTURA });
+assert.strictEqual(comCaptura.privado.captura, CAPTURA, 'a captura da tela vai na parte privada');
+assert.doesNotMatch(JSON.stringify(comCaptura.publico), /captura|base64/, 'e nunca na pública');
+assert.strictEqual('captura' in montar().privado, false, 'sem captura, o relato sai sem o campo');
+const MAIS_QUE_O_WORKER_ACEITA = `data:image/jpeg;base64,${'A'.repeat(Math.ceil((2 * 1024 * 1024 + 1) / 3) * 4)}`;
+for (const invalida of ['data:image/png;base64,iVBORw0KGgo=', 'data:image/jpeg;base64,<script>', 'https://exemplo.com/a.jpg', 42, MAIS_QUE_O_WORKER_ACEITA]) {
+  assert.strictEqual('captura' in montar({ captura: invalida }).privado, false, `a captura fora do formato não sai: ${String(invalida).slice(0, 30)}`);
+}
+
+Promise.all([import('../relato/worker/src/validar.mjs'), import('../relato/worker/src/esquema.mjs')]).then(([{ validar }, { ESQUEMA_DO_RELATO }]) => {
+  const noFio = JSON.parse(JSON.stringify(montar({ captura: CAPTURA })));
+  const { mime, base64 } = validar(noFio, ESQUEMA_DO_RELATO).privado.captura;
+  assert.ok(mime === 'image/jpeg' && `data:${mime};base64,${base64}` === CAPTURA, 'o Worker aceita a captura como ela sai da montagem');
+  console.log('ok: o relato leva só a lista fechada e nada do que é pessoal');
+}).catch(falha => { console.error(falha); process.exit(1); });
