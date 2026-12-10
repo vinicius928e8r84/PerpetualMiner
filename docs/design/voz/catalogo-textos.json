@@ -1002,5 +1002,11 @@
   "REL-05.guardados": "{n} {n|relato guardado|relatos guardados}",
   "REL-05.tentarAgora": "Tentar agora",
   "REL-06.reportar": "Reportar",
-  "REL-06.fraseErrada": "Frase errada? Reportar"
+  "REL-06.fraseErrada": "Frase errada? Reportar",
+  "REL-07.nome": "Site sem suporte · Enviar como bug",
+  "REL-07.titulo": "Enviar como bug",
+  "REL-07.inicioDaDescricao": "Site sem suporte. ",
+  "REL-07.aviso": "Este site ainda não tem suporte.",
+  "REL-07.apoio": "Mande como bug e a gente olha.",
+  "REL-07.enviar": "Enviar como bug"
 }

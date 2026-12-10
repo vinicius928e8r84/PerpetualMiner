@@ -13,9 +13,10 @@
     return botao;
   }
 
-  function campoDoRelato({ rotuloDoCampo, dicaDoCampo }, documento) {
+  function campoDoRelato({ rotuloDoCampo, dicaDoCampo, inicioDaDescricao = '' }, documento) {
     const campo = criar('textarea', 'veio-campo relato__campo', null, documento);
     campo.rows = LINHAS_DO_CAMPO;
+    campo.value = inicioDaDescricao;
     campo.placeholder = dicaDoCampo;
     campo.setAttribute('aria-label', rotuloDoCampo);
     campo.dataset.focoSeguro = '';
@@ -100,5 +101,11 @@
     entendi: textoDaVoz('REL-03.entendi'),
   });
 
-  raiz.CaixinhaDeRelato = Object.freeze({ abrir: abrirCaixinhaDeRelato, textosDaVoz });
+  const textosDoSiteSemSuporte = textoDaVoz => ({
+    ...textosDaVoz(textoDaVoz),
+    titulo: textoDaVoz('REL-07.titulo'),
+    inicioDaDescricao: textoDaVoz('REL-07.inicioDaDescricao'),
+  });
+
+  raiz.CaixinhaDeRelato = Object.freeze({ abrir: abrirCaixinhaDeRelato, textosDaVoz, textosDoSiteSemSuporte });
 })(globalThis.PerpetualMiner = globalThis.PerpetualMiner || {});
