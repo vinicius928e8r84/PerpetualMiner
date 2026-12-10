@@ -7,16 +7,21 @@
   <script src="../veio/tema.js"></script>
   <link rel="stylesheet" href="../veio/componentes.css">
   <link rel="stylesheet" href="../veio/componentes-formulario.css">
+  <link rel="stylesheet" href="../veio/caixinha-de-relato.css">
   <link rel="stylesheet" href="popup.css">
+  <link rel="stylesheet" href="popup-relato.css">
 </head>
 <body>
 
   <header class="popup-cabecalho">
     <img class="veio-marca" src="../veio/icones/icone.svg" width="30" height="30" alt="PerpetualMiner">
     <span class="veio-nome popup-nome" aria-hidden="true">Perpetual<b>Miner</b><span class="veio-cursor"></span></span>
+    <button type="button" class="relato-fixo--popup" id="relato-abrir" aria-describedby="relatos-guardados-texto"><span class="relato-selo" id="relato-selo" aria-hidden="true" hidden></span></button>
   </header>
 
   <main class="popup-corpo">
+
+    <p class="popup-nota popup-relatos-guardados" id="relatos-guardados" hidden><span id="relatos-guardados-texto"></span><button type="button" class="veio-botao veio-botao--link" id="relatos-tentar-agora"></button></p>
 
     <button type="button" class="popup-lembrete" id="lembrete" hidden>
       <span class="popup-lembrete__anel" id="lembrete-anel"></span>
@@ -59,8 +64,10 @@
   <script src="../lib/voz/catalogo-anki.js"></script>
   <script src="../lib/voz/catalogo-boas-vindas.js"></script>
   <script src="../lib/voz/catalogo-envio.js"></script>
+  <script src="../lib/voz/catalogo-relato.js"></script>
   <script src="../lib/voz/texto.js"></script>
   <script src="../veio/componentes.js"></script>
+  <script src="../veio/caixinha-de-relato.js"></script>
   <script src="../lib/idioma.js"></script>
   <script src="../lib/mineracao.js"></script>
   <script src="../lib/mineracao-do-dia.js"></script>
@@ -75,6 +82,13 @@
   <script src="../lib/abrir-o-anki.js"></script>
   <script src="../lib/configuracao.js"></script>
   <script src="../lib/contexto.js"></script>
+  <script src="../lib/relato-filtro.js"></script>
+  <script src="../lib/relato-gravado.js"></script>
+  <script src="../lib/relato-envio.js"></script>
+  <script src="../lib/relato-fila.js"></script>
+  <script src="../lib/relato-do-log.js"></script>
+  <script src="../lib/relato-montagem.js"></script>
   <script src="popup.js"></script>
+  <script src="popup-relato.js"></script>
 </body>
 </html>
