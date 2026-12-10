@@ -218,4 +218,5 @@ $('#trocar-tema').addEventListener('click', (e) => {
   e.currentTarget.textContent = claro ? 'Tema escuro' : 'Tema claro';
 });
 document.querySelectorAll('.painel').forEach(montarPainel);
+window.addEventListener('hashchange', () => abrir(location.hash.slice(1)));
 abrir(location.hash.slice(1) || 'retro-a');

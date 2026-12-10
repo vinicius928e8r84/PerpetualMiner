@@ -35,7 +35,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .proto-tema{margin-left:auto}
 .proto-nota{max-width:860px;margin:14px auto 0;padding:0 20px;color:var(--veio-muted);font-size:12.5px}
 .proto-nota b{color:var(--veio-text)}
-.tela{display:none;padding:18px 20px 60px}
+.tela{display:none;padding:18px 20px 60px;scroll-margin-top:100vh}
 .tela.ativa{display:block}
 .palco{display:flex;justify-content:center;margin-top:16px}
 .selo-dado{display:inline-block;font-size:10.5px;font-weight:700;border:1px dashed var(--veio-info);color:var(--veio-info);border-radius:var(--raio-pilula);padding:1px 8px;vertical-align:middle}
