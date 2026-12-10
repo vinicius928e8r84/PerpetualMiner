@@ -1,16 +1,167 @@
 {
-  "aviso": "Lista curta da pesquisa #1040 (docs/pesquisas/custo-texto-do-cartao.md, branch research/texto-barato). Preços em US$ por 1M de tokens, lidos em 2026-12-10. 'escrita' é o multiplicador que o primeiro pedido paga para gravar a instrução no cache. O campo 'modelo_na_api' é o nome que a pesquisa usa: confira na página do fornecedor antes de ligar.",
-  "cambio_brl_por_usd": 5.5,
-  "aviso_do_cambio": "Câmbio suposto, só para mostrar em real; troque pelo do dia.",
+  "aviso": "Tudo pelo OpenRouter (#1042). Lista curta da pesquisa #1040, com o id e o preço que o catálogo público do OpenRouter (openrouter.ai/api/v1/models) mostrava em 2026-12-10. Preços em US$ por 1M de tokens: entrada, saída, leitura do cache e escrita no cache (null = o catálogo não lista). Nenhum destes ids foi chamado ainda: o catálogo é público e não pede chave.",
+  "endereco": "https://openrouter.ai/api/v1",
+  "variavel_da_chave": "OPENROUTER_API_KEY",
+  "cambio_brl_por_usd": 5.71,
+  "aviso_do_cambio": "Câmbio do BCE de 2026-12-10, o mesmo da #1036 e da #1042.",
   "modelos": [
-    {"id": "gpt-4o", "nome": "gpt-4o (hoje)", "base": true, "forma": "openai", "url": "https://api.openai.com/v1", "modelo_na_api": "gpt-4o", "chave": "OPENAI_API_KEY", "entrada": 2.5, "cache": 1.25, "escrita": 1.0, "saida": 10.0, "nota": "linha de base; sai do ar em 14/01/2027; cache automático sem promessa"},
-    {"id": "qwen3.7-flash", "nome": "qwen3.7-flash", "forma": "openai", "url": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1", "modelo_na_api": "qwen3.7-flash", "chave": "DASHSCOPE_API_KEY", "entrada": 0.03, "cache": 0.006, "escrita": 1.0, "saida": 0.13, "extra": {"enable_thinking": false}, "nota": "o mais barato com cache"},
-    {"id": "deepseek-v4-flash-deepinfra", "nome": "DeepSeek-V4-Flash-0731 (DeepInfra)", "forma": "openai", "url": "https://api.deepinfra.com/v1/openai", "modelo_na_api": "deepseek-ai/DeepSeek-V4-Flash-0731", "chave": "DEEPINFRA_API_KEY", "entrada": 0.06, "cache": 0.015, "escrita": 1.0, "saida": 0.18, "nota": "modelo aberto em terceiro"},
-    {"id": "seed-2-0-mini-flex", "nome": "seed-2-0-mini Flex", "forma": "openai", "url": "https://ark.ap-southeast.bytepluses.com/api/v3", "modelo_na_api": "seed-2-0-mini", "chave": "ARK_API_KEY", "entrada": 0.05, "cache": 0.02, "escrita": 1.0, "saida": 0.2, "extra": {"service_tier": "flex"}, "nota": "chinês, online pela metade; latência do Flex não conferida"},
-    {"id": "glm-4.7-flashx", "nome": "GLM-4.7-FlashX", "forma": "openai", "url": "https://api.z.ai/api/paas/v4", "modelo_na_api": "glm-4.7-flashx", "chave": "ZAI_API_KEY", "entrada": 0.07, "cache": 0.01, "escrita": 1.0, "saida": 0.4, "nota": "chinês, barato, com cache"},
-    {"id": "gpt-6-luna", "nome": "gpt-6-luna", "forma": "openai", "url": "https://api.openai.com/v1", "modelo_na_api": "gpt-6-luna", "chave": "OPENAI_API_KEY", "entrada": 0.1, "cache": 0.01, "escrita": 1.25, "saida": 0.5, "extra": {"reasoning_effort": "none"}, "sem_temperature": true, "nota": "substituto oficial do gpt-4o; não se sabe se aceita temperature"},
-    {"id": "claude-haiku-5-5", "nome": "Claude Haiku 5.5", "forma": "anthropic", "url": "https://api.anthropic.com/v1", "modelo_na_api": "claude-haiku-5-5", "chave": "ANTHROPIC_API_KEY", "entrada": 0.1, "cache": 0.01, "escrita": 1.25, "saida": 0.5, "nota": "outro fornecedor ocidental; cache a partir de 512 tokens"},
-    {"id": "deepseek-flash", "nome": "deepseek-flash (V4.1), fora do pico", "forma": "openai", "url": "https://api.deepseek.com", "modelo_na_api": "deepseek-flash", "chave": "DEEPSEEK_API_KEY", "entrada": 0.15, "cache": 0.003, "escrita": 1.0, "saida": 0.6, "extra": {"thinking": {"type": "disabled"}}, "nota": "no pico (22h–01h e 03h–07h de Brasília, dias úteis) custa o dobro; o cache só pega do 2º ou 3º pedido"},
-    {"id": "gemma-4-26b-deepinfra", "nome": "Gemma 4 26B-A4B (DeepInfra)", "forma": "openai", "url": "https://api.deepinfra.com/v1/openai", "modelo_na_api": "google/gemma-4-26B-A4B-it", "chave": "DEEPINFRA_API_KEY", "entrada": 0.07, "cache": null, "escrita": 1.0, "saida": 0.34, "nota": "segundo modelo aberto; sem cache"}
-  ]
+    {
+      "id": "gpt-4o",
+      "nome": "gpt-4o (hoje)",
+      "base": true,
+      "modelo_na_api": "openai/gpt-4o",
+      "entrada": 2.5,
+      "saida": 10.0,
+      "cache": 1.25,
+      "escrita": null,
+      "minimo_do_cache": 1024,
+      "temperature": true,
+      "raciocinio": null,
+      "cache_explicito": false,
+      "nota": "linha de base; sai do ar em 14/01/2027; não tem raciocínio"
+    },
+    {
+      "id": "qwen3.7-flash",
+      "nome": "qwen3.7-flash",
+      "modelo_na_api": "qwen/qwen3.7-flash",
+      "entrada": 0.03,
+      "saida": 0.13,
+      "cache": 0.006,
+      "escrita": 0.038,
+      "minimo_do_cache": 1024,
+      "temperature": true,
+      "raciocinio": {
+        "enabled": false
+      },
+      "cache_explicito": true,
+      "nota": "o mais barato; o cache pede a marca cache_control, como na Anthropic (não conferido com chamada real)"
+    },
+    {
+      "id": "deepseek-v4-flash",
+      "nome": "DeepSeek V4 Flash 0731",
+      "modelo_na_api": "deepseek/deepseek-v4-flash-0731",
+      "entrada": 0.06,
+      "saida": 0.18,
+      "cache": 0.015,
+      "escrita": null,
+      "minimo_do_cache": 1024,
+      "temperature": true,
+      "raciocinio": {
+        "effort": "none"
+      },
+      "cache_explicito": false,
+      "nota": "modelo aberto; raciocínio ligado de fábrica, aqui desligado"
+    },
+    {
+      "id": "seed-2.0-mini",
+      "nome": "seed-2.0-mini",
+      "modelo_na_api": "bytedance-seed/seed-2.0-mini",
+      "entrada": 0.1,
+      "saida": 0.4,
+      "cache": null,
+      "escrita": null,
+      "minimo_do_cache": null,
+      "temperature": true,
+      "raciocinio": {
+        "effort": "none"
+      },
+      "cache_explicito": false,
+      "nota": "preço cheio: o Flex da BytePlus não existe no OpenRouter (#1042); sem cache no catálogo"
+    },
+    {
+      "id": "glm-4.7-flash",
+      "nome": "GLM-4.7-Flash",
+      "modelo_na_api": "z-ai/glm-4.7-flash",
+      "entrada": 0.0605,
+      "saida": 0.4,
+      "cache": null,
+      "escrita": null,
+      "minimo_do_cache": null,
+      "temperature": true,
+      "raciocinio": {
+        "enabled": false
+      },
+      "cache_explicito": false,
+      "nota": "o OpenRouter não tem o FlashX da pesquisa; este é o Flash, quase ao mesmo preço; sem cache no catálogo"
+    },
+    {
+      "id": "gpt-6-luna",
+      "nome": "gpt-6-luna",
+      "substituto": true,
+      "modelo_na_api": "openai/gpt-6-luna",
+      "entrada": 0.1,
+      "saida": 0.5,
+      "cache": 0.01,
+      "escrita": 0.125,
+      "minimo_do_cache": 1024,
+      "temperature": false,
+      "raciocinio": {
+        "effort": "none"
+      },
+      "cache_explicito": false,
+      "nota": "substituto oficial do gpt-4o: fica se nenhum barato passar (#1041); não aceita temperature"
+    },
+    {
+      "id": "claude-haiku-5.5",
+      "nome": "Claude Haiku 5.5",
+      "modelo_na_api": "anthropic/claude-haiku-5.5",
+      "entrada": 0.1,
+      "saida": 0.5,
+      "cache": 0.01,
+      "escrita": 0.125,
+      "minimo_do_cache": 512,
+      "temperature": false,
+      "raciocinio": {
+        "effort": "none"
+      },
+      "cache_explicito": true,
+      "nota": "não aceita temperature; cache a partir de 512 tokens, com a marca cache_control"
+    },
+    {
+      "id": "deepseek-v4.1-flash",
+      "nome": "DeepSeek V4.1 Flash",
+      "modelo_na_api": "deepseek/deepseek-v4.1-flash",
+      "entrada": 0.12,
+      "saida": 0.48,
+      "cache": 0.0024,
+      "escrita": null,
+      "minimo_do_cache": 1024,
+      "temperature": true,
+      "raciocinio": {
+        "effort": "none"
+      },
+      "cache_explicito": false,
+      "nota": "sem o desconto fora do pico da DeepSeek, que o OpenRouter não tem (#1042)"
+    },
+    {
+      "id": "gemma-4-26b",
+      "nome": "Gemma 4 26B-A4B",
+      "modelo_na_api": "google/gemma-4-26b-a4b-it",
+      "entrada": 0.0765,
+      "saida": 0.2295,
+      "cache": 0.03825,
+      "escrita": null,
+      "minimo_do_cache": 1024,
+      "temperature": true,
+      "raciocinio": null,
+      "cache_explicito": false,
+      "nota": "segundo modelo aberto; raciocínio desligado de fábrica"
+    }
+  ],
+  "juiz_forte": {
+    "id": "grok-4.7",
+    "nome": "Grok 4.7 (juiz forte)",
+    "modelo_na_api": "x-ai/grok-4.7",
+    "entrada": 2.0,
+    "saida": 6.0,
+    "cache": 0.5,
+    "escrita": null,
+    "minimo_do_cache": 1024,
+    "temperature": true,
+    "raciocinio": {
+      "effort": "low"
+    },
+    "cache_explicito": false,
+    "nota": "escolha provisória do chief, a mesma nos três benchmarks (#1043, #1044, #1045); o dono pode trocar aqui. É de outra família que todos os candidatos (#1041); o raciocínio não desliga, fica no mínimo. Alternativa: mistralai/mistral-large-4-0 (US$ 0,7 / 2,1)"
+  }
 }
