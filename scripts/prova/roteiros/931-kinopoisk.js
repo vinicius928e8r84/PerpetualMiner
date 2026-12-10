@@ -5,6 +5,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const readline = require('readline');
+const { parseArgs } = require('util');
 
 const raiz = path.join(__dirname, '..', '..', '..');
 const { chromium } = require(path.join(raiz, 'e2e', 'node_modules', '@playwright', 'test'));
@@ -27,16 +28,15 @@ const info = texto => console.log(`info: ${texto}`);
 const esperar = ms => new Promise(fim => setTimeout(fim, ms));
 const emUmaLinha = texto => texto.replace(/\s*\n\s*/g, ' ').trim();
 
+const OPCOES = { proxy: { type: 'string' }, titulo: { type: 'string' }, ensaio: { type: 'boolean', default: false } };
+
 function lerArgumentos(argv) {
-  const opcoes = { evidencias: null, proxy: null, titulo: null, ensaio: false };
-  for (let i = 0; i < argv.length; i++) {
-    const comValor = (argv[i] === '--proxy' || argv[i] === '--titulo') && argv[i + 1] !== undefined;
-    if (argv[i] === '--ensaio') opcoes.ensaio = true;
-    else if (comValor) opcoes[argv[i].slice(2)] = argv[++i];
-    else if (!argv[i].startsWith('--') && !opcoes.evidencias) opcoes.evidencias = argv[i];
-    else throw new Error(`opção desconhecida ou sem valor: ${argv[i]}\n\n${AJUDA}`);
+  try {
+    const { values, positionals } = parseArgs({ args: argv, options: OPCOES, allowPositionals: true });
+    return { ...values, evidencias: positionals[0] || null };
+  } catch (erro) {
+    throw new Error(`${erro.message}\n\n${AJUDA}`);
   }
-  return opcoes;
 }
 
 function abrirOChromium(pasta, proxy) {
