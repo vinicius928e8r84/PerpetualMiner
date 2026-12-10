@@ -135,7 +135,7 @@ function estadoConcluido(envio, conclusao, agora) {
     failedPhraseIds: desfecho.falhou,
     duplicatePhraseIds: [...new Set([...envio.state.duplicatePhraseIds, ...conclusao.duplicadas])],
     cards: cartoesDoDesfecho(envio, desfecho, conclusao),
-    lastError: status === 'completed' ? null : (conclusao.erro || FALHA_NO_ANKI),
+    lastError: status === 'completed' ? null : (conclusao.erro || conclusao.erroDoCartao || FALHA_NO_ANKI),
     waiting: undefined,
     ankiError: conclusao.ankiError,
     updatedAt: agora,
@@ -311,10 +311,10 @@ function criarRotasDoEnvio({ estado, modelo }) {
       mudou(envio);
     },
 
-    concluirEnvio(jobId, { duplicadas = [], falhas = [], erro, ankiError = null, termos = {} } = {}) {
+    concluirEnvio(jobId, { duplicadas = [], falhas = [], erro, erroDoCartao, ankiError = null, termos = {} } = {}) {
       const envio = acharEnvio(jobId);
       if (envio.state.status === 'queued') comecou(envio, 'generate_cards');
-      envio.state = estadoConcluido(envio, { duplicadas, falhas, erro, ankiError, termos }, agora());
+      envio.state = estadoConcluido(envio, { duplicadas, falhas, erro, erroDoCartao, ankiError, termos }, agora());
       mudou(envio);
     },
   };
