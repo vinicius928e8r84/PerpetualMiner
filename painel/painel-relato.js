@@ -1,7 +1,7 @@
 'use strict';
 
 (function (raiz) {
-  const { textoDaVoz, Atalhos, Veio, CaixinhaDeRelato, RelatoGravado, RelatoMontagem, RelatoDaFrase, RelatoEnvio, RelatoFila, Shell, Conta, ConexaoAnki, Configuracao, ConversaComOAnki, PedidoAoAnki, LogRecenteDoContexto } = raiz;
+  const { textoDaVoz, Atalhos, Veio, CaixinhaDeRelato, RelatoGravado, RelatoMontagem, RelatoDaFrase, RelatoEnvio, RelatoFila, RelatoCaptura, Shell, Conta, ConexaoAnki, Configuracao, ConversaComOAnki, PedidoAoAnki, LogRecenteDoContexto } = raiz;
   const { RESULTADO } = RelatoEnvio;
   const { MENSAGEM } = RelatoFila;
   const { SITUACAO } = ConexaoAnki;
@@ -36,6 +36,8 @@
   }
 
   function doEnvio(armazenamento) {
+    const acompanhado = raiz.Envio?.paraORelato();
+    if (acompanhado) return acompanhado;
     const envios = armazenamento.pm_envio?.envios;
     if (!Array.isArray(envios) || !envios.length) return null;
     const cartoes = envios.reduce((soma, { ids }) => soma + (Array.isArray(ids) ? ids.length : 0), 0);
@@ -50,27 +52,29 @@
     return { planoDoChatGPT: status === 200 && typeof dados?.conectada === 'boolean' ? dados.conectada : null };
   }
 
-  async function lerAsFontes() {
+  async function lerAsFontes(doPasso) {
     const armazenamento = await chrome.storage.local.get(RelatoMontagem.CHAVES_DO_ARMAZENAMENTO);
     return {
       armazenamento,
       conexao: daConexao(),
       envio: doEnvio(armazenamento),
       sync: Conta.sincronizacaoAtual(),
-      boasVindas: { passo: passoDaBoasVindas },
+      boasVindas: { passo: passoDaBoasVindas, ...doPasso },
       ia: await daIA(),
       log: await LogRecenteDoContexto.ler(),
     };
   }
 
-  async function montarORelato(descricao, { por, frase }) {
+  async function montarORelato(descricao, { por, codigo, frase, tela, doPasso, anexos, captura }) {
     return RelatoMontagem.montar({
       instalacao: await gravado.instalacao(),
       descricao,
-      origem: { tela: Shell.telaAtual(), por },
+      origem: { tela: tela ?? Shell.telaAtual(), por, codigo },
       ambiente: ambienteDoPainel(),
-      fontes: await lerAsFontes(),
+      fontes: await lerAsFontes(doPasso),
       frase,
+      anexos,
+      captura,
       agora: Date.now(),
     });
   }
@@ -97,26 +101,31 @@
     }
   }
 
-  async function enviar(descricao, origem) {
+  async function enviar(descricao, deOnde) {
     try {
-      const resposta = await pedirAoFundo({ type: MENSAGEM.ENVIAR, relato: await montarORelato(descricao, origem) });
+      const resposta = await pedirAoFundo({ type: MENSAGEM.ENVIAR, relato: await montarORelato(descricao, deOnde) });
       avisarDoResultado(resposta?.desfecho ?? { resultado: RESULTADO.INDISPONIVEL });
     } catch {
       avisarDoResultado({ resultado: RESULTADO.INDISPONIVEL });
     }
   }
 
-  async function abrir({ frase = null, por = frase ? 'frase-da-lista' : 'lugar-fixo' } = {}) {
-    const daFrase = frase && RelatoDaFrase.montar(frase);
+  async function abrirDepoisDaCaptura({ frase = null, tela = null, doPasso = null, codigo = null, por = frase ? 'frase-da-lista' : 'lugar-fixo' } = {}) {
+    const captura = await RelatoCaptura.pedir();
+    const deOnde = { por, codigo, frase: frase && RelatoDaFrase.montar(frase), tela, doPasso, captura };
     CaixinhaDeRelato.abrir({
       textos: CaixinhaDeRelato.textosDaVoz(textoDaVoz),
       consentido: await gravado.consentiu(),
       aoConsentir: () => gravado.consentir(),
-      aoEnviar: descricao => enviar(descricao, { por, frase: daFrase }),
+      aoEnviar: (descricao, anexos) => enviar(descricao, { ...deOnde, anexos }),
     });
   }
 
+  let abrindo = null;
+  const abrir = opcoes => (abrindo ||= abrirDepoisDaCaptura(opcoes).finally(() => { abrindo = null; }));
+
   const semModalAberto = () => !document.querySelector('.veio-scrim:not([hidden])');
+  let daTelaDaFrente = () => null;
 
   let guardados = 0;
   let faixa = null;
@@ -169,11 +178,20 @@
     const item = porId('relato-abrir');
     item.title = textoDaVoz('REL-01.nome');
     item.addEventListener('click', () => abrir());
-    Atalhos.ouvirOAtalho(Atalhos.ACOES.REPORTAR, () => abrir({ por: 'atalho' }), { quando: semModalAberto });
+    Veio.reportarNosAvisos({
+      rotulo: textoDaVoz('REL-06.reportar'),
+      titulo: textoDaVoz('REL-01.nome'),
+      aoReportar: ({ codigo }) => abrir({ por: 'aviso-de-erro', codigo, ...daTelaDaFrente() }),
+    });
+    Atalhos.ouvirOAtalho(Atalhos.ACOES.REPORTAR, () => abrir({ por: 'atalho', ...daTelaDaFrente() }), { quando: semModalAberto });
     acompanharAFila();
   }
 
   iniciar();
 
-  raiz.RelatoDoPainel = Object.freeze({ abrir });
+  function usarATelaDaFrente(deOnde) {
+    daTelaDaFrente = deOnde;
+  }
+
+  raiz.RelatoDoPainel = Object.freeze({ abrir, usarATelaDaFrente });
 })(globalThis.PerpetualMiner = globalThis.PerpetualMiner || {});

@@ -99,4 +99,35 @@ assert.strictEqual([...hostil.privado.frase.texto].length, 1000);
 assert.strictEqual(hostil.privado.frase.palavras.length, 20);
 assert.strictEqual([...hostil.privado.frase.contexto.titulo].length, 300);
 
+const semResposta = montar(RelatoDoVideo.montar({
+  documento, endereco: 'https://www.netflix.com/watch/80100172', fonte: 'netflix', legenda: null, video, botao: 'no-player', tocando: false,
+  tentativa: { codigo: 'sem-resposta', texto: 'I would not have said that.' },
+}), { tela: 'overlay', por: 'aviso-de-erro', codigo: 'MIN-12' });
+assert.strictEqual(semResposta.publico.codigo, 'MIN-12', 'o código do aviso de que a mineração não respondeu');
+assert.strictEqual(semResposta.publico.video.ultimaTentativa, 'sem-resposta', 'a última tentativa ficou sem resposta do service worker');
+assert.strictEqual(semResposta.privado.ultimaTentativaDeMinerar, 'I would not have said that.', 'o texto que se tentou minerar vai no privado');
+for (const quase of ['sem resposta', 'sem-resposta-x', 'SEM-RESPOSTA']) {
+  assert.strictEqual(montar({ publico: { ultimaTentativa: quase } }).publico.video.ultimaTentativa, null, `${quase} não é resultado conhecido`);
+}
+
 console.log('ok: o relato do vídeo leva o que a spec diz, o público sem endereço, legenda nem Frase');
+
+const tentado = { tabela: false, haviaTrack: true, candidatosVisuais: 3 };
+const doSiteSemSuporte = RelatoDoVideo.montar({
+  documento: { querySelectorAll: () => [video], fullscreenElement: null }, endereco: 'https://streaming.exemplo.com/assistir/42?sessao=segredo#x', fonte: 'web', legenda: null, video, botao: 'no-player', tocando: true, tentado,
+});
+assert.deepStrictEqual(doSiteSemSuporte.publico.tentado, tentado, 'o site sem suporte diz o que foi tentado');
+assert.strictEqual(doSiteSemSuporte.publico.leitor, 'nenhum');
+assert.strictEqual('tentado' in dados.publico, false, 'fora do site sem suporte, nada de tentado');
+const semSuporte = montar(doSiteSemSuporte, { tela: 'overlay', por: 'site-sem-suporte' });
+assert.strictEqual(semSuporte.publico.por, 'site-sem-suporte');
+assert.deepStrictEqual(semSuporte.publico.video.tentado, tentado);
+assert.strictEqual(semSuporte.privado.endereco, 'https://streaming.exemplo.com/assistir/42', 'o endereço limpo, só no privado');
+assert(!JSON.stringify(semSuporte.publico).includes('exemplo.com'), 'o endereço não sai no público');
+assert.deepStrictEqual(
+  montar({ publico: { tentado: { tabela: 'sim', haviaTrack: 1, candidatosVisuais: -2, extra: 'x' } }, privado: {} }).publico.video.tentado,
+  { tabela: null, haviaTrack: null, candidatosVisuais: 0 },
+  'o que foi tentado passa pela lista fechada',
+);
+
+console.log('ok: o relato do site sem suporte diz site-sem-suporte, leitor nenhum e o que foi tentado; o endereço só no privado');

@@ -188,6 +188,7 @@
         id: proximoId++,
         nome: arquivo.name,
         tipo: tipoDaFoto(arquivo),
+        tamanho: arquivo.size,
         base64: leitor.result.split(',')[1],
         url: URL.createObjectURL(arquivo),
         achadas: 0,
@@ -557,6 +558,10 @@
   function selo(modificador, texto) {
     return elemento('span', `veio-selo ${modificador}`.trim(), texto);
   }
+
+  raiz.FotosDaPagina = Object.freeze({
+    paraORelato: () => estado.fotos.map(({ status, falha, tipo, tamanho }) => ({ estado: status, codigo: falha?.codigo ?? null, tipo, tamanho })),
+  });
 
   ColunaDaFoto.usar({
     estado,

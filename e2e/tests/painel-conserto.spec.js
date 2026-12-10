@@ -109,7 +109,7 @@ test.describe('com a permissão do abridor', () => {
     ['o abridor diz que a Conexão não está na pasta do Anki', (fakes, conserto) => fakes.abridor.definirConserto(conserto)],
     ['o Chrome não acha mais o abridor, que saiu junto com a Conexão', fakes => fakes.abridor.desregistrar()],
   ]) {
-    test(`a Conexão que sumiu do Anki (${quando}): o único botão é Instalar de novo, que leva ao passo da primeira conexão`, async ({ page, extensao, fakes }) => {
+    test(`a Conexão que sumiu do Anki (${quando}): a única ação é Instalar de novo (ao lado do Reportar), que leva ao passo da primeira conexão`, async ({ page, extensao, fakes }) => {
       test.skip(SEM_ABRIDOR_IMPOSSIVEL && /não acha mais o abridor/.test(quando), 'no Windows o Chromium cai no abridor real do usuário quando a chave do fake some');
       await prepararComAConexaoMuda({ page, extensao, fakes }, 'anki_fechado');
       preparar(fakes, 'complemento_sumiu');
@@ -117,8 +117,7 @@ test.describe('com a permissão do abridor', () => {
       await enviarAoAnki(page).click();
 
       await expect(faixa(page)).toContainText('A Conexão com o Anki não está mais no Anki.');
-      await expect(faixa(page).getByRole('button')).toHaveCount(1);
-      await expect(faixa(page).getByRole('button', { name: 'Instalar de novo' })).toBeVisible();
+      await expect(faixa(page).getByRole('button')).toHaveText(['Instalar de novo', 'Reportar']);
       expect(acoesDoAbridor(fakes)).not.toContain('abrir');
       expect(fakes.anki.envios).toHaveLength(0);
       await expect(progresso(page)).toBeHidden();

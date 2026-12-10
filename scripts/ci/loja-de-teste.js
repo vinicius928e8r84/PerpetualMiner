@@ -25,7 +25,7 @@ function receberEnvio(loja, opcoes) {
 const ROTAS = new Map([
   [':fetchStatus', estadoDaLoja],
   [':upload', receberEnvio],
-  [':publish', loja => json({ state: loja.estadoDoPublish })],
+  [':publish', loja => (loja.respostaDoPublish ? json(loja.respostaDoPublish.corpo, loja.respostaDoPublish.status) : json({ state: loja.estadoDoPublish }))],
 ]);
 
 function responderAoToken(loja) {

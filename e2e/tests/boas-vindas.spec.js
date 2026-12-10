@@ -37,6 +37,14 @@ test.describe('na instalação', () => {
   });
 });
 
+async function recusarODisco(extensao) {
+  await extensao.serviceWorker.evaluate(() => {
+    globalThis.gravarDeVerdade = chrome.storage.local.set.bind(chrome.storage.local);
+    chrome.storage.local.set = () => { throw new Error('QUOTA_BYTES quota exceeded'); };
+  });
+  return () => extensao.serviceWorker.evaluate(() => { chrome.storage.local.set = globalThis.gravarDeVerdade; });
+}
+
 test('atualizar a extensão não abre aba nenhuma', async ({ context, extensao }) => {
   const abasAntes = context.pages().length;
 
@@ -66,7 +74,7 @@ test('a abertura lista os 9 passos e Começar leva ao passo 1', async ({ page, e
     /^Adicionar a chave do Gemini\s*opcional$/,
     'Enviar o primeiro cartão',
   ]);
-  await expect(lista(page).getByRole('button')).toHaveCount(11);
+  await expect(lista(page).getByRole('button')).toHaveCount(12);
   await expect(itemDaLista(page, 'Boas-vindas')).toHaveAttribute('aria-current', 'step');
 
   await botaoDoCard(page, 'Começar').click();
@@ -127,19 +135,16 @@ test('passo 1: com uma frase já no histórico, ele já aparece feito', async ({
 
 test('passo 1: com o disco recusando, POP-06 aparece e o texto fica no campo', async ({ page, extensao }) => {
   await abrirBoasVindas(page, extensao, 'minerar');
-  await extensao.serviceWorker.evaluate(() => {
-    globalThis.gravarDeVerdade = chrome.storage.local.set.bind(chrome.storage.local);
-    chrome.storage.local.set = () => { throw new Error('QUOTA_BYTES quota exceeded'); };
-  });
+  const devolverODisco = await recusarODisco(extensao);
 
   await campoRapido(page).fill('Break a leg');
   await botaoDoCard(page, 'Minerar').click();
 
-  await expect(card(page).getByRole('alert')).toHaveText('Não deu para minerar a frase. Tente de novo.');
+  await expect(card(page).getByRole('alert')).toHaveText('Não deu para minerar a frase. Tente de novo. Reportar');
   await expect(campoRapido(page)).toHaveValue('Break a leg');
   await expect(campoRapido(page)).toHaveAttribute('aria-invalid', 'true');
   await expect(itemDaLista(page, 'Minerar a primeira frase')).not.toHaveAccessibleName(/feito/);
-  await extensao.serviceWorker.evaluate(() => { chrome.storage.local.set = globalThis.gravarDeVerdade; });
+  await devolverODisco();
   expect(await extensao.frases()).toEqual([]);
 });
 
@@ -456,17 +461,14 @@ test('passo 6: com o disco recusando, POP-16 pede para tentar de novo e o switch
   await abrirBoasVindas(page, extensao, 'automatica');
   const ingles = card(page).getByRole('switch', { name: 'Mineração automática em inglês' });
   await expect(ingles).toBeEnabled();
-  await extensao.serviceWorker.evaluate(() => {
-    globalThis.gravarDeVerdade = chrome.storage.local.set.bind(chrome.storage.local);
-    chrome.storage.local.set = () => { throw new Error('QUOTA_BYTES quota exceeded'); };
-  });
+  const devolverODisco = await recusarODisco(extensao);
 
   await card(page).getByText('Inglês', { exact: true }).click();
 
-  await expect(card(page).getByRole('alert')).toHaveText('Não deu para salvar a mudança. Tente de novo.');
+  await expect(card(page).getByRole('alert')).toHaveText('Não deu para salvar a mudança. Tente de novo. Reportar');
   await expect(ingles).not.toBeChecked();
   await expect(itemDaLista(page, 'Ligar a mineração automática')).not.toHaveAccessibleName(/feito/);
-  await extensao.serviceWorker.evaluate(() => { chrome.storage.local.set = globalThis.gravarDeVerdade; });
+  await devolverODisco();
   await estadoFinal(extensao, { pm_auto_miner_settings: null });
 });
 

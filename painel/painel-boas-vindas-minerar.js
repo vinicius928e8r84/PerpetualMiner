@@ -53,7 +53,9 @@
         limparErro(campo, erro);
       }, () => {
         minerando = false;
-        erro.replaceChildren(elemento('p', 'bv-falha', Veio.iconeVeio('alerta'), textoDaVoz('POP-06')));
+        const falha = elemento('p', 'bv-falha', Veio.iconeVeio('alerta'), textoDaVoz('POP-06'));
+        erro.replaceChildren(falha);
+        Veio.reportarNoFimDaFrase?.(falha);
         campo.setAttribute('aria-invalid', 'true');
       });
     }

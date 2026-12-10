@@ -13,6 +13,12 @@
     return no;
   }
 
+  function mostrarAFalha(falha, id) {
+    falha.textContent = textoDaVoz(id);
+    raiz.Veio.reportarNoFimDaFrase?.(falha);
+    falha.hidden = false;
+  }
+
   async function abrirAConta() {
     const { pm_user_info: perfil } = await chrome.storage.local.get({ pm_user_info: null });
     const credenciais = await Sincronizacao.lerCredenciais();
@@ -84,8 +90,7 @@
           else await conta.nuvem.sair(lang);
         } catch {
           caixa.checked = !caixa.checked;
-          falha.textContent = textoDaVoz('ONB-24.falhaAoTopar');
-          falha.hidden = false;
+          mostrarAFalha(falha, 'ONB-24.falhaAoTopar');
           caixa.disabled = false;
           return;
         }
@@ -117,8 +122,9 @@
         if (minhaVez === vez) mostrarOGrupo(pessoas);
       } catch {
         if (minhaVez !== vez) return;
-        const falha = nota(textoDaVoz('ONB-24.falhou'), 'bv-falha');
+        const falha = nota('', 'bv-falha');
         falha.setAttribute('role', 'alert');
+        mostrarAFalha(falha, 'ONB-24.falhou');
         palco.replaceChildren(falha, botao(textoDaVoz('ONB-24.tentarDeNovo'), iniciarALista));
       }
     }

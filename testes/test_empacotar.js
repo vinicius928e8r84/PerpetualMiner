@@ -137,7 +137,10 @@ assert(lerBytesDoZip(arquivoDaConexao, '__init__.py').length > 0, 'o .ankiaddon 
 const guiaDaLoja = fs.readFileSync('docs/loja/permissoes.md', 'utf8');
 const bloco = guiaDaLoja.match(/\*\*Campo "Host permission use"\*\*[^\n]*\n\n(> [^\n]*)/);
 assert(bloco, 'falta o bloco "Host permission use" em docs/loja/permissoes.md');
-const hostsDoBloco = [...bloco[1].matchAll(/`(https?:\/\/[^`]+)`/g)].map(m => m[1]);
+const hostsDoBloco = [
+  ...[...bloco[1].matchAll(/`(https?:\/\/[^`]+)`/g)].map(m => m[1]),
+  ...(/`<all_urls>` em `host_permissions`/.test(bloco[1]) ? ['<all_urls>'] : []),
+];
 assert.deepStrictEqual(
   [...hostsDoBloco].sort(),
   [...manifestoDoRepo.host_permissions].sort(),
@@ -150,6 +153,8 @@ for (const [onde, manifesto] of [['do repositório', manifestoDoRepo], ['do zip'
   assert.deepStrictEqual(manifesto.optional_permissions, ['nativeMessaging'],
     `o manifest ${onde} tem de pedir nativeMessaging como permissão opcional, e só ela`);
 }
+assert(!manifestoDoRepo.host_permissions.includes('<all_urls>') || /\| `<all_urls>` em `host_permissions` \|/.test(guiaDaLoja),
+  'falta a justificativa de `<all_urls>` em `host_permissions` na tabela de permissões de docs/loja/permissoes.md');
 assert(/\| `nativeMessaging` \(opcional\) \|/.test(guiaDaLoja),
   'falta a justificativa de `nativeMessaging` (opcional) na tabela de permissões de docs/loja/permissoes.md');
 

@@ -20,7 +20,7 @@
     },
     "ferramentas": {
       "paralelo": 4,
-      "descricao": "As ferramentas de scripts/: o executor dos grupos, os ganchos (o limite de tamanho dos arquivos e o pre-push), as receitas do mapa de features, os ajudantes da verificação (test_helpers.sh, que roda no bash), os condutores do Mac e do PC, o relatório do explorador do Histórico e a prova real em lote",
+      "descricao": "As ferramentas de scripts/: o executor dos grupos, os ganchos (o limite de tamanho dos arquivos e o pre-push), as receitas do mapa de features, os ajudantes da verificação (test_helpers.sh, que roda no bash), os condutores do Mac e do PC, o relatório do explorador do Histórico, a prova real em lote e o push da versão da Conexão",
       "executor": "node",
       "arquivos": [
         ".agents/skills/verificar-historico/test_*.js",
@@ -29,6 +29,7 @@
         "scripts/ganchos/test_*.js",
         "scripts/prova/test_*.js",
         "scripts/qualidade/test_*.js",
+        "scripts/test_empurrar_a_versao.js",
         "scripts/test_testar.mjs",
         "scripts/test_testar_em_paralelo.mjs",
         "scripts/test_yaml_de_workflow.js"

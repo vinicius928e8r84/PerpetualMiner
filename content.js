@@ -1,5 +1,6 @@
-const { detectarIdioma, Atalhos, Overlay, textoDaVoz, IDIOMAS, Mineracao, ContextoDoSite, LegendaDaPagina, LegendaDaAmazon, MineracaoAutomaticaNaPagina, CaixinhaDeRelato, RelatoGravado, RelatoDoVideo, LogRecenteDoContexto } = PerpetualMiner;
+const { detectarIdioma, Atalhos, Overlay, textoDaVoz, IDIOMAS, Mineracao, ContextoDoSite, LegendaDaPagina, LegendaDaAmazon, MineracaoAutomaticaNaPagina, CaixinhaDeRelato, RelatoGravado, RelatoDoVideo, LogRecenteDoContexto, ProcuraDaLegenda } = PerpetualMiner;
 const { lugarDaLegenda, normalizarTexto, obterVideoAtivo, videoVisivel } = LegendaDaPagina;
+const POR_SITE_SEM_SUPORTE = 'site-sem-suporte';
 
 let _atalhos = { ...Atalhos.ATALHOS_PADRAO };
 
@@ -23,6 +24,25 @@ const mineracaoAutomatica = MineracaoAutomaticaNaPagina.criar({
   videoAtivo: obterVideoAtivo, contexto: extrairContexto, origem: origemDaPagina, palavraDe,
 });
 mineracaoAutomatica.ligar();
+
+const procuraDaLegenda = ProcuraDaLegenda.criar({
+  aoMudar: estado => Overlay.mostrarSemSuporte(estado === ProcuraDaLegenda.ESTADO.SEM_FONTE),
+});
+
+const estaTocando = video => Boolean(video && !video.paused && !video.ended);
+const temTextoParaMinerar = legenda => Boolean(legenda?.texto && legenda.texto.length > 2);
+const achouFonteDeLegenda = legenda => temTextoParaMinerar(legenda) || LegendaDaPagina.temFaixaLigada();
+
+function lerSemMinerar() {
+  const video = obterVideoAtivo();
+  if (!video || !procuraDaLegenda.precisaLer()) return;
+  procuraDaLegenda.leu({
+    achou: achouFonteDeLegenda(lerLegenda()),
+    tocando: estaTocando(video),
+    passouMs: ProcuraDaLegenda.LEITURA_A_CADA_MS,
+  });
+}
+setInterval(lerSemMinerar, ProcuraDaLegenda.LEITURA_A_CADA_MS);
 
 document.addEventListener('mousedown', (e) => {
   if (Atalhos.correspondeAoAtalho(_atalhos.legenda, e) && lerLegenda()?.texto) {
@@ -73,8 +93,12 @@ function _ativarCaptura(texto, evento) {
   });
 }
 
+const ESPERA_DA_RESPOSTA_EM_MS = 2500;
+
 async function minerarCaptura(captura, { copia = false } = {}) {
-  const [copiou, resposta] = await Promise.all([copia && copiar(captura.texto), Mineracao.minerar(captura)]);
+  const semResposta = setTimeout(() => mostrarFalha('MIN-12', captura.texto, 'sem-resposta'), ESPERA_DA_RESPOSTA_EM_MS);
+  const respondeu = Mineracao.minerar(captura).finally(() => clearTimeout(semResposta));
+  const [copiou, resposta] = await Promise.all([copia && copiar(captura.texto), respondeu]);
   if (!resposta?.ok) {
     mostrarFalha('MIN-03', captura.texto);
     return;
@@ -100,9 +124,9 @@ function siglaDoIdioma(idioma) {
   return codigoDoIdioma(idioma).toUpperCase();
 }
 
-function mostrarFalha(id, textoTentado = null) {
+function mostrarFalha(id, textoTentado = null, resultado = id) {
   LogRecenteDoContexto.mensagem(id);
-  ultimaTentativa = { codigo: id, texto: textoTentado };
+  ultimaTentativa = { codigo: resultado, texto: textoTentado };
   Overlay.mostrar({ tipo: 'erro', icone: 'alerta', titulo: textoDaVoz(`${id}.titulo`), dica: textoDaVoz(`${id}.dica`), codigo: id });
 }
 
@@ -177,6 +201,12 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     if (video && videoVisivel(video)) sendResponse({ temVideo: true });
 });
 
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+    if (message?.type !== 'SITE_SEM_SUPORTE' || sender.id !== chrome.runtime.id) return;
+    if (!procuraDaLegenda.semFonte()) return;
+    sendResponse({ semSuporte: true, video: dadosDoVideoParaORelato({ por: POR_SITE_SEM_SUPORTE, tocando: estaTocando(obterVideoAtivo()) }) });
+});
+
 document.addEventListener('keydown', function(event) {
     if (!Atalhos.correspondeAoAtalho(_atalhos.legenda, event)) return;
     if (Atalhos.digitandoNumCampo(event)) return;
@@ -219,11 +249,12 @@ function minerarLegenda(evento) {
         return;
     }
     const legenda = lerLegenda();
-    const texto = legenda?.texto;
-    if (!texto || texto.length <= 2) {
+    procuraDaLegenda.tentouMinerar({ achou: achouFonteDeLegenda(legenda) });
+    if (!temTextoParaMinerar(legenda)) {
         mostrarFalha('MIN-04');
         return;
     }
+    const { texto } = legenda;
     const idioma = detectarIdioma(texto);
     idiomaDaUltimaCaptura = codigoDoIdioma(idioma);
     mineracaoAutomatica.lembrarIdiomaDaLegenda(idiomaDaUltimaCaptura);
@@ -252,10 +283,11 @@ function extrairContexto() {
     return ContextoDoSite.ler(window.location.hostname, document);
 }
 
-function relatarPelaCaixinha(descricao, { por, codigo, dados }) {
+function relatarPelaCaixinha(descricao, anexos, { por, codigo, dados }) {
     const pedido = {
         type: 'RELATAR_DO_VIDEO',
         descricao,
+        anexos,
         por,
         codigo,
         ambiente: { janela: { largura: window.innerWidth, altura: window.innerHeight } },
@@ -289,23 +321,24 @@ function dadosDoVideoParaORelato({ por, tocando }) {
         idiomaDaCaptura: idiomaDaUltimaCaptura,
         tentativa: ultimaTentativa,
         frase: por === 'frase-errada' ? ultimaFrase : null,
+        tentado: por === POR_SITE_SEM_SUPORTE ? LegendaDaPagina.oQueFoiTentado() : null,
     });
 }
 
 async function reportar({ por, codigo = null }) {
     if (Overlay.relatando()) return;
     const video = obterVideoAtivo();
-    const tocando = Boolean(video && !video.paused && !video.ended);
+    const tocando = estaTocando(video);
     const dados = dadosDoVideoParaORelato({ por, tocando });
     if (tocando) video.pause();
     const retomar = () => { if (tocando) video.play().catch(() => {}); };
     const gravado = RelatoGravado.criar(chrome.storage.local);
     try {
         Overlay.abrirCaixinha({
-            textos: CaixinhaDeRelato.textosDaVoz(textoDaVoz),
+            textos: por === POR_SITE_SEM_SUPORTE ? CaixinhaDeRelato.textosDoSiteSemSuporte(textoDaVoz) : CaixinhaDeRelato.textosDaVoz(textoDaVoz),
             consentido: await gravado.consentiu(),
             aoConsentir: () => gravado.consentir(),
-            aoEnviar: descricao => relatarPelaCaixinha(descricao, { por, codigo, dados }),
+            aoEnviar: (descricao, anexos) => relatarPelaCaixinha(descricao, anexos, { por, codigo, dados }),
             aoFechar: retomar,
         });
     } catch {

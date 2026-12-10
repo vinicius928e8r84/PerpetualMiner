@@ -17,13 +17,13 @@ function certificadoDeUmDia() {
   return { key: fs.readFileSync(chave), cert: fs.readFileSync(certificado) };
 }
 
-function subir({ arquivoDosRelatos, porta = 0 }) {
+function subir({ arquivoDosRelatos, porta = 0, resposta: escolher = () => CONTRATO.respostas.criado }) {
   const servidor = https.createServer(certificadoDeUmDia(), (pedido, resposta) => {
     const pedacos = [];
     pedido.on('data', pedaco => pedacos.push(pedaco));
     pedido.on('end', () => {
       const certo = pedido.method === CONTRATO.pedido.metodo && pedido.url === CONTRATO.pedido.caminho;
-      const { status, corpo } = certo ? CONTRATO.respostas.criado : { status: 404, corpo: { erro: 'nao_encontrado' } };
+      const { status, corpo } = certo ? escolher() : { status: 404, corpo: { erro: 'nao_encontrado' } };
       if (certo) fs.appendFileSync(arquivoDosRelatos, `${JSON.stringify({ metodo: pedido.method, caminho: pedido.url, corpo: JSON.parse(Buffer.concat(pedacos).toString('utf8')) })}\n`);
       resposta.writeHead(status, { 'content-type': 'application/json' });
       resposta.end(JSON.stringify(corpo));

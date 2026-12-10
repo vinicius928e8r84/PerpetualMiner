@@ -182,5 +182,12 @@
     "hoje": "Auto Miner: {n} de {limite} hoje",
     "marca": "novo",
     "nota": "O contador `n/limite` do botão é o do idioma da captura, não a soma do badge (MIN-09). No limite: “Mineração automática · Inglês: limite de hoje atingido”. Na etiqueta do mouse, sem o idioma (a meta já o diz): “Mineração automática: 9 de 15 hoje” / “Mineração automática: limite de hoje atingido”."
+  },
+  "MIN-12": {
+    "estado": "Minerar não respondeu",
+    "categoria": "erro",
+    "hoje": "(nada aparece)",
+    "marca": "novo",
+    "nota": "Botão de minerar ou atalho: a resposta do service worker não chegou em 2,5 s. Título e dica, com “Reportar” dentro do aviso (o relato diz `aviso-de-erro`, MIN-12 e a última tentativa `sem-resposta`). A resposta que chega depois troca o aviso pelo resultado de verdade. #984, do protótipo #958 (“No meio da mineração”)."
   }
 }
