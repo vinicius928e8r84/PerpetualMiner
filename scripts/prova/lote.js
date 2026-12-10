@@ -22,7 +22,8 @@ Prova real em lote (docs/prova-em-lote.md), numa rodada só:
   2. no commit de lote, roda o roteiro de cada PR (os scripts/prova/roteiros/*-conduzir.js que a PR traz),
      um por vez, com PM_HEAVY_RUN (padrão: nice -n 10) e PM_WORKERS (padrão: 1 com a carga de 1 min acima
      dos núcleos, 2 com folga; scripts/prova/carga.js); o Chromium sem janela, e o xvfb-run só para o roteiro
-     que abre janela (headless: false, HEADED, ou o 981-conduzir.js, que a abre pelo 981-bolha.js) numa máquina sem tela;
+     que abre janela (HEADED, ou headless: false ou spawn(chromium.executablePath()) sem --headless nele ou num
+     require('./…') dele, como o 981-bolha.js do 981 e do 987) numa máquina sem tela;
   3. para cada PR do lote, chama scripts/ci/registrar-na-pr.js prova --lote <SHA>: --cobertura total
      (PROVADO 100% REAL) se todos os roteiros dela passaram, parcial (com o motivo na nota) se não.
 
