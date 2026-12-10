@@ -12,6 +12,7 @@ Atalhos.acompanharAtalhos(atalhos => {
 
 Overlay.aoClicar(evento => minerarLegenda(evento));
 Overlay.aoReportar(origem => reportar(origem));
+Atalhos.ouvirOAtalho(Atalhos.ACOES.REPORTAR, () => reportar({ por: 'atalho' }), { quando: () => Boolean(obterVideoAtivo()) });
 
 let ultimaTentativa = null;
 let ultimaFrase = null;

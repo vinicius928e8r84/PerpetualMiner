@@ -1,7 +1,7 @@
 'use strict';
 
 (function (raiz) {
-  const { textoDaVoz, Veio, CaixinhaDeRelato, RelatoGravado, RelatoMontagem, RelatoDaFrase, RelatoEnvio, RelatoFila, Shell, Conta, ConexaoAnki, Configuracao, ConversaComOAnki, PedidoAoAnki, LogRecenteDoContexto } = raiz;
+  const { textoDaVoz, Atalhos, Veio, CaixinhaDeRelato, RelatoGravado, RelatoMontagem, RelatoDaFrase, RelatoEnvio, RelatoFila, Shell, Conta, ConexaoAnki, Configuracao, ConversaComOAnki, PedidoAoAnki, LogRecenteDoContexto } = raiz;
   const { RESULTADO } = RelatoEnvio;
   const { MENSAGEM } = RelatoFila;
   const { SITUACAO } = ConexaoAnki;
@@ -63,11 +63,11 @@
     };
   }
 
-  async function montarORelato(descricao, { frase, tela, doPasso }) {
+  async function montarORelato(descricao, { por, frase, tela, doPasso }) {
     return RelatoMontagem.montar({
       instalacao: await gravado.instalacao(),
       descricao,
-      origem: { tela: tela ?? Shell.telaAtual(), por: frase ? 'frase-da-lista' : 'lugar-fixo' },
+      origem: { tela: tela ?? Shell.telaAtual(), por },
       ambiente: ambienteDoPainel(),
       fontes: await lerAsFontes(doPasso),
       frase,
@@ -106,8 +106,8 @@
     }
   }
 
-  async function abrir({ frase = null, tela = null, doPasso = null } = {}) {
-    const deOnde = { frase: frase && RelatoDaFrase.montar(frase), tela, doPasso };
+  async function abrir({ frase = null, tela = null, doPasso = null, por = frase ? 'frase-da-lista' : 'lugar-fixo' } = {}) {
+    const deOnde = { por, frase: frase && RelatoDaFrase.montar(frase), tela, doPasso };
     CaixinhaDeRelato.abrir({
       textos: CaixinhaDeRelato.textosDaVoz(textoDaVoz),
       consentido: await gravado.consentiu(),
@@ -115,6 +115,8 @@
       aoEnviar: descricao => enviar(descricao, deOnde),
     });
   }
+
+  const semModalAberto = () => !document.querySelector('.veio-scrim:not([hidden])');
 
   let guardados = 0;
   let faixa = null;
@@ -167,6 +169,7 @@
     const item = porId('relato-abrir');
     item.title = textoDaVoz('REL-01.nome');
     item.addEventListener('click', () => abrir());
+    Atalhos.ouvirOAtalho(Atalhos.ACOES.REPORTAR, () => abrir({ por: 'atalho' }), { quando: semModalAberto });
     acompanharAFila();
   }
 

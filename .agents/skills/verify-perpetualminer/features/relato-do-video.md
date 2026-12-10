@@ -11,6 +11,7 @@ Over the video, the overlay has a small circle with the bug above the mine butto
 - `relato-video-aviso` a failure notice has **Reportar**; it waits while the mouse is on it; the relato says `por: aviso-de-erro` with the code, and MIN-03 carries the text that was tried.
 - `relato-video-resposta` the pill says **Relato enviado** with **Ver** (opens the issue in a new tab, and the pill waits while the mouse is on it); with no answer from the Worker it says **Relato guardado. Sai sozinho quando a internet voltar.**; a refusal says **Não deu para enviar agora**.
 - `relato-video-iframe` with the player in a cross-origin iframe the circle, the box and the notice stay inside the iframe.
+- `relato-video-atalho` on a page with a video, the Reportar shortcut (default Alt+R, `pm_atalho_reportar`) opens the box inside the player and the relato says `por: atalho`; in a text field of the site, or on a page with no video, the key goes to the site untouched.
 - `relato-video-foco` closing the box returns the focus to the mine button.
 - `relato-video-parte-publica` Fonte, reader (`tabela`, `faixa-nativa`, `visual`, `nenhum`), videos, full screen, playing, Idioma of the last capture, last result, button place.
 - `relato-video-parte-privada` clean address (no query or hash), caption text and its shape (tag, classes, attribute names of the element and up to 3 ancestors), current time and duration.
@@ -24,6 +25,7 @@ Over the video, the overlay has a small circle with the bug above the mine butto
 Preconditions: `doctor.sh` green. The Worker is the fake `fakes.relatos`.
 
 - **Flow.** `drive.sh relato relato-do-video.spec`; read the body with `fakes.relatos.relatosRecebidos()`.
+- **Shortcut.** `drive.sh relato relato-atalho.spec` (`-g "no vídeo"`, `-g "não é engolido"`).
 - **Looks.** `overlay-visual.spec.js` (hover, MIN-01..04, MIN-10 now show the circle and the Reportar).
 
 ## Gotchas
