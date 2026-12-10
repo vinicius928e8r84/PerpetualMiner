@@ -22,6 +22,11 @@ export class Estado {
     for (let inicio = 0; inicio < vencidas.length; inicio += DE_UMA_VEZ) await this.armazenamento.delete(vencidas.slice(inicio, inicio + DE_UMA_VEZ));
   }
 
+  async proximoVencimento() {
+    const prazos = [...(await this.armazenamento.list()).values()].map(valor => valor.ate);
+    return prazos.length > 0 ? Math.min(...prazos) : null;
+  }
+
   async contadoresDe(regras, agora) {
     const lidos = regras.map(regra => lerContador(regra, agora));
     const gravados = await Promise.all(lidos.map(lido => this.armazenamento.get(lido.chave)));
@@ -49,15 +54,30 @@ export class Estado {
   }
 }
 
+const segundosAgora = () => Math.floor(Date.now() / 1000);
+
 export class EstadoDoRelato {
   constructor(state) {
-    this.estado = new Estado(state.storage, () => Math.floor(Date.now() / 1000));
+    this.armazenamento = state.storage;
+    this.estado = new Estado(state.storage, segundosAgora);
   }
 
   async fetch(requisicao) {
     const { operacao, argumentos } = await requisicao.json();
     if (!OPERACOES.includes(operacao)) return new Response(null, { status: 404 });
-    return Response.json(await this.estado[operacao](...argumentos));
+    const resultado = await this.estado[operacao](...argumentos);
+    await this.agendarALimpeza();
+    return Response.json(resultado);
+  }
+
+  async alarm() {
+    await this.estado.limpar(segundosAgora());
+    await this.agendarALimpeza();
+  }
+
+  async agendarALimpeza() {
+    const vencimento = await this.estado.proximoVencimento();
+    if (vencimento !== null) await this.armazenamento.setAlarm(vencimento * 1000);
   }
 }
 
