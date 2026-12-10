@@ -1,0 +1,102 @@
+'use strict';
+
+(() => {
+  const { D, NOME_DO_IDIOMA, el, trocar, dolar, porcento } = window.Pagina;
+  const secao = document.getElementById('custo');
+  const base = D.configuracoes.find(linha => linha.base);
+  const COLUNAS = ['Modelo', 'Instrução', 'Conta sem cache', 'Conta com cache', 'Medido', '× mais barato', 'Recusou na 1ª', 'Sem Cartão', 'Lido do cache', 'Juiz forte: não perdeu', 'Erros de idioma', 'Resultado'];
+
+  function medida(valor, legenda) {
+    return el('div', { className: 'medida' }, [el('b', {}, valor), el('span', {}, legenda)]);
+  }
+
+  function reais(usd) {
+    return `R$ ${dolar(usd * D.cambio_brl_por_usd, 2)}`;
+  }
+
+  function gastoDaRodada() {
+    const marca = D.simulado ? ' (simulado: nada foi pago)' : '';
+    return medida(`US$ ${dolar(D.gasto.total_usd, 2)}`, `gasto desta rodada em ${D.gasto.pedidos} pedidos${marca}: Cartões ${dolar(D.gasto.cartoes_usd, 2)}, juiz forte ${dolar(D.gasto.juiz_usd, 2)}`);
+  }
+
+  function medidas() {
+    const previsto = D.previsao;
+    return el('div', { className: 'medidas' }, [
+      medida(`US$ ${dolar(previsto.total_usd, 2)}`, `previsão da rodada inteira (${reais(previsto.total_usd)}): Cartões ${dolar(previsto.cartoes_usd, 2)}, juiz forte ${dolar(previsto.juiz_usd, 2)} em ${previsto.pares_do_juiz} pares`),
+      gastoDaRodada(),
+      medida(`US$ ${dolar(D.gasto.teto_usd, 2)}`, 'teto desta rodada; a rodada para em 90% dele'),
+      medida(D.juiz.modelo_na_api, `juiz forte. ${D.juiz.nota}`),
+    ]);
+  }
+
+  function resultadoDoJuiz(placar) {
+    if (!placar) return ['—', ''];
+    if (!placar.completo) return ['incompleto', 'cortado'];
+    return placar.passou ? ['passou', 'passou'] : ['cortado', 'cortado'];
+  }
+
+  function vezes(medido, idioma) {
+    const hoje = base.medido[idioma];
+    const falta = !medido || !hoje || !medido.pago_usd;
+    return falta ? '—' : `${dolar(hoje.pago_usd / medido.pago_usd, 0)}×`;
+  }
+
+  function celulasDoMedido(linha, idioma) {
+    const medido = linha.medido[idioma];
+    if (!medido) return ['—', '—', '—', '—', '—'];
+    return [dolar(medido.pago_usd * 100, 4), vezes(medido, idioma), `${medido.recusadas_na_primeira} de ${medido.cartoes}`, String(medido.sem_cartao), porcento(medido.lido_do_cache)];
+  }
+
+  function celulasDoJuiz(linha, idioma) {
+    const placar = linha.placar[idioma];
+    if (linha.base) return ['é a régua', '—'];
+    if (!placar) return ['—', '—'];
+    return [`${porcento(placar.nao_perdeu)} de ${placar.pares}`, String(placar.erros_de_idioma.length)];
+  }
+
+  function classeDaLinha(linha, idioma) {
+    if (linha.base) return 'base';
+    return D.finalistas[idioma].includes(linha.chave) ? 'finalista' : '';
+  }
+
+  function linhaDaTabela(linha, idioma) {
+    const projecao = linha.projecao[idioma];
+    const [resultado, classe] = linha.base ? ['—', ''] : resultadoDoJuiz(linha.placar[idioma]);
+    const celulas = [linha.nome, linha.instrucao, dolar(projecao.sem_cache * 100, 4), projecao.com_cache == null ? 'não entra' : dolar(projecao.com_cache * 100, 4), ...celulasDoMedido(linha, idioma), ...celulasDoJuiz(linha, idioma)];
+    const nos = celulas.map(texto => el('td', {}, texto));
+    nos[0].title = linha.nota ?? '';
+    return el('tr', { className: classeDaLinha(linha, idioma) }, [...nos, el('td', { className: classe }, resultado)]);
+  }
+
+  function finalistasDoIdioma(idioma) {
+    const lista = D.finalistas[idioma];
+    if (lista.length) return `${lista.length} passaram pelo juiz forte (marcados em verde, do mais barato ao mais caro). O dono julga a partir do mais barato.`;
+    return `Nenhum passou pelo juiz forte. Fica o substituto oficial: ${D.substituto[idioma] ?? 'sem Cartão medido'}.`;
+  }
+
+  function tabelaDoIdioma(idioma) {
+    const marca = D.simulado ? ' As colunas do medido e do juiz forte são simuladas.' : '';
+    return [
+      el('h2', {}, `${NOME_DO_IDIOMA[idioma]} · US$ por 100 Cartões`),
+      el('p', { className: 'nota' }, `${finalistasDoIdioma(idioma)}${marca}`),
+      el('table', {}, [
+        el('thead', {}, el('tr', {}, COLUNAS.map(nome => el('th', {}, nome)))),
+        el('tbody', {}, D.configuracoes.map(linha => linhaDaTabela(linha, idioma))),
+      ]),
+    ];
+  }
+
+  function notas() {
+    const tokens = D.tokens;
+    return [
+      el('h2', {}, 'Como ler'),
+      el('p', { className: 'nota' }, `Desvio da #1041: esta rodada só tem o Nível ${D.nivel}. A régua pede os três Níveis misturados, mas o conjunto fixo da #1036 não tem Nível por Frase e a instrução enxuta só existe no ${D.nivel}. Fica como ponto aberto para a spec.`),
+      el('p', { className: 'nota' }, 'O juiz forte é escolha provisória do chief, a mesma nos três benchmarks; o dono pode trocar numa linha de modelos.json.'),
+      el('p', { className: 'nota' }, `"Conta" é o preço de tabela vezes os tokens: instrução de ${tokens.instrucao.en.hoje} (inglês) e ${tokens.instrucao.ru.hoje} (russo) tokens hoje, ${tokens.instrucao.en.enxuta} e ${tokens.instrucao.ru.enxuta} na enxuta (${tokens.como_contou}); saída ${tokens.de_onde_vem_a_saida}. "Com cache" supõe uma sessão de 100 Cartões seguidos; "não entra" é instrução menor que o mínimo do cache do modelo ou modelo sem cache.`),
+      el('p', { className: 'nota' }, '"Medido" é o que o OpenRouter cobrou, em média por Cartão, já com as repetições que a validação do motor pediu. "Recusou na 1ª" conta as vezes em que a validação do motor recusou a primeira resposta; "Sem Cartão" são as Frases que ficaram sem Cartão aceito.'),
+      el('p', { className: 'nota' }, `Passa pelo juiz forte quem empata ou ganha em pelo menos ${porcento(D.limite_para_passar)} dos pares contra o Cartão de hoje, sem nenhum erro de idioma. Câmbio: US$ 1 = R$ ${dolar(D.cambio_brl_por_usd, 2)}.`),
+    ];
+  }
+
+  trocar(secao, [el('h1', {}, 'Custo e validação'), medidas(), ...Object.keys(D.finalistas).flatMap(tabelaDoIdioma), ...notas()]);
+})();
