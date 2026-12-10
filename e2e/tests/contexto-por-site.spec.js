@@ -191,17 +191,48 @@ for (const caso of CASOS) {
   });
 }
 
-test('o botão guarda o contexto da Netflix mesmo com os controles do player escondidos', async ({ page, extensao }) => {
-  const url = 'https://www.netflix.com/watch/1';
-  await page.route(`${new URL(url).origin}/**`, route => route.fulfill({
-    contentType: 'text/html; charset=utf-8',
-    body: pagina({
-      titulo: 'Netflix',
-      corpo: player(`<div class="fala player-timedtext-text-container">${FALA_EM_INGLES}</div>`),
-    }),
-  }));
+function wavDeSilencio(segundos) {
+  const amostrasPorSegundo = 8000;
+  const dados = amostrasPorSegundo * segundos;
+  const wav = Buffer.alloc(44 + dados, 128);
+  wav.write('RIFF', 0);
+  wav.writeUInt32LE(36 + dados, 4);
+  wav.write('WAVEfmt ', 8);
+  wav.writeUInt32LE(16, 16);
+  wav.writeUInt16LE(1, 20);
+  wav.writeUInt16LE(1, 22);
+  wav.writeUInt32LE(amostrasPorSegundo, 24);
+  wav.writeUInt32LE(amostrasPorSegundo, 28);
+  wav.writeUInt16LE(1, 32);
+  wav.writeUInt16LE(8, 34);
+  wav.write('data', 36);
+  wav.writeUInt32LE(dados, 40);
+  return wav;
+}
+
+const SEGUNDOS_DO_EPISODIO = { '/episodio-1.wav': 2, '/episodio-2.wav': 3 };
+
+async function abrirOPlayer(page, url, { titulo, fala }) {
+  await page.route(`${new URL(url).origin}/**`, route => {
+    const segundos = SEGUNDOS_DO_EPISODIO[new URL(route.request().url()).pathname];
+    if (segundos) return route.fulfill({ contentType: 'audio/wav', body: wavDeSilencio(segundos) });
+    return route.fulfill({ contentType: 'text/html; charset=utf-8', body: pagina({ titulo, corpo: player(fala) }) });
+  });
   await page.goto(url);
   await expect(botaoFlutuante(page)).toBeVisible();
+  await tocarOEpisodio(page, '/episodio-1.wav');
+}
+
+async function tocarOEpisodio(page, endereco) {
+  await page.evaluate(src => { document.querySelector('video').src = src; }, endereco);
+  await expect.poll(() => page.evaluate(() => document.querySelector('video').duration)).toBe(SEGUNDOS_DO_EPISODIO[endereco]);
+}
+
+test('o botão guarda o contexto da Netflix mesmo com os controles do player escondidos', async ({ page, extensao }) => {
+  await abrirOPlayer(page, 'https://www.netflix.com/watch/1', {
+    titulo: 'Netflix',
+    fala: `<div class="fala player-timedtext-text-container">${FALA_EM_INGLES}</div>`,
+  });
 
   await page.evaluate(html => {
     document.querySelector('.player').insertAdjacentHTML('beforeend', `<div data-uia="video-title">${html}</div>`);
@@ -216,27 +247,38 @@ test('o botão guarda o contexto da Netflix mesmo com os controles do player esc
     .toEqual([{ fonte: 'netflix', titulo: 'Stranger Things', detalhe: 'E1' }]);
 });
 
-test('o botão guarda o contexto do Prime Video mesmo com os controles do player escondidos', async ({ page, extensao }) => {
-  const url = 'https://www.primevideo.com/detail/1';
-  await page.route(`${new URL(url).origin}/**`, route => route.fulfill({
-    contentType: 'text/html; charset=utf-8',
-    body: pagina({
-      titulo: 'Prime Video: Reacher - Temporada 4',
-      corpo: player('<span class="fala atvwebplayersdk-captions-text">If you waited till rush hour,<br>your plan would be more effective.</span>'),
-    }),
-  }));
-  await page.goto(url);
-  await expect(botaoFlutuante(page)).toBeVisible();
+const PLAYER_DO_PRIME = {
+  titulo: 'Prime Video: Reacher - Temporada 4',
+  fala: '<span class="fala atvwebplayersdk-captions-text">If you waited till rush hour,<br>your plan would be more effective.</span>',
+};
 
+async function verOsControlesDoPrimeEEsconder(page) {
   await page.evaluate(html => {
     document.querySelector('.player').insertAdjacentHTML('beforeend', `<div class="controles">${html}</div>`);
   }, TITULO_DO_PRIME_DE_HOJE);
   await page.mouse.move(300, 200);
   await page.waitForTimeout(1000);
   await page.evaluate(() => document.querySelector('.controles').remove());
+}
+
+test('o botão guarda o contexto do Prime Video mesmo com os controles do player escondidos', async ({ page, extensao }) => {
+  await abrirOPlayer(page, 'https://www.primevideo.com/detail/1', PLAYER_DO_PRIME);
+
+  await verOsControlesDoPrimeEEsconder(page);
 
   await botaoFlutuante(page).click();
 
   await expect.poll(async () => (await extensao.frases()).map(f => f.contexto))
     .toEqual([{ fonte: 'primevideo', titulo: 'Reacher', detalhe: 'S04E01' }]);
+});
+
+test('no Prime Video, o episódio que começa sozinho na mesma página não herda o episódio do anterior', async ({ page, extensao }) => {
+  await abrirOPlayer(page, 'https://www.primevideo.com/detail/1', PLAYER_DO_PRIME);
+  await verOsControlesDoPrimeEEsconder(page);
+
+  await tocarOEpisodio(page, '/episodio-2.wav');
+  await page.keyboard.press('Alt+KeyS');
+
+  await expect.poll(async () => (await extensao.frases()).map(f => f.contexto))
+    .toEqual([{ fonte: 'primevideo', titulo: 'Reacher - Temporada 4', detalhe: '' }]);
 });

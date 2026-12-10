@@ -157,7 +157,7 @@ async function montarORelatoDoVideo({ descricao, anexos, por, codigo, ambiente, 
 function relatarDoVideo(request, remetente, responder) {
   if (remetente.id !== chrome.runtime.id || !remetente.tab) return;
   montarORelatoDoVideo(request)
-    .then(corpo => relatoFila.enfileirar(corpo).catch(() => relatoEnvio.enviar(corpo)))
+    .then(corpo => relatoFila.enfileirarOuEnviar(corpo, relatoEnvio.enviar))
     .catch(() => ({ resultado: RESULTADO_DO_RELATO.INDISPONIVEL }))
     .then(({ resultado, url = null }) => responder({ ok: RELATADO_PELO_VIDEO.includes(resultado), guardado: resultado === PerpetualMiner.RelatoFila.GUARDADO, url }));
   return true;
