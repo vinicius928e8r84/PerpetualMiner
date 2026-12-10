@@ -129,6 +129,14 @@ async function ajustarPartindoDeNadaUsaOPadrao() {
   assert.deepStrictEqual(plano(estado.settings), { en: { enabled: false, dailyLimit: 20 }, ru: { enabled: true, dailyLimit: 20 } });
 }
 
+function oLimiteZeroViraUmEOQueNaoENumeroVoltaAoPadrao() {
+  const limiteDe = valor => MineracaoDoDia.normalizarAjustes({ en: { enabled: true, dailyLimit: valor } }).en.dailyLimit;
+  const casos = [[0, 1], ['0', 1], [-5, 1], [150, 100], [2.6, 3], ['abc', 20], [undefined, 20], [null, 20], ['', 20], [7, 7]];
+
+  assert.deepStrictEqual(casos.map(([valor]) => [valor, limiteDe(valor)]), casos);
+  assert.strictEqual(MineracaoDoDia.normalizarAjustes({}).ru.dailyLimit, 20, 'sem o idioma gravado, o padrão');
+}
+
 async function noDiaSeguinteAContaVoltaAZeroEAVagaVolta() {
   const { dia, dados, relogio } = portas({ dados: ligados(1) });
   const { gravar } = gravador();
@@ -229,7 +237,7 @@ async function seOArmazenamentoGuardouODiaDeOntemOContadorNasceZerado() {
   const casos = [
     comODiaCheioANovaLinhaNemEGravada, oLimiteDeUmIdiomaNaoSeguraOOutro, idiomaDesligadoNaoGravaNada, legendaRepetidaNaoGastaVagaNemPublica,
     umaGravacaoQueFalhaNaoSomaENaoTrancaOsProximos, mudarOsAjustesEnquantoSomaNaoPerdeNemUmaSoma, baixarOLimiteAbaixoDaContaPrendeAContaNoLimite,
-    ajustarPartindoDeNadaUsaOPadrao, noDiaSeguinteAContaVoltaAZeroEAVagaVolta, aViradaDoDiaRepublicaOEstadoDoNovoDia,
+    ajustarPartindoDeNadaUsaOPadrao, oLimiteZeroViraUmEOQueNaoENumeroVoltaAoPadrao, noDiaSeguinteAContaVoltaAZeroEAVagaVolta, aViradaDoDiaRepublicaOEstadoDoNovoDia,
     cadaVagaTomadaPublicaOEstadoNovoParaAsAbas, mudarOsAjustesTambemPublica, seAPublicacaoNoArmazenamentoFalharAVagaTomadaContinuaValendo,
     oBadgeSomaOsIdiomasLigadosEDizQuandoTodosChegaramAoLimite, oBadgeDeUmIdiomaDesligadoNaoContaEleNemOSeguraAbaixoDoLimite,
     seOArmazenamentoGuardouODiaDeOntemOContadorNasceZerado,

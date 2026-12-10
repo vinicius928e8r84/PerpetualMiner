@@ -302,15 +302,13 @@ test('os azulejos Inglês | Russo mostram o dia, e o toggle e o limite gravam', 
   await expect(ru).toContainText('0 de 30 hoje');
   await expect.poll(async () => (await extensao.lerStorage('pm_auto_miner_settings')).pm_auto_miner_settings.ru.dailyLimit).toBe(30);
 
-  await limite.fill('150');
-  await limite.press('Enter');
-  await expect(ru).toContainText('0 de 100 hoje');
-  await expect(limite).toHaveValue('100');
-  await limite.fill('-5');
-  await limite.press('Enter');
-  await expect(ru).toContainText('0 de 1 hoje');
-  await expect(limite).toHaveValue('1');
-  expect((await extensao.lerStorage('pm_auto_miner_settings')).pm_auto_miner_settings.ru.dailyLimit).toBe(1);
+  for (const [digitado, gravado] of [['0', 1], ['150', 100], ['-5', 1]]) {
+    await limite.fill(digitado);
+    await limite.press('Enter');
+    await expect(ru).toContainText(`0 de ${gravado} hoje`);
+    await expect(limite).toHaveValue(String(gravado));
+    await expect.poll(async () => (await extensao.lerStorage('pm_auto_miner_settings')).pm_auto_miner_settings.ru.dailyLimit).toBe(gravado);
+  }
 });
 
 test('Enter no limite grava e o foco do teclado fica no campo', async ({ page, extensao }) => {
