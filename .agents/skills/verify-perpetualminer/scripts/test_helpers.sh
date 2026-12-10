@@ -12,6 +12,7 @@ cat > "$TMP/bin/npx" <<'STUB'
 trap '' TERM
 touch "$PM_STUB_MARCA"
 [ -n "${PM_STUB_ARGS:-}" ] && echo "$*" > "$PM_STUB_ARGS"
+[ -n "${PM_STUB_NICE:-}" ] && nice > "$PM_STUB_NICE"
 [ "${PM_STUB:-}" = rapido ] && { echo hi; exit 0; }
 [ "${PM_STUB:-}" = falha-com-filho ] && { ( trap '' TERM; for _ in $(seq 100); do sleep 1; done ) >/dev/null 2>&1 & echo "job failed"; exit 1; }
 for _ in $(seq "${PM_STUB_SEGUNDOS:-120}"); do sleep 1; done
@@ -101,7 +102,8 @@ vivos=""; for p in $filhos; do vivo "$p" && ! [ "$(ps -o stat= -p "$p" | cut -c1
 [ ! -e "$PM_VERIFY_ROOT/orfao/drive.pid" ] && passou "record removed once nothing is left" || falhou "drive.pid kept although everything stopped"
 
 outro="$TMP/outro/.agents/skills/verify-perpetualminer/scripts"; outro_id=alheio
-mkdir -p "$outro" "$TMP/outro/e2e"; cp "$AQUI"/lib.sh "$AQUI"/drive.sh "$AQUI"/cleanup.sh "$outro/"
+mkdir -p "$outro" "$TMP/outro/e2e" "$TMP/outro/scripts/prova"; cp "$AQUI"/lib.sh "$AQUI"/drive.sh "$AQUI"/cleanup.sh "$outro/"
+cp "$(git -C "$AQUI" rev-parse --show-toplevel)/scripts/prova/carga.js" "$TMP/outro/scripts/prova/"
 git -C "$TMP/outro" init -q
 rm -f "$PM_STUB_MARCA"
 "$outro/drive.sh" alheio --list >/dev/null 2>&1 & dono=$!; extras+=("$dono")
@@ -166,10 +168,27 @@ mapa true; muda lib/voz/outro.js e2e/pages/player.html
 confere && passou "ratchet ignores other lib/ files and html below the root" || falhou "ratchet flagged lib/voz/outro.js or e2e/pages/player.html"
 (cd "$repo" && "$AQUI/mapa-de-features.sh" nao-existe >/dev/null 2>&1); [ $? -eq 2 ] && passou "ratchet refuses a base ref that does not exist" || falhou "ratchet accepted an unknown base ref"
 
-PM_STUB=rapido PM_STUB_ARGS="$TMP/args-padrao" env -u PM_WORKERS "$SCRIPTS/drive.sh" trabalhadores-1 --list >/dev/null 2>&1
+mkdir -p "$TMP/carga"
+cat > "$TMP/carga/node" <<STUB
+#!/usr/bin/env bash
+case "\$1" in */scripts/prova/carga.js) [ "\${2:-}" = workers ] && echo "\$PM_STUB_CARGA" || echo "carga de mentira"; exit 0;; esac
+exec "$(command -v node)" "\$@"
+STUB
+chmod +x "$TMP/carga/node"
+PATH="$TMP/carga:$PATH" PM_STUB_CARGA=1 PM_STUB=rapido PM_STUB_ARGS="$TMP/args-cheia" "$SCRIPTS/drive.sh" trabalhadores-1 --list >/dev/null 2>&1
+PATH="$TMP/carga:$PATH" PM_STUB_CARGA=2 PM_STUB=rapido PM_STUB_ARGS="$TMP/args-folga" "$SCRIPTS/drive.sh" trabalhadores-3 --list >/dev/null 2>&1
 PM_STUB=rapido PM_STUB_ARGS="$TMP/args-um" PM_WORKERS=1 "$SCRIPTS/drive.sh" trabalhadores-2 --list >/dev/null 2>&1
-grep -q -- '--workers=2' "$TMP/args-padrao" 2>/dev/null && passou "drive passes 2 workers by default" || falhou "default worker count is not 2: $(cat "$TMP/args-padrao" 2>/dev/null)"
+grep -q -- '--workers=1' "$TMP/args-cheia" 2>/dev/null && passou "drive passes the 1 worker scripts/prova/carga.js picks on a full host" || falhou "full host, not 1 worker: $(cat "$TMP/args-cheia" 2>/dev/null)"
+grep -q -- '--workers=2' "$TMP/args-folga" 2>/dev/null && passou "drive passes the 2 workers scripts/prova/carga.js picks with room" || falhou "host with room, not 2 workers: $(cat "$TMP/args-folga" 2>/dev/null)"
+grep -q 'workers: 1, carga de mentira; limiter: env' "$PM_VERIFY_ROOT/trabalhadores-1/evidence/run.log" 2>/dev/null && passou "run.log says the workers, the load and the limiter" || falhou "run.log lacks the workers line: $(sed -n 3p "$PM_VERIFY_ROOT/trabalhadores-1/evidence/run.log" 2>/dev/null)"
 grep -q -- '--workers=1' "$TMP/args-um" 2>/dev/null && ! grep -q -- '--workers=2' "$TMP/args-um" && passou "PM_WORKERS=1 gives 1 worker" || falhou "PM_WORKERS ignored: $(cat "$TMP/args-um" 2>/dev/null)"
+if [ -x /tmp/fm-heavy-run.sh ]; then
+  passou "default limiter skipped: /tmp/fm-heavy-run.sh is this host's limiter"
+else
+  esperado=$(( $(nice) + 10 )); [ "$esperado" -gt 19 ] && esperado=19
+  PM_HEAVY_RUN= PM_STUB=rapido PM_STUB_NICE="$TMP/nice-padrao" "$SCRIPTS/drive.sh" limitador-1 --list >/dev/null 2>&1
+  [ "$(cat "$TMP/nice-padrao" 2>/dev/null)" = "$esperado" ] && passou "with no PM_HEAVY_RUN, drive runs Playwright under nice -n 10" || falhou "default niceness is not $esperado: $(cat "$TMP/nice-padrao" 2>/dev/null)"
+fi
 
 [ "$falhas" -eq 0 ] && echo "test_helpers: all passed" || echo "test_helpers: $falhas failed"
 exit $([ "$falhas" -eq 0 ] && echo 0 || echo 1)

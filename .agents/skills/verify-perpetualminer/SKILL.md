@@ -35,7 +35,7 @@ Ready = Doctor prints `doctor: worth driving`. Teardown = Cleanup below (nothing
 
 Every command in this file is meant to run from the repository root, and each snippet that changes directory does it in a subshell, so the next step starts from the root again.
 
-Runs are isolated: every `drive.sh` run gets its own `TMPDIR` (so its Chromium profiles and the fake Google login's certificate never mix with another run's) and its own evidence directory. Two runs side by side are fine with distinct run IDs; the host's heavy-run limit applies (at most 3 heavy runs per host). Heavy runs: set `PM_HEAVY_RUN` to the host's limiter, e.g. `PM_HEAVY_RUN="flock /tmp/pm-heavy.lock nice -n 10"` (word-split on purpose); `drive.sh` falls back to `/tmp/fm-heavy-run.sh` when that is executable and `PM_HEAVY_RUN` is empty.
+Runs are isolated: every `drive.sh` run gets its own `TMPDIR` (so its Chromium profiles and the fake Google login's certificate never mix with another run's) and its own evidence directory. Two runs side by side are fine with distinct run IDs; the host's heavy-run limit applies (at most 3 heavy runs per host). Heavy runs: set `PM_HEAVY_RUN` to the host's limiter, e.g. `PM_HEAVY_RUN="flock /tmp/pm-heavy.lock nice -n 10"` (word-split on purpose); `drive.sh` falls back to `/tmp/fm-heavy-run.sh` when that is executable and `PM_HEAVY_RUN` is empty, and to `nice -n 10` when neither is there.
 
 ## Doctor
 
@@ -58,7 +58,7 @@ HEADED=1 .agents/skills/verify-perpetualminer/scripts/drive.sh c1-foto minerar-f
 
 **A run ID is single-use.** `drive.sh` refuses an ID whose `evidence/` already holds files (exit 2), so earlier proof is never overwritten, and evidence is only ever written into a directory it just verified is empty. Give every drive its own ID (`c1-selecao`, then `c1-selecao-2`), including after a failure or a Cleanup.
 
-`<playwright test args>` are the normal ones (spec file name filter, `-g "<title substring>"`, `--list`). `-g` is a regex: escape `+`, `(`, `?` (`-g "Alt\+S num player"`); the positional arguments are regexes on the file path, so `painel-anki` also selects `painel-anki-baralhos`; write `painel-anki.spec` to pin one file. The script runs from `e2e/`, with 2 workers (`PM_WORKERS=1` for one: a `--workers=1` among the arguments loses, the script's own flag comes last), the `list` + `json` reporters, and exports `PM_EVIDENCE_DIR` for the specs. Exit code = Playwright's.
+`<playwright test args>` are the normal ones (spec file name filter, `-g "<title substring>"`, `--list`). `-g` is a regex: escape `+`, `(`, `?` (`-g "Alt\+S num player"`); the positional arguments are regexes on the file path, so `painel-anki` also selects `painel-anki-baralhos`; write `painel-anki.spec` to pin one file. The script runs from `e2e/`, with the workers `scripts/prova/carga.js` picks: 1 when the 1-minute load is above the number of cores, 2 otherwise (`PM_WORKERS` sets it: a `--workers=1` among the arguments loses, the script's own flag comes last; `run.log` says the count, the load and the limiter), the `list` + `json` reporters, and exports `PM_EVIDENCE_DIR` for the specs. Exit code = Playwright's.
 
 Which spec and which `-g` prove which feature is in `features/<feature>.md`; the index is `features/README.md`. **Read the matching feature file before driving.** Rules of the road:
 
@@ -71,7 +71,7 @@ Which spec and which `-g` prove which feature is in `features/<feature>.md`; the
 - **Visual specs** (`*-visual.spec.js`) compare against committed Linux baselines. Run them to check for regressions, but never pass `--update-snapshots`: a new baseline needs the owner's approval (rule `aprovacao-visual`).
 - **Fast, non-browser checks** worth running alongside: `node scripts/testar.mjs node regras ferramentas` (from the repo root; the groups are listed in `scripts/testes.json`).
 
-Env knobs: `PM_VERIFY_ROOT` (default `/tmp/pm-verify`; keep it short: Chromium's profile socket path must stay under ~100 characters, and a deep root fails with `Socket path too long`), `PM_HEAVY_RUN` (limiter command prefix), `PM_WORKERS` (Playwright workers, default 2; use 1 on a loaded host), `HEADED=1` (show the browser; needs a display).
+Env knobs: `PM_VERIFY_ROOT` (default `/tmp/pm-verify`; keep it short: Chromium's profile socket path must stay under ~100 characters, and a deep root fails with `Socket path too long`), `PM_HEAVY_RUN` (limiter command prefix, default `nice -n 10`), `PM_WORKERS` (Playwright workers; default 1 on a full host, 2 otherwise), `HEADED=1` (show the browser; needs a display).
 
 ## Driving against the real Conexão
 
