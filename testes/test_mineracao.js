@@ -63,6 +63,8 @@ const PALAVRAS_NO_TEXTO = [
   ['a | | b', 'a b', ['a@0', '|', 'b@2']],
   ['cat | cat', 'cat', ['cat@0', '|', 'cat@0']],
   ['cats', 'cat', null],
+  ['to give up', "Don't give up now, you're closer than you think.", null],
+  ['give up', "Don't give up now, you're closer than you think.", ['give@2', 'up@4']],
   ['ca', 'cat', null],
   ['2024', 'In 2024 it', ['2024@2']],
   ['ünïcode', 'Ünïcode', ['ünïcode@0']],
@@ -81,6 +83,7 @@ const PALAVRAS_QUE_FICAM = [
   [['give@0', '|', 'up@0'], 'up then give', ['give@4', '|', 'up@0']],
   [['|', '|'], 'x', []],
   [['cat@12'], 'the black cat', ['cat@4']],
+  [['to@0', 'give@3', 'up@8'], "Don't give up now", []],
 ];
 function ficamOsGruposQueAindaEstaoNoTexto() {
   for (const [palavras, texto, ficam] of PALAVRAS_QUE_FICAM) {
