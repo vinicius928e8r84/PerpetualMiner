@@ -22,6 +22,7 @@ const RUSSA = frase(1765400000002, 'Я улыбаюсь каждое утро.',
 const BARALHO = 'PerpetualMiner::Baralho Secreto da Ana';
 const CONEXAO = /^http:\/\/(127\.0\.0\.1|localhost):8766\//;
 const GEMINI = /^https:\/\/generativelanguage\.googleapis\.com\//;
+const CAPTURA_EM_JPEG = /^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/;
 const ENVIO_DE_PONTA = { en: { enabled: true, dailyLimit: 20 }, ru: { enabled: false, dailyLimit: 20 } };
 
 const passo = texto => console.log(`ok: ${texto}`);
@@ -68,7 +69,10 @@ function levarAConexaoReal(context, conexao) {
 async function oWorkerAceita(corpo) {
   const { validar } = await import(pathToFileURL(path.join(raiz, 'relato', 'worker', 'src', 'validar.mjs')));
   const { ESQUEMA_DO_RELATO } = await import(pathToFileURL(path.join(raiz, 'relato', 'worker', 'src', 'esquema.mjs')));
-  assert.deepStrictEqual(validar(corpo, ESQUEMA_DO_RELATO), corpo, 'o Worker aceita o relato sem tirar nenhum campo');
+  const { captura } = corpo.privado;
+  assert.match(captura ?? '', CAPTURA_EM_JPEG, 'o relato leva privado.captura, um JPEG em data URL');
+  const comACapturaSeparada = { ...corpo, privado: { ...corpo.privado, captura: { mime: 'image/jpeg', base64: captura.slice(captura.indexOf(',') + 1) } } };
+  assert.deepStrictEqual(validar(corpo, ESQUEMA_DO_RELATO), comACapturaSeparada, 'o Worker aceita o relato sem tirar nenhum campo (a captura volta como { mime, base64 })');
 }
 
 const caixinhaDe = page => page.getByRole('dialog', { name: 'Reportar um problema' });
