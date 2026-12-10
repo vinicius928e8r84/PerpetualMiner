@@ -5,7 +5,7 @@ const { execFileSync, spawnSync } = require('child_process');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { comandoParaLer, executarOLote, lerArgumentos, prefixoDoRoteiro, publicarPorPr, tabela } = require('./lote.js');
+const { abreJanela, comandoParaLer, executarOLote, lerArgumentos, prefixoDoRoteiro, publicarPorPr, tabela } = require('./lote.js');
 const LOTE = path.join(__dirname, 'lote.js');
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'teste-lote-'));
@@ -27,7 +27,7 @@ function commita(arquivos, mensagem) {
 }
 
 const roteiro = corpo => `'use strict';\nconst fs = require('fs');\nfs.mkdirSync(process.argv[2], { recursive: true });\n${corpo}\n`;
-const PASSA = roteiro("console.log('ok: a caixinha abre');\nconsole.log('ok: o relato chega com ' + (fs.existsSync('b.txt') ? 'b.txt' : 'sem b'));\nfs.writeFileSync(process.argv[2] + '/foto.txt', 'x');");
+const PASSA = roteiro("console.log('ok: a caixinha abre');\nconsole.log('ok: o relato chega com ' + (fs.existsSync('b.txt') ? 'b.txt' : 'sem b'));\nfs.writeFileSync(process.argv[2] + '/foto.txt', 'x');\nfs.writeFileSync(process.argv[2] + '/workers.txt', String(process.env.PM_WORKERS));");
 const FALHA = roteiro("console.log('ok: começou');\nconsole.error('AssertionError [ERR_ASSERTION]: não aconteceu: o selo dizer 2');\nconsole.error('    at conduzir (x.js:1:1)');\nprocess.exit(1);");
 
 function prDe(numero, arquivos) {
@@ -65,12 +65,13 @@ function registradorFalso() {
   return { chamadas, registrar };
 }
 
-const AMBIENTE = { ...process.env, PM_HEAVY_RUN: 'env', DISPLAY: ':99' };
+const AMBIENTE = { ...process.env, PM_HEAVY_RUN: 'env', DISPLAY: ':99', PM_WORKERS: '' };
+const CHEIA = () => ({ carga: 12.3, nucleos: 8 });
 
 function oLoteJuntaOsHeadsETiraOQueConflita(heads) {
   const evidencias = path.join(tmp, 'evidencias');
   const { chamadas, registrar } = registradorFalso();
-  const feito = executarOLote({ raiz, prs: [1, 2, 3, 4], assunto: 'teste', evidencias, publicar: false, env: AMBIENTE }, { registrar });
+  const feito = executarOLote({ raiz, prs: [1, 2, 3, 4], assunto: 'teste', evidencias, publicar: false, env: AMBIENTE }, { registrar, carga: CHEIA });
   const { lote, resultados } = feito;
   assert.match(lote, /^[0-9a-f]{40}$/);
   assert.strictEqual(git(raiz, 'rev-parse', 'refs/heads/prova/lote-teste'), lote, 'o branch de lote aponta para o commit de lote');
@@ -84,6 +85,8 @@ function oLoteJuntaOsHeadsETiraOQueConflita(heads) {
   assert.strictEqual(porPr[1].resultado, 'passou');
   assert.deepStrictEqual(porPr[1].oks, ['ok: a caixinha abre', 'ok: o relato chega com b.txt'], 'o roteiro da PR 1 roda no lote, que tem o b.txt da PR 2');
   assert(fs.existsSync(path.join(evidencias, 'pr-1', '11-conduzir', 'foto.txt')), 'as evidências de cada roteiro ficam na pasta da PR');
+  assert.strictEqual(fs.readFileSync(path.join(evidencias, 'pr-1', '11-conduzir', 'workers.txt'), 'utf8'), '1', 'com a máquina cheia, o roteiro recebe PM_WORKERS=1');
+  assert.match(fs.readFileSync(path.join(evidencias, 'pr-1', '11-conduzir.log'), 'utf8'), /^\$ env node scripts\/prova\/roteiros\/11-conduzir\.js /, 'o log mostra o comando do roteiro, com o limitador');
   assert.strictEqual(porPr[2].resultado, 'falhou');
   assert.match(porPr[2].motivo, /22-conduzir\.js saiu com 1: AssertionError \[ERR_ASSERTION\]: não aconteceu: o selo dizer 2/);
   assert.strictEqual(porPr[3].resultado, 'próximo lote');
@@ -100,6 +103,7 @@ function oLoteJuntaOsHeadsETiraOQueConflita(heads) {
   assert(nota1.includes(`Head desta PR no lote: \`${heads[1]}\``) && nota1.includes('ok: o relato chega com b.txt'), nota1);
   assert(!/bloquead|n[aã]o cobert/i.test(nota1), 'a nota do que passou não tem palavra que o check lê como lacuna');
   assert.match(nota1, /#3 .*conflit/, 'a nota diz quem ficou de fora');
+  assert.match(nota1, /carga 12\.3 em 8 núcleos \(máquina cheia\), com `env` antes de cada roteiro, um roteiro por vez, `PM_WORKERS=1`/, 'a nota diz a carga, o limitador e os workers');
   assert.match(chamadas[1].nota, /não aconteceu: o selo dizer 2/);
   assert.match(chamadas[1].nota, /22\.md/, 'a nota aponta o roteiro escrito');
 
@@ -107,7 +111,8 @@ function oLoteJuntaOsHeadsETiraOQueConflita(heads) {
   assert.strictEqual(linhas[0], '| PR | head | resultado | motivo |');
   assert(linhas.includes(`| #1 | \`${heads[1]}\` | passou |  |`), linhas.join('\n'));
   assert(linhas.some(l => l.startsWith(`| #3 | \`${heads[3]}\` | próximo lote | conflito`)), linhas.join('\n'));
-  assert(fs.readFileSync(path.join(evidencias, 'resultado.md'), 'utf8').includes(linhas[1]), 'a tabela fica nas evidências');
+  const resultadoMd = fs.readFileSync(path.join(evidencias, 'resultado.md'), 'utf8');
+  assert(resultadoMd.includes(linhas[1]) && resultadoMd.includes('máquina cheia'), 'a tabela e a carga ficam nas evidências');
   assert.strictEqual(feito.codigo, 1, 'sai com 1 quando alguma PR não passou');
   assert(!fs.existsSync(feito.pasta), 'a árvore do lote é removida no fim');
   return lote;
@@ -115,13 +120,14 @@ function oLoteJuntaOsHeadsETiraOQueConflita(heads) {
 
 function publicarEmpurraOLoteEPulaOHeadQueMudou(heads) {
   const { chamadas, registrar } = registradorFalso();
-  const feito = executarOLote({ raiz, prs: [1, 4], assunto: 'publicado', evidencias: path.join(tmp, 'ev2'), publicar: true, env: AMBIENTE }, { registrar });
+  const feito = executarOLote({ raiz, prs: [1, 4], assunto: 'publicado', evidencias: path.join(tmp, 'ev2'), publicar: true, env: { ...AMBIENTE, PM_WORKERS: '3' } }, { registrar, carga: CHEIA });
+  assert.strictEqual(fs.readFileSync(path.join(tmp, 'ev2', 'pr-1', '11-conduzir', 'workers.txt'), 'utf8'), '3', 'o PM_WORKERS de quem chama manda');
   assert.strictEqual(git(origem, 'rev-parse', 'refs/heads/prova/lote-publicado'), feito.lote, 'com --publicar o branch de lote vai para a origin');
   assert(chamadas.every(c => c.args.includes('--publicar')));
   assert.deepStrictEqual(feito.resultados.map(r => [r.numero, r.publicado]), [[1, true], [4, true]], 'as duas PRs do lote foram publicadas');
 
   const resultados = [{ numero: 1, head: heads[1], resultado: 'passou', oks: ['ok: x'], roteiros: [] }];
-  const contexto = { raiz, lote: feito.lote, branch: 'prova/lote-publicado', base: feito.base, resultados, evidencias: path.join(tmp, 'ev3'), publicar: true, ambiente: 'Linux', prefixo: ['nice'] };
+  const contexto = { raiz, lote: feito.lote, branch: 'prova/lote-publicado', base: feito.base, resultados, evidencias: path.join(tmp, 'ev3'), publicar: true, ambiente: 'Linux', env: { PM_WORKERS: '2' }, carga: 'carga 1 em 8 núcleos (com folga)' };
   const outro = registradorFalso();
   const publicados = publicarPorPr(contexto, { registrar: outro.registrar, headAgora: () => 'f'.repeat(40) });
   assert.deepStrictEqual(outro.chamadas, [], 'o head que mudou durante o lote não recebe a prova');
@@ -153,10 +159,30 @@ function aLinhaDeComando() {
 }
 
 function oNavegadorLeve() {
-  assert.deepStrictEqual(prefixoDoRoteiro({}, true), ['nice', '-n', '10', 'xvfb-run', '-a', '-s', '-screen 0 1280x800x24'], 'sem tela: nice e a tela virtual');
-  assert.deepStrictEqual(prefixoDoRoteiro({ DISPLAY: ':0' }, true), ['nice', '-n', '10'], 'com tela, só o nice');
-  assert.deepStrictEqual(prefixoDoRoteiro({}, false), ['nice', '-n', '10'], 'sem xvfb-run na máquina');
-  assert.deepStrictEqual(prefixoDoRoteiro({ PM_HEAVY_RUN: 'flock /tmp/x nice -n 10', DISPLAY: ':0' }, true), ['flock', '/tmp/x', 'nice', '-n', '10'], 'PM_HEAVY_RUN troca o limitador');
+  assert.deepStrictEqual(prefixoDoRoteiro({}, true, false), ['nice', '-n', '10'], 'sem tela, o roteiro sem janela roda só com o nice: o Chromium novo sem janela carrega a extensão');
+  assert.deepStrictEqual(prefixoDoRoteiro({}, true, true), ['nice', '-n', '10', 'xvfb-run', '-a', '-s', '-screen 0 1280x800x24'], 'sem tela, o roteiro que abre janela ganha a tela virtual');
+  assert.deepStrictEqual(prefixoDoRoteiro({ DISPLAY: ':0' }, true, true), ['nice', '-n', '10'], 'com tela, só o nice');
+  assert.deepStrictEqual(prefixoDoRoteiro({}, false, true), ['nice', '-n', '10'], 'sem xvfb-run na máquina');
+  assert.deepStrictEqual(prefixoDoRoteiro({ PM_HEAVY_RUN: 'flock /tmp/x nice -n 10', DISPLAY: ':0' }, true, true), ['flock', '/tmp/x', 'nice', '-n', '10'], 'PM_HEAVY_RUN troca o limitador');
+  const roteiroDe = texto => ({ nome: '11-conduzir.js', texto });
+  assert.strictEqual(abreJanela(roteiroDe("chromium.launchPersistentContext(p, { channel: 'chromium', headless: !process.env.HEADED })"), {}), false, 'o roteiro sem janela');
+  assert.strictEqual(abreJanela(roteiroDe("chromium.launchPersistentContext(p, { channel: 'chromium', headless: false })"), {}), true, 'headless: false abre janela');
+  assert.strictEqual(abreJanela(roteiroDe("{ headless: !process.env.HEADED }"), { HEADED: '1' }), true, 'HEADED pede a janela');
+  const ajudantes = {
+    'b.js': "const { abrir } = require('./c');",
+    'c.js': "spawn(chromium.executablePath(), ['--no-first-run', 'about:blank']);",
+    'd.js': "spawn(chromium.executablePath(), ['--headless=new', 'about:blank']);",
+    'e.js': "require('./e'); const x = 1;",
+  };
+  const lerDeMentira = nome => ajudantes[nome] ?? null;
+  assert.strictEqual(abreJanela(roteiroDe("const { abrir } = require('./b');"), {}, lerDeMentira), true, 'o roteiro cujo ajudante (mesmo o ajudante do ajudante) abre o Chromium sem --headless ganha a tela virtual');
+  assert.strictEqual(abreJanela(roteiroDe("const { abrir } = require('./d');"), {}, lerDeMentira), false, 'o ajudante que abre o Chromium com --headless não pede janela');
+  assert.strictEqual(abreJanela(roteiroDe("require('./e'); require('./sumiu');"), {}, lerDeMentira), false, 'o ajudante que se importa ou que não existe não trava nem pede janela');
+  const roteiros = path.join(__dirname, 'roteiros');
+  const lerDosRoteiros = nome => (fs.existsSync(path.join(roteiros, nome)) ? fs.readFileSync(path.join(roteiros, nome), 'utf8') : null);
+  const comJanela = fs.readdirSync(roteiros).filter(nome => nome.endsWith('-conduzir.js'))
+    .filter(nome => abreJanela({ nome, texto: lerDosRoteiros(nome) }, {}, lerDosRoteiros));
+  assert.deepStrictEqual(comJanela, ['981-conduzir.js', '987-conduzir.js'], 'dos roteiros de hoje, o 981 e o 987 (que abrem o Chromium pelo 981-bolha.js, sem --headless, o 987 pelo 987-bolha.js) ganham a tela virtual; os outros rodam sem janela');
   assert.strictEqual(comandoParaLer([path.join(os.homedir(), 'trava'), 'xvfb-run', '-s', '-screen 0 1280x800x24']), "~/trava xvfb-run -s '-screen 0 1280x800x24'", 'o comando na nota se copia e não mostra a pasta da pessoa');
 }
 
