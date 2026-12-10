@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<title>Protótipo #1045: benchmark do texto do Cartão</title>
+<style>
+  body { font: 16px/1.45 system-ui, sans-serif; margin: 0; background: #f6f4ef; color: #1d1b18; }
+  main { max-width: 1180px; margin: 0 auto; padding: 20px 24px 80px; }
+  .aviso { background: #fff3c4; border: 1px solid #e0c35a; border-radius: 8px; padding: 8px 14px; font-size: 14px; margin-bottom: 6px; }
+  .aviso.modo { background: #e6eefc; border-color: #9db7e8; }
+  h1 { font-size: 34px; line-height: 1.15; margin: 26px 0 4px; }
+  h1 b { color: #0a7a3d; }
+  .sub { color: #5d574d; margin: 0 0 22px; }
+  h2 { font-size: 21px; margin: 40px 0 10px; }
+  table { border-collapse: collapse; width: 100%; background: #fff; border-radius: 8px; overflow: hidden; }
+  th, td { padding: 8px 12px; text-align: right; border-bottom: 1px solid #ece8df; white-space: nowrap; }
+  th { font-size: 13px; color: #5d574d; font-weight: 600; background: #faf8f3; }
+  th:first-child, td:first-child { text-align: left; white-space: normal; }
+  td small { display: block; color: #8a8377; font-size: 12px; }
+  tr.base td { background: #fdeeee; }
+  .vezes { font-weight: 700; color: #0a7a3d; }
+  .medidas { display: flex; gap: 12px; flex-wrap: wrap; }
+  .medida { background: #fff; border-radius: 8px; padding: 12px 16px; flex: 1; min-width: 210px; }
+  .medida b { font-size: 24px; display: block; }
+  .medida span { color: #5d574d; font-size: 14px; }
+  details { background: #fff; border-radius: 8px; padding: 10px 16px; margin-top: 12px; }
+  summary { cursor: pointer; font-weight: 600; }
+  pre { white-space: pre-wrap; font: 13px/1.45 ui-monospace, monospace; margin: 10px 0 0; }
+  .frase { background: #fff; border-radius: 8px; padding: 14px 16px; margin-bottom: 16px; }
+  .frase > p { margin: 0 0 10px; font-weight: 600; }
+  .lado { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(300px, 1fr); gap: 12px; overflow-x: auto; }
+  .cartao { border: 2px solid #ece8df; border-radius: 8px; padding: 10px 12px; }
+  .cartao.reprovado { border-color: #c0392b; background: #fdf3f2; }
+  .cartao h3 { margin: 0 0 6px; font-size: 18px; display: flex; justify-content: space-between; align-items: center; }
+  .cartao .segredo { display: none; font-size: 13px; color: #5d574d; border-top: 1px dashed #d8d2c5; margin-top: 8px; padding-top: 6px; }
+  body.revelado .cartao .segredo { display: block; }
+  button { font: inherit; padding: 6px 12px; border-radius: 6px; border: 1px solid #b9b2a4; background: #fff; cursor: pointer; }
+  button.principal { background: #1d1b18; color: #fff; border-color: #1d1b18; }
+  .recusou { color: #c0392b; font-weight: 700; }
+  .aceitou { color: #0a7a3d; font-weight: 700; }
+</style>
+<main>
+  <div class="aviso" id="suposicao"></div>
+  <div class="aviso modo" id="modo"></div>
+  <h1 id="manchete"></h1>
+  <p class="sub" id="sub"></p>
+
+  <h2>Quanto custa o texto de 100 Cartões, em cada modelo</h2>
+  <table id="contas"></table>
+
+  <h2>O que foi medido aqui, sem chamar ninguém</h2>
+  <div class="medidas" id="medidas"></div>
+  <details><summary>A instrução enxuta, inteira</summary><pre id="enxuta"></pre></details>
+
+  <h2>Lado a lado, sem rótulo <button class="principal" id="revelar">Revelar qual é qual</button></h2>
+  <p class="sub">Leia os Cartões da mesma Frase e reprove os que não servem. Só depois revele de onde veio cada um. <span id="placar"></span></p>
+  <div id="frases"></div>
+
+  <h2>Quantas respostas o motor recusou</h2>
+  <table id="recusas"></table>
+</main>
+<script src="dados.js"></script>
+<script>
+const D = window.DADOS;
+const $ = (id) => document.getElementById(id);
+const el = (tag, texto, classe) => { const e = document.createElement(tag); if (texto != null) e.textContent = texto; if (classe) e.className = classe; return e; };
+const usd = (v) => v == null ? '—' : 'US$ ' + v.toFixed(v < 0.1 ? 4 : 2).replace('.', ',');
+const brl = (v) => v == null ? '' : 'R$ ' + (v * D.cambio_brl_por_usd).toFixed(v < 0.1 ? 4 : 2).replace('.', ',');
+const melhor = (c) => c.enxuta.com_cache_100 ?? c.enxuta.sem_cache_100;
+
+$('suposicao').textContent = D.suposicao + '.';
+$('modo').textContent = 'Modo: ' + D.modo + '. Gasto até agora: ' + usd(D.gasto_usd) + '. Os preços vêm da pesquisa #1040; os tokens foram contados aqui (' + D.como_contou_os_tokens + ').';
+
+const base = D.contas.find((c) => c.base);
+const baratos = D.contas.filter((c) => !c.base).sort((a, b) => melhor(a) - melhor(b));
+const campeao = baratos[0];
+const vezes = (c) => Math.round(base.hoje.sem_cache_100 / melhor(c));
+$('manchete').innerHTML = '';
+$('manchete').append('O texto de 100 Cartões custa ' + usd(base.hoje.sem_cache_100) + ' hoje. Pela conta, cai para ', el('b', usd(melhor(campeao))), ': ', el('b', vezes(campeao) + '× menos'), '.');
+$('sub').textContent = 'Em real: de ' + brl(base.hoje.sem_cache_100) + ' para ' + brl(melhor(campeao)) + ' (' + campeao.nome + ', instrução enxuta, com cache). É conta de tabela de preço: falta ver se o Cartão continua bom, e isso só com os modelos chamados.';
+
+const contas = $('contas');
+const cab = el('tr');
+['Modelo', 'Instrução de hoje', 'Hoje, com cache', 'Enxuta', 'Enxuta, com cache', 'Contra o gpt-4o de hoje'].forEach((t) => cab.append(el('th', t)));
+contas.append(cab);
+[base, ...baratos].forEach((c) => {
+  const tr = el('tr', null, c.base ? 'base' : '');
+  const nome = el('td', c.nome); nome.append(el('small', c.nota)); tr.append(nome);
+  [c.hoje.sem_cache_100, c.hoje.com_cache_100, c.enxuta.sem_cache_100, c.enxuta.com_cache_100].forEach((v) => { const td = el('td', usd(v)); td.append(el('small', brl(v))); tr.append(td); });
+  tr.append(el('td', c.base ? 'linha de base' : vezes(c) + '× menos', c.base ? '' : 'vezes'));
+  contas.append(tr);
+});
+
+const t = D.tokens;
+const corte = (a, b) => Math.round(100 * (1 - b / a)) + '% menor';
+[[t.instrucao.hoje + ' → ' + t.instrucao.enxuta, 'tokens da instrução (' + corte(t.instrucao.hoje, t.instrucao.enxuta) + (t.instrucao.enxuta >= t.minimo_do_cache ? '; ainda acima dos ' + t.minimo_do_cache + ' do cache' : '; ABAIXO do mínimo do cache') + ')'],
+ [t.saida_media.hoje + ' → ' + t.saida_media.enxuta, 'tokens da resposta, sem a linha da imagem e as buscas (' + corte(t.saida_media.hoje, t.saida_media.enxuta) + ')'],
+ [String(t.mensagem_media), 'tokens da mensagem com a Frase (média de ' + D.frases.length + ' Frases de teste)']]
+  .forEach(([n, rotulo]) => { const m = el('div', null, 'medida'); m.append(el('b', n), el('span', rotulo)); $('medidas').append(m); });
+$('enxuta').textContent = D.instrucao_enxuta;
+
+const reprovados = new Set(JSON.parse(localStorage.getItem('p1045-reprovados') || '[]'));
+const placar = () => { $('placar').textContent = reprovados.size ? 'Reprovados: ' + reprovados.size + '.' : ''; };
+D.frases.forEach((f) => {
+  const respostas = D.respostas.filter((r) => r.frase === f.id).sort((a, b) => a.letra.localeCompare(b.letra));
+  if (!respostas.length) return;
+  const bloco = el('div', null, 'frase');
+  bloco.append(el('p', f.mensagem));
+  const lado = el('div', null, 'lado');
+  respostas.forEach((r, i) => {
+    const id = f.id + '/' + r.letra;
+    const cartao = el('div', null, 'cartao' + (reprovados.has(id) ? ' reprovado' : ''));
+    const titulo = el('h3', String.fromCharCode(65 + i));
+    const botao = el('button', 'Reprovar');
+    botao.onclick = () => { reprovados.has(id) ? reprovados.delete(id) : reprovados.add(id); cartao.classList.toggle('reprovado'); localStorage.setItem('p1045-reprovados', JSON.stringify([...reprovados])); placar(); };
+    titulo.append(botao);
+    const segredo = el('div', null, 'segredo');
+    segredo.append(r.origem + ' · instrução ' + r.instrucao + ' · ' + r.tokens_de_saida + ' tokens de saída · motor: ', el('span', r.aceita_pelo_motor ? 'aceitou' : 'recusou', r.aceita_pelo_motor ? 'aceitou' : 'recusou'));
+    cartao.append(titulo, el('pre', r.texto), segredo);
+    lado.append(cartao);
+  });
+  bloco.append(lado);
+  $('frases').append(bloco);
+});
+placar();
+$('revelar').onclick = () => { const on = document.body.classList.toggle('revelado'); $('revelar').textContent = on ? 'Esconder de novo' : 'Revelar qual é qual'; };
+
+const rec = $('recusas');
+const cabRec = el('tr'); ['De onde veio', 'Respostas', 'Recusadas pelo motor'].forEach((x) => cabRec.append(el('th', x))); rec.append(cabRec);
+Object.entries(D.recusas_do_motor).forEach(([origem, par]) => { const tr = el('tr'); tr.append(el('td', origem), el('td', String(par.respostas)), el('td', String(par.recusadas), par.recusadas ? 'recusou' : 'aceitou')); rec.append(tr); });
+</script>
+</html>

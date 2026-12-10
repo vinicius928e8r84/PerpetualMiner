@@ -1,0 +1,14 @@
+{
+  "aviso": "Frases de teste INVENTADAS para este protótipo. Nenhuma é do dono. Conjunto provisório: o conjunto fixo de 50 a 100 Frases (inglês e russo) é o que a #1036 vai guardar no repo; quando existir, troque este arquivo por ele.",
+  "idioma": "en",
+  "frases": [
+    {"id": "en-01", "tipo": "concreto", "linha": "lighthouse : The old lighthouse still guides the fishing boats home. [Contexto: Livro - O farol - cap. 1]"},
+    {"id": "en-02", "tipo": "expressão", "linha": "give up : She gave up the search after an hour. [Contexto: Livro - O farol - cap. 2]"},
+    {"id": "en-03", "tipo": "abstrato", "linha": "regret : I regret nothing about that summer. [Contexto: Série - Maré baixa - T1E3]"},
+    {"id": "en-04", "tipo": "expressão", "linha": "turn down : He turned down the job without reading the offer. [Contexto: Série - Maré baixa - T1E4]"},
+    {"id": "en-05", "tipo": "concreto", "linha": "umbrella : Take an umbrella, the sky looks angry. [Contexto: YouTube - Canal de teste - vídeo 12]"},
+    {"id": "en-06", "tipo": "abstrato", "linha": "barely : We barely made it to the station on time. [Contexto: YouTube - Canal de teste - vídeo 12]"},
+    {"id": "en-07", "tipo": "expressão", "linha": "run out of : We ran out of coffee on the second day. [Contexto: Livro - O farol - cap. 5]"},
+    {"id": "en-08", "tipo": "abstrato", "linha": "reliable : My neighbor is the most reliable person I know. [Contexto: Série - Maré baixa - T2E1]"}
+  ]
+}
