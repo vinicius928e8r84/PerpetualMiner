@@ -151,6 +151,18 @@ const CASOS = {
     await assert.rejects(rodar(m), /publicação.*REJECTED/);
     assert(!m.feito.releases.length, 'sem publicação aceita não há tag nem release');
   },
+  async publicacaoRecusadaPelaFichaMostraTodoODetalheDaLoja() {
+    const detalhe = { reason: 'INVALID_ITEM_METADATA', domain: 'chromewebstore.googleapis.com', metadata: { itemId: 'i'.repeat(32), publisherId: 'p'.repeat(36), campo: 'o-que-a-loja-diz-no-fim' } };
+    const recusa = { error: { code: 400, message: `Your submission does not meet the requirements to be published in the store. ${'x'.repeat(400)}`, status: 'INVALID_ARGUMENT', details: [{ '@type': 'type.googleapis.com/google.rpc.ErrorInfo', ...detalhe }] } };
+    const m = mundo({ loja: lojaFalsa({ respostaDoPublish: { corpo: recusa, status: 400 } }) });
+    await assert.rejects(rodar(m), erro => {
+      assert(/pedido de publicação: a Chrome Web Store respondeu 400/.test(erro.message), erro.message);
+      assert(erro.message.includes('INVALID_ITEM_METADATA'), erro.message);
+      assert(erro.message.includes('o-que-a-loja-diz-no-fim'), `o fim do detalhe da loja não pode sumir: ${erro.message}`);
+      return true;
+    });
+    assert(!m.feito.releases.length);
+  },
   async respostaRealDaLojaSemRevisaoELidaComoLivre() {
     const loja = lojaFalsa({ corpoDoEstado: CORPO_REAL_DA_LOJA });
     assert.deepStrictEqual(await loja.cliente.estado(), { emRevisao: false, versaoPublicada: '5.0.1', versaoSubmetida: null }, 'sem submittedItemRevisionStatus não há nada em revisão');
