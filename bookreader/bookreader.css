@@ -71,8 +71,14 @@ figure {
   max-width: 460px;
 }
 
-.foto-voltar {
+.foto-topo__acoes {
+  display: flex;
+  gap: 4px;
   margin-left: auto;
+}
+
+.foto-relato svg {
+  color: var(--veio-accent-text);
 }
 
 .foto-rotulo {
