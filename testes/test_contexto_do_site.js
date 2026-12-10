@@ -57,8 +57,27 @@ function semADuracaoDoVideoAMemoriaNaoVale() {
   assert.strictEqual(lerOPrime({ duracoes: [NaN] }).detalhe, '', 'lido sem duração, não é lembrado');
 }
 
+function oDetalheGuardaOEpisodioInteiroAteQuatroDigitos() {
+  const casos = {
+    'Season 1, Ep. 1': 'S01E01',
+    'T1:E7': 'S01E07',
+    'T4 Ep.1 Cidade do Amor Fraternal': 'S04E01',
+    'Season 2, Ep. 12': 'S02E12',
+    'Season 1, Ep. 105': 'S01E105',
+    'S2:E123': 'S02E123',
+    'Temporada 3 Episódio 214': 'S03E214',
+    'Season 1, Ep. 1024': 'S01E1024',
+    '1x105': 'S01E105',
+  };
+  for (const [subtitulo, detalhe] of Object.entries(casos)) {
+    const campos = { '.atvwebplayersdk-title-text': 'Show', '.atvwebplayersdk-subtitle-text': subtitulo };
+    assert.strictEqual(lerOPrime({ campos }).detalhe, detalhe, `"${subtitulo}" dá ${detalhe}`);
+  }
+}
+
 soANetflixEOPrimePedemALeituraDepoisDoMouse();
 noPrimeOEpisodioQueComecaSozinhoNaoHerdaODetalheDoAnterior();
 oVideoPrincipalEOMaisLongoDaPagina();
 semADuracaoDoVideoAMemoriaNaoVale();
+oDetalheGuardaOEpisodioInteiroAteQuatroDigitos();
 console.log('test_contexto_do_site: ok');
