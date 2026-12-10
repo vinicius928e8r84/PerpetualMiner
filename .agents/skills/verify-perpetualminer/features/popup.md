@@ -11,6 +11,7 @@ The popup (click the toolbar icon) is the quick door: type a phrase and mine it,
 - `popup-shortcut-footer` the footer says `Alt+S minera a legenda do vídeo` with the recorded shortcut (it follows a change made in Configurações) and **Mudar atalho** (or `Sem atalho` and **Definir atalho**) takes the panel tab to Configurações › Atalhos ([configuracoes-atalhos.md](./configuracoes-atalhos.md)).
 - `popup-auto-tiles` the Inglês | Russo tiles of the automatic mining: [mineracao-automatica.md](./mineracao-automatica.md) › `auto-settings`.
 - `popup-anki-seal` with the Conexão off or the Anki closed the tile says `— esperando o Anki` or the seal says `Vocabulário de ontem, 14:02` (the day and hour of the oldest reading among the languages that are on); with the Anki open the seal goes away; **Abrir o Anki** is `anki-open-button` in [anki.md](./anki.md).
+- `popup-report` **Reportar** on the right of the header, with the seal of saved relatos and the `N relatos guardados · Tentar agora` line: [relato-do-popup.md](./relato-do-popup.md).
 - `popup-access` every control has a name for the screen reader and Tab visits them in order, each with a visible focus.
 
 ## How to get to it (user POV)
