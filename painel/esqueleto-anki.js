@@ -155,6 +155,7 @@
       no('p', 'anki-nota', { id: 'anki-ajustes-nota', ...voz('BRG-33.ajustes'), ...escondido }),
       no('div', 'ajustes', { id: 'ajustes' },
         vazio('div', 'ajustes-aviso', 'ajustes-aviso'),
+        vazio('div', '', 'ajustes-prompt-lugar'),
         vazio('div', 'shell-cards ajustes-cards', 'ajustes-cards', { role: 'group', ...vozAria('BRG-07.idiomas') })));
   }
 
