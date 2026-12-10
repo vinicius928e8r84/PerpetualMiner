@@ -43,6 +43,7 @@ A regra `indice-de-arquivos` exige uma linha, aqui ou nas outras tabelas de `doc
 | `painel/painel-anki-baralhos.js` | The Baralhos e termos and Vocabulário tabs. |
 | `painel/painel-anki-vocabulario.js` | The Vocabulário tab, cut out of `painel/painel-anki-baralhos.js` (skill `painel-anki`). |
 | `painel/painel-ajustes.js` | The Ajustes de envio tab, one card per Idioma. |
+| `painel/painel-ajustes-por-prompt.js` | Configurar com a sua IA, the card at the top of the Ajustes de envio tab: Copiar o prompt, the pasted answer checked, the list of what changes, Aplicar and Desfazer (BRG-53). |
 | `painel/painel-anki-estilo.js`, `painel/painel-anki-previa.js`, `painel/painel-anki-tipo-proprio.js`, `painel/painel-previa.css` | The Estilo do cartão of Ajustes de envio: Nível, preview and own note type. |
 | `painel/painel-envio.js`, `painel/painel-envio-estado.js` | The Envio ao Anki modal and the state machines that follow an Envio. |
 | `painel/painel-remessa.js` | The Remessa: the batch of Envios of one Enviar ao Anki. No screen; it owns `pm_envio`, the phase, the one `/jobs/list` read every 2 s shared by its `EnvioAcompanhado`, and hands the modal, the summary and the cards a photo. |

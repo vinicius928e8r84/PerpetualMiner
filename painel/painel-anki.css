@@ -148,6 +148,50 @@
   gap: 12px;
 }
 
+.ajustes-prompt {
+  max-width: 820px;
+}
+
+.ajustes-prompt .veio-aviso--info {
+  border-color: var(--veio-border);
+  background: var(--veio-surface-2);
+}
+
+.ajustes-prompt__corpo[hidden],
+.ajustes-prompt__resultado:empty,
+.ajustes-prompt__aviso:empty {
+  display: none;
+}
+
+.ajustes-prompt__resultado {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ajustes-prompt__resultado > p,
+.ajustes-prompt__resultado > h3 {
+  margin: 0;
+}
+
+.ajustes-prompt__mudancas {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding-left: 18px;
+  font-size: var(--veio-tam-corpo);
+}
+
+.ajustes-prompt__nota {
+  color: var(--veio-muted);
+  font-size: var(--veio-tam-apoio);
+}
+
+.ajustes-prompt__resposta {
+  font-family: var(--veio-fonte-mono);
+  font-size: var(--veio-tam-legenda);
+}
+
 .anki-custos,
 .anki-baralhos,
 .anki-vocabulario {
