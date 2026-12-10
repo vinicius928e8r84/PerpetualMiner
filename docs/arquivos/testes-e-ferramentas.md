@@ -11,6 +11,7 @@ A regra `indice-de-arquivos` exige uma linha, aqui ou em `extensao.md`, para cad
 | `scripts/testes.json`, `scripts/testar.mjs`, `scripts/grupos-de-teste.js`, `scripts/arquivos-em-paralelo.js`, `scripts/unittest-em-paralelo.js`, `scripts/test_testar.mjs` | The test groups and the runner CI calls for every job. |
 | `scripts/preparar-python.sh` | Makes the Python venv of the engine tests. |
 | `scripts/gerar-catalogo-da-voz.js`, `scripts/conferir-voz.js`, `scripts/voz-do-catalogo.js` | Generates and checks the derived copies of the Voice catalog. |
+| `scripts/empurrar-a-versao.js`, `scripts/test_empurrar_a_versao.js` | Pushes the Conexão version commit to `main`, with the version GitHub App's installation token when its ID and key are in the environment. |
 | `scripts/yaml-de-workflow.js` | Reads workflow YAML for the CI tests. |
 | `scripts/ci/` | The code the workflows run: required checks, the green commit, the PR body checks (and the sensitive paths that make a PR ALTA), the lint and dependency audit of what a change adds, the test selection. |
 | `scripts/prova/` | The real-proof scripts: one script per PR in `roteiros/` (`<n>-conduzir.js` and its `<n>.md`), and `lote.js`, which builds a batch branch from several PRs, runs their scripts on it and records the proof on each PR ([prova-em-lote.md](../prova-em-lote.md)). |
