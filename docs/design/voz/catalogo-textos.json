@@ -43,6 +43,8 @@
   "MIN-11.noLimite": "Mineração automática · {idioma}: limite de hoje atingido",
   "MIN-11.etiqueta": "Mineração automática: {n} de {limite} hoje",
   "MIN-11.etiquetaNoLimite": "Mineração automática: limite de hoje atingido",
+  "MIN-12.titulo": "A mineração não respondeu",
+  "MIN-12.dica": "Conte o que aconteceu.",
   "FOT-01.titulo": "Minerar de uma foto",
   "FOT-01.subtitulo": "Tire uma foto da página com as Marcações e escolha quais frases minerar.",
   "FOT-02.titulo": "Arraste fotos de páginas marcadas",

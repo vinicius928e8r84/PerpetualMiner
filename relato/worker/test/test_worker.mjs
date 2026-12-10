@@ -170,7 +170,21 @@ test('um relato recusado por formato nao gasta o limite nem toca o GitHub', asyn
   assert.equal((await enviar(copiaDoPedido())).status, 201);
 });
 
+const comUltimaTentativa = (pedido, ultimaTentativa) => ({ ...pedido, publico: { ...pedido.publico, video: { ...pedido.publico.video, ultimaTentativa } } });
+
+test('a mineracao sem resposta do service worker (MIN-12) chega com a ultima tentativa sem-resposta', async () => {
+  const { enviar, github } = umWorker();
+  const pedido = copiaDoPedidoCompleto();
+  pedido.publico = { ...comUltimaTentativa(pedido, 'sem-resposta').publico, por: 'aviso-de-erro', codigo: 'MIN-12' };
+  const saida = await enviar(pedido);
+  assert.equal(saida.status, 201);
+  const publica = issuesAbertas(github, REPO_PUBLICO)[0].corpo.body;
+  assert.match(publica, /sem-resposta/);
+  assert.match(publica, /MIN-12/);
+});
+
 const RECUSAS = {
+  'ultima tentativa que nao e codigo da Voz nem sem-resposta': () => comUltimaTentativa(copiaDoPedidoCompleto(), 'sem resposta'),
   'formato de outra versao': pedido => ({ ...pedido, formato: 2 }),
   'sem instalacao': ({ instalacao, ...resto }) => resto,
   'sem parte publica': ({ publico, ...resto }) => resto,
