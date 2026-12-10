@@ -116,9 +116,59 @@ const limite = segundos => ({ resultado: RESULTADO.LIMITE, tentarDepoisDe: segun
     assert.deepStrictEqual([typeof id, corpo.descricao], ['string', 'a'], 'o relato guardado é o corpo inteiro que ia ao Worker');
   }
 
+  {
+    const resposta = status => RelatoEnvio.daResposta(status, null).resultado;
+    for (const status of [400, 401, 403, 404, 405, 409, 413, 422]) {
+      assert.strictEqual(resposta(status), RESULTADO.RECUSADO, `o ${status} é recusado, como a ADR 0062 diz de todo 4xx que não é 429`);
+      const { fila, guardados } = mundo({ respostas: [{ resultado: resposta(status) }] });
+      await fila.enfileirar(relato('a'));
+      assert.deepStrictEqual(guardados(), [], `o ${status} tira o relato da fila`);
+    }
+    for (const status of [429, 500, 502, 503]) {
+      const { fila, guardados } = mundo({ respostas: [{ resultado: resposta(status) }] });
+      await fila.enfileirar(relato('a'));
+      assert.deepStrictEqual(guardados(), ['a'], `o ${status} deixa o relato na fila`);
+    }
+  }
+
+  {
+    const dados = {};
+    const saiu = [];
+    const diretos = [];
+    let gravacoes = 0;
+    const fila = RelatoFila.criar({
+      armazenamento: {
+        get: async padrao => ({ [CHAVE]: CHAVE in dados ? structuredClone(dados[CHAVE]) : padrao[CHAVE] }),
+        set: async novos => {
+          gravacoes += 1;
+          if (gravacoes > 1) throw new Error('armazenamento cheio');
+          Object.assign(dados, structuredClone(novos));
+        },
+      },
+      enviar: async corpo => { saiu.push(corpo.descricao); return { resultado: RESULTADO.ENVIADO, url: null, repetido: false }; },
+      tranca: trancaFalsa(),
+    });
+    const enviarDireto = async corpo => { diretos.push(corpo.descricao); return { resultado: RESULTADO.ENVIADO, url: null, repetido: false }; };
+    const desfecho = await fila.enfileirarOuEnviar(relato('a'), enviarDireto);
+    assert.deepStrictEqual([saiu, diretos], [['a'], []], 'a gravação que tira o relato da fila falhou depois do envio: ele não vai de novo direto');
+    assert.strictEqual(desfecho.resultado, GUARDADO, 'o relato entrou na fila e sai sozinho dela');
+  }
+
+  {
+    const saiu = [];
+    const diretos = [];
+    const fila = RelatoFila.criar({
+      armazenamento: { get: async padrao => padrao, set: async () => { throw new Error('armazenamento cheio'); } },
+      enviar: async corpo => { saiu.push(corpo.descricao); return { resultado: RESULTADO.ENVIADO }; },
+      tranca: trancaFalsa(),
+    });
+    const desfecho = await fila.enfileirarOuEnviar(relato('a'), async corpo => { diretos.push(corpo.descricao); return { resultado: RESULTADO.ENVIADO, url: null }; });
+    assert.deepStrictEqual([saiu, diretos, desfecho.resultado], [[], ['a'], RESULTADO.ENVIADO], 'o relato que nem entrou na fila vai direto, uma vez');
+  }
+
   assert.strictEqual(RelatoFila.quantos({ relatos: [{ id: 'a', corpo: {} }, 'lixo', { id: 3, corpo: {} }, { id: 'b', corpo: null }] }), 1, 'o que não é um relato guardado não conta');
   assert.strictEqual(RelatoFila.quantos(null), 0);
   assert.strictEqual(RelatoFila.quantos({ relatos: 'x' }), 0);
 
-  console.log('ok: a fila guarda sem rede, sai na ordem, respeita o 429, solta o recusado e tem teto de 20');
+  console.log('ok: a fila guarda sem rede, sai na ordem, respeita o 429, solta todo 4xx recusado, tem teto de 20 e o relato do vídeo sai uma vez só');
 })();
