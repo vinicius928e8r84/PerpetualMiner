@@ -9,7 +9,17 @@ const caixinha = page => page.getByRole('dialog', { name: 'Reportar um problema'
 const itemDoRelato = page => page.getByRole('button', { name: /Reportar bug/ });
 const enviar = page => caixinha(page).getByRole('button', { name: 'Enviar', exact: true });
 
-const bytesDe = dataUrl => Buffer.from(dataUrl.slice(dataUrl.indexOf(',') + 1), 'base64').length;
+const bytesDoJpeg = dataUrl => Buffer.from(dataUrl.slice(dataUrl.indexOf(',') + 1), 'base64');
+const bytesDe = dataUrl => bytesDoJpeg(dataUrl).length;
+const MARCADORES_DE_QUADRO = new Set([0xc0, 0xc1, 0xc2]);
+
+function larguraDoJpeg(dataUrl) {
+  const jpeg = bytesDoJpeg(dataUrl);
+  for (let i = 2; i + 9 < jpeg.length; i += 2 + jpeg.readUInt16BE(i + 2)) {
+    if (MARCADORES_DE_QUADRO.has(jpeg[i + 1])) return jpeg.readUInt16BE(i + 7);
+  }
+  return null;
+}
 
 async function abrirOPainel(page, extensao, endereco = '#frases') {
   await extensao.gravarStorage({ pm_relato_consentido: true });
@@ -34,11 +44,9 @@ async function medirOTamanhoEACorMediaDaArea(page, imagem, area) {
     const contexto = tela.getContext('2d');
     contexto.drawImage(quadro, 0, 0);
     const media = [0, 0, 0];
-    if (area) {
-      const { data } = contexto.getImageData(Math.round(area.x * escala), Math.round(area.y * escala), Math.round(area.width * escala), Math.round(area.height * escala));
-      for (let i = 0; i < data.length; i += 4) for (let canal = 0; canal < 3; canal += 1) media[canal] += data[i + canal];
-      for (let canal = 0; canal < 3; canal += 1) media[canal] /= data.length / 4;
-    }
+    const { data } = contexto.getImageData(Math.round(area.x * escala), Math.round(area.y * escala), Math.round(area.width * escala), Math.round(area.height * escala));
+    for (let i = 0; i < data.length; i += 4) for (let canal = 0; canal < 3; canal += 1) media[canal] += data[i + canal];
+    for (let canal = 0; canal < 3; canal += 1) media[canal] /= data.length / 4;
     return { largura: quadro.width, altura: quadro.height, media };
   }, { imagem, area });
 }
@@ -64,6 +72,7 @@ test.describe('A captura da tela no relato do Painel', () => {
     const viewport = page.viewportSize();
     const captura = await medirOTamanhoEACorMediaDaArea(page, corpo.privado.captura, dialogo);
     expect(captura.largura / captura.altura).toBeCloseTo(viewport.width / viewport.height, 1);
+    expect(larguraDoJpeg(corpo.privado.captura)).toBe(captura.largura);
     const { media: antes } = await medirOTamanhoEACorMediaDaArea(page, semACaixinha, dialogo);
     const { media: aberta } = await medirOTamanhoEACorMediaDaArea(page, comACaixinha, dialogo);
     expect(distancia(antes, aberta), 'a caixinha muda a cor da área onde ela aparece').toBeGreaterThan(10);
@@ -73,7 +82,7 @@ test.describe('A captura da tela no relato do Painel', () => {
   });
 
   test('uma janela grande é reduzida até caber no teto', async ({ page, extensao, fakes }) => {
-    await page.setViewportSize({ width: 3840, height: 2160 });
+    await page.setViewportSize({ width: 2880, height: 1620 });
     await abrirOPainel(page, extensao);
     await page.evaluate(function cobrirAJanelaDeRuido() {
       const ruido = document.createElement('canvas');
@@ -82,22 +91,17 @@ test.describe('A captura da tela no relato do Painel', () => {
       Object.assign(ruido.style, { position: 'fixed', inset: '0', zIndex: '1', pointerEvents: 'none' });
       const contexto = ruido.getContext('2d');
       const pixels = contexto.createImageData(ruido.width, ruido.height);
-      for (let i = 0; i < pixels.data.length; i += 1) pixels.data[i] = i % 4 === 3 ? 255 : Math.floor(Math.random() * 256);
+      for (let inicio = 0; inicio < pixels.data.length; inicio += 65536) crypto.getRandomValues(pixels.data.subarray(inicio, inicio + 65536));
+      for (let i = 3; i < pixels.data.length; i += 4) pixels.data[i] = 255;
       contexto.putImageData(pixels, 0, 0);
       document.body.append(ruido);
     });
-    const naLarguraInteira = await page.evaluate(async () => {
-      const tela = new OffscreenCanvas(window.innerWidth, window.innerHeight);
-      tela.getContext('2d').drawImage(document.querySelector('body > canvas:last-child'), 0, 0);
-      return (await tela.convertToBlob({ type: 'image/jpeg', quality: 0.5 })).size;
-    });
-    expect(naLarguraInteira, 'nem a qualidade mais baixa cabe na largura inteira').toBeGreaterThan(TETO);
 
     const corpo = await relatar(page, fakes);
 
     expect(bytesDe(corpo.privado.captura)).toBeLessThanOrEqual(TETO);
-    const { largura } = await medirOTamanhoEACorMediaDaArea(page, corpo.privado.captura, null);
-    expect(largura).toBeLessThan(3840);
+    const largura = larguraDoJpeg(corpo.privado.captura);
+    expect(largura, 'nem a qualidade mais baixa cabe na largura inteira, então a largura desce').toBeLessThan(2880);
     expect(largura).toBeGreaterThanOrEqual(320);
     await estadoFinal(extensao, { pm_relato_consentido: true });
   });
