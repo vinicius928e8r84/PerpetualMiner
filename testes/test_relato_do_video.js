@@ -99,4 +99,15 @@ assert.strictEqual([...hostil.privado.frase.texto].length, 1000);
 assert.strictEqual(hostil.privado.frase.palavras.length, 20);
 assert.strictEqual([...hostil.privado.frase.contexto.titulo].length, 300);
 
+const semResposta = montar(RelatoDoVideo.montar({
+  documento, endereco: 'https://www.netflix.com/watch/80100172', fonte: 'netflix', legenda: null, video, botao: 'no-player', tocando: false,
+  tentativa: { codigo: 'sem-resposta', texto: 'I would not have said that.' },
+}), { tela: 'overlay', por: 'aviso-de-erro', codigo: 'MIN-12' });
+assert.strictEqual(semResposta.publico.codigo, 'MIN-12', 'o código do aviso de que a mineração não respondeu');
+assert.strictEqual(semResposta.publico.video.ultimaTentativa, 'sem-resposta', 'a última tentativa ficou sem resposta do service worker');
+assert.strictEqual(semResposta.privado.ultimaTentativaDeMinerar, 'I would not have said that.', 'o texto que se tentou minerar vai no privado');
+for (const quase of ['sem resposta', 'sem-resposta-x', 'SEM-RESPOSTA']) {
+  assert.strictEqual(montar({ publico: { ultimaTentativa: quase } }).publico.video.ultimaTentativa, null, `${quase} não é resultado conhecido`);
+}
+
 console.log('ok: o relato do vídeo leva o que a spec diz, o público sem endereço, legenda nem Frase');
