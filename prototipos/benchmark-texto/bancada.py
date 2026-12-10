@@ -1,0 +1,135 @@
+import hashlib
+import itertools
+import json
+import sys
+from pathlib import Path
+
+AQUI = Path(__file__).resolve().parent
+RAIZ = AQUI.parent.parent
+sys.path.insert(0, str(RAIZ / "engine"))
+import generate_cards as motor  # noqa: E402
+import parser as leitor  # noqa: E402
+
+NIVEL = "iniciante"
+BASE = ("gpt-4o", "hoje")
+IDIOMAS = ("en", "ru")
+PARES_POR_IDIOMA = 10
+CONTROLES_POR_IDIOMA = 2
+INSTRUCOES = {
+    "en": {"hoje": RAIZ / "engine" / "prompts" / "en_iniciante.txt", "enxuta": AQUI / "instrucoes" / "en_iniciante_enxuta.txt"},
+    "ru": {"hoje": RAIZ / "engine" / "prompts" / "ru_iniciante.txt", "enxuta": AQUI / "instrucoes" / "ru_iniciante_enxuta.txt"},
+}
+
+
+def ler(nome):
+    return json.loads((AQUI / nome).read_text(encoding="utf-8"))
+
+
+def contador():
+    try:
+        import tiktoken
+    except ImportError:
+        return (lambda texto: round(len(texto) / 4)), "caracteres / 4 (ESTIMADO: instale tiktoken)"
+    codificador = tiktoken.get_encoding("o200k_base")
+    return (lambda texto: len(codificador.encode(texto))), "tiktoken o200k_base"
+
+
+def termo_minerado(frase):
+    termo = frase["termo"]
+    if termo.startswith("to ") and termo.casefold() not in frase["frase"].casefold():
+        return termo[3:]
+    return termo
+
+
+def contexto_da_linha(frase):
+    return f" [Contexto: {frase['contexto']}]" if frase.get("contexto") else ""
+
+
+def trabalho_do_ingles(frase):
+    linha = f"{termo_minerado(frase)} : {frase['frase']}{contexto_da_linha(frase)}"
+    return leitor.get_card_jobs(leitor.parse_mining_line(linha))[0]
+
+
+def trabalho_do_russo(frase):
+    return leitor.get_card_jobs(leitor.parse_mining_line_ru(frase["frase"] + contexto_da_linha(frase)))[0]
+
+
+def problema_do_ingles(cartao, job):
+    return None if motor._card_fits_the_keyword(cartao, job) else "keyword_mismatch"
+
+
+def problema_do_russo(cartao, job):
+    return "invalid_card" if motor._ru_card_problem(cartao) else None
+
+
+MOTOR = {
+    "en": {"trabalho": trabalho_do_ingles, "mensagem": motor._build_message, "problema": problema_do_ingles, "repete": True, "manda_o_termo": True},
+    "ru": {"trabalho": trabalho_do_russo, "mensagem": motor._build_message_ru, "problema": problema_do_russo, "repete": False, "manda_o_termo": False},
+}
+
+
+def problema_do_cartao(frase, texto):
+    if not (texto or "").strip():
+        return "empty_response"
+    return MOTOR[frase["idioma"]]["problema"](motor._prepare_card(texto), frase["job"])
+
+
+def mensagem_da_repeticao(frase, texto):
+    return motor._retry_message(frase["mensagem"], motor._prepare_card(texto), frase["job"])
+
+
+def frase_pronta(frase):
+    regras = MOTOR[frase["idioma"]]
+    job = regras["trabalho"](frase)
+    return {**frase, "job": job, "termo_enviado": job.keyword if regras["manda_o_termo"] else None, "mensagem": regras["mensagem"](job)}
+
+
+def montar():
+    tabela = ler("modelos.json")
+    return {
+        "tabela": tabela,
+        "modelos": tabela["modelos"],
+        "juiz": tabela["juiz_forte"],
+        "cambio": tabela["cambio_brl_por_usd"],
+        "frases": [frase_pronta(frase) for frase in ler("frases.json")["frases"]],
+        "instrucoes": {idioma: {nome: caminho.read_text(encoding="utf-8").strip() for nome, caminho in pares.items()} for idioma, pares in INSTRUCOES.items()},
+        "rubrica": (AQUI / "instrucoes" / "juiz_forte.txt").read_text(encoding="utf-8").strip(),
+    }
+
+
+def configuracoes(bancada):
+    return [(modelo, nome) for modelo in bancada["modelos"] for nome in ("hoje", "enxuta")]
+
+
+def chave_da_configuracao(modelo, instrucao):
+    return f"{modelo['id']}|{instrucao}"
+
+
+def modelo_base(bancada):
+    return next(modelo for modelo in bancada["modelos"] if modelo.get("base"))
+
+
+def chave_da_base(bancada):
+    return chave_da_configuracao(modelo_base(bancada), BASE[1])
+
+
+def sorte(*partes):
+    marca = hashlib.sha256(json.dumps(partes, ensure_ascii=False).encode("utf-8")).hexdigest()
+    return int(marca[:12], 16) / 16 ** 12
+
+
+def sorteadas(frases, quantas, semente):
+    por_classe = {}
+    for frase in sorted(frases, key=lambda frase: sorte(semente, frase["id"])):
+        por_classe.setdefault(frase["classe"], []).append(frase)
+    filas = [por_classe[classe] for classe in sorted(por_classe)]
+    intercaladas = [frase for rodada in itertools.zip_longest(*filas) for frase in rodada if frase is not None]
+    return intercaladas[:quantas]
+
+
+def frases_de(bancada, idioma):
+    return [frase for frase in bancada["frases"] if frase["idioma"] == idioma]
+
+
+def frases_do_controle(bancada):
+    return [frase for idioma in IDIOMAS for frase in sorteadas(frases_de(bancada, idioma), CONTROLES_POR_IDIOMA, "controle")]
