@@ -53,6 +53,11 @@ jobs:
           node-version: 24
       - name: Classificar a mudança
         run: sh scripts/ci/classificar.sh
+      - uses: actions/cache@v5
+        if: env.RODAR_COMPLEMENTO == 'true' && matrix.python == '3.9'
+        with:
+          path: ${{ runner.tool_cache }}/Python/3.9*
+          key: python-3.9-${{ runner.os }}-${{ runner.arch }}-ubuntu-24.04
       - uses: actions/setup-python@v6
         if: env.RODAR_COMPLEMENTO == 'true'
         with:
