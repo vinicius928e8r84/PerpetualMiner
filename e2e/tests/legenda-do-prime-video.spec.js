@@ -56,6 +56,25 @@ test('no Prime Video sem os seletores da legenda, só o X-Ray, o texto do alto e
   expect(await textos(extensao)).toEqual([]);
 });
 
+for (const fala of ['I can\'t sleep.', 'See you next week.', 'Do you speak English?', 'Keep the information safe.']) {
+  test(`no Prime Video sem os seletores da legenda, a fala “${fala}”, com uma palavra da interface no meio, é a Frase`, async ({ page, extensao }) => {
+    await abrirOPrimeVideo(page, `${XRAY}<span class="na-base">${fala}</span>`);
+
+    await page.keyboard.press('Alt+KeyS');
+
+    await expect.poll(() => textos(extensao)).toEqual([fala]);
+  });
+}
+
+test('no Prime Video sem os seletores da legenda, o próximo episódio, a temporada e o idioma que vêm depois da fala não a trocam', async ({ page, extensao }) => {
+  await abrirOPrimeVideo(page, `${XRAY}<span class="na-base">${FALA}</span>`
+    + '<span class="no-rodape">Próximo episódio</span><span class="no-rodape">Season 1, Ep. 3</span><span class="no-rodape">Idioma</span>');
+
+  await page.keyboard.press('Alt+KeyS');
+
+  await expect.poll(() => textos(extensao)).toEqual([FALA]);
+});
+
 test('no Prime Video sem os seletores da legenda, o horário e o texto em coreano que vêm depois da fala não a trocam', async ({ page, extensao }) => {
   await abrirOPrimeVideo(page, `${XRAY}<span class="na-base">${FALA}</span><span class="no-rodape">00:42:10</span><span class="no-rodape">안녕하세요 여러분</span>`);
 
