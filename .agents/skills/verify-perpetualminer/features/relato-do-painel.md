@@ -4,7 +4,7 @@ The foot of the Painel's sidebar has a fixed item, **Reportar bug** (*Algo errad
 
 ## Sub-features
 
-- `relato-shortcut` the Reportar shortcut (default Alt+R, `pm_atalho_reportar`, recorded in Configurações › Atalhos) opens the same box in any area and in the Boas-vindas, unless a modal is already open or the focus is in a text field; the relato says `publico.por: 'atalho'` and `publico.atalhos.reportar`.
+- `relato-shortcut` the Reportar shortcut (default Alt+R, `pm_atalho_reportar`, recorded in Configurações › Atalhos) opens the same box in any area, in the Boas-vindas (with `boas-vindas/passo-N` and the step's state) and in Minerar de uma foto, unless a modal is already open or the focus is in a text field; the relato says `publico.por: 'atalho'` and `publico.atalhos.reportar`.
 - `relato-item` the item sits at the foot of the sidebar in every area (Frases, Conexão com o Anki, Configurações), with its hint on the wide sidebar and only the bug icon on the rail.
 - `relato-box` the box has the field focused, only **Enviar** (no Cancelar), the X, and no key written anywhere; Esc closes without sending; Ctrl/Cmd+Enter sends.
 - `relato-consent` the first time shows `O relato leva uma captura da tela e dados técnicos, que só o dono vê.` with **Entendi**; **Enviar** and Ctrl+Enter do nothing before it; after it `pm_relato_consentido` is `true` and the line never comes back.
