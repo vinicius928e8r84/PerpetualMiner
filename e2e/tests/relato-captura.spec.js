@@ -29,6 +29,10 @@ async function abrirOPainel(page, extensao, endereco = '#frases') {
 
 async function relatar(page, fakes) {
   await itemDoRelato(page).click();
+  return enviarOQueAbriu(page, fakes);
+}
+
+async function enviarOQueAbriu(page, fakes) {
   await expect(caixinha(page)).toBeVisible();
   await enviar(page).click();
   await expect(caixinha(page)).toHaveCount(0);
@@ -118,5 +122,34 @@ test.describe('A captura da tela no relato do Painel', () => {
     expect(corpo.publico.trilha).toContainEqual(expect.objectContaining({ tipo: 'acao', codigo: 'CAPTURAR_A_TELA', resultado: 'falhou' }));
     await expect(page.locator('.veio-toast', { hasText: 'Relato enviado' })).toBeVisible();
     await estadoFinal(extensao, { pm_relato_consentido: true });
+  });
+
+  test('o Reportar bug da Boas-vindas também leva a captura, só na parte privada', async ({ page, extensao, fakes }) => {
+    await extensao.gravarStorage({ pm_relato_consentido: true });
+    await page.goto(extensao.url('painel.html#boas-vindas'));
+    const passos = page.getByRole('navigation', { name: 'Passos da configuração' });
+    await passos.getByRole('button', { name: /Reportar bug/ }).click();
+
+    const corpo = await enviarOQueAbriu(page, fakes);
+
+    expect(corpo.publico.tela).toMatch(/^boas-vindas\//);
+    expect(corpo.privado.captura).toMatch(/^data:image\/jpeg;base64,\/9j\//);
+    expect(bytesDe(corpo.privado.captura)).toBeLessThanOrEqual(TETO);
+    expect(JSON.stringify(corpo.publico)).not.toMatch(/captura|base64/);
+    await estadoFinal(extensao, { pm_relato_consentido: true });
+  });
+
+  test('o Reportar de Minerar de uma foto também leva a captura, só na parte privada', async ({ page, extensao, fakes }) => {
+    await extensao.gravarStorage({ pm_relato_consentido: true, geminiApiKey: 'chave-de-teste' });
+    await page.goto(extensao.url('bookreader/bookreader.html'));
+    await page.locator('header.foto-topo').getByRole('button', { name: 'Reportar', exact: true }).click();
+
+    const corpo = await enviarOQueAbriu(page, fakes);
+
+    expect(corpo.publico.tela).toBe('minerar-foto');
+    expect(corpo.privado.captura).toMatch(/^data:image\/jpeg;base64,\/9j\//);
+    expect(bytesDe(corpo.privado.captura)).toBeLessThanOrEqual(TETO);
+    expect(JSON.stringify(corpo.publico)).not.toMatch(/captura|base64/);
+    await estadoFinal(extensao, { pm_relato_consentido: true, geminiApiKey: 'chave-de-teste' });
   });
 });

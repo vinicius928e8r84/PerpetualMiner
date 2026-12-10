@@ -1,7 +1,7 @@
 'use strict';
 
 (function (raiz) {
-  const { textoDaVoz, Atalhos, Veio, CaixinhaDeRelato, RelatoGravado, RelatoMontagem, RelatoEnvio, RelatoFila, FotosDaPagina, LogRecenteDoContexto } = raiz;
+  const { textoDaVoz, Atalhos, Veio, CaixinhaDeRelato, RelatoGravado, RelatoMontagem, RelatoCaptura, RelatoEnvio, RelatoFila, FotosDaPagina, LogRecenteDoContexto } = raiz;
   const { RESULTADO } = RelatoEnvio;
   const { MENSAGEM } = RelatoFila;
 
@@ -17,7 +17,7 @@
     };
   }
 
-  async function montarORelato(descricao, { fotos, por }) {
+  async function montarORelato(descricao, { fotos, por, captura }) {
     return RelatoMontagem.montar({
       instalacao: await gravado.instalacao(),
       descricao,
@@ -28,6 +28,7 @@
         log: await LogRecenteDoContexto.ler(),
       },
       fotos,
+      captura,
       agora: Date.now(),
     });
   }
@@ -45,9 +46,10 @@
     }
   }
 
-  async function enviar(descricao, deOnde) {
+  async function enviar(descricao, { captura, ...deOnde }) {
     try {
-      const resposta = await chrome.runtime.sendMessage({ type: MENSAGEM.ENVIAR, relato: await montarORelato(descricao, deOnde) });
+      const relato = await montarORelato(descricao, { ...deOnde, captura: await captura.imagem });
+      const resposta = await chrome.runtime.sendMessage({ type: MENSAGEM.ENVIAR, relato });
       avisarDoResultado((resposta?.ok === true && resposta.desfecho) || { resultado: RESULTADO.INDISPONIVEL });
     } catch {
       avisarDoResultado({ resultado: RESULTADO.INDISPONIVEL });
@@ -56,11 +58,12 @@
 
   async function abrir({ por = 'lugar-fixo' } = {}) {
     const deOnde = { fotos: FotosDaPagina.paraORelato(), por };
+    const captura = await RelatoCaptura.capturar();
     CaixinhaDeRelato.abrir({
       textos: CaixinhaDeRelato.textosDaVoz(textoDaVoz),
       consentido: await gravado.consentiu(),
       aoConsentir: () => gravado.consentir(),
-      aoEnviar: descricao => enviar(descricao, deOnde),
+      aoEnviar: descricao => enviar(descricao, { ...deOnde, captura }),
     });
   }
 

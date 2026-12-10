@@ -75,7 +75,7 @@ test.describe('Reportar em Minerar de uma foto', () => {
     for (const pessoal of ['IMG_0001', 'pagina secreta', 'diario', PNG_1X1.toString('base64').slice(0, 24), FRASES_DA_PAGINA[0], 'O Livro da Ana']) {
       expect(tudo).not.toContain(pessoal);
     }
-    expect(Object.keys(corpo.privado)).toEqual(['mensagensDosErros']);
+    expect(Object.keys(corpo.privado).sort()).toEqual(['captura', 'mensagensDosErros']);
 
     soltarATerceira();
     await expect(fotoNaFila(page, 'diario.webp')).toContainText('Sem marcações');
