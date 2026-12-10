@@ -12,7 +12,6 @@ const MEGABYTE = 1024 * 1024;
 const arquivo = (type, size) => ({ type, size });
 const umaImagem = (mime, bytes) => `data:${mime};base64,${Buffer.alloc(bytes, 7).toString('base64')}`;
 
-// Os limites são os do Worker (relato/worker/src/esquema.mjs): PNG, JPEG e WebP, até 3, 5 MB cada.
 assert.deepStrictEqual(RelatoAnexos.TIPOS, ['image/png', 'image/jpeg', 'image/webp']);
 assert.strictEqual(RelatoAnexos.MAXIMO, 3);
 assert.strictEqual(RelatoAnexos.TETO_EM_BYTES, 5 * MEGABYTE);
@@ -60,7 +59,6 @@ for (const type of ['application/pdf', 'image/svg+xml', 'text/plain', '']) {
 
 assert.deepStrictEqual(RelatoAnexos.avaliar([], 0), { aceitos: [], problema: null }, 'nada para anexar não é problema');
 
-// O corpo do relato: só data URLs de imagem aceita, base64 válido, até 5 MB e no máximo 3.
 {
   const png = umaImagem('image/png', 10);
   const jpeg = umaImagem('image/jpeg', 5 * MEGABYTE);
@@ -81,7 +79,6 @@ assert.deepStrictEqual(RelatoAnexos.avaliar([], 0), { aceitos: [], problema: nul
   assert.deepStrictEqual(RelatoAnexos.doCorpo('nao e lista'), []);
 }
 
-// A montagem põe os anexos só na parte privada; a pública não leva nem a imagem nem o "data:".
 const AGORA = Date.UTC(2026, 11, 10, 12, 0);
 const montar = extra => RelatoMontagem.montar({
   instalacao: '11111111-2222-4333-8444-555555555555', descricao: '', origem: { tela: 'painel/frases', por: 'lugar-fixo' },
