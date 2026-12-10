@@ -13,6 +13,7 @@ Over the video, the overlay has a small circle with the bug above the mine butto
 - `relato-video-resposta` the pill says **Relato enviado** with **Ver** (opens the issue in a new tab, and the pill waits while the mouse is on it); with no answer from the Worker it says **Relato guardado. Sai sozinho quando a internet voltar.**; a refusal says **Não deu para enviar agora**.
 - `relato-video-iframe` with the player in a cross-origin iframe the circle, the box and the notice stay inside the iframe.
 - `relato-video-atalho` on a page with a video, the Reportar shortcut (default Alt+R, `pm_atalho_reportar`) opens the box inside the player and the relato says `por: atalho`; in a text field of the site, or on a page with no video, the key goes to the site untouched.
+- `relato-video-anexos` the box in the player attaches images like the Painel's ([relato-do-painel.md](./relato-do-painel.md) › `relato-attach`); the content script sends them with the relato and the service worker filters them again before `privado.anexos`.
 - `relato-video-foco` closing the box returns the focus to the mine button.
 - `relato-video-parte-publica` Fonte, reader (`tabela`, `faixa-nativa`, `visual`, `nenhum`), videos, full screen, playing, Idioma of the last capture, last result, button place.
 - `relato-video-parte-privada` clean address (no query or hash), caption text and its shape (tag, classes, attribute names of the element and up to 3 ancestors), current time and duration.

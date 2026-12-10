@@ -256,10 +256,11 @@ function extrairContexto() {
     return ContextoDoSite.ler(window.location.hostname, document);
 }
 
-function relatarPelaCaixinha(descricao, { por, codigo, dados }) {
+function relatarPelaCaixinha(descricao, anexos, { por, codigo, dados }) {
     const pedido = {
         type: 'RELATAR_DO_VIDEO',
         descricao,
+        anexos,
         por,
         codigo,
         ambiente: { janela: { largura: window.innerWidth, altura: window.innerHeight } },
@@ -309,7 +310,7 @@ async function reportar({ por, codigo = null }) {
             textos: CaixinhaDeRelato.textosDaVoz(textoDaVoz),
             consentido: await gravado.consentiu(),
             aoConsentir: () => gravado.consentir(),
-            aoEnviar: descricao => relatarPelaCaixinha(descricao, { por, codigo, dados }),
+            aoEnviar: (descricao, anexos) => relatarPelaCaixinha(descricao, anexos, { por, codigo, dados }),
             aoFechar: retomar,
         });
     } catch {
