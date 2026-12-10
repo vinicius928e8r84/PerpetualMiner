@@ -1,0 +1,43 @@
+# Protótipo: benchmark da foto (#1043)
+
+**Supõe as recomendações ★ de #1041 (a régua) e o conjunto de teste da #1036, ainda sem resposta do dono.**
+
+Protótipo descartável do mapa #1035. Fica só nesta branch `prototype/benchmark-da-foto`; não entra na main e não tem PR.
+
+## Abrir
+
+Abra `pagina.html` no navegador (com internet: as fotos carregam direto do Openverse e do Wikimedia Commons).
+
+A página mostra, para cada Termo do conjunto de teste, uma fileira de fotos por busca. As fileiras vêm embaralhadas e sem nome; a caixa "Mostrar o nome de cada busca" revela.
+
+## O que rodou (tudo grátis, sem chave, sem conta)
+
+| Busca | O que é |
+|---|---|
+| Openverse como hoje | A linha de base: a consulta de cena e as variações que o motor faz dela (`engine/image_queries.py`), 8 fotos por consulta, até 24, sem filtro. |
+| Openverse + filtro pelas etiquetas | Só fotografia; passa quem tem a etiqueta do conceito (de máquina com confiança ≥ 0,9, ou posta por uma pessoa). |
+| Commons pelo conceito (P180) | Arquivos do Wikimedia Commons marcados como "mostra este conceito" do Wikidata. |
+| Imagem principal (P18) | A foto que a comunidade escolheu para o conceito no Wikidata. |
+
+Miniaturas: 600 px no Openverse; 500 px no Commons (ele só serve larguras padrão: pedir 600 devolve 960).
+
+## O que não rodou
+
+- **Juízes pagos:** declarados em `juizes.py` e desligados. Só rodam com `--juizes-pagos`, a chave no ambiente e `TETO_USD` (#1042). Faltam o id do modelo e o preço de cada um, a ler na página do fornecedor. **O caminho pago nunca foi executado.**
+- **O texto do Cartão:** a consulta de cena, o rótulo em inglês e a dica do conceito são respostas fixas, escritas à mão em `conceitos.json`, no lugar do que o modelo de texto devolveria.
+
+## Rodar de novo
+
+```
+python3 prototipos/benchmark-da-foto/rodar.py     # grava resultados.json (respostas das APIs ficam em cache/, fora do git)
+python3 prototipos/benchmark-da-foto/pagina.py    # grava pagina.html
+```
+
+Só a biblioteca padrão do Python. O Openverse sem cadastro aceita 1.000 pedidos por dia e cada um levou cerca de 10 s.
+
+## Arquivos
+
+- `frases.json`: o conjunto de teste, copiado como está de `research/custo-medido` (#1036). 60 Frases inventadas, em inglês e russo.
+- `conceitos.json`: as respostas fixas.
+- `rodar.py`, `juizes.py`, `pagina.py`: o roteiro.
+- `resultados.json`, `pagina.html`: gerados.
