@@ -1,7 +1,7 @@
 'use strict';
 
 (function (raiz) {
-  const { textoDaVoz, Veio, Shell, ConexaoAnki, ConversaComOAnki, EnvioApagarFrases, AjustesDeEnvio, CartaoDoEnvio, EnvioComOAnkiFechado, FaseDaRemessa, ResumoDoEnvio, Remessa, LogRecenteDoContexto } = raiz;
+  const { textoDaVoz, Veio, Shell, ConexaoAnki, ConversaComOAnki, EnvioApagarFrases, AjustesDeEnvio, CartaoDoEnvio, SituacaoDoEnvio, EnvioComOAnkiFechado, FaseDaRemessa, ResumoDoEnvio, Remessa, LogRecenteDoContexto } = raiz;
   const { nomeDoIdioma, nomeDaEtapa } = CartaoDoEnvio;
   const { MUDANCA } = Remessa;
   const { AREAS_DO_PAINEL } = Shell;
@@ -153,5 +153,10 @@
     }
   }
 
-  raiz.Envio = { usar, nomeDaEtapa, apagarTudo };
+  function paraORelato() {
+    const foto = remessa.foto();
+    return foto.ativa ? SituacaoDoEnvio.paraORelato(foto.envios) : null;
+  }
+
+  raiz.Envio = { usar, nomeDaEtapa, apagarTudo, paraORelato };
 })(globalThis.PerpetualMiner = globalThis.PerpetualMiner || {});
