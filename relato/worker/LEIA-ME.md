@@ -30,7 +30,7 @@ Segredos (`wrangler secret put <nome>`; nada disso está no código):
 | `GITHUB_APP_INSTALACAO_ID` | O ID da instalação do App nos dois repositórios. |
 | `SEGREDO_DO_IP` | Uma sequência aleatória longa (por exemplo, `openssl rand -hex 32`): a chave do HMAC-SHA-256 que resume o IP. Sem ela o Worker responde 500 e não toca o GitHub. |
 
-Variáveis em `wrangler.toml`: `REPO_PUBLICO`, `REPO_PRIVADO`, `MODELO_DE_TITULO`. Bindings: `AI` (o título) e `ESTADO` (o Durable Object `EstadoDoRelato`, que guarda só contadores e as impressões dos relatos; o IP entra só como um HMAC-SHA-256 com `SEGREDO_DO_IP` na chave do contador (sem o segredo não se volta ao IP) e nunca em issue nenhuma). O App precisa de "Issues: write" nos dois repositórios e "Contents: write" no privado.
+Variáveis em `wrangler.toml`: `REPO_PUBLICO`, `REPO_PRIVADO`, `MODELO_DE_TITULO`. Bindings: `AI` (o título) e `ESTADO` (o Durable Object `EstadoDoRelato`, que guarda só contadores e as impressões dos relatos, e um alarme apaga cada um no fim do seu prazo, 1 hora ou 24 horas, mesmo sem outro relato; o IP entra só como um HMAC-SHA-256 com `SEGREDO_DO_IP` na chave do contador (sem o segredo não se volta ao IP) e nunca em issue nenhuma). O App precisa de "Issues: write" nos dois repositórios e "Contents: write" no privado.
 
 ## Os arquivos
 

@@ -1,7 +1,7 @@
 import { generateKeyPairSync } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { atender } from '../src/atender.mjs';
-import { Estado } from '../src/estado.mjs';
+import { Estado, EstadoDoRelato, estadoRemoto } from '../src/estado.mjs';
 import { montarDependencias } from '../src/montar.mjs';
 
 export const REPO_PUBLICO = 'dono/PerpetualMiner';
@@ -22,6 +22,19 @@ export const umaChave = formato => generateKeyPairSync('rsa', {
 class Memoria {
   constructor() {
     this.mapa = new Map();
+    this.alarme = null;
+  }
+
+  async getAlarm() {
+    return this.alarme;
+  }
+
+  async setAlarm(quando) {
+    this.alarme = quando;
+  }
+
+  async deleteAlarm() {
+    this.alarme = null;
   }
 
   async get(chave) {
@@ -84,13 +97,20 @@ export function umAmbiente(github, extras = {}) {
   return env;
 }
 
-export function umWorker({ github = umGitHubFalso(), env = {}, agora: inicio = AGORA } = {}) {
+function umDurableObject(memoria) {
+  const durableObject = new EstadoDoRelato({ storage: memoria });
+  const namespace = { idFromName: nome => nome, get: () => ({ fetch: (url, opcoes) => durableObject.fetch(new Request(url, opcoes)) }) };
+  return { durableObject, estado: estadoRemoto(namespace) };
+}
+
+export function umWorker({ github = umGitHubFalso(), env = {}, agora: inicio = AGORA, noDurableObject = false } = {}) {
   let agora = inicio;
   const memoria = new Memoria();
   let sorteios = 0;
+  const { durableObject, estado } = noDurableObject ? umDurableObject(memoria) : { estado: new Estado(memoria, () => Math.floor(agora / 1000)) };
   const dependencias = montarDependencias(umAmbiente(github, env), {
     buscar: github.buscar,
-    estado: new Estado(memoria, () => Math.floor(agora / 1000)),
+    estado,
     agora: () => agora,
     sortear: () => `sorteio-${(sorteios += 1)}`,
     cache: {},
@@ -106,7 +126,7 @@ export function umWorker({ github = umGitHubFalso(), env = {}, agora: inicio = A
   }
 
   const passar = segundos => { agora += segundos * 1000; };
-  return { enviar, github, memoria, passar };
+  return { enviar, github, memoria, passar, durableObject };
 }
 
 export const copiaDoPedido = () => structuredClone(contrato.pedido.corpo);
