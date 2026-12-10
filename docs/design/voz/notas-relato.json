@@ -47,5 +47,12 @@
     "hoje": "(não existe)",
     "marca": "novo",
     "nota": "Abaixo do campo da caixinha (#987): o botão Anexar imagem com o ícone da foto e, ao lado, a linha pequena \"colar ou arrastar uma imagem\"; colar (Ctrl+V) e arrastar para a caixinha também anexam. Cada anexo vira uma miniatura com um x (\"Tirar a imagem N\"). O que não entra (outro tipo, ou um arquivo que não abre como imagem; acima de 5 MB; a 4ª imagem) não entra e a caixinha diz por quê numa linha curta, sem travar o Enviar. O anexo vai só na parte privada, como a captura; a issue pública só diz quantas imagens foram anexadas."
+  },
+  "REL-08": {
+    "estado": "O site sem suporte",
+    "categoria": "rotulo",
+    "hoje": "(não existe)",
+    "marca": "novo",
+    "nota": "Uma página com vídeo onde a procura de legenda terminou sem fonte (a tabela, a faixa nativa e a leitura visual não acharam nada numa tentativa de minerar ou em 60 s de vídeo tocando). No vídeo, o botão de minerar dá lugar ao círculo com o ponto âmbar; o nome sai com o mouse. O clique abre a caixinha com o título \"Enviar como bug\" e a descrição começando por \"Site sem suporte.\". O popup aberto nessa aba começa pelo aviso (aviso e apoio) com um botão só, \"Enviar como bug\"; o Reportar do cabeçalho some nessa tela."
   }
 }

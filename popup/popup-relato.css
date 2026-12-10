@@ -39,6 +39,7 @@
   text-align: center;
 }
 
+.relato-fixo--popup[hidden],
 .relato-selo[hidden],
 .popup-relatos-guardados[hidden] {
   display: none;
