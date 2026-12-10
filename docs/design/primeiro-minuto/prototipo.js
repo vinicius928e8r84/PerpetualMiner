@@ -1,46 +1,43 @@
 // PROTÓTIPO DESCARTÁVEL (#1051). Nada aqui chama IA, rede ou chrome.*:
-// as respostas da IA são as constantes abaixo e as Frases são de teste.
+// a resposta da IA é a constante abaixo e a Frase é de teste.
+// Segue as recomendações ★ da página do grilling #1050, ainda sem resposta do dono.
 (function () {
   'use strict';
 
-  // ── respostas fixas da IA ────────────────────────────────────────
-  const CARTOES = {
-    lighthouse: {
-      termo: 'lighthouse',
-      ipa: '/ˈlaɪt.haʊs/',
-      significado: 'farol',
-      explicacao: {
-        padrao: 'Torre alta com uma luz forte, que guia os navios à noite.',
-        simples: 'Torre com uma luz, perto do mar.',
-        ingles: 'A tall tower with a bright light that guides ships at night.',
-      },
-      frase: ['We could see the ', 'lighthouse', ' from the beach.'],
-      traducao: 'Dava para ver o farol da praia.',
-      foto: fotoDoFarol,
+  // ── resposta fixa da IA ──────────────────────────────────────────
+  const CARTAO = {
+    termo: 'lighthouse',
+    ipa: '/ˈlaɪt.haʊs/',
+    significado: 'farol',
+    explicacao: {
+      dificil: 'Torre com uma luz, perto do mar.',
+      bom: 'Torre alta com uma luz forte, que guia os navios à noite.',
+      facil: 'A tall tower with a bright light that guides ships at night.',
     },
-    umbrella: {
-      termo: 'umbrella',
-      ipa: '/ʌmˈbrel.ə/',
-      significado: 'guarda-chuva',
-      explicacao: {
-        padrao: 'Objeto que você abre em cima da cabeça para não se molhar na chuva.',
-        simples: 'Você abre quando chove.',
-        ingles: 'A thing you hold over your head to stay dry in the rain.',
-      },
-      frase: ['Don’t forget your ', 'umbrella', ', it’s going to rain.'],
-      traducao: 'Não esqueça o guarda-chuva, vai chover.',
-      foto: fotoDoGuardaChuva,
-    },
+    frase: ['We could see the ', 'lighthouse', ' from the beach.'],
+    traducao: 'Dava para ver o farol da praia.',
   };
-  const ADIVINHADO = 'inglês · Intermediário · explicação em português';
+  // ★4: o Nível começa em Intermediário e a IA só pergunta depois do primeiro Cartão.
+  const NIVEL_DA_RESPOSTA = { facil: 'Avançado', bom: 'Intermediário', dificil: 'Iniciante' };
+  // ★5: o Cartão se monta em cerca de 10 s, uma parte de cada vez.
+  const MONTAGEM = { frase: 0.3, termo: 2, explicacao: 4, foto: 7, voz: 9, pronto: 10 };
+  const NARRACAO = [
+    [MONTAGEM.termo, 'Achei a palavra nova…'],
+    [MONTAGEM.explicacao, 'Explicando…'],
+    [MONTAGEM.foto, 'Achando uma foto…'],
+    [MONTAGEM.voz, 'Gravando a voz…'],
+  ];
   const MARCA = '<img class="veio-marca" src="../../../veio/icones/icone.svg" alt="PerpetualMiner">';
-  // A pesquisa #1046 diz que a loja pede o aceite dentro da extensão antes do primeiro envio:
-  // aqui ele é uma linha junto do primeiro gesto, e não uma tela a mais.
-  const ACEITE = '<small class="aceite">Ao clicar, a frase vai para a IA do PerpetualMiner. <u>Saiba mais</u></small>';
+  const ATALHO = '<kbd class="veio-kbd">Alt</kbd> + <kbd class="veio-kbd">S</kbd>';
+  const PASSO_DO_VIDEO = 2;
+  const PASSO_DO_CARTAO = 3;
 
-  const estado = { variante: 'A', passo: 0, termo: 'lighthouse', estilo: 'padrao', semFoto: false, anterior: null };
+  const estado = { variante: 'A', passo: 0, resposta: null, rapido: false };
   const palco = document.getElementById('palco');
   let relogios = [];
+
+  const segundos = (s) => Number((s * (estado.rapido ? 0.3 : 1)).toFixed(2));
+  const quando = (s) => `style="--quando:${segundos(s)}s"`;
 
   // ── desenhos que fazem de foto e de vídeo ────────────────────────
   function fotoDoFarol() {
@@ -56,16 +53,6 @@
       <polygon points="218.500,68 245.500,68 244,46 220,46" fill="#c8402f"/>
       <rect x="222" y="28" width="20" height="18" fill="#ffd27a"/>
       <polygon points="218,28 246,28 232,14" fill="#33302a"/>
-    </svg>`;
-  }
-
-  function fotoDoGuardaChuva() {
-    return `<svg viewBox="0 0 364 168" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Foto de teste: um guarda-chuva na chuva">
-      <rect width="364" height="168" fill="#3d5a73"/>
-      <g stroke="#a9c4d8" stroke-width="2" opacity=".6"><path d="M40 10l-8 22M90 40l-8 22M300 14l-8 22M330 70l-8 22M60 100l-8 22M280 110l-8 22M130 16l-8 22M250 50l-8 22"/></g>
-      <path d="M102 96 A80 70 0 0 1 262 96 Q242 82 222 96 Q202 82 182 96 Q162 82 142 96 Q122 82 102 96Z" fill="#c8402f"/>
-      <path d="M182 96 V140 a10 10 0 0 1 -20 0" fill="none" stroke="#f8f4ec" stroke-width="5" stroke-linecap="round"/>
-      <rect x="180" y="20" width="4" height="10" fill="#f8f4ec"/>
     </svg>`;
   }
 
@@ -97,79 +84,71 @@
     </section>`;
   }
 
-  // O Cartão. `fazendo` faz cada parte chegar na sua vez (0,2 s a 3 s), ou todas juntas no fim
-  // com `deUmaVez`; `pronto` dá o brilho do acerto.
-  function cartao({ fazendo = false, pronto = false, espera = 0, deUmaVez = false } = {}) {
-    const c = CARTOES[estado.termo];
-    const quando = (s) => (fazendo ? `style="--quando:${deUmaVez ? 3.4 : s}s"` : '');
-    const classes = ['cartao', fazendo ? 'cartao--fazendo' : '', pronto ? 'cartao--pronto' : ''].join(' ');
-    const foto = estado.semFoto ? '' : `<div class="cartao__foto parte" ${quando(1.9)}>${c.foto()}</div>`;
-    return `<article class="${classes}" style="--espera:${espera}s" aria-label="Cartão: ${c.termo}">
-      ${foto}
+  // O Cartão, que se monta parte por parte: a frase, o Termo marcado, a explicação, a foto e a voz.
+  function cartao({ deitado = false } = {}) {
+    const c = CARTAO;
+    const nivel = estado.resposta || 'bom';
+    return `<article class="cartao cartao--fazendo cartao--pronto ${deitado ? 'cartao--deitado' : ''}" style="--espera:${segundos(MONTAGEM.pronto)}s" aria-label="Cartão: ${c.termo}">
+      <div class="cartao__foto parte" ${quando(MONTAGEM.foto)}>${fotoDoFarol()}</div>
       <div class="cartao__corpo">
-        <div class="cartao__termo parte" ${quando(0.2)}>
+        <div class="cartao__termo parte" ${quando(MONTAGEM.termo)}>
           <b>${c.termo}</b><span>${c.ipa}</span>
-          <button type="button" class="veio-botao veio-botao--contorno veio-botao--compacto cartao__ouvir parte" ${quando(2.8)} data-ouvir>▶ Ouvir</button>
+          <button type="button" class="veio-botao veio-botao--contorno veio-botao--compacto cartao__ouvir parte" ${quando(MONTAGEM.voz)} data-ouvir>▶ Ouvir</button>
         </div>
-        <p class="cartao__significado parte" ${quando(1.0)}><b>${c.significado}</b> · ${c.explicacao[estado.estilo]}</p>
-        <p class="cartao__frase parte" ${quando(0.2)}>${c.frase[0]}<span class="veio-palavra">${c.frase[1]}</span>${c.frase[2]}
+        <p class="cartao__significado parte" ${quando(MONTAGEM.explicacao)}><b>${c.significado}</b> · ${c.explicacao[nivel]}</p>
+        <p class="cartao__frase parte" ${quando(MONTAGEM.frase)}>${c.frase[0]}<span class="veio-palavra grifo" ${quando(MONTAGEM.termo)}>${c.frase[1]}</span>${c.frase[2]}
           <small>${c.traducao}</small></p>
       </div>
     </article>`;
   }
 
-  // A linha que conta o que a IA está fazendo; os textos trocam por relógio (ver `aoMostrar`).
-  function andamento({ contaAsEtapas = true } = {}) {
-    const comeco = contaAsEtapas ? 'Lendo a frase…' : 'Fazendo o seu cartão…';
-    return `<div class="andamento" data-andamento="${contaAsEtapas ? 'etapas' : 'curto'}" aria-live="polite">${MARCA}<span>${comeco}</span></div>`;
+  function andamento() {
+    return `<div class="andamento" data-andamento aria-live="polite">${MARCA}<span>Lendo a frase…</span></div>`;
   }
 
-  function animarAndamento() {
+  function darPorPronto(linha) {
+    linha.querySelector('span').textContent = 'Seu primeiro cartão está pronto';
+    linha.classList.add('andamento--pronto');
+  }
+
+  function narrarAMontagem() {
     const linha = palco.querySelector('[data-andamento]');
     if (!linha) return;
     const texto = linha.querySelector('span');
-    const etapas = [[1000, 'Explicando a palavra…'], [1900, 'Achando uma foto…'], [2800, 'Gravando a voz…']];
-    const falas = linha.dataset.andamento === 'etapas' ? etapas : [];
-    falas.forEach(([ms, fala]) => relogios.push(setTimeout(() => { texto.textContent = fala; }, ms)));
-    relogios.push(setTimeout(() => {
-      texto.textContent = 'Seu primeiro cartão está pronto';
-      linha.classList.add('andamento--pronto');
-    }, 3400));
-    // na conversa (B), a pergunta da IA chega depois do Cartão: traz para a vista
-    relogios.push(setTimeout(() => {
-      palco.querySelector('.conversa .fala:last-child')?.scrollIntoView({ behavior: 'smooth', block: 'end' });
-    }, 4000));
+    NARRACAO.forEach(([s, fala]) => relogios.push(setTimeout(() => { texto.textContent = fala; }, segundos(s) * 1000)));
+    relogios.push(setTimeout(() => darPorPronto(linha), segundos(MONTAGEM.pronto) * 1000));
   }
 
-  // Os pedidos prontos: a pessoa ajusta sem escrever, e cada ajuste se desfaz.
-  function pedidos(pergunta) {
-    const botao = (rotulo, attr) => `<button type="button" class="veio-botao veio-botao--contorno veio-botao--compacto" ${attr}>${rotulo}</button>`;
-    const desfazer = estado.anterior ? botao('↩ Desfazer', 'data-desfazer') : '';
-    return `<div class="pedidos"><span>${pergunta}</span>
-      ${botao('Mais simples', 'data-estilo="simples"')}
-      ${botao('Explicar em inglês', 'data-estilo="ingles"')}
-      ${botao('Sem foto', 'data-sem-foto')}
-      ${desfazer}</div>`;
+  // ★4: a única pergunta, com botões, e só depois do Cartão. ★5: no fim, uma linha mostra o caminho.
+  function depoisDoCartao() {
+    const botao = (rotulo, resposta) => {
+      const marcado = estado.resposta === resposta;
+      return `<button type="button" class="veio-botao ${marcado ? 'veio-botao--secundario' : 'veio-botao--contorno'} veio-botao--compacto" aria-pressed="${marcado}" data-resposta="${resposta}">${rotulo}</button>`;
+    };
+    const entendido = estado.resposta
+      ? `<p class="adivinhou">Certo. Os próximos vêm no Nível <b>${NIVEL_DA_RESPOSTA[estado.resposta]}</b>.
+          <button type="button" class="veio-botao veio-botao--link" data-desfazer>↩ Desfazer</button></p>`
+      : '';
+    return `<div class="depois" ${quando(MONTAGEM.pronto + 0.3)}>
+      <p class="caminho"><span>legenda</span> → <b>Cartão</b> → <span>Anki</span></p>
+      <div class="pedidos"><span>Este cartão foi</span>
+        ${botao('Fácil', 'facil')}${botao('Bom', 'bom')}${botao('Difícil', 'dificil')}</div>
+      ${entendido}
+      <div class="acoes"><button type="button" class="veio-botao veio-botao--primario" data-ir="4">Continuar o vídeo</button></div>
+    </div>`;
   }
 
-  function video({ legendaClicavel = false, parado = false, extra = '' }) {
-    const c = CARTOES.lighthouse;
-    const palavras = `${c.frase[0]}${c.frase[1]}${c.frase[2]}`.split(' ');
-    const legenda = legendaClicavel
-      ? palavras.map((p) => {
-        const limpa = p.replace(/[.,]/g, '');
-        const chama = limpa === c.termo ? ' class="chama"' : '';
-        return `<button type="button" data-palavra="${limpa}"${chama}>${p}</button>`;
-      }).join(' ')
-      : palavras.join(' ');
-    return `<div class="video ${parado ? 'video--parado' : ''}">
+  function video({ parado = false, classe = '', extra = '', dica = '' }) {
+    const c = CARTAO;
+    return `<div class="video ${parado ? 'video--parado' : ''} ${classe}">
       ${cenaDoVideo()}
-      <div class="video__legenda">${legenda}</div>
+      <div class="video__legenda">${c.frase.join('')}${dica}</div>
       <div class="video__barra"><span>${parado ? '❚❚' : '▶'}</span><span>0:42</span><i></i><span>3:10</span></div>
       ${extra}
     </div>`;
   }
 
+  // ── as telas ─────────────────────────────────────────────────────
   function loja() {
     return janela('Chrome Web Store', 'chromewebstore.google.com › perpetualminer', '0:00', `<div class="loja"><div>
       ${MARCA}
@@ -179,137 +158,83 @@
     </div></div>`);
   }
 
+  // ★2: a instalação só diz "abra um vídeo com legenda", com um de exemplo.
+  // Já decidido: o aceite dos dados é 1 toque, antes do primeiro envio, e entra no minuto.
+  function abaDaInstalacao() {
+    return janela('PerpetualMiner', 'PerpetualMiner › instalado', '0:05', `<div class="loja"><div>
+      ${MARCA}
+      <h1>Abra um vídeo com legenda.</h1>
+      <p>Eu apareço em cima dele e faço o cartão da frase que você escolher.</p>
+      <button type="button" class="veio-botao veio-botao--primario botao-grande" data-ir="${PASSO_DO_VIDEO}">Aceitar e abrir um vídeo de exemplo</button>
+      <small class="aceite">Ao aceitar, a frase que você escolher vai para a IA do PerpetualMiner. <u>Saiba mais</u></small>
+    </div></div>`);
+  }
+
+  // ★2 e ★4: a IA aparece em cima do vídeo e mostra o atalho de fábrica; nenhuma pergunta antes do Cartão.
+  const CHAMADA = `<span>Gostou da frase? Aperte ${ATALHO}</span>`;
+  const BALAO_DE_CADA_VARIANTE = {
+    A: () => ({ extra: `<button type="button" class="ilha" data-ir="${PASSO_DO_CARTAO}">${MARCA}${CHAMADA}</button>` }),
+    B: () => ({ extra: `<button type="button" class="ilha ilha--canto" data-ir="${PASSO_DO_CARTAO}">${MARCA}${CHAMADA}</button>` }),
+    C: () => ({ dica: `<button type="button" class="dica-na-legenda" data-ir="${PASSO_DO_CARTAO}">${MARCA}${CHAMADA}</button>` }),
+  };
+
+  function videoComBalao() {
+    return janela('Vídeo de exemplo', 'video-de-exemplo.example/watch', '0:12', video(BALAO_DE_CADA_VARIANTE[estado.variante]()));
+  }
+
+  // ★5: vídeo pausado e o Cartão se montando na frente da pessoa. O que muda entre as variantes é onde.
+  const PALCO_DE_CADA_VARIANTE = {
+    A: () => ({ classe: 'video--com-lado', extra: `<aside class="ao-lado">${andamento()}${cartao()}${depoisDoCartao()}</aside>` }),
+    B: () => ({ classe: 'video--sem-legenda', extra: `<div class="no-centro">${andamento()}${cartao()}${depoisDoCartao()}</div>` }),
+    C: () => ({ classe: 'video--sem-legenda', extra: `<div class="na-legenda">${andamento()}${cartao({ deitado: true })}${depoisDoCartao()}</div>` }),
+  };
+
+  function videoComCartao() {
+    const palcoDoCartao = PALCO_DE_CADA_VARIANTE[estado.variante]();
+    return janela('Vídeo de exemplo', 'video-de-exemplo.example/watch', '0:15', video({ parado: true, ...palcoDoCartao }));
+  }
+
+  // ★6 e ★7: o Anki só é pedido ao mandar o Cartão, e até 10 Cartões saem antes disso.
   function fim() {
-    return janela('PerpetualMiner', 'PerpetualMiner › Cartões', '0:40', `<div class="fim">
+    return janela('Vídeo de exemplo', 'video-de-exemplo.example/watch', '0:30', `<div class="fim">
       <span class="veio-selo veio-selo--ok">Fim do primeiro minuto</span>
-      <h1>1 cartão guardado aqui.</h1>
+      <h1>1 cartão feito.</h1>
       <div class="fim__numeros">
-        <div><b>1</b>cartão feito</div>
-        <div><b>0</b>telas de configuração</div>
-        <div><b>0</b>coisas escritas</div>
+        <div><b>2</b>toques: aceitar e ${ATALHO}</div>
+        <div><b>0</b>perguntas antes do cartão</div>
+        <div><b>9</b>cartões ainda, antes do Anki</div>
       </div>
-      <p>O Anki entra agora, como o passo seguinte: “Ligar o Anki” leva os cartões guardados para lá. Quem não liga continua fazendo cartões.</p>
+      <p>A Boas-vindas de 9 passos saiu. O Anki é pedido só agora, para estudar: ele recebe os cartões já feitos.</p>
       <div class="acoes">
-        <button type="button" class="veio-botao veio-botao--primario" data-passo-do-anki>Ligar o Anki</button>
+        <button type="button" class="veio-botao veio-botao--primario" data-passo-do-anki>Mandar ao Anki</button>
         <button type="button" class="veio-botao veio-botao--contorno" data-recomecar>Ver de novo</button>
       </div>
     </div>`);
   }
 
-  // ── A: a IA aparece em cima do vídeo ─────────────────────────────
-  const A = [
-    loja,
-    () => janela('Vídeo de teste', 'video-de-teste.example/watch', '0:08', video({
-      legendaClicavel: true,
-      extra: `<div class="ilha">${MARCA}<span>Clique numa palavra que você não conhece${ACEITE}</span></div>`,
-    })),
-    () => janela('Vídeo de teste', 'video-de-teste.example/watch', '0:15', video({
-      parado: true,
-      extra: `<aside class="ao-lado">
-        ${andamento()}
-        ${cartao({ fazendo: true, pronto: true, espera: 3.4 })}
-        <div class="depois" style="--quando:3.6s">
-          <div class="acoes">
-            <button type="button" class="veio-botao veio-botao--primario" data-ir="3">Guardar e continuar o vídeo</button>
-          </div>
-        </div>
-        <div class="depois" style="--quando:3.9s">${pedidos('Quer diferente?')}
-          <p class="adivinhou">${ADIVINHADO}</p>
-        </div>
-      </aside>`,
-    })),
-    fim,
-  ];
-
-  // ── B: a IA conversa na Boas-vindas ──────────────────────────────
-  const fraseDe = (termo) => CARTOES[termo].frase.join('');
-  const B = [
-    loja,
-    () => janela('PerpetualMiner', 'PerpetualMiner › Boas-vindas', '0:05', `<div class="conversa">
-      <div class="fala">${MARCA}<div class="fala__corpo">
-        <div class="fala__texto">Eu faço <b>cartões de estudo</b> com as frases dos vídeos que você vê. Escolha uma frase e veja:</div>
-        <div class="escolhas">
-          <button type="button" class="veio-botao veio-botao--contorno" data-frase="lighthouse">${fraseDe('lighthouse')}</button>
-          <button type="button" class="veio-botao veio-botao--contorno" data-frase="umbrella">${fraseDe('umbrella')}</button>
-        </div>
-        ${ACEITE}
-      </div></div>
-    </div>`),
-    () => janela('PerpetualMiner', 'PerpetualMiner › Boas-vindas', '0:14', `<div class="conversa">
-      <div class="fala fala--pessoa"><div class="fala__texto">${fraseDe(estado.termo)}</div></div>
-      <div class="fala" style="--quando:.2s">${MARCA}<div class="fala__corpo">
-        ${andamento()}
-        ${cartao({ fazendo: true, pronto: true, espera: 3.4 })}
-      </div></div>
-      <div class="fala" style="--quando:3.8s">${MARCA}<div class="fala__corpo">
-        <div class="fala__texto">Achei que você é <b>Intermediário</b> em inglês e expliquei em português. Ficou bom?</div>
-        <div class="acoes"><button type="button" class="veio-botao veio-botao--primario" data-ir="3">Ficou bom, guardar</button></div>
-        ${pedidos('Ou peça:')}
-      </div></div>
-    </div>`),
-    fim,
-  ];
-
-  // ── C: o Cartão primeiro, a IA quase invisível ───────────────────
-  const C = [
-    loja,
-    () => {
-      const c = CARTOES.lighthouse;
-      return janela('PerpetualMiner', 'PerpetualMiner › Boas-vindas', '0:05', `<div class="vitrine">
-        <h1>Você vê uma frase. Eu faço o cartão.</h1>
-        <div class="vitrine__par">
-          <div><span class="rotulo">A legenda do vídeo</span>
-            <div class="vitrine__frase">${c.frase[0]}<span class="veio-palavra">${c.frase[1]}</span>${c.frase[2]}</div></div>
-          <span class="seta" aria-hidden="true">→</span>
-          <div><span class="rotulo">O cartão</span>${cartao({ fazendo: true })}</div>
-        </div>
-        <button type="button" class="veio-botao veio-botao--primario botao-grande depois" style="--quando:3.2s" data-ir="2">Fazer o meu, num vídeo</button>
-      </div>`);
-    },
-    () => janela('Vídeo de teste', 'video-de-teste.example/watch', '0:20', video({
-      legendaClicavel: true,
-      extra: `<div class="ilha ilha--topo">${MARCA}<span>Clique numa palavra da legenda${ACEITE}</span></div>`,
-    })),
-    () => janela('Vídeo de teste', 'video-de-teste.example/watch', '0:28', video({
-      parado: true,
-      extra: `<aside class="ao-lado">
-        ${andamento({ contaAsEtapas: false })}
-        ${cartao({ fazendo: true, pronto: true, espera: 3.4, deUmaVez: true })}
-        <div class="depois acoes" style="--quando:3.6s">
-          <button type="button" class="veio-botao veio-botao--primario" data-ir="4">Guardar e continuar o vídeo</button>
-        </div>
-        <div class="depois" style="--quando:3.9s">${pedidos('Quer diferente?')}</div>
-      </aside>`,
-    })),
-    fim,
-  ];
-
-  const VARIANTES = { A, B, C };
+  const PASSOS = [loja, abaDaInstalacao, videoComBalao, videoComCartao, fim];
 
   // ── andar pelas telas ────────────────────────────────────────────
+  function mostrarJaMontado() {
+    palco.querySelectorAll('.cartao--fazendo').forEach((el) => el.classList.remove('cartao--fazendo'));
+    palco.querySelectorAll('.depois').forEach((el) => el.style.setProperty('--quando', '0s'));
+    palco.querySelectorAll('.cartao').forEach((el) => el.style.setProperty('--espera', '0s'));
+    const linha = palco.querySelector('[data-andamento]');
+    if (linha) darPorPronto(linha);
+  }
+
   function mostrar({ semAnimar = false } = {}) {
     relogios.forEach(clearTimeout);
     relogios = [];
-    const passos = VARIANTES[estado.variante];
-    estado.passo = Math.max(0, Math.min(estado.passo, passos.length - 1));
-    palco.innerHTML = passos[estado.passo]();
+    estado.passo = Math.max(0, Math.min(estado.passo, PASSOS.length - 1));
+    palco.innerHTML = PASSOS[estado.passo]();
     palco.classList.toggle('sem-animar', semAnimar);
-    if (semAnimar) {
-      // depois de um ajuste o Cartão já está feito: troca o texto sem refazer a entrada
-      palco.querySelectorAll('.cartao--fazendo').forEach((el) => el.classList.remove('cartao--fazendo'));
-      palco.querySelectorAll('.depois, .fala').forEach((el) => el.style.setProperty('--quando', '0s'));
-      palco.querySelectorAll('.cartao').forEach((el) => el.style.setProperty('--espera', '0s'));
-      const linha = palco.querySelector('[data-andamento]');
-      if (linha) {
-        linha.classList.add('andamento--pronto');
-        linha.querySelector('span').textContent = 'Seu primeiro cartão está pronto';
-      }
-    } else {
-      animarAndamento();
-    }
+    if (semAnimar) mostrarJaMontado();
+    else narrarAMontagem();
     document.querySelectorAll('[data-variante]').forEach((b) => {
       b.setAttribute('aria-pressed', String(b.dataset.variante === estado.variante));
     });
+    document.querySelector('[data-ritmo]').textContent = estado.rapido ? 'Espera: 3 s' : 'Espera: 10 s';
     history.replaceState(null, '', `#${estado.variante}${estado.passo}`);
   }
 
@@ -319,14 +244,18 @@
   }
 
   function recomecar(variante) {
-    Object.assign(estado, { variante: variante || estado.variante, passo: 0, termo: 'lighthouse', estilo: 'padrao', semFoto: false, anterior: null });
+    Object.assign(estado, { variante: variante || estado.variante, passo: 0, resposta: null });
     mostrar();
   }
 
-  function ajustar(mudanca) {
-    estado.anterior = { estilo: estado.estilo, semFoto: estado.semFoto };
-    Object.assign(estado, mudanca);
+  function responder(resposta) {
+    estado.resposta = resposta;
     mostrar({ semAnimar: true });
+  }
+
+  function trocarORitmo() {
+    estado.rapido = !estado.rapido;
+    mostrar();
   }
 
   function avisar(texto) {
@@ -340,35 +269,21 @@
 
   function ouvir() {
     if (!('speechSynthesis' in window)) return avisar('Aqui tocaria a voz do cartão.');
-    const fala = new SpeechSynthesisUtterance(CARTOES[estado.termo].termo);
+    const fala = new SpeechSynthesisUtterance(CARTAO.termo);
     fala.lang = 'en-US';
     window.speechSynthesis.cancel();
     window.speechSynthesis.speak(fala);
   }
 
-  function escolherPalavra(palavra) {
-    if (palavra !== 'lighthouse') return avisar('No protótipo, só “lighthouse” tem resposta gravada.');
-    estado.termo = 'lighthouse';
-    return ir(estado.passo + 1);
-  }
-
-  function desfazer() {
-    if (!estado.anterior) return;
-    Object.assign(estado, estado.anterior, { anterior: null });
-    mostrar({ semAnimar: true });
-  }
-
   const ACOES = {
     variante: (d) => recomecar(d.variante),
     recomecar: () => recomecar(),
+    ritmo: () => trocarORitmo(),
     ir: (d) => ir(Number(d.ir)),
     ouvir: () => ouvir(),
-    frase: (d) => { estado.termo = d.frase; ir(2); },
-    palavra: (d) => escolherPalavra(d.palavra),
-    estilo: (d) => ajustar({ estilo: d.estilo }),
-    semFoto: () => ajustar({ semFoto: true }),
-    desfazer: () => desfazer(),
-    passoDoAnki: () => avisar('Fora deste protótipo: aqui começa o passo do Anki.'),
+    resposta: (d) => responder(d.resposta),
+    desfazer: () => responder(null),
+    passoDoAnki: () => avisar('Fora deste protótipo: aqui a IA pede o Anki.'),
   };
 
   document.addEventListener('click', (evento) => {
@@ -376,6 +291,15 @@
     if (!alvo) return;
     const nome = Object.keys(ACOES).find((acao) => acao in alvo.dataset);
     if (nome) ACOES[nome](alvo.dataset);
+  });
+
+  const ehOAtalhoDeFabrica = (evento) => evento.altKey && evento.code === 'KeyS';
+
+  document.addEventListener('keydown', (evento) => {
+    if (estado.passo !== PASSO_DO_VIDEO) return;
+    if (!ehOAtalhoDeFabrica(evento)) return;
+    evento.preventDefault();
+    ir(PASSO_DO_CARTAO);
   });
 
   const doEndereco = /^#([ABC])(\d)$/.exec(location.hash);
