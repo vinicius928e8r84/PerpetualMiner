@@ -80,19 +80,24 @@ async function soAPaginaDaExtensaoNumaAbaPedeACaptura() {
   const doPopup = responderFalso();
   assert.strictEqual(atender({ type: MENSAGEM }, { id: 'x', url: `${ORIGEM}popup/popup.html` }, doPopup.responder), undefined, 'o popup, sem aba, não pede captura');
 
+  const doIframeNumSite = responderFalso();
+  assert.strictEqual(atender({ type: MENSAGEM }, { id: 'x', url: `${ORIGEM}painel/painel.html#frases`, frameId: 3, tab: { id: 5, windowId: 7, active: true } }, doIframeNumSite.responder), undefined, 'o Painel num iframe de um site não pede captura: a aba visível é o site');
+  const deUmaAbaDeTras = responderFalso();
+  assert.strictEqual(atender({ type: MENSAGEM }, { id: 'x', url: `${ORIGEM}painel/painel.html#frases`, frameId: 0, tab: { id: 6, windowId: 7, active: false } }, deUmaAbaDeTras.responder), undefined, 'uma aba que não é a visível não pede captura: a captura mostraria outra aba');
+
   const doPainel = responderFalso();
-  assert.strictEqual(atender({ type: MENSAGEM }, { id: 'x', url: `${ORIGEM}painel/painel.html#frases`, tab: { id: 4, windowId: 7 } }, doPainel.responder), true);
+  assert.strictEqual(atender({ type: MENSAGEM }, { id: 'x', url: `${ORIGEM}painel/painel.html#frases`, frameId: 0, tab: { id: 4, windowId: 7, active: true } }, doPainel.responder), true);
   await esperarAsPromessas();
   assert.deepStrictEqual(janelas, [7], 'captura a janela da aba que pediu');
   assert.deepStrictEqual(doPainel.respostas, [{ ok: true, captura: 'data:image/jpeg;base64,/9j/4A==' }]);
-  assert.deepStrictEqual([...doConteudo.respostas, ...doPopup.respostas], []);
+  assert.deepStrictEqual([...doConteudo.respostas, ...doPopup.respostas, ...doIframeNumSite.respostas, ...deUmaAbaDeTras.respostas], []);
 }
 
 async function aCapturaQueNaoVemRespondeSemImagem() {
   for (const [quando, capturarAJanela] of [['a captura falha', async () => { throw new Error('Either the <all_urls> or activeTab permission is required.'); }], ['nada cabe no teto', async () => null]]) {
     const atender = RelatoCaptura.criarOAtendente({ origemDaExtensao: ORIGEM, capturarAJanela });
     const { respostas, responder } = responderFalso();
-    atender({ type: MENSAGEM }, { url: `${ORIGEM}bookreader/bookreader.html`, tab: { id: 1, windowId: 2 } }, responder);
+    atender({ type: MENSAGEM }, { url: `${ORIGEM}bookreader/bookreader.html`, frameId: 0, tab: { id: 1, windowId: 2, active: true } }, responder);
     await esperarAsPromessas();
     assert.deepStrictEqual(respostas, [{ ok: false }], `${quando}: a resposta diz que não veio imagem`);
   }
@@ -118,5 +123,5 @@ async function aPaginaMarcaNaTrilhaCadaFalha() {
   await soAPaginaDaExtensaoNumaAbaPedeACaptura();
   await aCapturaQueNaoVemRespondeSemImagem();
   await aPaginaMarcaNaTrilhaCadaFalha();
-  console.log('ok: a captura cabe no teto, só a página da extensão a pede e a falha volta sem imagem e marca a trilha');
+  console.log('ok: a captura cabe no teto, só a página da extensão no quadro principal da aba visível a pede e a falha volta sem imagem e marca a trilha');
 })().catch(erro => { console.error(erro); process.exitCode = 1; });

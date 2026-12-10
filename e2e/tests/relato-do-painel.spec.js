@@ -295,4 +295,23 @@ test.describe('Reportar bug no Painel', () => {
     const trilha = async () => ((await extensao.lerStorage(['pm_log_trilha'])).pm_log_trilha ?? []).map(passo => passo.codigo);
     await estadoFinalEm('a captura que falhou, na trilha', async () => (await trilha()).includes('CAPTURAR_TELA falhou'), true);
   });
+
+  test('o Painel posto num iframe de um site manda o relato sem captura, porque a aba visível é o site', async ({ page, paginas, extensao, fakes }) => {
+    await jaConsentiu(extensao);
+    await page.goto(paginas.url('texto.html'));
+    await page.evaluate(endereco => {
+      const quadro = document.createElement('iframe');
+      Object.assign(quadro, { src: endereco, width: 1000, height: 700 });
+      document.body.append(quadro);
+    }, extensao.url('painel.html#frases'));
+    const painel = page.frameLocator('iframe');
+    await painel.getByRole('button', { name: /Reportar bug/ }).click();
+    await painel.getByRole('dialog', { name: 'Reportar um problema' }).getByRole('button', { name: 'Enviar', exact: true }).click();
+
+    await expect.poll(() => fakes.relatos.relatosRecebidos()).toHaveLength(1);
+    const [{ corpo }] = fakes.relatos.relatosRecebidos();
+    expect(corpo.privado, 'a captura mostraria o site, não o Painel').not.toHaveProperty('captura');
+    expect(corpo.publico.trilha).toContainEqual(expect.objectContaining({ tipo: 'acao', codigo: 'CAPTURAR_TELA', resultado: 'falhou' }));
+    await estadoFinal(extensao, { pm_relato_consentido: true });
+  });
 });
