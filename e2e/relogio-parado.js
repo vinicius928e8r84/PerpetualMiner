@@ -23,11 +23,10 @@ async function pararRelogio(page, { em = AGORA_DOS_TESTES, prazoDoTeste = 0 } = 
   };
 }
 
-async function adiantarORelogioDoServiceWorker(serviceWorker, tempoMs) {
-  await serviceWorker.evaluate(tempo => {
-    const dataAgora = Date.now.bind(Date);
-    Date.now = () => dataAgora() + tempo;
-  }, tempoMs);
+async function pararORelogioDoServiceWorker(serviceWorker, em = AGORA_DOS_TESTES) {
+  const instante = new Date(em).getTime();
+  await serviceWorker.evaluate(parado => { Date.now = () => parado; }, instante);
+  return instante;
 }
 
-module.exports = { pararRelogio, montarRelogio, adiantarORelogioDoServiceWorker, AGORA_DOS_TESTES };
+module.exports = { pararRelogio, montarRelogio, pararORelogioDoServiceWorker, AGORA_DOS_TESTES };

@@ -2,7 +2,7 @@
 
 const { test, expect } = require('../fixtures');
 const { estadoFinal } = require('../estado-final');
-const { adiantarORelogioDoServiceWorker } = require('../relogio-parado');
+const { pararORelogioDoServiceWorker } = require('../relogio-parado');
 
 const CHAVE = 'pm_relatos_guardados';
 const ALARME = 'pm-relatos-guardados';
@@ -119,22 +119,22 @@ test.describe('Relato guardado sem internet', () => {
 
   test('429 com tentarDepoisDe: nada sai antes do prazo, nem pelo "Tentar agora"', async ({ page, extensao, fakes }) => {
     fakes.relatos.responder('limite');
+    const parado = await pararORelogioDoServiceWorker(extensao.serviceWorker);
     await abrirOPainel(page, extensao);
     await relatarEEsperarATentativa({ page, extensao, fakes }, 'no limite');
     await expect(avisoDeGuardado(page)).toBeVisible();
     await expect(selo(page)).toHaveText('1');
     const { relatos: [{ id }], esperarAte } = (await extensao.lerStorage([CHAVE]))[CHAVE];
-    expect(esperarAte - Date.now()).toBeGreaterThan(3_500_000);
-    expect(esperarAte - Date.now()).toBeLessThanOrEqual(3_600_000);
+    expect(esperarAte).toBe(parado + 3_600_000);
     expect(id).toEqual(expect.any(String));
 
     await tentarAgoraEEsperar({ page, extensao });
-    await adiantarORelogioDoServiceWorker(extensao.serviceWorker, 3_599_000);
+    await pararORelogioDoServiceWorker(extensao.serviceWorker, esperarAte - 1_000);
     await tentarAgoraEEsperar({ page, extensao });
     expect(descricoesRecebidas(fakes)).toEqual(['no limite']);
     await expect(selo(page)).toHaveText('1');
 
-    await adiantarORelogioDoServiceWorker(extensao.serviceWorker, 2_000);
+    await pararORelogioDoServiceWorker(extensao.serviceWorker, esperarAte + 1_000);
     await tentarAgora(page).click();
 
     await conferirQueSaiu({ page, fakes }, 0, ['no limite', 'no limite']);

@@ -34,6 +34,18 @@ function paginaQueAnota() {
 
   assert.strictEqual(relogioParado.AGORA_DOS_TESTES.getTime(), MEIO_DIA);
 
+  const dataAgoraDeVerdade = Date.now;
+  const serviceWorker = { evaluate: async (funcao, argumento) => funcao(argumento) };
+  try {
+    const parado = await relogioParado.pararORelogioDoServiceWorker(serviceWorker, pedido);
+    await new Promise(resolver => setTimeout(resolver, 20));
+    assert.deepStrictEqual([parado, Date.now()], [pedido, pedido], 'o service worker fica no instante pedido, por mais tempo de verdade que passe');
+    assert.strictEqual(await relogioParado.pararORelogioDoServiceWorker(serviceWorker), MEIO_DIA, 'sem instante, para no instante fixo dos testes');
+    assert.strictEqual(Date.now(), MEIO_DIA);
+  } finally {
+    Date.now = dataAgoraDeVerdade;
+  }
+
   console.log('relogio-parado tests passed');
 })().catch(erro => {
   console.error(erro);
