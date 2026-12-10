@@ -104,10 +104,27 @@ function montarOLote({ raiz, prs, branch, pasta }) {
   return { base, lote: git(pasta, 'rev-parse', 'HEAD'), mesclados };
 }
 
-const ROTEIROS_QUE_ABREM_JANELA_POR_UM_AJUDANTE = new Set(['981-conduzir.js']);
+const ABRE_O_CHROMIUM_PELO_EXECUTAVEL = /spawn\(\s*chromium\.executablePath\(\)/;
 
-const abreJanela = ({ nome, texto }, env) =>
-  Boolean(env.HEADED) || /headless:\s*false\b/.test(texto) || ROTEIROS_QUE_ABREM_JANELA_POR_UM_AJUDANTE.has(nome);
+const pedeJanela = texto =>
+  /headless:\s*false\b/.test(texto) || (ABRE_O_CHROMIUM_PELO_EXECUTAVEL.test(texto) && !/--headless\b/.test(texto));
+
+const ajudantesDe = texto =>
+  [...texto.matchAll(/require\(\s*'\.\/([^'/]+?)(?:\.js)?'\s*\)/g)].map(([, nome]) => `${nome}.js`);
+
+function algumArquivoPedeJanela(nomes, ler, vistos) {
+  return nomes.some(nome => {
+    if (vistos.has(nome)) return false;
+    vistos.add(nome);
+    const texto = ler(nome);
+    return texto != null && (pedeJanela(texto) || algumArquivoPedeJanela(ajudantesDe(texto), ler, vistos));
+  });
+}
+
+const abreJanela = ({ nome, texto }, env, ler = () => null) =>
+  Boolean(env.HEADED) || pedeJanela(texto) || algumArquivoPedeJanela(ajudantesDe(texto), ler, new Set([nome]));
+
+const lerSeExistir = arquivo => (fs.existsSync(arquivo) ? fs.readFileSync(arquivo, 'utf8') : null);
 
 const semTelaComXvfb = (env, temXvfb) => !env.DISPLAY && temXvfb;
 
@@ -128,7 +145,9 @@ function rodarUmRoteiro(roteiro, { pasta, evidencias, env, temXvfb }) {
   const nome = path.basename(roteiro, '.js');
   const destino = path.join(evidencias, nome);
   fs.mkdirSync(destino, { recursive: true });
-  const prefixo = prefixoDoRoteiro(env, temXvfb, abreJanela({ nome: path.basename(roteiro), texto: fs.readFileSync(path.join(pasta, roteiro), 'utf8') }, env));
+  const pastaDoRoteiro = path.join(pasta, path.dirname(roteiro));
+  const comJanela = abreJanela({ nome: path.basename(roteiro), texto: fs.readFileSync(path.join(pasta, roteiro), 'utf8') }, env, ajudante => lerSeExistir(path.join(pastaDoRoteiro, ajudante)));
+  const prefixo = prefixoDoRoteiro(env, temXvfb, comJanela);
   const [comando, ...args] = [...prefixo, 'node', roteiro, destino];
   const feito = spawnSync(comando, args, { cwd: pasta, env, encoding: 'utf8', timeout: PRAZO_DO_ROTEIRO, maxBuffer: 64 * 1024 * 1024 });
   const saida = feito.stdout || '';

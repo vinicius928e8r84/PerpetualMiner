@@ -168,10 +168,21 @@ function oNavegadorLeve() {
   assert.strictEqual(abreJanela(roteiroDe("chromium.launchPersistentContext(p, { channel: 'chromium', headless: !process.env.HEADED })"), {}), false, 'o roteiro sem janela');
   assert.strictEqual(abreJanela(roteiroDe("chromium.launchPersistentContext(p, { channel: 'chromium', headless: false })"), {}), true, 'headless: false abre janela');
   assert.strictEqual(abreJanela(roteiroDe("{ headless: !process.env.HEADED }"), { HEADED: '1' }), true, 'HEADED pede a janela');
+  const ajudantes = {
+    'b.js': "const { abrir } = require('./c');",
+    'c.js': "spawn(chromium.executablePath(), ['--no-first-run', 'about:blank']);",
+    'd.js': "spawn(chromium.executablePath(), ['--headless=new', 'about:blank']);",
+    'e.js': "require('./e'); const x = 1;",
+  };
+  const lerDeMentira = nome => ajudantes[nome] ?? null;
+  assert.strictEqual(abreJanela(roteiroDe("const { abrir } = require('./b');"), {}, lerDeMentira), true, 'o roteiro cujo ajudante (mesmo o ajudante do ajudante) abre o Chromium sem --headless ganha a tela virtual');
+  assert.strictEqual(abreJanela(roteiroDe("const { abrir } = require('./d');"), {}, lerDeMentira), false, 'o ajudante que abre o Chromium com --headless não pede janela');
+  assert.strictEqual(abreJanela(roteiroDe("require('./e'); require('./sumiu');"), {}, lerDeMentira), false, 'o ajudante que se importa ou que não existe não trava nem pede janela');
   const roteiros = path.join(__dirname, 'roteiros');
+  const lerDosRoteiros = nome => (fs.existsSync(path.join(roteiros, nome)) ? fs.readFileSync(path.join(roteiros, nome), 'utf8') : null);
   const comJanela = fs.readdirSync(roteiros).filter(nome => nome.endsWith('-conduzir.js'))
-    .filter(nome => abreJanela({ nome, texto: fs.readFileSync(path.join(roteiros, nome), 'utf8') }, {}));
-  assert.deepStrictEqual(comJanela, ['981-conduzir.js'], 'dos roteiros de hoje, só o 981 (que abre o Chromium pelo 981-bolha.js, sem --headless) ganha a tela virtual; os outros rodam sem janela');
+    .filter(nome => abreJanela({ nome, texto: lerDosRoteiros(nome) }, {}, lerDosRoteiros));
+  assert.deepStrictEqual(comJanela, ['981-conduzir.js', '987-conduzir.js'], 'dos roteiros de hoje, o 981 e o 987 (que abrem o Chromium pelo 981-bolha.js, sem --headless, o 987 pelo 987-bolha.js) ganham a tela virtual; os outros rodam sem janela');
   assert.strictEqual(comandoParaLer([path.join(os.homedir(), 'trava'), 'xvfb-run', '-s', '-screen 0 1280x800x24']), "~/trava xvfb-run -s '-screen 0 1280x800x24'", 'o comando na nota se copia e não mostra a pasta da pessoa');
 }
 
