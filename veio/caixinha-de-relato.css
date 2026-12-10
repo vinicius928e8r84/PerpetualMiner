@@ -36,3 +36,11 @@
 .relato-no-aviso svg {
   color: var(--veio-danger);
 }
+
+.relato-no-erro {
+  display: inline;
+  margin-left: 2px;
+  color: inherit;
+  font-size: inherit;
+  vertical-align: baseline;
+}

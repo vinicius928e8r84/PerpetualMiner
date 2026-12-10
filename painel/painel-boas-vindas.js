@@ -299,7 +299,9 @@
 
   function mostrarFalhaDaAutomatica(id) {
     passo6.controle.removeAttribute('aria-busy');
-    passo6.falha.replaceChildren(elemento('p', 'bv-falha', Veio.iconeVeio('alerta'), textoDaVoz(id)));
+    const falha = elemento('p', 'bv-falha', Veio.iconeVeio('alerta'), textoDaVoz(id));
+    passo6.falha.replaceChildren(falha);
+    Veio.reportarNoFimDaFrase?.(falha);
   }
 
   function montarPassoDaChave() {

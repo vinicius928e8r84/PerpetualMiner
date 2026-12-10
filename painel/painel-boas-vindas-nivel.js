@@ -45,6 +45,7 @@
         if (!resposta.ok) throw new Error('ajustes_desatualizados');
       } catch {
         passo.falha.replaceChildren(Veio.iconeVeio('alerta'), textoDaVoz('ONB-20.falha'));
+        Veio.reportarNoFimDaFrase?.(passo.falha);
         passo.falha.hidden = false;
       }
     });
