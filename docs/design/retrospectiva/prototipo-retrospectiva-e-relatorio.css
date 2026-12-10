@@ -109,8 +109,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .calor-meses{display:grid;grid-template-columns:repeat(12,1fr);font-size:10.5px;color:var(--veio-muted);width:739px;max-width:100%;margin-top:4px}
 .poster-tres{display:grid;grid-template-columns:1fr 1fr 1fr;gap:24px}
 .poster-tres h3{margin:0 0 10px;font-size:11.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--veio-muted)}
-.poster-tres .barra-linha{grid-template-columns:auto 1fr auto}
-.poster-tres .barra-linha>span:first-child{min-width:62px;white-space:nowrap}
+.poster-tres .barra-linha{grid-template-columns:104px 1fr auto}
+.poster-tres .barra-linha>span:first-child{white-space:nowrap}
 .poster-pe{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--veio-border);padding-top:16px}
 @media (max-width:760px){.poster-tres{grid-template-columns:1fr}.poster{overflow-x:auto}}
 
