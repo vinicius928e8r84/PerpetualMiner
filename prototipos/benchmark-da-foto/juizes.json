@@ -1,0 +1,51 @@
+{
+  "sobre": "Os juízes do benchmark da foto (#1043): a lista curta da pesquisa #1038, pelo OpenRouter (#1042). 'ligado: false' em todos: nenhum foi chamado. Preços em US$ por 1M de tokens (entrada, saída), lidos de openrouter.ai/api/v1/models na data abaixo, sem chave. 'tokens_por_foto' é a estimativa da pesquisa #1038 e só serve para a conta simulada (no juiz forte é um chute, com 600 tokens de saída por par porque o raciocínio dele é obrigatório e cobrado como saída: nenhuma pesquisa o cobriu); a rodada paga usa o custo que o OpenRouter devolve em cada resposta.",
+  "lido_em": "2026-12-10",
+  "url": "https://openrouter.ai/api/v1/chat/completions",
+  "arquivo_das_chaves": "~/.config/benchmarks-pm.env",
+  "chave": "OPENROUTER_API_KEY",
+  "linha_de_base": {"fonte": "openverse_hoje", "juiz": "gpt-4.1-mini com a foto cheia (o de hoje)", "fotos": 24},
+  "fotos_por_fonte": {
+    "openverse_hoje": [24, 8, 4],
+    "openverse_filtrado": [8, 4],
+    "commons_p180": [8, 4],
+    "wikidata_p18": [4]
+  },
+  "juizes": {
+    "gpt-4.1-mini com a foto cheia (o de hoje)": {
+      "modelo": "openai/gpt-4.1-mini", "usd_por_milhao": [0.4, 1.6], "foto": "original", "tokens_por_foto": 1245,
+      "corpo": {"temperature": 0, "response_format": {"type": "json_object"}}, "ligado": false
+    },
+    "gpt-6-luna": {
+      "modelo": "openai/gpt-6-luna", "usd_por_milhao": [0.1, 0.5], "foto": "miniatura", "detalhe": "low", "tokens_por_foto": 231,
+      "corpo": {"reasoning": {"effort": "none"}, "response_format": {"type": "json_object"}}, "ligado": false
+    },
+    "gemini-2.5-flash-lite": {
+      "modelo": "google/gemini-2.5-flash-lite", "usd_por_milhao": [0.1, 0.4], "foto": "miniatura", "tokens_por_foto": 1032,
+      "corpo": {"temperature": 0, "reasoning": {"effort": "none"}, "response_format": {"type": "json_object"}}, "ligado": false
+    },
+    "claude-haiku-5.5": {
+      "modelo": "anthropic/claude-haiku-5.5", "usd_por_milhao": [0.1, 0.5], "foto": "miniatura", "tokens_por_foto": 374,
+      "corpo": {"reasoning": {"effort": "none"}, "response_format": {"type": "json_object"}}, "ligado": false
+    },
+    "seed-2.0-mini": {
+      "modelo": "bytedance-seed/seed-2.0-mini", "usd_por_milhao": [0.1, 0.4], "foto": "miniatura", "detalhe": "low", "tokens_por_foto": 153,
+      "corpo": {"temperature": 0, "reasoning": {"effort": "none"}, "response_format": {"type": "json_object"}}, "ligado": false
+    },
+    "qwen3.8-flash": {
+      "modelo": "qwen/qwen3.8-flash", "usd_por_milhao": [0.113, 0.382], "foto": "miniatura", "tokens_por_foto": 264,
+      "corpo": {"temperature": 0, "reasoning": {"effort": "none"}, "response_format": {"type": "json_object"}}, "ligado": false
+    },
+    "glm-4.6v": {
+      "modelo": "z-ai/glm-4.6v", "usd_por_milhao": [0.3, 0.9], "foto": "miniatura", "tokens_por_foto": 1280,
+      "corpo": {"temperature": 0, "reasoning": {"effort": "none"}}, "ligado": false
+    }
+  },
+  "juiz_forte": {
+    "nome": "grok-4.7",
+    "modelo": "x-ai/grok-4.7", "usd_por_milhao": [2.0, 6.0], "foto": "miniatura", "tokens_por_foto": 800,
+    "corpo": {"temperature": 0, "reasoning": {"effort": "low"}, "response_format": {"type": "json_object"}}, "ligado": false,
+    "por_que": "A régua (#1041) pede um modelo forte de outra família que os candidatos. Os candidatos dos benchmarks cobrem OpenAI, Google, Anthropic, Alibaba, ByteDance, Z.ai e DeepSeek; a xAI não tem candidato em nenhuma lista curta."
+  },
+  "regua": {"empata_ou_ganha": 0.8, "pares_do_dono": 20, "pares_de_controle": 4, "finalistas": 2}
+}

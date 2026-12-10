@@ -1,88 +1,217 @@
+import hashlib
 import json
 import os
 import sys
+import time
+import urllib.error
 import urllib.request
+from pathlib import Path
 
-_OPENAI = "https://api.openai.com/v1/chat/completions"
-_OPENROUTER = "https://openrouter.ai/api/v1/chat/completions"
-_PERGUNTA = ("Frase: %s\nTermo: %s\nQual foto mostra melhor o Termo no sentido que ele tem na Frase? "
-             "Responda só JSON: {\"escolha\": <número da foto, a partir de 0, ou null se nenhuma serve>}")
+from rede import CACHE, PASTA, UA
 
+sys.path.insert(0, os.path.join(PASTA, "..", "..", "engine"))
+import image_judge  # noqa: E402
 
-def sem_juiz(frase, candidatas, juiz=None):
-    if not candidatas:
-        return {"escolha": None, "custo_usd": 0.0}
-    return {"escolha": 0, "custo_usd": 0.0}
+LIMITE_DA_ORIGINAL = 8 * 1024 * 1024
+RECUSAS = (401, 402, 403)
+RECUSOU = "O OpenRouter recusou o pedido (HTTP %d: chave, crédito ou limite da chave). Parei; o que já foi pago está em cache/juiz."
+PAUSA_ANTES_DE_REPETIR = 8
+FALHAS = (urllib.error.URLError, TimeoutError, ValueError, OSError, KeyError, IndexError)
+_PERGUNTA_DO_FORTE = """You compare two real photos for the same language flashcard.
 
+Target word: %(termo)s
+Sentence: %(frase)s
 
-def _conteudo(frase, candidatas):
-    texto = {"type": "text", "text": _PERGUNTA % (frase["frase"], frase["termo"])}
-    return [texto] + [{"type": "image_url", "image_url": {"url": c["miniatura"]}} for c in candidatas]
+Photo A is the first image, photo B is the second. Decide which one better helps a learner remember the
+target word in the sense it has in this sentence. Say "iguais" when they help equally or you cannot tell.
+A serious error ("erro grave") is a photo that teaches something wrong: it shows another thing, shows the
+wrong sense of the word, has visible text, or has an absurd part.
 
-
-def _chamar(juiz, conteudo):
-    corpo = json.dumps({"model": juiz["modelo"], "messages": [{"role": "user", "content": conteudo}],
-                        "response_format": {"type": "json_object"}}).encode("utf-8")
-    pedido = urllib.request.Request(juiz["url"], data=corpo, headers={
-        "Content-Type": "application/json", "Authorization": "Bearer " + os.environ[juiz["chave"]]})
-    with urllib.request.urlopen(pedido, timeout=120) as resposta:
-        return json.loads(resposta.read().decode("utf-8"))
-
-
-def _custo(juiz, uso):
-    if not juiz.get("preco"):
-        return None
-    entrada, saida = juiz["preco"]
-    return (uso.get("prompt_tokens", 0) * entrada + uso.get("completion_tokens", 0) * saida) / 1e6
+Return strict JSON: {"voto": "a" | "iguais" | "b", "erro_grave_a": false, "erro_grave_b": false, "motivo": "short reason"}
+"""
 
 
-def juiz_pago(frase, candidatas, juiz):
-    if not candidatas:
-        return {"escolha": None, "custo_usd": 0.0}
-    dados = _chamar(juiz, _conteudo(frase, candidatas))
-    uso = dados.get("usage") or {}
-    escolha = json.loads(dados["choices"][0]["message"]["content"]).get("escolha")
-    return {"escolha": escolha, "custo_usd": _custo(juiz, uso), "tokens": uso}
+def _ler_json(*partes):
+    with open(os.path.join(*partes), encoding="utf-8") as f:
+        return json.load(f)
 
 
-def _pago(modelo, url, chave):
-    return {"fn": juiz_pago, "pago": True, "url": url, "chave": chave, "modelo": modelo, "preco": None}
+CONFIG = _ler_json(PASTA, "juizes.json")
+_MOTOR = _ler_json(PASTA, "..", "..", "engine", "config.json")
+NOTA_MINIMA = _MOTOR["image_judge"]["real_min_score"]
+USD_DA_IMAGEM_GERADA = _ler_json(PASTA, "..", "..", "engine", "precos.json")["imagem"][_MOTOR["openai"]["image_model"]]["usd"]
 
 
-JUIZES = {
-    "sem_juiz": {"fn": sem_juiz, "pago": False},
-    "gpt-4.1-mini (o de hoje)": _pago("gpt-4.1-mini", _OPENAI, "OPENAI_API_KEY"),
-    "gpt-6-luna": _pago("gpt-6-luna", _OPENAI, "OPENAI_API_KEY"),
-    "gemini-2.5-flash-lite": _pago("CONFERIR", _OPENROUTER, "OPENROUTER_API_KEY"),
-    "claude-haiku-5.5": _pago("CONFERIR", _OPENROUTER, "OPENROUTER_API_KEY"),
-    "seed-2.0-mini": _pago("CONFERIR", _OPENROUTER, "OPENROUTER_API_KEY"),
-    "qwen3.8-flash": _pago("CONFERIR", _OPENROUTER, "OPENROUTER_API_KEY"),
-    "glm-4.6v": _pago("CONFERIR", _OPENROUTER, "OPENROUTER_API_KEY"),
-}
+def ler_chaves():
+    arquivo = os.path.expanduser(CONFIG["arquivo_das_chaves"])
+    if not os.path.exists(arquivo):
+        return {}
+    with open(arquivo, encoding="utf-8") as f:
+        pares = [linha.strip().split("=", 1) for linha in f if "=" in linha and not linha.startswith("#")]
+    return {nome.strip(): valor.strip().strip("\"'") for nome, valor in pares}
 
 
-def _e_pago(nome):
-    return nome in JUIZES and JUIZES[nome]["pago"]
-
-
-def _incompleto(juiz):
-    return juiz["modelo"] == "CONFERIR" or not juiz["preco"]
-
-
-def _o_que_falta(nome):
-    if not _e_pago(nome):
-        return "Juiz desconhecido: %s. Os que existem: %s" % (nome, ", ".join(JUIZES))
-    if not os.environ.get("TETO_USD"):
-        return "Juiz pago só com TETO_USD definido (o teto aprovado na #1042)."
-    if not os.environ.get(JUIZES[nome]["chave"]):
-        return "Falta a chave %s no ambiente (#1042)." % JUIZES[nome]["chave"]
-    if _incompleto(JUIZES[nome]):
-        return "Antes de ligar %s: preencha 'modelo' e 'preco' em JUIZES, lidos da página do fornecedor." % nome
+def o_que_falta(chaves, ligados):
+    if not chaves:
+        return "Falta o arquivo %s (#1042): nada foi gasto." % CONFIG["arquivo_das_chaves"]
+    if not chaves.get(CONFIG["chave"]):
+        return "Falta a linha %s= no arquivo das chaves (#1042)." % CONFIG["chave"]
+    if not chaves.get("TETO_USD"):
+        return "Falta a linha TETO_USD= no arquivo das chaves (o teto aprovado na #1042)."
+    if CONFIG["linha_de_base"]["juiz"] not in ligados:
+        return "Ligue em juizes.json ('ligado': true) pelo menos o juiz de hoje: sem a linha de base não há com o que comparar."
     return None
 
 
-def juizes_ligados(nomes_dos_pagos):
-    faltas = [falta for falta in map(_o_que_falta, nomes_dos_pagos) if falta]
-    if faltas:
-        sys.exit(faltas[0])
-    return ["sem_juiz"] + list(nomes_dos_pagos)
+def _baixar(url, limite):
+    pedido = urllib.request.Request(url, headers={"User-Agent": UA})
+    with urllib.request.urlopen(pedido, timeout=60) as resposta:
+        dados = resposta.read(limite + 1)
+    if len(dados) > limite or len(dados) < 32:
+        raise ValueError("foto fora do tamanho aceito")
+    return dados
+
+
+def _guardada(url, limite):
+    if not url:
+        raise ValueError("candidata sem endereço")
+    arquivo = os.path.join(CACHE, "fotos", hashlib.sha1(url.encode()).hexdigest())
+    if not os.path.exists(arquivo):
+        os.makedirs(os.path.dirname(arquivo), exist_ok=True)
+        dados = _baixar(url, limite)
+        with open(arquivo, "wb") as f:
+            f.write(dados)
+    return arquivo
+
+
+def foto_guardada(candidata, qual):
+    for url in dict.fromkeys((candidata.get(qual), candidata.get("miniatura"))):
+        try:
+            return _guardada(url, LIMITE_DA_ORIGINAL)
+        except FALHAS:
+            continue
+    return None
+
+
+def _so_o_json(texto):
+    inicio, fim = texto.find("{"), texto.rfind("}")
+    if inicio < 0:
+        return texto
+    return texto[inicio:fim + 1]
+
+
+def _enviar(corpo, chave):
+    pedido = urllib.request.Request(CONFIG["url"], data=corpo, headers={
+        "Content-Type": "application/json", "Authorization": "Bearer " + chave, "X-Title": "PerpetualMiner benchmark #1043"})
+    inicio = time.time()
+    with urllib.request.urlopen(pedido, timeout=180) as resposta:
+        dados = json.loads(resposta.read().decode("utf-8"))
+    dados["_segundos"] = round(time.time() - inicio, 2)
+    return dados
+
+
+def _enviar_duas_vezes(corpo, chave):
+    try:
+        return _enviar(corpo, chave)
+    except urllib.error.HTTPError as erro:
+        if erro.code in RECUSAS:
+            sys.exit(RECUSOU % erro.code)
+    except FALHAS:
+        pass
+    time.sleep(PAUSA_ANTES_DE_REPETIR)
+    return _enviar(corpo, chave)
+
+
+def _resposta_guardada(corpo, chave):
+    arquivo = os.path.join(CACHE, "juiz", hashlib.sha1(corpo).hexdigest() + ".json")
+    if os.path.exists(arquivo):
+        return _ler_json(arquivo), False
+    dados = _enviar_duas_vezes(corpo, chave)
+    if not dados.get("choices"):
+        raise ValueError("resposta sem escolha: %s" % json.dumps(dados.get("error") or dados)[:160])
+    os.makedirs(os.path.dirname(arquivo), exist_ok=True)
+    with open(arquivo, "w", encoding="utf-8") as f:
+        json.dump(dados, f)
+    return dados, True
+
+
+def _usd(juiz, uso):
+    if uso.get("cost") is not None:
+        return uso["cost"]
+    entrada, saida = juiz["usd_por_milhao"]
+    return (uso.get("prompt_tokens", 0) * entrada + uso.get("completion_tokens", 0) * saida) / 1e6
+
+
+class Chamada:
+    def __init__(self, juiz, chave):
+        self.juiz = juiz
+        self.chave = chave
+        self.conta = {"usd": 0.0, "tokens": {}, "segundos": None, "nova": False}
+        self.texto = ""
+
+    def _com_detalhe(self, conteudo):
+        if not self.juiz.get("detalhe"):
+            return conteudo
+        for parte in conteudo:
+            if parte["type"] == "image_url":
+                parte["image_url"]["detail"] = self.juiz["detalhe"]
+        return conteudo
+
+    def pedir(self, mensagens):
+        corpo = dict(self.juiz["corpo"], model=self.juiz["modelo"], messages=mensagens, provider={"data_collection": "deny"})
+        dados, nova = _resposta_guardada(json.dumps(corpo, sort_keys=True).encode("utf-8"), self.chave)
+        uso = dados.get("usage") or {}
+        self.conta = {"usd": _usd(self.juiz, uso), "segundos": dados.get("_segundos"), "nova": nova,
+                      "tokens": {"entrada": uso.get("prompt_tokens", 0), "saida": uso.get("completion_tokens", 0)}}
+        self.texto = _so_o_json(dados["choices"][0]["message"]["content"] or "")
+        return self.texto
+
+    def julgar(self, modelo, sistema, conteudo, rotulo):
+        mensagens = [{"role": "system", "content": sistema}, {"role": "user", "content": self._com_detalhe(conteudo)}]
+        return self.pedir(mensagens), {}, False
+
+
+def _para_o_motor(candidata, fonte, qual):
+    caminho = foto_guardada(candidata, qual)
+    meta = {"source": fonte, "title": candidata["titulo"], "kind": "real"}
+    if not caminho:
+        return {"meta": meta}
+    return {"path": caminho, "meta": meta}
+
+
+def _falhou(erro):
+    return {"escolha": None, "nota": 0, "serviu": False, "usd": 0.0, "erro": str(erro)[:200]}
+
+
+def veredito(pedido, chave):
+    juiz, cartao = CONFIG["juizes"][pedido["juiz"]], pedido["cartao"]
+    chamada = Chamada(juiz, chave)
+    fotos = [_para_o_motor(c, pedido["fonte"], juiz["foto"]) for c in pedido["candidatas"]]
+    ficha = image_judge.CardForTheJudge(cartao["termo"], cartao["frase"], cartao.get("contexto") or "", "")
+    try:
+        dado = image_judge.rank_candidates(ficha, image_judge.TheJudge(chamada, juiz["modelo"], ""), fotos, "real_only")
+        nota = int(dado.get("best_score") or 0)
+    except FALHAS as erro:
+        return _falhou(erro)
+    if chamada.texto and "best_score" not in chamada.texto:
+        return dict(_falhou("resposta fora do formato: " + chamada.texto), usd=chamada.conta["usd"])
+    return dict(chamada.conta, escolha=dado["best_index"], nota=nota, serviu=nota >= NOTA_MINIMA)
+
+
+def _foto_em_base64(candidata):
+    caminho = foto_guardada(candidata, "miniatura")
+    if not caminho:
+        raise ValueError("a foto não baixou")
+    return {"type": "image_url", "image_url": {"url": image_judge._image_data_url(Path(caminho))}}
+
+
+def comparacao(cartao, foto_a, foto_b, chave):
+    chamada = Chamada(CONFIG["juiz_forte"], chave)
+    try:
+        conteudo = [{"type": "text", "text": _PERGUNTA_DO_FORTE % cartao}, _foto_em_base64(foto_a), _foto_em_base64(foto_b)]
+        dado = json.loads(chamada.pedir([{"role": "user", "content": conteudo}]))
+    except FALHAS as erro:
+        return {"voto": None, "usd": 0.0, "erro": str(erro)[:200]}
+    voto = dado.get("voto") if dado.get("voto") in ("a", "iguais", "b") else None
+    return dict(chamada.conta, voto=voto, erro_grave_a=bool(dado.get("erro_grave_a")),
+                erro_grave_b=bool(dado.get("erro_grave_b")), motivo=str(dado.get("motivo") or "")[:200])
