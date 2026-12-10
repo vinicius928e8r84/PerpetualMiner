@@ -31,7 +31,9 @@
 .perguntas{display:flex;gap:8px;flex-wrap:wrap;padding-left:44px}
 .perguntas .chip:hover{border-color:var(--veio-accent);color:var(--veio-accent-text)}
 .faixa{border:1px solid var(--veio-border);border-left:4px solid var(--veio-accent);border-radius:var(--raio-input);background:var(--veio-surface);padding:10px 14px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:15px}
-.faixa .botao{margin-left:auto;padding:6px 12px}
+.faixa{gap:8px 12px;font-size:13.5px}
+.faixa-botoes{margin-left:auto;display:flex;align-items:center;gap:2px}
+.faixa .botao{padding:6px 10px}
 
 .semana-tres{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px 22px}
 .semana-tres b{display:block;font-family:var(--mono);font-weight:700;font-size:46px;line-height:1.1;color:var(--veio-accent-text);letter-spacing:-.03em}

@@ -58,7 +58,7 @@ function faixaDaSemana(S) {
   const mais = S.titulos.map(([nome, n]) => `${nome} <b class="num">${n}</b>`).join(' · ') || 'nada nesta semana';
   return `<div class="faixa"><span class="legenda">Sua semana</span><span><b class="ouro num">${S.frases}</b> Frases ${deltaDaSemana(S, true)}</span><span><b class="num">${S.cartoes}</b> Cartões</span><span><b class="num">${S.maduras}</b> Maduras</span>
     <span>Nicho: <b>${S.nicho.nome}</b></span>
-    <button class="botao" data-abre-mais aria-expanded="false">Ver mais</button><button class="botao botao--fantasma botao--miudo" aria-label="Fechar" data-fechar>✕</button>
+    <span class="faixa-botoes"><button class="botao" data-abre-mais aria-expanded="false">Ver mais</button><button class="botao botao--fantasma" aria-label="Fechar" data-fechar>✕</button></span>
     <div class="faixa-mais" hidden><p>${sugestaoDaSemana(S)}</p><p><b>Mais minerados:</b> ${mais}</p>
       <p><b>Seu nicho:</b> ${S.nicho.nome}, <b class="num">${S.nicho.maduros}</b> de <b class="num">${S.nicho.termos}</b> Termos já Maduros ${SELO_DO_ASSUNTO}</p></div></div>`;
 }
