@@ -1,7 +1,9 @@
 'use strict';
 
 const { test, expect } = require('../fixtures');
+const { segurarAsRespostasDeMinerar, soltarAsRespostasDeMinerar } = require('../resposta-de-minerar');
 const DRU = 'PerpetualMiner::Russo';
+const AGUARDA_O_DONO = 'a referência visual espera a aprovação do dono';
 
 const JANELA = { width: 1166, height: 678 };
 
@@ -109,6 +111,16 @@ test('MIN-03: a falha ao gravar, com Tentar de novo e ×', async ({ page, pagina
   await page.keyboard.press('Alt+KeyS');
   await expect(page.getByText('Não deu para minerar')).toBeVisible();
   await expect(player(page)).toHaveScreenshot('min-03.png');
+});
+
+test('MIN-12: a mineração não respondeu, com Reportar', async ({ page, paginas, extensao }) => {
+  test.fixme(true, AGUARDA_O_DONO);
+  await abrirPlayer(page, paginas);
+  await segurarAsRespostasDeMinerar(extensao);
+  await page.keyboard.press('Alt+KeyS');
+  await expect(page.getByText('A mineração não respondeu')).toBeVisible();
+  await expect(player(page)).toHaveScreenshot('min-12.png');
+  await soltarAsRespostasDeMinerar(extensao);
 });
 
 test('MIN-04: nenhuma legenda na tela', async ({ page, paginas }) => {
