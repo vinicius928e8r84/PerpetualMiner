@@ -84,17 +84,24 @@ function credenciaisDoApp(ambiente, lerArquivo) {
   }
 }
 
-function commitDeVersao(git) {
+function conferirAMain(git) {
   const ramo = git(['rev-parse', '--abbrev-ref', 'HEAD']);
   if (ramo !== 'main') throw new Recusa(`o HEAD está em "${ramo}"; a versão sai da main`);
   git(['fetch', '--quiet', 'origin', 'main']);
   if (git(['rev-list', '--count', 'main..origin/main']) !== '0') throw new Recusa('a origin/main tem commits que a main local não tem: rode git pull e dê a versão de novo');
-  const aFrente = Number(git(['rev-list', '--count', 'origin/main..main']));
-  if (aFrente === 0) return null;
-  const assunto = git(['log', '-1', '--format=%s', 'main']);
+}
+
+function assuntoDoUnicoCommit(git, aFrente) {
   if (aFrente > 1) throw new Recusa(`a main está ${aFrente} commits à frente da origin/main; a versão empurra só o commit de versão`);
+  const assunto = git(['log', '-1', '--format=%s', 'main']);
   if (!ASSUNTO.test(assunto)) throw new Recusa(`o commit à frente da origin/main é "${assunto}", não "Conexão X.Y.Z: versão dada no merge"`);
   return assunto;
+}
+
+function commitDeVersao(git) {
+  conferirAMain(git);
+  const aFrente = Number(git(['rev-list', '--count', 'origin/main..main']));
+  return aFrente === 0 ? null : assuntoDoUnicoCommit(git, aFrente);
 }
 
 async function empurrar({ git, ambiente = process.env, pedir = pedirAoGithub, agora = Math.floor(Date.now() / 1000), lerArquivo = caminho => fs.readFileSync(caminho, 'utf8') }) {
