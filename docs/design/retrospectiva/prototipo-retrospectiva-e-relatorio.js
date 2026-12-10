@@ -1,6 +1,5 @@
 'use strict';
-const fmt = (n) => n.toLocaleString('pt-BR');
-const fmtGrande = (n) => fmt(n).replace('.', '<span class="milhar">.</span>');
+const fmt = (n) => n.toLocaleString('pt-BR').replace('.', '<span class="milhar">.</span>');
 const $ = (s, raiz = document) => raiz.querySelector(s);
 const cristal = (tam) => `<svg class="cristal" width="${tam}" height="${tam}" viewBox="26 10 76 108" aria-hidden="true">
   <polygon points="64,14 64,114 38,92 38,36" fill="var(--cristal-a)"/><polygon points="64,14 90,36 90,92 64,114" fill="var(--cristal-b)"/>
@@ -39,13 +38,13 @@ function montarQuadros() {
   const maiorMes = Math.max(...D.meses);
   const quadros = [
     `<div class="quadro quadro--capa" style="--corte:var(--veio-surface)">${cristal(120)}<div class="ano">${D.ano}</div><h2>Seu ano minerado</h2><p class="mudo">Perfil de teste · toque para começar</p></div>`,
-    `<div class="quadro"><p class="legenda">Você minerou</p><div class="numerao">${fmtGrande(D.frases)}</div><h2>Frases em ${D.ano}</h2><p class="mudo">Com <b class="ouro num">${fmt(D.termosNovos)}</b> Termos novos, em <b class="ouro num">${D.diasAtivos}</b> dias diferentes. A primeira foi em 3 de janeiro.</p></div>`,
+    `<div class="quadro"><p class="legenda">Você minerou</p><div class="numerao">${fmt(D.frases)}</div><h2>Frases em ${D.ano}</h2><p class="mudo">Com <b class="ouro num">${fmt(D.termosNovos)}</b> Termos novos, em <b class="ouro num">${D.diasAtivos}</b> dias diferentes. A primeira foi em 3 de janeiro.</p></div>`,
     `<div class="quadro"><p class="legenda">Seus Idiomas</p><h2>Dois Idiomas, um na frente</h2>${barras(D.idiomas)}<p class="mudo">O russo foi o que mais cresceu: de <b class="ouro num">9</b> Frases em janeiro para <b class="ouro num">61</b> em novembro.</p></div>`,
     `<div class="quadro"><p class="legenda">O que você mais minerou</p><h2>Uma série ficou na frente</h2>${barras(D.titulos)}<p class="mudo">Séries, filmes e canais (aqui, nomes de teste). Na imagem para mostrar, o nome só aparece se você deixar.</p></div>`,
     `<div class="quadro"><p class="legenda">Seu melhor mês</p><h2>Novembro: <span class="ouro num">${D.meses[melhorMes]}</span> Frases</h2>
       <div class="meses">${D.meses.map((n, i) => `<div class="mes${i === melhorMes ? ' melhor' : ''}"><i style="height:${(n / maiorMes * 100).toFixed(0)}%"></i>${D.nomesDosMeses[i][0].toUpperCase()}</div>`).join('')}</div>
       <p class="mudo"><b class="ouro num">${ANO.sequencia}</b> dias seguidos minerando, de 1 a 23 de novembro. Melhor dia: ${D.melhorDia.quando}, <b class="num">${D.melhorDia.frases}</b> Frases.</p></div>`,
-    `<div class="quadro"><p class="legenda">E virou memória</p><div class="numerao">${fmtGrande(D.cartoes)}</div><h2>Cartões no Anki</h2><div>${pilhaAnki()}</div>
+    `<div class="quadro"><p class="legenda">E virou memória</p><div class="numerao">${fmt(D.cartoes)}</div><h2>Cartões no Anki</h2><div>${pilhaAnki()}</div>
       <p class="mudo"><b class="ouro num">${D.anki.maduro}</b> já são Maduros: você lembra deles por mais de 21 dias. <br><b class="ouro num">${D.doEstudo.amadureceram}</b> amadureceram em ${D.ano}, em <b class="num">${D.doEstudo.diasDeEstudo}</b> dias de estudo. ${SELO_DAS_REVISOES}</p></div>`,
     `<div class="quadro"><p class="legenda">Para mostrar</p><h2>Seu ${D.ano} numa imagem</h2>
       <div class="cartao-mostrar" style="--corte:var(--veio-bg)"><div style="display:flex;justify-content:space-between;align-items:center">${marca()}<span class="num mudo">${D.ano}</span></div><div class="corte"></div>

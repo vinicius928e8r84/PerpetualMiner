@@ -43,7 +43,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .toast.visivel{opacity:1}
 
 /* ---------- peças comuns ---------- */
-.botao{border:1px solid var(--veio-border-strong);background:transparent;border-radius:var(--raio-input);padding:9px 16px;font-weight:700}
+.botao{white-space:nowrap;border:1px solid var(--veio-border-strong);background:transparent;border-radius:var(--raio-input);padding:9px 16px;font-weight:700}
 .botao:hover{border-color:var(--veio-accent);color:var(--veio-accent-text)}
 .botao--primario{background:var(--veio-accent);color:var(--veio-accent-ink);border-color:var(--veio-accent)}
 .botao--primario:hover{color:var(--veio-accent-ink);filter:brightness(1.06)}
@@ -109,7 +109,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .calor-meses{display:grid;grid-template-columns:repeat(12,1fr);font-size:10.5px;color:var(--veio-muted);width:739px;max-width:100%;margin-top:4px}
 .poster-tres{display:grid;grid-template-columns:1fr 1fr 1fr;gap:24px}
 .poster-tres h3{margin:0 0 10px;font-size:11.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--veio-muted)}
-.poster-tres .barra-linha{grid-template-columns:86px 1fr auto}
+.poster-tres .barra-linha{grid-template-columns:auto 1fr auto}
+.poster-tres .barra-linha>span:first-child{min-width:62px;white-space:nowrap}
 .poster-pe{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--veio-border);padding-top:16px}
 @media (max-width:760px){.poster-tres{grid-template-columns:1fr}.poster{overflow-x:auto}}
 
@@ -150,7 +151,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .conversa{display:grid;gap:10px}
 .fala{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start}
 .balao{border:1px solid var(--veio-border-strong);border-radius:4px var(--raio-card) var(--raio-card) var(--raio-card);background:var(--veio-surface);padding:14px 16px;font-size:16px;line-height:1.5;animation:subir 420ms var(--saida) both}
-.balao b{color:var(--veio-accent-text);font-family:var(--mono);font-weight:600}
+.balao b{color:var(--veio-accent-text);font-weight:800}
 .balao .fixo{display:block;margin-top:6px;font-size:10.5px;color:var(--veio-muted)}
 .fala--pessoa{grid-template-columns:1fr;justify-items:end}
 .fala--pessoa .balao{background:var(--veio-accent-soft);border-color:transparent;border-radius:var(--raio-card) 4px var(--raio-card) var(--raio-card);font-size:13.5px}
@@ -167,7 +168,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .calor--mes i{height:22px;border-radius:4px}
 .mes-numeros,.semana-tres{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px 22px}
 .mes-numeros b,.semana-tres b{display:block;font-family:var(--mono);font-weight:700;font-size:34px;line-height:1.1;color:var(--veio-accent-text);letter-spacing:-.03em}
-.semana-tres>span:first-child b{font-size:56px;line-height:.95}
-.semana-tres{align-items:end}
+.semana-tres b{font-size:46px}
+.semana-tres .delta{margin-top:6px}
 .icone-selo{display:inline-flex;position:relative;vertical-align:middle;margin:0 4px;padding:3px;border-radius:8px;background:var(--veio-surface-2)}
 .icone-selo b{position:absolute;right:-5px;bottom:-4px;background:var(--veio-accent);color:var(--veio-accent-ink);font-family:var(--mono);font-size:9px;line-height:1;padding:2px 4px;border-radius:4px}
