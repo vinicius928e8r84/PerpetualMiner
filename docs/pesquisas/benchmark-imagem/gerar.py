@@ -1,52 +1,62 @@
 #!/usr/bin/env python3
-"""Benchmark da imagem gerada (#1044): o mesmo Cartão em cada modelo, lado a lado.
+"""Benchmark da imagem gerada (#1044): o mesmo Cartão em cada modelo, pela régua de #1041.
 
-PROTÓTIPO DESCARTÁVEL. Supõe as recomendações ★ de #1041 e #1036, ainda sem
-resposta do dono (ver LEIA-ME.md).
+PROTÓTIPO DESCARTÁVEL, só biblioteca padrão. Três jeitos de rodar:
 
-Sem argumentos, NÃO chama API nenhuma: só monta dados.js, e a pagina.html
-abre com o espaço de cada imagem vazio.
+  python3 gerar.py                   # monta a página com o que já foi gerado de verdade; não toca a rede
+  python3 gerar.py --simular         # roda tudo contra o simulador local: página cheia, dados SIMULADOS
+  python3 gerar.py --gastar --teto 12   # chama as APIs de verdade, com as chaves de #1042
 
-  python3 gerar.py                      # monta a página, nada gerado, nada gasto
-  python3 gerar.py --simular            # desenhos falsos locais, para ver a página cheia
-  python3 gerar.py --gastar --teto 2.00 # só depois de #1042: chama os modelos 'ligado: true'
+Uma chamada paga só sai se tudo isto valer ao mesmo tempo: veio --gastar e --teto,
+o modelo está 'ligado: true' em modelos.json, a chave da conta dele existe
+(~/.config/benchmarks-pm.env ou variável de ambiente) e o preço de tabela da
+chamada ainda cabe no teto, já descontado o que as rodadas anteriores gastaram.
 
-Uma chamada paga só sai se as quatro coisas valerem ao mesmo tempo: o modelo
-está 'ligado: true' em modelos.json, a chave dele está na variável de ambiente,
-veio --gastar, e a soma pelo preço de tabela cabe no --teto.
+A rodada: gera a imagem de cada Cartão em cada modelo, o juiz forte compara cada
+candidato com a de hoje, e a régua escolhe os finalistas e os pares cegos do dono.
 """
 import argparse
-import base64
-import hashlib
-import itertools
 import json
-import os
-import statistics
+import shutil
 import sys
-import time
-import urllib.request
-from dataclasses import dataclass
-from datetime import datetime, timezone
+from dataclasses import dataclass, field
 from pathlib import Path
+
+import regua
+import simulador
+from adaptadores import ADAPTADORES
+from contas import Caixa, Conta, ContaParada, contas_de, segredos
+from juiz import julgar
+from relato import escrever_dados, preco_de, prontas_de, resumo
 
 AQUI = Path(__file__).resolve().parent
 FRASES = AQUI.parent / "conjunto-de-teste" / "frases.json"
 MODELOS = AQUI / "modelos.json"
 PROMPTS = AQUI / "prompts.json"
-SAIDA = AQUI / "saida"
-RESULTADOS = SAIDA / "resultados.json"
-DADOS = AQUI / "dados.js"
-
-SUPOSICAO = "Supõe as recomendações ★ de #1041 e #1036, ainda sem resposta do dono"
-
-# O motor gera a imagem com o prompt que o texto do Cartão traz (campo de
-# imagem). Esse texto é pago, então aqui o prompt é fixo: o de prompts.json
-# quando houver um gravado para o Cartão, senão este molde. O mesmo prompt vai
-# a todos os modelos.
+PRONTAS = regua.PRONTOS
 MOLDE = (
     'A simple, clear picture that shows the meaning of "{termo}" as used in the sentence: '
     '"{frase}" One everyday scene, one main subject, no text, no letters, no captions.'
 )
+
+
+@dataclass
+class Mundo:
+    """Onde uma rodada grava: a de verdade em saida/, a simulada em simulado/. Uma nunca toca a outra."""
+    pasta: Path
+    status: str
+
+    @property
+    def resultados(self):
+        return self.pasta / "resultados.json"
+
+    @property
+    def vereditos(self):
+        return self.pasta / "vereditos.json"
+
+
+REAL = Mundo(AQUI / "saida", "ok")
+SIMULADO = Mundo(AQUI / "simulado", "simulado")
 
 
 def ler(caminho, padrao=None):
@@ -55,250 +65,301 @@ def ler(caminho, padrao=None):
     return json.loads(caminho.read_text(encoding="utf-8"))
 
 
+@dataclass
+class Plano:
+    """O que entra na rodada: os modelos, a régua, os Cartões e quais deles são de controle."""
+    tabela: dict
+    cartoes: list
+    gravados: dict
+    controle: list
+
+    @property
+    def modelos(self):
+        return self.tabela["modelos"]
+
+    @property
+    def base(self):
+        return next(m for m in self.modelos if m.get("linha_de_base"))
+
+    @property
+    def de_controle(self):
+        return next((m for m in self.modelos if m.get("controle")), None)
+
+    @property
+    def idiomas(self):
+        return regua.idiomas_de(self.cartoes)
+
+    @property
+    def candidatos(self):
+        return [m for m in self.modelos if not m.get("linha_de_base") and not m.get("controle")]
+
+    def entra(self, cartao, modelo):
+        return not modelo.get("controle") or cartao["id"] in self.controle
+
+    def pares(self):
+        """Cartão a Cartão: uma rodada que para no meio deixa Cartões inteiros, não modelos inteiros."""
+        return [(c, m) for c in self.cartoes for m in self.modelos if self.entra(c, m)]
+
+
+@dataclass
+class Rodada:
+    plano: Plano
+    mundo: Mundo
+    contas: dict
+    caixa: Caixa = None
+    com_juiz: bool = True
+    imagens: dict = field(default_factory=dict)
+    vereditos: dict = field(default_factory=dict)
+    avisos: list = field(default_factory=list)
+
+    def avisar(self, texto):
+        if texto not in self.avisos:
+            self.avisos.append(texto)
+
+    def pronta(self, cartao_id, modelo_id):
+        return self.imagens.get((cartao_id, modelo_id), {}).get("status") in PRONTAS
+
+    def gasto(self):
+        return sum(linha.get("usd") or 0.0 for linha in [*self.imagens.values(), *self.vereditos.values()])
+
+
 def cartoes_escolhidos(classes, limite):
     vivas = [f for f in ler(FRASES)["frases"] if not f.get("retirada")]
-    das_classes = [f for f in vivas if f["classe"] in classes]
-    return das_classes[:limite or None]
+    return [f for f in vivas if f["classe"] in classes][: limite or None]
+
+
+def montar_plano(args):
+    tabela = ler(MODELOS)
+    cartoes = cartoes_escolhidos(args.classes, args.limite)
+    return Plano(tabela, cartoes, ler(PROMPTS, {}), regua.cartoes_de_controle(cartoes, tabela["regua"]))
 
 
 def prompt_de(cartao, gravados):
     return gravados.get(cartao["id"]) or MOLDE.format(termo=cartao["termo"], frase=cartao["frase"])
 
 
-# ---------------------------------------------------------------- adaptadores
-# Cada adaptador recebe (modelo, prompt, tamanho, chave) e devolve
-# (bytes_da_imagem, extensao, usage_ou_None). Nenhum foi chamado até hoje.
-
-def formato_openai(modelo, prompt, tamanho, chave):
-    """/v1/images/generations, o mesmo pedido de engine/openai_http.imagem.
-    NÃO TESTADO: nenhuma chamada foi feita (sem chave, sem gasto)."""
-    corpo = {"model": modelo["modelo_na_api"], "prompt": prompt, "n": 1, "size": tamanho}
-    corpo.update(modelo.get("extras") or {})
-    base = modelo.get("base") or "https://api.openai.com"
-    pedido = urllib.request.Request(
-        base + "/v1/images/generations",
-        data=json.dumps(corpo).encode("utf-8"),
-        headers={"Authorization": "Bearer " + chave, "Content-Type": "application/json"},
-    )
-    with urllib.request.urlopen(pedido, timeout=180) as resposta:
-        dados = json.loads(resposta.read())
-    primeira = (dados.get("data") or [{}])[0]
-    if primeira.get("b64_json"):
-        return base64.b64decode(primeira["b64_json"]), "png", dados.get("usage")
-    with urllib.request.urlopen(primeira["url"], timeout=180) as imagem:
-        return imagem.read(), "png", dados.get("usage")
+# ------------------------------------------------------------ o que já existe
+def guardadas(caminho, vale):
+    return {(linha["cartao"], linha["modelo"]): linha for linha in ler(caminho, []) if vale(linha)}
 
 
-def a_escrever(modelo, prompt, tamanho, chave):
-    raise NotImplementedError(
-        "adaptador de '%s' (%s) ainda não escrito: espera a chave de #1042 para ler a doc e testar"
-        % (modelo["id"], modelo["onde"])
-    )
+def imagem_no_disco(linha):
+    return linha["status"] in PRONTAS and (AQUI / linha["arquivo"]).exists()
 
 
-ADAPTADORES = {"formato_openai": formato_openai, "a_escrever": a_escrever}
+def retomar(rodada):
+    """O que já foi pago não é pago de novo: a rodada continua de onde a anterior parou."""
+    rodada.imagens = guardadas(rodada.mundo.resultados, imagem_no_disco)
+    rodada.vereditos = guardadas(rodada.mundo.vereditos, lambda linha: linha["status"] in PRONTAS)
+    if rodada.caixa:
+        rodada.caixa.gasto = rodada.gasto()
 
 
-# ------------------------------------------------------------------ simulação
-def desenho_falso(cartao, modelo):
-    """Um SVG local, sem rede: só para ver a página cheia. Não diz o modelo."""
-    semente = hashlib.sha256((cartao["id"] + modelo["id"]).encode()).digest()
-    cor = "hsl(%d 45%% 62%%)" % (semente[0] * 360 // 256)
-    cx, cy, r = 200 + semente[1] * 2, 250 + semente[2] * 2, 120 + semente[3] // 2
-    svg = (
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">'
-        '<rect width="1024" height="1024" fill="%s"/>'
-        '<circle cx="%d" cy="%d" r="%d" fill="rgba(255,255,255,.55)"/>'
-        '<text x="512" y="960" font-family="sans-serif" font-size="44" text-anchor="middle" '
-        'fill="rgba(0,0,0,.45)">imagem simulada</text></svg>' % (cor, cx, cy, r)
-    )
-    segundos = round(1 + semente[4] / 32, 1)
-    return svg.encode("utf-8"), "svg", segundos
+def salvar(rodada):
+    rodada.mundo.pasta.mkdir(parents=True, exist_ok=True)
+    for caminho, linhas in ((rodada.mundo.resultados, rodada.imagens), (rodada.mundo.vereditos, rodada.vereditos)):
+        em_linhas = ",\n".join(json.dumps(linha, ensure_ascii=False) for linha in linhas.values())
+        caminho.write_text("[\n%s\n]\n" % em_linhas, encoding="utf-8")
 
 
-# ---------------------------------------------------------------------- plano
-PRONTAS = ("ok", "simulado")
+# ------------------------------------------------------------- quem pode gastar
+def tem_como_chamar(rodada, item):
+    conta = rodada.contas[item["conta"]]
+    return bool(rodada.caixa) and item["ligado"] and conta.tem_chave and not conta.parada
 
 
-@dataclass
-class Par:
-    """Um Cartão num modelo, com o prompt que vai igual a todos os modelos."""
-    cartao: dict
-    modelo: dict
-    prompt: str
-
-    @property
-    def chave(self):
-        return (self.cartao["id"], self.modelo["id"])
+def pode_chamar(rodada, item, previsto):
+    if not tem_como_chamar(rodada, item):
+        return False
+    if rodada.caixa.cabe(previsto):
+        return True
+    rodada.avisar("O teto de US$ %.2f não cobre tudo: parte das chamadas não saiu. Rode de novo com um teto maior para continuar de onde parou." % rodada.caixa.teto)
+    return False
 
 
-@dataclass
-class Plano:
-    modelos: list
-    tamanho: str
-    cambio: float
-    cartoes: list
-    gravados: dict  # prompts gravados, por id do Cartão
-    feitos: dict    # pares já gerados de verdade numa rodada anterior, por chave
-    a_pagar: list   # modelos que esta rodada chama de verdade
-    simular: bool
-
-    def pares(self):
-        for cartao, modelo in itertools.product(self.cartoes, self.modelos):
-            yield Par(cartao, modelo, prompt_de(cartao, self.gravados))
-
-    @property
-    def pagos(self):
-        return {m["id"] for m in self.a_pagar}
-
-    @property
-    def previsto(self):
-        return sum(m["usd_por_imagem"] for m in self.a_pagar) * len(self.cartoes)
+def reserva(modelo):
+    """Quanto o teto separa para uma imagem: o pior caso conhecido, se o modelo tiver um."""
+    return modelo.get("usd_no_pior_caso", modelo["usd_por_imagem"])
 
 
-def pode_pagar(modelo):
-    tem_chave = bool(os.environ.get(modelo["chave_env"]))
-    escrito = modelo["adaptador"] != "a_escrever"
-    return all((modelo["ligado"], tem_chave, escrito))
+def anotar_a_falha(rodada, item, erro):
+    if isinstance(erro, ContaParada):
+        rodada.contas[item["conta"]].parada = str(erro)
+        rodada.avisar("A conta %s recusou e não foi mais chamada: %s" % (item["conta"], erro))
+    return str(erro)[:300] or type(erro).__name__
 
 
-def modelos_a_pagar(modelos, gastar):
-    if not gastar:
-        return []
-    return [m for m in modelos if pode_pagar(m)]
+def depois_de_pagar(rodada, linha):
+    rodada.caixa.pagar(linha.get("usd"))
+    salvar(rodada)
 
 
-def feitos_de_verdade(do_zero):
-    if do_zero:
-        return {}
-    return {(r["cartao"], r["modelo"]): r for r in ler(RESULTADOS, []) if r["status"] == "ok"}
-
-
-def montar_plano(args):
-    tabela = ler(MODELOS)
-    return Plano(
-        modelos=tabela["modelos"], tamanho=tabela["tamanho"], cambio=tabela["cambio_brl_por_usd"],
-        cartoes=cartoes_escolhidos(args.classes, args.limite), gravados=ler(PROMPTS, {}),
-        feitos=feitos_de_verdade(args.do_zero), a_pagar=modelos_a_pagar(tabela["modelos"], args.gastar),
-        simular=args.simular,
-    )
-
-
-def conferir_o_teto(plano, teto):
-    """Só com --gastar: sai sem chamar nada se faltar o teto ou se o previsto passar dele."""
-    if teto is None:
-        sys.exit("--gastar pede --teto <US$>: o teto aprovado em #1042.")
-    if plano.previsto > teto:
-        sys.exit("Previsto US$ %.2f pelo preço de tabela, acima do teto de US$ %.2f. Nada foi chamado." % (plano.previsto, teto))
-    print("Vai chamar %d modelo(s) em %d Cartões: previsto US$ %.2f (teto US$ %.2f)."
-          % (len(plano.a_pagar), len(plano.cartoes), plano.previsto, teto))
-
-
-# ----------------------------------------------------------------------- roda
-def linha_vazia(par):
-    return {"cartao": par.cartao["id"], "modelo": par.modelo["id"], "status": "desligado",
-            "arquivo": None, "segundos": None, "usd": None, "usage": None}
-
-
-def gravar(par, dados, ext):
-    pasta = SAIDA / par.modelo["id"]
+# -------------------------------------------------------------------- imagens
+def gravar(rodada, linha, imagem):
+    pasta = rodada.mundo.pasta / linha["modelo"]
     pasta.mkdir(parents=True, exist_ok=True)
-    destino = pasta / ("%s.%s" % (par.cartao["id"], ext))
-    destino.write_bytes(dados)
+    destino = pasta / ("%s.%s" % (linha["cartao"], imagem.extensao))
+    destino.write_bytes(imagem.dados)
     return destino.relative_to(AQUI).as_posix()
 
 
-def chamar_o_modelo(par, tamanho):
-    """A única função que gasta. A falha fica escrita na linha e o benchmark segue."""
-    linha, modelo = linha_vazia(par), par.modelo
-    inicio = time.monotonic()
+def chamar_o_modelo(rodada, cartao, modelo):
+    """A única função que paga por imagem. A falha fica escrita na linha e o benchmark segue."""
+    linha = {"cartao": cartao["id"], "modelo": modelo["id"], "status": "falhou", "arquivo": None, "usd": 0.0}
     try:
-        dados, ext, usage = ADAPTADORES[modelo["adaptador"]](modelo, par.prompt, tamanho, os.environ[modelo["chave_env"]])
-        linha.update(status="ok", segundos=round(time.monotonic() - inicio, 2),
-                     usd=modelo["usd_por_imagem"], usage=usage, arquivo=gravar(par, dados, ext))
+        imagem = ADAPTADORES[modelo["adaptador"]](modelo, prompt_de(cartao, rodada.plano.gravados), rodada.contas[modelo["conta"]])
     except Exception as erro:
-        linha.update(status="falhou", segundos=round(time.monotonic() - inicio, 2), erro=str(erro)[:300])
+        linha["erro"] = anotar_a_falha(rodada, modelo, erro)
+        return linha
+    usd = imagem.usd if imagem.usd_medido else modelo["usd_por_imagem"]
+    linha.update(status=rodada.mundo.status, arquivo=gravar(rodada, linha, imagem), segundos=imagem.segundos,
+                 usd=usd, usd_medido=imagem.usd_medido, usage=imagem.usage)
     return linha
 
 
-def simular(par):
-    dados, ext, segundos = desenho_falso(par.cartao, par.modelo)
-    linha = linha_vazia(par)
-    linha.update(status="simulado", segundos=segundos, usd=par.modelo["usd_por_imagem"], arquivo=gravar(par, dados, ext))
+def gerar_imagens(rodada):
+    for cartao, modelo in rodada.plano.pares():
+        chave = (cartao["id"], modelo["id"])
+        if chave in rodada.imagens or not pode_chamar(rodada, modelo, reserva(modelo)):
+            continue
+        rodada.imagens[chave] = chamar_o_modelo(rodada, cartao, modelo)
+        depois_de_pagar(rodada, rodada.imagens[chave])
+
+
+# ----------------------------------------------------------------------- juiz
+def comparacoes(rodada):
+    base = rodada.plano.base["id"]
+    todas = [(c, m["id"]) for c in rodada.plano.cartoes for m in rodada.plano.candidatos]
+    return [(c, m) for c, m in todas if rodada.pronta(c["id"], m) and rodada.pronta(c["id"], base)]
+
+
+def chamar_o_juiz(rodada, cartao, modelo_id):
+    """A única função que paga pelo juiz forte."""
+    juiz = rodada.plano.tabela["juiz"]
+    linha = {"cartao": cartao["id"], "modelo": modelo_id, "idioma": cartao["idioma"], "status": "falhou", "usd": 0.0}
+    caminhos = {quem: AQUI / rodada.imagens[(cartao["id"], dono)]["arquivo"] for quem, dono in (("hoje", rodada.plano.base["id"]), ("candidato", modelo_id))}
+    try:
+        veredito = julgar(juiz, rodada.contas[juiz["conta"]], {"cartao": cartao, "modelo": modelo_id, **caminhos})
+    except Exception as erro:
+        linha["erro"] = anotar_a_falha(rodada, juiz, erro)
+        return linha
+    medido = veredito["usd"] is not None
+    linha.update(veredito, status=rodada.mundo.status, usd=veredito["usd"] if medido else juiz["usd_por_par"], usd_medido=medido)
     return linha
 
 
-def linha_do_par(par, plano):
-    if par.modelo["id"] in plano.pagos:
-        return chamar_o_modelo(par, plano.tamanho)
-    if plano.simular:
-        return simular(par)
-    return linha_vazia(par)
+def julgar_tudo(rodada):
+    juiz = rodada.plano.tabela["juiz"]
+    for cartao, modelo_id in comparacoes(rodada) if rodada.com_juiz else []:
+        chave = (cartao["id"], modelo_id)
+        if chave in rodada.vereditos or not pode_chamar(rodada, juiz, juiz["usd_por_par"]):
+            continue
+        rodada.vereditos[chave] = chamar_o_juiz(rodada, cartao, modelo_id)
+        depois_de_pagar(rodada, rodada.vereditos[chave])
 
 
-def rodar(plano):
-    resultados = []
-    for par in plano.pares():
-        linha = plano.feitos.get(par.chave)
-        if linha is None:
-            linha = linha_do_par(par, plano)
-            guardar_se_custou(plano, par, linha)
-        resultados.append(linha)
-    if any(r["status"] != "desligado" for r in resultados):
-        salvar_resultados(resultados)
-    return resultados
+# ---------------------------------------------------------------------- régua
+def com_as_duas(rodada, modelo_id, idioma):
+    """Os Cartões do Idioma que têm a imagem de hoje e a deste modelo, fora os de controle."""
+    plano, base = rodada.plano, rodada.plano.base["id"]
+    livres = [c for c in regua.embaralhados(plano.cartoes, "pares do dono") if c["idioma"] == idioma and c["id"] not in plano.controle]
+    return [c for c in livres if rodada.pronta(c["id"], modelo_id) and rodada.pronta(c["id"], base)]
 
 
-def guardar_se_custou(plano, par, linha):
-    """Grava a cada imagem paga: uma queda no meio não perde o que já custou."""
-    if linha["status"] == "ok":
-        plano.feitos[par.chave] = linha
-        salvar_resultados(list(plano.feitos.values()))
+def julgamento_do_idioma(rodada, idioma, placares):
+    plano, tabela = rodada.plano, rodada.plano.tabela["regua"]
+    livres = {m["id"]: com_as_duas(rodada, m["id"], idioma) for m in plano.candidatos}
+    fila = [m["id"] for m in sorted(plano.candidatos, key=lambda m: preco_de(rodada, m)) if livres[m["id"]]]
+    do_idioma = regua.finalistas_do_idioma(idioma, fila, placares, tabela)
+    quantos = tabela["pares_do_dono"] // len(plano.idiomas)
+    return {**do_idioma, "pares": regua.pares_do_idioma(do_idioma["finalistas"], livres, quantos)}
 
 
-def salvar_resultados(resultados):
-    SAIDA.mkdir(parents=True, exist_ok=True)
-    RESULTADOS.write_text(json.dumps(resultados, ensure_ascii=False, indent=1), encoding="utf-8")
+def pares_de_controle(rodada):
+    plano, modelo = rodada.plano, rodada.plano.de_controle
+    if modelo is None:
+        return []
+    prontos = [c for c in plano.cartoes if c["id"] in plano.controle and rodada.pronta(c["id"], modelo["id"]) and rodada.pronta(c["id"], plano.base["id"])]
+    return [regua.par(cartao, modelo["id"], "controle") for cartao in prontos]
 
 
-CAMPOS_DO_MODELO = ("id", "nome", "onde", "usd_por_imagem", "linha_de_base", "ligado")
-CAMPOS_DO_CARTAO = ("id", "idioma", "classe", "termo", "frase")
-CAMPOS_DO_RESULTADO = ("cartao", "modelo", "status", "arquivo", "segundos", "usd")
+def aplicar_a_regua(rodada):
+    plano = rodada.plano
+    do_modelo = {m["id"]: [v for v in rodada.vereditos.values() if v["modelo"] == m["id"]] for m in plano.candidatos}
+    placares = {m: regua.placar_do_juiz(vereditos, plano.idiomas, plano.tabela["regua"]) for m, vereditos in do_modelo.items()}
+    por_idioma = {idioma: julgamento_do_idioma(rodada, idioma, placares) for idioma in plano.idiomas}
+    pares = [p for julgamento in por_idioma.values() for p in julgamento.pop("pares")] + pares_de_controle(rodada)
+    return {"placares": placares, "por_idioma": por_idioma, "pares": regua.em_ordem_cega(pares)}
 
 
-def so_os_campos(item, campos):
-    return {campo: item.get(campo) for campo in campos}
+# ---------------------------------------------------------------- as 3 rodadas
+def imagens_que_faltam(rodada):
+    """Os modelos, um por imagem que ainda vai ser pedida nesta rodada."""
+    feitas = rodada.imagens
+    return [m for c, m in rodada.plano.pares() if (c["id"], m["id"]) not in feitas and tem_como_chamar(rodada, m)]
 
 
-def escrever_dados(plano, resultados):
-    pagina = {
-        "suposicao": SUPOSICAO,
-        "gerado_em": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
-        "cambio_brl_por_usd": plano.cambio,
-        "modelos": [so_os_campos(m, CAMPOS_DO_MODELO) for m in plano.modelos],
-        "cartoes": [so_os_campos(c, CAMPOS_DO_CARTAO) for c in plano.cartoes],
-        # Par sem linha aqui = espaço vazio na página (adaptador desligado).
-        "resultados": [so_os_campos(r, CAMPOS_DO_RESULTADO) for r in resultados if r["status"] != "desligado"],
-    }
-    # Compacto de propósito: o gancho de commit barra arquivo acima de 20 KB.
-    DADOS.write_text("window.BENCHMARK = " + json.dumps(pagina, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
+def pares_que_faltam(rodada):
+    """Quantos pares o juiz forte ainda vai julgar, contando os candidatos que esta rodada vai gerar."""
+    juiz = rodada.plano.tabela["juiz"]
+    if not rodada.com_juiz or not tem_como_chamar(rodada, juiz):
+        return 0
+    julgaveis = [m for m in rodada.plano.candidatos if tem_como_chamar(rodada, m) or prontas_de(rodada, m)]
+    return max(0, len(julgaveis) * len(rodada.plano.cartoes) - len(rodada.vereditos))
 
 
-def linha_do_resumo(modelo, resultados):
-    do_modelo = [r for r in resultados if r["modelo"] == modelo["id"]]
-    prontas = [r for r in do_modelo if r["status"] in PRONTAS]
-    tempos = [r["segundos"] for r in prontas]
-    mediana = "%.1fs" % statistics.median(tempos) if tempos else "-"
-    return "  %-22s %2d/%d imagens  US$ %.4f  mediana %s" % (
-        modelo["id"], len(prontas), len(do_modelo), sum(r["usd"] for r in prontas), mediana)
+def previsto(rodada):
+    """Pelo preço de tabela, no pior caso conhecido: o que falta gerar e o que falta julgar."""
+    faltam, pares = imagens_que_faltam(rodada), pares_que_faltam(rodada)
+    return {"imagens": sum(reserva(m) for m in faltam), "chamadas": len(faltam),
+            "juiz": pares * rodada.plano.tabela["juiz"]["usd_por_par"], "pares": pares}
 
 
-def resumo(plano, resultados):
-    print("%d Cartões x %d modelos. Abra pagina.html." % (len(plano.cartoes), len(plano.modelos)))
-    if any(r["status"] == "simulado" for r in resultados):
-        print("  Imagens SIMULADAS: tempo e gasto abaixo são inventados, nada foi chamado.")
-    for modelo in plano.modelos:
-        print(linha_do_resumo(modelo, resultados))
+def teto_pedido(args, guardados):
+    if args.teto is None:
+        sys.exit("--gastar pede --teto <US$>: a parte deste benchmark no teto de #1042.")
+    teto_do_dono = float(guardados.get("TETO_USD") or "inf")
+    if args.teto > teto_do_dono:
+        sys.exit("--teto %.2f passa do TETO_USD do arquivo de chaves (%.2f). Nada foi chamado." % (args.teto, teto_do_dono))
+    return args.teto
+
+
+def conferir_antes_de_gastar(rodada):
+    """Sai sem chamar nada se não há chave ou se o previsto, somado ao já gasto, passa do teto."""
+    if not any(conta.tem_chave for conta in rodada.contas.values()):
+        sys.exit("Sem chave: faltam OPENROUTER_API_KEY e FAL_KEY (arquivo de #1042 ou ambiente). Nada foi chamado.")
+    conta, caixa = previsto(rodada), rodada.caixa
+    total = conta["imagens"] + conta["juiz"]
+    texto = "%d imagens (US$ %.2f) + %d pares do juiz (US$ %.2f), já gasto US$ %.2f, teto US$ %.2f" % (
+        conta["chamadas"], conta["imagens"], conta["pares"], conta["juiz"], caixa.gasto, caixa.teto)
+    if not caixa.cabe(total):
+        sys.exit("Previsto pelo preço de tabela (no pior caso conhecido): %s. Passa do teto; nada foi chamado. Use --limite, --sem-juiz ou desligue modelos." % texto)
+    print("Vai chamar: %s." % texto)
+
+
+def rodada_de_verdade(plano, args):
+    guardados = segredos()
+    caixa = Caixa(teto_pedido(args, guardados)) if args.gastar else None
+    rodada = Rodada(plano, REAL, contas_de(plano.tabela["contas"], guardados), caixa, com_juiz=not args.sem_juiz)
+    retomar(rodada)
+    if args.gastar:
+        conferir_antes_de_gastar(rodada)
+    return rodada
+
+
+def rodada_simulada(plano, servidor):
+    """Sempre do zero, e só dentro de simulado/."""
+    shutil.rmtree(SIMULADO.pasta, ignore_errors=True)
+    contas = {nome: Conta(nome, "%s/%s" % (servidor.base, nome), "chave-simulada") for nome in plano.tabela["contas"]}
+    return Rodada(plano, SIMULADO, contas, Caixa(float("inf")))
+
+
+def rodar(rodada):
+    gerar_imagens(rodada)
+    julgar_tudo(rodada)
+    julgamento = aplicar_a_regua(rodada)
+    escrever_dados(rodada, julgamento)
+    resumo(rodada, julgamento)
 
 
 def argumentos():
@@ -306,10 +367,10 @@ def argumentos():
     p.add_argument("--classes", nargs="+", default=["abstrato", "expressao"],
                    help="classes do conjunto de teste que entram (padrão: abstrato expressao, onde a foto menos serve)")
     p.add_argument("--limite", type=int, default=0, help="só os N primeiros Cartões")
-    p.add_argument("--simular", action="store_true", help="desenhos falsos locais; nenhuma rede")
-    p.add_argument("--gastar", action="store_true", help="chama as APIs pagas dos modelos ligados (só depois de #1042)")
-    p.add_argument("--teto", type=float, default=None, help="teto em US$ aprovado em #1042")
-    p.add_argument("--do-zero", action="store_true", help="ignora saida/resultados.json")
+    p.add_argument("--simular", action="store_true", help="roda contra o simulador local; nenhuma rede de fora, nenhum gasto")
+    p.add_argument("--gastar", action="store_true", help="chama as APIs pagas dos modelos ligados, com as chaves de #1042")
+    p.add_argument("--teto", type=float, default=None, help="quanto este benchmark pode gastar, em US$, somando todas as rodadas")
+    p.add_argument("--sem-juiz", action="store_true", help="gera as imagens e não chama o juiz forte")
     args = p.parse_args()
     if args.simular and args.gastar:
         sys.exit("--simular e --gastar não andam juntos.")
@@ -319,11 +380,11 @@ def argumentos():
 def principal():
     args = argumentos()
     plano = montar_plano(args)
-    if args.gastar:
-        conferir_o_teto(plano, args.teto)
-    resultados = rodar(plano)
-    escrever_dados(plano, resultados)
-    resumo(plano, resultados)
+    if not args.simular:
+        rodar(rodada_de_verdade(plano, args))
+        return
+    with simulador.no_ar(plano.tabela) as servidor:
+        rodar(rodada_simulada(plano, servidor))
 
 
 if __name__ == "__main__":

@@ -1,90 +1,44 @@
 {
-  "sobre": "Candidatos do benchmark da imagem gerada (#1044): o modelo de hoje como linha de base e a lista curta de 7 da pesquisa #1039 (docs/pesquisas/custo-modelos-de-imagem.md, branch research/imagem-barata, preços lidos em 2026-12-10). 'ligado: false' em todos: nenhum adaptador chama API até as chaves e o teto de #1042. O preço é o de tabela de uma imagem 1024x1024 no fornecedor mais barato lido; o custo medido entra em resultados.json quando o adaptador rodar.",
+  "sobre": "Benchmark da imagem gerada (#1044). Linha de base: a imagem de hoje. Candidatos: a lista curta de 7 da pesquisa #1039 mais os 4 extras que o dono pediu em #1042. Contas e teto: #1042. Régua: #1041. Preços de tabela lidos em 2026-12-10 (OpenRouter: /api/v1/images/models/<id>/endpoints; fal: página de cada modelo), para uma imagem 1024x1024; o custo medido de cada chamada fica em saida/resultados.json. Uma chamada paga só sai com --gastar, --teto, a chave da conta e 'ligado: true'.",
   "cambio_brl_por_usd": 5.71,
-  "tamanho": "1024x1024",
-  "modelos": [
-    {
-      "id": "hoje",
-      "nome": "gpt-image-2.5-flare (hoje, sem quality)",
-      "linha_de_base": true,
-      "onde": "OpenAI",
-      "adaptador": "formato_openai",
-      "modelo_na_api": "gpt-image-2.5-flare",
-      "extras": {},
-      "chave_env": "BENCH_OPENAI_KEY",
-      "usd_por_imagem": 0.01317,
-      "ligado": false
+  "contas": {
+    "openrouter": {
+      "base": "https://openrouter.ai/api/v1",
+      "chave_env": "OPENROUTER_API_KEY"
     },
-    {
-      "id": "openai-low",
-      "nome": "GPT-Image-2.5 Flare quality low",
-      "onde": "OpenAI",
-      "adaptador": "formato_openai",
-      "modelo_na_api": "gpt-image-2.5-flare",
-      "extras": {"quality": "low"},
-      "chave_env": "BENCH_OPENAI_KEY",
-      "usd_por_imagem": 0.00588,
-      "ligado": false
-    },
-    {
-      "id": "flux2-klein-4b",
-      "nome": "FLUX.2 [klein] 4B",
-      "onde": "Runware ou Cloudflare",
-      "adaptador": "a_escrever",
-      "modelo_na_api": null,
-      "chave_env": "BENCH_RUNWARE_KEY",
-      "usd_por_imagem": 0.0011,
-      "ligado": false
-    },
-    {
-      "id": "z-image-turbo",
-      "nome": "Z-Image-Turbo (Alibaba Tongyi)",
-      "onde": "Runware (fal e Replicate a 0,005)",
-      "adaptador": "a_escrever",
-      "modelo_na_api": null,
-      "chave_env": "BENCH_RUNWARE_KEY",
-      "usd_por_imagem": 0.0015,
-      "ligado": false
-    },
-    {
-      "id": "flux1-schnell",
-      "nome": "FLUX.1 [schnell]",
-      "onde": "Cloudflare (0,00063) ou SiliconFlow (0,0014)",
-      "adaptador": "a_escrever",
-      "modelo_na_api": null,
-      "chave_env": "BENCH_SILICONFLOW_KEY",
-      "usd_por_imagem": 0.0014,
-      "ligado": false
-    },
-    {
-      "id": "flux3-klein",
-      "nome": "FLUX 3 Image Klein",
-      "onde": "BFL ou fal",
-      "adaptador": "a_escrever",
-      "modelo_na_api": null,
-      "chave_env": "BENCH_BFL_KEY",
-      "usd_por_imagem": 0.009,
-      "ligado": false
-    },
-    {
-      "id": "recraft-v41-flash",
-      "nome": "Recraft V4.1 Flash V2",
-      "onde": "Recraft",
-      "adaptador": "a_escrever",
-      "modelo_na_api": null,
-      "chave_env": "BENCH_RECRAFT_KEY",
-      "usd_por_imagem": 0.007,
-      "ligado": false
-    },
-    {
-      "id": "ideogram-46-very-low",
-      "nome": "Ideogram 4.6 Very Low 1K",
-      "onde": "Ideogram",
-      "adaptador": "a_escrever",
-      "modelo_na_api": null,
-      "chave_env": "BENCH_IDEOGRAM_KEY",
-      "usd_por_imagem": 0.008,
-      "ligado": false
+    "fal": {
+      "base": "https://fal.run",
+      "chave_env": "FAL_KEY"
     }
+  },
+  "regua": {
+    "sobre": "#1041: 10 pares de imagem gerada para o dono, passa quem empata ou ganha em 80% sem erro grave. Cada Idioma passa sozinho: 5 pares por Idioma, contra o candidato mais barato que passou no juiz forte naquele Idioma. O ticket não diz quantos dos 10 pares de controle ficam com a imagem: 2 é escolha deste protótipo.",
+    "minimo_empata_ou_ganha": 0.8,
+    "pares_do_dono": 10,
+    "pares_de_controle": 2,
+    "finalistas_por_idioma": 1,
+    "reprovados_pelo_dono": {"en": [], "ru": []}
+  },
+  "juiz": {
+    "sobre": "O juiz forte de #1041: outra família que os candidatos (nenhum candidato é da Anthropic). Trocar de juiz é trocar 'modelo_na_api' e 'usd_por_par'. O preço por par é uma conta: 2 imagens 1024x1024 mais a ficha, a US$ 4 e 20 por milhão de tokens.",
+    "conta": "openrouter",
+    "modelo_na_api": "anthropic/claude-opus-5.5",
+    "usd_por_par": 0.016,
+    "ligado": true
+  },
+  "modelos": [
+    {"id": "hoje", "nome": "gpt-image-2.5-flare (hoje, sem quality)", "conta": "openrouter", "adaptador": "openrouter", "modelo_na_api": "openai/gpt-image-2.5-flare", "pedido": {"aspect_ratio": "1:1"}, "usd_por_imagem": 0.01317, "linha_de_base": true, "usd_no_pior_caso": 0.053, "nota": "Estimativa de engine/precos.json (qualidade medium). O motor não manda quality; se a OpenAI escolher high, a imagem sai a US$ 0,053 (#1042), e é esse valor que o teto reserva.", "ligado": true},
+    {"id": "hoje-de-novo", "nome": "gpt-image-2.5-flare, segunda geração (controle)", "conta": "openrouter", "adaptador": "openrouter", "modelo_na_api": "openai/gpt-image-2.5-flare", "pedido": {"aspect_ratio": "1:1"}, "usd_por_imagem": 0.01317, "controle": true, "usd_no_pior_caso": 0.053, "nota": "Só nos Cartões de controle: o de hoje contra ele mesmo (#1041).", "ligado": true},
+    {"id": "openai-low", "nome": "GPT-Image-2.5 Flare quality low", "conta": "openrouter", "adaptador": "openrouter", "modelo_na_api": "openai/gpt-image-2.5-flare", "pedido": {"aspect_ratio": "1:1", "quality": "low"}, "usd_por_imagem": 0.00588, "ligado": true},
+    {"id": "flux2-klein-4b", "nome": "FLUX.2 [klein] 4B", "conta": "openrouter", "adaptador": "openrouter", "modelo_na_api": "black-forest-labs/flux.2-klein-4b", "pedido": {"aspect_ratio": "1:1"}, "usd_por_imagem": 0.014, "nota": "No OpenRouter sai ao preço da BFL (#1042); na Runware a pesquisa leu US$ 0,0011.", "ligado": true},
+    {"id": "flux3-klein", "nome": "FLUX 3 Image Klein", "conta": "openrouter", "adaptador": "openrouter", "modelo_na_api": "black-forest-labs/flux-3-image-klein", "pedido": {"aspect_ratio": "1:1", "resolution": "1K"}, "usd_por_imagem": 0.009, "ligado": true},
+    {"id": "recraft-v41-flash", "nome": "Recraft V4.1 Flash V2", "conta": "openrouter", "adaptador": "openrouter", "modelo_na_api": "recraft/recraft-v4.1-flash-v2", "pedido": {"aspect_ratio": "1:1"}, "usd_por_imagem": 0.007, "ligado": true},
+    {"id": "z-image-turbo", "nome": "Z-Image-Turbo (Alibaba Tongyi)", "conta": "fal", "adaptador": "fal", "modelo_na_api": "fal-ai/z-image/turbo", "pedido": {"image_size": "square_hd", "num_images": 1}, "usd_por_imagem": 0.005, "usd_por_unidade": 0.005, "nota": "US$ 0,005 por megapixel.", "ligado": true},
+    {"id": "flux1-schnell", "nome": "FLUX.1 [schnell]", "conta": "fal", "adaptador": "fal", "modelo_na_api": "fal-ai/flux/schnell", "pedido": {"image_size": "square_hd", "num_images": 1}, "usd_por_imagem": 0.003, "usd_por_unidade": 0.003, "nota": "US$ 0,003 por megapixel.", "ligado": true},
+    {"id": "ideogram-46-very-low", "nome": "Ideogram 4.6 very low", "conta": "fal", "adaptador": "fal", "modelo_na_api": "ideogram/v4.6", "pedido": {"image_size": "square_hd", "num_images": 1, "quality": "very_low"}, "usd_por_imagem": 0.008, "usd_por_unidade": 0.001, "nota": "A fal cobra em unidades de US$ 0,001: 8 por imagem very low até 2K.", "ligado": true},
+    {"id": "minimax-h3", "nome": "MiniMax H3 Image (extra de #1042)", "conta": "openrouter", "adaptador": "openrouter", "modelo_na_api": "minimax/minimax-h3-image", "pedido": {"aspect_ratio": "1:1", "resolution": "1K"}, "usd_por_imagem": 0.015, "nota": "Cobrado por token (US$ 3,8 por milhão na saída); o catálogo não diz quantos tokens tem uma imagem. 0,015 é chute até a medição.", "ligado": true},
+    {"id": "qwen-image-21-turbo", "nome": "Qwen-Image 2.1 Turbo (extra de #1042)", "conta": "openrouter", "adaptador": "openrouter", "modelo_na_api": "qwen/qwen-image-2.1-turbo", "pedido": {"aspect_ratio": "1:1", "resolution": "1K"}, "usd_por_imagem": 0.0184, "ligado": true},
+    {"id": "seedream-50-flash", "nome": "Seedream 5.0 Flash (extra de #1042)", "conta": "openrouter", "adaptador": "openrouter", "modelo_na_api": "bytedance-seed/seedream-5-0-flash", "pedido": {"aspect_ratio": "1:1", "resolution": "1K"}, "usd_por_imagem": 0.018, "ligado": true},
+    {"id": "hy-image-35", "nome": "Hy-Image 3.5 preview (extra de #1042)", "conta": "openrouter", "adaptador": "openrouter", "modelo_na_api": "tencent/hy-image-v3.5-preview", "pedido": {"aspect_ratio": "1:1", "resolution": "1K"}, "usd_por_imagem": 0.0225, "nota": "Cobrado por token (US$ 1,6 por milhão na saída); 0,0225 é o preço da API oficial lido na pesquisa #1039, chute até a medição.", "ligado": true}
   ]
 }
