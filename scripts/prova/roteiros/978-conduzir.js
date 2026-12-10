@@ -53,12 +53,19 @@ async function oWorkerAceita(corpo) {
   assert.deepStrictEqual(validar(corpo, ESQUEMA_DO_RELATO), corpo, 'o Worker aceita o relato sem tirar nenhum campo');
 }
 
-async function umCliqueEnvia(page, worker, botao, nome) {
+const caixinhaDe = page => page.getByRole('dialog', { name: 'Reportar um problema' });
+const umCliqueEnvia = (page, worker, botao, nome) => umRelatoEnvia(page, worker, () => botao.click(), nome);
+const oAtalhoEnvia = (page, worker, foraDeCampo, nome) => umRelatoEnvia(page, worker, async () => {
+  await foraDeCampo.click();
+  await page.keyboard.press('Alt+KeyR');
+}, nome);
+
+async function umRelatoEnvia(page, worker, abrirACaixinha, nome) {
   const antes = worker.relatos().length;
-  const caixinha = page.getByRole('dialog', { name: 'Reportar um problema' });
-  await botao.click();
+  const caixinha = caixinhaDe(page);
+  await abrirACaixinha();
   await caixinha.waitFor();
-  assert.ok(await caixinha.getByRole('textbox', { name: 'O que aconteceu?' }).evaluate(el => el === document.activeElement), 'um clique abre a caixinha com o campo focado');
+  assert.ok(await caixinha.getByRole('textbox', { name: 'O que aconteceu?' }).evaluate(el => el === document.activeElement), 'abre a caixinha com o campo focado');
   await page.screenshot({ path: evidencia(`${nome}-caixinha.png`) });
   await caixinha.getByRole('button', { name: 'Enviar', exact: true }).click();
   await page.locator('.veio-toast', { hasText: 'Relato enviado' }).last().waitFor();
@@ -109,6 +116,14 @@ async function boasVindas(context, sw, worker, conexao) {
   const falhou = await umCliqueEnvia(page, worker, item, 'boas-vindas-passo-9-falhou');
   assert.deepStrictEqual([falhou.publico.tela, falhou.publico.boasVindas.estadoDoPasso, falhou.publico.boasVindas.codigo], ['boas-vindas/passo-9', 'falhou', 'ONB-23']);
   passo('a Conexão com o Anki cai no meio do Envio ("Este cartão não foi"): o relato traz falhou e ONB-23');
+  await page.keyboard.press('Escape');
+
+  const peloAtalho = await oAtalhoEnvia(page, worker, page.locator('.bv-card h2'), 'boas-vindas-passo-9-alt-r');
+  assert.deepStrictEqual(
+    [peloAtalho.publico.tela, peloAtalho.publico.por, peloAtalho.publico.boasVindas.estadoDoPasso, peloAtalho.publico.boasVindas.codigo, peloAtalho.publico.atalhos.reportar],
+    ['boas-vindas/passo-9', 'atalho', 'falhou', 'ONB-23', 'Alt+R'],
+  );
+  passo('Alt+R no mesmo passo 9: a caixinha abre e o relato diz boas-vindas/passo-9, atalho, falhou e ONB-23');
   await page.close();
 }
 
@@ -179,6 +194,17 @@ async function minerarDeUmaFoto(context, sw, worker) {
     assert.ok(!tudo.includes(pessoal), `no relato: ${pessoal}`);
   }
   passo('três fotos (uma lida, uma que falhou sem rede, uma lendo): o relato traz quantas, o estado, o código FOT-11, o tipo e o tamanho; sem nome de arquivo, imagem, frases, Livro nem chave');
+  await page.keyboard.press('Escape');
+
+  await page.getByLabel('Livro').focus();
+  await page.keyboard.press('Alt+KeyR');
+  await esperar(500);
+  assert.strictEqual(await caixinhaDe(page).count(), 0, 'no campo Livro, Alt+R não abre a caixinha');
+  assert.strictEqual(await page.getByLabel('Livro').inputValue(), LIVRO, 'o Livro fica como estava');
+  const peloAtalho = await oAtalhoEnvia(page, worker, page.getByRole('heading', { name: 'Minerar de uma foto' }), 'foto-alt-r');
+  assert.deepStrictEqual([peloAtalho.publico.tela, peloAtalho.publico.por, peloAtalho.publico.atalhos.reportar], ['minerar-foto', 'atalho', 'Alt+R']);
+  assert.deepStrictEqual(peloAtalho.publico.fotos, corpo.publico.fotos);
+  passo('Alt+R em Minerar de uma foto (fora do campo Livro): a caixinha abre e o relato diz minerar-foto e atalho, com as mesmas três fotos; dentro do Livro, Alt+R não abre nada');
 
   soltar();
   await naFila('diario.webp').getByText(/frase/).waitFor();
