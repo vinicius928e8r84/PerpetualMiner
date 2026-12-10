@@ -101,3 +101,63 @@ test.describe('o Envio que não entrou inteiro', () => {
     await estadoFinal(extensao, { pm_relato_consentido: true });
   });
 });
+
+test('a foto que falhou tem Reportar dentro do aviso; o relato diz minerar-foto, aviso-de-erro e o código da falha', async ({ page, extensao, fakes }) => {
+  fakes.gemini.responderFrases(['The ferry left without a single passenger.']);
+  fakes.gemini.falhar(429, 'Resource has been exhausted (e.g. check quota).');
+  await extensao.gravarStorage({ geminiApiKey: 'chave-de-teste' });
+  await page.goto(extensao.url('bookreader/bookreader.html'));
+  await expect(page.getByRole('heading', { name: 'Minerar de uma foto' })).toBeVisible();
+
+  await page.locator('#foto-arquivo').setInputFiles([
+    { name: 'pagina lida.jpg', mimeType: 'image/jpeg', buffer: Buffer.alloc(4321, 9) },
+    { name: 'pagina secreta.jpg', mimeType: 'image/jpeg', buffer: Buffer.alloc(1234, 7) },
+  ]);
+  const aviso = page.getByRole('alert').filter({ hasText: 'Não deu para ler a foto 2.' });
+  await expect(aviso.getByRole('button').first()).toHaveAccessibleName('Reportar');
+  await expect(aviso.getByRole('button').last()).toHaveAccessibleName('Fechar');
+  await reportar(aviso).click();
+
+  const corpo = await relatoEnviado(page, fakes);
+  expect(corpo.publico).toMatchObject({ tela: 'minerar-foto', por: 'aviso-de-erro', codigo: 'FOT-11' });
+  expect(corpo.publico.fotos.itens).toEqual([
+    { estado: 'lida', codigo: null, tipo: 'image/jpeg', tamanho: 4321 },
+    { estado: 'falhou', codigo: 'FOT-11', tipo: 'image/jpeg', tamanho: 1234 },
+  ]);
+  expect(JSON.stringify(corpo)).not.toContain('pagina secreta');
+  await estadoFinal(extensao, { pm_relato_consentido: true, geminiApiKey: 'chave-de-teste' });
+});
+
+test('o passo da Boas-vindas que falhou tem Reportar no fim da frase; o relato traz o passo, aviso-de-erro e o código do aviso (POP-06)', async ({ page, extensao, fakes }) => {
+  await page.goto(extensao.url('painel.html#boas-vindas/minerar'));
+  await expect(page.locator('.bv-card').getByRole('heading', { level: 2 })).toBeVisible();
+  await extensao.serviceWorker.evaluate(() => {
+    globalThis.gravarDeVerdade = chrome.storage.local.set;
+    chrome.storage.local.set = () => { throw new Error('QUOTA_BYTES quota exceeded'); };
+  });
+  await page.getByRole('textbox', { name: 'Cole ou escreva uma frase' }).fill('Break a leg');
+  await page.getByRole('button', { name: 'Minerar', exact: true }).click();
+  const falha = page.locator('.bv-card .bv-falha');
+  await expect(reportar(falha)).toBeVisible();
+  await extensao.serviceWorker.evaluate(() => { chrome.storage.local.set = globalThis.gravarDeVerdade; });
+  await reportar(falha).click();
+
+  const corpo = await relatoEnviado(page, fakes);
+  expect(corpo.publico).toMatchObject({ tela: 'boas-vindas/passo-1', por: 'aviso-de-erro', codigo: 'POP-06', boasVindas: { estadoDoPasso: 'falhou', codigo: 'POP-06' } });
+  expect(JSON.stringify(corpo)).not.toContain('Break a leg');
+  await estadoFinal(extensao, { pm_relato_consentido: true, pm_anki_ja_conectou: true });
+});
+
+test('o primeiro Envio que não foi, na Boas-vindas: Reportar ao lado de Tentar de novo, com o código do motivo (ONB-23)', async ({ page, extensao, fakes }) => {
+  fakes.anki.desligar();
+  await extensao.gravarStorage({ frases: [INGLESAS[0]], pm_auto_miner_settings: { en: { enabled: true, dailyLimit: 20 }, ru: { enabled: false, dailyLimit: 20 } } });
+  await page.goto(extensao.url('painel.html#boas-vindas/envio'));
+  const falha = page.locator('.bv-envio').getByRole('alert');
+  await expect(falha).toContainText('Este cartão não foi');
+  await expect(falha.getByRole('button')).toHaveText(['Tentar de novo', 'Reportar']);
+  await reportar(falha).click();
+
+  const corpo = await relatoEnviado(page, fakes);
+  expect(corpo.publico).toMatchObject({ tela: 'boas-vindas/passo-9', por: 'aviso-de-erro', codigo: 'ONB-23', boasVindas: { estadoDoPasso: 'falhou', codigo: 'ONB-23' } });
+  await estadoFinal(extensao, { pm_relato_consentido: true, pm_anki_ja_conectou: true, pm_boas_vindas: { primeiroEnvio: { corpo: { lang: 'en' } } } });
+});
