@@ -17,7 +17,7 @@
     };
   }
 
-  async function montarORelato(descricao, { fotos, por, codigo }) {
+  async function montarORelato(descricao, { fotos, por, codigo, anexos }) {
     return RelatoMontagem.montar({
       instalacao: await gravado.instalacao(),
       descricao,
@@ -28,6 +28,7 @@
         log: await LogRecenteDoContexto.ler(),
       },
       fotos,
+      anexos,
       agora: Date.now(),
     });
   }
@@ -60,7 +61,7 @@
       textos: CaixinhaDeRelato.textosDaVoz(textoDaVoz),
       consentido: await gravado.consentiu(),
       aoConsentir: () => gravado.consentir(),
-      aoEnviar: descricao => enviar(descricao, deOnde),
+      aoEnviar: (descricao, anexos) => enviar(descricao, { ...deOnde, anexos }),
     });
   }
 

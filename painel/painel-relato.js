@@ -65,7 +65,7 @@
     };
   }
 
-  async function montarORelato(descricao, { por, codigo, frase, tela, doPasso }) {
+  async function montarORelato(descricao, { por, codigo, frase, tela, doPasso, anexos }) {
     return RelatoMontagem.montar({
       instalacao: await gravado.instalacao(),
       descricao,
@@ -73,6 +73,7 @@
       ambiente: ambienteDoPainel(),
       fontes: await lerAsFontes(doPasso),
       frase,
+      anexos,
       agora: Date.now(),
     });
   }
@@ -114,7 +115,7 @@
       textos: CaixinhaDeRelato.textosDaVoz(textoDaVoz),
       consentido: await gravado.consentiu(),
       aoConsentir: () => gravado.consentir(),
-      aoEnviar: descricao => enviar(descricao, deOnde),
+      aoEnviar: (descricao, anexos) => enviar(descricao, { ...deOnde, anexos }),
     });
   }
 

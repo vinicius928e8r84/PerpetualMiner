@@ -68,7 +68,8 @@ take trusted events.
 - **Honest:** `content.js` waits for the service worker's `MINERAR` answer (`{ ok, frase }`) and for
   the clipboard before it says anything: MIN-01 (“Frase minerada e copiada”) only when both happened, MIN-02
   (“Frase minerada”, the same success pill) when the phrase was saved but not copied, MIN-03 when the save
-  failed. `chromeSet` in `background.js` rejects on
+  failed. With no answer in 2.5 s it says MIN-12 (“A mineração não respondeu”, with Reportar, the last attempt
+  `sem-resposta`), and a late answer replaces it with the real result. `chromeSet` in `background.js` rejects on
   `chrome.runtime.lastError`, so a refused write reaches the overlay as a failure. The phrase is saved once,
   whatever the clipboard does.
 - **Nothing to mine:** the caption shortcut on a page without a video says MIN-10 and mines nothing — without a
