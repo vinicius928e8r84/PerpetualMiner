@@ -55,6 +55,15 @@ test('a busca acha pelo texto e pelo Título, e o × limpa', async ({ page, exte
   await expect(limpar).toBeHidden();
 });
 
+// Exceção de teste: sem-estado-guardado — a busca só filtra a tela; nada é gravado.
+test('a busca com o apóstrofo reto acha a Frase escrita com o tipográfico', async ({ page, extensao }) => {
+  await extensao.gravarStorage({ frases: [...PARA_FILTRAR, frase(5, 'I’m not saying it’s your fault.')] });
+  await abrirFrases(page, extensao);
+
+  await busca(page).fill("I'm not");
+  await expect(cartoes(page)).toHaveText([/not saying it’s your fault/]);
+});
+
 // Exceção de teste: sem-estado-guardado — a busca e os filtros só mudam a tela; nada é gravado.
 test('busca sem resultado mostra PAI-04 com Limpar busca, e Limpar filtros só se houver filtro', async ({ page, extensao }) => {
   await extensao.gravarStorage({ frases: PARA_FILTRAR });
