@@ -4,7 +4,8 @@
   const { elemento } = raiz.Veio;
   const TAG_DO_HOST = 'perpetualminer-overlay';
   const FEEDBACK_SOME_EM_MS = 3500;
-  const ESTILOS = ['veio/tokens.css', 'veio/componentes.css', 'overlay/overlay.css'];
+  const ESTILOS = ['veio/tokens.css', 'veio/componentes.css', 'veio/componentes-formulario.css', 'veio/caixinha-de-relato.css', 'overlay/overlay.css'];
+  const TECLAS_DO_PLAYER = ['keydown', 'keyup', 'keypress'];
   const PREVIA_CURTA = 32;
   const PALAVRA_PERTO_DO_COMECO = 16;
   const CONTEXTO_ANTES_DA_PALAVRA = 14;
@@ -30,6 +31,8 @@
   let etiquetaDoBotao = { nome: '', tecla: null };
   let etiquetaDoContador = '';
   let marca = null;
+  let aoReportarNoAviso = () => {};
+  let caixinha = null;
 
   function registrarFontes() {
     for (const { familia, arquivo, pesos, unicodeRange } of FONTES) {
@@ -81,7 +84,9 @@
     estado.setAttribute('aria-live', 'polite');
     corpo.append(estado);
 
-    pilula.append(botao, corpo);
+    const fixo = montarOFixo();
+    pilula.append(botao, corpo, fixo);
+    pilula.addEventListener('mouseleave', () => { if (esperandoOMouse()) agendarOFim(); });
     const camada = elemento('div', 'pm-marca');
     camada.setAttribute('aria-hidden', 'true');
     const descricaoDoContador = elemento('span', 'veio-so-leitor');
@@ -93,9 +98,38 @@
       pm.addEventListener(tipo, evento => evento.stopPropagation());
     }
 
-    partes = { pm, pilula, botao, contador, dica, estado, camada, descricaoDoContador };
+    partes = { pm, pilula, botao, contador, dica, estado, camada, descricaoDoContador, fixo };
     botao.setAttribute('aria-label', rotuloDoBotao);
     desenharEtiqueta();
+  }
+
+  function montarOFixo() {
+    const fixo = elemento('button', 'pm-fixo');
+    fixo.type = 'button';
+    fixo.setAttribute('aria-label', raiz.textoDaVoz('REL-01.nome'));
+    const nome = elemento('span', 'pm-fixo__nome');
+    nome.append(
+      elemento('span', 'pm-fixo__nome-mouse', raiz.textoDaVoz('REL-01.nome')),
+      elemento('span', 'pm-fixo__nome-depois', raiz.textoDaVoz('REL-06.fraseErrada')),
+    );
+    fixo.append(raiz.Veio.iconeVeio('relato'), nome);
+    fixo.addEventListener('click', () => {
+      const falou = partes.pm.classList.contains('pm--falou');
+      fecharTudo();
+      aoReportarNoAviso({ por: falou ? 'frase-errada' : 'lugar-fixo' });
+    });
+    return fixo;
+  }
+
+  function montarOReportar(codigo) {
+    const reportar = elemento('button', 'pm-relatar');
+    reportar.type = 'button';
+    reportar.append(raiz.Veio.iconeVeio('relato'), raiz.textoDaVoz('REL-06.reportar'));
+    reportar.addEventListener('click', () => {
+      fecharTudo();
+      aoReportarNoAviso({ por: 'aviso-de-erro', codigo });
+    });
+    return reportar;
   }
 
   function posicionar(container) {
@@ -153,6 +187,10 @@
     aoClicarNoBotao = fn;
   }
 
+  function aoReportar(fn) {
+    aoReportarNoAviso = fn;
+  }
+
   function mostrarContador(contagem) {
     etiquetaDoContador = contagem?.etiqueta || '';
     if (!partes) return;
@@ -183,23 +221,32 @@
     return Boolean(host?.isConnected && !partes.pilula.classList.contains('pm-pilula--livre'));
   }
 
-  function mostrandoFalha() {
-    return Boolean(partes?.pilula.classList.contains('pm-pilula--aberta')
-      && partes.pilula.classList.contains('pm-pilula--erro'));
+  const mostrandoFalha = () => Boolean(partes?.pilula.matches('.pm-pilula--aberta.pm-pilula--erro'));
+
+  const esperandoOMouse = () => Boolean(partes?.pilula.matches('.pm-pilula--aberta:is(.pm-pilula--erro, :has(.pm-ver))'));
+
+  function agendarOFim() {
+    clearTimeout(temporizador);
+    temporizador = setTimeout(() => {
+      if (!(esperandoOMouse() && partes.pilula.matches(':hover'))) fecharTudo();
+    }, FEEDBACK_SOME_EM_MS);
   }
+
+  const pedeFraseErrada = feedback => feedback.tipo === 'sucesso' && Boolean(feedback.fraseErrada);
 
   function mostrar(feedback) {
     const { tipo, lugar } = feedback;
     if (!temBotao()) posicionar(null);
     fecharTudo();
+    if (pedeFraseErrada(feedback) && temBotao()) partes.pm.classList.add('pm--falou');
 
     const geometria = tipo === 'sucesso' && lugar ? medir(lugar(), feedback.palavras) : null;
     if (geometria) marcar(feedback, geometria);
     else abrirPilula(feedback);
-    temporizador = setTimeout(fecharTudo, FEEDBACK_SOME_EM_MS);
+    agendarOFim();
   }
 
-  function abrirPilula({ tipo, icone, titulo, dica = '', frase = '', palavras = [], meta = '' }) {
+  function abrirPilula({ tipo, icone, titulo, dica = '', frase = '', palavras = [], meta = '', codigo = null, ligacao = null }) {
     const { pilula, estado } = partes;
     const palavra = palavras[0] || '';
 
@@ -218,6 +265,8 @@
     }
     estado.replaceChildren(montarIcone(icone), texto);
     if (meta) estado.append(montarMeta(meta));
+    if (tipo === 'erro' && codigo) estado.append(montarOReportar(codigo));
+    if (ligacao) estado.append(Object.assign(elemento('a', 'pm-ver', ligacao.rotulo), { href: ligacao.href, target: '_blank', rel: 'noopener' }));
 
     pilula.classList.toggle('pm-pilula--erro', tipo === 'erro');
     pilula.classList.add('pm-pilula--aberta');
@@ -408,11 +457,59 @@
     if (marca) cancelAnimationFrame(marca.quadro);
     marca = null;
     const { pilula, estado, camada, pm } = partes;
+    pm.classList.remove('pm--falou');
     pilula.classList.remove('pm-pilula--aberta');
     camada.replaceChildren();
     pm.classList.remove('pm--apagada');
     estado.replaceChildren();
   }
+
+  function cobrirOPlayer(cobertura) {
+    const caixa = host.parentNode === document.documentElement
+      ? { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight }
+      : host.parentNode.getBoundingClientRect();
+    const origem = host.getBoundingClientRect();
+    posicionarEm(cobertura, { esquerda: caixa.left - origem.left, cima: caixa.top - origem.top, largura: caixa.width, altura: caixa.height });
+  }
+
+  function acompanharOPlayer(cobertura) {
+    const seguir = { quadro: 0 };
+    const passo = () => {
+      cobrirOPlayer(cobertura);
+      seguir.quadro = requestAnimationFrame(passo);
+    };
+    passo();
+    return () => cancelAnimationFrame(seguir.quadro);
+  }
+
+  function abrirCaixinha({ textos, consentido, aoConsentir, aoEnviar, aoFechar }) {
+    if (caixinha) return;
+    if (!temBotao()) posicionar(null);
+    const { pm } = partes;
+    const cobertura = elemento('div', 'pm-relato');
+    for (const tipo of TECLAS_DO_PLAYER) cobertura.addEventListener(tipo, evento => evento.stopPropagation());
+    pm.append(cobertura);
+    pm.classList.add('pm--relatando');
+    const parar = acompanharOPlayer(cobertura);
+
+    caixinha = raiz.CaixinhaDeRelato.abrir({
+      textos,
+      consentido,
+      aoConsentir,
+      aoEnviar,
+      aoFechar: () => {
+        parar();
+        cobertura.remove();
+        pm.classList.remove('pm--relatando');
+        caixinha = null;
+        if (temBotao()) partes.botao.focus({ preventScroll: true });
+        if (aoFechar) aoFechar();
+      },
+      dentroDe: cobertura,
+    });
+  }
+
+  const relatando = () => Boolean(caixinha);
 
   function previaEmVoltaDa(frase, palavra) {
     if (!palavra || frase.length <= PREVIA_CURTA) return frase;
@@ -431,13 +528,16 @@
   }, true);
 
   raiz.Overlay = {
+    abrirCaixinha,
     aoClicar,
+    aoReportar,
     definirRotulo,
     ehOHost,
     mostrar,
     mostrarBotao,
     mostrarContador,
     mostrandoFalha,
+    relatando,
     temBotao,
   };
 })(globalThis.PerpetualMiner = globalThis.PerpetualMiner || {});

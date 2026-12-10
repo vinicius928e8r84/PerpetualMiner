@@ -1,4 +1,4 @@
-const { detectarIdioma, Atalhos, Overlay, textoDaVoz, IDIOMAS, Mineracao, ContextoDoSite, LegendaDaPagina, LegendaDaAmazon, MineracaoAutomaticaNaPagina, LogRecenteDoContexto } = PerpetualMiner;
+const { detectarIdioma, Atalhos, Overlay, textoDaVoz, IDIOMAS, Mineracao, ContextoDoSite, LegendaDaPagina, LegendaDaAmazon, MineracaoAutomaticaNaPagina, CaixinhaDeRelato, RelatoGravado, RelatoDoVideo, LogRecenteDoContexto } = PerpetualMiner;
 const { lugarDaLegenda, normalizarTexto, obterVideoAtivo, videoVisivel } = LegendaDaPagina;
 
 let _atalhos = { ...Atalhos.ATALHOS_PADRAO };
@@ -11,6 +11,11 @@ Atalhos.acompanharAtalhos(atalhos => {
 });
 
 Overlay.aoClicar(evento => minerarLegenda(evento));
+Overlay.aoReportar(origem => reportar(origem));
+
+let ultimaTentativa = null;
+let ultimaFrase = null;
+let idiomaDaUltimaCaptura = null;
 
 const mineracaoAutomatica = MineracaoAutomaticaNaPagina.criar({
   lerLegenda, lugarDaLegenda, normalizar: normalizarTexto, codigoDoIdioma, siglaDoIdioma,
@@ -70,16 +75,19 @@ function _ativarCaptura(texto, evento) {
 async function minerarCaptura(captura, { copia = false } = {}) {
   const [copiou, resposta] = await Promise.all([copia && copiar(captura.texto), Mineracao.minerar(captura)]);
   if (!resposta?.ok) {
-    mostrarFalha('MIN-03');
+    mostrarFalha('MIN-03', captura.texto);
     return;
   }
-  let titulo = textoDaVoz('MIN-05');
-  if (copia) titulo = copiou ? textoDaVoz('MIN-01') : textoDaVoz('MIN-02');
-  LogRecenteDoContexto.visto(titulo);
+  let codigo = 'MIN-05';
+  if (copia) codigo = copiou ? 'MIN-01' : 'MIN-02';
+  LogRecenteDoContexto.visto(textoDaVoz(codigo));
+  ultimaTentativa = { codigo, texto: null };
+  ultimaFrase = { texto: captura.texto, palavras: palavraDe(resposta.frase).palavras, contexto: captura.contexto };
   Overlay.mostrar({
+    fraseErrada: true,
     tipo: 'sucesso',
     icone: copia ? 'legenda' : 'selecao',
-    titulo,
+    titulo: textoDaVoz(codigo),
     frase: captura.texto,
     ...palavraDe(resposta.frase),
     meta: copia ? siglaDoIdioma(captura.idioma) : textoDaVoz('PAI-29.web'),
@@ -91,9 +99,10 @@ function siglaDoIdioma(idioma) {
   return codigoDoIdioma(idioma).toUpperCase();
 }
 
-function mostrarFalha(id) {
+function mostrarFalha(id, textoTentado = null) {
   LogRecenteDoContexto.mensagem(id);
-  Overlay.mostrar({ tipo: 'erro', icone: 'alerta', titulo: textoDaVoz(`${id}.titulo`), dica: textoDaVoz(`${id}.dica`) });
+  ultimaTentativa = { codigo: id, texto: textoTentado };
+  Overlay.mostrar({ tipo: 'erro', icone: 'alerta', titulo: textoDaVoz(`${id}.titulo`), dica: textoDaVoz(`${id}.dica`), codigo: id });
 }
 
 async function dizerSeNaoHaVideo() {
@@ -215,7 +224,8 @@ function minerarLegenda(evento) {
         return;
     }
     const idioma = detectarIdioma(texto);
-    mineracaoAutomatica.lembrarIdiomaDaLegenda(codigoDoIdioma(idioma));
+    idiomaDaUltimaCaptura = codigoDoIdioma(idioma);
+    mineracaoAutomatica.lembrarIdiomaDaLegenda(idiomaDaUltimaCaptura);
     minerarCaptura({
         texto,
         origem:   origemDaPagina(),
@@ -239,4 +249,65 @@ if (ContextoDoSite.lembraOUltimo(window.location.hostname)) {
 
 function extrairContexto() {
     return ContextoDoSite.ler(window.location.hostname, document);
+}
+
+function relatarPelaCaixinha(descricao, { por, codigo, dados }) {
+    const pedido = {
+        type: 'RELATAR_DO_VIDEO',
+        descricao,
+        por,
+        codigo,
+        ambiente: { janela: { largura: window.innerWidth, altura: window.innerHeight } },
+        video: dados,
+    };
+    const dizer = resposta => Overlay.mostrar(avisoDoRelato(resposta));
+    try {
+        chrome.runtime.sendMessage(pedido, resposta => dizer(chrome.runtime.lastError ? null : resposta));
+    } catch {
+        dizer(null);
+    }
+}
+
+function avisoDoRelato(resposta) {
+    if (!resposta?.ok) return { tipo: 'erro', icone: 'alerta', titulo: textoDaVoz('REL-04.naoDeu') };
+    if (resposta.guardado) return { tipo: 'sucesso', icone: 'relato', titulo: textoDaVoz('REL-04.guardado') };
+    const ligacao = resposta.url ? { rotulo: textoDaVoz('REL-04.ver'), href: resposta.url } : null;
+    return { tipo: 'sucesso', icone: 'relato', titulo: textoDaVoz('REL-04.enviado'), ligacao };
+}
+
+function dadosDoVideoParaORelato({ por, tocando }) {
+    const video = obterVideoAtivo();
+    return RelatoDoVideo.montar({
+        documento: document,
+        endereco: window.location.href,
+        fonte: extrairContexto().fonte,
+        legenda: lerLegenda(),
+        video,
+        botao: Overlay.temBotao() ? 'no-player' : 'no-canto',
+        tocando,
+        idiomaDaCaptura: idiomaDaUltimaCaptura,
+        tentativa: ultimaTentativa,
+        frase: por === 'frase-errada' ? ultimaFrase : null,
+    });
+}
+
+async function reportar({ por, codigo = null }) {
+    if (Overlay.relatando()) return;
+    const video = obterVideoAtivo();
+    const tocando = Boolean(video && !video.paused && !video.ended);
+    const dados = dadosDoVideoParaORelato({ por, tocando });
+    if (tocando) video.pause();
+    const retomar = () => { if (tocando) video.play().catch(() => {}); };
+    const gravado = RelatoGravado.criar(chrome.storage.local);
+    try {
+        Overlay.abrirCaixinha({
+            textos: CaixinhaDeRelato.textosDaVoz(textoDaVoz),
+            consentido: await gravado.consentiu(),
+            aoConsentir: () => gravado.consentir(),
+            aoEnviar: descricao => relatarPelaCaixinha(descricao, { por, codigo, dados }),
+            aoFechar: retomar,
+        });
+    } catch {
+        retomar();
+    }
 }

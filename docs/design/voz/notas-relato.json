@@ -33,5 +33,12 @@
     "hoje": "(não existe)",
     "marca": "novo",
     "nota": "O selo com o número no item Reportar bug e a faixa do Painel \"N relatos guardados · Tentar agora\", que só aparecem enquanto há relato na fila. Tentar agora manda a fila na hora (mas um 429 com tentarDepoisDe ainda segura até o prazo)."
+  },
+  "REL-06": {
+    "estado": "O Reportar no vídeo",
+    "categoria": "rotulo",
+    "hoje": "(não existe)",
+    "marca": "novo",
+    "nota": "Dois nomes do círculo com o inseto no overlay do vídeo. \"Reportar\" é o botão dentro do aviso de falha (MIN-03, MIN-04 e os outros). \"Frase errada? Reportar\" é o nome do círculo logo depois de minerar, enquanto o aviso de Frase minerada está na tela; com o mouse sobre o botão de minerar o círculo diz só o nome fixo (REL-01.nome)."
   }
 }

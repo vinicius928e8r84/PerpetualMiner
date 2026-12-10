@@ -63,6 +63,7 @@ A regra `indice-de-arquivos` exige uma linha, aqui ou em [testes-e-ferramentas.m
 | `lib/auto-recarregar.js` | Reloads an unpacked extension when its files change. |
 | `lib/relato-filtro.js` | The filter of the free text of a relato (Reportar bug): takes out (does not mask) addresses, e-mails, paths, keys and long runs, and cuts at 2,000 characters. |
 | `lib/relato-montagem.js` | The closed list of what a relato carries on its own (public part) and the one place that knows it; copies field by field, never a whole stored object (ADR 0061). |
+| `lib/relato-do-video.js` | What a relato made on the video carries (content script side): the clean address (no `?`/`#`, only the video id of known players), the caption's shape (tags, classes, attribute names, no text), time, Frase; the public/private parts `RelatoMontagem` then filters. |
 | `lib/relato-gravado.js` | The installation identifier (random, created once, never tied to the account) and the one-time consent of the relato, in the local storage. |
 | `lib/log-recente.js` | Pure core of the recent log: the ring of the last 20 errors (same error adds to `vezes`, the 21st different one drops the oldest, short id like `e-7f3a`), the trail of the last 30 steps, and how an `error`/`unhandledrejection` event becomes an entry (file and line of the package only). |
 | `lib/log-recente-gravado.js` | Reads and sums the ring and the trail in the local storage (`pm_log_erros`, `pm_log_trilha`) under the Web Lock `pm-log-recente`; writing never throws. |

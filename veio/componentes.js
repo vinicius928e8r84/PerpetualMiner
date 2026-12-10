@@ -106,7 +106,7 @@
     dialogo.setAttribute('aria-modal', 'true');
 
     const documento = scrim.ownerDocument;
-    const quemAbriu = documento.activeElement;
+    const quemAbriu = scrim.getRootNode().activeElement;
     const forasInertes = tornarORestoInerte(scrim);
 
     scrim.hidden = false;
@@ -202,7 +202,7 @@
     }
     const primeiro = focaveis[0];
     const ultimo = focaveis[focaveis.length - 1];
-    const atual = dialogo.ownerDocument.activeElement;
+    const atual = dialogo.getRootNode().activeElement;
 
     const saida = evento.shiftKey ? primeiro : ultimo;
     const volta = evento.shiftKey ? ultimo : primeiro;

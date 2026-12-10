@@ -90,5 +90,15 @@
     return modal;
   }
 
-  raiz.CaixinhaDeRelato = Object.freeze({ abrir: abrirCaixinhaDeRelato });
+  const textosDaVoz = textoDaVoz => ({
+    titulo: textoDaVoz('REL-02.titulo'),
+    rotuloDoCampo: textoDaVoz('REL-02.rotuloDoCampo'),
+    dicaDoCampo: textoDaVoz('REL-02.dicaDoCampo'),
+    enviar: textoDaVoz('REL-02.enviar'),
+    fechar: textoDaVoz('REL-02.fechar'),
+    consentimento: textoDaVoz('REL-03.consentimento'),
+    entendi: textoDaVoz('REL-03.entendi'),
+  });
+
+  raiz.CaixinhaDeRelato = Object.freeze({ abrir: abrirCaixinhaDeRelato, textosDaVoz });
 })(globalThis.PerpetualMiner = globalThis.PerpetualMiner || {});
