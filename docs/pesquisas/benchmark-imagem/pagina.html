@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Benchmark da imagem gerada · protótipo #1044</title>
+<link rel="stylesheet" href="pagina.css">
+</head>
+<body>
+<p class="suposicao" id="suposicao">Supõe as recomendações ★ de #1041 e #1036, ainda sem resposta do dono</p>
+
+<main id="julgar">
+  <header>
+    <h1>Qual imagem serve para este Cartão?</h1>
+    <p class="como">Clique em toda imagem que serve. Você não sabe qual modelo fez qual.</p>
+  </header>
+
+  <p class="aviso" id="aviso" hidden></p>
+
+  <section class="cartao">
+    <p class="passo" id="passo"></p>
+    <p class="termo" id="termo"></p>
+    <p class="frase" id="frase"></p>
+  </section>
+
+  <div class="grade" id="grade"></div>
+
+  <nav class="botoes">
+    <button id="voltar" type="button">← Voltar</button>
+    <button id="proximo" type="button" class="principal">Nenhuma serve · Próximo →</button>
+  </nav>
+  <p class="rodape"><button id="pular" type="button" class="link">Ir direto ao resultado</button> · teclas 1 a 8 marcam, Enter avança</p>
+</main>
+
+<main id="resultado" hidden>
+  <header>
+    <h1>Resultado: quem serviu, quanto custa, quanto demora</h1>
+    <p class="como" id="resumo"></p>
+  </header>
+  <table>
+    <thead><tr><th>Modelo</th><th>Serviu em</th><th>Por imagem</th><th>Tempo (mediana)</th><th>Gasto no benchmark</th></tr></thead>
+    <tbody id="linhas"></tbody>
+  </table>
+  <nav class="botoes">
+    <button id="rever" type="button">← Voltar a julgar</button>
+    <button id="baixar" type="button" class="principal">Baixar os votos (.json)</button>
+    <button id="limpar" type="button" class="link">Apagar os votos</button>
+  </nav>
+</main>
+
+<script src="dados.js"></script>
+<script src="pagina.js"></script>
+</body>
+</html>

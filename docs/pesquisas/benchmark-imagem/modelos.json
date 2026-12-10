@@ -1,0 +1,90 @@
+{
+  "sobre": "Candidatos do benchmark da imagem gerada (#1044): o modelo de hoje como linha de base e a lista curta de 7 da pesquisa #1039 (docs/pesquisas/custo-modelos-de-imagem.md, branch research/imagem-barata, preços lidos em 2026-12-10). 'ligado: false' em todos: nenhum adaptador chama API até as chaves e o teto de #1042. O preço é o de tabela de uma imagem 1024x1024 no fornecedor mais barato lido; o custo medido entra em resultados.json quando o adaptador rodar.",
+  "cambio_brl_por_usd": 5.71,
+  "tamanho": "1024x1024",
+  "modelos": [
+    {
+      "id": "hoje",
+      "nome": "gpt-image-2.5-flare (hoje, sem quality)",
+      "linha_de_base": true,
+      "onde": "OpenAI",
+      "adaptador": "formato_openai",
+      "modelo_na_api": "gpt-image-2.5-flare",
+      "extras": {},
+      "chave_env": "BENCH_OPENAI_KEY",
+      "usd_por_imagem": 0.01317,
+      "ligado": false
+    },
+    {
+      "id": "openai-low",
+      "nome": "GPT-Image-2.5 Flare quality low",
+      "onde": "OpenAI",
+      "adaptador": "formato_openai",
+      "modelo_na_api": "gpt-image-2.5-flare",
+      "extras": {"quality": "low"},
+      "chave_env": "BENCH_OPENAI_KEY",
+      "usd_por_imagem": 0.00588,
+      "ligado": false
+    },
+    {
+      "id": "flux2-klein-4b",
+      "nome": "FLUX.2 [klein] 4B",
+      "onde": "Runware ou Cloudflare",
+      "adaptador": "a_escrever",
+      "modelo_na_api": null,
+      "chave_env": "BENCH_RUNWARE_KEY",
+      "usd_por_imagem": 0.0011,
+      "ligado": false
+    },
+    {
+      "id": "z-image-turbo",
+      "nome": "Z-Image-Turbo (Alibaba Tongyi)",
+      "onde": "Runware (fal e Replicate a 0,005)",
+      "adaptador": "a_escrever",
+      "modelo_na_api": null,
+      "chave_env": "BENCH_RUNWARE_KEY",
+      "usd_por_imagem": 0.0015,
+      "ligado": false
+    },
+    {
+      "id": "flux1-schnell",
+      "nome": "FLUX.1 [schnell]",
+      "onde": "Cloudflare (0,00063) ou SiliconFlow (0,0014)",
+      "adaptador": "a_escrever",
+      "modelo_na_api": null,
+      "chave_env": "BENCH_SILICONFLOW_KEY",
+      "usd_por_imagem": 0.0014,
+      "ligado": false
+    },
+    {
+      "id": "flux3-klein",
+      "nome": "FLUX 3 Image Klein",
+      "onde": "BFL ou fal",
+      "adaptador": "a_escrever",
+      "modelo_na_api": null,
+      "chave_env": "BENCH_BFL_KEY",
+      "usd_por_imagem": 0.009,
+      "ligado": false
+    },
+    {
+      "id": "recraft-v41-flash",
+      "nome": "Recraft V4.1 Flash V2",
+      "onde": "Recraft",
+      "adaptador": "a_escrever",
+      "modelo_na_api": null,
+      "chave_env": "BENCH_RECRAFT_KEY",
+      "usd_por_imagem": 0.007,
+      "ligado": false
+    },
+    {
+      "id": "ideogram-46-very-low",
+      "nome": "Ideogram 4.6 Very Low 1K",
+      "onde": "Ideogram",
+      "adaptador": "a_escrever",
+      "modelo_na_api": null,
+      "chave_env": "BENCH_IDEOGRAM_KEY",
+      "usd_por_imagem": 0.008,
+      "ligado": false
+    }
+  ]
+}
