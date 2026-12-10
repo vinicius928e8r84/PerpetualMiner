@@ -1,0 +1,20 @@
+{
+  "sobre": "Perfil de teste da medição de custo (#1036) e dos benchmarks do mapa #1035. São as opções de fábrica (lib/ajustes-de-envio.js PADRAO, engine/config.json, engine/estilos.json nivel_padrao) num lugar que não é o do dono: pasta de dados temporária, baralho de teste, chave de teste. Nada daqui aponta para o Anki, o Chrome ou a Nuvem do dono.",
+  "versao": 1,
+  "pasta_de_dados": "uma pasta temporária nova por rodada (mktemp -d), apagada no fim; nunca o user_files do complemento instalado",
+  "anki": "nenhum: o roteiro chama o motor até a nota pronta e não grava em coleção nenhuma",
+  "chave": {
+    "variavel": "PM_TESTE_OPENAI_KEY",
+    "onde": "fora do repo (variável de ambiente da sessão); nunca no costs.jsonl, no relatório ou no git",
+    "fornecedor": "OpenAI, num projeto só para o teste, com limite de gasto do projeto em US$ 3"
+  },
+  "ajustes_de_envio": {
+    "en": {"deckName": "PerpetualMiner-Teste::Inglês", "imageSource": "1", "ttsWordTld": "com", "ttsPhraseTld": "co.uk", "ttsReserva": "openai", "nivel": "iniciante", "frente": "frase_com_audio"},
+    "ru": {"deckName": "PerpetualMiner-Teste::Russo", "imageSource": "1", "ttsWordTld": "ru", "ttsPhraseTld": "ru", "ttsReserva": "openai", "nivel": "iniciante", "frente": "frase_com_audio"}
+  },
+  "motor": {
+    "config": "engine/config.json sem mudança (chat_model gpt-4o, image_model gpt-image-2.5-flare 1024x1024, image_judge_model gpt-4.1-mini, juiz ligado, 8 fotos por busca, até 24, nota mínima 55, sem geração a partir de 88, margem 20)",
+    "prompt": "o de fábrica do nível (engine/prompts/en_iniciante.txt, ru_iniciante.txt); nenhum prompt do dono",
+    "quem_paga": "a chave de teste (não o plano do ChatGPT), para o custo ser o de quem usa a chave"
+  }
+}
