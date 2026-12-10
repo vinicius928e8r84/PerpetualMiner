@@ -272,6 +272,7 @@ def main():
         "suposicao": SUPOSICAO,
         "modo": "APIs chamadas" if pedido.ligar else "nenhuma API chamada: só respostas fixas, escritas à mão",
         "gasto_usd": gasto,
+        "respostas_sao_fixas": not pedido.ligar,
         "como_contou_os_tokens": como_contou,
         "cambio_brl_por_usd": bancada["cambio"],
         "tokens": tokens,

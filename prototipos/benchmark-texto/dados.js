@@ -2,6 +2,7 @@ window.DADOS = {
  "suposicao": "Supõe as recomendações ★ de #1041 e #1036, ainda sem resposta do dono",
  "modo": "nenhuma API chamada: só respostas fixas, escritas à mão",
  "gasto_usd": 0.0,
+ "respostas_sao_fixas": true,
  "como_contou_os_tokens": "tiktoken o200k_base (medido)",
  "cambio_brl_por_usd": 5.5,
  "tokens": {

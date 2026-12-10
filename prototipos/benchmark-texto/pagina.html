@@ -53,6 +53,7 @@
 
   <h2>Lado a lado, sem rótulo <button class="principal" id="revelar">Revelar qual é qual</button></h2>
   <p class="sub">Leia os Cartões da mesma Frase e reprove os que não servem. Só depois revele de onde veio cada um. <span id="placar"></span></p>
+  <div class="aviso modo" id="fixas" hidden>Os Cartões abaixo são exemplos fixos, escritos à mão, só para mostrar como a comparação fica: nenhum saiu de modelo. Os de verdade entram quando as chaves da #1042 chegarem.</div>
   <div id="frases"></div>
 
   <h2>Quantas respostas o motor recusou</h2>
@@ -122,6 +123,7 @@ D.frases.forEach((f) => {
   $('frases').append(bloco);
 });
 placar();
+$('fixas').hidden = !D.respostas_sao_fixas;
 $('revelar').onclick = () => { const on = document.body.classList.toggle('revelado'); $('revelar').textContent = on ? 'Esconder de novo' : 'Revelar qual é qual'; };
 
 const rec = $('recusas');
