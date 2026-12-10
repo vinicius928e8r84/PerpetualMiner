@@ -12,9 +12,17 @@ const SEGUNDOS_ENTRE_TENTATIVAS = 10;
 
 const segredosQueFaltam = env => SEGREDOS.filter(nome => !(env[nome] || '').trim());
 
+function corpoDoErro(texto) {
+  try {
+    return JSON.stringify(JSON.parse(texto));
+  } catch {
+    return texto.slice(0, 500);
+  }
+}
+
 async function lerResposta(resposta, oQueFazia) {
   const texto = await resposta.text();
-  if (!resposta.ok) throw new Error(`${oQueFazia}: a Chrome Web Store respondeu ${resposta.status}: ${texto.slice(0, 500)}`);
+  if (!resposta.ok) throw new Error(`${oQueFazia}: a Chrome Web Store respondeu ${resposta.status}: ${corpoDoErro(texto)}`);
   return texto ? JSON.parse(texto) : {};
 }
 

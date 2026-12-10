@@ -10,6 +10,7 @@
 - `foto-edit-select` edit a phrase in place; `Selecionar todas` is tri-state; the button counts only the checked.
 - `foto-errors` Gemini with no marks (`Sem marcações`), rate limit, rejected key (leads to Configurações), no network, blocked answer: each says the real cause.
 - `foto-cancel-restart` Cancelar halfway keeps the phrases already read; Recomeçar asks before dropping unmined phrases; Tentar de novo rereads one photo.
+- `foto-relato` **Reportar** at the top, beside Voltar ao painel (they wrap together on a narrow window), opens the relato box of [relato-do-painel](./relato-do-painel.md) in one click. The relato says `publico.tela: minerar-foto`, `por: lugar-fixo`, and `publico.fotos` with `quantas` and, for up to 10 photos, `estado` (`lida`, `falhou`, or `null` while ready, queued, reading or cancelled), `codigo` (the Voz code of the failure, `FOT-11` or `GLB-01`, only when it failed), `tipo` (the MIME) and `tamanho` (bytes). Never the file name, the image, the phrases or the Livro. The Reportar shortcut (Alt+R, `relato-shortcut` of [relato-do-painel](./relato-do-painel.md)) opens the same box with `por: atalho`, unless the box is already open or the focus is in a text field (the Livro).
 - `foto-book` the typed `Livro` is remembered next visit; empty becomes Título `Físico/Livro`.
 
 ## How to get to it (user POV)
@@ -33,6 +34,7 @@ Preconditions:
 - **Errors (`foto-errors`).** `-g "o Gemini sem marcações"`, `-g "o Gemini com pedidos demais"` (rate limit), `-g "a chave recusada pelo Gemini"`, `-g "sem rede, a foto falha"`.
 - **Blocked answer (`foto-errors`).** `drive.sh foto-bloqueada minerar-foto.spec -g "uma resposta do Gemini sem texto"`. The fake answers as a request blocked for `SAFETY`. Observable: the photo shows `Falhou`, the column says `Não deu para ler a foto` and `Algo deu errado. Tente de novo.`, and `Sem marcações` appears nowhere.
 - **Reread one photo (`foto-cancel-restart`).** `drive.sh foto-reler minerar-foto.spec -g "lê só aquela foto"`. Three photos: the 2nd fails, the 3rd has no marks. Observable: only `b.png` has `Tentar de novo` (3 Gemini calls so far); after clicking it `b.png` shows `2 frases`, `a.png` still `3 frases`, `c.png` still `Sem marcações`, exactly 4 Gemini calls in all, no failure warning, and the button says `Minerar 5 frases`.
+- **Reportar (`foto-relato`).** `drive.sh foto-relato relato-da-foto.spec` (`-g "fica no topo"`: the button and the box; `-g "sem nome de arquivo"`: three photos, one read, one failed by the rate limit, one reading, and nothing personal in the body; `-g "zero fotos"`: the empty page and the consent; `-g "Alt\+R"`: the shortcut, not in the Livro field and not twice). The body is read with `fakes.relatos.relatosRecebidos()`.
 - **Cancel and restart (`foto-cancel-restart`).** `-g "4 fotos, Cancelar depois da 2ª"`, `-g "Recomeçar com frases não mineradas"`.
 
 ## Gotchas
@@ -41,4 +43,4 @@ Preconditions:
 - Click Minerar twice and nothing is stored twice; the mined phrases turn `Minerada` and leave the button's count (`minerar e clicar de novo`).
 - A service worker that answers without confirming the write leaves the phrase un-"Minerada" (`um service worker que responde sem confirmar`); the specs inject that fault at the storage boundary.
 - Clock/animation: the visual spec masks the toast; do not compare the toast pixel-wise.
-- `minerar-foto-visual.spec.js` baselines use `pages/pagina-marcada.png`; they are Linux references, do not update them.
+- `minerar-foto-visual.spec.js` baselines use `pages/pagina-marcada.png`; they are Linux references: update them only on Linux, and only when the page's look changes on purpose (the owner approves them in `e2e/aprovados-visuais/`).
