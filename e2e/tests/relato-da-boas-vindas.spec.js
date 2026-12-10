@@ -17,6 +17,11 @@ async function abrirOPasso(page, extensao, passo = '') {
   await expect(card(page).getByRole('heading', { level: 2 })).toBeVisible();
 }
 
+async function pressionarAltR(page) {
+  await card(page).getByRole('heading', { level: 2 }).click();
+  await page.keyboard.press('Alt+KeyR');
+}
+
 async function relatoDoItem(page, fakes) {
   await itemDoRelato(page).click();
   await enviar(page).click();
@@ -104,6 +109,36 @@ test.describe('Reportar bug na Boas-vindas', () => {
 
     const corpo = await relatoDoItem(page, fakes);
     expect(corpo.publico).toMatchObject({ tela: 'boas-vindas/passo-9', boasVindas: { estadoDoPasso: 'falhou', codigo: 'ONB-23' } });
+    await estadoFinal(extensao, { pm_relato_consentido: true, pm_boas_vindas: { primeiroEnvio: { corpo: { lang: 'en' } } } });
+  });
+
+  test('Alt+R num passo: a caixinha abre e o relato diz boas-vindas/passo-N e atalho', async ({ page, extensao, fakes }) => {
+    await extensao.gravarStorage({ pm_relato_consentido: true });
+    await abrirOPasso(page, extensao, 'atalho');
+
+    await pressionarAltR(page);
+    await expect(caixinha(page)).toBeVisible();
+    await enviar(page).click();
+
+    await expect.poll(() => fakes.relatos.relatosRecebidos()).toHaveLength(1);
+    const [{ corpo }] = fakes.relatos.relatosRecebidos();
+    expect(corpo.publico).toMatchObject({ tela: 'boas-vindas/passo-2', por: 'atalho' });
+    expect(corpo.publico.boasVindas).not.toHaveProperty('estadoDoPasso');
+    await estadoFinal(extensao, { pm_relato_consentido: true });
+  });
+
+  test('Alt+R no Envio que não foi: o relato traz atalho, falhou e o código do aviso (ONB-23)', async ({ page, extensao, fakes }) => {
+    fakes.anki.desligar();
+    await extensao.gravarStorage({ pm_relato_consentido: true, frases: [INGLESAS[0]], pm_auto_miner_settings: SO_O_INGLES });
+    await abrirOPasso(page, extensao, 'envio');
+    await expect(page.locator('.bv-envio').getByRole('alert')).toContainText('Este cartão não foi');
+
+    await pressionarAltR(page);
+    await enviar(page).click();
+
+    await expect.poll(() => fakes.relatos.relatosRecebidos()).toHaveLength(1);
+    const [{ corpo }] = fakes.relatos.relatosRecebidos();
+    expect(corpo.publico).toMatchObject({ tela: 'boas-vindas/passo-9', por: 'atalho', boasVindas: { estadoDoPasso: 'falhou', codigo: 'ONB-23' } });
     await estadoFinal(extensao, { pm_relato_consentido: true, pm_boas_vindas: { primeiroEnvio: { corpo: { lang: 'en' } } } });
   });
 });

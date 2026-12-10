@@ -24,9 +24,15 @@
     return { estadoDoPasso: falha ? 'falhou' : 'esperando', codigo: codigoNo(aviso) };
   }
 
-  function abrir() {
+  function doPassoNaTela() {
     const { numero, corpo } = BoasVindas.telaDaFrente();
-    RelatoDoPainel.abrir({ tela: `boas-vindas/passo-${numero}`, doPasso: estadoDoPasso(corpo) });
+    return { tela: `boas-vindas/passo-${numero}`, doPasso: estadoDoPasso(corpo) };
+  }
+
+  const naFrente = () => !document.getElementById('boas-vindas').hidden;
+
+  function abrir() {
+    RelatoDoPainel.abrir(doPassoNaTela());
   }
 
   function montarOItem() {
@@ -40,5 +46,6 @@
     document.getElementById('bv-lista').append(item);
   }
 
+  RelatoDoPainel.usarATelaDaFrente(() => (naFrente() ? doPassoNaTela() : null));
   document.addEventListener('DOMContentLoaded', montarOItem);
 })(globalThis.PerpetualMiner = globalThis.PerpetualMiner || {});

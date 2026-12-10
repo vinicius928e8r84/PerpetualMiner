@@ -117,6 +117,7 @@
   }
 
   const semModalAberto = () => !document.querySelector('.veio-scrim:not([hidden])');
+  let daTelaDaFrente = () => null;
 
   let guardados = 0;
   let faixa = null;
@@ -169,11 +170,15 @@
     const item = porId('relato-abrir');
     item.title = textoDaVoz('REL-01.nome');
     item.addEventListener('click', () => abrir());
-    Atalhos.ouvirOAtalho(Atalhos.ACOES.REPORTAR, () => abrir({ por: 'atalho' }), { quando: semModalAberto });
+    Atalhos.ouvirOAtalho(Atalhos.ACOES.REPORTAR, () => abrir({ por: 'atalho', ...daTelaDaFrente() }), { quando: semModalAberto });
     acompanharAFila();
   }
 
   iniciar();
 
-  raiz.RelatoDoPainel = Object.freeze({ abrir });
+  function usarATelaDaFrente(deOnde) {
+    daTelaDaFrente = deOnde;
+  }
+
+  raiz.RelatoDoPainel = Object.freeze({ abrir, usarATelaDaFrente });
 })(globalThis.PerpetualMiner = globalThis.PerpetualMiner || {});
