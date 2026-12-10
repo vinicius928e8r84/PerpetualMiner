@@ -46,7 +46,7 @@ test.describe('Reportar em Minerar de uma foto', () => {
     await expect(caixinha(page)).toHaveCount(0);
   });
 
-  test('o relato diz minerar-foto e traz o estado, o tipo e o tamanho de cada foto, sem nome de arquivo, sem imagem e sem as frases', async ({ page, extensao, fakes }) => {
+  test('o relato diz minerar-foto e traz o estado, o tipo e o tamanho de cada foto, sem nome de arquivo, sem a foto e sem as frases, e a captura da tela só no privado', async ({ page, extensao, fakes }) => {
     fakes.gemini.responderFrases(FRASES_DA_PAGINA);
     fakes.gemini.falhar(429, 'Resource has been exhausted (e.g. check quota).');
     const soltarATerceira = fakes.gemini.segurarFrases([]);
@@ -75,7 +75,8 @@ test.describe('Reportar em Minerar de uma foto', () => {
     for (const pessoal of ['IMG_0001', 'pagina secreta', 'diario', PNG_1X1.toString('base64').slice(0, 24), FRASES_DA_PAGINA[0], 'O Livro da Ana']) {
       expect(tudo).not.toContain(pessoal);
     }
-    expect(Object.keys(corpo.privado)).toEqual(['mensagensDosErros']);
+    expect(Object.keys(corpo.privado).sort()).toEqual(['captura', 'mensagensDosErros']);
+    expect(corpo.privado.captura, 'a captura é da tela, nunca a foto do livro').toMatch(/^data:image\/jpeg;base64,/);
 
     soltarATerceira();
     await expect(fotoNaFila(page, 'diario.webp')).toContainText('Sem marcações');

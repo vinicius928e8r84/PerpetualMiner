@@ -1,7 +1,7 @@
 'use strict';
 
 (function (raiz) {
-  const { textoDaVoz, Atalhos, Veio, CaixinhaDeRelato, RelatoGravado, RelatoMontagem, RelatoEnvio, RelatoFila, FotosDaPagina, LogRecenteDoContexto } = raiz;
+  const { textoDaVoz, Atalhos, Veio, CaixinhaDeRelato, RelatoGravado, RelatoMontagem, RelatoEnvio, RelatoFila, RelatoCaptura, FotosDaPagina, LogRecenteDoContexto } = raiz;
   const { RESULTADO } = RelatoEnvio;
   const { MENSAGEM } = RelatoFila;
 
@@ -17,7 +17,7 @@
     };
   }
 
-  async function montarORelato(descricao, { fotos, por }) {
+  async function montarORelato(descricao, { fotos, por, captura }) {
     return RelatoMontagem.montar({
       instalacao: await gravado.instalacao(),
       descricao,
@@ -28,6 +28,7 @@
         log: await LogRecenteDoContexto.ler(),
       },
       fotos,
+      captura,
       agora: Date.now(),
     });
   }
@@ -55,7 +56,8 @@
   }
 
   async function abrir({ por = 'lugar-fixo' } = {}) {
-    const deOnde = { fotos: FotosDaPagina.paraORelato(), por };
+    const captura = await RelatoCaptura.pedir();
+    const deOnde = { fotos: FotosDaPagina.paraORelato(), por, captura };
     CaixinhaDeRelato.abrir({
       textos: CaixinhaDeRelato.textosDaVoz(textoDaVoz),
       consentido: await gravado.consentiu(),

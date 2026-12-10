@@ -24,6 +24,7 @@
   <script src="/lib/relato-gravado.js">
   <script src="/lib/relato-envio.js">
   <script src="/lib/relato-fila.js">
+  <script src="/lib/relato-captura.js">
   <script src="/lib/mineracao-automatica.js">
   <script src="/lib/contexto.js">
   <script src="/lib/filtro-das-frases.js">
