@@ -216,6 +216,10 @@ async function ligarALegendaDoYouTube(youtube, worker) {
   doSiteSemSuporte(corpo, { tela: 'overlay', tabela: true, endereco: 'https://www.youtube.com/watch?v=prova983' });
   passo('o relato do YouTube com a legenda desligada diz site-sem-suporte, leitor nenhum e tentado.tabela verdadeiro; endereço só com o id do vídeo');
 
+  await youtube.page.mouse.move(5, 5);
+  await ate(async () => (await youtube.aviso.textContent()) === '', 'o aviso do relato fechar', { vezes: 120 });
+  await semSuporte(youtube, 'YouTube com a legenda desligada, o aviso do relato fechado');
+
   await youtube.page.evaluate(legenda => {
     const janela = document.createElement('div');
     janela.style.cssText = 'position:absolute;left:0;right:0;bottom:40px;text-align:center';
@@ -226,6 +230,7 @@ async function ligarALegendaDoYouTube(youtube, worker) {
   const ligou = Date.now();
   await youtube.botao.waitFor({ timeout: 8000 });
   await comOBotao(youtube, 'YouTube depois de ligar a legenda');
+  assert.strictEqual(await youtube.aviso.textContent(), '', 'o botão volta sozinho, sem aviso aberto');
   await youtube.foto('6-youtube-legenda-ligada-botao-de-volta.png');
   passo(`ligar a legenda do YouTube volta o botão normal em ${((Date.now() - ligou) / 1000).toFixed(1)} s`);
   await youtube.page.keyboard.press('Alt+KeyS');
