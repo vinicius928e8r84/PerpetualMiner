@@ -301,6 +301,26 @@ async function noPopup(page, ext, worker) {
   passo('no popup (340×600), a caixinha anexa e cabe; a imagem chega ao repo privado');
 }
 
+async function emMinerarDeUmaFoto(page, ext, worker) {
+  await ext.sw.evaluate(() => chrome.storage.local.set({ geminiApiKey: 'chave-da-prova' }));
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto(ext.url('bookreader/bookreader.html'));
+  const caixa = caixinhaDe(page);
+  await page.locator('header.foto-topo').getByRole('button', { name: 'Reportar', exact: true }).click();
+  await caixa.caixinha.waitFor();
+  const jpeg = await imagem(page, 'image/jpeg', '#b9770e');
+  await arrastar(page, caixa, [jpeg], async () => {});
+  await contar(caixa.miniaturas, 1, 'a miniatura em Minerar de uma foto');
+  await page.screenshot({ path: evidencia('8b-em-minerar-de-uma-foto.png') });
+  const fotos = page.getByRole('list', { name: 'Fotos' }).getByRole('listitem');
+  assert.strictEqual(await fotos.count(), 0, 'a imagem solta na caixinha não entra na fila de fotos');
+  const corpo = await enviarEReceber(page, caixa, worker);
+  assert.strictEqual(corpo.publico.tela, 'minerar-foto');
+  assert.strictEqual(await fotos.count(), 0, 'nem depois de enviar');
+  soNoPrivado(worker, corpo, [jpeg], 'relato-da-foto');
+  passo('em Minerar de uma foto, a imagem solta na caixinha vira anexo (não entra na fila de fotos) e chega ao repo privado');
+}
+
 async function conduzir() {
   const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'pm-987-'));
   process.env.EVIDENCIAS = process.argv[2] || path.join(pasta, 'evidencias');
@@ -315,6 +335,7 @@ async function conduzir() {
     await semInternet(page, ext, worker);
     await noVideo(page, worker, player);
     await noPopup(page, ext, worker);
+    await emMinerarDeUmaFoto(page, ext, worker);
     await context.close();
     passo(descrever(await oBotaoNaBolhaDeVerdade({ pasta, worker, dominio: DOMINIO, evidencia })));
     console.log(`evidências em ${process.env.EVIDENCIAS}`);
