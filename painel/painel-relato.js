@@ -36,6 +36,8 @@
   }
 
   function doEnvio(armazenamento) {
+    const acompanhado = raiz.Envio?.paraORelato();
+    if (acompanhado) return acompanhado;
     const envios = armazenamento.pm_envio?.envios;
     if (!Array.isArray(envios) || !envios.length) return null;
     const cartoes = envios.reduce((soma, { ids }) => soma + (Array.isArray(ids) ? ids.length : 0), 0);
@@ -63,11 +65,11 @@
     };
   }
 
-  async function montarORelato(descricao, { por, frase, tela, doPasso, anexos, captura }) {
+  async function montarORelato(descricao, { por, codigo, frase, tela, doPasso, anexos, captura }) {
     return RelatoMontagem.montar({
       instalacao: await gravado.instalacao(),
       descricao,
-      origem: { tela: tela ?? Shell.telaAtual(), por },
+      origem: { tela: tela ?? Shell.telaAtual(), por, codigo },
       ambiente: ambienteDoPainel(),
       fontes: await lerAsFontes(doPasso),
       frase,
@@ -108,9 +110,9 @@
     }
   }
 
-  async function abrirDepoisDaCaptura({ frase = null, tela = null, doPasso = null, por = frase ? 'frase-da-lista' : 'lugar-fixo' } = {}) {
+  async function abrirDepoisDaCaptura({ frase = null, tela = null, doPasso = null, codigo = null, por = frase ? 'frase-da-lista' : 'lugar-fixo' } = {}) {
     const captura = await RelatoCaptura.pedir();
-    const deOnde = { por, frase: frase && RelatoDaFrase.montar(frase), tela, doPasso, captura };
+    const deOnde = { por, codigo, frase: frase && RelatoDaFrase.montar(frase), tela, doPasso, captura };
     CaixinhaDeRelato.abrir({
       textos: CaixinhaDeRelato.textosDaVoz(textoDaVoz),
       consentido: await gravado.consentiu(),
@@ -176,6 +178,11 @@
     const item = porId('relato-abrir');
     item.title = textoDaVoz('REL-01.nome');
     item.addEventListener('click', () => abrir());
+    Veio.reportarNosAvisos({
+      rotulo: textoDaVoz('REL-06.reportar'),
+      titulo: textoDaVoz('REL-01.nome'),
+      aoReportar: ({ codigo }) => abrir({ por: 'aviso-de-erro', codigo, ...daTelaDaFrente() }),
+    });
     Atalhos.ouvirOAtalho(Atalhos.ACOES.REPORTAR, () => abrir({ por: 'atalho', ...daTelaDaFrente() }), { quando: semModalAberto });
     acompanharAFila();
   }

@@ -17,11 +17,11 @@
     };
   }
 
-  async function montarORelato(descricao, { fotos, por, anexos, captura }) {
+  async function montarORelato(descricao, { fotos, por, codigo, anexos, captura }) {
     return RelatoMontagem.montar({
       instalacao: await gravado.instalacao(),
       descricao,
-      origem: { tela: 'minerar-foto', por },
+      origem: { tela: 'minerar-foto', por, codigo },
       ambiente: ambienteDaPagina(),
       fontes: {
         armazenamento: await chrome.storage.local.get(RelatoMontagem.CHAVES_DO_ARMAZENAMENTO),
@@ -56,9 +56,9 @@
     }
   }
 
-  async function abrirDepoisDaCaptura({ por = 'lugar-fixo' } = {}) {
+  async function abrirDepoisDaCaptura({ por = 'lugar-fixo', codigo = null } = {}) {
     const captura = await RelatoCaptura.pedir();
-    const deOnde = { fotos: FotosDaPagina.paraORelato(), por, captura };
+    const deOnde = { fotos: FotosDaPagina.paraORelato(), por, codigo, captura };
     CaixinhaDeRelato.abrir({
       textos: CaixinhaDeRelato.textosDaVoz(textoDaVoz),
       consentido: await gravado.consentiu(),
@@ -73,6 +73,11 @@
   const semModalAberto = () => !document.querySelector('.veio-scrim:not([hidden])');
 
   document.getElementById('foto-relato').addEventListener('click', () => abrir());
+  Veio.reportarNosAvisos({
+    rotulo: textoDaVoz('REL-06.reportar'),
+    titulo: textoDaVoz('REL-01.nome'),
+    aoReportar: ({ codigo }) => abrir({ por: 'aviso-de-erro', codigo }),
+  });
   Atalhos.ouvirOAtalho(Atalhos.ACOES.REPORTAR, () => abrir({ por: 'atalho' }), { quando: semModalAberto });
 
   raiz.RelatoDaFoto = Object.freeze({ abrir });
