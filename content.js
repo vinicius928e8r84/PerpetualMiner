@@ -1,4 +1,4 @@
-const { detectarIdioma, Atalhos, Overlay, textoDaVoz, IDIOMAS, Mineracao, ContextoDoSite, LegendaDaPagina, LegendaDaAmazon, MineracaoAutomaticaNaPagina, CaixinhaDeRelato, RelatoGravado, RelatoDoVideo, LogRecenteDoContexto, ProcuraDaLegenda } = PerpetualMiner;
+const { detectarIdioma, Atalhos, Overlay, textoDaVoz, IDIOMAS, Mineracao, ContextoDoSite, LegendaDaPagina, LegendaDaAmazon, MineracaoAutomaticaNaPagina, CaixinhaDeRelato, RelatoGravado, RelatoDoVideo, RelatoCaptura, LogRecenteDoContexto, ProcuraDaLegenda } = PerpetualMiner;
 const { lugarDaLegenda, normalizarTexto, obterVideoAtivo, videoVisivel } = LegendaDaPagina;
 const POR_SITE_SEM_SUPORTE = 'site-sem-suporte';
 
@@ -283,11 +283,12 @@ function extrairContexto() {
     return ContextoDoSite.ler(window.location.hostname, document);
 }
 
-function relatarPelaCaixinha(descricao, anexos, { por, codigo, dados }) {
+function relatarPelaCaixinha(descricao, anexos, { por, codigo, dados, captura }) {
     const pedido = {
         type: 'RELATAR_DO_VIDEO',
         descricao,
         anexos,
+        captura,
         por,
         codigo,
         ambiente: { janela: { largura: window.innerWidth, altura: window.innerHeight } },
@@ -325,7 +326,7 @@ function dadosDoVideoParaORelato({ por, tocando }) {
     });
 }
 
-async function reportar({ por, codigo = null }) {
+async function reportarDepoisDaCaptura({ por, codigo = null }) {
     if (Overlay.relatando()) return;
     const video = obterVideoAtivo();
     const tocando = estaTocando(video);
@@ -334,14 +335,18 @@ async function reportar({ por, codigo = null }) {
     const retomar = () => { if (tocando) video.play().catch(() => {}); };
     const gravado = RelatoGravado.criar(chrome.storage.local);
     try {
+        const captura = await RelatoCaptura.pedir();
         Overlay.abrirCaixinha({
             textos: por === POR_SITE_SEM_SUPORTE ? CaixinhaDeRelato.textosDoSiteSemSuporte(textoDaVoz) : CaixinhaDeRelato.textosDaVoz(textoDaVoz),
             consentido: await gravado.consentiu(),
             aoConsentir: () => gravado.consentir(),
-            aoEnviar: (descricao, anexos) => relatarPelaCaixinha(descricao, anexos, { por, codigo, dados }),
+            aoEnviar: (descricao, anexos) => relatarPelaCaixinha(descricao, anexos, { por, codigo, dados, captura }),
             aoFechar: retomar,
         });
     } catch {
         retomar();
     }
 }
+
+let capturandoParaORelato = null;
+const reportar = origem => (capturandoParaORelato ||= reportarDepoisDaCaptura(origem).finally(() => { capturandoParaORelato = null; }));

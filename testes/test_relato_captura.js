@@ -75,8 +75,10 @@ async function soAPaginaDaExtensaoNumaAbaPedeACaptura() {
     capturarAJanela: async idDaJanela => { janelas.push(idDaJanela); return 'data:image/jpeg;base64,/9j/4A=='; },
   });
 
-  const doConteudo = responderFalso();
-  assert.strictEqual(atender({ type: MENSAGEM }, { id: 'x', url: 'https://www.youtube.com/watch?v=1', tab: { id: 3, windowId: 9 } }, doConteudo.responder), undefined, 'uma página de site não pede captura nesta fatia');
+  const deUmaAbaDeTrasDoSite = responderFalso();
+  assert.strictEqual(atender({ type: MENSAGEM }, { id: 'x', url: 'https://www.youtube.com/watch?v=1', frameId: 0, tab: { id: 3, windowId: 9, active: false } }, deUmaAbaDeTrasDoSite.responder), undefined, 'o script de conteúdo de uma aba que não é a visível não pede captura');
+  const semAba = responderFalso();
+  assert.strictEqual(atender({ type: MENSAGEM }, { id: 'x', url: 'https://www.youtube.com/watch?v=1' }, semAba.responder), undefined, 'um remetente sem aba não pede captura');
   const doPopup = responderFalso();
   assert.strictEqual(atender({ type: MENSAGEM }, { id: 'x', url: `${ORIGEM}popup/popup.html` }, doPopup.responder), undefined, 'o popup, sem aba, não pede captura');
 
@@ -90,7 +92,15 @@ async function soAPaginaDaExtensaoNumaAbaPedeACaptura() {
   await esperarAsPromessas();
   assert.deepStrictEqual(janelas, [7], 'captura a janela da aba que pediu');
   assert.deepStrictEqual(doPainel.respostas, [{ ok: true, captura: 'data:image/jpeg;base64,/9j/4A==' }]);
-  assert.deepStrictEqual([...doConteudo.respostas, ...doPopup.respostas, ...doIframeNumSite.respostas, ...deUmaAbaDeTras.respostas], []);
+  const doPlayerNoQuadroPrincipal = responderFalso();
+  assert.strictEqual(atender({ type: MENSAGEM }, { id: 'x', url: 'https://www.youtube.com/watch?v=1', frameId: 0, tab: { id: 8, windowId: 4, active: true } }, doPlayerNoQuadroPrincipal.responder), true);
+  const doPlayerNumIframe = responderFalso();
+  assert.strictEqual(atender({ type: MENSAGEM }, { id: 'x', url: 'https://player.example/embed/9', frameId: 12, tab: { id: 8, windowId: 4, active: true } }, doPlayerNumIframe.responder), true, 'o player num iframe de outra origem pede: a captura é da aba inteira');
+  await esperarAsPromessas();
+  assert.deepStrictEqual(janelas, [7, 4, 4], 'a captura do vídeo é da janela da aba visível que pediu');
+  assert.deepStrictEqual(doPlayerNoQuadroPrincipal.respostas, [{ ok: true, captura: 'data:image/jpeg;base64,/9j/4A==' }]);
+  assert.deepStrictEqual(doPlayerNumIframe.respostas, [{ ok: true, captura: 'data:image/jpeg;base64,/9j/4A==' }]);
+  assert.deepStrictEqual([...deUmaAbaDeTrasDoSite.respostas, ...semAba.respostas, ...doPopup.respostas, ...doIframeNumSite.respostas, ...deUmaAbaDeTras.respostas], []);
 }
 
 async function aCapturaQueNaoVemRespondeSemImagem() {
@@ -123,5 +133,5 @@ async function aPaginaMarcaNaTrilhaCadaFalha() {
   await soAPaginaDaExtensaoNumaAbaPedeACaptura();
   await aCapturaQueNaoVemRespondeSemImagem();
   await aPaginaMarcaNaTrilhaCadaFalha();
-  console.log('ok: a captura cabe no teto, só a página da extensão no quadro principal da aba visível a pede e a falha volta sem imagem e marca a trilha');
+  console.log('ok: a captura cabe no teto, a página da extensão no quadro principal e o script de conteúdo, em qualquer quadro, da aba visível a pedem e a falha volta sem imagem e marca a trilha');
 })().catch(erro => { console.error(erro); process.exitCode = 1; });
