@@ -129,3 +129,24 @@ test('o módulo puro filtra e ordena sem tocar na lista que recebe', () => {
   assert.deepStrictEqual(filtrarFrases(recebidas, filtros).map(frase => frase.id), [5]);
   assert.deepStrictEqual(recebidas.map(frase => frase.id), [1, 2, 3, 4, 5, 6]);
 });
+
+test('a busca não distingue o apóstrofo reto do tipográfico, nem “е” de “ё”', () => {
+  const contexto = vm.createContext({});
+  contexto.globalThis = contexto;
+  contexto.PerpetualMiner = {};
+  for (const arquivo of ['lib/idioma.js', 'lib/contexto.js', 'lib/filtro-das-frases.js']) vm.runInContext(fs.readFileSync(arquivo, 'utf8'), contexto);
+  const { filtrarFrases } = contexto.PerpetualMiner.FiltroDasFrases;
+  const frases = [
+    { id: 1, texto: 'I’m not saying it’s your fault.' },
+    { id: 2, texto: 'Я ещё не знаю.', idioma: 'Russo' },
+    { id: 3, texto: 'Other', contexto: { titulo: 'Don‘t Look ʼUp' } },
+  ];
+  const achadas = busca => filtrarFrases(frases, { fonte: 'all', idioma: 'all', esconderEnviadas: false, busca, ordem: 'novas' }).map(frase => frase.id);
+  assert.deepStrictEqual(achadas("I'm not"), [1]);
+  assert.deepStrictEqual(achadas('I’m not'), [1]);
+  assert.deepStrictEqual(achadas('еще'), [2]);
+  assert.deepStrictEqual(achadas('ещё'), [2]);
+  assert.deepStrictEqual(achadas('ЕЩЁ'), [2]);
+  assert.deepStrictEqual(achadas("don't look 'up"), [3]);
+  assert.deepStrictEqual(frases[0].texto, 'I’m not saying it’s your fault.');
+});
