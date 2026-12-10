@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="pt-BR" data-tema="escuro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protótipo · Retrospectiva e relatório da semana (#1055)</title>
+<!--
+  Protótipo DESCARTÁVEL do ticket #1055 (mapa #1035). Abre direto no navegador a partir do checkout da branch (usa veio/tokens.css e as fontes de veio/fontes).
+  Todos os números e Frases são inventados (perfil de teste). Nenhuma chamada de rede, nenhuma IA:
+  as respostas do tutor são textos fixos escritos aqui.
+-->
+<link rel="stylesheet" href="../../../veio/tokens.css">
+<link rel="stylesheet" href="prototipo-retrospectiva-e-relatorio.css">
+</head>
+<body>
+
+<header class="proto-topo">
+  <strong>Protótipo descartável · #1055</strong> ·
+  <span id="aviso-grilling">Supõe as recomendações ★ de #1054, ainda sem resposta do dono. A página do #1054 ainda não estava publicada: as suposições usadas estão na lista abaixo.</span>
+  Números e Frases inventados (perfil de teste); as respostas do tutor são textos fixos, sem IA e sem rede.
+  <details>
+    <summary>O que este protótipo supõe (trocar quando o dono responder o #1054)</summary>
+    <ul>
+      <li><b>Atenção:</b> quando este protótipo foi feito, a página do grilling #1054 ainda não estava publicada no ticket. As suposições abaixo saíram da pesquisa #1048 e das notas do mapa #1035; se as ★ disserem outra coisa, valem as ★.</li>
+      <li>Só entram números que <b>já existem hoje</b>: Frases do Histórico (Idioma, Fonte, Título, dia e hora), Cartões e custo das fichas de Envio, e a foto de agora do Anki (Novo, Recente, Maduro).</li>
+      <li>O que pede dado novo aparece com o selo <span class="selo-dado">pede dado novo</span> e fica fora dos números principais.</li>
+      <li>Retrospectiva: do ano. Relatório: da semana, de segunda a domingo. Os dois chegam pelo Painel.</li>
+      <li>Compartilhar é uma imagem só com números: nenhuma Frase, Título ou nome sai nela.</li>
+      <li>Custo aparece no relatório da semana, em dólar e em real; não aparece na retrospectiva.</li>
+    </ul>
+  </details>
+</header>
+
+<nav class="proto-abas" aria-label="Variantes">
+  <div class="proto-grupo"><span class="legenda">Retrospectiva</span>
+    <button class="proto-aba" data-tela="retro-a">A · Em quadros</button>
+    <button class="proto-aba" data-tela="retro-b">B · Uma página</button>
+    <button class="proto-aba" data-tela="retro-c">C · O veio do ano</button>
+  </div>
+  <div class="proto-grupo"><span class="legenda">Relatório da semana</span>
+    <button class="proto-aba" data-tela="sem-1">1 · Cartão no Painel</button>
+    <button class="proto-aba" data-tela="sem-2">2 · O tutor conta</button>
+    <button class="proto-aba" data-tela="sem-3">3 · Uma linha</button>
+  </div>
+  <button class="proto-aba proto-tema" id="trocar-tema">Tema claro</button>
+</nav>
+
+<main>
+  <section class="tela" id="retro-a">
+    <p class="proto-nota"><b>A · Em quadros.</b> Um número por quadro, sete quadros, o último é a imagem para mostrar. Clique na direita para avançar, na esquerda para voltar (ou use as setas). Nome testado aqui: <b>“Seu ano minerado”</b>.</p>
+    <div class="palco"><div class="quadros" id="quadros" tabindex="0" aria-label="Retrospectiva em quadros"></div></div>
+  </section>
+
+  <section class="tela" id="retro-b">
+    <p class="proto-nota"><b>B · Uma página.</b> Tudo de uma vez, sem clicar: a frase do ano em cima, o ano dia a dia, e três blocos. A página inteira é a imagem para mostrar. Nome testado aqui: <b>“A lavra de 2026”</b>.</p>
+    <div class="palco"><div class="poster" id="poster"></div></div>
+  </section>
+
+  <section class="tela" id="retro-c">
+    <p class="proto-nota"><b>C · O veio do ano.</b> O ano como um corte de mina: quanto mais Frases no mês, mais largo o veio; os losangos marcam a 100ª, a 500ª e a 1.000ª Frase. Nome testado aqui: <b>“O veio que você abriu”</b>.</p>
+    <div class="palco"><div class="corte-mina" id="corte"></div></div>
+  </section>
+
+  <section class="tela" id="sem-1">
+    <p class="proto-nota"><b>1 · Cartão no Painel.</b> Toda segunda, um cartão no topo de Frases: o número da semana, a comparação com a anterior, os sete dias e um botão só.</p>
+    <div class="palco"><div class="painel" data-variante="1"></div></div>
+  </section>
+
+  <section class="tela" id="sem-2">
+    <p class="proto-nota"><b>2 · O tutor conta.</b> O mesmo relatório como três frases do tutor, e perguntas prontas embaixo. Clique numa pergunta para ver a resposta (texto fixo, sem IA).</p>
+    <div class="palco"><div class="painel" data-variante="2"></div></div>
+  </section>
+
+  <section class="tela" id="sem-3">
+    <p class="proto-nota"><b>3 · Uma linha.</b> O mínimo: uma faixa de uma linha no topo de Frases, que some quando a pessoa fecha.</p>
+    <div class="palco"><div class="painel" data-variante="3"></div></div>
+  </section>
+</main>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="prototipo-retrospectiva-e-relatorio-dados.js"></script>
+<script src="prototipo-retrospectiva-e-relatorio.js"></script>
+</body>
+</html>
