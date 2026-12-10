@@ -28,6 +28,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .proto-topo details{margin-top:4px;color:var(--veio-muted)}
 .proto-topo summary{cursor:pointer}
 .proto-topo li{margin:2px 0}
+.proto-escolha{margin:6px 0 2px}
+.proto-escolha a{color:var(--veio-accent-text);font-weight:700}
 .proto-abas{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;padding:10px 20px;border-bottom:1px solid var(--veio-border);position:sticky;top:0;background:var(--veio-bg);z-index:5}
 .proto-grupo{display:flex;gap:6px;align-items:center}
 .proto-aba{border:1px solid var(--veio-border);background:transparent;border-radius:var(--raio-pilula);padding:5px 12px;font-weight:600;font-size:12.5px}
