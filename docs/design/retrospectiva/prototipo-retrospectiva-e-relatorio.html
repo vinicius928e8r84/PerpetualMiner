@@ -1,29 +1,40 @@
 <!doctype html>
-<html lang="pt-BR" data-tema="escuro">
+<html lang="pt-BR" data-tema="escuro" data-total="fora" data-semana="cheia">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Protótipo · Retrospectiva e relatório da semana (#1055)</title>
 <link rel="stylesheet" href="../../../veio/tokens.css">
 <link rel="stylesheet" href="prototipo-retrospectiva-e-relatorio.css">
+<link rel="stylesheet" href="prototipo-retrospectiva-e-relatorio-semana.css">
 </head>
 <body>
 
 <header class="proto-topo">
   <strong>Protótipo descartável · #1055</strong> ·
-  <span id="aviso-grilling">Supõe as recomendações ★ de #1054, ainda sem resposta do dono.</span>
-  Números e Frases inventados (perfil de teste); as respostas do tutor são textos fixos, sem IA e sem rede.
+  <span id="aviso-grilling">Segue as respostas do dono no #1054 (10/12).</span>
+  <b>Tudo simulado:</b> números e Frases inventados (perfil de teste, Inglês e Russo); as respostas do tutor são textos fixos, sem IA, sem rede e sem gasto.
   <details>
-    <summary>As ★ do #1054 que este protótipo supõe (trocar quando o dono responder)</summary>
+    <summary>O que o dono respondeu no #1054 e onde está aqui</summary>
     <ul>
-      <li><b>Q1 ★B:</b> o tutor responde o que já tem dado e também o estudo no Anki (“onde estou travando”); sem dado, diz que ainda não sabe e nunca inventa número.</li>
-      <li><b>Q2 ★A:</b> relatório da semana curto, por Idioma: 3 números (Frases contra a semana anterior, Cartões que chegaram ao Anki, palavras Maduras) e 1 sugestão. Custo fica no tutor.</li>
-      <li><b>Q3 ★A:</b> chega no Painel, na primeira abertura da semana, com um selo no ícone da extensão. Sem e-mail.</li>
-      <li><b>Q4 ★B:</b> retrospectiva curta do mês e a grande do ano; cada uma diz desde quando tem dado.</li>
-      <li><b>Q5 ★:</b> Frases, dia mais forte e maior sequência, séries e canais mais minerados, Termos novos, Cartões no Anki, palavras Maduras hoje, e (com dado novo) o que amadureceu e os dias de estudo. Sem custo.</li>
-      <li><b>Q6 ★A:</b> imagem para baixar, só com números e Idiomas; nenhuma Frase; o nome da série só se a pessoa deixar.</li>
-      <li><b>Q7 ★A, Q8 ★ e Q9 ★A:</b> nada para agentes de fora; a Conexão passa a ler as revisões do Anki e guarda uma contagem que sobrevive ao Apagar; tudo fica na máquina.</li>
-      <li>O que depende de dado que ainda não existe aparece com o selo <span class="selo-dado">pede ler as revisões do Anki</span>. O perfil de teste tem o ano inteiro; no produto, as Frases de 2026 começam em 30/08 e os Cartões em 10/11.</li>
+      <li><b>Q1 (C):</b> o tutor responde o que já tem dado, o estudo no Anki e dúvidas da língua; sem dado, diz que não sabe e o que falta. Está no relatório <b>2 · O tutor conta</b>.</li>
+      <li><b>Q2 (A, com comentário):</b> relatório curto: Frases contra a semana anterior, Cartões que chegaram ao Anki, palavras Maduras e uma sugestão; mais as séries e canais mais minerados e o “nicho”. Está nos três relatórios.</li>
+      <li><b>Q3 (C):</b> chega no Painel, no selo do ícone e numa notificação do Chrome. Está em <b>Como chega</b>. E-mail ficou como “talvez” e não está desenhado.</li>
+      <li><b>Q4 (C):</b> retrospectiva do mês, do ano e de marcos (100 e 1.000 Frases, 500 palavras Maduras, 1 ano de uso); cada uma diz desde quando tem dado. Estão em <b>A, B, C</b>, <b>Do mês</b> e <b>Marcos</b>.</li>
+      <li><b>Q5:</b> dia mais forte e maior sequência; séries, filmes e canais mais minerados; Termos novos; Cartões no Anki; palavras Maduras hoje; o que amadureceu; dias de estudo e revisões; automática contra escolhida. Sem custo e sem o tempo entre minerar e enviar.</li>
+      <li><b>Q6 (A):</b> imagem para baixar feita neste computador, só com números e Idiomas; nenhuma Frase; o nome da série só se a pessoa deixar. Aqui o botão baixa um PNG de verdade.</li>
+      <li><b>Q7 e Q9:</b> o conector para Claude, ChatGPT e Cursor e a regra de os dados novos ficarem na máquina não têm tela neste protótipo.</li>
+      <li>Selos: <span class="selo-dado">pede ler as revisões do Anki</span> e <span class="selo-dado">pede a IA juntar os Termos por assunto</span> marcam o que depende de dado que hoje ninguém guarda. O perfil de teste tem o ano inteiro; no produto, as Frases de 2026 começam em 30/08 e os Cartões em 10/11.</li>
+    </ul>
+  </details>
+  <details>
+    <summary>O que ainda espera o dono</summary>
+    <ul>
+      <li><b>Qual retrospectiva do ano</b> (A, B, C, ou a A com a imagem da B) <b>e qual nome</b> (“Seu ano minerado”, “A lavra de 2026”, “O veio que você abriu”). Todas continuam aqui, cada uma com o seu nome.</li>
+      <li><b>Qual relatório da semana</b> (1, 2, 3, ou a 1 com as perguntas da 2). Todos mostram os mesmos números.</li>
+      <li><b>O total de Frases entra na retrospectiva?</b> Na Q5 ele não foi marcado. A chave <b>Total de Frases</b>, em cima, mostra as retrospectivas sem ele (como marcado) e com ele.</li>
+      <li><b>O que é o “nicho”.</b> Aqui ele é o assunto em que a pessoa tem mais Termos já Maduros (leitura do comentário da Q2). Se for outra coisa, muda o bloco “Seu nicho”.</li>
+      <li><b>Q8 ficou sem resposta</b> (quais dados novos guardar além das revisões do Anki).</li>
     </ul>
   </details>
 </header>
@@ -33,56 +44,95 @@
     <button class="proto-aba" data-tela="retro-a">A · Em quadros</button>
     <button class="proto-aba" data-tela="retro-b">B · Uma página</button>
     <button class="proto-aba" data-tela="retro-c">C · O veio do ano</button>
+    <button class="proto-aba" data-tela="retro-ab">A com a imagem da B</button>
     <button class="proto-aba" data-tela="retro-mes">Do mês</button>
+    <button class="proto-aba" data-tela="retro-marcos">Marcos</button>
   </div>
   <div class="proto-grupo"><span class="legenda">Relatório da semana</span>
     <button class="proto-aba" data-tela="sem-1">1 · Cartão no Painel</button>
     <button class="proto-aba" data-tela="sem-2">2 · O tutor conta</button>
     <button class="proto-aba" data-tela="sem-3">3 · Uma linha</button>
+    <button class="proto-aba" data-tela="sem-12">1 com as perguntas da 2</button>
+    <button class="proto-aba" data-tela="sem-chega">Como chega</button>
   </div>
-  <button class="proto-aba proto-tema" id="trocar-tema">Tema claro</button>
+  <div class="proto-grupo proto-chaves"><span class="legenda">Ver também</span>
+    <button class="proto-aba" id="chave-total" aria-pressed="false">Total de Frases: fora</button>
+    <button class="proto-aba" id="chave-parada" aria-pressed="false">Semana parada: não</button>
+    <button class="proto-aba" id="trocar-tema">Tema claro</button>
+  </div>
 </nav>
 
 <main>
   <section class="tela" id="retro-a">
-    <p class="proto-nota"><b>A · Em quadros.</b> Um número por quadro, sete quadros, o último é a imagem para baixar. Clique na direita para avançar, na esquerda para voltar (ou use as setas). Nome testado aqui: <b>“Seu ano minerado”</b>.</p>
-    <div class="palco"><div class="quadros" id="quadros" tabindex="0" aria-label="Retrospectiva em quadros"></div></div>
+    <p class="proto-nota"><b>A · Em quadros.</b> Um número por quadro, nove quadros, o último é a imagem para baixar. Clique na direita para avançar, na esquerda para voltar (ou use as setas); “Pular para a imagem” vai direto ao fim. Nome testado aqui: <b>“Seu ano minerado”</b>.</p>
+    <div class="palco"><div class="quadros" tabindex="0" aria-label="Retrospectiva em quadros"></div></div>
   </section>
 
   <section class="tela" id="retro-b">
-    <p class="proto-nota"><b>B · Uma página.</b> Tudo de uma vez, sem clicar: a frase do ano em cima, o ano dia a dia, e três blocos. A página inteira é a imagem para baixar. Nome testado aqui: <b>“A lavra de 2026”</b>.</p>
+    <p class="proto-nota"><b>B · Uma página.</b> Tudo de uma vez, sem clicar: a frase do ano em cima, o ano dia a dia, e três blocos. A imagem para baixar leva o ano dia a dia e os números, sem os nomes das séries. Nome testado aqui: <b>“A lavra de 2026”</b>.</p>
     <div class="palco"><div class="poster" id="poster"></div></div>
   </section>
 
   <section class="tela" id="retro-c">
-    <p class="proto-nota"><b>C · O veio do ano.</b> O ano como um corte de mina: quanto mais Frases no mês, mais largo o veio; os losangos marcam a 100ª, a 500ª e a 1.000ª Frase. Nome testado aqui: <b>“O veio que você abriu”</b>.</p>
+    <p class="proto-nota"><b>C · O veio do ano.</b> O ano como um corte de mina: quanto mais Frases no mês, mais largo o veio; os losangos marcam a 100ª, a 500ª e a 1.000ª Frase. A imagem para baixar leva o veio e os números. Nome testado aqui: <b>“O veio que você abriu”</b>.</p>
     <div class="palco"><div class="corte-mina" id="corte"></div></div>
   </section>
 
+  <section class="tela" id="retro-ab">
+    <p class="proto-nota"><b>A com a imagem da B.</b> A opção combinada da pergunta de formato: os mesmos nove quadros da A; só muda o último, em que a imagem para baixar leva o ano dia a dia da B. “Pular para a imagem” mostra a diferença.</p>
+    <div class="palco"><div class="quadros" tabindex="0" aria-label="Retrospectiva em quadros, com a imagem da B"></div></div>
+  </section>
+
   <section class="tela" id="retro-mes">
-    <p class="proto-nota"><b>Do mês.</b> A retrospectiva curta de todo início de mês (★ da Q4), no formato da variante B. A do ano, em dezembro, é a grande (A, B ou C).</p>
+    <p class="proto-nota"><b>Do mês.</b> A retrospectiva curta de todo início de mês, numa página só. A do ano, em dezembro, é a grande (A, B ou C).</p>
     <div class="palco"><div class="poster" id="do-mes"></div></div>
   </section>
 
+  <section class="tela" id="retro-marcos">
+    <p class="proto-nota"><b>Marcos.</b> Uma retrospectiva curta no dia em que a pessoa chega a um marco. O perfil de teste só chegou aos dois primeiros; os outros dois estão como apareceriam. Qual marco ver: <span id="marco-escolha"></span></p>
+    <div class="palco"><div class="poster marco" id="marco"></div></div>
+  </section>
+
   <section class="tela" id="sem-1">
-    <p class="proto-nota"><b>1 · Cartão no Painel.</b> Na primeira abertura da semana, um cartão no topo de Frases com os três números e uma sugestão. O ícone da extensão avisa com um selo: <span class="icone-selo"><svg width="18" height="18" viewBox="26 10 76 108" aria-hidden="true"><polygon points="64,14 64,114 38,92 38,36" fill="var(--cristal-a)"/><polygon points="64,14 90,36 90,92 64,114" fill="var(--cristal-b)"/></svg><b>1</b></span></p>
+    <p class="proto-nota"><b>1 · Cartão no Painel.</b> Na primeira abertura da semana, um cartão no topo de Frases: os três números, uma sugestão, o que a pessoa mais minerou e o nicho dela.</p>
     <div class="palco"><div class="painel" data-variante="1"></div></div>
   </section>
 
   <section class="tela" id="sem-2">
-    <p class="proto-nota"><b>2 · O tutor conta.</b> O mesmo relatório dito pelo tutor, com perguntas prontas embaixo. Clique nelas: uma mostra o custo, uma usa as revisões do Anki, e uma o tutor ainda não sabe responder (textos fixos, sem IA).</p>
+    <p class="proto-nota"><b>2 · O tutor conta.</b> O mesmo relatório dito pelo tutor, com perguntas prontas embaixo. Clique nelas: há perguntas sobre os números (uma mostra o custo, uma usa as revisões do Anki, e uma o tutor ainda não sabe responder) e sobre a língua. Textos fixos, sem IA.</p>
     <div class="palco"><div class="painel" data-variante="2"></div></div>
   </section>
 
   <section class="tela" id="sem-3">
-    <p class="proto-nota"><b>3 · Uma linha.</b> O mínimo: os três números numa faixa no topo de Frases, que some quando a pessoa fecha.</p>
+    <p class="proto-nota"><b>3 · Uma linha.</b> O mínimo: os três números e o nicho numa faixa no topo de Frases, que some quando a pessoa fecha. “Ver mais” abre a sugestão e os mais minerados.</p>
     <div class="palco"><div class="painel" data-variante="3"></div></div>
   </section>
+
+  <section class="tela" id="sem-12">
+    <p class="proto-nota"><b>1 com as perguntas da 2.</b> A opção combinada da pergunta do relatório: o cartão da 1 e, embaixo dele, as perguntas prontas do tutor da 2. Textos fixos, sem IA.</p>
+    <div class="palco"><div class="painel" data-variante="12"></div></div>
+  </section>
+
+  <section class="tela" id="sem-chega">
+    <p class="proto-nota"><b>Como chega.</b> Os três avisos que o dono escolheu para o relatório da semana. Vale para todas as formas do relatório.</p>
+    <div class="palco"><div class="chega" id="chega"></div></div>
+  </section>
 </main>
+
+<dialog class="dialogo" id="dialogo-imagem" aria-labelledby="dialogo-imagem-titulo">
+  <h2 id="dialogo-imagem-titulo">A imagem para mostrar</h2>
+  <div id="imagem-lugar"></div>
+  <p class="mudo apoio">A imagem nasce neste computador. Só números e Idiomas; nenhuma Frase sua vai nela.</p>
+  <div class="botoes"><button class="botao botao--fantasma" data-fechar-dialogo>Fechar</button><button class="botao botao--primario" data-baixar="#dialogo-imagem">Baixar imagem</button></div>
+</dialog>
 
 <div class="toast" id="toast" role="status"></div>
 
 <script src="prototipo-retrospectiva-e-relatorio-dados.js"></script>
+<script src="prototipo-retrospectiva-e-relatorio-pecas.js"></script>
+<script src="prototipo-retrospectiva-e-relatorio-imagem.js"></script>
+<script src="prototipo-retrospectiva-e-relatorio-retro.js"></script>
+<script src="prototipo-retrospectiva-e-relatorio-semana.js"></script>
 <script src="prototipo-retrospectiva-e-relatorio.js"></script>
 </body>
 </html>
