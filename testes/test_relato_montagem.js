@@ -117,4 +117,22 @@ assert.strictEqual(montar({ ambiente: { ...AMBIENTE, idioma: 'ana@example.com', 
 for (const tela of RelatoMontagem.AREAS) assert.strictEqual(montar({ origem: { tela, por: 'lugar-fixo' } }).publico.tela, tela);
 assert(RelatoMontagem.CHAVES_DO_ARMAZENAMENTO.every(chave => !['frases', 'pm_user_info_completo', 'pm_firebase_auth', 'pm_anki_baralhos', 'pm_anki_vocabulario'].includes(chave)), 'o que nunca se lê não está na lista de leitura');
 
+const CAPTURA = `data:image/jpeg;base64,${Buffer.alloc(3000, 9).toString('base64')}`;
+const comCaptura = montar({ captura: CAPTURA });
+assert.strictEqual(comCaptura.privado.captura, CAPTURA, 'a captura da tela vai na parte privada');
+assert(!JSON.stringify(comCaptura.publico).includes('base64'), 'a captura nunca vai na parte pública');
+for (const estranha of [
+  `data:image/png;base64,${Buffer.alloc(30, 1).toString('base64')}`,
+  'https://exemplo.com/tela.jpg',
+  'data:image/jpeg;base64,não é base64',
+  `data:image/jpeg;base64,${Buffer.alloc(2 * 1024 * 1024 + 3, 1).toString('base64')}`,
+  { dados: CAPTURA },
+]) {
+  assert.strictEqual('captura' in montar({ captura: estranha }).privado, false, 'só um JPEG em data URL dentro do teto do Worker vira captura');
+}
+assert.strictEqual('captura' in vazio.privado, false, 'sem captura, o privado não a cita');
+
+const comFalhaNaTrilha = montar({ fontes: { log: { erros: [], trilha: [{ tipo: 'acao', codigo: 'CAPTURAR_TELA falhou', quando: AGORA - 2000 }] } } });
+assert.deepStrictEqual(comFalhaNaTrilha.publico.trilha, [{ ha: 2, tipo: 'acao', codigo: 'CAPTURAR_TELA', resultado: 'falhou' }], 'a captura que falhou aparece na trilha');
+
 console.log('ok: o relato leva só a lista fechada e nada do que é pessoal');

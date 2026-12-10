@@ -57,7 +57,7 @@ test.describe('Reportar bug na Boas-vindas', () => {
     }
   });
 
-  test('o relato diz boas-vindas/passo-N e lugar-fixo, sem estado quando o passo não falhou nem espera', async ({ page, extensao, fakes }) => {
+  test('o relato diz boas-vindas/passo-N e lugar-fixo, sem estado quando o passo não falhou nem espera, e leva a captura no privado', async ({ page, extensao, fakes }) => {
     await extensao.gravarStorage({ pm_relato_consentido: true });
     await abrirOPasso(page, extensao, 'atalho');
 
@@ -65,6 +65,8 @@ test.describe('Reportar bug na Boas-vindas', () => {
     expect(corpo.publico).toMatchObject({ tela: 'boas-vindas/passo-2', por: 'lugar-fixo', boasVindas: { terminou: false } });
     expect(corpo.publico.boasVindas).not.toHaveProperty('estadoDoPasso');
     expect(corpo.publico.boasVindas).not.toHaveProperty('codigo');
+    expect(corpo.privado.captura, 'a captura da tela vai só na parte privada').toMatch(/^data:image\/jpeg;base64,/);
+    expect(JSON.stringify(corpo.publico)).not.toContain('base64');
     await estadoFinal(extensao, { pm_relato_consentido: true });
   });
 
