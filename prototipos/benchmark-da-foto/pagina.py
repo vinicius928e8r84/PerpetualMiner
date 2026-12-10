@@ -2,136 +2,112 @@
 import hashlib
 import json
 import os
-from html import escape
+import sys
 
 PASTA = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, PASTA)
+import regua  # noqa: E402
+
 REAL_POR_DOLAR = 5.71
-CLASSES = {"concreto": "concreto", "abstrato": "abstrato", "expressao": "expressão"}
-IDIOMAS = {"en": "Inglês", "ru": "Russo"}
-
-CSS = """
-*{box-sizing:border-box}body{font:16px/1.45 system-ui,sans-serif;margin:0;background:#f6f4ef;color:#1d1b16}
-.aviso{background:#ffe08a;padding:8px 20px;font-size:14px}
-header{padding:20px;max-width:1100px}h1{margin:0 0 6px;font-size:30px}
-.sub{font-size:18px;margin:0 0 12px}.barra{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-button{font:inherit;padding:6px 12px;border:1px solid #b9b2a3;border-radius:999px;background:#fff;cursor:pointer}
-button.ativo{background:#1d1b16;color:#fff}
-label.revelar{margin-left:12px;font-weight:600}
-details{margin:14px 0}table{border-collapse:collapse;background:#fff}td,th{border:1px solid #d8d2c4;padding:6px 10px;text-align:left}
-.cartao{background:#fff;margin:14px 20px;padding:14px 16px;border-radius:12px;border:1px solid #d8d2c4}
-.termo{font-size:26px;font-weight:700}.frase{font-size:18px;font-style:italic;margin:2px 0 4px}
-.meta{font-size:13px;color:#6b6557}
-.fileira{display:flex;gap:10px;align-items:center;border-top:1px solid #eee8da;padding:8px 0}
-.letra{flex:0 0 150px;font-weight:700}.nome{display:none;font-weight:400;font-size:13px;color:#6b6557}
-body.revelado .nome{display:block}
-.fotos{display:flex;gap:6px;overflow-x:auto;flex:1}
-.fotos img{height:140px;min-width:90px;border-radius:6px;background:#eee8da;display:block}
-.vazio{color:#a33;font-weight:600}
-footer{padding:20px;font-size:13px;color:#6b6557;max-width:1100px}
-"""
-
-JS = """
-function filtrar(botao){
-  document.querySelectorAll('.barra button').forEach(b=>b.classList.remove('ativo'));
-  botao.classList.add('ativo');
-  var f=botao.dataset.filtro;
-  document.querySelectorAll('.cartao').forEach(function(c){
-    c.style.display=(f==='todos'||c.dataset.idioma===f||c.dataset.classe===f)?'':'none';
-  });
-}
-"""
+GERADO = "@generated por prototipos/benchmark-da-foto/pagina.py. DO NOT EDIT: rode o roteiro de novo."
+SIMULADO = ("<b>SIMULADO.</b> Nenhum juiz foi chamado e nada foi gasto: qual foto cada juiz escolheu, as notas e os votos do juiz forte "
+            "foram sorteados, e os custos são contas pela tabela de preço. As fotos são de verdade, das buscas grátis. "
+            "Serve para ver como o julgamento vai ser; não serve para decidir.")
+PAGO = "Protótipo (#1043). Juízes chamados de verdade pelo OpenRouter. Gasto desta rodada: US$ %s (R$ %s)."
+FALTA = "Falta o julgamentos.json: rode antes julgar.py --simular (grátis) ou julgar.py --gastar (pago)."
 
 
-def ordem_embaralhada(id_do_cartao, nomes):
-    return sorted(nomes, key=lambda n: hashlib.sha1((id_do_cartao + n).encode()).hexdigest())
+def _ler(nome):
+    with open(os.path.join(PASTA, nome), encoding="utf-8") as f:
+        return f.read()
 
 
-def _motivo(dados):
-    if dados.get("erro"):
-        return dados["erro"]
-    if dados.get("motivo"):
-        return dados["motivo"]
-    if dados.get("vistas"):
-        return "%d foto(s) vistas, nenhuma passou no filtro" % dados["vistas"]
-    return "a busca não devolveu nada"
+def _virgula(valor, casas=2):
+    return ("%.*f" % (casas, valor)).replace(".", ",")
 
 
-def fileira(letra, nome, fonte, dados):
-    fotos = []
-    for c in dados["candidatas"]:
-        dica = "%s\n%s" % (c["atribuicao"], ("Etiqueta que passou no filtro: " + c["bateu"]) if c.get("bateu") else "")
-        fotos.append('<a href="%s" target="_blank" rel="noopener"><img loading="lazy" src="%s" alt="%s" title="%s" onerror="this.parentNode.hidden=true"></a>'
-                     % (escape(c["pagina"] or "", True), escape(c["miniatura"] or "", True),
-                        escape(c["titulo"], True), escape(dica.strip(), True)))
-    if not fotos:
-        motivo = _motivo(dados)
-        fotos = ['<span class="vazio">Nenhuma foto</span> <span class="nome">&nbsp;(%s)</span>' % escape(motivo)]
-    return ('<div class="fileira"><div class="letra">Fileira %s<span class="nome">%s · %d foto(s)</span></div>'
-            '<div class="fotos">%s</div></div>' % (letra, escape(fonte["nome"]), len(dados["candidatas"]), "".join(fotos)))
+def _nome_da_busca(fonte):
+    return fonte["nome"].replace(" (linha de base)", "")
 
 
-def cartao(c, fontes):
-    wd = c.get("wikidata")
-    conceito = "conceito %s (%s)" % (wd["qid"], wd["descricao"]) if wd else "sem conceito no Wikidata"
-    partes = ['<section class="cartao" data-idioma="%s" data-classe="%s">' % (c["idioma"], c["classe"]),
-              '<div class="termo">%s</div><div class="frase">%s</div>' % (escape(c["termo"]), escape(c["frase"])),
-              '<div class="meta">%s · %s · %s<span class="nome">consulta de cena: “%s” · %s</span></div>'
-              % (c["id"], IDIOMAS[c["idioma"]], CLASSES[c["classe"]], escape(c["consulta"]), escape(conceito))]
-    for letra, nome in zip("ABCD", ordem_embaralhada(c["id"], list(fontes))):
-        partes.append(fileira(letra, nome, fontes[nome], c["fontes"][nome]))
-    partes.append("</section>")
-    return "".join(partes)
+def _linha(combo, fontes):
+    resumo, forte = combo["resumo"], combo["forte"]
+    return {
+        "id": combo["id"],
+        "nome": "%s · %s · até %d fotos" % (_nome_da_busca(fontes[combo["fonte"]]), combo["juiz"], combo["fotos"]),
+        "sem_foto": resumo["sem_foto"],
+        "cartoes": resumo["cartoes"],
+        "usd_do_juiz": resumo["usd_do_juiz_por_cartao"],
+        "usd_com_a_geracao": resumo["usd_por_cartao_com_a_geracao"],
+        "forte": {campo: forte[campo] for campo in ("comparados", "empata_ou_ganha", "mesma_foto", "passou")},
+    }
 
 
-def tabela(r):
-    linhas = ["<table><tr><th>Busca</th><th>Cartões sem nenhuma foto<br>(iriam para a imagem gerada)</th>"
-              "<th>concretos</th><th>abstratos</th><th>expressões</th><th>Fotos que iriam ao juiz<br>(média por Cartão)</th>"
-              "<th>Buscas que falharam</th><th>Custo da busca</th></tr>"]
-    for nome, fonte in r["fontes"].items():
-        s = r["resumo"][nome]
-        por = s["por_classe"]
-        celulas = ["%d de %d" % (por[k]["sem_foto"], por[k]["cartoes"]) if k in por else "–" for k in CLASSES]
-        linhas.append("<tr><td><b>%s</b><br><small>%s</small></td><td><b>%d de %d</b></td><td>%s</td><td>%s</td><td>%s</td>"
-                      "<td>%s</td><td>%d</td><td>US$ 0 (R$ 0)</td></tr>"
-                      % (escape(fonte["nome"]), escape(fonte["explica"]), s["sem_foto"], s["cartoes"],
-                         celulas[0], celulas[1], celulas[2], ("%.1f" % (s["fotos_ao_juiz"] / max(1, s["cartoes"]))).replace(".", ","), s["erros"]))
-    linhas.append("</table><p><small>“sem foto” por classe: Cartões daquela classe em que a busca não trouxe nenhuma foto.</small></p>")
-    return "".join(linhas)
+def _buscas(resultados):
+    linhas = []
+    for nome, fonte in resultados["fontes"].items():
+        resumo = resultados["resumo"][nome]
+        linhas.append({"nome": _nome_da_busca(fonte), "sem_foto": resumo["sem_foto"], "cartoes": resumo["cartoes"],
+                       "fotos_por_cartao": resumo["fotos_ao_juiz"] / max(1, resumo["cartoes"])})
+    return linhas
+
+
+def dados_da_pagina(resultados, julgamentos):
+    fontes, combos = resultados["fontes"], julgamentos["combinacoes"]
+    pares = regua.pares_do_dono(julgamentos, resultados["cartoes"])
+    baratas = sorted(combos, key=lambda c: c["resumo"]["usd_por_cartao_com_a_geracao"])
+    base = next(c for c in combos if c["id"] == julgamentos["linha_de_base"])
+    marca = json.dumps([julgamentos["gerado_em"]] + [par["id"] for par in pares])
+    return {
+        "versao": hashlib.sha1(marca.encode("utf-8")).hexdigest()[:12],
+        "simulado": julgamentos["simulado"],
+        "real_por_dolar": REAL_POR_DOLAR,
+        "regua": julgamentos["regua"],
+        "pares": pares,
+        "finalistas": [_linha(c, fontes) for c in regua.finalistas(julgamentos)],
+        "linha_de_base": _linha(base, fontes),
+        "combinacoes": [_linha(c, fontes) for c in baratas],
+        "buscas": _buscas(resultados),
+    }
+
+
+def _aviso(julgamentos):
+    if julgamentos["simulado"]:
+        return SIMULADO
+    gasto = julgamentos["gasto_usd"]
+    return PAGO % (_virgula(gasto), _virgula(gasto * REAL_POR_DOLAR))
+
+
+def _trocas(julgamentos, dados):
+    return {
+        "GERADO": GERADO,
+        "CSS": _ler("pagina.css"),
+        "JS": _ler("pagina.js"),
+        "AVISO": _aviso(julgamentos),
+        "CLASSE_DO_AVISO": " simulado" if julgamentos["simulado"] else "",
+        "CARTOES": str(julgamentos["cartoes"]),
+        "COMBINACOES": str(len(julgamentos["combinacoes"])),
+        "MINIMO": "%d" % round(julgamentos["regua"]["empata_ou_ganha"] * 100),
+        "FORTE": julgamentos["juiz_forte"],
+        "USD_DA_IMAGEM": _virgula(julgamentos["usd_da_imagem_gerada"], 5),
+        "GERADO_EM": julgamentos["gerado_em"],
+        "DADOS": json.dumps(dados, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"),
+    }
 
 
 def main():
-    with open(os.path.join(PASTA, "resultados.json"), encoding="utf-8") as f:
-        r = json.load(f)
-    pagos = [n for n, j in r["juizes"].items() if j["pago"]]
-    gasto = r["gasto_usd"]
-    botoes = [("todos", "Todos (%d)" % len(r["cartoes"])), ("en", "Inglês"), ("ru", "Russo"),
-              ("concreto", "Concretos"), ("abstrato", "Abstratos"), ("expressao", "Expressões")]
-    html = [
-        "<!doctype html>\n",
-        '<html lang="pt-BR"><head><meta charset="utf-8">\n',
-        '<meta name="generator" content="@generated por prototipos/benchmark-da-foto/pagina.py. DO NOT EDIT: rode o roteiro de novo.">\n',
-        '<meta name="viewport" content="width=device-width,initial-scale=1">',
-        "<title>Benchmark da foto: as buscas grátis, lado a lado</title><style>%s</style></head><body>" % CSS,
-        '<div class="aviso">Protótipo descartável (#1043). <b>Supõe as recomendações ★ de #1041 (a régua) e o conjunto de teste da #1036, '
-        "ainda sem resposta do dono.</b> Frases de teste inventadas; nenhum dado do dono; gasto: US$ %s (R$ %s).</div>"
-        % (("%.2f" % gasto).replace(".", ","), ("%.2f" % (gasto * REAL_POR_DOLAR)).replace(".", ",")),
-        "<header><h1>Qual fileira tem a melhor foto para o Termo?</h1>",
-        '<p class="sub">Cada fileira é um jeito grátis de buscar a foto do Cartão. Estão embaralhadas e sem nome, para julgar sem saber qual é qual.</p>',
-        '<div class="barra">%s<label class="revelar"><input type="checkbox" onchange="document.body.classList.toggle(\'revelado\',this.checked)"> '
-        "Mostrar o nome de cada busca</label></div>"
-        % "".join('<button data-filtro="%s" class="%s" onclick="filtrar(this)">%s</button>' % (f, "ativo" if f == "todos" else "", t) for f, t in botoes),
-        "<details><summary>Ver os números (revela os nomes das buscas)</summary>%s"
-        "<p><b>Juízes pagos: desligados</b>, esperando o ok e as chaves da #1042 (%s). Hoje fica a primeira foto de cada fileira; nenhum juiz escolheu nada.</p>"
-        "<p>Rodado em %s. Miniaturas: %d px no Openverse e %d px no Commons (ele só serve larguras padrão).</p></details></header>"
-        % (tabela(r), escape(", ".join(pagos)), r["gerado_em"], r["miniatura_px"]["openverse"], r["miniatura_px"]["commons"]),
-    ]
-    html += [cartao(c, r["fontes"]) for c in r["cartoes"]]
-    html.append("<footer>As fotos carregam direto do Openverse e do Wikimedia Commons; nenhuma cópia fica no repo. "
-                "Passe o mouse numa foto para ver autor e licença; clique para abrir a página dela.</footer>"
-                "<script>%s</script></body></html>\n" % JS)
+    if not os.path.exists(os.path.join(PASTA, "julgamentos.json")):
+        sys.exit(FALTA)
+    resultados, julgamentos = json.loads(_ler("resultados.json")), json.loads(_ler("julgamentos.json"))
+    dados = dados_da_pagina(resultados, julgamentos)
+    html = _ler("pagina.modelo.html")
+    for nome, valor in _trocas(julgamentos, dados).items():
+        html = html.replace("{{%s}}" % nome, valor)
     with open(os.path.join(PASTA, "pagina.html"), "w", encoding="utf-8") as f:
-        f.write("".join(html))
-    print("pagina.html: %d Cartões" % len(r["cartoes"]))
+        f.write(html)
+    print("pagina.html: %d pares (%d finalistas, %d de controle)%s" % (
+        len(dados["pares"]), len(dados["finalistas"]), sum(1 for p in dados["pares"] if p["combinacao"] == "controle"),
+        " · SIMULADO" if dados["simulado"] else ""))
 
 
 if __name__ == "__main__":
