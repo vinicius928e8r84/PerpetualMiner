@@ -6,7 +6,7 @@
   "chave": {
     "variavel": "PM_TESTE_OPENAI_KEY",
     "onde": "fora do repo (variável de ambiente da sessão); nunca no costs.jsonl, no relatório ou no git",
-    "fornecedor": "OpenAI, num projeto só para o teste, com limite de gasto do projeto em US$ 3"
+    "fornecedor": "OpenAI, chave de um projeto que já existe (decisão do dono em 2026-12-10); teto de US$ 3 pela parada do roteiro em US$ 2,70, não pelo projeto"
   },
   "ajustes_de_envio": {
     "en": {"deckName": "PerpetualMiner-Teste::Inglês", "imageSource": "1", "ttsWordTld": "com", "ttsPhraseTld": "co.uk", "ttsReserva": "openai", "nivel": "iniciante", "frente": "frase_com_audio"},

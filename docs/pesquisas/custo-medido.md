@@ -1,6 +1,6 @@
 # Custo medido de 50 Cartões: conjunto de teste e plano de medição (#1036)
 
-Hoje: 2026-12-10. **Nada foi gasto:** nenhuma API paga foi chamada e nenhuma conta foi criada. Este documento fixa o conjunto de teste dos três benchmarks e o plano da medição, com a estimativa do que ela custa; a medição roda só com a chave de teste e o ok do dono. Câmbio do BCE de 2026-12-10 (o mesmo da #1039): US$ 1 = R$ 5,71.
+Hoje: 2026-12-10. **Nada foi gasto:** nenhuma API paga foi chamada e nenhuma conta foi criada. Este documento fixa o conjunto de teste dos três benchmarks e o plano da medição, com a estimativa do que ela custa; a medição roda só com a chave de teste; o ok do dono (até US$ 3) saiu em 2026-12-10, ver o fim. Câmbio do BCE de 2026-12-10 (o mesmo da #1039): US$ 1 = R$ 5,71.
 
 ## O conjunto de teste
 
@@ -43,8 +43,8 @@ Um roteiro descartável na branch `prototype/custo-medido` (nunca na main):
 2. Para cada Frase com `medir: true`, na ordem do arquivo, roda as etapas que o Envio roda: texto (`generate_cards`), triagem, busca no Openverse, juiz, geração quando o motor decide, voz.
 3. **Medidor:** envolve `provedores.texto`, `provedores.imagem`, o juiz e a voz, sem mudar o código deles, e grava por chamada: id da Frase, etapa, tentativa, modelo, tokens de entrada, de saída, de imagem e em cache, o `usage` da imagem (de onde sai a qualidade que a API escolheu e o preço real), número e tamanho das fotos mandadas ao juiz, e o tempo.
 4. Ao lado, o `costs.jsonl` da pasta temporária, para conferir as duas contas.
-5. **Para sozinho** quando o gasto somado (pelo `usage` real) passar de US$ 2,70, antes de bater o teto de US$ 3 do projeto.
-6. No dia seguinte (o painel da OpenAI atrasa), o dono olha o total do projeto de teste em *Usage* e manda o número ou um print. A medição compara: medidor, `costs.jsonl` e painel do fornecedor.
+5. **Para sozinho** quando o gasto somado (pelo `usage` real) passar de US$ 2,70, antes de bater o teto de US$ 3.
+6. No dia seguinte (o painel da OpenAI atrasa), o dono olha o uso da chave de teste em *Usage* e manda o número ou um print. A medição compara: medidor, `costs.jsonl` e painel do fornecedor.
 
 ## O que sai (o comentário de resposta da #1036)
 
@@ -67,11 +67,12 @@ Por Cartão, com a conta do mapa e as pesquisas #1038 e #1039:
 | voz | 0 | 0,001 |
 
 - **Esperado, 50 Cartões:** US$ 1,55 a 2,15 (R$ 8,85 a 12,28), supondo que 30% gerem imagem; o primeiro valor com a imagem em `medium`, o segundo em `high`.
-- **Pior caso, 50 Cartões:** cerca de US$ 5 (R$ 28,55); não acontece porque o roteiro para em US$ 2,70 e o projeto tem teto de US$ 3.
-- **Teto pedido ao dono: US$ 3 (R$ 17,13)**, como a #1036 já previa. Se o roteiro parar antes dos 50, o que parou já é a resposta (o custo é mais alto do que a conta), e o relatório diz em quantos Cartões parou.
+- **Pior caso, 50 Cartões:** cerca de US$ 5 (R$ 28,55); não acontece porque o roteiro para em US$ 2,70.
+- **Teto aprovado pelo dono: US$ 3 (R$ 17,13)**, como a #1036 já previa. Se o roteiro parar antes dos 50, o que parou já é a resposta (o custo é mais alto do que a conta), e o relatório diz em quantos Cartões parou.
 
-## O que o dono precisa dar
+## O que o dono decidiu (2026-12-10)
 
-1. O ok para gastar até US$ 3 nesta medição (pode vir dentro do teto da #1042).
-2. Uma chave da OpenAI de teste, num projeto só para isso, com o limite de gasto do projeto em US$ 3, entregue fora do repo.
-3. Depois da rodada, o total do projeto no painel *Usage* da OpenAI.
+1. **Gasto aprovado: até US$ 3 (R$ 17,13) nos 50 Cartões.**
+2. **Chave: de um projeto da OpenAI que já existe** (não um projeto novo), entregue fora do repo. Consequências para o roteiro: não há limite de US$ 3 no projeto, então a parada em US$ 2,70 do roteiro é a única trava e tem de ser testada antes da rodada; o painel *Usage* mistura o uso do dono com o do teste, então o roteiro grava o início e o fim da rodada e o dono lê o painel filtrado pela chave (se o painel separar por chave) ou por modelo naquele intervalo.
+3. **Conjunto de teste aprovado como está**: congelado a partir de agora, pelas regras de `frases.json`.
+4. Depois da rodada, o dono manda o número do painel *Usage* para a conferência.
