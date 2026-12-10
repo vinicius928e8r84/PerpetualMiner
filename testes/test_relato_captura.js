@@ -32,8 +32,15 @@ function codificadorFalso(tamanhoDe) {
   {
     const { codificar, pedidos } = codificadorFalso(() => 200 * 1024);
     const imagem = await RelatoCaptura.comprimir({ largura: 1440, codificar });
-    assert.strictEqual(imagem, jpegDe(200 * 1024), 'a imagem pequena sai na primeira tentativa');
-    assert.deepStrictEqual(pedidos, [{ largura: 1440, qualidade: RelatoCaptura.QUALIDADES[0] }]);
+    assert.strictEqual(imagem, jpegDe(200 * 1024), 'a imagem que cabe sai na largura inteira');
+    assert.deepStrictEqual(pedidos.at(-1), { largura: 1440, qualidade: RelatoCaptura.QUALIDADES[0] }, 'na qualidade mais alta que cabe');
+  }
+
+  {
+    const MEIO = RelatoCaptura.QUALIDADES[1];
+    const { codificar } = codificadorFalso(({ qualidade }) => (qualidade > MEIO ? TETO + 1 : TETO - qualidade * 1000));
+    const imagem = await RelatoCaptura.comprimir({ largura: 1440, codificar });
+    assert.strictEqual(imagem, jpegDe(TETO - MEIO * 1000), 'a qualidade baixa até a primeira que cabe, e não além');
   }
 
   {
@@ -43,7 +50,7 @@ function codificadorFalso(tamanhoDe) {
     const larguras = pedidos.map(({ largura }) => largura);
     const qualidades = pedidos.map(({ qualidade }) => qualidade);
     const primeiraReducao = larguras.findIndex(largura => largura < 3840);
-    assert.deepStrictEqual(qualidades.slice(0, primeiraReducao), RelatoCaptura.QUALIDADES, 'primeiro baixa a qualidade, na largura inteira');
+    assert.deepStrictEqual(qualidades.slice(0, primeiraReducao), [RelatoCaptura.QUALIDADES.at(-1)], 'na largura inteira, se nem a qualidade mais baixa cabe, as mais altas não são tentadas');
     assert.ok(primeiraReducao > 0 && larguras.slice(primeiraReducao).every((largura, i, resto) => i === 0 || largura < resto[i - 1]), 'depois reduz a largura, uma vez a cada tentativa');
     assert.ok(qualidades.slice(primeiraReducao).every(qualidade => qualidade === RelatoCaptura.QUALIDADES.at(-1)), 'na largura reduzida, fica a qualidade mais baixa');
     assert.ok(larguras.at(-1) < 3840, 'a janela grande foi reduzida');
@@ -65,7 +72,8 @@ function codificadorFalso(tamanhoDe) {
     });
 
     assert.deepStrictEqual(await pedir({ id: ID, url: PAINEL, tab: { id: 4, windowId: 9, active: true } }), { ok: true, imagem: 'data:image/jpeg;base64,QUJD' });
-    assert.deepStrictEqual(chamadas, [[9, { format: 'jpeg', quality: RelatoCaptura.QUALIDADES[0] * 100 }]], 'captura a aba visível da janela do Painel, já na primeira qualidade');
+    assert.deepStrictEqual(chamadas, [[9, { format: 'jpeg', quality: RelatoCaptura.QUALIDADE_DA_CAPTURA * 100 }]], 'captura a aba visível da janela do Painel, já em JPEG');
+    assert.ok(RelatoCaptura.QUALIDADES.every(qualidade => qualidade < RelatoCaptura.QUALIDADE_DA_CAPTURA), 'a captura acima do teto só é recodificada numa qualidade menor que a dela');
 
     assert.deepStrictEqual(await pedir({ id: ID, url: `chrome-extension://${ID}/popup/popup.html` }), { ok: false }, 'o popup não leva captura');
     assert.deepStrictEqual(await pedir({ id: ID, url: 'https://www.youtube.com/watch?v=1', tab: { id: 5, windowId: 9, active: true } }), { ok: false }, 'uma página de site não é capturada por aqui');
