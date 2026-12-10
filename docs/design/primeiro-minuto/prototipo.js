@@ -286,6 +286,7 @@
     const passos = VARIANTES[estado.variante];
     estado.passo = Math.max(0, Math.min(estado.passo, passos.length - 1));
     palco.innerHTML = passos[estado.passo]();
+    palco.classList.toggle('sem-animar', semAnimar);
     if (semAnimar) {
       // depois de um ajuste o Cartão já está feito: troca o texto sem refazer a entrada
       palco.querySelectorAll('.cartao--fazendo').forEach((el) => el.classList.remove('cartao--fazendo'));

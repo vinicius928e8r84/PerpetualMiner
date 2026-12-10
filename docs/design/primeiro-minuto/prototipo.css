@@ -202,6 +202,7 @@ body {
 .andamento--pronto { color: var(--veio-success); }
 
 .depois { animation: chegar .45s var(--veio-curva-saida) both; animation-delay: var(--quando, 0s); }
+.sem-animar :is(.fala, .depois, .ao-lado, .ilha) { animation: none; }
 .acoes { display: flex; flex-wrap: wrap; gap: 8px; }
 .adivinhou { margin: 0; color: var(--veio-muted); font-size: var(--veio-tam-apoio); }
 .pedidos { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
