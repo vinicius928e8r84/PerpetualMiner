@@ -3,7 +3,8 @@
 const { test, expect } = require('../fixtures');
 const { estadoFinal } = require('../estado-final');
 const { leituraDoVocabulario } = require('../leitura-do-vocabulario');
-const { quebrarALeituraDoServiceWorker } = require('../apoio-da-leitura-do-popup');
+const { quebrarALeituraDoServiceWorker, controlesSemNome } = require('../apoio-da-leitura-do-popup');
+const { aparenciaDoFocoDoPopup, aparenciaDosControlesDoPopupSemFoco } = require('../apoio-do-foco');
 
 const POPUP = 'popup/popup.html';
 const CHAVE = 'pm_relatos_guardados';
@@ -140,6 +141,23 @@ test.describe('Reportar no popup', () => {
     await expect(linhaDosGuardados(page)).toBeHidden();
     expect(relatosRecebidos(fakes).map(({ corpo: enviado }) => enviado.descricao)).toEqual(['primeiro guardado', 'segundo guardado']);
     await estadoFinal(extensao, { [CHAVE]: FILA_VAZIA });
+  });
+
+  test('o Reportar é a primeira parada do Tab, antes de Abrir painel, com o foco visível e nome para o leitor de tela', async ({ page, extensao }) => {
+    await abrirOPopup(page, extensao, guardar('um guardado'));
+    await expect(selo(page)).toHaveText('1');
+    expect(await controlesSemNome(page)).toEqual([]);
+
+    await page.getByRole('button', { name: 'Abrir painel' }).focus();
+    await page.keyboard.press('Shift+Tab');
+    const tentar = await aparenciaDoFocoDoPopup(page);
+    await page.keyboard.press('Shift+Tab');
+    const parada = await aparenciaDoFocoDoPopup(page);
+    await expect(reportar(page)).toBeFocused();
+    expect(tentar.nome).toBe('Tentar agora');
+    const [semFoco] = await aparenciaDosControlesDoPopupSemFoco(page, [parada.nome]);
+    expect(parada.visual).not.toBe(semFoco);
+    await estadoFinal(extensao, { [CHAVE]: { relatos: [{ id: 'guardado-0' }] } });
   });
 
   test('sem rede o relato do popup fica guardado: aviso, selo 1 e "1 relato guardado"', async ({ page, extensao, fakes }) => {

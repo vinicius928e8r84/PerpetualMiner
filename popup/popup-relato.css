@@ -52,12 +52,9 @@
   font-size: inherit;
 }
 
-.popup-relatos-guardados .veio-botao--link::before {
+#relatos-guardados-texto::after {
   content: '·';
-  display: inline-block;
   margin: 0 6px;
-  color: var(--veio-muted);
-  text-decoration: none;
 }
 
 .veio-scrim.relato-scrim {
