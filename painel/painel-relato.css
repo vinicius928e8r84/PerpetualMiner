@@ -32,6 +32,22 @@
   font-weight: 500;
 }
 
+/* Boas-vindas: o item com frase no pé da lista de passos. */
+.bv-lista .relato-fixo {
+  margin-top: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--veio-border);
+  border-radius: 0;
+}
+
+.bv-lista .relato-fixo svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0 2px;
+  color: var(--veio-accent-text);
+}
+
 .relato-selo {
   flex: none;
   min-width: 20px;

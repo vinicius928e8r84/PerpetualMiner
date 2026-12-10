@@ -403,4 +403,8 @@
   }
 
   document.addEventListener('DOMContentLoaded', iniciarBoasVindas);
+
+  raiz.BoasVindas = Object.freeze({
+    telaDaFrente: () => ({ numero: TELAS.indexOf(estado.tela), corpo: telas.get(estado.tela) }),
+  });
 })(globalThis.PerpetualMiner = globalThis.PerpetualMiner || {});

@@ -18,7 +18,7 @@
     "categoria": "status",
     "hoje": "(não existe)",
     "marca": "novo",
-    "nota": "Num passo opcional, o sobretítulo é um texto só. A lista usa: Boas-vindas · Minerar a primeira frase · Escolher o atalho de Minerar seleção · Entrar com Google · Ligar a Conexão com o Anki · Configurar a IA dos cartões · Ligar a mineração automática · Escolher o nível do cartão · Adicionar a chave do Gemini · Enviar o primeiro cartão · Tudo pronto (para o leitor de tela: “Passos da configuração”)."
+    "nota": "Num passo opcional, o sobretítulo é um texto só. A lista usa: Boas-vindas · Minerar a primeira frase · Escolher o atalho de Minerar seleção · Entrar com Google · Ligar a Conexão com o Anki · Configurar a IA dos cartões · Ligar a mineração automática · Escolher o nível do cartão · Adicionar a chave do Gemini · Enviar o primeiro cartão · Tudo pronto (para o leitor de tela: “Passos da configuração”). No pé da lista, embaixo de Reportar bug: “Travou num passo? Conte aqui.”, que abre a caixinha de relato (#978)."
   },
   "ONB-04": {
     "estado": "Botões do passo",
