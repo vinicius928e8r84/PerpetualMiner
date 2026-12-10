@@ -410,6 +410,7 @@
   "CFG-44.escolherOutro": "Escolher outro",
   "CFG-44.trocou": "O {modelo} saiu do ar. O Envio passou para o Automático.",
   "CFG-44.erro": "Não deu para ler os modelos da sua conta. Tente de novo.",
+  "CFG-47": "Esse atalho também é do {acao}, que fica com ele. Grave outro.",
   "BRG-01.ligada": "Conexão com o Anki: ligada",
   "BRG-01.desligada": "Conexão com o Anki: desligada",
   "BRG-02": "Conectando ao Anki…",

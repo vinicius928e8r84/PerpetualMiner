@@ -6,14 +6,14 @@
   const { ACOES } = Atalhos;
 
   const PARTE_DO_CATALOGO = { [ACOES.LEGENDA]: 'minerarLegenda', [ACOES.SELECAO]: 'minerarSelecao', [ACOES.REPORTAR]: 'reportar' };
-  const DE_MINERAR = [ACOES.LEGENDA, ACOES.SELECAO];
+  const nomeDaAcao = acao => textoDaVoz(`CFG-11.${PARTE_DO_CATALOGO[acao]}`);
 
   function ehOEscSozinho(evento) {
     const semModificador = !evento.altKey && !evento.ctrlKey && !evento.shiftKey && !evento.metaKey;
     return evento.type === 'keydown' && evento.key === 'Escape' && semModificador;
   }
 
-  function montarGravadorDeAtalhos(corpo, { prefixo, lugar = corpo, acoes = DE_MINERAR }) {
+  function montarGravadorDeAtalhos(corpo, { prefixo, lugar = corpo, acoes = Atalhos.DE_MINERAR }) {
     const estado = {
       atalhos: { ...Atalhos.ATALHOS_PADRAO },
       gravando: null,
@@ -80,12 +80,17 @@
         botao.classList.toggle('cfg-atalho__cancelar', gravando);
         botao.disabled = !!estado.gravando && !gravando;
 
-        const texto = estado.aviso?.acao === acao ? estado.aviso.texto : '';
+        const texto = estado.aviso?.acao === acao ? estado.aviso.texto : avisoDoAtalhoTomado(acao);
         aviso.hidden = !texto;
         aviso.textContent = texto;
       }
       restaurar.hidden = Atalhos.estaNoPadrao(estado.atalhos, acoes);
       restaurar.querySelector('button').disabled = !!estado.gravando;
+    }
+
+    function avisoDoAtalhoTomado(acao) {
+      const deMinerar = Atalhos.quemMineraComOAtalho(estado.atalhos, acao);
+      return deMinerar ? textoDaVoz('CFG-47', { acao: nomeDaAcao(deMinerar) }) : '';
     }
 
     function pilulaDeGravacao() {
@@ -137,7 +142,7 @@
 
       const outra = Object.values(ACOES).find(dela => dela !== acao && Atalhos.mesmoAtalho(novo, estado.atalhos[dela]));
       if (outra) {
-        estado.aviso = { acao, texto: textoDaVoz('CFG-19', { acao: textoDaVoz(`CFG-11.${PARTE_DO_CATALOGO[outra]}`) }) };
+        estado.aviso = { acao, texto: textoDaVoz('CFG-19', { acao: nomeDaAcao(outra) }) };
         desenhar();
         return;
       }
