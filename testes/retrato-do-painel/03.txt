@@ -68,6 +68,7 @@
   <script src="painel-envio-estado.js">
   <script src="painel-boas-vindas-envio.js">
   <script src="painel-boas-vindas.js">
+  <script src="painel-boas-vindas-relato.js">
   <script src="painel-lembrete.js">
   <script src="painel-chave.js">
   <script src="painel-ia-chatgpt.js">
