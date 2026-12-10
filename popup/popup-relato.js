@@ -9,6 +9,7 @@
   const porId = id => document.getElementById(id);
   const gravado = RelatoGravado.criar(chrome.storage.local);
   const IDIOMAS_DOS_QUADROS = ['en', 'ru'];
+  const POR_SITE_SEM_SUPORTE = 'site-sem-suporte';
 
   function ambienteDoPopup() {
     return {
@@ -58,11 +59,11 @@
     };
   }
 
-  async function montarORelato(descricao, popup) {
+  async function montarORelato(descricao, popup, video) {
     return RelatoMontagem.montar({
       instalacao: await gravado.instalacao(),
       descricao,
-      origem: { tela: 'popup', por: 'lugar-fixo' },
+      origem: { tela: 'popup', por: video ? POR_SITE_SEM_SUPORTE : 'lugar-fixo' },
       ambiente: ambienteDoPopup(),
       fontes: {
         armazenamento: await chrome.storage.local.get(RelatoMontagem.CHAVES_DO_ARMAZENAMENTO),
@@ -70,6 +71,7 @@
         log: await LogRecenteDoContexto.ler(),
       },
       popup,
+      video,
       agora: Date.now(),
     });
   }
@@ -96,23 +98,50 @@
     }
   }
 
-  async function enviar(descricao, popup) {
+  async function enviar(descricao, popup, video) {
     try {
-      const resposta = await pedirAoFundo({ type: MENSAGEM.ENVIAR, relato: await montarORelato(descricao, popup) });
+      const resposta = await pedirAoFundo({ type: MENSAGEM.ENVIAR, relato: await montarORelato(descricao, popup, video) });
       avisarDoResultado(resposta?.desfecho ?? { resultado: RESULTADO.INDISPONIVEL });
     } catch {
       avisarDoResultado({ resultado: RESULTADO.INDISPONIVEL });
     }
   }
 
-  async function abrir() {
+  async function abrir({ video = null } = {}) {
     const popup = oQueOPopupMostra();
     CaixinhaDeRelato.abrir({
-      textos: CaixinhaDeRelato.textosDaVoz(textoDaVoz),
+      textos: video ? CaixinhaDeRelato.textosDoSiteSemSuporte(textoDaVoz) : CaixinhaDeRelato.textosDaVoz(textoDaVoz),
       consentido: await gravado.consentiu(),
       aoConsentir: () => gravado.consentir(),
-      aoEnviar: descricao => enviar(descricao, popup),
+      aoEnviar: descricao => enviar(descricao, popup, video),
     });
+  }
+
+  async function siteSemSuporteDaAba() {
+    try {
+      const [aba] = await chrome.tabs.query({ active: true, currentWindow: true });
+      if (!aba?.id) return null;
+      const resposta = await chrome.tabs.sendMessage(aba.id, { type: 'SITE_SEM_SUPORTE' });
+      return resposta?.semSuporte === true ? resposta : null;
+    } catch {
+      return null;
+    }
+  }
+
+  async function avisarDoSiteSemSuporte() {
+    const resposta = await siteSemSuporteDaAba();
+    if (!resposta) return;
+    const aviso = Veio.montarAviso({
+      abertura: textoDaVoz('REL-07.aviso'),
+      texto: textoDaVoz('REL-07.apoio'),
+      icone: 'info',
+      tom: 'info',
+      acao: { rotulo: textoDaVoz('REL-07.enviar'), aoUsar: () => abrir({ video: resposta.video }) },
+      fechavel: false,
+    });
+    aviso.id = 'sem-suporte';
+    porId('relato-abrir').hidden = true;
+    document.querySelector('.popup-corpo').prepend(aviso);
   }
 
   let guardados = 0;
@@ -141,11 +170,12 @@
   function iniciar() {
     const botao = porId('relato-abrir');
     botao.prepend(Veio.iconeVeio('relato'), textoDaVoz('REL-06.reportar'));
-    botao.addEventListener('click', abrir);
+    botao.addEventListener('click', () => abrir());
     const tentarAgora = porId('relatos-tentar-agora');
     tentarAgora.textContent = textoDaVoz('REL-05.tentarAgora');
     tentarAgora.addEventListener('click', () => pedirAoFundo({ type: MENSAGEM.TENTAR_AGORA }));
     acompanharAFila();
+    avisarDoSiteSemSuporte();
   }
 
   document.addEventListener('DOMContentLoaded', iniciar);

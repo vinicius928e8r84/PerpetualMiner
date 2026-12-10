@@ -60,6 +60,7 @@ Each feature file starts with an H1 and one paragraph of user-visible behavior, 
 - [Reportar bug in the Painel](./relato-do-painel.md): the fixed item in the sidebar, the box, the one-time consent, the closed relato and the notice after sending; the same box from the Boas-vindas step list and the top of Minerar de uma foto.
 - [Reportar in the popup](./relato-do-popup.md): Reportar in the header, the box inside the popup, the relato with the tile state and no capture, the seal and Tentar agora.
 - [Reportar no vídeo](./relato-do-video.md): the circle above the mine button, Frase errada? Reportar, the Reportar in failure notices and the box inside the player.
+- [Site sem suporte](./site-sem-suporte.md): the circle with the amber dot in place of the mine button when the caption search ends with no source, the box Enviar como bug and the popup notice.
 
 ## Other surfaces (not driven through the browser)
 

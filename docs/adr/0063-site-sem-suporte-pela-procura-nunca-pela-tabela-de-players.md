@@ -1,0 +1,11 @@
+# Site sem suporte pela procura de legenda, nunca pela tabela de players
+
+Uma página com vídeo onde a extensão não acha legenda ganha o círculo com o ponto âmbar no lugar do botão de minerar ("Site sem suporte · Enviar como bug") e o aviso no topo do popup ("Este site ainda não tem suporte."), como pede a spec #970.
+
+**A regra.** Quem decide é a procura (`lib/procura-da-legenda.js`), nunca a tabela de players de `lib/legenda-da-pagina.js`. A procura usa os mesmos três leitores da mineração (a tabela, a faixa nativa, a leitura visual) e termina sem fonte de um de dois jeitos: uma tentativa de minerar que não acha legenda, ou 60 s de vídeo tocando (o vídeo parado não conta) com a leitura a cada 3 s sem achar nada. Até lá o botão normal fica. Uma `<track>` em modo `showing` conta como fonte achada, mesmo entre duas falas. Qualquer legenda achada, a qualquer momento, volta o botão normal, e a página não fica mais sem suporte. O Alt+S continua tentando minerar e dizendo MIN-04.
+
+**O relato.** O clique no círculo, ou o "Enviar como bug" do aviso no popup, abre a caixinha com o título "Enviar como bug" e a descrição começando por "Site sem suporte.". O relato vai com `por: site-sem-suporte`; a parte pública leva `leitor: nenhum` e `tentado` (se a tabela tinha leitor para o site, se havia `<track>`, quantos candidatos a leitura visual viu); o endereço limpo fica na parte privada (ADR 0061). O popup pergunta à aba ativa (`SITE_SEM_SUPORTE`) e só mostra o aviso quando o content script responde que a procura terminou sem fonte; nessa tela o Reportar do cabeçalho some.
+
+**Opções descartadas.** Um site da tabela (YouTube, Netflix…) nunca ficar sem suporte: a tabela diz onde a legenda costuma estar, não que ela existe; com a legenda desligada o círculo aparece, e ligar a legenda devolve o botão em poucos segundos. Esconder o botão logo que a página abre sem legenda: o vídeo ainda não começou e a legenda pode vir depois. Usar o leitor da mineração automática (a cada 700 ms): ele só roda com a mineração automática ligada e lê para minerar, não para decidir o botão.
+
+**Custo aceito.** Um site da tabela com a legenda desligada e o vídeo tocando 60 s mostra o círculo até a legenda ser ligada. A leitura a cada 3 s custa uma leitura de legenda por quadro até a primeira legenda achada.
