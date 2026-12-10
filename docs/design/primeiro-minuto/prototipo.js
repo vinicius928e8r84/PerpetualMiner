@@ -94,10 +94,11 @@
     </section>`;
   }
 
-  // O Cartão. `fazendo` faz cada parte chegar na sua vez (0,2 s a 3 s); `pronto` dá o brilho do acerto.
-  function cartao({ fazendo = false, pronto = false, espera = 0 } = {}) {
+  // O Cartão. `fazendo` faz cada parte chegar na sua vez (0,2 s a 3 s), ou todas juntas no fim
+  // com `deUmaVez`; `pronto` dá o brilho do acerto.
+  function cartao({ fazendo = false, pronto = false, espera = 0, deUmaVez = false } = {}) {
     const c = CARTOES[estado.termo];
-    const quando = (s) => (fazendo ? `style="--quando:${s}s"` : '');
+    const quando = (s) => (fazendo ? `style="--quando:${deUmaVez ? 3.4 : s}s"` : '');
     const classes = ['cartao', fazendo ? 'cartao--fazendo' : '', pronto ? 'cartao--pronto' : ''].join(' ');
     const foto = estado.semFoto ? '' : `<div class="cartao__foto parte" ${quando(1.9)}>${c.foto()}</div>`;
     return `<article class="${classes}" style="--espera:${espera}s" aria-label="Cartão: ${c.termo}">
@@ -115,15 +116,17 @@
   }
 
   // A linha que conta o que a IA está fazendo; os textos trocam por relógio (ver `aoMostrar`).
-  function andamento() {
-    return `<div class="andamento" data-andamento aria-live="polite">${MARCA}<span>Lendo a frase…</span></div>`;
+  function andamento({ contaAsEtapas = true } = {}) {
+    const comeco = contaAsEtapas ? 'Lendo a frase…' : 'Fazendo o seu cartão…';
+    return `<div class="andamento" data-andamento="${contaAsEtapas ? 'etapas' : 'curto'}" aria-live="polite">${MARCA}<span>${comeco}</span></div>`;
   }
 
   function animarAndamento() {
     const linha = palco.querySelector('[data-andamento]');
     if (!linha) return;
     const texto = linha.querySelector('span');
-    const falas = [[1000, 'Explicando a palavra…'], [1900, 'Achando uma foto…'], [2800, 'Gravando a voz…']];
+    const etapas = [[1000, 'Explicando a palavra…'], [1900, 'Achando uma foto…'], [2800, 'Gravando a voz…']];
+    const falas = linha.dataset.andamento === 'etapas' ? etapas : [];
     falas.forEach(([ms, fala]) => relogios.push(setTimeout(() => { texto.textContent = fala; }, ms)));
     relogios.push(setTimeout(() => {
       texto.textContent = 'Seu primeiro cartão está pronto';
@@ -266,8 +269,8 @@
     () => janela('Vídeo de teste', 'video-de-teste.example/watch', '0:28', video({
       parado: true,
       extra: `<aside class="ao-lado">
-        ${andamento()}
-        ${cartao({ fazendo: true, pronto: true, espera: 3.4 })}
+        ${andamento({ contaAsEtapas: false })}
+        ${cartao({ fazendo: true, pronto: true, espera: 3.4, deUmaVez: true })}
         <div class="depois acoes" style="--quando:3.6s">
           <button type="button" class="veio-botao veio-botao--primario" data-ir="4">Guardar e continuar o vídeo</button>
         </div>
