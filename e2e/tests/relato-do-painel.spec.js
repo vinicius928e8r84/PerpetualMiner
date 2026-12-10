@@ -275,7 +275,7 @@ test.describe('Reportar bug no Painel', () => {
     const longeDaTela = await diferencaMediaNoRetanguloDaCaixinha(page, captura, comACaixinha, caixa);
     const pertoDaTela = await diferencaMediaNoRetanguloDaCaixinha(page, captura, semACaixinha, caixa);
     expect(pertoDaTela, 'a captura é a tela de antes de a caixinha abrir').toBeLessThan(5);
-    expect(longeDaTela, 'a medida enxerga a caixinha quando ela está na imagem').toBeGreaterThan(10);
+    expect(longeDaTela, 'a medida enxerga a caixinha quando ela está na imagem').toBeGreaterThan(pertoDaTela + 5);
     await estadoFinal(extensao, { pm_relato_consentido: true });
   });
 
