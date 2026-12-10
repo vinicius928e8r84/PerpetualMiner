@@ -131,28 +131,34 @@ async function noVideo(context, paginas, worker) {
   return page;
 }
 
+async function campoRecebeAltRInteiro(page, nome) {
+  await page.evaluate(() => {
+    window.__teclas = [];
+    document.querySelector('#campo').addEventListener('keydown', evento => window.__teclas.push({ codigo: evento.code, impedida: evento.defaultPrevented }));
+  });
+  await page.locator('#campo').focus();
+  await nenhumaCaixinhaDepoisDe(page, () => page.keyboard.press('Alt+KeyR'));
+  assert.deepStrictEqual(await page.evaluate(() => window.__teclas.filter(t => t.codigo === 'KeyR')), [{ codigo: 'KeyR', impedida: false }], `o campo ${nome} recebe Alt+R inteiro`);
+  passo(`num campo de texto do site ${nome}, Alt+R chega ao site e não abre nada`);
+}
+
+async function foraDoCampoSemVideo(page) {
+  await page.evaluate(() => {
+    window.__impedida = null;
+    window.addEventListener('keydown', evento => { if (evento.code === 'KeyR') window.__impedida = evento.defaultPrevented; });
+  });
+  await nenhumaCaixinhaDepoisDe(page, () => apertarNoCorpo(page, 'Alt+KeyR'));
+  assert.strictEqual(await page.evaluate(() => window.__impedida), false, 'na página sem vídeo a tecla não é impedida');
+  passo('na página sem vídeo e sem nada da extensão aberto, Alt+R fora de campo também chega ao site');
+}
+
 async function naoEngoleNoCampo(context, paginas, player) {
-  for (const [nome, page] of [['ao lado do vídeo', player], ['na página sem vídeo', await context.newPage()]]) {
-    if (page !== player) await page.goto(paginas.url('/sem-video.html'));
-    await page.evaluate(() => {
-      window.__teclas = [];
-      document.querySelector('#campo').addEventListener('keydown', evento => window.__teclas.push({ codigo: evento.code, impedida: evento.defaultPrevented }));
-    });
-    await page.locator('#campo').focus();
-    await nenhumaCaixinhaDepoisDe(page, () => page.keyboard.press('Alt+KeyR'));
-    assert.deepStrictEqual(await page.evaluate(() => window.__teclas.filter(t => t.codigo === 'KeyR')), [{ codigo: 'KeyR', impedida: false }], `o campo ${nome} recebe Alt+R inteiro`);
-    passo(`num campo de texto do site ${nome}, Alt+R chega ao site e não abre nada`);
-    if (page !== player) {
-      await page.evaluate(() => {
-        window.__impedida = null;
-        window.addEventListener('keydown', evento => { if (evento.code === 'KeyR') window.__impedida = evento.defaultPrevented; });
-      });
-      await nenhumaCaixinhaDepoisDe(page, () => apertarNoCorpo(page, 'Alt+KeyR'));
-      assert.strictEqual(await page.evaluate(() => window.__impedida), false, 'na página sem vídeo a tecla não é impedida');
-      passo('na página sem vídeo e sem nada da extensão aberto, Alt+R fora de campo também chega ao site');
-      await page.close();
-    }
-  }
+  await campoRecebeAltRInteiro(player, 'ao lado do vídeo');
+  const semVideo = await context.newPage();
+  await semVideo.goto(paginas.url('/sem-video.html'));
+  await campoRecebeAltRInteiro(semVideo, 'na página sem vídeo');
+  await foraDoCampoSemVideo(semVideo);
+  await semVideo.close();
 }
 
 async function noPainelENaBoasVindas(context, extensao, worker) {
@@ -230,6 +236,32 @@ async function emConfiguracoes(context, extensao, paginas, lerStorage) {
   await page.close();
 }
 
+async function comMinerarLegendaJaEmAltR(context, extensao, paginas, storage) {
+  const altR = { type: 'keyboard', button: null, code: 'KeyR', altKey: true, ctrlKey: false, shiftKey: false, label: 'Alt+R' };
+  await storage.gravar({ pm_atalho_legenda: altR });
+  const frasesGuardadas = async () => (await storage.ler('frases')) ?? [];
+  const antes = (await frasesGuardadas()).length;
+  const player = await abrirOPlayer(context, paginas);
+  await nenhumaCaixinhaDepoisDe(player, () => apertarNoCorpo(player, 'Alt+KeyR'));
+  for (let i = 0; i < 30 && (await frasesGuardadas()).length === antes; i += 1) await esperar(100);
+  const frases = await frasesGuardadas();
+  assert.strictEqual(frases.length, antes + 1, 'Alt+R minerou uma frase');
+  assert.ok(frases.some(frase => frase.texto === LEGENDA), 'a frase minerada é a legenda do player');
+  await foto(player, '8-legenda-em-alt-r-minera.png');
+  await player.close();
+  passo('com Minerar legenda já gravado em Alt+R, Alt+R no player minera a legenda e não abre a caixinha');
+
+  const page = await context.newPage();
+  await page.goto(`${extensao}/painel/painel.html#configuracoes/atalhos`);
+  const aviso = page.locator('#cfg-atalhos').getByRole('group', { name: 'Reportar' }).getByRole('alert');
+  await aviso.waitFor();
+  assert.strictEqual(await aviso.textContent(), 'Esse atalho também é do Minerar legenda, que fica com ele. Grave outro.');
+  await foto(page, '9-configuracoes-avisa-o-reportar-tomado.png');
+  await page.close();
+  passo('Configurações > Atalhos avisa na linha Reportar: "Esse atalho também é do Minerar legenda, que fica com ele. Grave outro."');
+  await storage.gravar({ pm_atalho_legenda: { ...altR, code: 'KeyS', label: 'Alt+S' } });
+}
+
 async function semAltREscrito(context, extensao, paginas) {
   const page = await context.newPage();
   const telas = [
@@ -262,6 +294,7 @@ async function conduzir() {
     const sw = context.serviceWorkers()[0] || await context.waitForEvent('serviceworker');
     const extensao = `chrome-extension://${new URL(sw.url()).host}`;
     const lerStorage = chave => sw.evaluate(nome => chrome.storage.local.get(nome).then(dados => dados[nome]), chave);
+    const storage = { ler: lerStorage, gravar: dados => sw.evaluate(novos => chrome.storage.local.set(novos), dados) };
     await sw.evaluate(() => chrome.storage.local.set({ pm_relato_consentido: true }));
     console.log(`extensão: ${extensao}`);
 
@@ -270,6 +303,7 @@ async function conduzir() {
     await player.close();
     await noPainelENaBoasVindas(context, extensao, worker);
     await emConfiguracoes(context, extensao, paginas, lerStorage);
+    await comMinerarLegendaJaEmAltR(context, extensao, paginas, storage);
     await semAltREscrito(context, extensao, paginas);
     console.log(`evidências em ${process.env.EVIDENCIAS}`);
   } finally {

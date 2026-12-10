@@ -9,6 +9,7 @@ Configurações › Atalhos is where a person records the key combination (or an
 - `atalhos-duplicate` a shortcut already used by another action is refused with `Esse atalho já é do Minerar legenda. Grave outro.` (or `… do Reportar.`, danger colour); recording goes on and nothing is stored until a free combination is pressed.
 - `atalhos-restore` **Restaurar atalhos padrão** appears only when something is off the default (`Padrão: Minerar legenda em Alt+S, Minerar seleção sem atalho, Reportar em Alt+R.`), stores legenda Alt+S, selection none and `pm_atalho_reportar` Alt+R at once, with no confirm, modal or toast, and keeps the focus on the first row's button.
 - `atalhos-reportar` the Reportar row (`pm_atalho_reportar`) applies at once in the Painel and in an open player; `Alt+R` is written nowhere else (not in the Boas-vindas, the popup, the overlay or Minerar de uma foto), and the Boas-vindas shortcut step records only the two mining rows.
+- `atalhos-reportar-tomado` when Minerar legenda or Minerar seleção already holds the Reportar key (recorded before Reportar existed), the mining shortcut keeps it: the key mines and no box opens, in the video or in the Painel; the Reportar row says `Esse atalho também é do Minerar legenda, que fica com ele. Grave outro.` (CFG-47, danger colour) until another key is recorded for it.
 - `atalhos-effect` a new combination mines in an already open player without reloading; the old default stops mining; with no caption shortcut, Alt+S does not mine; a recorded selection shortcut mines the selected text.
 
 ## How to get to it (user POV)
@@ -22,7 +23,7 @@ Preconditions: `doctor.sh` green. Recording is driven by real key presses (`page
 
 - **Card and recording.** `drive.sh atalhos configuracoes-atalhos.spec`. `-g "aberto, o card mostra"`: `Alt+S` and `Sem atalho` with the dashed class, no Restaurar. `-g "gravar Ctrl\+Shift\+K"`: after recording, the row says `Ctrl+Shift+K`, `pm_atalho_legenda` matches `{ type: 'keyboard', code: 'KeyK', ctrlKey: true, shiftKey: true, altKey: false }`, and in an open player Alt+S mines nothing while Ctrl+Shift+K saves the caption.
 - **Refused and restore.** `-g "um atalho repetido é recusado"` (stored shortcuts stay `{}` until `Alt+D`), `-g "Restaurar atalhos padrão só aparece"` (`pm_atalho` null, `pm_atalho_legenda` Alt+S, zero `confirm()` calls).
-- **Reportar.** `drive.sh atalhos relato-atalho.spec` (`-g "Configurações > Atalhos"`: the row, recording `Ctrl+Shift+B`, the conflict both ways, restore; `-g "só aparece escrito"`: the text search across the screens).
+- **Reportar.** `drive.sh atalhos relato-atalho.spec` (`-g "Configurações > Atalhos"`: the row, recording `Ctrl+Shift+B`, the conflict both ways, restore; `-g "fica com a tecla"`: a mining shortcut already on Alt+R; `-g "só aparece escrito"`: the text search across the screens).
 - **Edges.** `-g "Esc sem modificador"`, `-g "uma tecla sem Ctrl"`, `-g "sair do card cancela"`, `-g "clique esquerdo e direito"`, `-g "botão voltar"`, `-g "pelo teclado"`, `-g "o leitor de tela ouve"`, and the reduced-motion pairs (`-g "movimento reduzido"`).
 
 ## Gotchas
