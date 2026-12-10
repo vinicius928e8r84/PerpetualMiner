@@ -27,7 +27,7 @@
         },
         "ia": { "modo": "chave-da-openai", "geminiConfigurado": true },
         "conta": { "entrou": true, "sync": { "estado": "parcial", "codigo": "quota" } },
-        "atalhos": { "legenda": "Alt+S", "selecao": null },
+        "atalhos": { "legenda": "Alt+S", "selecao": null, "reportar": "Alt+R" },
         "trilha": [
           { "ha": 42, "tipo": "tela", "codigo": "painel/frases" },
           { "ha": 8, "tipo": "acao", "codigo": "MINERAR", "resultado": "falhou" },
