@@ -58,7 +58,7 @@
     };
   }
 
-  async function montarORelato(descricao, popup) {
+  async function montarORelato(descricao, popup, anexos) {
     return RelatoMontagem.montar({
       instalacao: await gravado.instalacao(),
       descricao,
@@ -70,6 +70,7 @@
         log: await LogRecenteDoContexto.ler(),
       },
       popup,
+      anexos,
       agora: Date.now(),
     });
   }
@@ -96,9 +97,9 @@
     }
   }
 
-  async function enviar(descricao, popup) {
+  async function enviar(descricao, popup, anexos) {
     try {
-      const resposta = await pedirAoFundo({ type: MENSAGEM.ENVIAR, relato: await montarORelato(descricao, popup) });
+      const resposta = await pedirAoFundo({ type: MENSAGEM.ENVIAR, relato: await montarORelato(descricao, popup, anexos) });
       avisarDoResultado(resposta?.desfecho ?? { resultado: RESULTADO.INDISPONIVEL });
     } catch {
       avisarDoResultado({ resultado: RESULTADO.INDISPONIVEL });
@@ -111,7 +112,7 @@
       textos: CaixinhaDeRelato.textosDaVoz(textoDaVoz),
       consentido: await gravado.consentiu(),
       aoConsentir: () => gravado.consentir(),
-      aoEnviar: descricao => enviar(descricao, popup),
+      aoEnviar: (descricao, anexos) => enviar(descricao, popup, anexos),
     });
   }
 
