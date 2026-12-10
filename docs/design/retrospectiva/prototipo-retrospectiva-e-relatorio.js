@@ -29,39 +29,6 @@ document.addEventListener('click', (e) => {
   if (b) avisar(b.dataset.finge);
 });
 
-/* ---------- o ano dia a dia (determinístico) ---------- */
-function gerarAno() {
-  let s = 20261055;
-  const sorte = () => (s = (s * 1664525 + 1013904223) % 4294967296) / 4294967296;
-  const dias = [];
-  for (let m = 0; m < 12; m++) {
-    const nDias = new Date(D.ano, m + 1, 0).getDate();
-    for (let d = 1; d <= nDias; d++) dias.push({ m, d, nota: sorte() * D.meses[m] });
-  }
-  // Dias com mineração por mês (somam D.diasAtivos). A maior sequência do perfil de teste é de 1 a 23 de
-  // novembro, e a primeira Frase é de 3 de janeiro.
-  const cota = [5, 7, 8, 9, 11, 10, 13, 15, 13, 16, 25, 10];
-  const naSequencia = (x) => x.m === 10 && x.d <= 23;
-  const fixo = (x) => naSequencia(x) || (x.m === 0 && x.d === 3);
-  const vetado = (x) => (x.m === 9 && x.d === 31) || (x.m === 10 && x.d === 24) || (x.m === 0 && x.d < 3);
-  const ativos = new Set(dias.filter(fixo));
-  cota.forEach((n, m) => {
-    const doMes = dias.filter((x) => x.m === m);
-    const livres = doMes.filter((x) => !fixo(x) && !vetado(x)).sort((a, b) => b.nota - a.nota);
-    livres.slice(0, n - doMes.filter(fixo).length).forEach((x) => ativos.add(x));
-  });
-  let maior = 0, atual = 0;
-  for (const x of dias) {
-    x.ativo = ativos.has(x);
-    const teto = D.meses[x.m];
-    x.nivel = !x.ativo ? 0 : 1 + Math.min(3, Math.floor(x.nota / teto * 4));
-    if (naSequencia(x)) x.nivel = Math.max(2, x.nivel);
-    if (x.m === 10 && x.d === 14) x.nivel = 4;
-    atual = x.ativo ? atual + 1 : 0;
-    maior = Math.max(maior, atual);
-  }
-  return { dias, sequencia: maior };
-}
 const ANO = gerarAno();
 const melhorMes = D.meses.indexOf(Math.max(...D.meses));
 
@@ -115,7 +82,7 @@ function montarQuadros() {
 
 /* ---------- Retrospectiva B ---------- */
 function montarPoster() {
-  const inicio = (new Date(D.ano, 0, 1).getDay() + 6) % 7; // segunda em cima
+  const inicio = (new Date(D.ano, 0, 1).getDay() + 6) % 7;
   const celulas = '<i class="v"></i>'.repeat(inicio) + ANO.dias.map((x) => `<i class="n${x.nivel}" title="${x.d} ${D.nomesDosMeses[x.m]}"></i>`).join('');
   $('#poster').innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;--corte:var(--veio-surface)">${marca()}<span class="legenda">A lavra de ${D.ano} · perfil de teste</span></div>
@@ -141,10 +108,8 @@ function montarCorte() {
   const esquerda = meia.map((w, i) => `${(meio - w).toFixed(1)},${yDe(i)}`);
   const direita = meia.map((w, i) => `${(meio + w).toFixed(1)},${yDe(i)}`).reverse();
   const forma = [`${meio - 6},${topo}`, ...esquerda, `${meio - 14},${A - 8}`, `${meio + 14},${A - 8}`, ...direita, `${meio + 6},${topo}`].join(' ');
-  let soma = 0;
   const marcos = { 2: '100ª Frase', 6: '500ª Frase', 10: '1.000ª Frase' };
   const linhas = D.meses.map((n, i) => {
-    soma += n;
     const y = yDe(i);
     const marco = marcos[i]
       ? `<rect x="${meio - 7}" y="${y - 7}" width="14" height="14" rx="2" transform="rotate(45 ${meio} ${y})" fill="var(--veio-bg)" stroke="var(--veio-accent)" stroke-width="2.5"/>
@@ -220,7 +185,6 @@ function abrir(id) {
   document.querySelectorAll('.tela').forEach((t) => t.classList.toggle('ativa', t.id === id));
   document.querySelectorAll('.proto-aba[data-tela]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tela === id)));
   if (location.hash.slice(1) !== id) history.replaceState(null, '', '#' + id);
-  // Refaz a tela ao abrir, para as animações de entrada tocarem de novo.
   if (id === 'retro-a') { if (mostrarQuadro) mostrarQuadro(0); else montarQuadros(); }
   if (id === 'retro-b') montarPoster();
   if (id === 'retro-c') montarCorte();

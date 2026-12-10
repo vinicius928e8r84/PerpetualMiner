@@ -32,3 +32,56 @@ const RESPOSTAS_FIXAS = {
   'Qual foi meu melhor dia?': 'Quinta, 3 de dezembro: <b>11</b> Frases, todas de inglês, num vídeo só.',
 };
 
+
+const COTA_DE_DIAS_POR_MES = [5, 7, 8, 9, 11, 10, 13, 15, 13, 16, 25, 10];
+const chaveDoDia = (dia) => `${dia.m}-${dia.d}`;
+const DIAS_DA_MAIOR_SEQUENCIA = new Set(Array.from({ length: 23 }, (_, i) => `10-${i + 1}`));
+const DIAS_COM_MINERACAO_CERTA = new Set([...DIAS_DA_MAIOR_SEQUENCIA, '0-3']);
+const DIAS_SEM_MINERACAO = new Set(['0-1', '0-2', '9-31', '10-24']);
+const MELHOR_DIA = '10-14';
+
+function sorteadorFixo(semente) {
+  let s = semente;
+  return () => (s = (s * 1664525 + 1013904223) % 4294967296) / 4294967296;
+}
+
+function diasDoAno() {
+  const sorte = sorteadorFixo(20261055);
+  return D.meses.flatMap((_, m) => {
+    const quantos = new Date(D.ano, m + 1, 0).getDate();
+    return Array.from({ length: quantos }, (__, i) => ({ m, d: i + 1, nota: sorte(), brilho: sorte() }));
+  });
+}
+
+function diasComMineracaoDoMes(diasDoMes, cota) {
+  const certos = diasDoMes.filter((dia) => DIAS_COM_MINERACAO_CERTA.has(chaveDoDia(dia)));
+  const livres = diasDoMes
+    .filter((dia) => !DIAS_COM_MINERACAO_CERTA.has(chaveDoDia(dia)))
+    .filter((dia) => !DIAS_SEM_MINERACAO.has(chaveDoDia(dia)))
+    .sort((a, b) => b.nota - a.nota);
+  return [...certos, ...livres.slice(0, cota - certos.length)];
+}
+
+function nivelDoDia(dia, minerou) {
+  if (!minerou) return 0;
+  if (chaveDoDia(dia) === MELHOR_DIA) return 4;
+  const nivel = 1 + Math.floor(dia.brilho * 4);
+  return DIAS_DA_MAIOR_SEQUENCIA.has(chaveDoDia(dia)) ? Math.max(2, nivel) : nivel;
+}
+
+function maiorSequencia(dias) {
+  let maior = 0;
+  let atual = 0;
+  for (const dia of dias) {
+    atual = dia.nivel ? atual + 1 : 0;
+    maior = Math.max(maior, atual);
+  }
+  return maior;
+}
+
+function gerarAno() {
+  const dias = diasDoAno();
+  const comMineracao = new Set(COTA_DE_DIAS_POR_MES.flatMap((cota, m) => diasComMineracaoDoMes(dias.filter((dia) => dia.m === m), cota)));
+  dias.forEach((dia) => { dia.nivel = nivelDoDia(dia, comMineracao.has(dia)); });
+  return { dias, sequencia: maiorSequencia(dias) };
+}
