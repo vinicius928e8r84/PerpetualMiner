@@ -16,6 +16,7 @@
   <script src="/lib/som-do-quiz.js">
   <script src="/veio/componentes.js">
   <script src="/veio/caixinha-de-relato.js">
+  <script src="/veio/reportar-no-aviso.js">
   <script src="/lib/idioma.js">
   <script src="/lib/mineracao.js">
   <script src="/lib/txt-de-frases.js">

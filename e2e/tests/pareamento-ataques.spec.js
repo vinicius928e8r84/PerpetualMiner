@@ -89,7 +89,7 @@ test.describe('quem pede código sem parar', () => {
 test.describe('uma Conexão de antes do pareamento', () => {
   test.use({ pareada: true });
 
-  test('o 404 no conferir dá o aviso de atualizar, sem botão, o ponto não fica verde e nada sai para ela além do conferir', async ({ page, extensao, fakes, conexaoDoTeste }) => {
+  test('o 404 no conferir dá o aviso de atualizar, sem ação além do Reportar, o ponto não fica verde e nada sai para ela além do conferir', async ({ page, extensao, fakes, conexaoDoTeste }) => {
     test.skip(Boolean(conexaoDoTeste), 'a Conexão real tem o pareamento');
     fakes.anki.pareamento.antigo();
     fakes.anki.definirAtualizacao({ ankiweb: 'com_versao_nova' });
@@ -98,7 +98,7 @@ test.describe('uma Conexão de antes do pareamento', () => {
     await expect(page.locator('#painel-conexao-versao')).toContainText('A Conexão com o Anki está desatualizada');
     await expect(faixa(page)).toHaveCount(0);
     await expect(ponto(page)).toHaveAttribute('data-estado', 'nao_confirmada');
-    await expect(page.locator('#painel-conexao-versao').getByRole('button')).toHaveCount(0);
+    await expect(page.locator('#painel-conexao-versao').getByRole('button')).toHaveText(['Reportar']);
     await estadoFinalEm('os pedidos que a Conexão antiga recebeu', () => [...new Set(fakes.anki.requisicoes.map(r => r.caminho))], ['/health']);
   });
 });
@@ -113,7 +113,7 @@ test.describe('uma Conexão de antes do pareamento, diante de quem nunca se pare
     await abrirPainel(page, extensao, '#anki/custos');
 
     await expect(page.locator('#painel-conexao-versao')).toContainText('A Conexão com o Anki está desatualizada');
-    await expect(page.locator('#painel-conexao-versao').getByRole('button')).toHaveCount(0);
+    await expect(page.locator('#painel-conexao-versao').getByRole('button')).toHaveText(['Reportar']);
     await expect(faixa(page)).toHaveCount(0);
     await expect(conectar(page)).toHaveCount(0);
     await estadoFinalEm('os pedidos de pareamento que a Conexão antiga recebeu', () => [...new Set(fakes.anki.pareamento.recebidos().map(r => r.caminho))], ['/pareamento/conferir']);

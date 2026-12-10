@@ -7,6 +7,7 @@
     detalhes: 'Detalhes',
   };
 
+  const SVG = 'http://www.w3.org/2000/svg';
   const DURACAO_MINIMA_DO_TOAST = 2600;
   const DURACAO_DO_TOAST_COM_LIGACAO = 9000;
 
@@ -68,7 +69,7 @@
     const desenho = DESENHOS[nome];
     if (!desenho) throw new Error(`Ícone fora da Base Veio: ${nome}`);
 
-    const svg = documento.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    const svg = documento.createElementNS(SVG, 'svg');
     svg.setAttribute('viewBox', '0 0 24 24');
     svg.setAttribute('fill', 'none');
     svg.setAttribute('stroke', 'currentColor');
@@ -113,6 +114,7 @@
     focar(botaoSeguro(dialogo) || dialogo);
 
     function aoTeclar(evento) {
+      if (scrim.closest('[inert]')) return;
       if (evento.key === 'Escape') {
         evento.preventDefault();
         fechar();
@@ -258,8 +260,7 @@
     let regiao = dentroDe.querySelector(':scope > .veio-toasts');
     if (regiao) return regiao;
 
-    regiao = dentroDe.ownerDocument.createElement('div');
-    regiao.className = 'veio-toasts';
+    regiao = criar('div', 'veio-toasts', null, dentroDe.ownerDocument);
     regiao.setAttribute('role', 'status');
     regiao.setAttribute('aria-live', 'polite');
     dentroDe.append(regiao);
@@ -281,17 +282,16 @@
     exigirRotuloDeFechar(fechavel, rotuloDeFechar);
     raiz.LogRecenteDoContexto?.visto(texto);
     const { classe, papel } = aparenciaDoAviso(tom);
-    const aviso = documento.createElement('div');
-    aviso.className = classe;
+    const aviso = criar('div', classe, null, documento);
     aviso.setAttribute('role', papel);
     aviso.append(textoDoAviso(texto, abertura, icone, documento), acoesDoAviso(aviso, { acao, fechavel, rotuloDeFechar, aoFechar }, documento));
     if (detalhes) aviso.append(montarDetalhes(detalhes, documento));
+    raiz.Veio.aoMontarAviso?.(aviso, texto, abertura);
     return aviso;
   }
 
   function textoDoAviso(texto, abertura, icone, documento) {
-    const paragrafo = documento.createElement('p');
-    paragrafo.className = 'veio-aviso__texto';
+    const paragrafo = criar('p', 'veio-aviso__texto', null, documento);
     if (icone) paragrafo.append(iconeVeio(icone, documento));
     if (abertura) {
       paragrafo.append(criar('strong', '', abertura, documento), ' ');
@@ -454,12 +454,12 @@
   }
 
   function montarAnelDeProgresso(n, total, { documento = document } = {}) {
-    const svg = documento.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    const svg = documento.createElementNS(SVG, 'svg');
     svg.setAttribute('class', 'veio-anel');
     svg.setAttribute('viewBox', '0 0 24 24');
     svg.setAttribute('aria-hidden', 'true');
     const circulo = classe => {
-      const c = documento.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      const c = documento.createElementNS(SVG, 'circle');
       c.setAttribute('class', classe);
       c.setAttribute('cx', '12');
       c.setAttribute('cy', '12');
