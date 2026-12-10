@@ -39,6 +39,7 @@ A regra `indice-de-arquivos` exige uma linha, aqui ou em [testes-e-ferramentas.m
 | `lib/conexao-na-tela.js` | The shared presentation of the Conexão in the first-connection strip, card and step. |
 | `lib/configuracao.js` | The first-run setup: the steps of Boas-vindas and the "Configuração pela metade" reminder. |
 | `lib/ajustes-de-envio.js` | The Ajustes de envio of each Idioma: defaults, stored shape and the save that refuses a stale version. |
+| `lib/ajustes-por-prompt.js` | The Ajustes de envio set by the person's own AI: the prompt to copy, the pasted answer read as untrusted JSON (only known keys and values, the rest counted as left out, nothing executed), the changes it asks, and the save that applies them and hands back how to undo them, refusing an Idioma changed since. |
 | `lib/txt-de-frases.js` | The format of the Frases `.txt` (`[Contexto: …]`, the Palavras before ` : `): read a line, write a line. Pure, no screen. |
 | `lib/mineracao.js` | Shared mining requests and selection context. |
 | `lib/mineracao-do-dia.js` | The Mineração automática's day: the pure rules and channel names, and `criar`, which keeps the settings, the count and the limit under the `pm-dia` Web Lock and publishes the state and the badge. |
