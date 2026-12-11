@@ -198,3 +198,16 @@ test.describe('quando o áudio não vem', () => {
     expect((await extensao.lerStorage(CHAVE))[CHAVE]).toBeUndefined();
   });
 });
+
+test.describe('num navegador nunca pareado', () => {
+  test.use({ pareada: false });
+
+  test('com a Conexão desligada, a pergunta de áudio diz que o áudio precisa dela, não que não deu para tocar', async ({ page, extensao, fakes, relogioParado }) => {
+    fakes.anki.desligar();
+    const partida = await naParte2({ page, extensao, fakes, relogioParado });
+    await responder(partida, 'certo');
+
+    await expect(pergunta(page, 'Inglês')).toHaveText(ESCUTA);
+    await expect(quiz(page, 'Inglês').locator('.quiz__aviso')).toHaveText('O áudio precisa da Conexão com o Anki ligada.');
+  });
+});
