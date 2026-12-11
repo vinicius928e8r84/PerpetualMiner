@@ -283,12 +283,11 @@ function extrairContexto() {
     return ContextoDoSite.ler(window.location.hostname, document);
 }
 
-function relatarPelaCaixinha(descricao, anexos, { por, codigo, dados, captura }) {
+function relatarPelaCaixinha(descricao, anexos, { por, codigo, dados }) {
     const pedido = {
         type: 'RELATAR_DO_VIDEO',
         descricao,
         anexos,
-        captura,
         por,
         codigo,
         ambiente: { janela: { largura: window.innerWidth, altura: window.innerHeight } },
@@ -335,12 +334,12 @@ async function reportarDepoisDaCaptura({ por, codigo = null }) {
     const retomar = () => { if (tocando) video.play().catch(() => {}); };
     const gravado = RelatoGravado.criar(chrome.storage.local);
     try {
-        const captura = await RelatoCaptura.pedir();
+        await RelatoCaptura.pedirParaGuardar();
         Overlay.abrirCaixinha({
             textos: por === POR_SITE_SEM_SUPORTE ? CaixinhaDeRelato.textosDoSiteSemSuporte(textoDaVoz) : CaixinhaDeRelato.textosDaVoz(textoDaVoz),
             consentido: await gravado.consentiu(),
             aoConsentir: () => gravado.consentir(),
-            aoEnviar: (descricao, anexos) => relatarPelaCaixinha(descricao, anexos, { por, codigo, dados, captura }),
+            aoEnviar: (descricao, anexos) => relatarPelaCaixinha(descricao, anexos, { por, codigo, dados }),
             aoFechar: retomar,
         });
     } catch {
@@ -348,5 +347,4 @@ async function reportarDepoisDaCaptura({ por, codigo = null }) {
     }
 }
 
-let capturandoParaORelato = null;
-const reportar = origem => (capturandoParaORelato ||= reportarDepoisDaCaptura(origem).finally(() => { capturandoParaORelato = null; }));
+const reportar = RelatoCaptura.umPedidoPorVez(reportarDepoisDaCaptura);
