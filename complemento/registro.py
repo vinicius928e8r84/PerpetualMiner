@@ -1,8 +1,11 @@
+import hashlib
 import logging
 import logging.handlers
 import os
 
 from .configuracao import NOME_DO_LOGGER
+
+NOME_DO_MOTOR = NOME_DO_LOGGER + ".motor"
 
 
 class _ArquivoDeLog(logging.handlers.RotatingFileHandler):
@@ -31,6 +34,10 @@ class _ArquivoDeLog(logging.handlers.RotatingFileHandler):
     def handleError(self, record):
         pass
 
+    def close(self):
+        logging.getLogger(NOME_DO_MOTOR).removeHandler(self)
+        super().close()
+
 
 def criar(pasta_dos_logs):
     try:
@@ -41,14 +48,21 @@ def criar(pasta_dos_logs):
     except OSError:
         return silencioso()
     arquivo.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(message)s"))
-    logger = logging.getLogger(NOME_DO_LOGGER)
+    logger = logging.getLogger(_nome_do_logger(caminho))
     for antigo in list(logger.handlers):
         logger.removeHandler(antigo)
         antigo.close()
     logger.setLevel(logging.INFO)
     logger.propagate = False
     logger.addHandler(arquivo)
+    motor = logging.getLogger(NOME_DO_MOTOR)
+    motor.setLevel(logging.INFO)
+    motor.addHandler(arquivo)
     return logger
+
+
+def _nome_do_logger(caminho):
+    return "%s.conexao.%s" % (NOME_DO_LOGGER, hashlib.sha1(os.path.realpath(caminho).encode("utf-8")).hexdigest()[:10])
 
 
 def silencioso():
