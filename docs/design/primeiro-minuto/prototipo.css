@@ -46,6 +46,10 @@ body {
 }
 .proto-pergunta p { margin: 0; color: var(--veio-muted); line-height: 1.45; }
 .proto-opcoes { display: flex; flex-wrap: wrap; gap: 4px; }
+.proto-topo .proto-opcoes { gap: 0; }
+.proto-topo .proto-opcoes button { padding: 4px 10px; border-radius: 0; }
+.proto-topo .proto-opcoes button:first-child { border-radius: var(--veio-raio-pilula) 0 0 var(--veio-raio-pilula); }
+.proto-topo .proto-opcoes button:last-child { border-radius: 0 var(--veio-raio-pilula) var(--veio-raio-pilula) 0; }
 .proto-opcoes button {
   padding: 6px 12px;
   border: 1px solid var(--veio-border);

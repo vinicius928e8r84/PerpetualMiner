@@ -9,12 +9,22 @@
 <link rel="stylesheet" href="veio/componentes.css">
 <link rel="stylesheet" href="prototipo.css">
 <link rel="stylesheet" href="telas.css">
+<link rel="stylesheet" href="tela-cartao.css">
+<link rel="stylesheet" href="tela-anki.css">
 </head>
 <body>
 <header class="proto-barra">
   <div class="proto-topo">
     <strong>Protótipo descartável · o primeiro minuto (#1051)</strong>
     <span class="proto-simulado">Tudo simulado: nenhuma IA, rede ou Anki de verdade</span>
+    <span class="proto-opcoes" role="group" aria-label="O computador da pessoa, para o passo de ligar o Anki">
+      <button type="button" data-escolha="so" data-opcao="mac">Mac</button>
+      <button type="button" data-escolha="so" data-opcao="windows">Windows</button>
+    </span>
+    <span class="proto-opcoes" role="group" aria-label="A pessoa já tem o Anki?">
+      <button type="button" data-escolha="temAnki" data-opcao="nao">Não tem o Anki</button>
+      <button type="button" data-escolha="temAnki" data-opcao="sim">Já tem o Anki</button>
+    </span>
     <button type="button" class="veio-botao veio-botao--contorno veio-botao--compacto" data-ritmo title="Quanto o Cartão demora neste protótipo. É inventado: o tempo de verdade ainda não foi medido.">Espera simulada: 10 s</button>
     <button type="button" class="veio-botao veio-botao--contorno veio-botao--compacto" data-recomecar>Recomeçar</button>
   </div>
@@ -55,6 +65,7 @@
 </header>
 
 <main id="palco" class="proto-palco"></main>
+<section id="quadro" class="proto-quadro" aria-label="O que dá para automatizar ao ligar o Anki" hidden></section>
 
 <footer class="proto-rodape">
   <details>
@@ -66,10 +77,17 @@
     <ul>
       <li><b>A IA começa sozinha.</b> Ela fala primeiro, supõe o que pode pelo que vê e só pergunta com botões, uma pergunta curta de cada vez. A pessoa não escreve nada.</li>
       <li><b>O que ela adivinha:</b> o Idioma do Cartão (pela legenda), o idioma da tradução (pelo navegador) e o Baralho (cria um pelo Idioma ao mandar ao Anki). O atalho é o de fábrica, Alt + S, e aparece na tela.</li>
-      <li><b>O Nível</b> começa em Intermediário e é a única pergunta: “fácil, bom ou difícil?”, depois do primeiro Cartão. Nenhuma pergunta antes dele.</li>
+      <li><b>O Nível</b> começa em Intermediário e é a única pergunta de ajuste: “fácil, boa ou difícil?”, depois do primeiro Cartão. Nenhuma pergunta antes dele.</li>
       <li><b>A Boas-vindas de 9 passos sai.</b> Cada ajuste é pedido quando faz falta: o Anki ao mandar o primeiro Cartão, a Conta ao querer sync. As telas continuam em Configurações.</li>
-      <li><b>Sem o Anki, só 1 Cartão.</b> Depois dele a IA pede o Anki.</li>
+      <li><b>Sem o Anki, só 1 Cartão.</b> Depois dele a IA liga o Anki.</li>
       <li>O aceite dos dados é 1 toque antes do primeiro envio (#1052).</li>
+    </ul>
+  </details>
+  <details>
+    <summary>O que mudou com o retorno do dono (10/12)</summary>
+    <ul>
+      <li><b>O primeiro Cartão funciona.</b> Ele tem frente e verso: a pessoa tenta lembrar, vira e responde Errei, Difícil, Bom ou Fácil, como no Anki. A resposta vale: “Errei” traz o cartão de volta na hora, e as outras marcam quando ele volta. Teclas: Espaço vira, 1 a 4 respondem.</li>
+      <li><b>O PerpetualMiner liga o Anki sozinho</b>, mesmo para quem não tem o Anki. No passo “A IA liga o Anki”, os botões Mac / Windows e Não tem o Anki / Já tem o Anki, no alto, trocam o caminho; o quadro abaixo da tela diz o que é sozinho, o que sobra para a pessoa e o que foi conferido.</li>
     </ul>
   </details>
   <details>
@@ -78,14 +96,19 @@
       <li>A resposta da IA é fixa: um Cartão gravado (<i>lighthouse</i>), feito de uma Frase de teste.</li>
       <li>A espera do Cartão (10 s ou 3 s) e o relógio do trilho são inventados: ninguém mediu ainda quanto o Cartão de verdade demora. O relógio é só da prova e nunca aparece para a pessoa (#1057).</li>
       <li>A foto, o vídeo, o Anki do computador e o do celular são desenhos. “Ouvir” usa a voz do próprio navegador.</li>
-      <li>O botão tracejado “Simular: o Anki respondeu” faz de conta que a pessoa ligou o Anki.</li>
+      <li>O arquivo “Ligar o Anki” não existe: nada é baixado nem instalado. As janelas do Chrome, do Mac e do Anki são desenhos (levam a etiqueta “Desenho”), e o tempo de cada etapa é inventado.</li>
+      <li>A resposta do Cartão muda só esta página: nenhum Anki de verdade recebe a revisão.</li>
       <li>Nada é gravado nem enviado: nenhuma IA, rede, Conta ou Anki de verdade, e nenhum gasto.</li>
     </ul>
   </details>
 </footer>
 
 <script src="simulado.js"></script>
+<script src="simulado-anki.js"></script>
 <script src="desenhos.js"></script>
+<script src="pecas.js"></script>
+<script src="tela-cartao.js"></script>
+<script src="tela-anki.js"></script>
 <script src="telas.js"></script>
 <script src="prototipo.js"></script>
 </body>

@@ -1,0 +1,126 @@
+/* PROTÓTIPO DESCARTÁVEL (#1051). O Cartão que funciona: frente, verso e as quatro respostas do Anki.
+   As cores das notas são as do desenho do Anki; o resto sai dos tokens da Veio. */
+.cartao {
+  flex: none;
+  display: grid; gap: 10px;
+  width: 100%; max-width: 420px;
+  margin-left: 30px;
+  padding: 14px 16px 16px;
+  border: 1px solid var(--veio-border);
+  border-radius: var(--veio-raio-card);
+  background: var(--veio-surface);
+}
+.painel__ia .cartao { margin-left: 0; background: var(--veio-bg); }
+.cartao--largo { max-width: 560px; }
+.cartao--pronto { animation: acerto var(--veio-mov-brilho) ease-out forwards; animation-delay: var(--espera, 0s); }
+@keyframes acerto {
+  0% { box-shadow: 0 0 0 0 var(--veio-accent); border-color: var(--veio-accent); }
+  100% { box-shadow: 0 0 0 14px transparent; border-color: var(--veio-accent); }
+}
+.cartao--virando { animation: virar var(--veio-mov-pulo) var(--veio-curva-saida) both; }
+@keyframes virar { from { opacity: .3; transform: perspective(900px) rotateX(-70deg); } }
+
+.cartao__lado {
+  justify-self: start;
+  color: var(--veio-muted);
+  font-family: var(--veio-fonte-mono); font-size: var(--veio-tam-micro); font-weight: 700;
+  letter-spacing: .08em; text-transform: uppercase;
+}
+.cartao__pergunta { margin: 0; font-size: var(--veio-tam-modal); font-weight: 600; line-height: 1.45; }
+.cartao__voz { justify-self: start; }
+.cartao__por-tras { display: flex; flex-wrap: wrap; gap: 6px 12px; margin: 0; color: var(--veio-muted); font-size: var(--veio-tam-apoio); font-weight: 600; }
+.cartao__por-tras span { color: var(--veio-success); }
+.cartao__virar { display: flex; align-items: center; gap: 10px; padding-top: 10px; border-top: 1px solid var(--veio-border); }
+.cartao__virar .veio-botao { flex: 1; justify-content: center; padding-block: 11px; font-size: var(--veio-tam-destaque); }
+
+/* ── o verso ────────────────────────────────────────────────────── */
+.cartao--verso .cartao__pergunta { color: var(--veio-muted); font-size: var(--veio-tam-frase); }
+.cartao__resposta { display: grid; gap: 12px; padding-top: 12px; border-top: 1px solid var(--veio-border); }
+.cartao--largo .cartao__resposta { grid-template-columns: 180px minmax(0, 1fr); }
+.cartao__foto { overflow: hidden; height: 110px; border-radius: var(--veio-raio-icone); background: var(--veio-surface-2); }
+.cartao--largo .cartao__foto { height: auto; min-height: 120px; }
+.cartao__foto svg { display: block; width: 100%; height: 100%; }
+.cartao__corpo { display: grid; align-content: start; gap: 6px; }
+.cartao__termo { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.cartao__termo b { font-size: var(--veio-tam-hero); font-weight: var(--veio-peso-display); letter-spacing: var(--veio-tracking-display); }
+.cartao__termo span { color: var(--veio-muted); font-family: var(--veio-fonte-mono); font-size: var(--veio-tam-apoio); }
+.cartao__termo .cartao__ouvir { margin-left: auto; }
+.cartao__significado { margin: 0; font-size: var(--veio-tam-destaque); line-height: 1.45; }
+.cartao__significado b { color: var(--veio-accent-text); }
+.cartao__traducao { margin: 0; color: var(--veio-muted); font-size: var(--veio-tam-corpo); }
+
+/* ── as quatro respostas, como no Anki: o prazo em cima, a nota embaixo ── */
+.cartao__notas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding-top: 12px; border-top: 1px solid var(--veio-border); }
+.nota {
+  --cor: var(--veio-muted);
+  display: grid; justify-items: center; gap: 2px;
+  padding: 7px 4px 8px;
+  border: 1px solid var(--veio-border-strong);
+  border-radius: var(--veio-raio-input);
+  background: var(--veio-surface-2);
+  color: var(--veio-text);
+  font: inherit;
+  cursor: pointer;
+}
+.nota small { color: var(--veio-muted); font-family: var(--veio-fonte-mono); font-size: var(--veio-tam-micro); }
+.nota b { color: var(--cor); font-size: var(--veio-tam-card); }
+.nota .veio-kbd { font-size: var(--veio-tam-micro); }
+.nota:hover, .nota:focus-visible { border-color: var(--cor); }
+.nota--errei { --cor: var(--veio-danger); }
+.nota--dificil { --cor: var(--veio-accent-text); }
+.nota--bom { --cor: var(--veio-success); }
+.nota--facil { --cor: #5aa9e6; }
+.cartao__respondido { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; padding-top: 12px; border-top: 1px solid var(--veio-border); color: var(--veio-muted); }
+
+/* ── o Cartão do celular, só a frente ───────────────────────────── */
+.cartao--mini { max-width: none; margin: 0; padding: 10px; animation: none; }
+.cartao--mini .cartao__pergunta { font-size: var(--veio-tam-legenda); }
+
+/* opção “Monta na frente”: cada parte da frente chega na sua vez, e o verso fica pronto por trás */
+.parte { position: relative; }
+.cartao--fazendo .parte { animation: chegar var(--veio-mov-porta) var(--veio-curva-saida) both; animation-delay: var(--quando); }
+.cartao--fazendo .parte::before {
+  content: ""; position: absolute; inset: 0; z-index: 1;
+  border-radius: var(--veio-raio-checkbox);
+  background: var(--veio-surface-2);
+  animation: sumir .01s linear var(--quando) both, pulsar var(--veio-esqueleto) ease-in-out infinite;
+}
+@keyframes pulsar { 50% { background: var(--veio-border); } }
+@keyframes chegar { from { opacity: .2; translate: 0 6px; } }
+@keyframes sumir { to { opacity: 0; visibility: hidden; } }
+.cartao--fazendo .grifo { background-repeat: no-repeat; animation: grifar var(--veio-mov-porta) ease-out both; animation-delay: var(--quando); }
+@keyframes grifar { from { background-size: 0 100%; } to { background-size: 100% 100%; } }
+
+/* opções “Pronto de uma vez” e “Já no Anki”: tudo chega junto, no fim da espera */
+.chega, .depois { animation: aparecer var(--veio-mov-porta) var(--veio-curva-saida) both; animation-delay: var(--quando, 0s); }
+@keyframes aparecer { from { opacity: 0; visibility: hidden; translate: 0 6px; } }
+.depois { display: grid; gap: 10px; justify-items: start; }
+.sem-animar :is(.depois, .chega, .parte, .grifo, .cartao--pronto, .ilha) { animation: none; }
+.sem-animar .cartao--virando { animation: virar var(--veio-mov-pulo) var(--veio-curva-saida) both; }
+
+/* ── o Anki de mentira, no computador e no celular ──────────────── */
+.cena-anki { display: flex; align-items: flex-end; gap: 16px; padding-left: 30px; }
+.painel__ia .cena-anki { padding-left: 0; flex-wrap: wrap; gap: 10px; }
+.cena-anki figure { margin: 0; }
+.cena-anki figcaption { margin-top: 6px; color: var(--veio-muted); font-size: var(--veio-tam-apoio); font-weight: 600; text-align: center; }
+.anki-janela { flex: 1 1 300px; min-width: 0; max-width: 460px; }
+.anki-janela__topo, .anki-janela__baralho {
+  display: flex; align-items: center; gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid var(--veio-border-strong); border-bottom: 0;
+  background: var(--veio-surface-2);
+  color: var(--veio-muted); font-size: var(--veio-tam-legenda); font-weight: 600;
+}
+.anki-janela__topo { border-radius: var(--veio-raio-input) var(--veio-raio-input) 0 0; }
+.anki-janela__topo i { width: 9px; height: 9px; border-radius: var(--veio-raio-pilula); background: var(--veio-border-strong); }
+.anki-janela__topo span { margin-left: 6px; }
+.anki-janela__baralho { justify-content: space-between; background: var(--veio-surface); }
+.anki-janela__baralho b { color: var(--veio-text); }
+.anki-janela .cartao { max-width: none; margin: 0; border-color: var(--veio-border-strong); border-radius: 0 0 var(--veio-raio-input) var(--veio-raio-input); }
+.anki-celular { flex: none; width: 150px; }
+.anki-celular__tela {
+  padding: 12px 6px 8px;
+  border: 2px solid var(--veio-border-strong);
+  border-radius: var(--veio-raio-painel);
+  background: var(--veio-surface-2);
+}
