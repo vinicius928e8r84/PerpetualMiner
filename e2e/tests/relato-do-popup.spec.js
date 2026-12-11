@@ -173,4 +173,16 @@ test.describe('Reportar no popup', () => {
     await expect.poll(async () => ((await extensao.lerStorage([CHAVE]))[CHAVE]?.relatos ?? []).map(({ corpo }) => corpo.descricao)).toEqual(['sem internet no popup']);
     await estadoFinal(extensao, { [CHAVE]: { esperarAte: null } });
   });
+
+  test('no limite do Worker o aviso do popup diz o limite e a hora, não que falta internet', async ({ page, extensao, fakes }) => {
+    fakes.relatos.responder('limite');
+    await abrirOPopup(page, extensao);
+
+    await relatarDoPopup(page, fakes, 'no limite, pelo popup');
+
+    await expect(page.locator('.veio-toast', { hasText: /Limite de relatos atingido\. Este sai sozinho a partir das \d\d:\d\d\./ })).toBeVisible();
+    await expect(page.locator('.veio-toast', { hasText: 'internet' })).toHaveCount(0);
+    await expect(selo(page)).toHaveText('1');
+    await estadoFinal(extensao, { [CHAVE]: { relatos: [{ corpo: { descricao: 'no limite, pelo popup' } }], esperarAte: expect.any(Number) } });
+  });
 });
