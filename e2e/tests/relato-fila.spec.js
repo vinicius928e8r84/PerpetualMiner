@@ -13,6 +13,8 @@ const selo = page => page.locator('#relato-selo');
 const faixa = page => page.locator('#relato-faixa');
 const tentarAgora = page => faixa(page).getByRole('button', { name: 'Tentar agora' });
 const avisoDeGuardado = page => page.locator('.veio-toast', { hasText: 'Relato guardado. Sai sozinho quando a internet voltar.' });
+const avisoDoLimite = (page, hora) => page.locator('.veio-toast', { hasText: `Limite de relatos atingido. Este sai sozinho a partir das ${hora}.` });
+const horaLocal = quando => new Date(quando).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 
 async function abrirOPainel(page, extensao) {
   await extensao.gravarStorage({ pm_relato_consentido: true });
@@ -122,10 +124,11 @@ test.describe('Relato guardado sem internet', () => {
     const parado = await pararORelogioDoServiceWorker(extensao.serviceWorker);
     await abrirOPainel(page, extensao);
     await relatarEEsperarATentativa({ page, extensao, fakes }, 'no limite');
-    await expect(avisoDeGuardado(page)).toBeVisible();
     await expect(selo(page)).toHaveText('1');
     const { relatos: [{ id }], esperarAte } = (await extensao.lerStorage([CHAVE]))[CHAVE];
     expect(esperarAte).toBe(parado + 3_600_000);
+    await expect(avisoDoLimite(page, horaLocal(esperarAte))).toBeVisible();
+    await expect(avisoDeGuardado(page)).toHaveCount(0);
     expect(id).toEqual(expect.any(String));
 
     await tentarAgoraEEsperar({ page, extensao });
