@@ -37,7 +37,7 @@ class FalarAFraseDoQuiz(unittest.TestCase):
     def test_o_google_que_recusa_o_pedido_responde_o_codigo_sem_audio_e_o_log_nao_guarda_a_frase(self):
         with tempfile.TemporaryDirectory() as pasta, ConexaoNoTeste(pasta) as conexao:
             conexao.voz.recusar("*", 400)
-            with self.assertLogs("perpetualminer", level="WARNING") as log:
+            with self.assertLogs(conexao.logger, level="WARNING") as log:
                 status, resposta = falar(conexao, lang="en", sotaque="com", texto=FRASE)
         self.assertEqual((status, resposta), (502, {"error": "tts_rejected"}))
         self.assertNotIn("pharmacy", "\n".join(log.output))
