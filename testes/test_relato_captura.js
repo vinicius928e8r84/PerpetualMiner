@@ -68,15 +68,29 @@ function oJpegViraDataUrl() {
   assert.strictEqual(RelatoCaptura.paraDataUrl(grande), `data:image/jpeg;base64,${Buffer.from(grande).toString('base64')}`, 'um arquivo grande vira base64 inteiro');
 }
 
+function gavetaFalsa() {
+  const guardadas = new Map();
+  const armazenamento = {
+    set: async objeto => { for (const [chave, valor] of Object.entries(objeto)) guardadas.set(chave, valor); },
+    get: async chave => (guardadas.has(chave) ? { [chave]: guardadas.get(chave) } : {}),
+    remove: async chave => { guardadas.delete(chave); },
+  };
+  return { guardadas, gaveta: RelatoCaptura.criarAGaveta({ armazenamento }) };
+}
+
 async function soAPaginaDaExtensaoNumaAbaPedeACaptura() {
   const janelas = [];
+  const { guardadas, gaveta } = gavetaFalsa();
   const atender = RelatoCaptura.criarOAtendente({
     origemDaExtensao: ORIGEM,
+    gaveta,
     capturarAJanela: async idDaJanela => { janelas.push(idDaJanela); return 'data:image/jpeg;base64,/9j/4A=='; },
   });
 
-  const doConteudo = responderFalso();
-  assert.strictEqual(atender({ type: MENSAGEM }, { id: 'x', url: 'https://www.youtube.com/watch?v=1', tab: { id: 3, windowId: 9 } }, doConteudo.responder), undefined, 'uma página de site não pede captura nesta fatia');
+  const deUmaAbaDeTrasDoSite = responderFalso();
+  assert.strictEqual(atender({ type: MENSAGEM }, { id: 'x', url: 'https://www.youtube.com/watch?v=1', frameId: 0, tab: { id: 3, windowId: 9, active: false } }, deUmaAbaDeTrasDoSite.responder), undefined, 'o script de conteúdo de uma aba que não é a visível não pede captura');
+  const semAba = responderFalso();
+  assert.strictEqual(atender({ type: MENSAGEM }, { id: 'x', url: 'https://www.youtube.com/watch?v=1' }, semAba.responder), undefined, 'um remetente sem aba não pede captura');
   const doPopup = responderFalso();
   assert.strictEqual(atender({ type: MENSAGEM }, { id: 'x', url: `${ORIGEM}popup/popup.html` }, doPopup.responder), undefined, 'o popup, sem aba, não pede captura');
 
@@ -90,7 +104,53 @@ async function soAPaginaDaExtensaoNumaAbaPedeACaptura() {
   await esperarAsPromessas();
   assert.deepStrictEqual(janelas, [7], 'captura a janela da aba que pediu');
   assert.deepStrictEqual(doPainel.respostas, [{ ok: true, captura: 'data:image/jpeg;base64,/9j/4A==' }]);
-  assert.deepStrictEqual([...doConteudo.respostas, ...doPopup.respostas, ...doIframeNumSite.respostas, ...deUmaAbaDeTras.respostas], []);
+  assert.deepStrictEqual([...guardadas], [], 'a página da extensão recebe a imagem e nada fica na gaveta');
+  const doPlayerNoQuadroPrincipal = responderFalso();
+  assert.strictEqual(atender({ type: MENSAGEM }, { id: 'x', url: 'https://www.youtube.com/watch?v=1', frameId: 0, tab: { id: 8, windowId: 4, active: true } }, doPlayerNoQuadroPrincipal.responder), true);
+  const doPlayerNumIframe = responderFalso();
+  assert.strictEqual(atender({ type: MENSAGEM }, { id: 'x', url: 'https://player.example/embed/9', frameId: 12, tab: { id: 8, windowId: 4, active: true } }, doPlayerNumIframe.responder), true, 'o player num iframe de outra origem pede: a captura é da aba inteira');
+  await esperarAsPromessas();
+  assert.deepStrictEqual(janelas, [7, 4, 4], 'a captura do vídeo é da janela da aba visível que pediu');
+  assert.deepStrictEqual(doPlayerNoQuadroPrincipal.respostas, [{ ok: true }], 'o script de conteúdo nunca recebe a imagem');
+  assert.deepStrictEqual(doPlayerNumIframe.respostas, [{ ok: true }], 'nem o de um iframe de outra origem');
+  assert.strictEqual(await gaveta.retirar(8), 'data:image/jpeg;base64,/9j/4A==', 'a imagem fica na gaveta, na chave da aba');
+  assert.strictEqual(await gaveta.retirar(8), null, 'e sai dela uma vez só');
+  assert.strictEqual(await gaveta.retirar(4), null, 'a gaveta é por aba, não por janela');
+  assert.deepStrictEqual([...deUmaAbaDeTrasDoSite.respostas, ...semAba.respostas, ...doPopup.respostas, ...doIframeNumSite.respostas, ...deUmaAbaDeTras.respostas], []);
+}
+
+async function aGavetaNaoGuardaAImagemDeOutraAbaNemDeUmaCapturaQueFalhou() {
+  const { gaveta } = gavetaFalsa();
+  await gaveta.guardar(5, 'data:image/jpeg;base64,/9j/4A==');
+  await gaveta.guardar(6, 'data:image/jpeg;base64,AAAA');
+  assert.strictEqual(await gaveta.retirar(6), 'data:image/jpeg;base64,AAAA');
+  assert.strictEqual(await gaveta.retirar(5), 'data:image/jpeg;base64,/9j/4A==');
+
+  await gaveta.guardar(5, 'data:image/jpeg;base64,/9j/4A==');
+  await gaveta.limpar(5);
+  assert.strictEqual(await gaveta.retirar(5), null, 'a aba que fechou não deixa imagem');
+
+  await gaveta.guardar(5, 'data:image/jpeg;base64,/9j/4A==');
+  const atender = RelatoCaptura.criarOAtendente({ origemDaExtensao: ORIGEM, gaveta, capturarAJanela: async () => { throw new Error('sem permissão'); } });
+  const { respostas, responder } = responderFalso();
+  atender({ type: MENSAGEM }, { url: 'https://www.youtube.com/watch?v=1', frameId: 0, tab: { id: 5, windowId: 2, active: true } }, responder);
+  await esperarAsPromessas();
+  assert.deepStrictEqual(respostas, [{ ok: false }]);
+  assert.strictEqual(await gaveta.retirar(5), null, 'a captura que falha não deixa a de antes para o relato seguinte');
+}
+
+async function aCapturaDeUmaCaixinhaFechadaSemEnviarNaoVaiNoRelatoSeguinte() {
+  const { guardadas, gaveta: gavetaDeVerdade } = gavetaFalsa();
+  const antiga = 'data:image/jpeg;base64,/9j/4A==';
+  await gavetaDeVerdade.guardar(5, antiga);
+  const gaveta = { ...gavetaDeVerdade, guardar: async () => { throw new Error('Session storage quota bytes exceeded'); } };
+  const atender = RelatoCaptura.criarOAtendente({ origemDaExtensao: ORIGEM, gaveta, capturarAJanela: async () => 'data:image/jpeg;base64,AAAA' });
+  const { respostas, responder } = responderFalso();
+  atender({ type: MENSAGEM }, { url: 'https://www.youtube.com/watch?v=1', frameId: 0, tab: { id: 5, windowId: 2, active: true } }, responder);
+  await esperarAsPromessas();
+  assert.deepStrictEqual(respostas, [{ ok: false }], 'a gravação que falha responde sem imagem');
+  assert.strictEqual(await gaveta.retirar(5), null, 'a captura que ficou de uma caixinha fechada sem Enviar não vai no relato seguinte');
+  assert.deepStrictEqual([...guardadas], [], 'a gaveta da aba fica vazia');
 }
 
 async function aCapturaQueNaoVemRespondeSemImagem() {
@@ -116,12 +176,45 @@ async function aPaginaMarcaNaTrilhaCadaFalha() {
   assert.strictEqual(ACAO_NA_TRILHA, 'CAPTURAR_TELA');
 }
 
+async function oScriptDeConteudoPedeParaGuardarEMarcaACapturaQueFalha() {
+  const falhas = [];
+  const pedirParaGuardar = enviar => RelatoCaptura.pedirParaGuardar({ enviar, marcarFalha: () => falhas.push(ACAO_NA_TRILHA) });
+  assert.strictEqual(await pedirParaGuardar(async () => ({ ok: true })), true);
+  assert.deepStrictEqual(falhas, [], 'a captura guardada não marca nada');
+  assert.strictEqual(await pedirParaGuardar(async () => ({ ok: false })), false);
+  assert.strictEqual(await pedirParaGuardar(async () => { throw new Error('Could not establish connection.'); }), false);
+  assert.strictEqual(await pedirParaGuardar(async () => undefined), false);
+  assert.deepStrictEqual(falhas, [ACAO_NA_TRILHA, ACAO_NA_TRILHA, ACAO_NA_TRILHA]);
+}
+
+async function umPedidoPorVezDaOMesmoPedidoAteTerminar() {
+  let chamadas = 0;
+  let terminar;
+  const pedido = RelatoCaptura.umPedidoPorVez(() => { chamadas += 1; return new Promise(resolve => { terminar = resolve; }); });
+  const primeiro = pedido();
+  assert.strictEqual(pedido(), primeiro, 'quem chama de novo recebe o pedido que corre');
+  terminar('a');
+  assert.strictEqual(await primeiro, 'a');
+  const segundo = pedido();
+  assert.strictEqual(chamadas, 2, 'terminado o pedido, o seguinte começa de novo');
+  terminar('b');
+  await segundo;
+
+  const quebra = RelatoCaptura.umPedidoPorVez(async () => { throw new Error('falhou'); });
+  await assert.rejects(quebra(), /falhou/);
+  await assert.rejects(quebra(), /falhou/, 'o pedido que falhou também libera o seguinte');
+}
+
 (async () => {
   await aCompressaoCabeNoTeto();
   await oQueNaoCabeNaoViraCaptura();
   oJpegViraDataUrl();
   await soAPaginaDaExtensaoNumaAbaPedeACaptura();
+  await aGavetaNaoGuardaAImagemDeOutraAbaNemDeUmaCapturaQueFalhou();
+  await aCapturaDeUmaCaixinhaFechadaSemEnviarNaoVaiNoRelatoSeguinte();
   await aCapturaQueNaoVemRespondeSemImagem();
   await aPaginaMarcaNaTrilhaCadaFalha();
-  console.log('ok: a captura cabe no teto, só a página da extensão no quadro principal da aba visível a pede e a falha volta sem imagem e marca a trilha');
+  await oScriptDeConteudoPedeParaGuardarEMarcaACapturaQueFalha();
+  await umPedidoPorVezDaOMesmoPedidoAteTerminar();
+  console.log('ok: a captura cabe no teto, a página da extensão no quadro principal recebe a imagem, o script de conteúdo, em qualquer quadro, a pede e a recebe só na gaveta do service worker, e a falha volta sem imagem e marca a trilha');
 })().catch(erro => { console.error(erro); process.exitCode = 1; });

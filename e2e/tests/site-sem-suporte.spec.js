@@ -171,6 +171,7 @@ test.describe('Site sem suporte', () => {
       leitor: 'nenhum', haVideo: true, tentado: { tabela: false, haviaTrack: false, candidatosVisuais: 0 },
     }));
     expect(corpo.privado.endereco).toBe(paginas.url(SEM_LEGENDA));
+    expect(corpo.privado.captura).toMatch(/^data:image\/jpeg;base64,/);
     expect(JSON.stringify(corpo.publico)).not.toContain(SEM_LEGENDA);
     await estadoFinal(extensao, { pm_relato_consentido: true });
   });

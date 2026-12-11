@@ -121,8 +121,7 @@
     });
   }
 
-  let abrindo = null;
-  const abrir = opcoes => (abrindo ||= abrirDepoisDaCaptura(opcoes).finally(() => { abrindo = null; }));
+  const abrir = RelatoCaptura.umPedidoPorVez(abrirDepoisDaCaptura);
 
   const semModalAberto = () => !document.querySelector('.veio-scrim:not([hidden])');
   let daTelaDaFrente = () => null;

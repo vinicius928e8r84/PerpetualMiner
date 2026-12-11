@@ -134,7 +134,7 @@ const RESULTADO_DO_RELATO = PerpetualMiner.RelatoEnvio.RESULTADO;
 const relatoEnvio = PerpetualMiner.RelatoEnvio.criar();
 const RELATADO_PELO_VIDEO = [RESULTADO_DO_RELATO.ENVIADO, RESULTADO_DO_RELATO.EM_REVISAO, PerpetualMiner.RelatoFila.GUARDADO];
 
-async function montarORelatoDoVideo({ descricao, anexos, por, codigo, ambiente, video }) {
+async function montarORelatoDoVideo({ descricao, anexos, por, codigo, ambiente, video }, captura) {
   const { RelatoMontagem } = PerpetualMiner;
   return RelatoMontagem.montar({
     instalacao: await relatoGravado.instalacao(),
@@ -150,13 +150,18 @@ async function montarORelatoDoVideo({ descricao, anexos, por, codigo, ambiente, 
     fontes: { armazenamento: await chromeGet(RelatoMontagem.CHAVES_DO_ARMAZENAMENTO), ia: { planoDoChatGPT: null }, log: await LogRecenteDoContexto.ler() },
     video,
     anexos,
+    captura,
     agora: Date.now(),
   });
 }
 
+const gavetaDaCaptura = PerpetualMiner.RelatoCaptura.criarAGaveta();
+chrome.tabs.onRemoved.addListener(idDaAba => { gavetaDaCaptura.limpar(idDaAba).catch(() => {}); });
+
 function relatarDoVideo(request, remetente, responder) {
   if (remetente.id !== chrome.runtime.id || !remetente.tab) return;
-  montarORelatoDoVideo(request)
+  gavetaDaCaptura.retirar(remetente.tab.id).catch(() => null)
+    .then(captura => montarORelatoDoVideo(request, captura))
     .then(corpo => relatoFila.enfileirarOuEnviar(corpo, relatoEnvio.enviar))
     .catch(() => ({ resultado: RESULTADO_DO_RELATO.INDISPONIVEL }))
     .then(({ resultado, url = null }) => responder({ ok: RELATADO_PELO_VIDEO.includes(resultado), guardado: resultado === PerpetualMiner.RelatoFila.GUARDADO, url }));
@@ -180,7 +185,7 @@ const ATENDENTES_DE_MENSAGEM = Object.freeze({
   MINERACAO_AUTOMATICA_SET_SETTINGS: { atender: guardarAjustesDaMineracaoAutomatica },
   MINERACAO_AUTOMATICA_CANDIDATE: { atender: atenderCandidataDaMineracaoAutomatica },
   RELATAR_DO_VIDEO: { atender: relatarDoVideo },
-  [PerpetualMiner.RelatoCaptura.MENSAGEM]: { soDeUmaAba: true, atender: PerpetualMiner.RelatoCaptura.criarOAtendente() },
+  [PerpetualMiner.RelatoCaptura.MENSAGEM]: { soDeUmaAba: true, atender: PerpetualMiner.RelatoCaptura.criarOAtendente({ gaveta: gavetaDaCaptura }) },
 });
 
 function aoReceberMensagem(request, remetente, responder) {

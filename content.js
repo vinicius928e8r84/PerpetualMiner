@@ -1,4 +1,4 @@
-const { detectarIdioma, Atalhos, Overlay, textoDaVoz, IDIOMAS, Mineracao, ContextoDoSite, LegendaDaPagina, LegendaDaAmazon, MineracaoAutomaticaNaPagina, CaixinhaDeRelato, RelatoGravado, RelatoDoVideo, LogRecenteDoContexto, ProcuraDaLegenda } = PerpetualMiner;
+const { detectarIdioma, Atalhos, Overlay, textoDaVoz, IDIOMAS, Mineracao, ContextoDoSite, LegendaDaPagina, LegendaDaAmazon, MineracaoAutomaticaNaPagina, CaixinhaDeRelato, RelatoGravado, RelatoDoVideo, RelatoCaptura, LogRecenteDoContexto, ProcuraDaLegenda } = PerpetualMiner;
 const { lugarDaLegenda, normalizarTexto, obterVideoAtivo, videoVisivel } = LegendaDaPagina;
 const POR_SITE_SEM_SUPORTE = 'site-sem-suporte';
 
@@ -283,7 +283,7 @@ function extrairContexto() {
     return ContextoDoSite.ler(window.location.hostname, document);
 }
 
-function relatarPelaCaixinha(descricao, anexos, { por, codigo, dados }) {
+async function relatarPelaCaixinha(descricao, anexos, { por, codigo, dados }) {
     const pedido = {
         type: 'RELATAR_DO_VIDEO',
         descricao,
@@ -295,6 +295,7 @@ function relatarPelaCaixinha(descricao, anexos, { por, codigo, dados }) {
     };
     const dizer = resposta => Overlay.mostrar(avisoDoRelato(resposta));
     try {
+        await LogRecenteDoContexto.descarregar();
         chrome.runtime.sendMessage(pedido, resposta => dizer(chrome.runtime.lastError ? null : resposta));
     } catch {
         dizer(null);
@@ -325,7 +326,7 @@ function dadosDoVideoParaORelato({ por, tocando }) {
     });
 }
 
-async function reportar({ por, codigo = null }) {
+async function reportarDepoisDaCaptura({ por, codigo = null }) {
     if (Overlay.relatando()) return;
     const video = obterVideoAtivo();
     const tocando = estaTocando(video);
@@ -334,6 +335,7 @@ async function reportar({ por, codigo = null }) {
     const retomar = () => { if (tocando) video.play().catch(() => {}); };
     const gravado = RelatoGravado.criar(chrome.storage.local);
     try {
+        await RelatoCaptura.pedirParaGuardar();
         Overlay.abrirCaixinha({
             textos: por === POR_SITE_SEM_SUPORTE ? CaixinhaDeRelato.textosDoSiteSemSuporte(textoDaVoz) : CaixinhaDeRelato.textosDaVoz(textoDaVoz),
             consentido: await gravado.consentiu(),
@@ -345,3 +347,5 @@ async function reportar({ por, codigo = null }) {
         retomar();
     }
 }
+
+const reportar = RelatoCaptura.umPedidoPorVez(reportarDepoisDaCaptura);
