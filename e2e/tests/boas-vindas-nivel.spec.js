@@ -174,6 +174,25 @@ test.describe('quando a prévia não vem', () => {
     await expect(cartao(page, 'Inglês')).toContainText(INICIANTE);
   });
 
+  // Exceção de teste: sem-estado-guardado
+  test('trocar Frente/Verso com a prévia sem cartão não lança erro, e a face escolhida vale quando Tentar de novo a monta', async ({ page, extensao, fakes }) => {
+    const erros = [];
+    page.on('pageerror', erro => erros.push(erro.message));
+    fakes.anki.desligar();
+    await abrirONivel(page, extensao);
+    await expect(previa(page, 'Inglês')).toContainText('A prévia aparece com a Conexão com o Anki ligada.');
+
+    await previa(page, 'Inglês').locator('label', { hasText: 'Frente' }).click();
+
+    await expect(previa(page, 'Inglês').getByRole('radio', { name: 'Frente' })).toBeChecked();
+    await expect(previa(page, 'Inglês')).toContainText('A prévia aparece com a Conexão com o Anki ligada.');
+    expect(erros).toEqual([]);
+    fakes.anki.ligar();
+    await previa(page, 'Inglês').getByRole('button', { name: 'Tentar de novo' }).click();
+    await expect(cartao(page, 'Inglês')).toContainText('She gave up smoking last year.');
+    await expect(cartao(page, 'Inglês')).not.toContainText(INICIANTE);
+  });
+
   test('com o Anki na tela de perfis, a prévia também espera a Conexão ligada', async ({ page, extensao, fakes }) => {
     fakes.anki.abrirPerfil(null);
     await abrirONivel(page, extensao);
