@@ -6,6 +6,7 @@ const { capturaQueDemora } = require('../captura-que-demora');
 const { TETO_DA_CAPTURA_EM_BYTES, bytesDaCaptura, diferencaMediaNoRetanguloDaCaixinha } = require('../diferenca-da-captura');
 
 const FRASE_ERRADA = 'Frase errada? Reportar';
+const PAUSA_PARA_NAO_PASSAR_DE_DUAS_CAPTURAS_POR_SEGUNDO_EM_MS = 1100;
 
 const botaoDeMinerar = page => page.getByRole('button', { name: 'Minerar legenda (Alt+S)', exact: true });
 const aviso = page => page.getByRole('status');
@@ -80,6 +81,7 @@ test.describe('A captura da tela no relato do vídeo', () => {
     await enviar(page).click();
     await expect.poll(() => relatosRecebidos(fakes)).toHaveLength(2);
 
+    await page.waitForTimeout(PAUSA_PARA_NAO_PASSAR_DE_DUAS_CAPTURAS_POR_SEGUNDO_EM_MS);
     await page.keyboard.press('Alt+KeyR');
     await enviar(page).click();
     await expect.poll(() => relatosRecebidos(fakes)).toHaveLength(3);

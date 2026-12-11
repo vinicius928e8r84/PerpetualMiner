@@ -139,6 +139,20 @@ async function aGavetaNaoGuardaAImagemDeOutraAbaNemDeUmaCapturaQueFalhou() {
   assert.strictEqual(await gaveta.retirar(5), null, 'a captura que falha não deixa a de antes para o relato seguinte');
 }
 
+async function aCapturaDeUmaCaixinhaFechadaSemEnviarNaoVaiNoRelatoSeguinte() {
+  const { guardadas, gaveta: gavetaDeVerdade } = gavetaFalsa();
+  const antiga = 'data:image/jpeg;base64,/9j/4A==';
+  await gavetaDeVerdade.guardar(5, antiga);
+  const gaveta = { ...gavetaDeVerdade, guardar: async () => { throw new Error('Session storage quota bytes exceeded'); } };
+  const atender = RelatoCaptura.criarOAtendente({ origemDaExtensao: ORIGEM, gaveta, capturarAJanela: async () => 'data:image/jpeg;base64,AAAA' });
+  const { respostas, responder } = responderFalso();
+  atender({ type: MENSAGEM }, { url: 'https://www.youtube.com/watch?v=1', frameId: 0, tab: { id: 5, windowId: 2, active: true } }, responder);
+  await esperarAsPromessas();
+  assert.deepStrictEqual(respostas, [{ ok: false }], 'a gravação que falha responde sem imagem');
+  assert.strictEqual(await gaveta.retirar(5), null, 'a captura que ficou de uma caixinha fechada sem Enviar não vai no relato seguinte');
+  assert.deepStrictEqual([...guardadas], [], 'a gaveta da aba fica vazia');
+}
+
 async function aCapturaQueNaoVemRespondeSemImagem() {
   for (const [quando, capturarAJanela] of [['a captura falha', async () => { throw new Error('Either the <all_urls> or activeTab permission is required.'); }], ['nada cabe no teto', async () => null]]) {
     const atender = RelatoCaptura.criarOAtendente({ origemDaExtensao: ORIGEM, capturarAJanela });
@@ -197,6 +211,7 @@ async function umPedidoPorVezDaOMesmoPedidoAteTerminar() {
   oJpegViraDataUrl();
   await soAPaginaDaExtensaoNumaAbaPedeACaptura();
   await aGavetaNaoGuardaAImagemDeOutraAbaNemDeUmaCapturaQueFalhou();
+  await aCapturaDeUmaCaixinhaFechadaSemEnviarNaoVaiNoRelatoSeguinte();
   await aCapturaQueNaoVemRespondeSemImagem();
   await aPaginaMarcaNaTrilhaCadaFalha();
   await oScriptDeConteudoPedeParaGuardarEMarcaACapturaQueFalha();
