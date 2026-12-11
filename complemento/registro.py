@@ -17,9 +17,9 @@ class _ArquivoDeLog(logging.handlers.RotatingFileHandler):
         try:
             super().emit(record)
         finally:
-            self._soltar_o_arquivo()
+            self.soltar_o_arquivo()
 
-    def _soltar_o_arquivo(self):
+    def soltar_o_arquivo(self):
         self.acquire()
         try:
             fluxo, self.stream = self.stream, None

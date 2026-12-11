@@ -3,7 +3,7 @@ import os
 import re
 import threading
 
-from .configuracao import NOME_DO_LOGGER
+from .registro import NOME_DO_MOTOR
 
 LIMITE_DO_REINICIO_S = 10
 
@@ -56,12 +56,12 @@ class AnkiWebDoAnki:
     def _calar_os_logs(self):
         raiz = os.path.join(self._pasta, "user_files") + os.sep
         mudos = []
-        for handler in list(logging.getLogger(NOME_DO_LOGGER).handlers):
+        for handler in list(logging.getLogger(NOME_DO_MOTOR).handlers):
             arquivo = getattr(handler, "baseFilename", None)
             if arquivo and os.path.abspath(arquivo).startswith(raiz):
                 filtro = lambda registro: False
                 handler.addFilter(filtro)
-                handler.close()
+                handler.soltar_o_arquivo()
                 mudos.append((handler, filtro))
         return mudos
 
