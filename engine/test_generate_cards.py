@@ -112,6 +112,15 @@ class GenerateCardsKeywordValidationTests(unittest.TestCase):
         return GOOD_CARD.replace("He *exerts himself* on brands of his own, if at all.", front).replace(
             "exerts himself - /ig-ZURTS him-SELF/", f"{keyword} - /x/")
 
+    def test_termo_com_to_que_a_frase_nao_traz_e_recusado_e_o_termo_sem_to_e_aceito(self):
+        frase = "Don't give up now, you're closer than you think."
+        cartao = self._card_com_front("Don't *give up* now, you're closer than you think.", "give up")
+
+        self.assertTrue(generate_cards._validate_keyword(cartao, "give up"))
+        self.assertFalse(generate_cards._validate_keyword(cartao, "to give up"))
+        self.assertFalse(generate_cards._phrase_holds_the_keyword(frase, "to give up"))
+        self.assertTrue(generate_cards._phrase_holds_the_keyword(frase, "give up"))
+
     def test_front_com_rotulo_depois_da_frase_e_recusado(self):
         casos = [
             ("Stop putting off your homework until the last minute <br>Expressão-alvo: *put off*", "put off"),
