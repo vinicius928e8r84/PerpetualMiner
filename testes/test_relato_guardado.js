@@ -19,21 +19,20 @@ assert.strictEqual(aviso({ resultado: 'guardado', esperarAte: hora(15, 7) }, AGO
 assert.doesNotMatch(aviso({ resultado: 'guardado', esperarAte: hora(4, 0) }, AGORA), /internet/, 'o aviso do limite não culpa a internet');
 
 const HORA = 3_600_000;
-const instante = (ano, mes, dia, h, min) => Date.UTC(ano, mes - 1, dia, h, min);
+const instante = ([ano, mes, ...resto]) => Date.UTC(ano, mes - 1, ...resto);
 const casos = [
-  // [fuso, agora (UTC), espera, o que o aviso diz]
-  ['America/Rio_Branco', instante(2026, 12, 12, 3, 8), 21 * HORA, 'amanhã a partir das 19:08'],
-  ['America/New_York', instante(2026, 12, 12, 3, 8), 21 * HORA, 'amanhã a partir das 19:08'],
-  ['Europe/Berlin', instante(2026, 12, 12, 3, 8), 21 * HORA, 'amanhã a partir das 01:08'],
-  ['Asia/Kolkata', instante(2026, 12, 12, 3, 8), 21 * HORA, 'amanhã a partir das 05:38'],
-  ['America/Rio_Branco', instante(2026, 12, 12, 3, 8), 40 * 60_000, 'a partir das 22:48'],
-  ['America/New_York', instante(2026, 12, 12, 3, 8), 40 * 60_000, 'a partir das 22:48'],
-  ['Europe/Berlin', instante(2026, 12, 12, 3, 8), 40 * 60_000, 'a partir das 04:48'],
-  ['Asia/Kolkata', instante(2026, 12, 12, 3, 8), 40 * 60_000, 'a partir das 09:18'],
-  ['Europe/Berlin', instante(2026, 12, 12, 22, 40), 80 * 60_000, 'amanhã a partir das 00:00'],
-  ['Asia/Kolkata', instante(2026, 12, 12, 17, 50), 20 * 60_000, 'amanhã a partir das 00:00'],
-  ['America/New_York', instante(2027, 3, 14, 4, 30), 24 * HORA, 'a partir de 15 de março, às 00:30'],
-  ['Europe/Berlin', instante(2027, 3, 27, 22, 30), 24 * HORA, 'a partir de 29 de março, às 00:30'],
+  ['America/Rio_Branco', instante([2026, 12, 12, 3, 8]), 21 * HORA, 'amanhã a partir das 19:08'],
+  ['America/New_York', instante([2026, 12, 12, 3, 8]), 21 * HORA, 'amanhã a partir das 19:08'],
+  ['Europe/Berlin', instante([2026, 12, 12, 3, 8]), 21 * HORA, 'amanhã a partir das 01:08'],
+  ['Asia/Kolkata', instante([2026, 12, 12, 3, 8]), 21 * HORA, 'amanhã a partir das 05:38'],
+  ['America/Rio_Branco', instante([2026, 12, 12, 3, 8]), 40 * 60_000, 'a partir das 22:48'],
+  ['America/New_York', instante([2026, 12, 12, 3, 8]), 40 * 60_000, 'a partir das 22:48'],
+  ['Europe/Berlin', instante([2026, 12, 12, 3, 8]), 40 * 60_000, 'a partir das 04:48'],
+  ['Asia/Kolkata', instante([2026, 12, 12, 3, 8]), 40 * 60_000, 'a partir das 09:18'],
+  ['Europe/Berlin', instante([2026, 12, 12, 22, 40]), 20 * 60_000, 'amanhã a partir das 00:00'],
+  ['Asia/Kolkata', instante([2026, 12, 12, 17, 50]), 40 * 60_000, 'amanhã a partir das 00:00'],
+  ['America/New_York', instante([2027, 3, 14, 4, 30]), 24 * HORA, 'a partir de 15 de março, às 00:30'],
+  ['Europe/Berlin', instante([2027, 3, 27, 22, 30]), 24 * HORA, 'a partir de 29 de março, às 00:30'],
 ];
 for (const [fuso, agora, espera, esperado] of casos) {
   process.env.TZ = fuso;

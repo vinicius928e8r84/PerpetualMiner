@@ -5,6 +5,7 @@ const { estadoFinal } = require('../estado-final');
 const { capturaQueDemora } = require('../captura-que-demora');
 
 const CHAVE = 'chave-de-teste';
+const FILA = 'pm_relatos_guardados';
 const FRASES_DA_PAGINA = ['The ferry left without a single passenger.', 'She folded the map along its oldest crease.'];
 const PNG_1X1 = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
@@ -140,5 +141,26 @@ test.describe('Reportar em Minerar de uma foto', () => {
     await expect.poll(() => fakes.relatos.relatosRecebidos()).toHaveLength(1);
     expect(fakes.relatos.relatosRecebidos()[0].corpo.publico).toMatchObject({ tela: 'minerar-foto', por: 'lugar-fixo' });
     await estadoFinal(extensao, { pm_relato_consentido: true });
+  });
+
+  test('no limite do Worker o aviso de Minerar de uma foto diz o limite e a hora, não que falta internet', async ({ page, extensao, fakes }) => {
+    fakes.relatos.responder('limite');
+    await abrirAPagina(page, extensao, { pm_relato_consentido: true });
+    await reportar(page).click();
+    await enviar(page).click();
+
+    await expect(page.locator('.veio-toast', { hasText: /Limite de relatos atingido\. Este sai sozinho a partir das \d\d:\d\d\./ })).toBeVisible();
+    await expect(page.locator('.veio-toast', { hasText: 'internet' })).toHaveCount(0);
+    await estadoFinal(extensao, { pm_relato_consentido: true, [FILA]: { relatos: [{ corpo: { publico: { tela: 'minerar-foto' } } }], esperarAte: expect.any(Number) } });
+  });
+
+  test('sem rede o aviso de Minerar de uma foto diz que o relato sai sozinho quando a internet voltar', async ({ page, extensao, fakes }) => {
+    fakes.relatos.cortarARede();
+    await abrirAPagina(page, extensao, { pm_relato_consentido: true });
+    await reportar(page).click();
+    await enviar(page).click();
+
+    await expect(page.locator('.veio-toast', { hasText: 'Relato guardado. Sai sozinho quando a internet voltar.' })).toBeVisible();
+    await estadoFinal(extensao, { pm_relato_consentido: true, [FILA]: { relatos: [{ corpo: { publico: { tela: 'minerar-foto' } } }], esperarAte: null } });
   });
 });
