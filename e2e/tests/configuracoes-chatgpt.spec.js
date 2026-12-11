@@ -188,3 +188,19 @@ test('o login que acabou: Usar a chave tira o login acabado da Conexão sem dize
 
   await estadoFinalEm('o login do ChatGPT na Conexão', () => fakes.anki.chatgpt.situacao(), 'desconectada');
 });
+
+test.describe('num navegador nunca pareado', () => {
+  test.use({ pareada: false });
+
+  test('com a Conexão desligada, Continuar com o ChatGPT diz que é ela que guarda o login, não que a entrada falhou', async ({ page, extensao, fakes }) => {
+    fakes.anki.desligar();
+    await page.goto(extensao.url('painel.html#configuracoes/ia'));
+    await expect(coluna(page)).toBeVisible();
+
+    await continuar(page).click();
+    await expect(faixa(page)).toContainText('Conta do ChatGPT: A Conexão com o Anki não respondeu, e é ela que guarda o login. Ligue-a e tente de novo.');
+    expect(fakes.chatgpt.abertas).toHaveLength(0);
+
+    await estadoFinalEm('o login do ChatGPT na Conexão', () => fakes.anki.chatgpt.situacao(), 'desconectada');
+  });
+});

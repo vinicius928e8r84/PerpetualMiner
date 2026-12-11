@@ -317,3 +317,17 @@ test('as outras Frases esperam no Envio: só o Cartão da mais recente vai', asy
   expect((await extensao.frases()).map(frase => frase.id)).toEqual(INGLESAS.map(frase => frase.id));
   await estadoFinal(extensao, { pm_boas_vindas: { primeiroEnvio: { chegou: true } } });
 });
+
+test.describe('num navegador nunca pareado', () => {
+  test.use({ pareada: false });
+
+  test('com a Conexão fora do ar, o Cartão não foi: o motivo é a Conexão, e Trocar a chave não é oferecido', async ({ page, extensao, fakes }) => {
+    fakes.anki.desligar();
+    await abrirOEnvio(page, extensao, { frases: [MAIS_RECENTE] });
+
+    await expect(passo(page).getByRole('alert')).toContainText('Este cartão não foi');
+    await expect(passo(page).getByRole('alert')).toContainText('A Conexão com o Anki não respondeu. Confira se ela está ligada.');
+    await expect(botao(page, 'Trocar a chave')).toHaveCount(0);
+    await estadoFinal(extensao, { pm_boas_vindas: { primeiroEnvio: { corpo: { lang: 'en' } } } });
+  });
+});

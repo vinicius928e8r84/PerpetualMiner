@@ -38,7 +38,6 @@ const SEM_CREDENCIAL = [
   ['a Conexão antiga', () => resposta(404, { error: 'not_found' }), { estado: 'antiga', credencialFica: false }],
   ['o pareamento pedido', () => resposta(401, { error: 'pairing_required' }), { estado: 'a_parear', credencialFica: false }],
   ['uma sessão provada', sessaoProvada(SEGREDO), { estado: 'a_parear', credencialFica: false }],
-  ['a rede caída', semRede, { estado: 'a_parear', credencialFica: false }],
 ];
 
 function paginaDaConexao(responder) {
@@ -66,11 +65,19 @@ async function conferirCadaResposta() {
   }
 }
 
-async function conferirARedeCaidaComCredencial() {
+async function conferirARedeCaida() {
+  for (const comCredencial of [true, false]) {
+    const { pagina } = paginaDaConexao(semRede);
+    if (comCredencial) await parearComChaveGuardada(pagina);
+    await assert.rejects(pagina.Pareamento.provar(ENDERECO), /Failed to fetch/, `a rede caída não vira "a parear" (com credencial: ${comCredencial})`);
+    igual([pagina.Pareamento.estado(), Boolean(await pagina.Pareamento.lerACredencial())], [null, comCredencial]);
+  }
+}
+
+async function semCredencialAConexaoDesligadaChegaAoDesfechoComoSemResposta() {
   const { pagina } = paginaDaConexao(semRede);
-  await parearComChaveGuardada(pagina);
-  await assert.rejects(pagina.Pareamento.provar(ENDERECO), /Failed to fetch/);
-  igual([pagina.Pareamento.estado(), Boolean(await pagina.Pareamento.lerACredencial())], [null, true]);
+  const desfecho = await pagina.pedir(pagina.PedidoAoAnki.estadoDaIA());
+  igual([desfecho.ok, desfecho.motivo], [false, 'sem_resposta']);
 }
 
 const SEGREDO_CURTO = Buffer.alloc(16, 1).toString('base64');
@@ -271,7 +278,7 @@ async function conferirAFilaDeSaida() {
 
 async function main() {
   const casos = [
-    conferirCadaResposta, conferirARedeCaidaComCredencial, conferirCadaConclusao, conferirOClienteQueARevogacaoEsquece,
+    conferirCadaResposta, conferirARedeCaida, semCredencialAConexaoDesligadaChegaAoDesfechoComoSemResposta, conferirCadaConclusao, conferirOClienteQueARevogacaoEsquece,
     conferirACredencialLida, conferirCadaPedidoAssinado, conferirAFilaDeSaida,
   ];
   for (const caso of casos) await caso();

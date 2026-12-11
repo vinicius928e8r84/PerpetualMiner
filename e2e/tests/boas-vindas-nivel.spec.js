@@ -252,3 +252,16 @@ test('escolher um nível não refaz o controle: o foco fica no radio e a seta se
   await estadoFinal(extensao, { [CHAVE]: { en: { nivel: 'avancado', versao: 2 } } });
   await expect(estilo(page, 'Inglês')).toHaveAttribute('data-mesmo-no', 'sim');
 });
+
+test.describe('num navegador nunca pareado', () => {
+  test.use({ pareada: false });
+
+  // Exceção de teste: sem-estado-guardado
+  test('com a Conexão desligada, a prévia diz que precisa dela, não que não deu para montar', async ({ page, extensao, fakes }) => {
+    fakes.anki.desligar();
+    await abrirONivel(page, extensao);
+
+    await expect(previa(page, 'Inglês')).toContainText('A prévia aparece com a Conexão com o Anki ligada.');
+    await expect(previa(page, 'Inglês')).not.toContainText('Não deu para montar a prévia');
+  });
+});
