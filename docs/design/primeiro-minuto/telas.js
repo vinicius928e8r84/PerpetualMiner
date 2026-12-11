@@ -12,7 +12,7 @@
     anki: 'antes', lugar: 'aba', uau: 'monta', passo: 'loja', resposta: null, ankiLigado: false, rapido: false, animar: true,
   };
 
-  const MARCA = '<img class="veio-marca" src="../../../veio/icones/icone.svg" alt="PerpetualMiner">';
+  const MARCA = '<img class="veio-marca" src="veio/icones/icone.svg" alt="PerpetualMiner">';
   const ATALHO = '<kbd class="veio-kbd">Alt</kbd> + <kbd class="veio-kbd">S</kbd>';
   const FRASE = CARTAO.frase.join('');
 
