@@ -106,7 +106,7 @@ export const ESQUEMA_PUBLICO = objeto({
   codigo,
   mineracaoAutomatica,
   boasVindas: objeto({ passo: opcao(PASSOS_DA_BOAS_VINDAS), terminou: logico, jaConectouAoAnki: logico, estadoDoPasso: opcao(ESTADOS_DO_PASSO), codigo }),
-  conexao: objeto({ respondeu: logico, versao: texto(20, FORMAS.versao), pareada: logico, perfilEscolhido: logico }),
+  conexao: objeto({ respondeu: logico, versao: texto(20, FORMAS.versao), pareada: logico, perfilEscolhido: logico, outrasCopias: contagem }),
   envio: objeto({ etapa: palavra, terminouComo: palavra, cartoes: contagem, falhas: contagem, codigos: lista(palavra, 5) }),
   ajustesDeEnvio,
   ia: objeto({ modo: opcao(MODOS_DA_IA), geminiConfigurado: logico }),

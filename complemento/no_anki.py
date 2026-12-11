@@ -342,6 +342,6 @@ def ao_carregar(mw, pasta_do_complemento, arredores=inicio.Arredores(), ganchos=
 def _por_no_menu(mw, conexao, copias, qt):
     logger = conexao.logger if conexao is not None else registro.silencioso()
     try:
-        janela.ligar(mw, janela.Janela(conexao, lambda: perfil_aberto(mw), VERSAO, logger, copias), qt or _qt_do_anki(logger), copias.esta)
+        janela.ligar(mw, janela.Janela(conexao, lambda: perfil_aberto(mw), VERSAO, logger).com_copias(copias), qt or _qt_do_anki(logger), copias.esta)
     except Exception:
         logger.exception("O item PerpetualMiner… não entrou em Ferramentas")

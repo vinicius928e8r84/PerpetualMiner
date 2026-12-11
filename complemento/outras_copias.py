@@ -24,6 +24,14 @@ def _desativada_no_anki(pasta):
         return False
 
 
+def _e_outra_pasta(pasta, esta):
+    return os.path.realpath(pasta) != os.path.realpath(esta) and os.path.isdir(pasta)
+
+
+def _carregada_pelo_anki(pasta, esta):
+    return _e_outra_pasta(pasta, esta) and _e_do_perpetualminer(pasta) and not _desativada_no_anki(pasta)
+
+
 def achar(pasta_do_complemento):
     esta = os.path.abspath(pasta_do_complemento)
     extensoes = os.path.dirname(esta)
@@ -31,9 +39,5 @@ def achar(pasta_do_complemento):
         nomes = sorted(os.listdir(extensoes))
     except OSError:
         return Copias(os.path.basename(esta), ())
-    outras = []
-    for nome in nomes:
-        pasta = os.path.join(extensoes, nome)
-        if os.path.realpath(pasta) != os.path.realpath(esta) and os.path.isdir(pasta) and _e_do_perpetualminer(pasta) and not _desativada_no_anki(pasta):
-            outras.append(nome)
+    outras = [nome for nome in nomes if _carregada_pelo_anki(os.path.join(extensoes, nome), esta)]
     return Copias(os.path.basename(esta), tuple(outras))

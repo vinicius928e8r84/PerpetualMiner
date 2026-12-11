@@ -1,4 +1,3 @@
-"""O Anki carrega as duas pastas do PerpetualMiner (1108882947 e perpetualminer); o complemento tem de dizer isso, sem apagar nada."""
 import http.client
 import json
 import os
@@ -56,7 +55,7 @@ class AJanelaAvisaDeOutraCopia(unittest.TestCase):
 
     def test_com_outra_copia_a_janela_diz_as_duas_pastas_e_que_nada_foi_apagado(self):
         with tempfile.TemporaryDirectory() as pasta, EnvioNoTeste(pasta, trabalhando=False) as conexao:
-            a = janela.Janela(conexao.conexao, lambda: "Usuário 1", configuracao.VERSAO, conexao.logger, outras_copias.Copias("1108882947", ("perpetualminer",)))
+            a = janela.Janela(conexao.conexao, lambda: "Usuário 1", configuracao.VERSAO, conexao.logger).com_copias(outras_copias.Copias("1108882947", ("perpetualminer",)))
             aviso = a.estado().aviso
         self.assertIn("1108882947", aviso)
         self.assertIn("perpetualminer", aviso)
@@ -65,13 +64,13 @@ class AJanelaAvisaDeOutraCopia(unittest.TestCase):
 
     def test_o_tooltip_do_aviso_sai_uma_vez_so_no_primeiro_passo(self):
         with tempfile.TemporaryDirectory() as pasta, EnvioNoTeste(pasta, trabalhando=False) as conexao:
-            a = janela.Janela(conexao.conexao, lambda: "Usuário 1", configuracao.VERSAO, conexao.logger, outras_copias.Copias("1108882947", ("perpetualminer",)))
+            a = janela.Janela(conexao.conexao, lambda: "Usuário 1", configuracao.VERSAO, conexao.logger).com_copias(outras_copias.Copias("1108882947", ("perpetualminer",)))
             primeiro, segundo = a.passo()[1], a.passo()[1]
         self.assertEqual((len(primeiro), primeiro[0] == a.estado().aviso, segundo), (1, True, []))
 
     def test_o_aviso_chega_ao_tique_que_mostra_os_tooltips_do_anki(self):
         with tempfile.TemporaryDirectory() as pasta, EnvioNoTeste(pasta, trabalhando=False) as conexao:
-            a = janela.Janela(conexao.conexao, lambda: "Usuário 1", configuracao.VERSAO, conexao.logger, outras_copias.Copias("1108882947", ("perpetualminer",)))
+            a = janela.Janela(conexao.conexao, lambda: "Usuário 1", configuracao.VERSAO, conexao.logger).com_copias(outras_copias.Copias("1108882947", ("perpetualminer",)))
             qt = QtDeMentira()
             janela.ligar(object(), a, qt, "1108882947")
             qt.tique()
@@ -79,7 +78,7 @@ class AJanelaAvisaDeOutraCopia(unittest.TestCase):
 
     def test_a_conexao_que_nao_subiu_tambem_avisa_porque_a_outra_copia_pode_ter_ficado_com_a_porta(self):
         copias = outras_copias.Copias("1108882947", ("perpetualminer",))
-        self.assertIn("perpetualminer", janela.Janela(None, lambda: None, configuracao.VERSAO, registro.silencioso(), copias).estado().aviso)
+        self.assertIn("perpetualminer", janela.Janela(None, lambda: None, configuracao.VERSAO, registro.silencioso()).com_copias(copias).estado().aviso)
 
 
 class OComplementoAoCarregarNoAnki(unittest.TestCase):

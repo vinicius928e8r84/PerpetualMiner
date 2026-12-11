@@ -49,7 +49,7 @@ const ARMAZENAMENTO_CHEIO = {
 const FONTES = {
   armazenamento: ARMAZENAMENTO_CHEIO,
   boasVindas: { passo: 'ia', nome: PESSOAIS.perfil },
-  conexao: { respondeu: true, versao: '1.4.0', pareada: true, perfilEscolhido: true, perfil: PESSOAIS.perfil },
+  conexao: { respondeu: true, versao: '1.4.0', pareada: true, perfilEscolhido: true, outrasCopias: 1, perfil: PESSOAIS.perfil },
   envio: { etapa: 'wait_anki', terminouComo: 'em_parte', cartoes: 3, falhas: 1, codigos: ['anki_write_failed', PESSOAIS.frase], baralho: PESSOAIS.baralho },
   ia: { planoDoChatGPT: false, email: PESSOAIS.email },
   sync: { estado: 'parcial', codigo: 'quota', detalhes: PESSOAIS.email },
@@ -80,7 +80,7 @@ assert.deepStrictEqual(corpo.publico, {
     ultimoEvento: { quando: '2026-12-02T14:04Z', acao: 'skip', motivo: 'too_short', idioma: 'en' },
   },
   boasVindas: { passo: 'ia', terminou: false, jaConectouAoAnki: true },
-  conexao: { respondeu: true, versao: '1.4.0', pareada: true, perfilEscolhido: true },
+  conexao: { respondeu: true, versao: '1.4.0', pareada: true, perfilEscolhido: true, outrasCopias: 1 },
   envio: { etapa: 'wait_anki', terminouComo: 'em_parte', cartoes: 3, falhas: 1, codigos: ['anki_write_failed'] },
   ajustesDeEnvio: {
     en: { nivel: 'intermediario', imagens: 'gerada-por-ia', vozDaPalavra: 'com', vozDaFrase: 'co.uk', reserva: 'nenhuma', frente: 'lacuna' },

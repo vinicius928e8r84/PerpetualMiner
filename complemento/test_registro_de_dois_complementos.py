@@ -1,8 +1,3 @@
-"""Dois complementos PerpetualMiner no mesmo Anki (as pastas 1108882947 e perpetualminer) dividem o `logging` do processo.
-
-O 0.3.8, que o Anki carrega depois, faz no logger "perpetualminer" o mesmo que `registro.criar` fazia: tira todos os
-handlers e põe o seu. Aqui está a parte dele, como no commit 40d69806, para provar que o registro de hoje não perde o arquivo.
-"""
 import logging
 import os
 import sys

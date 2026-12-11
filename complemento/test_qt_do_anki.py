@@ -212,7 +212,7 @@ class AFronteiraComOQtDoAnki(unittest.TestCase):
         self.assertIsNotNone(aqt.formularios[0].politica)
         self.assertEqual(aqt.eventos, ["activate", "adjustSize"])
         textos = aqt.dialogos[0].ajustes[0]
-        self.assertEqual([t for t in textos if not t], [""])
+        self.assertEqual([t for t in textos if not t], ["", ""], "só o baralho e o aviso, que moram escondidos, ficam sem texto")
 
     def test_a_janela_so_pede_o_tamanho_quando_o_texto_muda_para_nao_desfazer_o_que_a_pessoa_redimensionou(self):
         with AqtDeMentira() as aqt:
@@ -269,6 +269,18 @@ class OEnvioNaJanela(unittest.TestCase):
         self.assertEqual(sem_envio, ("Nenhum Envio ainda", False, False))
         self.assertEqual(com_envio, ("3 de 12 cartões · Enviando", True, (0, 12), 3, True, "Baralho Inglês <b>"))
         self.assertEqual(depois, sem_envio)
+
+    def test_o_aviso_de_outra_copia_aparece_na_janela_so_quando_existe(self):
+        base = janela.Janela(None, lambda: "Usuário 1", configuracao.VERSAO, registro.silencioso()).estado()
+        with AqtDeMentira() as aqt:
+            atual = [base]
+            self.abrir(aqt, atual)
+            aviso = aqt.rotulos[-1]
+            sem_aviso = (aviso.texto, aviso.visivel)
+            atual[0] = base._replace(aviso="Há mais de uma cópia")
+            aqt.relogios[0].timeout.ligados[0]()
+            com_aviso = (aviso.texto, aviso.visivel)
+        self.assertEqual((sem_aviso, com_aviso), (("", False), ("Há mais de uma cópia", True)))
 
     def test_o_envio_sem_cartao_nenhum_tem_a_barra_de_0_a_1_e_nunca_a_barra_sem_fim(self):
         base = janela.Janela(None, lambda: "Usuário 1", configuracao.VERSAO, registro.silencioso()).estado()

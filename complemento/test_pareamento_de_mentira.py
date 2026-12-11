@@ -136,8 +136,8 @@ def ao_carregar_pareado(anki, pasta, **palavras):
 
     from complemento.outras_copias import Copias
 
-    # a pasta de teste mora solta em /tmp: o que houver ao lado dela não é outra cópia do complemento
-    with patch.object(no_anki.outras_copias, "achar", lambda pasta_do_complemento: Copias(os.path.basename(pasta_do_complemento), ())):
+    sem_vizinhas = lambda pasta_do_complemento: Copias(os.path.basename(pasta_do_complemento), ())
+    with patch.object(no_anki.outras_copias, "achar", sem_vizinhas):
         return no_anki.ao_carregar(anki, pasta, inicio.Arredores(**palavras), no_anki.GanchosDoAnki(**ganchos))
 
 

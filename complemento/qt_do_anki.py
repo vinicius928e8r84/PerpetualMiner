@@ -139,6 +139,11 @@ class _JanelaPequena:
         self._formulario.addRow(self.barra)
         self._formulario.addRow(self.baralho)
         self.erro = self._linha("ANK-02.erro")
+        self.aviso = QLabel("")
+        self.aviso.setTextFormat(Qt.TextFormat.PlainText)
+        self.aviso.setWordWrap(True)
+        self.aviso.setVisible(False)
+        self.layout.addWidget(self.aviso)
         self.mostrar_protegido = janela.protegido(self.mostrar, logger, "atualizar a janela")
         self.desconectar_botao = self._botao_desconectar(desconectar, logger)
         self._botao_fechar()
@@ -179,6 +184,8 @@ class _JanelaPequena:
         self.perfil.setText(estado.perfil)
         self._mostrar_o_envio(estado.envio)
         self.erro.setText(estado.ultimo_erro or texto_da_janela.texto("ANK-02.semErro"))
+        self.aviso.setText(estado.aviso or "")
+        self.aviso.setVisible(estado.aviso is not None)
         self._caber_o_texto_novo(estado.envio is not None)
         if self.desconectar_botao is not None:
             self.desconectar_botao.setEnabled(estado.navegadores > 0)
@@ -193,7 +200,7 @@ class _JanelaPequena:
             self.baralho.setText(texto_da_janela.texto("ANK-02.baralho", baralho=atual.baralho))
 
     def _caber_o_texto_novo(self, com_envio):
-        medida = (self.conexao.text(), self.versao.text(), self.perfil.text(), self.envio.text(), self.erro.text(), self.baralho.text(), com_envio)
+        medida = (self.conexao.text(), self.versao.text(), self.perfil.text(), self.envio.text(), self.erro.text(), self.baralho.text(), self.aviso.text(), com_envio)
         if medida == self._ultima_medida:
             return
         self._ultima_medida = medida

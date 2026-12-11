@@ -67,9 +67,9 @@ class _Lido:
 
 
 class Janela:
-    def __init__(self, conexao, perfil_aberto, versao, logger, copias=Copias("", ())):
+    def __init__(self, conexao, perfil_aberto, versao, logger):
         self._conexao = conexao
-        self._copias = copias
+        self._copias = Copias("", ())
         self._perfil_aberto = perfil_aberto
         self._versao = versao
         self.logger = logger
@@ -130,6 +130,10 @@ class Janela:
             navegadores=self._navegadores(),
             aviso=self._aviso_de_outra_copia(),
         )
+
+    def com_copias(self, copias):
+        self._copias = copias
+        return self
 
     def _aviso_de_outra_copia(self):
         if not self._copias.outras:
