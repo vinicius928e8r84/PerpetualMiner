@@ -57,6 +57,7 @@ def criar(pasta_dos_logs):
     logger.addHandler(arquivo)
     motor = logging.getLogger(NOME_DO_MOTOR)
     motor.setLevel(logging.INFO)
+    motor.propagate = False
     motor.addHandler(arquivo)
     return logger
 

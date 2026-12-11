@@ -70,6 +70,12 @@ class DoisComplementosNoMesmoAnkiTest(unittest.TestCase):
         logging.getLogger(MOTOR).info("o motor julgou a imagem")
         self.assertIn("o motor julgou a imagem", lido(self.nova))
 
+    def test_o_motor_nao_vaza_para_o_arquivo_do_outro_complemento(self):
+        registro.criar(self.nova)
+        o_0_3_8_carrega(self.velha)
+        logging.getLogger(MOTOR).info("o motor julgou a imagem")
+        self.assertNotIn("o motor julgou a imagem", lido(self.velha))
+
     def test_o_motor_registra_no_arquivo_mesmo_sem_o_outro_complemento(self):
         registro.criar(self.nova)
         logging.getLogger(MOTOR).info("o motor julgou a imagem")
