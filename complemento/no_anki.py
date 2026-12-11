@@ -3,7 +3,7 @@ import threading
 import time
 from dataclasses import dataclass, replace
 
-from . import cartoes_do_anki, criacao_na_revisao, inicio, janela, registro
+from . import cartoes_do_anki, criacao_na_revisao, inicio, janela, outras_copias, registro
 from .criacao_no_anki import CriacaoNoAnki
 from .baralhos import ColecaoIndisponivel, PerfilIlegivel, TipoDeNotaAusente
 from .atualizacao_do_anki import AnkiWebDoAnki
@@ -329,17 +329,19 @@ def ao_carregar(mw, pasta_do_complemento, arredores=inicio.Arredores(), ganchos=
     except Exception:
         pass
     criacao_na_revisao.ligar(colecao, ganchos.ao_receber_mensagem)
+    copias = outras_copias.achar(pasta_do_complemento)
     do_anki = replace(
-        arredores, colecao=colecao, ao_abrir_o_perfil=ganchos.ao_abrir_o_perfil, anki_web=AnkiWebDoAnki(mw, pasta_do_complemento), pasta_base_do_anki=pasta_base_do_anki(mw)
+        arredores, colecao=colecao, ao_abrir_o_perfil=ganchos.ao_abrir_o_perfil, anki_web=AnkiWebDoAnki(mw, pasta_do_complemento), pasta_base_do_anki=pasta_base_do_anki(mw),
+        outras_copias=copias.outras,
     )
     conexao = inicio.iniciar(pasta_do_complemento, lambda: perfil_aberto(mw), do_anki)
-    _por_no_menu(mw, conexao, os.path.basename(os.path.abspath(pasta_do_complemento)), ganchos.qt)
+    _por_no_menu(mw, conexao, copias, ganchos.qt)
     return conexao
 
 
-def _por_no_menu(mw, conexao, modulo, qt):
+def _por_no_menu(mw, conexao, copias, qt):
     logger = conexao.logger if conexao is not None else registro.silencioso()
     try:
-        janela.ligar(mw, janela.Janela(conexao, lambda: perfil_aberto(mw), VERSAO, logger), qt or _qt_do_anki(logger), modulo)
+        janela.ligar(mw, janela.Janela(conexao, lambda: perfil_aberto(mw), VERSAO, logger, copias), qt or _qt_do_anki(logger), copias.esta)
     except Exception:
         logger.exception("O item PerpetualMiner… não entrou em Ferramentas")

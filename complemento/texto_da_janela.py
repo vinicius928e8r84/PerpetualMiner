@@ -23,6 +23,7 @@ TEXTOS = {
     "ANK-03.terminou": "{n} {n|cartão enviado|cartões enviados} ao Baralho {baralho}",
     "ANK-03.naoTerminou": "O Envio ao Baralho {baralho} não terminou",
     "ANK-04.esperando": "Esperando o Envio de agora terminar",
+    "ANK-06.outraCopia": "Há mais de uma cópia do PerpetualMiner no Anki: esta está na pasta {esta} e há também {outras}. As cópias disputam a porta e o registro. Em Ferramentas › Extensões, remova uma delas (Ver arquivos mostra a pasta) e reinicie o Anki. O PerpetualMiner não apagou nada.",
     "ANK-05.codigo": "Código para conectar o PerpetualMiner: {codigo}. Vale por 5 minutos",
     "ANK-05.cancelar": "Cancelar",
     "ANK-05.conectado": "PerpetualMiner conectado",

@@ -33,6 +33,8 @@ def _saude(conexao, corpo):
     atualizacao = conexao.atualizacao.na_saude()
     if atualizacao is not None:
         saude["atualizacao"] = atualizacao
+    if conexao.outras_copias:
+        saude["outrasCopias"] = len(conexao.outras_copias)
     return 200, saude
 
 
@@ -223,6 +225,7 @@ class Conexao:
         self.origens_aceitas = tuple(porta.origens_aceitas)
         self.perfil_aberto = perfil_aberto
         self.ao_mudar_o_perfil = lambda: None
+        self.outras_copias = ()
         self.versao, self.logger, self.dados = pecas.ambiente.versao, pecas.ambiente.logger, pecas.ambiente.dados
         self.colecao, self.item_de_login, self.perfil_fixo = pecas.colecao, pecas.item_de_login, pecas.perfil_fixo
         self.cofre, self.pareamento, self.chatgpt, self.atualizacao = pecas.cofre, pecas.pareamento, pecas.chatgpt, pecas.atualizacao
