@@ -56,7 +56,7 @@
       radio.name = `${id}-face`;
       radio.value = face;
       radio.checked = face === estado.face;
-      radio.addEventListener('change', () => { estado.face = face; desenharOCartao(); });
+      radio.addEventListener('change', () => { estado.face = face; if (estado.previa) desenharOCartao(); });
       return elemento('label', 'veio-segmentado__opcao', radio, elemento('span', '', textoDaVoz(face === 'front' ? 'BRG-43.frente' : 'BRG-43.verso')));
     }));
     faces.setAttribute('role', 'radiogroup');
