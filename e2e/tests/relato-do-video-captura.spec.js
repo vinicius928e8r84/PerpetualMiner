@@ -1,7 +1,7 @@
 'use strict';
 
 const { test, expect } = require('../fixtures');
-const { estadoFinal, estadoFinalEm } = require('../estado-final');
+const { estadoFinal } = require('../estado-final');
 const { capturaQueDemora } = require('../captura-que-demora');
 const { TETO_DA_CAPTURA_EM_BYTES, bytesDaCaptura, diferencaMediaNoRetanguloDaCaixinha } = require('../diferenca-da-captura');
 
@@ -33,6 +33,8 @@ async function tocar(page) {
 
 const videoTocando = page => page.evaluate(() => !document.querySelector('video').paused);
 
+const gavetaDaCaptura = extensao => extensao.serviceWorker.evaluate(async () => Object.keys(await chrome.storage.session.get(null)).filter(chave => chave.startsWith('pm_captura_da_aba_')));
+
 const CAPTURA_EM_JPEG = /^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/;
 
 test.describe('A captura da tela no relato do vídeo', () => {
@@ -54,6 +56,7 @@ test.describe('A captura da tela no relato do vídeo', () => {
     expect(captura).toMatch(CAPTURA_EM_JPEG);
     expect(bytesDaCaptura(captura)).toBeLessThanOrEqual(TETO_DA_CAPTURA_EM_BYTES);
     expect(JSON.stringify(corpo.publico)).not.toContain('base64');
+    expect(await gavetaDaCaptura(extensao), 'o relato retirou a captura da gaveta do service worker').toEqual([]);
 
     const longeDaTela = await diferencaMediaNoRetanguloDaCaixinha(page, captura, comACaixinha, caixa);
     const pertoDaTela = await diferencaMediaNoRetanguloDaCaixinha(page, captura, semACaixinha, caixa);
@@ -118,8 +121,7 @@ test.describe('A captura da tela no relato do vídeo', () => {
     const [{ corpo }] = relatosRecebidos(fakes);
     expect(corpo.privado).not.toHaveProperty('captura');
     await expect(aviso(page)).toContainText('Relato enviado');
-    const trilha = async () => ((await extensao.lerStorage(['pm_log_trilha'])).pm_log_trilha ?? []).map(passo => passo.codigo);
-    await estadoFinalEm('a captura que falhou, na trilha', async () => (await trilha()).includes('CAPTURAR_TELA falhou'), true);
+    expect(corpo.publico.trilha, 'a trilha do relato, enviado logo ao abrir a caixinha, já leva a captura que falhou').toContainEqual(expect.objectContaining({ codigo: 'CAPTURAR_TELA', resultado: 'falhou' }));
   });
 
   test('um clique no círculo e dois Alt+R enquanto a captura demora abrem uma caixinha só, e o vídeo que tocava volta ao fechar', async ({ page, paginas, extensao, fakes }) => {

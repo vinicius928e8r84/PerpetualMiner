@@ -283,7 +283,7 @@ function extrairContexto() {
     return ContextoDoSite.ler(window.location.hostname, document);
 }
 
-function relatarPelaCaixinha(descricao, anexos, { por, codigo, dados }) {
+async function relatarPelaCaixinha(descricao, anexos, { por, codigo, dados }) {
     const pedido = {
         type: 'RELATAR_DO_VIDEO',
         descricao,
@@ -295,6 +295,7 @@ function relatarPelaCaixinha(descricao, anexos, { por, codigo, dados }) {
     };
     const dizer = resposta => Overlay.mostrar(avisoDoRelato(resposta));
     try {
+        await LogRecenteDoContexto.descarregar();
         chrome.runtime.sendMessage(pedido, resposta => dizer(chrome.runtime.lastError ? null : resposta));
     } catch {
         dizer(null);
