@@ -13,6 +13,7 @@ const { subir, DOMINIO } = require('./989-worker-simulado');
 
 const TETO_EM_BYTES = 1.5 * 1024 * 1024;
 const CAPTURA_EM_JPEG = /^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/;
+const PAUSA_PARA_NAO_PASSAR_DE_DUAS_CAPTURAS_POR_SEGUNDO_EM_MS = 1100;
 const LEGENDA = 'The quiet harbor woke before the gulls did.';
 
 const passo = texto => console.log(`ok: ${texto}`);
@@ -154,6 +155,7 @@ async function osOutrosCaminhosDoPlayer(context, paginas, worker) {
   await enviar(page);
   porCaminho['aviso-de-erro'] = await esperarORelato(worker, antes);
 
+  await esperar(PAUSA_PARA_NAO_PASSAR_DE_DUAS_CAPTURAS_POR_SEGUNDO_EM_MS);
   antes = worker.relatos().length;
   await page.keyboard.press('Alt+KeyR');
   await caixinhaDe(page).waitFor();
