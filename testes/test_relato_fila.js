@@ -98,6 +98,19 @@ const limite = segundos => ({ resultado: RESULTADO.LIMITE, tentarDepoisDe: segun
   }
 
   {
+    const { fila, relogio, respostas } = mundo({ respostas: [limite(1800)] });
+    const desfecho = await fila.enfileirar(relato('a'));
+    assert.deepStrictEqual(desfecho, { resultado: GUARDADO, esperarAte: relogio.agora + 1_800_000 }, 'o desfecho do 429 diz até quando a fila espera');
+    respostas.push(semRede);
+    assert.deepStrictEqual(await fila.enfileirar(relato('b')), { resultado: GUARDADO, esperarAte: relogio.agora + 1_800_000 }, 'o relato que chega durante a espera também diz até quando');
+  }
+
+  {
+    const { fila } = mundo({ respostas: [semRede] });
+    assert.deepStrictEqual(await fila.enfileirar(relato('a')), { resultado: GUARDADO, esperarAte: null }, 'sem rede não há prazo: o aviso fala de internet');
+  }
+
+  {
     const { fila, relogio, dados } = mundo({ respostas: [{ resultado: RESULTADO.LIMITE, tentarDepoisDe: null }] });
     await fila.enfileirar(relato('a'));
     assert.strictEqual(dados[CHAVE].esperarAte, relogio.agora + 900_000, 'sem tentarDepoisDe, espera 15 minutos');

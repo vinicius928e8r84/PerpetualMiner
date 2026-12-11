@@ -1002,6 +1002,7 @@
   "REL-04.ver": "Ver",
   "REL-04.naoDeu": "Não deu para enviar agora",
   "REL-04.guardado": "Relato guardado. Sai sozinho quando a internet voltar.",
+  "REL-04.limite": "Limite de relatos atingido. Este sai sozinho a partir das {hora}.",
   "REL-05.guardados": "{n} {n|relato guardado|relatos guardados}",
   "REL-05.tentarAgora": "Tentar agora",
   "REL-06.reportar": "Reportar",

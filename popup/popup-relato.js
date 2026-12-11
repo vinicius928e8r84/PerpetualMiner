@@ -1,7 +1,7 @@
 'use strict';
 
 (function (raiz) {
-  const { textoDaVoz, Veio, CaixinhaDeRelato, RelatoGravado, RelatoMontagem, RelatoEnvio, RelatoFila, ConexaoAnki, LogRecenteDoContexto } = raiz;
+  const { textoDaVoz, Veio, CaixinhaDeRelato, RelatoGravado, RelatoMontagem, RelatoEnvio, RelatoFila, RelatoGuardado, ConexaoAnki, LogRecenteDoContexto } = raiz;
   const { RESULTADO } = RelatoEnvio;
   const { MENSAGEM } = RelatoFila;
   const { SITUACAO } = ConexaoAnki;
@@ -84,7 +84,7 @@
     } else if (resposta.resultado === RESULTADO.EM_REVISAO) {
       Veio.mostrarToastDeSucesso(textoDaVoz('REL-04.enviado'));
     } else if (resposta.resultado === RelatoFila.GUARDADO) {
-      Veio.mostrarToastDeSucesso(textoDaVoz('REL-04.guardado'));
+      Veio.mostrarToastDeSucesso(RelatoGuardado.textoDoGuardado(resposta, textoDaVoz));
     } else {
       Veio.mostrarToastDeSucesso(textoDaVoz('REL-04.naoDeu'), { tom: 'erro' });
     }

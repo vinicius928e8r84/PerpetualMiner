@@ -204,6 +204,12 @@ test.describe('Reportar bug no Painel', () => {
     });
   }
 
+  const AVISO_DA_FALHA = {
+    limite: /Limite de relatos atingido\. Este sai sozinho a partir das \d\d:\d\d\./,
+    indisponivel: 'Relato guardado. Sai sozinho quando a internet voltar.',
+    semRede: 'Relato guardado. Sai sozinho quando a internet voltar.',
+  };
+
   for (const falha of ['limite', 'indisponivel', 'semRede']) {
     test(`falha de envio (${falha}): o relato fica guardado e a pessoa é avisada`, async ({ page, extensao, fakes }) => {
       await jaConsentiu(extensao);
@@ -214,7 +220,7 @@ test.describe('Reportar bug no Painel', () => {
       await campo(page).fill('não vai agora');
       await enviar(page).click();
 
-      await expect(page.locator('.veio-toast', { hasText: 'Relato guardado. Sai sozinho quando a internet voltar.' })).toBeVisible();
+      await expect(page.locator('.veio-toast', { hasText: AVISO_DA_FALHA[falha] })).toBeVisible();
       await expect(page.locator('.veio-toast', { hasText: 'Relato enviado' })).toHaveCount(0);
       await expect(caixinha(page)).toHaveCount(0);
       await expect.poll(() => fakes.relatos.relatosRecebidos().length).toBe(1);

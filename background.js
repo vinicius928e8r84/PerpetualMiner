@@ -164,7 +164,7 @@ function relatarDoVideo(request, remetente, responder) {
     .then(captura => montarORelatoDoVideo(request, captura))
     .then(corpo => relatoFila.enfileirarOuEnviar(corpo, relatoEnvio.enviar))
     .catch(() => ({ resultado: RESULTADO_DO_RELATO.INDISPONIVEL }))
-    .then(({ resultado, url = null }) => responder({ ok: RELATADO_PELO_VIDEO.includes(resultado), guardado: resultado === PerpetualMiner.RelatoFila.GUARDADO, url }));
+    .then(({ resultado, url = null, esperarAte = null }) => responder({ ok: RELATADO_PELO_VIDEO.includes(resultado), guardado: resultado === PerpetualMiner.RelatoFila.GUARDADO, esperarAte, url }));
   return true;
 }
 
