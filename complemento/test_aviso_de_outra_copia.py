@@ -116,6 +116,19 @@ class OComplementoAoCarregarNoAnki(unittest.TestCase):
                 conexao.parar()
         self.assertEqual((corpo, qt.janelas[0].aviso, qt.avisos), ({"ok": True, "versao": configuracao.VERSAO, "perfil": None}, None, []))
 
+    def test_um_manifesto_vizinho_ilegivel_nao_tira_a_conexao_nem_o_menu(self):
+        qt = QtDeMentira()
+        with tempfile.TemporaryDirectory() as raiz:
+            pastas = com_duas_pastas(raiz)
+            with open(os.path.join(pastas["perpetualminer"], "manifest.json"), "w", encoding="utf-8") as arquivo:
+                arquivo.write("[" * 1000 + "]" * 1000)
+            conexao = carregar(pastas["1108882947"], qt)
+            try:
+                corpo = saude(conexao.porta)
+            finally:
+                conexao.parar()
+        self.assertEqual((corpo["ok"], len(qt.itens)), (True, 1))
+
     def test_com_a_porta_ocupada_pela_outra_copia_a_janela_desligada_ainda_avisa(self):
         qt = QtDeMentira()
         with tempfile.TemporaryDirectory() as raiz:

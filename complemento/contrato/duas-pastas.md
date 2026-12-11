@@ -1,6 +1,6 @@
 # Outra pasta do PerpetualMiner no mesmo Anki
 
-O Anki carrega todas as pastas de `addons21`. Duas cópias do PerpetualMiner (por exemplo `1108882947`, do AnkiWeb, e `perpetualminer`, instalada à mão) disputam a porta e o registro.
+O Anki carrega todas as pastas de `addons21`. Duas cópias do PerpetualMiner (por exemplo `1108882947`, do AnkiWeb, e `perpetualminer`, instalada à mão) disputam a mesma porta; cada uma grava o próprio registro, sem tirar o handler da outra.
 A Conexão acha as outras (`complemento/outras_copias.py`: pastas com `manifest.json` de nome `PerpetualMiner`, menos as desativadas no Anki), avisa e **nunca apaga nada**.
 
 | Onde | O que |

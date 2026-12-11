@@ -53,7 +53,7 @@ def iniciar(pasta_do_complemento, perfil_aberto, arredores=Arredores()):
 
 def _registrar_as_outras_copias(logger, pasta_do_complemento, outras):
     if outras:
-        logger.warning("Há outra pasta do PerpetualMiner ao lado desta (%s): %s. As cópias disputam a porta %d e o registro; nada foi apagado",
+        logger.warning("Há outra pasta do PerpetualMiner ao lado desta (%s): %s. As cópias disputam a porta %d; nada foi apagado",
                        os.path.basename(os.path.abspath(pasta_do_complemento)), ", ".join(outras), PORTA)
 
 

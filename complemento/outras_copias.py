@@ -12,7 +12,7 @@ def _e_do_perpetualminer(pasta):
         with open(os.path.join(pasta, "manifest.json"), encoding="utf-8") as arquivo:
             manifesto = json.load(arquivo)
         return str(manifesto["name"]).strip().casefold() == NOME_NO_MANIFESTO
-    except (OSError, ValueError, KeyError, TypeError):
+    except Exception:
         return False
 
 
@@ -20,7 +20,7 @@ def _desativada_no_anki(pasta):
     try:
         with open(os.path.join(pasta, "meta.json"), encoding="utf-8") as arquivo:
             return json.load(arquivo).get("disabled") is True
-    except (OSError, ValueError, AttributeError):
+    except Exception:
         return False
 
 
@@ -29,10 +29,20 @@ def _e_outra_pasta(pasta, esta):
 
 
 def _carregada_pelo_anki(pasta, esta):
-    return _e_outra_pasta(pasta, esta) and _e_do_perpetualminer(pasta) and not _desativada_no_anki(pasta)
+    try:
+        return _e_outra_pasta(pasta, esta) and _e_do_perpetualminer(pasta) and not _desativada_no_anki(pasta)
+    except Exception:
+        return False
 
 
 def achar(pasta_do_complemento):
+    try:
+        return _achar(pasta_do_complemento)
+    except Exception:
+        return Copias(os.path.basename(os.path.abspath(str(pasta_do_complemento))), ())
+
+
+def _achar(pasta_do_complemento):
     esta = os.path.abspath(pasta_do_complemento)
     extensoes = os.path.dirname(esta)
     try:

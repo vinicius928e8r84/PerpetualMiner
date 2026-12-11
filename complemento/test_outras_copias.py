@@ -91,6 +91,17 @@ class OutrasCopiasTest(unittest.TestCase):
         os.symlink(esta, os.path.join(self.addons, "perpetualminer"))
         self.assertEqual(outras_copias.achar(esta).outras, ())
 
+    def test_um_manifesto_vizinho_com_mil_colchetes_aninhados_nao_derruba_a_busca(self):
+        esta = self._pasta("1108882947")
+        self._pasta("perpetualminer", manifesto="[" * 1000 + "]" * 1000)
+        self._pasta("PerpetualMiner-novo")
+        self.assertEqual(outras_copias.achar(esta).outras, ("PerpetualMiner-novo",))
+
+    def test_um_meta_vizinho_com_mil_colchetes_aninhados_conta_a_pasta_como_ativa(self):
+        esta = self._pasta("1108882947")
+        self._pasta("perpetualminer", meta="[" * 1000 + "]" * 1000)
+        self.assertEqual(outras_copias.achar(esta).outras, ("perpetualminer",))
+
 
 if __name__ == "__main__":
     unittest.main()
