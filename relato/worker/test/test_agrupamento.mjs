@@ -4,7 +4,6 @@ import { comOutraInstalacao, copiaDoPedido, REPO_PRIVADO, REPO_PUBLICO, todoOTex
 
 const ERRO_DE_FUNDO = { contexto: 'painel', nome: 'TypeError', arquivo: 'painel/painel-anki-previa.js', linha: 81, vezes: 4, quando: '2026-12-11T03:35Z' };
 
-// Como os relatos #1064 (boas-vindas/passo-7) e #1067 (popup) chegaram: sem descrição, sem código, com o erro de fundo do Anki.
 function umRelatoSemDescricao({ tela = 'boas-vindas/passo-7', hora = '2026-12-11T03:35Z', numero = 1, erro = ERRO_DE_FUNDO } = {}) {
   const pedido = comOutraInstalacao(copiaDoPedido(), numero);
   delete pedido.descricao;

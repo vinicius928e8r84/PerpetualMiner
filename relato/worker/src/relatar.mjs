@@ -52,11 +52,10 @@ async function completar({ impressao }, conhecida, d) {
   return publicar(contexto, { numero: conhecida.privada }, d);
 }
 
-// Um registro de antes desta contagem não sabe quem relatou: as pessoas que já passaram contam como uma só, "anteriores".
-const pessoasDe = conhecida => conhecida.pessoas ?? { anteriores: { vezes: conhecida.vezes ?? 1 } };
+const comoUmaPessoaSo = conhecida => ({ anteriores: { vezes: conhecida.vezes ?? 1 } });
 
 function repeticaoDe(conhecida, relato, quem) {
-  const antes = pessoasDe(conhecida);
+  const antes = conhecida.pessoas ?? comoUmaPessoaSo(conhecida);
   const mesmaPessoa = Object.hasOwn(antes, quem);
   const vezes = (antes[quem]?.vezes ?? 0) + 1;
   const hora = mesmaPessoa ? antes[quem].hora : relato.publico.hora;
@@ -74,15 +73,11 @@ async function repetir({ relato, impressao, quem }, conhecida, d) {
   return { status: REPETIDO, corpo: { issue: conhecida.publica.numero, url: conhecida.publica.url, repetido: true } };
 }
 
-// O mesmo clique repetido (duplo clique, "enviar de novo") é o mesmo relato da mesma pessoa no mesmo minuto do relógio dela (`publico.hora`,
-// a que o relato leva). O horário de chegada ao servidor não serve: a fila da extensão entrega relatos antigos de uma vez, e dois relatos
-// diferentes chegam com segundos de diferença. Sem hora, não há como provar que é o mesmo clique.
 function ehOutroRelatoDaMesmaPessoa(conhecida, relato, quem) {
   const antes = conhecida.pessoas?.[quem];
   return antes !== undefined && (antes.hora === undefined || antes.hora !== relato.publico.hora);
 }
 
-// Sem descrição e sem código, uma pessoa que já relatou naquela issue e relata de novo (fora do mesmo clique) quer dizer outra coisa.
 const eNovoProblema = (conhecida, { relato, descricao, quem }) => semDescricaoNemCodigo(relato, descricao) && ehOutroRelatoDaMesmaPessoa(conhecida, relato, quem);
 
 export async function relatar(relato, d) {
