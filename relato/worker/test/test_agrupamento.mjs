@@ -4,10 +4,12 @@ import { comOutraInstalacao, copiaDoPedido, REPO_PRIVADO, REPO_PUBLICO, todoOTex
 
 const ERRO_DE_FUNDO = { contexto: 'painel', nome: 'TypeError', arquivo: 'painel/painel-anki-previa.js', linha: 81, vezes: 4, quando: '2026-12-11T03:35Z' };
 
-function umRelatoSemDescricao({ tela = 'boas-vindas/passo-7', hora = '2026-12-11T03:35Z', numero = 1, erro = ERRO_DE_FUNDO } = {}) {
+function umRelatoSemDescricao({ tela = 'boas-vindas/passo-7', hora = '2026-12-11T03:35Z', numero = 1, erro = ERRO_DE_FUNDO, codigo, descricao } = {}) {
   const pedido = comOutraInstalacao(copiaDoPedido(), numero);
   delete pedido.descricao;
+  if (descricao) pedido.descricao = descricao;
   Object.assign(pedido.publico, { tela, hora, erros: erro ? [erro] : [] });
+  if (codigo) pedido.publico.codigo = codigo;
   return pedido;
 }
 
@@ -135,11 +137,7 @@ test('sem descricao, sem codigo e sem erro, a mesma pessoa em outro minuto abre 
 
 test('com o mesmo erro e o mesmo codigo, pessoas diferentes agrupam, e a conta e de pessoas', async () => {
   const { enviar, github } = umWorker();
-  const comCodigo = numero => {
-    const pedido = umRelatoSemDescricao({ numero });
-    pedido.publico.codigo = 'MIN-03';
-    return pedido;
-  };
+  const comCodigo = numero => umRelatoSemDescricao({ numero, codigo: 'MIN-03' });
   await enviar(comCodigo(1));
   assert.equal((await enviar(comCodigo(2))).corpo.repetido, true);
   assert.equal(issuesAbertas(github, REPO_PUBLICO).length, 1);
@@ -148,11 +146,7 @@ test('com o mesmo erro e o mesmo codigo, pessoas diferentes agrupam, e a conta e
 
 test('com codigo e sem descricao, a mesma pessoa continua agrupando como antes (a regra nova e so para quem nao diz nada)', async () => {
   const { enviar, github } = umWorker();
-  const comCodigo = hora => {
-    const pedido = umRelatoSemDescricao({ hora });
-    pedido.publico.codigo = 'MIN-03';
-    return pedido;
-  };
+  const comCodigo = hora => umRelatoSemDescricao({ hora, codigo: 'MIN-03' });
   await enviar(comCodigo('2026-12-11T03:35Z'));
   assert.equal((await enviar(comCodigo('2026-12-11T03:50Z'))).corpo.repetido, true);
   assert.equal(issuesAbertas(github, REPO_PUBLICO).length, 1);
@@ -161,11 +155,7 @@ test('com codigo e sem descricao, a mesma pessoa continua agrupando como antes (
 
 test('com descricao, a mesma pessoa repetindo em outro minuto agrupa como antes, dizendo que e a mesma pessoa', async () => {
   const { enviar, github } = umWorker();
-  const comDescricao = hora => {
-    const pedido = umRelatoSemDescricao({ hora });
-    pedido.descricao = 'A tela do passo 7 nao avanca.';
-    return pedido;
-  };
+  const comDescricao = hora => umRelatoSemDescricao({ hora, descricao: 'A tela do passo 7 nao avanca.' });
   await enviar(comDescricao('2026-12-11T03:35Z'));
   assert.equal((await enviar(comDescricao('2026-12-11T05:07Z'))).corpo.repetido, true);
   assert.equal(issuesAbertas(github, REPO_PUBLICO).length, 1);
