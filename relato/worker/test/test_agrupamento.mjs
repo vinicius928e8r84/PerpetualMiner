@@ -94,6 +94,29 @@ test('sem descricao, o mesmo erro vindo de pessoas diferentes continua agrupando
   ]);
 });
 
+test('o problema novo de uma pessoa nao tira as outras da issue antiga nem recomeca a conta (A, B, A em outro minuto, C, B)', async () => {
+  const { enviar, github } = umWorker();
+  const a1 = await enviar(umRelatoSemDescricao({ numero: 1, hora: '2026-12-11T03:35Z' }));
+  const b1 = await enviar(umRelatoSemDescricao({ numero: 2, hora: '2026-12-11T03:35Z' }));
+  const a2 = await enviar(umRelatoSemDescricao({ numero: 1, hora: '2026-12-11T03:50Z' }));
+  const c = await enviar(umRelatoSemDescricao({ numero: 3, hora: '2026-12-11T03:51Z' }));
+  const b2 = await enviar(umRelatoSemDescricao({ numero: 2, hora: '2026-12-11T03:35Z' }));
+  const a2DeNovo = await enviar(umRelatoSemDescricao({ numero: 1, hora: '2026-12-11T03:50Z' }));
+  const d = await enviar(umRelatoSemDescricao({ numero: 4, hora: '2026-12-11T03:53Z' }));
+  assert.deepEqual([a1, b1, a2, c, b2, a2DeNovo, d].map(saida => saida.corpo.issue), [1, 1, 2, 1, 1, 2, 1]);
+  assert.deepEqual([a1, b1, a2, c, b2, a2DeNovo, d].map(saida => saida.status), [201, 200, 201, 200, 200, 200, 200]);
+  assert.equal(issuesAbertas(github, REPO_PUBLICO).length, 2);
+  const naAntiga = comentariosPublicos(github).filter(chamada => chamada.caminho.includes('/issues/1/')).map(chamada => chamada.corpo.body.split('\n')[0]);
+  assert.deepEqual(naAntiga, [
+    '**Mais uma pessoa viu isto** (2 pessoas no total).',
+    '**Mais uma pessoa viu isto** (3 pessoas no total).',
+    '**A mesma pessoa reportou de novo** (2 vezes).',
+    '**Mais uma pessoa viu isto** (4 pessoas no total).',
+  ]);
+  const naNova = comentariosPublicos(github).filter(chamada => chamada.caminho.includes('/issues/2/')).map(chamada => chamada.corpo.body.split('\n')[0]);
+  assert.deepEqual(naNova, ['**A mesma pessoa reportou de novo** (2 vezes).']);
+});
+
 test('sem descricao, sem codigo e sem erro, o relato nao agrupa com o de outra pessoa na mesma tela e versao', async () => {
   const { enviar, github } = umWorker();
   const primeiro = await enviar(umRelatoSemDescricao({ numero: 1, erro: null }));

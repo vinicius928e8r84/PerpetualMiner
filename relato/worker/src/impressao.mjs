@@ -12,6 +12,10 @@ export async function quemE(instalacao) {
   return emHexadecimal((await sha256(['instalacao', instalacao])).slice(0, 12));
 }
 
+export async function impressaoDaPessoa(impressao, quem) {
+  return emHexadecimal(await sha256(['pessoa', impressao, quem]));
+}
+
 export async function impressaoDe(relato, descricao, quem) {
   const { publico } = relato;
   const primeiroErro = publico.erros?.[0];

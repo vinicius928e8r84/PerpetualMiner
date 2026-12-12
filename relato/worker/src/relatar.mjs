@@ -1,6 +1,6 @@
 import { comentarioPrivado, comentarioPublico, corpoPrivado, corpoPublico } from './corpos.mjs';
 import { filtrar } from './filtro.mjs';
-import { impressaoDe, quemE, semDescricaoNemCodigo } from './impressao.mjs';
+import { impressaoDaPessoa, impressaoDe, quemE, semDescricaoNemCodigo } from './impressao.mjs';
 
 export const ETIQUETAS_PUBLICAS = Object.freeze(['relato-do-usuario', 'needs-triage']);
 export const ETIQUETA_DE_REVISAO = 'revisar-antes-de-publicar';
@@ -80,14 +80,21 @@ function ehOutroRelatoDaMesmaPessoa(conhecida, relato, quem) {
 
 const eNovoProblema = (conhecida, { relato, descricao, quem }) => semDescricaoNemCodigo(relato, descricao) && ehOutroRelatoDaMesmaPessoa(conhecida, relato, quem);
 
+async function buscarConhecida(d, { relato, descricao, quem }, compartilhada) {
+  const propria = semDescricaoNemCodigo(relato, descricao) ? await impressaoDaPessoa(compartilhada, quem) : null;
+  const daPessoa = propria ? await d.estado.buscarImpressao(propria) : undefined;
+  if (daPessoa) return { conhecida: daPessoa, onde: propria, propria };
+  return { conhecida: await d.estado.buscarImpressao(compartilhada), onde: compartilhada, propria };
+}
+
 export async function relatar(relato, d) {
   const filtrada = filtrar(relato.descricao);
   const quem = await quemE(relato.instalacao);
-  const impressao = await impressaoDe(relato, filtrada.texto, quem);
-  const conhecida = await d.estado.buscarImpressao(impressao);
-  const contexto = { relato, descricao: filtrada.texto, tirouAlgo: filtrada.tirouAlgo, impressao, quem };
+  const compartilhada = await impressaoDe(relato, filtrada.texto, quem);
+  const { conhecida, onde, propria } = await buscarConhecida(d, { relato, descricao: filtrada.texto, quem }, compartilhada);
+  const contexto = { relato, descricao: filtrada.texto, tirouAlgo: filtrada.tirouAlgo, impressao: onde, quem };
   if (conhecida?.faltaAPublica) return completar(contexto, conhecida, d);
   if (conhecida && !eNovoProblema(conhecida, contexto)) return repetir(contexto, conhecida, d);
   const titulo = await d.titulador.titular({ publico: relato.publico, descricao: filtrada.texto });
-  return criar({ ...contexto, titulo }, d);
+  return criar({ ...contexto, impressao: conhecida ? propria : compartilhada, titulo }, d);
 }
