@@ -13,7 +13,7 @@ Mudar só um lado quebra um teste, que diz o exemplo.
 | `repetido` | 200 | O mesmo aviso: o relato virou "mais uma pessoa viu" numa issue que já existia. |
 | `emRevisao` | 202 | "Relato enviado", sem "Ver": só foi ao repositório privado. |
 | `formato` | 400 | Sai da fila (a fila é a fatia #972); por ora, "Não deu para enviar agora". |
-| `limite` | 429 | Fica na fila, com `tentarDepoisDe` em segundos; por ora, "Não deu para enviar agora". |
+| `limite` | 429 | Fica na fila, com `tentarDepoisDe` em segundos; a extensão diz "Limite de relatos atingido. Este sai sozinho a partir das HH:MM." (REL-04.limite; "amanhã a partir das HH:MM" quando a hora não é de hoje, REL-04.limiteAmanha; com a data se passa de amanhã, REL-04.limiteDia). |
 | `indisponivel` | 5xx | Fica na fila; por ora, "Não deu para enviar agora". Sem rede é o mesmo caso. |
 
 A **parte pública** do pedido é a lista fechada de `lib/relato-montagem.js`, copiada campo a campo (ADR 0061). A **parte privada** leva `mensagensDosErros` (a mensagem de cada erro do anel, passada pelo filtro, na ordem do anel) e, nos relatos do Painel, da Boas-vindas, de Minerar de uma foto e do vídeo, `captura`: a tela em JPEG (`data:image/jpeg;base64,…`, até 1,5 MB; ADR 0064). Quando a captura falha, ela não vai, e a trilha pública marca `CAPTURAR_TELA falhou`. O identificador da instalação vai ao lado, em `instalacao`.

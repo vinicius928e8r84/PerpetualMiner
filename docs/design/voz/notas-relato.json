@@ -25,7 +25,7 @@
     "categoria": "status",
     "hoje": "(não existe)",
     "marca": "novo",
-    "nota": "Um aviso curto depois de Enviar. Relato enviado, com Ver (abre a issue pública, só quando há uma). Relato guardado: sem internet, com o intermediário fora ou no limite, o relato fica na fila e sai sozinho, sem perguntar nada (Q3). Não deu para enviar agora: só quando o relato nem chegou a sair (a montagem falhou) ou o intermediário o recusou por formato."
+    "nota": "Um aviso curto depois de Enviar. Relato enviado, com Ver (abre a issue pública, só quando há uma). Relato guardado: sem internet ou com o intermediário fora, o relato fica na fila e sai sozinho, sem perguntar nada (Q3). Limite de relatos atingido: o intermediário respondeu 429 (há um limite de relatos por hora por instalação); o relato fica na fila e o aviso diz a hora a partir da qual ele sai; se essa hora não é de hoje no relógio da pessoa, diz amanhã, e se passa de amanhã, diz a data. Não deu para enviar agora: só quando o relato nem chegou a sair (a montagem falhou) ou o intermediário o recusou por formato."
   },
   "REL-05": {
     "estado": "A fila de relatos guardados",

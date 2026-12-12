@@ -98,6 +98,19 @@ const limite = segundos => ({ resultado: RESULTADO.LIMITE, tentarDepoisDe: segun
   }
 
   {
+    const { fila, relogio, respostas } = mundo({ respostas: [limite(1800)] });
+    const desfecho = await fila.enfileirar(relato('a'));
+    assert.deepStrictEqual(desfecho, { resultado: GUARDADO, esperarAte: relogio.agora + 1_800_000 }, 'o desfecho do 429 diz até quando a fila espera');
+    respostas.push(semRede);
+    assert.deepStrictEqual(await fila.enfileirar(relato('b')), { resultado: GUARDADO, esperarAte: relogio.agora + 1_800_000 }, 'o relato que chega durante a espera também diz até quando');
+  }
+
+  {
+    const { fila } = mundo({ respostas: [semRede] });
+    assert.deepStrictEqual(await fila.enfileirar(relato('a')), { resultado: GUARDADO, esperarAte: null }, 'sem rede não há prazo: o aviso fala de internet');
+  }
+
+  {
     const { fila, relogio, dados } = mundo({ respostas: [{ resultado: RESULTADO.LIMITE, tentarDepoisDe: null }] });
     await fila.enfileirar(relato('a'));
     assert.strictEqual(dados[CHAVE].esperarAte, relogio.agora + 900_000, 'sem tentarDepoisDe, espera 15 minutos');
@@ -164,6 +177,37 @@ const limite = segundos => ({ resultado: RESULTADO.LIMITE, tentarDepoisDe: segun
     });
     const desfecho = await fila.enfileirarOuEnviar(relato('a'), async corpo => { diretos.push(corpo.descricao); return { resultado: RESULTADO.ENVIADO, url: null }; });
     assert.deepStrictEqual([saiu, diretos, desfecho.resultado], [[], ['a'], RESULTADO.ENVIADO], 'o relato que nem entrou na fila vai direto, uma vez');
+  }
+
+  {
+    const relogio = { agora: 1_000_000 };
+    const dados = {};
+    const fila = RelatoFila.criar({
+      armazenamento: {
+        get: async padrao => ({ [CHAVE]: CHAVE in dados ? structuredClone(dados[CHAVE]) : padrao[CHAVE] }),
+        set: async novos => { Object.assign(dados, structuredClone(novos)); },
+      },
+      enviar: async () => limite(1800),
+      tranca: { request: async (_nome, tarefa) => { await tarefa(); throw new Error('a tranca se perdeu'); } },
+      agora: () => relogio.agora,
+    });
+    const desfecho = await fila.enfileirarOuEnviar(relato('a'), async () => { throw new Error('o relato já entrou na fila: não vai direto'); });
+    assert.deepStrictEqual(desfecho, { resultado: GUARDADO, esperarAte: relogio.agora + 1_800_000 }, 'a tranca falhou depois do 429: o aviso ainda diz o limite e a hora, não a internet');
+  }
+
+  {
+    const dados = { [CHAVE]: { relatos: [], esperarAte: 500_000 } };
+    const fila = RelatoFila.criar({
+      armazenamento: {
+        get: async padrao => ({ [CHAVE]: structuredClone(dados[CHAVE] ?? padrao[CHAVE]) }),
+        set: async novos => { Object.assign(dados, structuredClone(novos)); },
+      },
+      enviar: async () => { throw new Error('o envio quebrou'); },
+      tranca: trancaFalsa(),
+      agora: () => 1_000_000,
+    });
+    const desfecho = await fila.enfileirarOuEnviar(relato('a'), async () => { throw new Error('o relato já entrou na fila: não vai direto'); });
+    assert.deepStrictEqual(desfecho, { resultado: GUARDADO, esperarAte: null }, 'um prazo que já passou não vira aviso de limite');
   }
 
   assert.strictEqual(RelatoFila.quantos({ relatos: [{ id: 'a', corpo: {} }, 'lixo', { id: 3, corpo: {} }, { id: 'b', corpo: null }] }), 1, 'o que não é um relato guardado não conta');
