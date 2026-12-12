@@ -85,3 +85,49 @@ test('no Video.js, a fala vem da faixa de texto do player e não do texto maior 
 
   await expect.poll(() => textos(extensao)).toEqual([FALA]);
 });
+
+const IDIOMAS_DO_MENU = ['Off', 'English', 'arabic', 'bengali', 'french', 'portuguese', 'urdu'];
+
+const menuDeLegendasDoJw = ({ aberto = false, papeis = true } = {}) => {
+  const papel = valor => (papeis ? ` role="${valor}"` : '');
+  const itens = IDIOMAS_DO_MENU.map(idioma => `<button class="jw-settings-content-item"${papel('menuitemradio')}>${idioma}</button>`).join('');
+  return `<div class="jw-controls"><div class="jw-settings-menu" style="display:${aberto ? 'flex' : 'none'}">`
+    + `<div class="jw-settings-submenu jw-settings-submenu-captions"${papel('menu')}><button class="jw-settings-content-item">Subtitle Settings</button>${itens}</div>`
+    + '</div></div>';
+};
+
+const faixaDoJw = fala => '<div class="jw-captions"><div class="jw-text-track-display"><div class="jw-text-track-cue na-base">' + fala + '</div></div></div>';
+
+test('no JW Player com a fala na tela e o menu de legendas fechado, a fala é minerada e não o texto do menu', async ({ page, extensao }) => {
+  await abrirOPlayer(page, faixaDoJw(FALA) + menuDeLegendasDoJw());
+
+  await page.keyboard.press('Alt+KeyS');
+
+  await expect.poll(() => textos(extensao)).toEqual([FALA]);
+});
+
+test('no JW Player sem fala na tela e com o menu de legendas fechado, nada é minerado: diz que não achou legenda', async ({ page, extensao }) => {
+  await abrirOPlayer(page, menuDeLegendasDoJw({ papeis: false }));
+
+  await page.keyboard.press('Alt+KeyS');
+
+  await expect(page.getByRole('status')).toContainText('Nenhuma legenda na tela');
+  expect(await textos(extensao)).toEqual([]);
+});
+
+test('no JW Player sem fala na tela e com o menu de legendas aberto, nada é minerado: diz que não achou legenda', async ({ page, extensao }) => {
+  await abrirOPlayer(page, menuDeLegendasDoJw({ aberto: true }));
+
+  await page.keyboard.press('Alt+KeyS');
+
+  await expect(page.getByRole('status')).toContainText('Nenhuma legenda na tela');
+  expect(await textos(extensao)).toEqual([]);
+});
+
+test('num player com a fala na tela e um menu aberto cujo nome tem "caption", a fala é minerada: o seletor do player vem antes do genérico', async ({ page, extensao }) => {
+  await abrirOPlayer(page, faixaDoJw(FALA) + menuDeLegendasDoJw({ aberto: true, papeis: false }));
+
+  await page.keyboard.press('Alt+KeyS');
+
+  await expect.poll(() => textos(extensao)).toEqual([FALA]);
+});
