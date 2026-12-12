@@ -145,33 +145,43 @@ principal().catch(erro => {
   process.exit(1);
 });
 
-function umaPagina({ campos = {}, semArquivo = false, loginRecusado = false, avisoDeErro = null } = {}) {
-  const registro = { goto: [], preenchidos: [], arquivos: [], cliques: [], telas: [] };
-  const localizador = (nome, extra = {}) => ({
-    first() { return this; },
-    last() { return this; },
-    filter() { return this; },
-    async fill(valor) { registro.preenchidos.push([nome, valor]); },
+function localizadorFalso(registro, nome, { semArquivo = false, quantos = 1, valor = '', texto = '' } = {}) {
+  const este = {
+    first: () => este,
+    last: () => este,
+    filter: () => este,
+    async fill(preenchido) { registro.preenchidos.push([nome, preenchido]); },
     async click() { registro.cliques.push(nome); },
-    async count() { return extra.quantos ?? 1; },
-    async inputValue() { return extra.valor ?? ''; },
-    async innerText() { return extra.texto ?? ''; },
+    async count() { return quantos; },
+    async inputValue() { return valor; },
+    async innerText() { return texto; },
     async waitFor() { if (semArquivo) throw new Error(`Timeout ao esperar o arquivo com ${SENHA}`); },
     async setInputFiles(caminho) { registro.arquivos.push(caminho); },
     async screenshot(opcoes) { registro.telas.push(opcoes); },
-  });
-  const pagina = {
+  };
+  return este;
+}
+
+function paginaFalsa(registro, { campos, semArquivo, loginRecusado, avisoDeErro }) {
+  const localizador = (nome, extra) => localizadorFalso(registro, nome, { semArquivo, ...extra });
+  const doCampo = rotulo => {
+    const achado = Object.entries(campos).find(([chave]) => rotulo.test(chave));
+    return localizador(`rotulo:${rotulo}`, { quantos: achado ? 1 : 0, valor: achado ? achado[1] : '' });
+  };
+  return {
     async goto(url) { registro.goto.push(url); },
     getByPlaceholder: nome => localizador(`placeholder:${nome}`),
     getByRole: (_papel, { name }) => localizador(`botao:${name}`),
-    getByLabel: rotulo => {
-      const achado = Object.entries(campos).find(([chave]) => rotulo.test(chave));
-      return localizador(`rotulo:${rotulo}`, { quantos: achado ? 1 : 0, valor: achado ? achado[1] : '' });
-    },
+    getByLabel: doCampo,
     locator: seletor => (/alert/.test(seletor) ? localizador('erro', { quantos: avisoDeErro ? 1 : 0, texto: avisoDeErro }) : localizador(seletor)),
     async waitForURL() { if (loginRecusado) throw new Error(`Timeout com ${USUARIO}`); },
     async waitForLoadState() {},
   };
+}
+
+function umaPagina({ campos = {}, semArquivo = false, loginRecusado = false, avisoDeErro = null } = {}) {
+  const registro = { goto: [], preenchidos: [], arquivos: [], cliques: [], telas: [] };
+  const pagina = paginaFalsa(registro, { campos, semArquivo, loginRecusado, avisoDeErro });
   const fechado = { sim: false };
   const lancar = async () => ({ newContext: async () => ({ newPage: async () => pagina }), close: async () => { fechado.sim = true; } });
   return { registro, lancar, fechado };

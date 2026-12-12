@@ -112,30 +112,46 @@ async function executar({ env, ensaio, ambiente }) {
 
 module.exports = { SEGREDOS, segredosQueFaltam, mensagemDeSegredos, corpoDaPr, abrirAPrDoMod, confirmarNoAr, executar };
 
-function ambienteReal(env) {
-  const lerPelaPython = () => {
-    const saida = spawnSync('python3', [path.join(__dirname, 'versao_no_ankiweb.py')], { encoding: 'utf8' });
-    if (saida.status !== 0) throw new Error(saida.stderr.trim() || 'não li a versão que o AnkiWeb serve');
-    return JSON.parse(saida.stdout);
-  };
-  const git = (...args) => executarGit(RAIZ, args);
+function lerAVersaoQueOAnkiWebServe() {
+  const saida = spawnSync('python3', [path.join(__dirname, 'versao_no_ankiweb.py')], { encoding: 'utf8' });
+  if (saida.status !== 0) throw new Error(saida.stderr.trim() || 'não li a versão que o AnkiWeb serve');
+  return JSON.parse(saida.stdout);
+}
+
+function empacotarAoAmbiente(ensaio) {
+  const ambiente = { ...process.env, ...(ensaio ? { PM_COMMIT_VERDE: 'avisar' } : {}) };
+  const feito = spawnSync('python3', ['complemento/empacotar.py', PACOTE_EM_DIST], { cwd: RAIZ, env: ambiente, stdio: 'inherit' });
+  if (feito.status !== 0) throw new Error('complemento/empacotar.py recusou empacotar (a ponta não é um commit verde, ou o pacote falhou); nada foi enviado');
+}
+
+function refazerOModDoAnkiWeb() {
+  const feito = spawnSync('python3', ['complemento/empacotar.py', '--mod-do-ankiweb', ARQUIVO_DO_MOD], { cwd: RAIZ, stdio: 'inherit' });
+  if (feito.status !== 0) throw new Error('a versão está no ar, mas "empacotar.py --mod-do-ankiweb" falhou; rode-o à mão e abra a PR do arquivo');
+}
+
+function oQueSeLeDoRepositorio() {
   return {
     lerConfiguracao: () => fs.readFileSync(path.join(RAIZ, 'complemento', 'configuracao.py'), 'utf8'),
-    versaoNoAnkiWeb: async () => lerPelaPython(),
-    registrar: linha => console.log(linha),
+    versaoNoAnkiWeb: async () => lerAVersaoQueOAnkiWebServe(),
     verde: () => conferirCommitVerde({ raiz: RAIZ, modo: 'exigir' }),
+    arquivoMudou: () => spawnSync('git', ['-C', RAIZ, 'diff', '--quiet', '--', ARQUIVO_DO_MOD]).status === 1,
+  };
+}
+
+function oQueSeEnviaAoAnkiWeb() {
+  return {
+    registrar: linha => console.log(linha),
     mascarar: segredos => segredos.filter(Boolean).forEach(segredo => console.log(`::add-mask::${segredo}`)),
-    empacotar: ensaio => {
-      const feito = spawnSync('python3', ['complemento/empacotar.py', PACOTE_EM_DIST], { cwd: RAIZ, env: { ...process.env, ...(ensaio ? { PM_COMMIT_VERDE: 'avisar' } : {}) }, stdio: 'inherit' });
-      if (feito.status !== 0) throw new Error('complemento/empacotar.py recusou empacotar (a ponta não é um commit verde, ou o pacote falhou); nada foi enviado');
-    },
+    empacotar: empacotarAoAmbiente,
     enviar: ({ ensaio, usuario, senha }) => enviarAoAnkiWeb({ arquivo: path.join(RAIZ, PACOTE_EM_DIST), ensaio, usuario, senha, destinoDaTela: path.join(RAIZ, TELA_DO_ENVIO), avisar: console.log }),
     dormir: segundos => new Promise(resolver => setTimeout(resolver, segundos * 1000)),
-    refazerOMod: () => {
-      const feito = spawnSync('python3', ['complemento/empacotar.py', '--mod-do-ankiweb', ARQUIVO_DO_MOD], { cwd: RAIZ, stdio: 'inherit' });
-      if (feito.status !== 0) throw new Error('a versão está no ar, mas "empacotar.py --mod-do-ankiweb" falhou; rode-o à mão e abra a PR do arquivo');
-    },
-    arquivoMudou: () => spawnSync('git', ['-C', RAIZ, 'diff', '--quiet', '--', ARQUIVO_DO_MOD]).status === 1,
+    refazerOMod: refazerOModDoAnkiWeb,
+  };
+}
+
+function oQueSeAbreNoGitHub(env) {
+  const git = (...args) => executarGit(RAIZ, args);
+  return {
     criarRamo: ramo => git('switch', '-c', ramo),
     commitar: assunto => {
       git('add', ARQUIVO_DO_MOD);
@@ -146,6 +162,8 @@ function ambienteReal(env) {
     urlDaExecucao: `${env.GITHUB_SERVER_URL}/${env.GITHUB_REPOSITORY}/actions/runs/${env.GITHUB_RUN_ID}`,
   };
 }
+
+const ambienteReal = env => ({ ...oQueSeLeDoRepositorio(), ...oQueSeEnviaAoAnkiWeb(), ...oQueSeAbreNoGitHub(env) });
 
 if (require.main === module) {
   const ensaio = process.argv.includes('--ensaio') || process.env.ANKIWEB_ENSAIO === '1';
