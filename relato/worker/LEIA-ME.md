@@ -2,7 +2,7 @@
 
 O intermediário entre a caixinha "Reportar bug" da extensão (#971) e o GitHub (spec #970, issue #973). Recebe `POST /relatos`, valida, aplica os limites e abre **duas issues ligadas**: uma pública em `REPO_PUBLICO` (só a lista fechada de campos técnicos e a descrição já filtrada) e uma privada em `REPO_PRIVADO` (captura da tela, anexos, endereço, legenda, tempo do vídeo, Frase, mensagens de erro). Endereço do Worker: `relato.perpetualminer.com`.
 
-**Este diretório só tem o código e os testes. Nada foi publicado, e nenhum DNS nem segredo foi criado:** isso é do chief (#974).
+**Este diretório tem o código e os testes.** A publicação é automática (seção abaixo); os segredos do Worker e do repositório são do dono.
 
 ## O contrato
 
@@ -32,11 +32,21 @@ Segredos (`wrangler secret put <nome>`; nada disso está no código):
 
 Variáveis em `wrangler.toml`: `REPO_PUBLICO`, `REPO_PRIVADO`, `MODELO_DE_TITULO`. Bindings: `AI` (o título) e `ESTADO` (o Durable Object `EstadoDoRelato`, que guarda só contadores e as impressões dos relatos, e um alarme apaga cada um no fim do seu prazo, 1 hora ou 24 horas, mesmo sem outro relato; o IP entra só como um HMAC-SHA-256 com `SEGREDO_DO_IP` na chave do contador (sem o segredo não se volta ao IP) e nunca em issue nenhuma). O App precisa de "Issues: write" nos dois repositórios e "Contents: write" no privado.
 
+## Publicação
+
+O workflow **Publicar o servidor de relatos** (`.github/workflows/publicar-o-relato.yml`) roda a cada push na `main` que toca `relato/worker/**` (e sob demanda): roda `node scripts/testar.mjs relato`, faz `wrangler deploy` com `--var COMMIT:<sha do push>` e espera `GET /versao` do Worker dizer esse commit. Sem os segredos do repositório `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID` ele falha dizendo o que criar:
+
+- `CLOUDFLARE_API_TOKEN`: em <https://dash.cloudflare.com/profile/api-tokens> › Create Token › Create Custom Token, com **Account › Workers Scripts › Edit**, **Account › Account Settings › Read**, **Zone › Workers Routes › Edit**, **Zone › DNS › Edit** e **Zone › Zone › Read**; Account Resources: a conta do Worker; Zone Resources: só `perpetualminer.com`.
+- `CLOUDFLARE_ACCOUNT_ID`: o Account ID da conta, na página inicial dela no painel.
+
+O deploy não mexe nos segredos do Worker da tabela acima (`wrangler secret put`, uma vez). `GET /versao` responde `{"commit": "<sha>"}` (ou `null` se o Worker não foi publicado por este workflow); é com ele que o check diário **Publicação em dia** (`scripts/ci/publicacao-em-dia.js`) sabe se o código da `main` já está no ar.
+
 ## Os arquivos
 
 | Arquivo | O que faz |
 |---|---|
 | `src/index.mjs` | A entrada do Worker. |
+| `src/versao.mjs` | O `GET /versao`, com o commit que o deploy gravou. |
 | `src/atender.mjs` | A rota, a leitura do corpo, os limites e a tradução dos erros em respostas. |
 | `src/validar.mjs`, `src/esquema.mjs` | O validador e o esquema fechado do relato. |
 | `src/filtro.mjs` | O filtro do texto livre, repetido aqui porque a extensão pode estar adulterada. |
@@ -47,4 +57,4 @@ Variáveis em `wrangler.toml`: `REPO_PUBLICO`, `REPO_PRIVADO`, `MODELO_DE_TITULO
 
 ## Testes
 
-`node scripts/testar.mjs node` (ou `node --test relato/worker/test/test_*.mjs`). Nenhum chama o GitHub, o Cloudflare ou uma IA de verdade: o `fetch` e a IA são trocados por falsos (`test/falsos.mjs`).
+`node scripts/testar.mjs relato` (ou `node --test relato/worker/test/test_*.mjs`). Nenhum chama o GitHub, o Cloudflare ou uma IA de verdade: o `fetch` e a IA são trocados por falsos (`test/falsos.mjs`).

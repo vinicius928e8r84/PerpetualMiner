@@ -1,0 +1,69 @@
+name: Publicar no AnkiWeb
+
+on:
+  workflow_run:
+    workflows: [Commit verde]
+    types: [completed]
+    branches: [main]
+  schedule:
+    - cron: '35 8 * * *'
+  workflow_dispatch:
+    inputs:
+      ensaio:
+        description: Ensaio (entra no AnkiWeb, sobe o arquivo no formulário e para antes de enviar; guarda o print da tela)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publicar-no-ankiweb
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    name: Publicar a Conexão no AnkiWeb
+    if: ${{ github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success') }}
+    permissions:
+      contents: write
+      pull-requests: write
+    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '"ubuntu-24.04"') }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 0
+          fetch-tags: true
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: e2e/package-lock.json
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - run: npm ci
+        working-directory: e2e
+      - uses: actions/cache@v5
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-ubuntu-24.04-${{ hashFiles('e2e/package-lock.json') }}
+      - run: npx playwright install chromium
+        timeout-minutes: 5
+        working-directory: e2e
+      - name: Enviar ao AnkiWeb, conferir na página pública e abrir a PR do arquivo com o mod
+        run: node scripts/ci/publicar-no-ankiweb.js
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ANKIWEB_ENSAIO: ${{ inputs.ensaio && '1' || '0' }}
+          ANKIWEB_USUARIO: ${{ secrets.ANKIWEB_USUARIO }}
+          ANKIWEB_SENHA: ${{ secrets.ANKIWEB_SENHA }}
+      - uses: actions/upload-artifact@v6
+        if: ${{ always() }}
+        with:
+          name: ankiweb-tela-de-envio
+          path: dist/ankiweb/tela-de-envio.png
+          if-no-files-found: ignore
+          retention-days: 30

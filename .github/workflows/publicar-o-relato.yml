@@ -1,0 +1,33 @@
+name: Publicar o servidor de relatos
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - relato/worker/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publicar-o-relato
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    name: Publicar o Worker do relato
+    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '"ubuntu-24.04"') }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Testes do Worker
+        run: node scripts/testar.mjs relato
+      - name: Publicar com o wrangler e conferir o commit em /versao
+        run: node scripts/ci/publicar-o-relato.js
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

@@ -33,4 +33,4 @@ function arquivosDoPacote(raiz) {
     .sort();
 }
 
-module.exports = { arquivosDoPacote, ehDaExtensao, PASTAS_DA_EXTENSAO, PASTAS_DE_RUNTIME, PASTAS_QUE_NAO_SAO_RUNTIME };
+module.exports = { arquivosDoPacote, ehDaExtensao, FORA_DO_PACOTE, PASTAS_DA_EXTENSAO, PASTAS_DE_RUNTIME, PASTAS_QUE_NAO_SAO_RUNTIME };
