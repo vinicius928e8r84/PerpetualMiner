@@ -8,7 +8,7 @@ A regra `indice-de-arquivos` exige uma linha, aqui ou em `extensao.md`, para cad
 |------|------|
 | `scripts/atualizar-extensao.sh`, `scripts/com.perpetualminer.atualizar.plist.exemplo` | Keeps an unpacked clone on `main` up to date, and the launchd example that schedules it. |
 | `scripts/empacotar-extensao.mjs`, `scripts/arquivos-do-pacote.js` | Builds the Web Store zip, and says which files ship. |
-| `scripts/testes.json`, `scripts/testar.mjs`, `scripts/grupos-de-teste.js`, `scripts/arquivos-em-paralelo.js`, `scripts/unittest-em-paralelo.js`, `scripts/test_testar.mjs` | The test groups and the runner CI calls for every job. |
+| `scripts/testes.json`, `scripts/testar.mjs`, `scripts/grupos-de-teste.js`, `scripts/arquivos-em-paralelo.js`, `scripts/unittest-em-paralelo.js`, `scripts/test_testar.mjs`, `scripts/test_testar_em_paralelo.mjs` | The test groups and the runner CI calls for every job. |
 | `scripts/preparar-python.sh` | Makes the Python venv of the engine tests. |
 | `scripts/gerar-catalogo-da-voz.js`, `scripts/conferir-voz.js`, `scripts/voz-do-catalogo.js` | Generates and checks the derived copies of the Voice catalog. |
 | `scripts/empurrar-a-versao.js`, `scripts/test_empurrar_a_versao.js` | Pushes the Conexão version commit to `main`, with the version GitHub App's installation token when its ID and key are in the environment. |

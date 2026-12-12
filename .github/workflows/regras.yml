@@ -19,6 +19,8 @@ jobs:
     name: Regras de revisão
     runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '"ubuntu-24.04"') }}
     timeout-minutes: 15
+    env:
+      ESLINT_VERSAO: 9.39.4
     steps:
       - uses: actions/checkout@v5
         with:
@@ -29,10 +31,16 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
+          cache: pip
+          cache-dependency-path: .github/workflows/regras.yml
       - run: npm ci --prefix scripts/regras/analisador
+      - uses: actions/cache@v5
+        with:
+          path: ${{ runner.temp }}/eslint
+          key: eslint-${{ env.ESLINT_VERSAO }}-${{ runner.os }}
       - name: Instalar o ESLint, o ruff e o pip-audit
         run: |
-          npm install --no-save --no-audit --no-fund --ignore-scripts --prefix "$RUNNER_TEMP/eslint" eslint@9.39.4
+          [ -f "$RUNNER_TEMP/eslint/node_modules/eslint/bin/eslint.js" ] || npm install --no-save --no-audit --no-fund --ignore-scripts --prefix "$RUNNER_TEMP/eslint" "eslint@$ESLINT_VERSAO"
           echo "ESLINT_BIN=$RUNNER_TEMP/eslint/node_modules/eslint/bin/eslint.js" >> "$GITHUB_ENV"
           python -m pip install --disable-pip-version-check ruff==0.17.6 pip-audit==2.10.1
       - run: node scripts/testar.mjs regras

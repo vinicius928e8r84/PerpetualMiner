@@ -40,7 +40,7 @@ try {
     assert.strictEqual(saida.status, 0, saida.stderr);
     return saida.stdout.trim().split(' ');
   });
-  assert.deepStrictEqual(doCli.flat().sort(), filtros(todosOsSpecs).sort(), 'as 8 fatias do CLI juntas são todo spec (o novo também), cada um uma vez');
+  assert.deepStrictEqual(doCli.flat().sort(), filtros(todosOsSpecs).sort(), `as ${NUMERO_DE_FATIAS} fatias do CLI juntas são todo spec (o novo também), cada um uma vez`);
   assert.deepStrictEqual(doCli, fatiasDe(arquivo.duracoes, todosOsSpecs).map(filtros), 'o CLI <N> imprime as fatias que fatiasDe calcula');
   const daNoturna = Array.from({ length: NUMERO_DE_FATIAS_DA_NOTURNA }, (_, i) => {
     const saida = spawnSync(process.execPath, [path.join(__dirname, 'fatias-e2e.js'), '--noturna', String(i + 1)], { encoding: 'utf8', env: { ...process.env, FATIAS_E2E_PASTA: pastaDeTeste } });

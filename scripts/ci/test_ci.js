@@ -122,9 +122,9 @@ assert.strictEqual(saidaDoPasso({ suites: [] }), 'achou=false\n', 'sem nenhum, n
   assert.deepStrictEqual(checksQueFaltam(RAIZ), [], 'todo check obrigatório sai de um workflow (ou a lista e a proteção da main mudam juntas)');
   const lista = JSON.parse(fs.readFileSync(path.join(RAIZ, ARQUIVO_DA_LISTA), 'utf8')).checks;
   assert.strictEqual(new Set(lista).size, lista.length, 'a lista não repete nome');
-  assert.strictEqual(lista.length, 13, 'a proteção da main exige 13 checks: a lista tem os 13');
+  assert.strictEqual(lista.length, 17, 'a proteção da main exige 17 checks: a lista tem os 17');
   assert(lista.includes('Registro da PR'), 'o Registro da PR é obrigatório na proteção da main e está na lista');
-  assert(checksDosWorkflows(RAIZ).has('e2e (8/8)') && checksDosWorkflows(RAIZ).has('Testes do complemento (Python 3.13)'), 'a matriz é expandida');
+  assert(checksDosWorkflows(RAIZ).has('e2e (12/12)') && checksDosWorkflows(RAIZ).has('Testes do complemento (Python 3.13)'), 'a matriz é expandida');
 
   const copia = fs.mkdtempSync(path.join(os.tmpdir(), 'pm-checks-'));
   fs.mkdirSync(path.join(copia, '.github', 'workflows'), { recursive: true });
@@ -145,12 +145,12 @@ assert.strictEqual(saidaDoPasso({ suites: [] }), 'achou=false\n', 'sem nenhum, n
   reescrever('registro-da-pr.yml', '    name: Registro da PR\n', '    name: Registro\n');
   assert.deepStrictEqual(checksQueFaltam(copia), ['Registro da PR'], 'o Registro da PR renomeado deixa o merge esperando');
   reescrever('registro-da-pr.yml', '    name: Registro\n', '    name: Registro da PR\n');
-  reescrever('testes.yml', 'name: e2e (${{ matrix.fatia }}/8)', 'name: e2e ${{ matrix.fatia }}');
-  assert.strictEqual(checksQueFaltam(copia).length, 8, 'a matriz renomeada perde as oito fatias');
-  reescrever('testes.yml', 'name: e2e ${{ matrix.fatia }}', 'name: e2e (${{ matrix.fatia }}/8)');
-  reescrever('testes.yml', 'fatia: [1, 2, 3, 4, 5, 6, 7, 8]', 'fatia: [1, 2, 3, 4, 5, 6, 7]');
-  assert.deepStrictEqual(checksQueFaltam(copia), ['e2e (8/8)'], 'uma fatia a menos');
-  reescrever('testes.yml', 'fatia: [1, 2, 3, 4, 5, 6, 7]', 'fatia: [1, 2, 3, 4, 5, 6, 7, 8]');
+  reescrever('testes.yml', 'name: e2e (${{ matrix.fatia }}/12)', 'name: e2e ${{ matrix.fatia }}');
+  assert.strictEqual(checksQueFaltam(copia).length, 12, 'a matriz renomeada perde as doze fatias');
+  reescrever('testes.yml', 'name: e2e ${{ matrix.fatia }}', 'name: e2e (${{ matrix.fatia }}/12)');
+  reescrever('testes.yml', 'fatia: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]', 'fatia: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]');
+  assert.deepStrictEqual(checksQueFaltam(copia), ['e2e (12/12)'], 'uma fatia a menos');
+  reescrever('testes.yml', 'fatia: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]', 'fatia: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]');
   reescrever('testes.yml', '"ubuntu-24.04"', '"ubuntu-22.04"');
   assert.deepStrictEqual(checksQueFaltam(copia), [], 'trocar o runner (CI_RUNS_ON) não muda nenhum nome');
   fs.rmSync(copia, { recursive: true, force: true });

@@ -173,7 +173,7 @@ npm run setup   # baixa o Chromium do Playwright
 npm test
 ```
 
-A suíte inteira demora, e o CI a divide em 8 fatias. Para rodar só uma área, da raiz:
+A suíte inteira demora, e o CI a divide em 12 fatias. Para rodar só uma área, da raiz:
 
 ```bash
 node scripts/testar.mjs e2e -- popup --workers=2
