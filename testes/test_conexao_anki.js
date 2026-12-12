@@ -39,16 +39,19 @@ function carregarAConexao(responder) {
 
 const { MOTIVO } = carregarAConexao(() => ({ ok: true, dados: {} }));
 
-const SEM_NADA = { versao: null, perfil: null, atualizacao: null };
+const SEM_NADA = { versao: null, perfil: null, atualizacao: null, outrasCopias: 0 };
 
 const CASOS = [
   ['a saúde inteira', () => ({ ok: true, dados: { versao: '2.4.0', perfil: 'Usuário 1', atualizacao: { estado: 'pronta', versao: '2.5.0', atualizada: '2026-11-01' } } }),
-    'ligada', { versao: '2.4.0', perfil: 'Usuário 1', atualizacao: { estado: 'pronta', versao: '2.5.0', atualizada: '2026-11-01' } }],
+    'ligada', { versao: '2.4.0', perfil: 'Usuário 1', atualizacao: { estado: 'pronta', versao: '2.5.0', atualizada: '2026-11-01' }, outrasCopias: 0 }],
+  ['outra pasta do PerpetualMiner no Anki', () => ({ ok: true, dados: { versao: '2.4.0', outrasCopias: 2 } }), 'ligada', { ...SEM_NADA, versao: '2.4.0', outrasCopias: 2 }],
+  ['a contagem que não é um número inteiro positivo vira 0', () => ({ ok: true, dados: { outrasCopias: '2' } }), 'ligada', SEM_NADA],
+  ['a contagem negativa ou quebrada vira 0', () => ({ ok: true, dados: { outrasCopias: -1 } }), 'ligada', SEM_NADA],
   ['texto vazio e o que não é texto viram null', () => ({ ok: true, dados: { versao: '', perfil: 3, atualizacao: 'pronta' } }), 'ligada', SEM_NADA],
   ['sem corpo', () => ({ ok: true, dados: null }), 'ligada', SEM_NADA],
   ['corpo que não é objeto', () => ({ ok: true, dados: 'ok' }), 'ligada', SEM_NADA],
   ['a atualização sem os campos em texto', () => ({ ok: true, dados: { versao: '2.4.0', atualizacao: { estado: 5, versao: '', atualizada: null } } }),
-    'ligada', { versao: '2.4.0', perfil: null, atualizacao: { estado: null, versao: null, atualizada: null } }],
+    'ligada', { versao: '2.4.0', perfil: null, atualizacao: { estado: null, versao: null, atualizada: null }, outrasCopias: 0 }],
   ['a atualização numa lista', () => ({ ok: true, dados: { atualizacao: [] } }), 'ligada', { ...SEM_NADA, atualizacao: { estado: null, versao: null, atualizada: null } }],
   ['a atualização nula', () => ({ ok: true, dados: { perfil: 'P', atualizacao: null } }), 'ligada', { ...SEM_NADA, perfil: 'P' }],
   ['a atualização falsa', () => ({ ok: true, dados: { atualizacao: 0 } }), 'ligada', SEM_NADA],

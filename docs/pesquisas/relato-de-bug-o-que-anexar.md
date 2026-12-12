@@ -40,7 +40,7 @@ Tudo abaixo é calculado pela extensão no momento do clique, sem pedir nada à 
 | Idioma | `en`, `ru` | Ajustes de envio e Mineração automática são por Idioma | nenhum |
 | Estado da Mineração | Mineração automática ligada ou não, quantas hoje, limite, `action` e `reason` do último evento | reproduzir a decisão | nenhum, sem `texto` nem `contexto` |
 | Configuração pela metade | passo das Boas-vindas, "já conectou ao Anki" sim ou não | muitos bugs são de quem não terminou | nenhum |
-| Conexão com o Anki | respondeu ou não, versão da Conexão, estágio do último Envio, quantos cartões e quantos falharam | bugs de Envio | nenhum, sem nomes |
+| Conexão com o Anki | respondeu ou não, versão da Conexão, quantas outras pastas do PerpetualMiner o Anki tem em `addons21` (só o número), estágio do último Envio, quantos cartões e quantos falharam | bugs de Envio | nenhum, sem nomes |
 | Código da última mensagem mostrada | `MIN-03` | diz o erro sem copiar texto | nenhum |
 | Últimos erros | para cada um: código curto, nome do arquivo e linha **do pacote da extensão** (`lib/historico.js:120`), sem a mensagem livre | uma IA acha o ponto | baixo; a mensagem de erro pode ter texto da página, então **fica de fora**, ou passa pelo filtro abaixo |
 | Id do último erro capturado | `a1b2c3` | liga o relato ao rastreio de erros, se o dono escolher um (ticket de rastreio) | nenhum |

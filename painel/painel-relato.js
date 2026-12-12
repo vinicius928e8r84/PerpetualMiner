@@ -32,6 +32,7 @@
       versao: saude?.versao ?? null,
       pareada: pareamento === null ? null : pareamento === 'pareada',
       perfilEscolhido: saude ? Boolean(saude.perfil) : null,
+      outrasCopias: saude ? saude.outrasCopias : null,
     };
   }
 

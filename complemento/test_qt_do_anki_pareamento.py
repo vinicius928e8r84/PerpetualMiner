@@ -123,7 +123,7 @@ def anki_de_mentira():
 
 
 def estado_da_janela(navegadores):
-    return types.SimpleNamespace(conexao="Ligada", versao="0.4.25", perfil="Usuário 1", envio=None, ultimo_erro=None, navegadores=navegadores)
+    return types.SimpleNamespace(conexao="Ligada", versao="0.4.25", perfil="Usuário 1", envio=None, ultimo_erro=None, navegadores=navegadores, aviso=None)
 
 
 def registro_na_memoria():

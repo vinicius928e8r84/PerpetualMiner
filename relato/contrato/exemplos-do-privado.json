@@ -46,7 +46,8 @@
           "respondeu": true,
           "versao": "1.4.0",
           "pareada": true,
-          "perfilEscolhido": true
+          "perfilEscolhido": true,
+          "outrasCopias": 1
         },
         "envio": {
           "etapa": "wait_anki",

@@ -1,11 +1,12 @@
 from collections import namedtuple
 
 from . import envio, texto_da_janela
+from .outras_copias import Copias
 
 ENVIOS_LIDOS = 20
 INTERVALO_S = 1.5
 
-Estado = namedtuple("Estado", "conexao versao perfil envio ultimo_erro navegadores")
+Estado = namedtuple("Estado", "conexao versao perfil envio ultimo_erro navegadores aviso", defaults=(None,))
 EnvioNaJanela = namedtuple("EnvioNaJanela", "progresso etapa feitos total baralho")
 
 _ETAPAS = {
@@ -68,11 +69,13 @@ class _Lido:
 class Janela:
     def __init__(self, conexao, perfil_aberto, versao, logger):
         self._conexao = conexao
+        self._copias = Copias("", ())
         self._perfil_aberto = perfil_aberto
         self._versao = versao
         self.logger = logger
         self._ultimo_erro_registrado = None
         self._primeiro_passo = True
+        self._aviso_dado = False
         self._base = set()
         self._ativos_vistos = set()
         self._fim_anunciado = set()
@@ -125,7 +128,17 @@ class Janela:
             envio=agora.na_janela() if agora else None,
             ultimo_erro=terminado.erro() if terminado else None,
             navegadores=self._navegadores(),
+            aviso=self._aviso_de_outra_copia(),
         )
+
+    def com_copias(self, copias):
+        self._copias = copias
+        return self
+
+    def _aviso_de_outra_copia(self):
+        if not self._copias.outras:
+            return None
+        return texto_da_janela.texto("ANK-06.outraCopia", esta=self._copias.esta, outras=", ".join(self._copias.outras))
 
     def pareamento_na_tela(self, na_tela):
         if self._conexao is not None:
@@ -151,6 +164,9 @@ class Janela:
             self._primeiro_passo = False
             self._base = {e.job_id for e in envios if not e.ativo}
         avisos = [aviso for aviso in map(self._aviso_novo, envios) if aviso is not None]
+        if not self._aviso_dado and self._copias.outras:
+            self._aviso_dado = True
+            avisos.insert(0, self._aviso_de_outra_copia())
         return _rotulo_do_item(envios), avisos
 
     def _aviso_novo(self, lido):

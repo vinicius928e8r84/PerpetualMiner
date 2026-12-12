@@ -25,6 +25,7 @@ class Arredores:
     anki_web: object = None
     atualizacao_automatica: bool = ATUALIZACAO_AUTOMATICA
     pasta_base_do_anki: object = None
+    outras_copias: tuple = ()
 
 
 def _montar_a_conexao(dados, ambiente, perfil_aberto, arredores):
@@ -40,12 +41,20 @@ def iniciar(pasta_do_complemento, perfil_aberto, arredores=Arredores()):
         dados = pasta_de_dados.preparar(pasta_do_complemento)
         logger = registro.criar(dados.logs)
         arredores = dataclasses.replace(arredores, porta=anki_de_teste.porta_da_conexao(os.environ, arredores.pasta_base_do_anki, arredores.porta))
+        _registrar_as_outras_copias(logger, pasta_do_complemento, arredores.outras_copias)
         conexao = _montar_a_conexao(dados, Ambiente(dados, logger, VERSAO), perfil_aberto, arredores)
+        conexao.outras_copias = arredores.outras_copias
         _cuidar_do_perfil(conexao, do_computador.abridor(arredores.abridor, pasta_do_complemento, dados, arredores.porta), arredores.ao_abrir_o_perfil, logger)
         return _subir(conexao, do_computador.passagem(arredores.passagem, arredores.porta))
     except Exception:
         logger.exception("O complemento não conseguiu iniciar")
         return None
+
+
+def _registrar_as_outras_copias(logger, pasta_do_complemento, outras):
+    if outras:
+        logger.warning("Há outra pasta do PerpetualMiner ao lado desta (%s): %s. As cópias disputam a porta %d; nada foi apagado",
+                       os.path.basename(os.path.abspath(pasta_do_complemento)), ", ".join(outras), PORTA)
 
 
 def _subir(conexao, passagem):

@@ -132,7 +132,13 @@ def ao_carregar_pareado(anki, pasta, **palavras):
     semear_em(pasta)
     nomes_dos_ganchos = [campo.name for campo in dataclasses.fields(no_anki.GanchosDoAnki)]
     ganchos = {nome: palavras.pop(nome) for nome in nomes_dos_ganchos if nome in palavras}
-    return no_anki.ao_carregar(anki, pasta, inicio.Arredores(**palavras), no_anki.GanchosDoAnki(**ganchos))
+    from unittest.mock import patch
+
+    from complemento.outras_copias import Copias
+
+    sem_vizinhas = lambda pasta_do_complemento: Copias(os.path.basename(pasta_do_complemento), ())
+    with patch.object(no_anki.outras_copias, "achar", sem_vizinhas):
+        return no_anki.ao_carregar(anki, pasta, inicio.Arredores(**palavras), no_anki.GanchosDoAnki(**ganchos))
 
 
 def pedir_como_a_extensao(porta, metodo, caminho, corpo=None):
