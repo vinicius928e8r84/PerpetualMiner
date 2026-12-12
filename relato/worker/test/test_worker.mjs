@@ -75,7 +75,7 @@ test('o mesmo problema vindo de outra instalacao vira "mais uma pessoa viu", sem
   assert.equal(issuesAbertas(github, REPO_PRIVADO).length, 1);
   const comentarios = github.chamadas.filter(chamada => chamada.caminho.endsWith('/comments'));
   assert.deepEqual(comentarios.map(chamada => chamada.caminho.split('/')[2] + '/' + chamada.caminho.split('/')[3]), [REPO_PRIVADO, REPO_PUBLICO]);
-  assert.match(comentarios[1].corpo.body, /2 no total/);
+  assert.match(comentarios[1].corpo.body, /Mais uma pessoa viu isto\*\* \(2 pessoas no total\)/);
 });
 
 test('descricoes diferentes do mesmo erro sao relatos diferentes', async () => {

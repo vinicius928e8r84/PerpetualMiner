@@ -63,8 +63,12 @@ export function corpoPublico({ publico, descricao, privada, anexos }) {
   return semArroba(partes.join('\n\n'));
 }
 
-export function comentarioPublico({ publico, vezes }) {
-  return semArroba([`**Mais uma pessoa viu isto** (${vezes} no total).`, ...secoesTecnicas(publico)].join('\n\n'));
+const MESMA_PESSOA = vezes => `**A mesma pessoa reportou de novo** (${vezes} vezes).`;
+const OUTRA_PESSOA = pessoas => `**Mais uma pessoa viu isto** (${pessoas} pessoas no total).`;
+const avisoDaRepeticao = ({ mesmaPessoa, vezes, pessoas }) => (mesmaPessoa ? MESMA_PESSOA(vezes) : OUTRA_PESSOA(pessoas));
+
+export function comentarioPublico({ publico, aviso }) {
+  return semArroba([avisoDaRepeticao(aviso), ...secoesTecnicas(publico)].join('\n\n'));
 }
 
 const imagemEmMarkdown = (nome, link) => `![${nome}](${link})`;
@@ -118,6 +122,6 @@ export function corpoPrivado({ relato, descricao, tirouAlgo, imagens, publica })
   return partes.join('\n\n');
 }
 
-export function comentarioPrivado({ relato, imagens, vezes }) {
-  return [`**Mais uma pessoa viu isto** (${vezes} no total). Instalação: \`${relato.instalacao}\``, ...secoesDasImagens(imagens), ...secoesDoPrivado(relato.privado)].join('\n\n');
+export function comentarioPrivado({ relato, imagens, aviso }) {
+  return [`${avisoDaRepeticao(aviso)} Instalação: \`${relato.instalacao}\``, ...secoesDasImagens(imagens), ...secoesDoPrivado(relato.privado)].join('\n\n');
 }
