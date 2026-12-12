@@ -3,6 +3,7 @@
 const { test, expect } = require('../fixtures');
 const { estadoFinal } = require('../estado-final');
 const { capturaQueDemora } = require('../captura-que-demora');
+const { pararOsRelogiosDaTelaEDoServiceWorker, AVISO_DO_LIMITE } = require('../apoio-do-limite');
 
 const CHAVE = 'chave-de-teste';
 const FILA = 'pm_relatos_guardados';
@@ -143,13 +144,14 @@ test.describe('Reportar em Minerar de uma foto', () => {
     await estadoFinal(extensao, { pm_relato_consentido: true });
   });
 
-  test('no limite do Worker o aviso de Minerar de uma foto diz o limite e a hora, não que falta internet', async ({ page, extensao, fakes }) => {
+  test('no limite do Worker o aviso de Minerar de uma foto diz o limite e a hora, não que falta internet', async ({ page, extensao, fakes, relogioParado }) => {
     fakes.relatos.responder('limite');
+    await pararOsRelogiosDaTelaEDoServiceWorker({ relogioParado, extensao });
     await abrirAPagina(page, extensao, { pm_relato_consentido: true });
     await reportar(page).click();
     await enviar(page).click();
 
-    await expect(page.locator('.veio-toast', { hasText: /Limite de relatos atingido\. Este sai sozinho a partir das \d\d:\d\d\./ })).toBeVisible();
+    await expect(page.locator('.veio-toast', { hasText: AVISO_DO_LIMITE.hoje })).toBeVisible();
     await expect(page.locator('.veio-toast', { hasText: 'internet' })).toHaveCount(0);
     await estadoFinal(extensao, { pm_relato_consentido: true, [FILA]: { relatos: [{ corpo: { publico: { tela: 'minerar-foto' } } }], esperarAte: expect.any(Number) } });
   });

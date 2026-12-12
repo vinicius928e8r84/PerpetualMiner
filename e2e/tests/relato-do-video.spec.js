@@ -2,6 +2,7 @@
 
 const { test, expect } = require('../fixtures');
 const { estadoFinal } = require('../estado-final');
+const { pararOsRelogiosDaTelaEDoServiceWorker, AVISO_DO_LIMITE } = require('../apoio-do-limite');
 
 const LEGENDA = 'The quiet harbor woke before the gulls did.';
 const FRASE_ERRADA = 'Frase errada? Reportar';
@@ -242,14 +243,15 @@ test.describe('Reportar no vídeo', () => {
     expect(guardados.relatos).toHaveLength(1);
   });
 
-  test('no limite do Worker, o player diz o limite e a hora em que o relato sai, não que falta internet', async ({ page, paginas, extensao, fakes }) => {
+  test('no limite do Worker, o player diz o limite e a hora em que o relato sai, não que falta internet', async ({ page, paginas, extensao, fakes, relogioParado }) => {
+    await pararOsRelogiosDaTelaEDoServiceWorker({ relogioParado, extensao });
     await abrirPlayer(page, paginas, extensao);
     fakes.relatos.responder('limite');
     await botaoDeMinerar(page).hover();
     await circulo(page).click();
     await enviar(page).click();
 
-    await expect(aviso(page)).toContainText(/^Limite de relatos atingido\. Este sai sozinho a partir das \d\d:\d\d\.$/);
+    await expect(aviso(page)).toContainText(AVISO_DO_LIMITE.hoje);
     await expect(aviso(page)).not.toContainText('internet');
     await extensao.serviceWorker.evaluate(() => navigator.locks.request('pm-relatos-guardados', () => {}));
     const { pm_relatos_guardados: guardados } = await extensao.lerStorage(['pm_relatos_guardados']);

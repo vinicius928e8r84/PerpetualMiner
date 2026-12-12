@@ -5,6 +5,7 @@ const { estadoFinal } = require('../estado-final');
 const { leituraDoVocabulario } = require('../leitura-do-vocabulario');
 const { quebrarALeituraDoServiceWorker, controlesSemNome } = require('../apoio-da-leitura-do-popup');
 const { aparenciaDoFocoDoPopup, aparenciaDosControlesDoPopupSemFoco } = require('../apoio-do-foco');
+const { pararOsRelogiosDaTelaEDoServiceWorker, AVISO_DO_LIMITE } = require('../apoio-do-limite');
 
 const POPUP = 'popup/popup.html';
 const CHAVE = 'pm_relatos_guardados';
@@ -174,13 +175,14 @@ test.describe('Reportar no popup', () => {
     await estadoFinal(extensao, { [CHAVE]: { esperarAte: null } });
   });
 
-  test('no limite do Worker o aviso do popup diz o limite e a hora, não que falta internet', async ({ page, extensao, fakes }) => {
+  test('no limite do Worker o aviso do popup diz o limite e a hora, não que falta internet', async ({ page, extensao, fakes, relogioParado }) => {
     fakes.relatos.responder('limite');
+    await pararOsRelogiosDaTelaEDoServiceWorker({ relogioParado, extensao });
     await abrirOPopup(page, extensao);
 
     await relatarDoPopup(page, fakes, 'no limite, pelo popup');
 
-    await expect(page.locator('.veio-toast', { hasText: /Limite de relatos atingido\. Este sai sozinho a partir das \d\d:\d\d\./ })).toBeVisible();
+    await expect(page.locator('.veio-toast', { hasText: AVISO_DO_LIMITE.hoje })).toBeVisible();
     await expect(page.locator('.veio-toast', { hasText: 'internet' })).toHaveCount(0);
     await expect(selo(page)).toHaveText('1');
     await estadoFinal(extensao, { [CHAVE]: { relatos: [{ corpo: { descricao: 'no limite, pelo popup' } }], esperarAte: expect.any(Number) } });

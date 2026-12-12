@@ -4,6 +4,7 @@ const { test, expect } = require('../fixtures');
 const { estadoFinal, estadoFinalEm } = require('../estado-final');
 const { capturaQueDemora } = require('../captura-que-demora');
 const { TETO_DA_CAPTURA_EM_BYTES, bytesDaCaptura, diferencaMediaNoRetanguloDaCaixinha } = require('../diferenca-da-captura');
+const { pararOsRelogiosDaTelaEDoServiceWorker, AVISO_DO_LIMITE, MEIA_NOITE_MENOS_MEIA_HORA } = require('../apoio-do-limite');
 
 const AREAS = [
   { endereco: '#frases', tela: 'painel/frases' },
@@ -205,14 +206,15 @@ test.describe('Reportar bug no Painel', () => {
   }
 
   const AVISO_DA_FALHA = {
-    limite: /Limite de relatos atingido\. Este sai sozinho a partir das \d\d:\d\d\./,
+    limite: AVISO_DO_LIMITE.hoje,
     indisponivel: 'Relato guardado. Sai sozinho quando a internet voltar.',
     semRede: 'Relato guardado. Sai sozinho quando a internet voltar.',
   };
 
   for (const falha of ['limite', 'indisponivel', 'semRede']) {
-    test(`falha de envio (${falha}): o relato fica guardado e a pessoa é avisada`, async ({ page, extensao, fakes }) => {
+    test(`falha de envio (${falha}): o relato fica guardado e a pessoa é avisada`, async ({ page, extensao, fakes, relogioParado }) => {
       await jaConsentiu(extensao);
+      await pararOsRelogiosDaTelaEDoServiceWorker({ relogioParado, extensao });
       if (falha === 'semRede') fakes.relatos.ficarSemRede();
       else fakes.relatos.responder(falha);
       await abrirOPainel(page, extensao);
@@ -227,6 +229,20 @@ test.describe('Reportar bug no Painel', () => {
       await estadoFinal(extensao, { pm_relato_consentido: true, pm_relatos_guardados: { relatos: [{ corpo: { descricao: 'não vai agora' } }] } });
     });
   }
+
+  test('falha de envio (limite) às 23:30: a hora de volta cai no dia seguinte e o aviso diz "amanhã"', async ({ page, extensao, fakes, relogioParado }) => {
+    await jaConsentiu(extensao);
+    await pararOsRelogiosDaTelaEDoServiceWorker({ relogioParado, extensao }, MEIA_NOITE_MENOS_MEIA_HORA);
+    fakes.relatos.responder('limite');
+    await abrirOPainel(page, extensao);
+    await abrirACaixinha(page);
+    await campo(page).fill('não vai agora, de noite');
+    await enviar(page).click();
+
+    await expect(page.locator('.veio-toast', { hasText: AVISO_DO_LIMITE.amanha })).toBeVisible();
+    await expect.poll(() => fakes.relatos.relatosRecebidos().length).toBe(1);
+    await estadoFinal(extensao, { pm_relato_consentido: true, pm_relatos_guardados: { relatos: [{ corpo: { descricao: 'não vai agora, de noite' } }], esperarAte: MEIA_NOITE_MENOS_MEIA_HORA.getTime() + 3_600_000 } });
+  });
 
   test('falha de envio (formato): o relato recusado não fica guardado e a pessoa é avisada', async ({ page, extensao, fakes }) => {
     await jaConsentiu(extensao);

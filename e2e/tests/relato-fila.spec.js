@@ -119,8 +119,9 @@ test.describe('Relato guardado sem internet', () => {
     await expect.poll(() => alarmeDaFila(extensao)).toBeNull();
   });
 
-  test('429 com tentarDepoisDe: nada sai antes do prazo, nem pelo "Tentar agora"', async ({ page, extensao, fakes }) => {
+  test('429 com tentarDepoisDe: nada sai antes do prazo, nem pelo "Tentar agora"', async ({ page, extensao, fakes, relogioParado }) => {
     fakes.relatos.responder('limite');
+    await relogioParado();
     const parado = await pararORelogioDoServiceWorker(extensao.serviceWorker);
     await abrirOPainel(page, extensao);
     await relatarEEsperarATentativa({ page, extensao, fakes }, 'no limite');
