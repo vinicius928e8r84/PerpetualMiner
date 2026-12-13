@@ -10,8 +10,8 @@ export const LIMITES = Object.freeze({
 
 export const LIMITES_DA_REPETICAO = Object.freeze({
   instalacaoPorHora: Object.freeze({ limite: 20, janela: HORA }),
-  redePorHora: Object.freeze({ limite: 40, janela: HORA }),
-  totalPorHora: Object.freeze({ limite: 60, janela: HORA }),
+  redePorHora: Object.freeze({ limite: 20, janela: HORA }),
+  totalPorHora: Object.freeze({ limite: 30, janela: HORA }),
 });
 
 const emHexadecimal = bytes => [...bytes].map(byte => byte.toString(16).padStart(2, '0')).join('');

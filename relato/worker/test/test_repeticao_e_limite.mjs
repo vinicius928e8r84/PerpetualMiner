@@ -66,20 +66,27 @@ test('o teto proprio da repeticao por instalacao: a 21a repeticao da hora vira 4
   assert.equal((await enviar(problema(0))).status, 200);
 });
 
-test('o teto proprio da repeticao por rede: 40 repeticoes de instalacoes diferentes passam e a 41a da mesma rede vira 429, de outra rede passa', async () => {
+test('o teto proprio da repeticao por instalacao vale mesmo trocando de rede: 20 repeticoes da mesma instalacao em redes diferentes passam e a 21a vira 429', async () => {
   const { enviar } = umWorker();
   await enviar(problema(0));
-  for (let pessoa = 1; pessoa <= 40; pessoa += 1) assert.equal((await enviar(repeticaoPor(0, pessoa))).status, 200, `repeticao ${pessoa}`);
+  for (let numero = 1; numero <= 20; numero += 1) assert.equal((await enviar(problema(0), deRede(numero))).status, 200, `repeticao ${numero}`);
+  assert.equal((await enviar(problema(0), deRede(21))).status, 429);
+});
+
+test('o teto proprio da repeticao por rede: 20 repeticoes de instalacoes diferentes passam e a 21a da mesma rede vira 429, de outra rede passa', async () => {
+  const { enviar } = umWorker();
+  await enviar(problema(0));
+  for (let pessoa = 1; pessoa <= 20; pessoa += 1) assert.equal((await enviar(repeticaoPor(0, pessoa))).status, 200, `repeticao ${pessoa}`);
   const barrada = await enviar(repeticaoPor(0, 500));
   assert.equal(barrada.status, 429);
   assert.ok(barrada.corpo.tentarDepoisDe > 0 && barrada.corpo.tentarDepoisDe <= HORA);
   assert.equal((await enviar(repeticaoPor(0, 501), deRede(1))).status, 200);
 });
 
-test('o teto proprio da repeticao no total: 60 repeticoes por hora, de redes e instalacoes diferentes, e a 61a vira 429', async () => {
+test('o teto proprio da repeticao no total: 30 repeticoes por hora, de redes e instalacoes diferentes, e a 31a vira 429', async () => {
   const { enviar } = umWorker();
   await enviar(problema(0));
-  for (let pessoa = 1; pessoa <= 60; pessoa += 1) assert.equal((await enviar(repeticaoPor(0, pessoa), deRede(pessoa))).status, 200, `repeticao ${pessoa}`);
+  for (let pessoa = 1; pessoa <= 30; pessoa += 1) assert.equal((await enviar(repeticaoPor(0, pessoa), deRede(pessoa))).status, 200, `repeticao ${pessoa}`);
   const barrada = await enviar(repeticaoPor(0, 500), deRede(200));
   assert.equal(barrada.status, 429);
   assert.ok(barrada.corpo.tentarDepoisDe > 0 && barrada.corpo.tentarDepoisDe <= HORA);
