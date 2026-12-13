@@ -42,3 +42,12 @@ test('sem relato novo, nenhum contador nem impressao passa do proprio prazo, e s
   assert.equal(memoria.mapa.size, 0);
   assert.equal(memoria.alarme, null, 'sem nada guardado, nenhum alarme novo');
 });
+
+test('o contador das repeticoes (por instalacao, rede e total) tambem some no fim da hora, sem outro relato', async t => {
+  const { memoria, enviar, dispararOAlarme } = await umRelatoESoOAlarme(t);
+  assert.equal((await enviar(copiaDoPedido())).status, 200);
+  const dasRepeticoes = () => chavesGuardadas(memoria).filter(chave => chave.startsWith('c:repeticao-')).sort();
+  assert.deepEqual(dasRepeticoes(), ['c:repeticao-instalacao-hora', 'c:repeticao-rede-hora', 'c:repeticao-total-hora']);
+  assert.equal(await dispararOAlarme(), '2026-12-02T16:00:00.000Z');
+  assert.deepEqual(dasRepeticoes(), []);
+});

@@ -87,14 +87,22 @@ async function buscarConhecida(d, { relato, descricao, quem }, compartilhada) {
   return { conhecida: await d.estado.buscarImpressao(compartilhada), onde: compartilhada, propria };
 }
 
-export async function relatar(relato, d) {
+const BARRADO = espera => ({ espera });
+const NOVO = Object.freeze({ repeticao: false });
+const REPETICAO = Object.freeze({ repeticao: true });
+
+// `gastar(tipo)` gasta o limite do tipo e devolve a espera em segundos, ou null se passou. Só repetir fica de fora dos tetos de issue nova.
+export async function relatar(relato, d, gastar) {
   const filtrada = filtrar(relato.descricao);
   const quem = await quemE(relato.instalacao);
   const compartilhada = await impressaoDe(relato, filtrada.texto, quem);
   const { conhecida, onde, propria } = await buscarConhecida(d, { relato, descricao: filtrada.texto, quem }, compartilhada);
   const contexto = { relato, descricao: filtrada.texto, tirouAlgo: filtrada.tirouAlgo, impressao: onde, quem };
+  const repete = conhecida && !conhecida.faltaAPublica && !eNovoProblema(conhecida, contexto);
+  const espera = await gastar(repete ? REPETICAO : NOVO);
+  if (espera !== null) return BARRADO(espera);
   if (conhecida?.faltaAPublica) return completar(contexto, conhecida, d);
-  if (conhecida && !eNovoProblema(conhecida, contexto)) return repetir(contexto, conhecida, d);
+  if (repete) return repetir(contexto, conhecida, d);
   const titulo = await d.titulador.titular({ publico: relato.publico, descricao: filtrada.texto });
   return criar({ ...contexto, impressao: conhecida ? propria : compartilhada, titulo }, d);
 }
