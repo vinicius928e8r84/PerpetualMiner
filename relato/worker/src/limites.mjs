@@ -8,8 +8,6 @@ export const LIMITES = Object.freeze({
   totalPorHora: Object.freeze({ limite: 20, janela: HORA }),
 });
 
-// Uma repetição (o relato vira comentário numa issue que já existe) não abre issue nem gasta os tetos acima; tem estes, só dela.
-// Cada uma custa dois comentários no GitHub, por isso o teto é mais folgado que o de issue nova, mas não é aberto.
 export const LIMITES_DA_REPETICAO = Object.freeze({
   instalacaoPorHora: Object.freeze({ limite: 20, janela: HORA }),
   redePorHora: Object.freeze({ limite: 40, janela: HORA }),
