@@ -11,7 +11,7 @@ function decidirAnkiWeb({ naMain, noAnkiWeb, ensaio = false }) {
   if (ensaio) return { publicar: true, motivo: `ensaio: vai até a página de envio com a versão ${naMain}, sem enviar` };
   const ordem = compararVersoes(naMain, noAnkiWeb);
   if (ordem > 0) return { publicar: true, motivo: `a versão ${naMain} da main é maior que a ${noAnkiWeb} que o AnkiWeb serve` };
-  if (ordem === 0) return { publicar: false, motivo: `o AnkiWeb já serve a versão ${noAnkiWeb}, a da main` };
+  if (ordem === 0) return { publicar: false, igual: true, motivo: `o AnkiWeb já serve a versão ${noAnkiWeb}, a da main` };
   return { publicar: false, motivo: `o AnkiWeb serve a versão ${noAnkiWeb}, maior que a ${naMain} da main: nada a enviar` };
 }
 

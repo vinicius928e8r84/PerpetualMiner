@@ -21,15 +21,30 @@ const entraNoPacote = caminho => {
   return caminho === 'manifest.json' || (partes.length === 1 && /\.(js|html|css)$/.test(caminho)) || PASTAS_DE_RUNTIME.includes(partes[0]);
 };
 
-const segundos = texto => Number(texto) * 1000;
+const emMilissegundos = textoEmSegundos => Number(textoEmSegundos) * 1000;
 const menor = numeros => numeros.reduce((a, b) => Math.min(a, b));
 
 function commitsQueMudam(ambiente, intervalo, caminhos = []) {
   const saida = ambiente.git('log', '--first-parent', '-m', '--format=%x01%ct', '--name-only', intervalo, ...(caminhos.length ? ['--', ...caminhos] : []));
   return saida.split('\x01').filter(Boolean).map(bloco => {
     const [hora, ...arquivos] = bloco.split('\n').map(linha => linha.trim()).filter(Boolean);
-    return { quando: segundos(hora), arquivos };
+    return { quando: emMilissegundos(hora), arquivos };
   });
+}
+
+function versoesDaMain(ambiente) {
+  const saida = ambiente.git('log', '--first-parent', '-m', '--format=%H %ct', '-G^VERSAO = ', '--', 'complemento/configuracao.py');
+  return saida.split('\n').filter(Boolean).map(linha => {
+    const [sha, hora] = linha.split(' ');
+    const versao = LINHA_DA_VERSAO.exec(ambiente.git('show', `${sha}:complemento/configuracao.py`));
+    return { versao: versao && versao[1], quando: emMilissegundos(hora) };
+  });
+}
+
+function aPartirDeQuando(ambiente, publicada) {
+  const adiante = versoesDaMain(ambiente).filter(commit => commit.versao && compararVersoes(commit.versao, publicada) > 0);
+  if (!adiante.length) throw new Error(`nenhum commit da main trouxe uma versão maior que a ${publicada} do AnkiWeb`);
+  return menor(adiante.map(commit => commit.quando));
 }
 
 async function coletarAnkiWeb(ambiente) {
@@ -42,7 +57,12 @@ async function coletarAnkiWeb(ambiente) {
     return desconhecido(nome, `não li a versão que o AnkiWeb serve: ${erro.message}`, 'confira a conexão com o AnkiWeb e rode este check de novo');
   }
   if (compararVersoes(publicada, naMain) >= 0) return emDia(nome, `a main e o AnkiWeb estão na versão ${publicada}`);
-  const desde = segundos(ambiente.git('log', '--first-parent', '-m', '-1', '--format=%ct', '-G^VERSAO = ', '--', 'complemento/configuracao.py'));
+  let desde;
+  try {
+    desde = aPartirDeQuando(ambiente, publicada);
+  } catch (erro) {
+    return desconhecido(nome, `não achei na história da main desde quando a versão ${naMain} espera: ${erro.message}`, 'confira se o checkout do check tem a história inteira (fetch-depth: 0) e rode de novo');
+  }
   return pendente(nome, `a main está na versão ${naMain}, o AnkiWeb serve a ${publicada}`, desde,
     'rode o workflow "Publicar no AnkiWeb" (Actions › Run workflow) e leia o motivo da última execução; sem os segredos ANKIWEB_USUARIO e ANKIWEB_SENHA ele falha dizendo isso (docs/ankiweb/LEIA-ME.md)');
 }

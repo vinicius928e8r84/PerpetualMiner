@@ -7,7 +7,8 @@ const path = require('path');
 
 const RAIZ = path.resolve(__dirname, '..', '..');
 const CONFIGURACAO = path.join('relato', 'worker', 'wrangler.toml');
-const VERSAO_DO_WRANGLER = '4.173.1';
+const WRANGLER = path.join('relato', 'worker', 'node_modules', '.bin', 'wrangler');
+const AMBIENTE_DOS_SEGREDOS = 'publicacao';
 const SEGREDOS = ['CLOUDFLARE_API_TOKEN', 'CLOUDFLARE_ACCOUNT_ID'];
 const SHA_INTEIRO = /^[0-9a-f]{40}$/;
 const TENTATIVAS = 12;
@@ -17,7 +18,7 @@ const segredosQueFaltam = env => SEGREDOS.filter(nome => !(env[nome] || '').trim
 
 function mensagemDeSegredos(faltam) {
   return [
-    `faltam segredos do repositório para publicar o servidor de relatos: ${faltam.join(', ')}.`,
+    `faltam segredos do Environment "${AMBIENTE_DOS_SEGREDOS}" para publicar o servidor de relatos: ${faltam.join(', ')}.`,
     'Como criar:',
     '1. CLOUDFLARE_API_TOKEN: em https://dash.cloudflare.com/profile/api-tokens › Create Token › Create Custom Token (ou o modelo "Edit Cloudflare Workers"), com estas permissões:',
     '   - Account › Workers Scripts › Edit',
@@ -27,7 +28,7 @@ function mensagemDeSegredos(faltam) {
     '   - Zone › Zone › Read',
     '   Em Account Resources, a conta dona do Worker; em Zone Resources, só a zona perpetualminer.com.',
     '2. CLOUDFLARE_ACCOUNT_ID: o "Account ID" da conta, na página inicial dela no painel da Cloudflare (coluna da direita).',
-    '3. Guarde os dois em Settings › Secrets and variables › Actions (ou `gh secret set CLOUDFLARE_API_TOKEN`), nunca em arquivo do repositório.',
+    `3. Guarde os dois em Settings › Environments › ${AMBIENTE_DOS_SEGREDOS} › Environment secrets (ou \`gh secret set CLOUDFLARE_API_TOKEN --env ${AMBIENTE_DOS_SEGREDOS}\`), não nos segredos do repositório e nunca em arquivo: o Environment só libera os segredos a jobs que rodam na main.`,
     'Depois rode este workflow de novo (Actions › Publicar o servidor de relatos › Run workflow).',
   ].join('\n');
 }
@@ -39,7 +40,7 @@ function enderecoDoWorker(textoDoWrangler) {
 }
 
 function implantar(sha, env = process.env) {
-  execFileSync('npx', ['--yes', `wrangler@${VERSAO_DO_WRANGLER}`, 'deploy', '--config', CONFIGURACAO, '--var', `COMMIT:${sha}`], { cwd: RAIZ, env, stdio: ['ignore', 'inherit', 'inherit'] });
+  execFileSync(path.join(RAIZ, WRANGLER), ['deploy', '--config', CONFIGURACAO, '--var', `COMMIT:${sha}`], { cwd: RAIZ, env, stdio: ['ignore', 'inherit', 'inherit'] });
 }
 
 async function versaoPublicada(endereco, buscar = globalThis.fetch) {

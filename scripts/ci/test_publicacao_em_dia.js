@@ -108,6 +108,32 @@ async function tudoAtrasado() {
   return resultado;
 }
 
+async function duasVersoesPendentesContamDaPrimeira() {
+  const repo = repositorio();
+  repo.commitar(BASE, 400, 'base');
+  const publicado = repo.git('rev-parse', 'HEAD');
+  repo.git('tag', 'extensao/v5.0.1');
+  repo.commitar({ 'complemento/configuracao.py': config('0.4.58'), 'relato/worker/src/a.mjs': 'b', 'lib/a.js': 'b' }, 370, 'primeira versão que faltou');
+  repo.commitar({ 'complemento/configuracao.py': config('0.4.59'), 'relato/worker/src/a.mjs': 'c', 'lib/a.js': 'c' }, 5, 'segunda versão, recente');
+  const resultado = await conferir(ambienteDe(repo, { versaoNoAnkiWeb: '0.4.57', publicadoNoRelato: { commit: publicado } }));
+  assert(!resultado.passou, 'com a primeira versão pendente há 370 h o check falha, mesmo com a segunda há 5 h');
+  for (const parte of ['AnkiWeb', 'relatos', 'Chrome']) assert(Math.abs(item(resultado, parte).horas - 370) < 0.1, `${parte} conta do commit mais antigo que faltou: ${item(resultado, parte).horas}`);
+  const metade = await conferir(ambienteDe(repo, { versaoNoAnkiWeb: '0.4.58', publicadoNoRelato: { commit: publicado } }));
+  assert(Math.abs(item(metade, 'AnkiWeb').horas - 5) < 0.1, 'com a 0.4.58 no AnkiWeb só a 0.4.59 falta, e o relógio dela é de 5 h');
+  const aindaNaoLeu = await conferir(ambienteDe(repo, { versaoNoAnkiWeb: '0.4.59', publicadoNoRelato: { commit: publicado } }));
+  assert.strictEqual(item(aindaNaoLeu, 'AnkiWeb').estado, 'em-dia');
+}
+
+async function semHistoriaDaVersaoNaoInventaOAtraso() {
+  const { repo } = repositorioComTudoAtrasado();
+  const ambiente = ambienteDe(repo, { versaoNoAnkiWeb: '0.4.57' });
+  const semOLog = { ...ambiente, git: (...args) => (args[0] === 'log' && args.includes('-G^VERSAO = ') ? '' : repo.git(...args)) };
+  const resultado = await conferir(semOLog);
+  assert.strictEqual(item(resultado, 'AnkiWeb').estado, 'desconhecido', 'sem achar o commit que trouxe a versão, o AnkiWeb é "não deu para conferir", e não uma hora inventada');
+  assert.match(item(resultado, 'AnkiWeb').detalhe, /nenhum commit da main trouxe uma versão maior que a 0\.4\.57/);
+  assert(!resultado.passou);
+}
+
 async function pendenteDentroDoPrazo() {
   const repo = repositorio();
   repo.commitar(BASE, 200, 'base');
@@ -141,28 +167,35 @@ async function semConseguirLerOCheckFalha(repo) {
   assert.strictEqual(semRede.desconhecidos.length, 2, 'sem conseguir ler o AnkiWeb nem o Worker, o check falha em vez de passar calado');
   assert(item(semRede, 'AnkiWeb').detalhe.includes('sem rede'));
   assert(item(semRede, 'relatos').detalhe.includes('521'));
+  const { repo: emDia, enviada } = repositorioEmDia();
+  const soSemRede = await conferir(ambienteDe(emDia, { versaoNoAnkiWeb: new Error('sem rede'), publicadoNoRelato: { commit: enviada } }));
+  assert(!soSemRede.passou && !soSemRede.atrasados.length, 'só não deu para conferir: o check falha, mas nada está atrasado');
+  return soSemRede;
 }
 
-function aIssueSegueOResultado({ ok, atrasado, naFolga }) {
+function aIssueSegueOResultado({ ok, atrasado, naFolga, semRede }) {
   const chamadas = [];
   const emissor = aberta => ({ aberta: () => aberta, criar: corpo => chamadas.push(['criar', corpo]), atualizar: (n, corpo) => chamadas.push(['atualizar', n, corpo]), fechar: (n, c) => chamadas.push(['fechar', n, c]) });
   const comIssue = aberta => ({ issue: emissor(aberta), urlDaExecucao: 'https://x/runs/1' });
   atualizarAIssue(atrasado, comIssue(null));
   atualizarAIssue(atrasado, comIssue(12));
   atualizarAIssue(naFolga, comIssue(null));
+  atualizarAIssue(semRede, comIssue(null));
   atualizarAIssue(ok, comIssue(null));
   atualizarAIssue(ok, comIssue(12));
   const resumo = chamadas.map(([quem, numero]) => (typeof numero === 'number' ? `${quem} ${numero}` : quem));
-  assert.deepStrictEqual(resumo, ['criar', 'atualizar 12', 'fechar 12'], 'abre uma, atualiza a aberta, fecha quando volta ao dia; no prazo ou em dia, sem issue aberta, não faz nada');
+  assert.deepStrictEqual(resumo, ['criar', 'atualizar 12', 'fechar 12'], 'abre uma, atualiza a aberta, fecha quando volta ao dia; no prazo, em dia ou sem conseguir conferir (e sem nada atrasado), sem issue aberta, não abre nenhuma');
 }
 
 async function principal() {
   const ok = await tudoEmDia();
   const atrasado = await tudoAtrasado();
+  await duasVersoesPendentesContamDaPrimeira();
+  await semHistoriaDaVersaoNaoInventaOAtraso();
   const naFolga = await pendenteDentroDoPrazo();
   const repo = await oQueOWorkerNaoPublicaNaoConta();
-  await semConseguirLerOCheckFalha(repo);
-  aIssueSegueOResultado({ ok, atrasado, naFolga });
+  const semRede = await semConseguirLerOCheckFalha(repo);
+  aIssueSegueOResultado({ ok, atrasado, naFolga, semRede });
   console.log('publicacao-em-dia: ok');
 }
 

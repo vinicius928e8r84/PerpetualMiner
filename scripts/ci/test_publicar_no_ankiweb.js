@@ -2,8 +2,7 @@
 
 const assert = require('assert');
 const { decidirAnkiWeb } = require('./publicacao-decisao.js');
-const { faltasDoCorpo } = require('./registro-da-pr.js');
-const { SEGREDOS, segredosQueFaltam, mensagemDeSegredos, corpoDaPr, abrirAPrDoMod, executar } = require('./publicar-no-ankiweb.js');
+const { SEGREDOS, AMBIENTE_DOS_SEGREDOS, segredosQueFaltam, mensagemDeSegredos, executar } = require('./publicar-no-ankiweb.js');
 const { esconder, enviarAoAnkiWeb } = require('./ankiweb-navegador.js');
 
 const USUARIO = 'dona@exemplo.com';
@@ -23,9 +22,11 @@ assert.deepStrictEqual(segredosQueFaltam(ENV), []);
 assert.deepStrictEqual(segredosQueFaltam({ ANKIWEB_USUARIO: ' ' }), ['ANKIWEB_USUARIO', 'ANKIWEB_SENHA']);
 const aviso = mensagemDeSegredos(['ANKIWEB_SENHA']);
 assert(aviso.includes('ANKIWEB_SENHA') && aviso.includes('1108882947') && aviso.includes('gh secret set'), aviso);
+assert(aviso.includes(`Environment "${AMBIENTE_DOS_SEGREDOS}"`) && aviso.includes('--env publicacao') && aviso.includes('não nos segredos do repositório'), 'a mensagem manda criar os segredos no Environment, não no repositório');
+assert.strictEqual(AMBIENTE_DOS_SEGREDOS, 'publicacao');
 
-function mundo({ naMain = '0.4.59', noAnkiWeb = ['0.4.58', '0.4.58', '0.4.59'], verde = { ok: true, mensagem: '' }, arquivoMudou = true } = {}) {
-  const feito = { chamadas: [], leituras: 0, pr: null, enviado: null };
+function mundo({ naMain = '0.4.59', noAnkiWeb = ['0.4.58', '0.4.58', '0.4.59'], verde = { ok: true, mensagem: '' }, arquivoDoAnkiWebFalha = false } = {}) {
+  const feito = { chamadas: [], leituras: 0, enviado: null };
   const ambiente = {
     lerConfiguracao: () => `VERSAO = "${naMain}"\n`,
     versaoNoAnkiWeb: async () => ({ versao: noAnkiWeb[Math.min(feito.leituras++, noAnkiWeb.length - 1)] }),
@@ -39,26 +40,23 @@ function mundo({ naMain = '0.4.59', noAnkiWeb = ['0.4.58', '0.4.58', '0.4.59'], 
       return { enviado: !pedido.ensaio };
     },
     dormir: async () => feito.chamadas.push(['dormir']),
-    refazerOMod: () => feito.chamadas.push(['refazerOMod']),
-    arquivoMudou: () => arquivoMudou,
-    criarRamo: ramo => feito.chamadas.push(['ramo', ramo]),
-    commitar: assunto => feito.chamadas.push(['commit', assunto]),
-    empurrar: ramo => feito.chamadas.push(['push', ramo]),
-    abrirPr: pedido => {
-      feito.pr = pedido;
-      return 'https://github.com/dono/repo/pull/7';
+    guardarOArquivoDoAnkiWeb: () => {
+      feito.chamadas.push(['guardarOArquivoDoAnkiWeb']);
+      if (arquivoDoAnkiWebFalha) throw new Error('o AnkiWeb não deu o arquivo');
     },
-    urlDaExecucao: 'https://github.com/dono/repo/actions/runs/9',
   };
   return { ambiente, feito };
 }
 const nomes = feito => feito.chamadas.map(([nome]) => nome);
 
-async function versaoIgualNaoFazNada() {
+async function versaoIgualSoGuardaOArquivoDoAnkiWeb() {
   const igual = mundo({ naMain: '0.4.58' });
   const parada = await executar({ env: {}, ensaio: false, ambiente: igual.ambiente });
   assert.strictEqual(parada.publicou, false);
-  assert.deepStrictEqual(igual.feito.chamadas, [], 'versão igual: não pede segredo, não empacota, não envia');
+  assert.deepStrictEqual(nomes(igual.feito), ['guardarOArquivoDoAnkiWeb'], 'versão igual: não pede segredo, não empacota, não envia; só deixa o arquivo do AnkiWeb com o mod (é o que recupera um envio que falhou depois de subir)');
+  const maiorNoAnkiWeb = mundo({ naMain: '0.4.58', noAnkiWeb: ['0.4.59'] });
+  await executar({ env: {}, ensaio: false, ambiente: maiorNoAnkiWeb.ambiente });
+  assert.deepStrictEqual(maiorNoAnkiWeb.feito.chamadas, [], 'o AnkiWeb à frente da main: nada a guardar nem a enviar');
 }
 
 async function semSegredoFalhaAntesDeTudo() {
@@ -88,53 +86,41 @@ async function ensaioParaAntesDeEnviar() {
   assert.match(treino.motivo, /parou antes de enviar/);
   assert.deepStrictEqual(nomes(ensaio.feito), ['mascarar', 'empacotar', 'enviar']);
   assert.strictEqual(ensaio.feito.enviado.ensaio, true);
-  assert.strictEqual(ensaio.feito.pr, null, 'o ensaio não abre PR');
 }
 
-async function envioRealConfereEAbreAPr() {
+async function envioRealConfereEGuardaOArquivo() {
   const real = mundo();
   const publicada = await executar({ env: ENV, ensaio: false, ambiente: real.ambiente });
   assert.strictEqual(publicada.publicou, true);
   assert.strictEqual(publicada.versao, '0.4.59');
-  assert.strictEqual(publicada.pr.aberta, true);
-  assert.deepStrictEqual(nomes(real.feito), ['mascarar', 'empacotar', 'enviar', 'dormir', 'refazerOMod', 'ramo', 'commit', 'push'], 'mascara antes de usar, confere até a página pública servir a versão, e só então refaz o mod e abre a PR');
+  assert.deepStrictEqual(nomes(real.feito), ['mascarar', 'empacotar', 'enviar', 'dormir', 'guardarOArquivoDoAnkiWeb'], 'mascara antes de usar, confere até a página pública servir a versão, e só então guarda o arquivo com o mod');
   assert.deepStrictEqual(real.feito.chamadas[0][1], [USUARIO, SENHA]);
-  assert.strictEqual(real.feito.chamadas.find(([nome]) => nome === 'commit')[1], 'Conexão 0.4.59: arquivo com o mod do AnkiWeb');
-  assert.strictEqual(real.feito.pr.ramo, 'ankiweb/mod-da-0.4.59');
-  assert.strictEqual(real.feito.pr.titulo, 'Conexão 0.4.59: arquivo com o mod do AnkiWeb');
-  assert(!real.feito.pr.corpo.includes(SENHA), 'a senha não aparece na PR');
 }
 
-async function semAVersaoNoArNaoHaPr() {
+async function semAVersaoNoArNaoGuardaNada() {
   const nuncaNoAr = mundo({ noAnkiWeb: ['0.4.58'] });
   await assert.rejects(executar({ env: ENV, ensaio: false, ambiente: nuncaNoAr.ambiente }), /não passou a servir a versão 0\.4\.59.*0\.4\.58/s);
-  assert(!nomes(nuncaNoAr.feito).includes('refazerOMod'), 'sem a versão no ar não há mod');
-  assert.strictEqual(nuncaNoAr.feito.pr, null, 'nem PR');
+  assert(!nomes(nuncaNoAr.feito).includes('guardarOArquivoDoAnkiWeb'), 'sem a versão no ar não há arquivo com o mod');
 }
 
-async function arquivoIgualNaoViraPr() {
-  const igualAoServido = mundo({ arquivoMudou: false });
-  const semMudanca = await executar({ env: ENV, ensaio: false, ambiente: igualAoServido.ambiente });
-  assert.strictEqual(semMudanca.publicou, true);
-  assert.strictEqual(semMudanca.pr.aberta, false);
-  assert.strictEqual(igualAoServido.feito.pr, null, 'arquivo que não mudou não vira PR');
-}
-
-function corpoDaPrSegueOModelo() {
-  const corpo = corpoDaPr('0.4.59', 'https://github.com/dono/repo/actions/runs/9');
-  const faltas = faltasDoCorpo({ corpo, rotulos: [], head: 'a'.repeat(40), repositorio: 'dono/repo', lotes: [], caminhosSensiveis: [] });
-  assert.deepStrictEqual(faltas, [], 'o corpo da PR automática segue o modelo do Registro da PR');
+async function falhaDepoisDoEnvioAchaOCaminhoNaExecucaoSeguinte() {
+  const primeira = mundo({ arquivoDoAnkiWebFalha: true });
+  await assert.rejects(executar({ env: ENV, ensaio: false, ambiente: primeira.ambiente }), /não deu o arquivo/, 'o passo depois do envio que falha avisa em vez de calar');
+  assert(nomes(primeira.feito).includes('enviar'), 'o envio já tinha acontecido');
+  const seguinte = mundo({ naMain: '0.4.59', noAnkiWeb: ['0.4.59'] });
+  const retomada = await executar({ env: {}, ensaio: false, ambiente: seguinte.ambiente });
+  assert.strictEqual(retomada.publicou, false);
+  assert.deepStrictEqual(nomes(seguinte.feito), ['guardarOArquivoDoAnkiWeb'], 'na execução seguinte o AnkiWeb já serve a versão: não reenvia, e refaz o arquivo guardado, sem pedir segredo');
 }
 
 async function principal() {
-  await versaoIgualNaoFazNada();
+  await versaoIgualSoGuardaOArquivoDoAnkiWeb();
   await semSegredoFalhaAntesDeTudo();
   await pontaQueNaoEVerdeNaoEnvia();
   await ensaioParaAntesDeEnviar();
-  await envioRealConfereEAbreAPr();
-  await semAVersaoNoArNaoHaPr();
-  await arquivoIgualNaoViraPr();
-  corpoDaPrSegueOModelo();
+  await envioRealConfereEGuardaOArquivo();
+  await semAVersaoNoArNaoGuardaNada();
+  await falhaDepoisDoEnvioAchaOCaminhoNaExecucaoSeguinte();
   assert.strictEqual(esconder(`erro com ${USUARIO} e ${SENHA}`, [USUARIO, SENHA, undefined, '']), 'erro com *** e ***');
   await navegadorComFalso();
   console.log('publicar-no-ankiweb: ok');

@@ -156,14 +156,6 @@ try {
   barrado(['`VERSAO`'], 'um commit à mão junto com o de versão');
 
   voltar();
-  mudar({ pacote: 'zip-com-o-mod-do-ankiweb' });
-  registrar('Conexão 0.5.0: arquivo com o mod do AnkiWeb');
-  assert.deepStrictEqual(achados(), [], 'a PR do mod do AnkiWeb, que só troca o .ankiaddon, passa');
-  gravar(CONFIGURACAO, configuracao('0.5.1'));
-  registrar('Conexão 0.5.0: arquivo com o mod do AnkiWeb');
-  barrado(['`VERSAO`'], 'o assunto do mod não libera a VERSAO junto com o arquivo');
-
-  voltar();
   mudar({ versao: '0.5.0', chaves: { '0.5.0': 'cccc' }, pacote: 'zip-novo' });
   gravar('README.md', 'de carona\n');
   registrar('Conexão 0.5.0: versão dada no merge');

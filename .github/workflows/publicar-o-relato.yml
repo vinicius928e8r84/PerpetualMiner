@@ -17,15 +17,20 @@ concurrency:
 jobs:
   publicar:
     name: Publicar o Worker do relato
+    environment: publicacao
     runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '"ubuntu-24.04"') }}
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v5
         with:
           node-version: 24
       - name: Testes do Worker
         run: node scripts/testar.mjs relato
+      - name: O wrangler da trava (sem os segredos no ambiente)
+        run: npm ci --prefix relato/worker
       - name: Publicar com o wrangler e conferir o commit em /versao
         run: node scripts/ci/publicar-o-relato.js
         env:

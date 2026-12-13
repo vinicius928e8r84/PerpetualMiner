@@ -34,7 +34,7 @@ Variáveis em `wrangler.toml`: `REPO_PUBLICO`, `REPO_PRIVADO`, `MODELO_DE_TITULO
 
 ## Publicação
 
-O workflow **Publicar o servidor de relatos** (`.github/workflows/publicar-o-relato.yml`) roda a cada push na `main` que toca `relato/worker/**` (e sob demanda): roda `node scripts/testar.mjs relato`, faz `wrangler deploy` com `--var COMMIT:<sha do push>` e espera `GET /versao` do Worker dizer esse commit. Sem os segredos do repositório `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID` ele falha dizendo o que criar:
+O workflow **Publicar o servidor de relatos** (`.github/workflows/publicar-o-relato.yml`) roda a cada push na `main` que toca `relato/worker/**` (e sob demanda): roda `node scripts/testar.mjs relato`, instala o wrangler fixado por `package.json` e `package-lock.json` (`npm ci`, sem os segredos no ambiente), faz `wrangler deploy` com `--var COMMIT:<sha do push>` e espera `GET /versao` do Worker dizer esse commit. O job declara `environment: publicacao`: os segredos `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID` ficam nesse Environment (Settings › Environments, com "Deployment branches: main"), não nos segredos do repositório. Sem eles o workflow falha dizendo o que criar:
 
 - `CLOUDFLARE_API_TOKEN`: em <https://dash.cloudflare.com/profile/api-tokens> › Create Token › Create Custom Token, com **Account › Workers Scripts › Edit**, **Account › Account Settings › Read**, **Zone › Workers Routes › Edit**, **Zone › DNS › Edit** e **Zone › Zone › Read**; Account Resources: a conta do Worker; Zone Resources: só `perpetualminer.com`.
 - `CLOUDFLARE_ACCOUNT_ID`: o Account ID da conta, na página inicial dela no painel.

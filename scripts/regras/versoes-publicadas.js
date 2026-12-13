@@ -6,14 +6,13 @@ const path = require('path');
 
 const id = 'versoes-publicadas';
 
-const guarda = 'uma `VERSAO` já publicada em complemento/versoes.json mantém o hash; a PR não toca `VERSAO`, versoes.json nem o .ankiaddon (a versão sai no merge, por complemento/versao_no_merge.py; o `.ankiaddon` com o mod do AnkiWeb vem da PR que o workflow "Publicar no AnkiWeb" abre)';
+const guarda = 'uma `VERSAO` já publicada em complemento/versoes.json mantém o hash; a PR não toca `VERSAO`, versoes.json nem o .ankiaddon (a versão sai no merge, por complemento/versao_no_merge.py)';
 
 const ARQUIVO = 'complemento/versoes.json';
 
 const CONFIGURACAO = 'complemento/configuracao.py';
 const PACOTE = 'conexao/perpetualminer.ankiaddon';
 const ASSUNTO_DA_VERSAO = /^Conexão \d+\.\d+\.\d+: versão dada no merge/;
-const ASSUNTO_DO_MOD = /^Conexão \d+\.\d+\.\d+: arquivo com o mod do AnkiWeb/;
 const RESERVADAS = 'complemento/versoes-reservadas.json';
 const DO_COMMIT_DE_VERSAO = /^(complemento\/(configuracao\.py|versoes\.json|contrato\/[^/]+\.json)|conexao\/perpetualminer\.ankiaddon)$/;
 
@@ -55,10 +54,8 @@ function reservadasDaBase(raiz, base) {
   }
 }
 
-const arquivosDoCommit = (raiz, sha) => git(raiz, ['show', '--name-only', '--format=', sha]).texto.split('\n').filter(Boolean);
-
-const ehCommitDeVersao = (raiz, sha, assunto) => (ASSUNTO_DA_VERSAO.test(assunto) && arquivosDoCommit(raiz, sha).every(arquivo => DO_COMMIT_DE_VERSAO.test(arquivo)))
-  || (ASSUNTO_DO_MOD.test(assunto) && arquivosDoCommit(raiz, sha).every(arquivo => arquivo === PACOTE));
+const ehCommitDeVersao = (raiz, sha, assunto) => ASSUNTO_DA_VERSAO.test(assunto)
+  && git(raiz, ['show', '--name-only', '--format=', sha]).texto.split('\n').filter(Boolean).every(arquivo => DO_COMMIT_DE_VERSAO.test(arquivo));
 
 const versaoDe = texto => (/^VERSAO = "([^"]+)"/m.exec(texto) || [])[1];
 

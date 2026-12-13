@@ -1,0 +1,8 @@
+{
+  "name": "perpetualminer-relato",
+  "private": true,
+  "description": "O Worker do relato: só o wrangler, fixado aqui com a trava, para o deploy do workflow não resolver dependências na hora.",
+  "devDependencies": {
+    "wrangler": "4.173.1"
+  }
+}

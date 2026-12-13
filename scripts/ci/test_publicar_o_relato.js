@@ -40,6 +40,7 @@ function mundo({ publicado = [SHA] } = {}) {
   assert.deepStrictEqual(falta.feito.implantados, [], 'sem segredo não há deploy');
   const sem = mensagemDeSegredos(['CLOUDFLARE_ACCOUNT_ID']);
   assert.match(sem, /Account ID/);
+  assert(sem.includes('Environment "publicacao"') && sem.includes('--env publicacao') && sem.includes('não nos segredos do repositório'), 'manda criar os segredos no Environment, não no repositório');
 
   const bom = mundo();
   assert.deepStrictEqual(await executar({ env: ENV, ambiente: bom.ambiente }), { sha: SHA, endereco: 'https://relato.perpetualminer.com' });
