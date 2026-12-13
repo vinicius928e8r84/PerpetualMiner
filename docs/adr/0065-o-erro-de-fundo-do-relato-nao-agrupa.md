@@ -1,6 +1,6 @@
 # O erro de fundo do relato não agrupa
 
-Todo relato leva o anel de erros (`erros`, até 20, ADR 0061). O Worker usava o primeiro erro do anel para reconhecer um relato repetido (a impressão de `relato/worker/src/impressao.mjs`). Quando a pessoa reportava da tela da prévia, o anel ainda tinha o erro antigo de `painel-anki-previa.js:81` (x4, x6), e relatos de assuntos diferentes caíam na mesma issue só por causa dele (decisão do dono, pergunta 12).
+Todo relato leva o anel de erros (`erros`, até 20, ADR 0061). O Worker usava o primeiro erro do anel para reconhecer um relato repetido (a impressão de `relato/worker/src/impressao.mjs`). Quando a pessoa reportava da tela da prévia, o anel ainda tinha o erro antigo de `painel/painel-anki-previa.js:81` (x4, x6), e relatos de assuntos diferentes caíam na mesma issue só por causa dele (decisão do dono, pergunta 12).
 
 **A regra.** O contrato passa ao `formato` 2: cada erro do anel leva `fundo`. A extensão guarda o momento do clique em Reportar (`cliqueEm`, no começo do `abrir` de cada tela: Painel, Boas-vindas, Minerar de uma foto, popup e vídeo) e marca `fundo: true` no erro cujo `quando` é **anterior** a ele; um erro do mesmo instante ou de depois, ligado ao que a pessoa relata, leva `fundo: false`. Sem `cliqueEm`, todos saem `true`. O Worker tira da impressão o erro de fundo: só o **primeiro erro com `fundo: false`** entra, como o primeiro erro entrava antes. Código, descrição, tela, versão e a regra da mesma instalação sem nada dito (#1082) continuam como estavam.
 

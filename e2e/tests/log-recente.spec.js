@@ -170,7 +170,7 @@ test.describe('O log recente no relato', () => {
 
     await expect.poll(() => fakes.relatos.relatosRecebidos()).toHaveLength(1);
     const [{ corpo }] = fakes.relatos.relatosRecebidos();
-    expect(corpo.publico.erros).toEqual([{ contexto: 'painel', nome: 'Error', arquivo: ARQUIVO_DO_ERRO, linha: linhaDoErro, vezes: 1, quando: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}Z$/) }]);
+    expect(corpo.publico.erros).toEqual([{ contexto: 'painel', nome: 'Error', arquivo: ARQUIVO_DO_ERRO, linha: linhaDoErro, vezes: 1, fundo: true, quando: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}Z$/) }]);
     expect(corpo.publico.idDoUltimoErro).toBe(id);
     expect(corpo.publico.trilha).toEqual([{ ha: expect.any(Number), tipo: 'tela', codigo: 'painel/frases' }]);
     expect(JSON.stringify(corpo.publico)).not.toContain('ana@');
