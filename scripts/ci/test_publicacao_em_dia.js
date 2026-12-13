@@ -1,16 +1,9 @@
 'use strict';
 
 const assert = require('assert');
-const { execFileSync, spawnSync } = require('child_process');
-const fs = require('fs');
-const os = require('os');
-const path = require('path');
 const { avaliarTodos, emDia, pendente, desconhecido, corpoDaIssue, TITULO_DA_ISSUE, PRAZO_EM_HORAS } = require('./publicacao-decisao.js');
 const { entraNoPacote, conferir, atualizarAIssue } = require('./publicacao-em-dia.js');
-
-const HORA = 3600 * 1000;
-const AGORA = Date.UTC(2026, 11, 12, 8, 45);
-const horasAtras = horas => Math.floor((AGORA - horas * HORA) / 1000);
+const { HORA, AGORA, repositorio, ambienteDe, config, item, BASE, repositorioEmDia, repositorioComTudoAtrasado } = require('./apoio-publicacao-em-dia.js');
 
 assert.strictEqual(PRAZO_EM_HORAS, 24);
 assert.strictEqual(TITULO_DA_ISSUE, 'Publicação atrasada');
@@ -25,55 +18,6 @@ assert(corpoDaIssue(fora, 'https://x/runs/1').includes('ATRASADO há 24 h'));
 for (const caminho of ['manifest.json', 'background.js', 'lib/a.js', 'painel/p.html', 'conexao/perpetualminer.ankiaddon', 'veio/x.js']) assert(entraNoPacote(caminho), caminho);
 for (const caminho of ['docs/a.md', 'e2e/t.js', 'scripts/a.js', 'complemento/a.py', 'relato/worker/src/a.mjs', 'testes/t.js', 'README.md', 'test_x.js']) assert(!entraNoPacote(caminho), caminho);
 
-function repositorio() {
-  const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'pm-em-dia-'));
-  const git = (...args) => execFileSync('git', ['-C', pasta, ...args], { encoding: 'utf8', env: { ...process.env, GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@t', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@t' } }).trim();
-  git('init', '-q', '-b', 'main');
-  const commitar = (arquivos, horas, assunto) => {
-    for (const [nome, texto] of Object.entries(arquivos)) {
-      fs.mkdirSync(path.dirname(path.join(pasta, nome)), { recursive: true });
-      fs.writeFileSync(path.join(pasta, nome), texto);
-    }
-    git('add', '-A');
-    const data = `${horasAtras(horas)} +0000`;
-    execFileSync('git', ['-C', pasta, 'commit', '-q', '-m', assunto], { env: { ...process.env, GIT_AUTHOR_DATE: data, GIT_COMMITTER_DATE: data, GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@t', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@t' } });
-    return git('rev-parse', 'HEAD');
-  };
-  return { git, commitar, pasta };
-}
-
-function ambienteDe(repo, { versaoNoAnkiWeb = '0.4.58', publicadoNoRelato = { commit: null }, issue = {} } = {}) {
-  return {
-    git: (...args) => repo.git(...args),
-    gitOk: (...args) => spawnSync('git', ['-C', repo.pasta, ...args]).status === 0,
-    versaoNoAnkiWeb: async () => {
-      if (versaoNoAnkiWeb instanceof Error) throw versaoNoAnkiWeb;
-      return { versao: versaoNoAnkiWeb };
-    },
-    versaoDoRelato: async () => {
-      if (publicadoNoRelato instanceof Error) throw publicadoNoRelato;
-      return publicadoNoRelato;
-    },
-    enderecoDoRelato: 'https://relato.exemplo',
-    agora: () => AGORA,
-    urlDaExecucao: 'https://github.com/dono/repo/actions/runs/5',
-    issue,
-  };
-}
-const config = versao => `VERSAO = "${versao}"\n`;
-const item = (resultado, parte) => resultado.avaliados.find(avaliado => avaliado.nome.includes(parte));
-
-const BASE = { 'complemento/configuracao.py': config('0.4.57'), 'relato/worker/src/a.mjs': 'a', 'lib/a.js': 'a', 'manifest.json': '{}' };
-
-function repositorioEmDia() {
-  const repo = repositorio();
-  repo.commitar({ ...BASE, 'complemento/configuracao.py': config('0.4.58') }, 100, 'tudo');
-  const enviada = repo.git('rev-parse', 'HEAD');
-  repo.git('tag', 'extensao/v5.0.1');
-  repo.commitar({ 'docs/nota.md': 'só texto' }, 50, 'doc');
-  return { repo, enviada };
-}
-
 async function tudoEmDia() {
   const { repo, enviada } = repositorioEmDia();
   const ok = await conferir(ambienteDe(repo, { publicadoNoRelato: { commit: enviada } }));
@@ -82,29 +26,19 @@ async function tudoEmDia() {
   return ok;
 }
 
-function repositorioComTudoAtrasado() {
-  const repo = repositorio();
-  repo.commitar(BASE, 200, 'base');
-  const velha = repo.git('rev-parse', 'HEAD');
-  repo.git('tag', 'extensao/v5.0.1');
-  repo.commitar({ 'complemento/configuracao.py': config('0.4.58') }, 30, 'Conexão 0.4.58: versão dada no merge');
-  repo.commitar({ 'relato/worker/src/a.mjs': 'b' }, 28, 'worker novo');
-  repo.commitar({ 'lib/a.js': 'b' }, 26, 'extensão nova');
-  return { repo, velha };
-}
-
 async function tudoAtrasado() {
   const { repo, velha } = repositorioComTudoAtrasado();
-  const resultado = await conferir(ambienteDe(repo, { versaoNoAnkiWeb: '0.4.57', publicadoNoRelato: { commit: velha } }));
+  const resultado = await conferir(ambienteDe(repo, { versaoNoAnkiWeb: '0.4.57', publicadoNoRelato: { commit: velha }, publicadoNaLanding: { commit: velha } }));
   assert(!resultado.passou);
-  assert.strictEqual(resultado.atrasados.length, 3, JSON.stringify(resultado.avaliados));
+  assert.strictEqual(resultado.atrasados.length, 4, JSON.stringify(resultado.avaliados));
+  assert(Math.abs(item(resultado, 'Landing').horas - 25) < 0.1, 'o da landing, no primeiro commit dos arquivos dela depois do commit que está no ar');
   assert(Math.abs(item(resultado, 'AnkiWeb').horas - 30) < 0.1, 'o relógio do AnkiWeb começa no commit que deu a versão');
   assert(Math.abs(item(resultado, 'relatos').horas - 28) < 0.1, 'o do Worker, no primeiro commit dele que não foi publicado');
   assert(Math.abs(item(resultado, 'Chrome').horas - 26) < 0.1, 'o da extensão, no primeiro commit dela depois da última versão enviada');
   assert(item(resultado, 'AnkiWeb').detalhe.includes('0.4.58'));
   assert(item(resultado, 'AnkiWeb').detalhe.includes('0.4.57'));
   const corpo = corpoDaIssue(resultado, 'https://x/runs/1');
-  for (const quem of ['Conexão com o Anki no AnkiWeb', 'Servidor de relatos', 'Extensão na Chrome Web Store']) assert(corpo.includes(`- ${quem}: ATRASADO`), `${quem}:\n${corpo}`);
+  for (const quem of ['Conexão com o Anki no AnkiWeb', 'Servidor de relatos', 'Extensão na Chrome Web Store', 'Landing perpetualminer.com']) assert(corpo.includes(`- ${quem}: ATRASADO`), `${quem}:\n${corpo}`);
   return resultado;
 }
 
@@ -113,11 +47,11 @@ async function duasVersoesPendentesContamDaPrimeira() {
   repo.commitar(BASE, 400, 'base');
   const publicado = repo.git('rev-parse', 'HEAD');
   repo.git('tag', 'extensao/v5.0.1');
-  repo.commitar({ 'complemento/configuracao.py': config('0.4.58'), 'relato/worker/src/a.mjs': 'b', 'lib/a.js': 'b' }, 370, 'primeira versão que faltou');
-  repo.commitar({ 'complemento/configuracao.py': config('0.4.59'), 'relato/worker/src/a.mjs': 'c', 'lib/a.js': 'c' }, 5, 'segunda versão, recente');
-  const resultado = await conferir(ambienteDe(repo, { versaoNoAnkiWeb: '0.4.57', publicadoNoRelato: { commit: publicado } }));
+  repo.commitar({ 'complemento/configuracao.py': config('0.4.58'), 'relato/worker/src/a.mjs': 'b', 'lib/a.js': 'b', 'veio/tokens.css': 'b' }, 370, 'primeira versão que faltou');
+  repo.commitar({ 'complemento/configuracao.py': config('0.4.59'), 'relato/worker/src/a.mjs': 'c', 'lib/a.js': 'c', 'veio/tokens.css': 'c' }, 5, 'segunda versão, recente');
+  const resultado = await conferir(ambienteDe(repo, { versaoNoAnkiWeb: '0.4.57', publicadoNoRelato: { commit: publicado }, publicadoNaLanding: { commit: publicado } }));
   assert(!resultado.passou, 'com a primeira versão pendente há 370 h o check falha, mesmo com a segunda há 5 h');
-  for (const parte of ['AnkiWeb', 'relatos', 'Chrome']) assert(Math.abs(item(resultado, parte).horas - 370) < 0.1, `${parte} conta do commit mais antigo que faltou: ${item(resultado, parte).horas}`);
+  for (const parte of ['AnkiWeb', 'relatos', 'Chrome', 'Landing']) assert(Math.abs(item(resultado, parte).horas - 370) < 0.1, `${parte} conta do commit mais antigo que faltou: ${item(resultado, parte).horas}`);
   const metade = await conferir(ambienteDe(repo, { versaoNoAnkiWeb: '0.4.58', publicadoNoRelato: { commit: publicado } }));
   assert(Math.abs(item(metade, 'AnkiWeb').horas - 5) < 0.1, 'com a 0.4.58 no AnkiWeb só a 0.4.59 falta, e o relógio dela é de 5 h');
   const aindaNaoLeu = await conferir(ambienteDe(repo, { versaoNoAnkiWeb: '0.4.59', publicadoNoRelato: { commit: publicado } }));
@@ -139,8 +73,8 @@ async function pendenteDentroDoPrazo() {
   repo.commitar(BASE, 200, 'base');
   const antiga = repo.git('rev-parse', 'HEAD');
   repo.git('tag', 'extensao/v5.0.1');
-  repo.commitar({ 'complemento/configuracao.py': config('0.4.58'), 'relato/worker/src/a.mjs': 'b', 'lib/a.js': 'b' }, 5, 'tudo há 5 h');
-  const naFolga = await conferir(ambienteDe(repo, { versaoNoAnkiWeb: '0.4.57', publicadoNoRelato: { commit: antiga } }));
+  repo.commitar({ 'complemento/configuracao.py': config('0.4.58'), 'relato/worker/src/a.mjs': 'b', 'lib/a.js': 'b', 'preview/site/sobre.html': 'b' }, 5, 'tudo há 5 h');
+  const naFolga = await conferir(ambienteDe(repo, { versaoNoAnkiWeb: '0.4.57', publicadoNoRelato: { commit: antiga }, publicadoNaLanding: { commit: antiga } }));
   assert(naFolga.passou);
   assert(naFolga.avaliados.every(avaliado => avaliado.estado === 'pendente'), 'pendente há 5 h ainda está no prazo');
   return naFolga;
