@@ -29,13 +29,17 @@ function repositorio() {
 
 const SEM_EXECUCOES = () => [];
 
-function ambienteDe(repo, { versaoNoAnkiWeb = '0.4.58', publicadoNoRelato = { commit: null }, publicadoNaLanding, regrasNoAr, execucoes = SEM_EXECUCOES, issue = {} } = {}) {
+function ambienteDe(repo, { versaoNoAnkiWeb = '0.4.58', publicadoNoRelato = { commit: null }, publicadoNaLanding, regrasNoAr, textoDoAnkiWeb = [], execucoes = SEM_EXECUCOES, issue = {} } = {}) {
   return {
     git: (...args) => repo.git(...args),
     gitOk: (...args) => spawnSync('git', ['-C', repo.pasta, ...args]).status === 0,
     versaoNoAnkiWeb: async () => {
       if (versaoNoAnkiWeb instanceof Error) throw versaoNoAnkiWeb;
       return { versao: versaoNoAnkiWeb };
+    },
+    camposDiferentesNoAnkiWeb: async () => {
+      if (textoDoAnkiWeb instanceof Error) throw textoDoAnkiWeb;
+      return textoDoAnkiWeb;
     },
     versaoDoRelato: async () => {
       if (publicadoNoRelato instanceof Error) throw publicadoNoRelato;

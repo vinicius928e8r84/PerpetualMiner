@@ -1,12 +1,12 @@
 # A página da Conexão com o Anki no AnkiWeb
 
-`pagina.html` é o corpo da página, pronto para colar. O resto é o formulário de upload em <https://ankiweb.net/shared/addons/>, campo a campo:
+`pagina.html` é o corpo da página e `campos.json` guarda título, página de suporte, tags e licença: o workflow escreve esses textos no formulário de upload (<https://ankiweb.net/shared/addons/>) a cada envio, e o check **Publicação em dia** compara a página pública com eles. O que vale é o repositório: mudou o texto aqui, o próximo envio muda a página; mudou à mão no AnkiWeb, o envio desfaz. Campo a campo:
 
 | Campo | Valor |
 |---|---|
 | Título | `PerpetualMiner · Cartões de frases com IA` |
 | Description | o conteúdo de `pagina.html` |
-| Support Page | `https://github.com/vinicius928e8r84/PerpetualMiner/issues` (confira que abre sem login antes de a página ir ao ar) |
+| Support Page | `https://github.com/vinicius928e8r84/perpetualminer-suporte/blob/main/README.md` (confira que abre sem login antes de a página ir ao ar) |
 | Tags | `english`, `russian`, `mining` |
 | Versions | de 2.1.50 a 26.09; Tested Up To: 26.09 |
 | License | AGPL-3.0 |
@@ -21,7 +21,7 @@ Quando é maior, ele:
 
 1. empacota com `python3 complemento/empacotar.py dist/perpetualminer.ankiaddon`, que só roda num commit verde (ADR 0017 e 0056);
 2. entra no AnkiWeb pelo Playwright com os segredos `ANKIWEB_USUARIO` e `ANKIWEB_SENHA` (nunca em arquivo, em log nem no print: o workflow os mascara);
-3. abre `https://ankiweb.net/shared/upload?id=1108882947`, anexa o arquivo e **deixa os campos da tabela acima como a página já os tem**: só preenche um campo (título, Description, Support Page, Tags, License) se ele estiver vazio, com o valor da tabela e o `pagina.html`; o que a página não oferece, ele não toca;
+3. abre `https://ankiweb.net/shared/upload?id=1108882947`, anexa o arquivo e **escreve sempre** título, Description, Support Page, Tags e License com os textos do repositório (`campos.json` e `pagina.html`), mesmo que a página já tenha outro valor; o que a página não oferece, ele não toca. Quando a versão é a mesma que o AnkiWeb serve mas o texto da página pública difere do repositório, o workflow reenvia só por isso (e espera a página mostrar o texto novo);
 4. guarda o print do formulário de envio (só o formulário, com a senha mascarada, sem a barra da conta) como artefato `ankiweb-tela-de-envio`, por 3 dias: o repositório é público, então confira o primeiro print antes de seguir;
 5. confere na página pública (o download que o AnkiWeb serve) que a versão nova está no ar, esperando até 5 minutos;
 6. só então roda `python3 complemento/empacotar.py --mod-do-ankiweb dist/ankiweb/perpetualminer-do-ankiweb.ankiaddon` e guarda o arquivo que o AnkiWeb serve, com o `mod` que ele deu à página (ADR 0018), como artefato `ankiweb-arquivo-com-o-mod`, por 7 dias.

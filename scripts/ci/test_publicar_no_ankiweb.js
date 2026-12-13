@@ -4,6 +4,7 @@ const assert = require('assert');
 const { decidirAnkiWeb } = require('./publicacao-decisao.js');
 const { SEGREDOS, AMBIENTE_DOS_SEGREDOS, segredosQueFaltam, mensagemDeSegredos, executar } = require('./publicar-no-ankiweb.js');
 const { esconder, enviarAoAnkiWeb } = require('./ankiweb-navegador.js');
+const { camposDoRepositorio } = require('./ankiweb-pagina.js');
 
 const USUARIO = 'dona@exemplo.com';
 const SENHA = 'senha-secreta-de-mentira';
@@ -25,11 +26,12 @@ assert(aviso.includes('ANKIWEB_SENHA') && aviso.includes('1108882947') && aviso.
 assert(aviso.includes(`Environment "${AMBIENTE_DOS_SEGREDOS}"`) && aviso.includes('--env publicacao') && aviso.includes('não nos segredos do repositório'), 'a mensagem manda criar os segredos no Environment, não no repositório');
 assert.strictEqual(AMBIENTE_DOS_SEGREDOS, 'publicacao');
 
-function mundo({ naMain = '0.4.59', noAnkiWeb = ['0.4.58', '0.4.58', '0.4.59'], verde = { ok: true, mensagem: '' }, arquivoDoAnkiWebFalha = false } = {}) {
+function mundo({ naMain = '0.4.59', noAnkiWeb = ['0.4.58', '0.4.58', '0.4.59'], verde = { ok: true, mensagem: '' }, arquivoDoAnkiWebFalha = false, camposDiferentes = async () => [] } = {}) {
   const feito = { chamadas: [], leituras: 0, enviado: null };
   const ambiente = {
     lerConfiguracao: () => `VERSAO = "${naMain}"\n`,
     versaoNoAnkiWeb: async () => ({ versao: noAnkiWeb[Math.min(feito.leituras++, noAnkiWeb.length - 1)] }),
+    camposDiferentes,
     registrar: () => {},
     verde: () => verde,
     mascarar: segredos => feito.chamadas.push(['mascarar', segredos]),
@@ -176,14 +178,18 @@ function umaPagina({ campos = {}, semArquivo = false, loginRecusado = false, avi
 async function navegadorComFalso() {
   const pedido = { arquivo: '/tmp/x.ankiaddon', usuario: USUARIO, senha: SENHA, destinoDaTela: '/tmp/tela.png', avisar: () => {} };
 
+  const campos = camposDoRepositorio(caminho => require('fs').readFileSync(require('path').join(__dirname, '..', '..', caminho), 'utf8'));
   const ensaio = umaPagina({ campos: { 'Title': 'PerpetualMiner', 'Description': '', 'Support page': 'https://x' } });
   const feito = await enviarAoAnkiWeb({ ...pedido, ensaio: true, lancar: ensaio.lancar });
   assert.strictEqual(feito.enviado, false);
   assert.deepStrictEqual(ensaio.registro.preenchidos.slice(0, 2).map(([nome, valor]) => [nome, valor]), [['placeholder:Email', USUARIO], ['placeholder:Password', SENHA]], 'entra com os dois segredos');
   assert.deepStrictEqual(ensaio.registro.arquivos, ['/tmp/x.ankiaddon']);
-  assert.deepStrictEqual(feito.campos.mantidos, ['título', 'página de suporte'], 'o que a página já tinha fica como está');
-  assert.deepStrictEqual(feito.campos.preenchidos, ['descrição'], 'só o campo vazio é preenchido, com o texto de docs/ankiweb/pagina.html');
-  assert(ensaio.registro.preenchidos.find(([nome]) => /description/i.test(nome))[1].includes('Needs the PerpetualMiner Chrome extension'));
+  assert.deepStrictEqual(feito.campos.preenchidos, ['título', 'descrição', 'página de suporte'], 'todo campo que a página tem é escrito com o texto do repositório, também o que a página já tinha');
+  const escrito = padrao => ensaio.registro.preenchidos.find(([nome]) => padrao.test(nome))[1];
+  assert.strictEqual(escrito(/title/i), campos.titulo, 'o título que a página tinha ("PerpetualMiner") é trocado pelo de docs/ankiweb/campos.json');
+  assert.strictEqual(escrito(/support/i), campos.suporte, 'a página de suporte que a página tinha ("https://x") é trocada pela do repositório');
+  assert.strictEqual(escrito(/description/i), campos.descricao);
+  assert(escrito(/description/i).includes('Needs the PerpetualMiner Chrome extension') && !escrito(/description/i).includes('<!--'), 'a descrição é a de docs/ankiweb/pagina.html, sem o comentário que é só do repositório');
   assert.deepStrictEqual(ensaio.registro.cliques, ['botao:Log In'], 'o ensaio clica só em Log In, nunca no envio');
   assert.strictEqual(ensaio.registro.telas.length, 1, 'guarda a tela do formulário');
   assert.strictEqual(ensaio.registro.telas[0].path, '/tmp/tela.png');
