@@ -42,6 +42,7 @@ async function pedir(ambiente, metodo, url, { token, corpo, formulario } = {}) {
   const cabecalhos = {};
   if (token) cabecalhos.authorization = `Bearer ${token}`;
   if (corpo) cabecalhos['content-type'] = 'application/json';
+  if (formulario) cabecalhos['content-type'] = 'application/x-www-form-urlencoded';
   const resposta = await ambiente.fetch(url, { method: metodo, headers: cabecalhos, body: formulario ?? (corpo ? JSON.stringify(corpo) : undefined) });
   const texto = await resposta.text();
   let json = null;

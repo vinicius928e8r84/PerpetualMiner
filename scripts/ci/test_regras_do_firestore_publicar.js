@@ -22,7 +22,8 @@ const NAO_EXISTE = () => responder(404, { error: { message: 'não existe' } });
 function rotasDoFirebase(estado) {
   const projeto = `/v1/projects/${PROJETO}`;
   return {
-    'POST /token': (corpo) => {
+    'POST /token': (corpo, cabecalhos) => {
+      assert.strictEqual(cabecalhos['content-type'], 'application/x-www-form-urlencoded', 'o Google lê o pedido de token como JSON se faltar o tipo do formulário');
       estado.pedidoDeToken = new URLSearchParams(corpo);
       return responder(200, { [CAMPO_DO_ACESSO]: ACESSO });
     },
@@ -56,7 +57,7 @@ function firebaseDeMentira({ noAr = REGRAS_ANTIGAS, release = true, falha = {} }
     if (falha[chave]) return responder(...falha[chave]);
     const autorizado = chave === 'POST /token' || headers.authorization === `Bearer ${ACESSO}`;
     if (!autorizado) return responder(401, { error: { message: 'sem acesso' } });
-    return (rotas[chave] ?? (() => responder(500, { error: { message: `rota que o teste não conhece: ${chave}` } })))(body);
+    return (rotas[chave] ?? (() => responder(500, { error: { message: `rota que o teste não conhece: ${chave}` } })))(body, headers);
   };
   return { estado, fetch };
 }
