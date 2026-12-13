@@ -1,0 +1,173 @@
+#!/usr/bin/env node
+'use strict';
+
+const { execFileSync, spawnSync } = require('child_process');
+const fs = require('fs');
+const path = require('path');
+const { PASTAS_DE_RUNTIME, FORA_DO_PACOTE } = require('../arquivos-do-pacote.js');
+const { executarGh } = require('./gh.js');
+const { compararVersoes, ultimaEnviada, PREFIXO_DA_TAG } = require('./loja-decisao.js');
+const { TITULO_DA_ISSUE, ROTULO_DA_ISSUE, emDia, pendente, desconhecido, avaliarTodos, textoDoResumo, corpoDaIssue } = require('./publicacao-decisao.js');
+const { enderecoDoWorker } = require('./publicar-o-relato.js');
+
+const RAIZ = path.resolve(__dirname, '..', '..');
+const NOMES = { ankiweb: 'Conexão com o Anki no AnkiWeb', relato: 'Servidor de relatos', loja: 'Extensão na Chrome Web Store' };
+const CODIGO_DO_WORKER = ['relato/worker', ':(exclude)relato/worker/test', ':(exclude)relato/worker/LEIA-ME.md'];
+const LINHA_DA_VERSAO = /^VERSAO = "([^"]+)"/m;
+
+const entraNoPacote = caminho => {
+  const partes = caminho.split('/');
+  if (FORA_DO_PACOTE.some(regra => regra.test(caminho))) return false;
+  return caminho === 'manifest.json' || (partes.length === 1 && /\.(js|html|css)$/.test(caminho)) || PASTAS_DE_RUNTIME.includes(partes[0]);
+};
+
+const emMilissegundos = textoEmSegundos => Number(textoEmSegundos) * 1000;
+const menor = numeros => numeros.reduce((a, b) => Math.min(a, b));
+
+function commitsQueMudam(ambiente, intervalo, caminhos = []) {
+  const saida = ambiente.git('log', '--first-parent', '-m', '--format=%x01%ct', '--name-only', intervalo, ...(caminhos.length ? ['--', ...caminhos] : []));
+  return saida.split('\x01').filter(Boolean).map(bloco => {
+    const [hora, ...arquivos] = bloco.split('\n').map(linha => linha.trim()).filter(Boolean);
+    return { quando: emMilissegundos(hora), arquivos };
+  });
+}
+
+function versoesDaMain(ambiente) {
+  const saida = ambiente.git('log', '--first-parent', '-m', '--format=%H %ct', '-G^VERSAO = ', '--', 'complemento/configuracao.py');
+  return saida.split('\n').filter(Boolean).map(linha => {
+    const [sha, hora] = linha.split(' ');
+    const versao = LINHA_DA_VERSAO.exec(ambiente.git('show', `${sha}:complemento/configuracao.py`));
+    return { versao: versao && versao[1], quando: emMilissegundos(hora) };
+  });
+}
+
+function aPartirDeQuando(ambiente, publicada) {
+  const adiante = versoesDaMain(ambiente).filter(commit => commit.versao && compararVersoes(commit.versao, publicada) > 0);
+  if (!adiante.length) throw new Error(`nenhum commit da main trouxe uma versão maior que a ${publicada} do AnkiWeb`);
+  return menor(adiante.map(commit => commit.quando));
+}
+
+async function coletarAnkiWeb(ambiente) {
+  const nome = NOMES.ankiweb;
+  const naMain = LINHA_DA_VERSAO.exec(ambiente.git('show', 'HEAD:complemento/configuracao.py'))[1];
+  let publicada;
+  try {
+    publicada = (await ambiente.versaoNoAnkiWeb()).versao;
+  } catch (erro) {
+    return desconhecido(nome, `não li a versão que o AnkiWeb serve: ${erro.message}`, 'confira a conexão com o AnkiWeb e rode este check de novo');
+  }
+  if (compararVersoes(publicada, naMain) >= 0) return emDia(nome, `a main e o AnkiWeb estão na versão ${publicada}`);
+  let desde;
+  try {
+    desde = aPartirDeQuando(ambiente, publicada);
+  } catch (erro) {
+    return desconhecido(nome, `não achei na história da main desde quando a versão ${naMain} espera: ${erro.message}`, 'confira se o checkout do check tem a história inteira (fetch-depth: 0) e rode de novo');
+  }
+  return pendente(nome, `a main está na versão ${naMain}, o AnkiWeb serve a ${publicada}`, desde,
+    'rode o workflow "Publicar no AnkiWeb" (Actions › Run workflow) e leia o motivo da última execução; sem os segredos ANKIWEB_USUARIO e ANKIWEB_SENHA ele falha dizendo isso (docs/ankiweb/LEIA-ME.md)');
+}
+
+async function coletarRelato(ambiente) {
+  const nome = NOMES.relato;
+  let publicado;
+  try {
+    publicado = await ambiente.versaoDoRelato();
+  } catch (erro) {
+    return desconhecido(nome, `não li ${ambiente.enderecoDoRelato}/versao: ${erro.message}`, 'confira se o Worker está no ar e rode este check de novo');
+  }
+  const conhecido = publicado.commit && ambiente.gitOk('merge-base', '--is-ancestor', publicado.commit, 'HEAD');
+  const intervalo = conhecido ? `${publicado.commit}..HEAD` : 'HEAD';
+  const pendentes = commitsQueMudam(ambiente, intervalo, CODIGO_DO_WORKER);
+  const onde = conhecido ? `o Worker publicado está no commit ${publicado.commit.slice(0, 7)}` : 'o Worker publicado não diz de que commit é (nunca foi publicado por este fluxo)';
+  if (!pendentes.length) return emDia(nome, `${onde}, e a main não mudou o código dele desde então`);
+  return pendente(nome, `${onde}; a main tem ${pendentes.length} commit(s) em relato/worker que ele não tem`, menor(pendentes.map(c => c.quando)),
+    'rode o workflow "Publicar o servidor de relatos" (Actions › Run workflow) e leia o motivo da última execução; sem CLOUDFLARE_API_TOKEN e CLOUDFLARE_ACCOUNT_ID ele falha dizendo isso (relato/worker/LEIA-ME.md)');
+}
+
+function tagsDaLoja(ambiente) {
+  const nomes = ambiente.git('tag', '--list', '--merged', 'HEAD', `${PREFIXO_DA_TAG}*`).split('\n').filter(Boolean);
+  return nomes.map(nomeDaTag => ({ nome: nomeDaTag, sha: ambiente.git('rev-list', '-n', '1', nomeDaTag) }));
+}
+
+function coletarLoja(ambiente) {
+  const nome = NOMES.loja;
+  const ultima = ultimaEnviada(tagsDaLoja(ambiente));
+  const mudancas = commitsQueMudam(ambiente, ultima ? `${ultima.sha}..HEAD` : 'HEAD').filter(commit => commit.arquivos.some(entraNoPacote));
+  const enviada = ultima ? `a última versão enviada à loja foi a ${ultima.versao}` : 'nenhuma versão foi enviada à loja por este fluxo';
+  if (!mudancas.length) return emDia(nome, `${enviada}, e a extensão da main não mudou desde então`);
+  return pendente(nome, `${enviada}; a main tem ${mudancas.length} commit(s) que mudam a extensão e ainda não foram enviados`, menor(mudancas.map(c => c.quando)),
+    'veja a última execução de "Publicação na loja" (Actions): ela diz se faltam os segredos CWS_*, se a main está vermelha ou se há versão em revisão (docs/loja/publicacao.md)');
+}
+
+async function conferir(ambiente) {
+  const itens = [await coletarAnkiWeb(ambiente), await coletarRelato(ambiente), coletarLoja(ambiente)];
+  return avaliarTodos(itens, ambiente.agora());
+}
+
+function atualizarAIssue(resultado, ambiente) {
+  const aberta = ambiente.issue.aberta();
+  if (resultado.passou) return aberta ? ambiente.issue.fechar(aberta, `Voltou ao dia.\n\n${textoDoResumo(resultado.avaliados)}`) : null;
+  const corpo = corpoDaIssue(resultado, ambiente.urlDaExecucao);
+  if (aberta) return ambiente.issue.atualizar(aberta, corpo);
+  return resultado.atrasados.length ? ambiente.issue.criar(corpo) : null;
+}
+
+async function executar({ ambiente }) {
+  const resultado = await conferir(ambiente);
+  atualizarAIssue(resultado, ambiente);
+  return resultado;
+}
+
+module.exports = { entraNoPacote, conferir, atualizarAIssue, executar };
+
+const git = (...args) => execFileSync('git', ['-C', RAIZ, ...args], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }).trim();
+const gh = (...args) => executarGh(args, { encoding: 'utf8' });
+
+const issueDaGh = () => ({
+  aberta: () => JSON.parse(gh('issue', 'list', '--label', ROTULO_DA_ISSUE, '--state', 'open', '--json', 'number', '--limit', '1'))[0]?.number ?? null,
+  criar: corpo => {
+    gh('label', 'create', ROTULO_DA_ISSUE, '--description', 'Algo na main não chegou a quem usa em 24 h', '--color', 'B60205', '--force');
+    gh('issue', 'create', '--title', TITULO_DA_ISSUE, '--label', ROTULO_DA_ISSUE, '--body', corpo);
+  },
+  atualizar: (numero, corpo) => gh('issue', 'edit', String(numero), '--body', corpo),
+  fechar: (numero, comentario) => {
+    gh('issue', 'comment', String(numero), '--body', comentario);
+    gh('issue', 'close', String(numero));
+  },
+});
+
+function lerPelaPython(argumentos) {
+  const saida = spawnSync('python3', [path.join(__dirname, 'versao_no_ankiweb.py'), ...argumentos], { encoding: 'utf8' });
+  if (saida.status !== 0) throw new Error(saida.stderr.trim() || 'a leitura falhou');
+  return JSON.parse(saida.stdout);
+}
+
+async function versaoDoRelato(endereco) {
+  const resposta = await fetch(`${endereco}/versao`);
+  if (resposta.status >= 500) throw new Error(`respondeu ${resposta.status}`);
+  if (!resposta.ok) return { commit: null };
+  return { commit: (await resposta.json()).commit ?? null };
+}
+
+if (require.main === module) {
+  const endereco = enderecoDoWorker(fs.readFileSync(path.join(RAIZ, 'relato', 'worker', 'wrangler.toml'), 'utf8'));
+  const ambiente = {
+    git,
+    gitOk: (...args) => spawnSync('git', ['-C', RAIZ, ...args]).status === 0,
+    versaoNoAnkiWeb: async () => lerPelaPython([]),
+    versaoDoRelato: () => versaoDoRelato(endereco),
+    enderecoDoRelato: endereco,
+    agora: () => Date.now(),
+    urlDaExecucao: `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}`,
+    issue: issueDaGh(),
+  };
+  executar({ ambiente }).then(resultado => {
+    const texto = textoDoResumo(resultado.avaliados);
+    console.log(texto);
+    if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### Publicação em dia\n\n${texto}\n`);
+    process.exit(resultado.passou ? 0 : 1);
+  }, erro => {
+    console.error(erro.message);
+    process.exit(1);
+  });
+}

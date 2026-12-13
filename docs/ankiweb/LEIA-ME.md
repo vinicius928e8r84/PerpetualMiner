@@ -13,10 +13,27 @@
 | Fotos | o Cartão iniciante, o Cartão de russo e o painel, tiradas do Anki e do painel reais, com frases de exemplo |
 | Arquivo | `conexao/perpetualminer.ankiaddon`, de um commit verde |
 
-Depois de cada upload, refaça o arquivo com o `mod` que o AnkiWeb deu à página, sem subir de novo, e commite direto na main:
+## O envio é automático
 
-```bash
-python3 complemento/empacotar.py --mod-do-ankiweb conexao/perpetualminer.ankiaddon
-```
+Ninguém sobe o arquivo à mão: o workflow **Publicar no AnkiWeb** (`.github/workflows/publicar-no-ankiweb.yml`) faz o que a tabela acima descreve, sozinho. Ele roda quando o workflow Commit verde termina na `main`, todo dia às 04:30 de Fortaleza (07:30 UTC) e sob demanda (Actions › Publicar no AnkiWeb › Run workflow). A decisão é uma só: **a versão (`VERSAO`) do commit verde na ponta da `main` é maior que a que o download público do AnkiWeb serve para o complemento 1108882947?** Se não, ele só registra o motivo no resumo da execução.
+
+Quando é maior, ele:
+
+1. empacota com `python3 complemento/empacotar.py dist/perpetualminer.ankiaddon`, que só roda num commit verde (ADR 0017 e 0056);
+2. entra no AnkiWeb pelo Playwright com os segredos `ANKIWEB_USUARIO` e `ANKIWEB_SENHA` (nunca em arquivo, em log nem no print: o workflow os mascara);
+3. abre `https://ankiweb.net/shared/upload?id=1108882947`, anexa o arquivo e **deixa os campos da tabela acima como a página já os tem**: só preenche um campo (título, Description, Support Page, Tags, License) se ele estiver vazio, com o valor da tabela e o `pagina.html`; o que a página não oferece, ele não toca;
+4. guarda o print do formulário de envio (só o formulário, com a senha mascarada, sem a barra da conta) como artefato `ankiweb-tela-de-envio`, por 3 dias: o repositório é público, então confira o primeiro print antes de seguir;
+5. confere na página pública (o download que o AnkiWeb serve) que a versão nova está no ar, esperando até 5 minutos;
+6. só então roda `python3 complemento/empacotar.py --mod-do-ankiweb dist/ankiweb/perpetualminer-do-ankiweb.ankiaddon` e guarda o arquivo que o AnkiWeb serve, com o `mod` que ele deu à página (ADR 0018), como artefato `ankiweb-arquivo-com-o-mod`, por 7 dias.
+
+O workflow não abre PR nem commita na `main`: o Actions deste repositório não abre PR, e uma PR aberta com o `GITHUB_TOKEN` não dispara os checks. O arquivo com o `mod` fica no artefato; levá-lo ao `conexao/perpetualminer.ankiaddon` é uma decisão à parte (numa PR comum, depois de baixar o artefato ou de rodar `python3 complemento/empacotar.py --mod-do-ankiweb conexao/perpetualminer.ankiaddon`), e o arquivo versionado segue com o `mod` do próprio empacotamento até lá. **Se o passo 6 falhar depois do envio, a execução seguinte se recupera sozinha**: o AnkiWeb já serve a versão da `main`, então ela não reenvia nada, não pede segredo e refaz o artefato (`--mod-do-ankiweb`) em todo dia em que as duas versões são iguais.
+
+### Os segredos ficam no Environment `publicacao`, não no repositório
+
+`ANKIWEB_USUARIO` (o e-mail da conta dona do complemento) e `ANKIWEB_SENHA` vão em Settings › Environments › `publicacao` › Environment secrets, junto com `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID` do servidor de relatos. O Environment tem "Deployment branches: main": um workflow numa outra branch (inclusive o Run workflow escolhido numa branch) não recebe os segredos. Os dois jobs que publicam (`publicar-no-ankiweb.yml` e `publicar-o-relato.yml`) declaram `environment: publicacao`; o Environment também pode pedir a aprovação do dono antes de cada execução. Sem os segredos, e com versão nova esperando, o workflow falha dizendo quais faltam.
+
+A opção **Ensaio** do Run workflow entra no AnkiWeb, anexa o arquivo e para antes de enviar, guardando o print: é como se confere, sem publicar, que os campos e o login ainda são os que o script espera. Na primeira execução com versão nova, só o envio de verdade prova que o botão de envio e o aviso de recusa do AnkiWeb batem com a página; se não baterem, o workflow falha e o print do formulário fica guardado para ver o que mudou.
+
+O check diário **Publicação em dia** (05:45 de Fortaleza, uma hora depois do envio) abre a issue `Publicação atrasada` se a `main` tem versão que o AnkiWeb ainda não serve há mais de 24 horas, contadas da **primeira** versão que ele não tem (o mesmo vale para o servidor de relatos e a extensão).
 
 O porquê e o resto da decisão estão no ADR 0018 (`docs/adr/0018-ankiweb-com-atualizacao-automatica-ligada.md`).

@@ -7,7 +7,6 @@
       "arquivos": [
         "complemento/test_*.js",
         "scripts/ci/test_*.js",
-        "relato/worker/test/test_*.mjs",
         "testes/test_*.js"
       ]
     },
@@ -64,6 +63,13 @@
       "pasta": "e2e",
       "pesado": true,
       "precisa": "cd e2e && npm ci && npm run setup"
+    },
+    "relato": {
+      "descricao": "O Worker do relato (relato/worker/): o que cria as issues e o /versao; o workflow que o publica roda só este grupo antes do deploy",
+      "executor": "node",
+      "arquivos": [
+        "relato/worker/test/test_*.mjs"
+      ]
     }
   },
   "fora": []

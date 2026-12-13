@@ -1,0 +1,74 @@
+name: Publicar no AnkiWeb
+
+on:
+  workflow_run:
+    workflows: [Commit verde]
+    types: [completed]
+    branches: [main]
+  schedule:
+    - cron: '30 7 * * *'
+  workflow_dispatch:
+    inputs:
+      ensaio:
+        description: Ensaio (entra no AnkiWeb, sobe o arquivo no formulário e para antes de enviar; guarda o print da tela)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publicar-no-ankiweb
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    name: Publicar a Conexão no AnkiWeb
+    environment: publicacao
+    if: ${{ github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success') }}
+    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '"ubuntu-24.04"') }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 0
+          fetch-tags: true
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: e2e/package-lock.json
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - run: npm ci
+        working-directory: e2e
+      - uses: actions/cache@v5
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-ubuntu-24.04-${{ hashFiles('e2e/package-lock.json') }}
+      - run: npx playwright install chromium
+        timeout-minutes: 5
+        working-directory: e2e
+      - name: Enviar ao AnkiWeb e conferir na página pública (com a versão igual, só guarda o arquivo que ele serve)
+        run: node scripts/ci/publicar-no-ankiweb.js
+        env:
+          ANKIWEB_ENSAIO: ${{ inputs.ensaio && '1' || '0' }}
+          ANKIWEB_USUARIO: ${{ secrets.ANKIWEB_USUARIO }}
+          ANKIWEB_SENHA: ${{ secrets.ANKIWEB_SENHA }}
+      - uses: actions/upload-artifact@v6
+        if: ${{ always() }}
+        with:
+          name: ankiweb-tela-de-envio
+          path: dist/ankiweb/tela-de-envio.png
+          if-no-files-found: ignore
+          retention-days: 3
+      - uses: actions/upload-artifact@v6
+        if: ${{ always() }}
+        with:
+          name: ankiweb-arquivo-com-o-mod
+          path: dist/ankiweb/perpetualminer-do-ankiweb.ankiaddon
+          if-no-files-found: ignore
+          retention-days: 7
