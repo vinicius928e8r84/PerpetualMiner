@@ -17,7 +17,7 @@
     };
   }
 
-  async function montarORelato(descricao, { fotos, por, codigo, anexos, captura }) {
+  async function montarORelato(descricao, { fotos, por, codigo, anexos, captura, cliqueEm }) {
     return RelatoMontagem.montar({
       instalacao: await gravado.instalacao(),
       descricao,
@@ -31,6 +31,7 @@
       anexos,
       captura,
       agora: Date.now(),
+      cliqueEm,
     });
   }
 
@@ -57,8 +58,9 @@
   }
 
   async function abrirDepoisDaCaptura({ por = 'lugar-fixo', codigo = null } = {}) {
+    const cliqueEm = Date.now();
     const captura = await RelatoCaptura.pedir();
-    const deOnde = { fotos: FotosDaPagina.paraORelato(), por, codigo, captura };
+    const deOnde = { fotos: FotosDaPagina.paraORelato(), por, codigo, captura, cliqueEm };
     CaixinhaDeRelato.abrir({
       textos: CaixinhaDeRelato.textosDaVoz(textoDaVoz),
       consentido: await gravado.consentiu(),

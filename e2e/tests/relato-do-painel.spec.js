@@ -96,7 +96,7 @@ test.describe('Reportar bug no Painel', () => {
     const { pm_instalacao: instalacao } = await extensao.lerStorage(['pm_instalacao']);
 
     expect([metodo, caminho]).toEqual(['POST', '/relatos']);
-    expect(corpo).toMatchObject({ formato: 1, instalacao, privado: { mensagensDosErros: [] }, descricao: '' });
+    expect(corpo).toMatchObject({ formato: 2, instalacao, privado: { mensagensDosErros: [] }, descricao: '' });
     expect(instalacao).toMatch(/^[0-9a-f-]{36}$/);
     expect(Object.keys(corpo.publico).sort()).toEqual([
       'ajustesDeEnvio', 'atalhos', 'boasVindas', 'conexao', 'conta', 'envio', 'erros', 'hora', 'ia', 'idioma', 'janela', 'mineracaoAutomatica',

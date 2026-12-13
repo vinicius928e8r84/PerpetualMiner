@@ -60,7 +60,7 @@
     };
   }
 
-  async function montarORelato(descricao, popup, { video, anexos }) {
+  async function montarORelato(descricao, popup, { video, anexos, cliqueEm }) {
     return RelatoMontagem.montar({
       instalacao: await gravado.instalacao(),
       descricao,
@@ -75,6 +75,7 @@
       video,
       anexos,
       agora: Date.now(),
+      cliqueEm,
     });
   }
 
@@ -110,12 +111,13 @@
   }
 
   async function abrir({ video = null } = {}) {
+    const cliqueEm = Date.now();
     const popup = oQueOPopupMostra();
     CaixinhaDeRelato.abrir({
       textos: video ? CaixinhaDeRelato.textosDoSiteSemSuporte(textoDaVoz) : CaixinhaDeRelato.textosDaVoz(textoDaVoz),
       consentido: await gravado.consentiu(),
       aoConsentir: () => gravado.consentir(),
-      aoEnviar: (descricao, anexos) => enviar(descricao, popup, { video, anexos }),
+      aoEnviar: (descricao, anexos) => enviar(descricao, popup, { video, anexos, cliqueEm }),
     });
   }
 

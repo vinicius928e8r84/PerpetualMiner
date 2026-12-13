@@ -66,7 +66,7 @@
     };
   }
 
-  async function montarORelato(descricao, { por, codigo, frase, tela, doPasso, anexos, captura }) {
+  async function montarORelato(descricao, { por, codigo, frase, tela, doPasso, anexos, captura, cliqueEm }) {
     return RelatoMontagem.montar({
       instalacao: await gravado.instalacao(),
       descricao,
@@ -77,6 +77,7 @@
       anexos,
       captura,
       agora: Date.now(),
+      cliqueEm,
     });
   }
 
@@ -112,8 +113,9 @@
   }
 
   async function abrirDepoisDaCaptura({ frase = null, tela = null, doPasso = null, codigo = null, por = frase ? 'frase-da-lista' : 'lugar-fixo' } = {}) {
+    const cliqueEm = Date.now();
     const captura = await RelatoCaptura.pedir();
-    const deOnde = { por, codigo, frase: frase && RelatoDaFrase.montar(frase), tela, doPasso, captura };
+    const deOnde = { por, codigo, frase: frase && RelatoDaFrase.montar(frase), tela, doPasso, captura, cliqueEm };
     CaixinhaDeRelato.abrir({
       textos: CaixinhaDeRelato.textosDaVoz(textoDaVoz),
       consentido: await gravado.consentiu(),
