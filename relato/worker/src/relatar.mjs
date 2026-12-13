@@ -87,14 +87,28 @@ async function buscarConhecida(d, { relato, descricao, quem }, compartilhada) {
   return { conhecida: await d.estado.buscarImpressao(compartilhada), onde: compartilhada, propria };
 }
 
-export async function relatar(relato, d) {
+const BARRADO = espera => ({ espera });
+
+function planoDe(conhecida, contexto) {
+  if (conhecida?.faltaAPublica) return { gasto: { repeticao: false }, executar: d => completar(contexto, conhecida, d) };
+  if (conhecida && !eNovoProblema(conhecida, contexto)) return { gasto: { repeticao: true }, executar: d => repetir(contexto, conhecida, d) };
+  return null;
+}
+
+async function abrirNova(contexto, { conhecida, propria, compartilhada }, d) {
+  const { relato, descricao } = contexto;
+  const titulo = await d.titulador.titular({ publico: relato.publico, descricao });
+  return criar({ ...contexto, impressao: conhecida ? propria : compartilhada, titulo }, d);
+}
+
+export async function relatar(relato, d, gastar) {
   const filtrada = filtrar(relato.descricao);
   const quem = await quemE(relato.instalacao);
   const compartilhada = await impressaoDe(relato, filtrada.texto, quem);
   const { conhecida, onde, propria } = await buscarConhecida(d, { relato, descricao: filtrada.texto, quem }, compartilhada);
   const contexto = { relato, descricao: filtrada.texto, tirouAlgo: filtrada.tirouAlgo, impressao: onde, quem };
-  if (conhecida?.faltaAPublica) return completar(contexto, conhecida, d);
-  if (conhecida && !eNovoProblema(conhecida, contexto)) return repetir(contexto, conhecida, d);
-  const titulo = await d.titulador.titular({ publico: relato.publico, descricao: filtrada.texto });
-  return criar({ ...contexto, impressao: conhecida ? propria : compartilhada, titulo }, d);
+  const plano = planoDe(conhecida, contexto);
+  const espera = await gastar(plano?.gasto ?? { repeticao: false });
+  if (espera !== null) return BARRADO(espera);
+  return plano ? plano.executar(d) : abrirNova(contexto, { conhecida, propria, compartilhada }, d);
 }

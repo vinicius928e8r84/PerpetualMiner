@@ -8,6 +8,12 @@ export const LIMITES = Object.freeze({
   totalPorHora: Object.freeze({ limite: 20, janela: HORA }),
 });
 
+export const LIMITES_DA_REPETICAO = Object.freeze({
+  instalacaoPorHora: Object.freeze({ limite: 20, janela: HORA }),
+  redePorHora: Object.freeze({ limite: 20, janela: HORA }),
+  totalPorHora: Object.freeze({ limite: 30, janela: HORA }),
+});
+
 const emHexadecimal = bytes => [...bytes].map(byte => byte.toString(16).padStart(2, '0')).join('');
 const codificar = texto => new TextEncoder().encode(texto);
 
@@ -18,19 +24,27 @@ async function impressaoDaRede(ip, segredo) {
   return emHexadecimal(resumo.slice(0, 12));
 }
 
-export async function regrasDe({ instalacao, ip }, segredo) {
+const regrasDeUmRelatoNovo = (instalacao, rede) => [
+  { chave: `instalacao-hora:${instalacao}`, ...LIMITES.instalacaoPorHora },
+  { chave: `instalacao-dia:${instalacao}`, ...LIMITES.instalacaoPorDia },
+  { chave: `rede-hora:${rede}`, ...LIMITES.redePorHora },
+  { chave: 'total-hora', ...LIMITES.totalPorHora },
+];
+
+const regrasDeUmaRepeticao = (instalacao, rede) => [
+  { chave: `repeticao-instalacao-hora:${instalacao}`, ...LIMITES_DA_REPETICAO.instalacaoPorHora },
+  { chave: `repeticao-rede-hora:${rede}`, ...LIMITES_DA_REPETICAO.redePorHora },
+  { chave: 'repeticao-total-hora', ...LIMITES_DA_REPETICAO.totalPorHora },
+];
+
+export async function regrasDe({ instalacao, ip }, segredo, repeticao) {
   const rede = await impressaoDaRede(ip || 'desconhecida', segredo);
-  return [
-    { chave: `instalacao-hora:${instalacao}`, ...LIMITES.instalacaoPorHora },
-    { chave: `instalacao-dia:${instalacao}`, ...LIMITES.instalacaoPorDia },
-    { chave: `rede-hora:${rede}`, ...LIMITES.redePorHora },
-    { chave: 'total-hora', ...LIMITES.totalPorHora },
-  ];
+  return repeticao ? regrasDeUmaRepeticao(instalacao, rede) : regrasDeUmRelatoNovo(instalacao, rede);
 }
 
 export function criarLimites(estado, segredoDoIp) {
-  async function consumir(quem) {
-    const { permitido, tentarDepoisDe } = await estado.consumir(await regrasDe(quem, segredoDoIp));
+  async function consumir(quem, { repeticao }) {
+    const { permitido, tentarDepoisDe } = await estado.consumir(await regrasDe(quem, segredoDoIp, repeticao));
     return permitido ? null : tentarDepoisDe;
   }
   return { consumir };

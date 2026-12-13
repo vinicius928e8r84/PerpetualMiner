@@ -126,4 +126,6 @@ export const copiaDoPedidoCompleto = () => structuredClone(contratoDoPrivado.ped
 
 export const comOutraInstalacao = (pedido, numero) => ({ ...pedido, instalacao: `22222222-2222-4333-8444-${String(numero).padStart(12, '0')}` });
 
+export const comOutroProblema = (pedido, numero) => ({ ...pedido, descricao: `O problema numero ${numero} e diferente de todos os outros.` });
+
 export const todoOTexto = chamadas => JSON.stringify(chamadas.map(chamada => chamada.corpo));

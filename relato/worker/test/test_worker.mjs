@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  comOutraInstalacao, contrato, copiaDoPedido, copiaDoPedidoCompleto, REPO_PRIVADO, REPO_PUBLICO, todoOTexto, umGitHubFalso, umWorker,
+  comOutraInstalacao, comOutroProblema, contrato, copiaDoPedido, copiaDoPedidoCompleto, REPO_PRIVADO, REPO_PUBLICO, todoOTexto, umGitHubFalso, umWorker,
 } from './falsos.mjs';
 
 const MEGABYTE = 1024 * 1024;
@@ -146,8 +146,8 @@ test('o titulo da IA passa pelo filtro: endereco e e-mail nao viram titulo publi
 
 test('a sexta tentativa da mesma instalacao na hora vira limite (429) com tentarDepoisDe', async () => {
   const { enviar } = umWorker();
-  for (let numero = 0; numero < 5; numero += 1) assert.ok([200, 201].includes((await enviar(copiaDoPedido())).status));
-  const saida = await enviar(copiaDoPedido());
+  for (let numero = 0; numero < 5; numero += 1) assert.equal((await enviar(comOutroProblema(copiaDoPedido(), numero))).status, 201);
+  const saida = await enviar(comOutroProblema(copiaDoPedido(), 5));
   assert.equal(saida.status, contrato.respostas.limite.status);
   assert.deepEqual(Object.keys(saida.corpo), Object.keys(contrato.respostas.limite.corpo));
   assert.ok(saida.corpo.tentarDepoisDe > 0 && saida.corpo.tentarDepoisDe <= 3600);
@@ -157,10 +157,10 @@ test('a sexta tentativa da mesma instalacao na hora vira limite (429) com tentar
 test('instalacoes diferentes na mesma rede tambem tem teto, e o total protege o GitHub', async () => {
   const { enviar } = umWorker();
   let ultimo;
-  for (let numero = 1; numero <= 11; numero += 1) ultimo = await enviar(comOutraInstalacao(copiaDoPedido(), numero));
+  for (let numero = 1; numero <= 11; numero += 1) ultimo = await enviar(comOutroProblema(comOutraInstalacao(copiaDoPedido(), numero), numero));
   assert.equal(ultimo.status, 429);
-  const outraRede = await enviar(comOutraInstalacao(copiaDoPedido(), 99), { ip: '198.51.100.9' });
-  assert.ok([200, 201].includes(outraRede.status));
+  const outraRede = await enviar(comOutroProblema(comOutraInstalacao(copiaDoPedido(), 99), 99), { ip: '198.51.100.9' });
+  assert.equal(outraRede.status, 201);
 });
 
 test('um relato recusado por formato nao gasta o limite nem toca o GitHub', async () => {
