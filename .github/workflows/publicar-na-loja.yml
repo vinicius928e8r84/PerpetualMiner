@@ -1,6 +1,10 @@
 name: Publicação na loja
 
 on:
+  workflow_run:
+    workflows: [Commit verde]
+    types: [completed]
+    branches: [main]
   schedule:
     - cron: '30 8 * * *'
   workflow_dispatch:
@@ -26,7 +30,7 @@ concurrency:
 jobs:
   publicar:
     name: Publicar na Chrome Web Store
-    if: ${{ github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || inputs.so_decidir) }}
+    if: ${{ github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || inputs.so_decidir) && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success') }}
     permissions:
       contents: write
     runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '"ubuntu-24.04"') }}

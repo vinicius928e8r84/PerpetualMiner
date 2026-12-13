@@ -1,6 +1,10 @@
 name: Publicação em dia
 
 on:
+  workflow_run:
+    workflows: [Publicar no AnkiWeb, Publicar o servidor de relatos, Publicação na loja]
+    types: [completed]
+    branches: [main]
   schedule:
     - cron: '45 8 * * *'
   workflow_dispatch:
@@ -17,6 +21,7 @@ jobs:
     name: Conferir se tudo o que a main tem já chegou a quem usa
     if: ${{ github.ref == 'refs/heads/main' }}
     permissions:
+      actions: read
       contents: read
       issues: write
     runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '"ubuntu-24.04"') }}

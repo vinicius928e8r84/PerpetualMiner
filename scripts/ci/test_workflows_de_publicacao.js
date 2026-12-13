@@ -50,6 +50,41 @@ function checkDiarioDepoisDoEnvio(ankiweb) {
   assert.ok(folga >= 60, `o check diário roda pelo menos uma hora depois do envio (folga de ${folga} min)`);
 }
 
+const lista = texto => String(texto).replace(/^\[|\]$/g, '').split(',').map(item => item.trim()).filter(Boolean);
+const gatilhoDeWorkflowRun = workflow => workflow.on.workflow_run || {};
+
+function aLojaTambemPublicaNoCommitVerde(loja) {
+  const gatilho = gatilhoDeWorkflowRun(loja);
+  assert.deepStrictEqual(lista(gatilho.workflows), ['Commit verde'], 'a loja publica depois do Commit verde da main, como o AnkiWeb');
+  assert.deepStrictEqual(lista(gatilho.types), ['completed']);
+  assert.deepStrictEqual(lista(gatilho.branches), ['main']);
+  assert.ok(loja.on.schedule[0].cron, 'e o cron das 08:30 continua, para reenviar o que ficou esperando a revisão');
+  const publicar = loja.jobs.publicar;
+  assert.match(publicar.if, /github\.event\.workflow_run\.conclusion == 'success'/, 'um Commit verde que falhou não publica');
+  assert.match(publicar.if, /github\.ref == 'refs\/heads\/main'/, 'só da main');
+  assert.strictEqual(loja.concurrency.group, 'publicar-na-loja', 'o cron e o Commit verde nunca rodam juntos');
+  assert.strictEqual(String(loja.concurrency['cancel-in-progress']), 'false', 'e um envio em andamento não é cancelado');
+  assert.ok(!jobsDe(loja).some(job => job.environment), 'o job da loja segue sem Environment: os segredos CWS_* são do repositório e nenhum segredo novo foi criado');
+}
+
+function oCheckRodaDepoisDeCadaPublicacao(emDia) {
+  const gatilho = gatilhoDeWorkflowRun(emDia);
+  const esperados = ['Publicar no AnkiWeb', 'Publicar o servidor de relatos', 'Publicação na loja'];
+  assert.deepStrictEqual(lista(gatilho.workflows).sort(), esperados.sort(), 'o check roda depois de cada workflow de publicação');
+  for (const nome of esperados) {
+    const arquivo = { 'Publicar no AnkiWeb': 'publicar-no-ankiweb', 'Publicar o servidor de relatos': 'publicar-o-relato', 'Publicação na loja': 'publicar-na-loja' }[nome];
+    assert.strictEqual(lerWorkflow(arquivo).name, nome, `o nome "${nome}" do gatilho é o do workflow ${arquivo}`);
+  }
+  assert.deepStrictEqual(lista(gatilho.types), ['completed'], 'também quando o workflow falha: é aí que a issue precisa dizer o run');
+  assert.deepStrictEqual(lista(gatilho.branches), ['main']);
+  assert.ok(emDia.on.schedule[0].cron, 'e continua uma vez por dia, para pegar o que nenhum workflow avisa');
+  assert.ok(!lista(gatilho.workflows).includes('Publicação em dia'), 'o check não dispara a si mesmo');
+  const permissoes = emDia.jobs.conferir.permissions;
+  assert.strictEqual(permissoes.actions, 'read', 'ler os runs que falharam pede actions: read');
+  assert.strictEqual(permissoes.issues, 'write', 'abrir, atualizar e fechar a issue');
+  assert.strictEqual(permissoes.contents, 'read');
+}
+
 const ankiweb = lerWorkflow('publicar-no-ankiweb');
 const relato = lerWorkflow('publicar-o-relato');
 jobDePublicacaoNoEnvironment('publicar-no-ankiweb', ankiweb);
@@ -58,4 +93,6 @@ jobDePublicacaoNoEnvironment('publicar-o-relato', relato);
 wranglerDaTravaSemSegredo(relato);
 artefatosDeRetencaoCurta(ankiweb);
 checkDiarioDepoisDoEnvio(ankiweb);
+aLojaTambemPublicaNoCommitVerde(lerWorkflow('publicar-na-loja'));
+oCheckRodaDepoisDeCadaPublicacao(lerWorkflow('publicacao-em-dia'));
 console.log('workflows-de-publicacao: ok');
