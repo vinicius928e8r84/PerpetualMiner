@@ -3,7 +3,7 @@
 const assert = require('assert');
 const { avaliarTodos, emDia, pendente, desconhecido, corpoDaIssue, TITULO_DA_ISSUE, PRAZO_EM_HORAS } = require('./publicacao-decisao.js');
 const { entraNoPacote, conferir, atualizarAIssue } = require('./publicacao-em-dia.js');
-const { HORA, AGORA, repositorio, ambienteDe, config, item, BASE, repositorioEmDia, repositorioComTudoAtrasado } = require('./apoio-publicacao-em-dia.js');
+const { REGRAS_ANTIGAS_NO_AR, HORA, AGORA, repositorio, ambienteDe, config, item, BASE, repositorioEmDia, repositorioComTudoAtrasado } = require('./apoio-publicacao-em-dia.js');
 
 assert.strictEqual(PRAZO_EM_HORAS, 24);
 assert.strictEqual(TITULO_DA_ISSUE, 'Publicação atrasada');
@@ -28,9 +28,9 @@ async function tudoEmDia() {
 
 async function tudoAtrasado() {
   const { repo, velha } = repositorioComTudoAtrasado();
-  const resultado = await conferir(ambienteDe(repo, { versaoNoAnkiWeb: '0.4.57', publicadoNoRelato: { commit: velha }, publicadoNaLanding: { commit: velha } }));
+  const resultado = await conferir(ambienteDe(repo, { versaoNoAnkiWeb: '0.4.57', publicadoNoRelato: { commit: velha }, publicadoNaLanding: { commit: velha }, regrasNoAr: REGRAS_ANTIGAS_NO_AR }));
   assert(!resultado.passou);
-  assert.strictEqual(resultado.atrasados.length, 4, JSON.stringify(resultado.avaliados));
+  assert.strictEqual(resultado.atrasados.length, 5, JSON.stringify(resultado.avaliados));
   assert(Math.abs(item(resultado, 'Landing').horas - 25) < 0.1, 'o da landing, no primeiro commit dos arquivos dela depois do commit que está no ar');
   assert(Math.abs(item(resultado, 'AnkiWeb').horas - 30) < 0.1, 'o relógio do AnkiWeb começa no commit que deu a versão');
   assert(Math.abs(item(resultado, 'relatos').horas - 28) < 0.1, 'o do Worker, no primeiro commit dele que não foi publicado');
@@ -47,11 +47,11 @@ async function duasVersoesPendentesContamDaPrimeira() {
   repo.commitar(BASE, 400, 'base');
   const publicado = repo.git('rev-parse', 'HEAD');
   repo.git('tag', 'extensao/v5.0.1');
-  repo.commitar({ 'complemento/configuracao.py': config('0.4.58'), 'relato/worker/src/a.mjs': 'b', 'lib/a.js': 'b', 'veio/tokens.css': 'b' }, 370, 'primeira versão que faltou');
-  repo.commitar({ 'complemento/configuracao.py': config('0.4.59'), 'relato/worker/src/a.mjs': 'c', 'lib/a.js': 'c', 'veio/tokens.css': 'c' }, 5, 'segunda versão, recente');
-  const resultado = await conferir(ambienteDe(repo, { versaoNoAnkiWeb: '0.4.57', publicadoNoRelato: { commit: publicado }, publicadoNaLanding: { commit: publicado } }));
+  repo.commitar({ 'complemento/configuracao.py': config('0.4.58'), 'relato/worker/src/a.mjs': 'b', 'lib/a.js': 'b', 'veio/tokens.css': 'b', 'docs/seguranca/firestore.rules': 'regra b\n' }, 370, 'primeira versão que faltou');
+  repo.commitar({ 'complemento/configuracao.py': config('0.4.59'), 'relato/worker/src/a.mjs': 'c', 'lib/a.js': 'c', 'veio/tokens.css': 'c', 'docs/seguranca/firestore.rules': 'regra c\n' }, 5, 'segunda versão, recente');
+  const resultado = await conferir(ambienteDe(repo, { versaoNoAnkiWeb: '0.4.57', publicadoNoRelato: { commit: publicado }, publicadoNaLanding: { commit: publicado }, regrasNoAr: REGRAS_ANTIGAS_NO_AR }));
   assert(!resultado.passou, 'com a primeira versão pendente há 370 h o check falha, mesmo com a segunda há 5 h');
-  for (const parte of ['AnkiWeb', 'relatos', 'Chrome', 'Landing']) assert(Math.abs(item(resultado, parte).horas - 370) < 0.1, `${parte} conta do commit mais antigo que faltou: ${item(resultado, parte).horas}`);
+  for (const parte of ['AnkiWeb', 'relatos', 'Chrome', 'Landing', 'Firestore']) assert(Math.abs(item(resultado, parte).horas - 370) < 0.1, `${parte} conta do commit mais antigo que faltou: ${item(resultado, parte).horas}`);
   const metade = await conferir(ambienteDe(repo, { versaoNoAnkiWeb: '0.4.58', publicadoNoRelato: { commit: publicado } }));
   assert(Math.abs(item(metade, 'AnkiWeb').horas - 5) < 0.1, 'com a 0.4.58 no AnkiWeb só a 0.4.59 falta, e o relógio dela é de 5 h');
   const aindaNaoLeu = await conferir(ambienteDe(repo, { versaoNoAnkiWeb: '0.4.59', publicadoNoRelato: { commit: publicado } }));
@@ -73,8 +73,8 @@ async function pendenteDentroDoPrazo() {
   repo.commitar(BASE, 200, 'base');
   const antiga = repo.git('rev-parse', 'HEAD');
   repo.git('tag', 'extensao/v5.0.1');
-  repo.commitar({ 'complemento/configuracao.py': config('0.4.58'), 'relato/worker/src/a.mjs': 'b', 'lib/a.js': 'b', 'preview/site/sobre.html': 'b' }, 5, 'tudo há 5 h');
-  const naFolga = await conferir(ambienteDe(repo, { versaoNoAnkiWeb: '0.4.57', publicadoNoRelato: { commit: antiga }, publicadoNaLanding: { commit: antiga } }));
+  repo.commitar({ 'complemento/configuracao.py': config('0.4.58'), 'relato/worker/src/a.mjs': 'b', 'lib/a.js': 'b', 'preview/site/sobre.html': 'b', 'docs/seguranca/firestore.rules': 'regra b\n' }, 5, 'tudo há 5 h');
+  const naFolga = await conferir(ambienteDe(repo, { versaoNoAnkiWeb: '0.4.57', publicadoNoRelato: { commit: antiga }, publicadoNaLanding: { commit: antiga }, regrasNoAr: REGRAS_ANTIGAS_NO_AR }));
   assert(naFolga.passou);
   assert(naFolga.avaliados.every(avaliado => avaliado.estado === 'pendente'), 'pendente há 5 h ainda está no prazo');
   return naFolga;

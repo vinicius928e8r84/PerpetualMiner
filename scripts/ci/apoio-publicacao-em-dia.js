@@ -2,6 +2,7 @@
 
 const { execFileSync, spawnSync } = require('child_process');
 const fs = require('fs');
+const { impressaoDoTexto } = require('./regras-do-firestore.js');
 const os = require('os');
 const path = require('path');
 
@@ -28,7 +29,7 @@ function repositorio() {
 
 const SEM_EXECUCOES = () => [];
 
-function ambienteDe(repo, { versaoNoAnkiWeb = '0.4.58', publicadoNoRelato = { commit: null }, publicadoNaLanding, execucoes = SEM_EXECUCOES, issue = {} } = {}) {
+function ambienteDe(repo, { versaoNoAnkiWeb = '0.4.58', publicadoNoRelato = { commit: null }, publicadoNaLanding, regrasNoAr, execucoes = SEM_EXECUCOES, issue = {} } = {}) {
   return {
     git: (...args) => repo.git(...args),
     gitOk: (...args) => spawnSync('git', ['-C', repo.pasta, ...args]).status === 0,
@@ -46,6 +47,7 @@ function ambienteDe(repo, { versaoNoAnkiWeb = '0.4.58', publicadoNoRelato = { co
       return publicadoNaLanding ?? { commit: repo.git('rev-parse', 'HEAD') };
     },
     enderecoDaLanding: 'https://landing.exemplo',
+    regrasNoAr: regrasNoAr ?? impressaoDoTexto(repo.git('show', 'HEAD:docs/seguranca/firestore.rules')),
     execucoes: async workflow => execucoes(workflow),
     repositorio: 'dono/repo',
     agora: () => AGORA,
@@ -57,7 +59,7 @@ const config = versao => `VERSAO = "${versao}"\n`;
 const item = (resultado, parte) => resultado.avaliados.find(avaliado => avaliado.nome.includes(parte));
 
 const LISTA_DA_LANDING = 'main preview/site/sobre.html sobre/index.html\nmain veio/tokens.css veio/tokens.css\nsite privacidade/index.html privacidade/index.html\n';
-const BASE = { 'complemento/configuracao.py': config('0.4.57'), 'relato/worker/src/a.mjs': 'a', 'lib/a.js': 'a', 'manifest.json': '{}', 'scripts/site/arvore-da-landing.txt': LISTA_DA_LANDING, 'preview/site/sobre.html': 'a', 'veio/tokens.css': 'a' };
+const BASE = { 'complemento/configuracao.py': config('0.4.57'), 'relato/worker/src/a.mjs': 'a', 'lib/a.js': 'a', 'manifest.json': '{}', 'scripts/site/arvore-da-landing.txt': LISTA_DA_LANDING, 'preview/site/sobre.html': 'a', 'veio/tokens.css': 'a', 'docs/seguranca/firestore.rules': 'regra a\n' };
 
 function repositorioEmDia() {
   const repo = repositorio();
@@ -76,8 +78,11 @@ function repositorioComTudoAtrasado() {
   repo.commitar({ 'complemento/configuracao.py': config('0.4.58') }, 30, 'Conexão 0.4.58: versão dada no merge');
   repo.commitar({ 'relato/worker/src/a.mjs': 'b' }, 28, 'worker novo');
   repo.commitar({ 'lib/a.js': 'b' }, 26, 'extensão nova');
+  repo.commitar({ 'docs/seguranca/firestore.rules': 'regra b\n' }, 27, 'regras novas');
   repo.commitar({ 'veio/tokens.css': 'b' }, 25, 'tokens novos');
   return { repo, velha };
 }
 
-module.exports = { HORA, AGORA, horasAtras, repositorio, ambienteDe, config, item, LISTA_DA_LANDING, BASE, repositorioEmDia, repositorioComTudoAtrasado };
+const REGRAS_ANTIGAS_NO_AR = impressaoDoTexto('regra a\n');
+
+module.exports = { REGRAS_ANTIGAS_NO_AR, impressaoDoTexto, HORA, AGORA, horasAtras, repositorio, ambienteDe, config, item, LISTA_DA_LANDING, BASE, repositorioEmDia, repositorioComTudoAtrasado };

@@ -2,7 +2,7 @@ name: Publicação em dia
 
 on:
   workflow_run:
-    workflows: [Publicar no AnkiWeb, Publicar o servidor de relatos, Publicação na loja]
+    workflows: [Publicar no AnkiWeb, Publicar o servidor de relatos, Publicação na loja, Publicar as regras do Firestore]
     types: [completed]
     branches: [main]
   schedule:
@@ -17,9 +17,32 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  ler-as-regras-no-ar:
+    name: Ler as regras no ar
+    environment: publicacao
+    if: ${{ github.ref == 'refs/heads/main' }}
+    permissions:
+      contents: read
+    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '"ubuntu-24.04"') }}
+    timeout-minutes: 5
+    outputs:
+      regras: ${{ steps.ler.outputs.regras_no_ar }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - id: ler
+        run: node scripts/ci/regras-do-firestore.js ler >> "$GITHUB_OUTPUT"
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+
   conferir:
     name: Conferir se tudo o que a main tem já chegou a quem usa
-    if: ${{ github.ref == 'refs/heads/main' }}
+    needs: ler-as-regras-no-ar
+    if: ${{ always() && github.ref == 'refs/heads/main' }}
     permissions:
       actions: read
       contents: read
@@ -42,3 +65,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
+          REGRAS_DO_FIRESTORE_NO_AR: ${{ needs.ler-as-regras-no-ar.outputs.regras }}

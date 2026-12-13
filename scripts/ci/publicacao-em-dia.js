@@ -7,12 +7,13 @@ const path = require('path');
 const { PASTAS_DE_RUNTIME, FORA_DO_PACOTE } = require('../arquivos-do-pacote.js');
 const { executarGh } = require('./gh.js');
 const { compararVersoes, ultimaEnviada, PREFIXO_DA_TAG } = require('./loja-decisao.js');
+const { ARQUIVO_DAS_REGRAS, impressaoDoTexto } = require('./regras-do-firestore.js');
 const { TITULO_DA_ISSUE, ROTULO_DA_ISSUE, emDia, pendente, desconhecido, avaliarTodos, textoDoResumo, corpoDaIssue, resumirExecucoes } = require('./publicacao-decisao.js');
 const { enderecoDoWorker } = require('./publicar-o-relato.js');
 
 const RAIZ = path.resolve(__dirname, '..', '..');
-const NOMES = { ankiweb: 'Conexão com o Anki no AnkiWeb', relato: 'Servidor de relatos', loja: 'Extensão na Chrome Web Store', landing: 'Landing perpetualminer.com' };
-const WORKFLOWS_DE_PUBLICACAO = { ankiweb: 'publicar-no-ankiweb.yml', relato: 'publicar-o-relato.yml', loja: 'publicar-na-loja.yml' };
+const NOMES = { ankiweb: 'Conexão com o Anki no AnkiWeb', relato: 'Servidor de relatos', loja: 'Extensão na Chrome Web Store', landing: 'Landing perpetualminer.com', firestore: 'Regras do Firestore' };
+const WORKFLOWS_DE_PUBLICACAO = { ankiweb: 'publicar-no-ankiweb.yml', relato: 'publicar-o-relato.yml', loja: 'publicar-na-loja.yml', firestore: 'publicar-as-regras-do-firestore.yml' };
 const WORKFLOW_DO_CHECK = 'publicacao-em-dia.yml';
 const LISTA_DA_LANDING = 'scripts/site/arvore-da-landing.txt';
 const SCRIPT_DA_LANDING = 'scripts/site/publicar-a-landing.sh';
@@ -131,7 +132,24 @@ async function coletarLanding(ambiente) {
   return pendente(nome, `${onde}; a main tem ${pendentes.length} commit(s) que mudam os arquivos dela e ela não tem`, menor(pendentes.map(c => c.quando)), aFazer);
 }
 
-const COLETORES = { ankiweb: coletarAnkiWeb, relato: coletarRelato, loja: coletarLoja, landing: coletarLanding };
+async function coletarFirestore(ambiente) {
+  const nome = NOMES.firestore;
+  const aFazer = 'leia o resumo da última execução de "Publicar as regras do Firestore" (testes das regras no emulador, e a conta de serviço FIREBASE_SERVICE_ACCOUNT do Environment publicacao); o passo "Ler as regras no ar" do check diz se a leitura falhou';
+  const noAr = ambiente.regrasNoAr;
+  if (!noAr) return desconhecido(nome, 'não li as regras que estão no Firebase: o passo "Ler as regras no ar" do check não deu a impressão delas (segredo FIREBASE_SERVICE_ACCOUNT ausente ou recusado)', aFazer);
+  const historia = ambiente.git('log', '--first-parent', '-m', '--format=%H %ct', '--', ARQUIVO_DAS_REGRAS).split('\n').filter(Boolean).map(linha => {
+    const [sha, hora] = linha.split(' ');
+    return { impressao: impressaoDoTexto(ambiente.git('show', `${sha}:${ARQUIVO_DAS_REGRAS}`)), quando: emMilissegundos(hora) };
+  });
+  if (!historia.length) return desconhecido(nome, `${ARQUIVO_DAS_REGRAS} não tem histórico na main`, aFazer);
+  if (noAr === historia[0].impressao) return emDia(nome, `as regras no Firebase são as da main (impressão ${noAr.slice(0, 7)})`);
+  const dela = historia.findIndex(commit => commit.impressao === noAr);
+  const pendentes = dela < 0 ? [historia[0]] : historia.slice(0, dela);
+  const onde = dela < 0 ? `as regras no Firebase (${noAr === 'nenhuma' ? 'nenhuma publicada' : `impressão ${noAr.slice(0, 7)}`}) não são as de nenhum commit da main` : `as regras no Firebase são as de um commit antigo da main, e a main tem ${pendentes.length} mudança(s) nelas depois`;
+  return pendente(nome, onde, menor(pendentes.map(commit => commit.quando)), aFazer);
+}
+
+const COLETORES = { ankiweb: coletarAnkiWeb, relato: coletarRelato, loja: coletarLoja, landing: coletarLanding, firestore: coletarFirestore };
 
 function comoRefazer(chave, repositorio) {
   const workflow = WORKFLOWS_DE_PUBLICACAO[chave];
@@ -224,6 +242,7 @@ if (require.main === module) {
     enderecoDoRelato: endereco,
     versaoDaLanding: () => versaoDaLanding(ENDERECO_DA_LANDING),
     enderecoDaLanding: ENDERECO_DA_LANDING,
+    regrasNoAr: process.env.REGRAS_DO_FIRESTORE_NO_AR ?? '',
     execucoes: execucoesDaGh(process.env.GITHUB_REPOSITORY),
     repositorio: process.env.GITHUB_REPOSITORY,
     agora: () => Date.now(),

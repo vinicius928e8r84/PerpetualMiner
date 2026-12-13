@@ -69,10 +69,10 @@ function aLojaTambemPublicaNoCommitVerde(loja) {
 
 function oCheckRodaDepoisDeCadaPublicacao(emDia) {
   const gatilho = gatilhoDeWorkflowRun(emDia);
-  const esperados = ['Publicar no AnkiWeb', 'Publicar o servidor de relatos', 'Publicação na loja'];
+  const esperados = ['Publicar no AnkiWeb', 'Publicar o servidor de relatos', 'Publicação na loja', 'Publicar as regras do Firestore'];
   assert.deepStrictEqual(lista(gatilho.workflows).sort(), esperados.sort(), 'o check roda depois de cada workflow de publicação');
   for (const nome of esperados) {
-    const arquivo = { 'Publicar no AnkiWeb': 'publicar-no-ankiweb', 'Publicar o servidor de relatos': 'publicar-o-relato', 'Publicação na loja': 'publicar-na-loja' }[nome];
+    const arquivo = { 'Publicar no AnkiWeb': 'publicar-no-ankiweb', 'Publicar o servidor de relatos': 'publicar-o-relato', 'Publicação na loja': 'publicar-na-loja', 'Publicar as regras do Firestore': 'publicar-as-regras-do-firestore' }[nome];
     assert.strictEqual(lerWorkflow(arquivo).name, nome, `o nome "${nome}" do gatilho é o do workflow ${arquivo}`);
   }
   assert.deepStrictEqual(lista(gatilho.types), ['completed'], 'também quando o workflow falha: é aí que a issue precisa dizer o run');
@@ -85,11 +85,31 @@ function oCheckRodaDepoisDeCadaPublicacao(emDia) {
   assert.strictEqual(permissoes.contents, 'read');
 }
 
+function asRegrasDoFirestoreSoSobemDepoisDoEmuladorEComSegredoNoEnvironment(regras, emDia) {
+  assert.deepStrictEqual(lista(regras.on.push.branches), ['main']);
+  assert.ok(regras.on.push.paths.includes('docs/seguranca/firestore.rules'), 'o arquivo de regras mudou na main: publica');
+  assert.strictEqual(regras.jobs.publicar.needs, 'testar', 'só publica se os testes das regras no emulador passaram');
+  assert.ok(passosDe(regras.jobs.testar).some(passo => /scripts\/testar\.mjs firestore/.test(passo.run || '')), 'o job de teste roda o emulador (testes/firestore)');
+  assert.strictEqual(regras.jobs.publicar.environment, 'publicacao');
+  assert.ok(!regras.jobs.testar.environment && !/secrets\./.test(JSON.stringify(regras.jobs.testar)), 'o job de teste não vê segredo');
+  assert.ok(!escreve(regras.jobs.publicar.permissions) && !escreve(regras.permissions), 'publicar as regras não pede escrita no repositório');
+  const passoDePublicar = passosDe(regras.jobs.publicar).find(passo => /regras-do-firestore\.js publicar/.test(passo.run || ''));
+  assert.ok(passoDePublicar && /secrets\.FIREBASE_SERVICE_ACCOUNT/.test(passoDePublicar.env.FIREBASE_SERVICE_ACCOUNT), 'o segredo entra só no passo que publica');
+  assert.strictEqual(JSON.stringify(regras).match(/FIREBASE_SERVICE_ACCOUNT/g).length, 2, 'o segredo aparece só no nome da variável e na leitura do secrets');
+  const leitura = emDia.jobs['ler-as-regras-no-ar'];
+  assert.strictEqual(leitura.environment, 'publicacao', 'o check lê o Firebase num job do Environment publicacao');
+  assert.ok(!escreve(leitura.permissions), 'e esse job não escreve (a issue é aberta pelo outro)');
+  assert.strictEqual(emDia.jobs.conferir.needs, 'ler-as-regras-no-ar');
+  assert.match(emDia.jobs.conferir.if, /always\(\)/, 'sem conseguir ler o Firebase o check ainda roda e diz "não deu para conferir"');
+  assert.ok(!emDia.jobs.conferir.environment && !/FIREBASE_SERVICE_ACCOUNT/.test(JSON.stringify(emDia.jobs.conferir)), 'o job que abre a issue nunca vê o segredo');
+}
+
 const ankiweb = lerWorkflow('publicar-no-ankiweb');
 const relato = lerWorkflow('publicar-o-relato');
 jobDePublicacaoNoEnvironment('publicar-no-ankiweb', ankiweb);
 jobDePublicacaoNoEnvironment('publicar-o-relato', relato);
-['publicar-no-ankiweb', 'publicar-o-relato', 'publicacao-em-dia'].forEach(checkoutsSemCredencial);
+['publicar-no-ankiweb', 'publicar-o-relato', 'publicacao-em-dia', 'publicar-as-regras-do-firestore'].forEach(checkoutsSemCredencial);
+asRegrasDoFirestoreSoSobemDepoisDoEmuladorEComSegredoNoEnvironment(lerWorkflow('publicar-as-regras-do-firestore'), lerWorkflow('publicacao-em-dia'));
 wranglerDaTravaSemSegredo(relato);
 artefatosDeRetencaoCurta(ankiweb);
 checkDiarioDepoisDoEnvio(ankiweb);
