@@ -34,6 +34,6 @@ O workflow não abre PR nem commita na `main`: o Actions deste repositório não
 
 A opção **Ensaio** do Run workflow entra no AnkiWeb, anexa o arquivo e para antes de enviar, guardando o print: é como se confere, sem publicar, que os campos e o login ainda são os que o script espera. Na primeira execução com versão nova, só o envio de verdade prova que o botão de envio e o aviso de recusa do AnkiWeb batem com a página; se não baterem, o workflow falha e o print do formulário fica guardado para ver o que mudou.
 
-O check diário **Publicação em dia** (05:45 de Fortaleza, uma hora depois do envio) abre a issue `Publicação atrasada` se a `main` tem versão que o AnkiWeb ainda não serve há mais de 24 horas, contadas da **primeira** versão que ele não tem (o mesmo vale para o servidor de relatos e a extensão).
+O check **Publicação em dia** (todo dia às 05:45 de Fortaleza e depois de cada workflow de publicação; ele fecha a issue sozinho quando tudo volta ao dia, e a issue traz o que está atrás, desde quando, o run que falhou e o comando para refazer; `docs/publicacao.md`) abre a issue `Publicação atrasada` se a `main` tem versão que o AnkiWeb ainda não serve há mais de 24 horas, contadas da **primeira** versão que ele não tem (o mesmo vale para o servidor de relatos e a extensão).
 
 O porquê e o resto da decisão estão no ADR 0018 (`docs/adr/0018-ankiweb-com-atualizacao-automatica-ligada.md`).

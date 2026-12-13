@@ -1,6 +1,5 @@
 'use strict';
 
-// A landing no check "Publicação em dia" e o texto da issue de atraso (o que está atrás, desde quando, o run que falhou, o comando).
 const assert = require('assert');
 const { corpoDaIssue, resumirExecucoes } = require('./publicacao-decisao.js');
 const { conferir } = require('./publicacao-em-dia.js');

@@ -1,6 +1,5 @@
 'use strict';
 
-// Apoio dos testes de scripts/ci/publicacao-em-dia.js: repositórios Git temporários com commits datados e o ambiente sem rede.
 const { execFileSync, spawnSync } = require('child_process');
 const fs = require('fs');
 const os = require('os');

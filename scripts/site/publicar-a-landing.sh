@@ -1,16 +1,4 @@
 #!/usr/bin/env bash
-# Publica a landing (perpetualminer.com): monta a árvore de scripts/site/arvore-da-landing.txt a partir de um clone
-# da main (e, se vier, de um clone do perpetualminer-site) e a copia com rsync para o destino.
-#
-#   scripts/site/publicar-a-landing.sh <clone da main> <destino> [<clone do perpetualminer-site>]
-#
-# <destino> é o que o rsync aceita: uma pasta (/var/www/perpetualminer.com) ou usuario@maquina:pasta.
-# Faz isto e nada além:
-#  - só escreve os arquivos da lista; nunca apaga nada do destino (um arquivo que saiu da lista fica lá até alguém tirá-lo);
-#  - só copia o que mudou (comparação por conteúdo), então rodar de novo sem commit novo não mexe em nada;
-#  - grava versao.json por último, com o commit da main (e do perpetualminer-site, ou null sem o clone dele): o
-#    check "Publicação em dia" lê /versao.json e só confia nele se a árvore inteira já estiver no ar;
-#  - recusa um clone com mudança não commitada ou arquivo fora do Git, porque o versao.json diria um commit que não é o que vai ao ar.
 set -euo pipefail
 
 LISTA=scripts/site/arvore-da-landing.txt
