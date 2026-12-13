@@ -1,6 +1,7 @@
 import { imagem, inteiro, lista, logico, numero, objeto, opcao, texto } from './validar.mjs';
 
-export const FORMATO = 1;
+export const FORMATO_MAIS_ANTIGO = 1;
+export const FORMATO = 2;
 export const TETO_DO_CORPO = 24 * 1024 * 1024;
 export const LIMITE_DA_DESCRICAO = 2000;
 export const MAXIMO_DE_ANEXOS = 3;
@@ -72,7 +73,7 @@ const ajustesDeEnvio = porIdioma({
 const trilha = lista(objeto({ ha: inteiro(0, 86400), tipo: opcao(TIPOS_DA_TRILHA), codigo: texto(60, FORMAS.passoDaTrilha), resultado: palavra }), 30);
 
 const erros = lista(objeto({
-  contexto: opcao(CONTEXTOS_DE_ERRO), nome: texto(60, FORMAS.nomeDoErro), arquivo: texto(80, FORMAS.arquivoDoPacote), linha: contagem, vezes: contagem, quando: texto(17, FORMAS.hora),
+  contexto: opcao(CONTEXTOS_DE_ERRO), nome: texto(60, FORMAS.nomeDoErro), arquivo: texto(80, FORMAS.arquivoDoPacote), linha: contagem, vezes: contagem, quando: texto(17, FORMAS.hora), fundo: logico,
 }), 20);
 
 const video = objeto({
@@ -142,7 +143,7 @@ export const ESQUEMA_PRIVADO = objeto({
 });
 
 export const ESQUEMA_DO_RELATO = objeto({
-  formato: inteiro(FORMATO, FORMATO),
+  formato: inteiro(FORMATO_MAIS_ANTIGO, FORMATO),
   instalacao: texto(64, FORMAS.instalacao),
   publico: ESQUEMA_PUBLICO,
   privado: ESQUEMA_PRIVADO,

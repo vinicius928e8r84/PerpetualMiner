@@ -3,7 +3,7 @@
     "metodo": "POST",
     "caminho": "/relatos",
     "corpo": {
-      "formato": 1,
+      "formato": 2,
       "instalacao": "11111111-2222-4333-8444-555555555555",
       "publico": {
         "versao": "5.0.1",
@@ -33,7 +33,7 @@
           { "ha": 8, "tipo": "acao", "codigo": "MINERAR", "resultado": "falhou" },
           { "ha": 8, "tipo": "mensagem", "codigo": "MIN-03" }
         ],
-        "erros": [{ "contexto": "painel", "nome": "TypeError", "arquivo": "lib/mineracao.js", "linha": 42, "vezes": 3, "quando": "2026-12-02T14:03Z" }],
+        "erros": [{ "contexto": "painel", "nome": "TypeError", "arquivo": "lib/mineracao.js", "linha": 42, "vezes": 3, "quando": "2026-12-02T14:03Z", "fundo": true }],
         "idDoUltimoErro": "e-7f3a",
         "hora": "2026-12-02T14:05Z"
       },
