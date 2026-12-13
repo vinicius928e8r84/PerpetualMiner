@@ -24,14 +24,14 @@ const NOVO_NO_ANEL = `${ARQUIVO_DO_ERRO_NOVO}:${LINHA_DO_ERRO_NOVO}`;
 const anel = extensao => async () => ((await extensao.lerStorage(['pm_log_erros'])).pm_log_erros ?? []).map(({ arquivo, linha }) => `${arquivo}:${linha}`);
 
 const DO_PAINEL = {
-  nome: 'o Painel',
+  nome: 'no Painel',
   async abrir(page, extensao) {
     await page.goto(extensao.url('painel.html#anki/ajustes'));
     await page.getByRole('button', { name: /Reportar bug/ }).click();
   },
 };
 const DO_POPUP = {
-  nome: 'o popup',
+  nome: 'no popup',
   async abrir(page, extensao) {
     await page.setViewportSize({ width: 340, height: 600 });
     await page.goto(extensao.url('popup/popup.html'));
@@ -39,14 +39,14 @@ const DO_POPUP = {
   },
 };
 const DA_FOTO = {
-  nome: 'Minerar de uma foto',
+  nome: 'em Minerar de uma foto',
   async abrir(page, extensao) {
     await page.goto(extensao.url('bookreader/bookreader.html'));
     await page.locator('header.foto-topo').getByRole('button', { name: 'Reportar', exact: true }).click();
   },
 };
 const DO_VIDEO = {
-  nome: 'o vídeo',
+  nome: 'no vídeo',
   async abrir(page, extensao, paginas) {
     await page.goto(paginas.url('player.html'));
     const minerar = page.getByRole('button', { name: 'Minerar legenda (Alt+S)', exact: true });
@@ -71,7 +71,7 @@ async function relatar({ tela, page, extensao, paginas, fakes, quebrarDepoisDeAb
 
 test.describe('O relato marca cada erro como de fundo ou ligado ao que a pessoa relata', () => {
   for (const tela of [DO_PAINEL, DO_POPUP, DA_FOTO, DO_VIDEO]) {
-    test(`em ${tela.nome}, o erro de antes do clique em Reportar vai como de fundo, e o que acontece com a caixinha aberta, como ligado`, async ({ page, extensao, paginas, fakes }) => {
+    test(`${tela.nome}, o erro de antes do clique em Reportar vai como de fundo, e o que acontece com a caixinha aberta, como ligado`, async ({ page, extensao, paginas, fakes }) => {
       const corpo = await relatar({ tela, page, extensao, paginas, fakes, quebrarDepoisDeAbrir: true });
 
       expect(corpo.formato).toBe(2);
