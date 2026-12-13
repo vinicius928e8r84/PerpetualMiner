@@ -37,7 +37,7 @@ function validarRelato(corpo) {
 async function receber(requisicao, d) {
   const relato = validarRelato(await lerOCorpo(requisicao));
   const quem = { instalacao: relato.instalacao, ip: requisicao.headers.get('cf-connecting-ip') };
-  const { status, corpo, espera } = await relatar(relato, d, tipo => d.limites.consumir(quem, tipo));
+  const { status, corpo, espera } = await relatar(relato, d, gasto => d.limites.consumir(quem, gasto));
   if (espera !== undefined) return resposta(429, { tentarDepoisDe: espera }, { 'Retry-After': String(espera) });
   return resposta(status, corpo);
 }

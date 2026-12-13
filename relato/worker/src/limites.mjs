@@ -37,13 +37,13 @@ const regrasDeUmaRepeticao = (instalacao, rede) => [
   { chave: 'repeticao-total-hora', ...LIMITES_DA_REPETICAO.totalPorHora },
 ];
 
-export async function regrasDe({ instalacao, ip }, segredo, repeticao = false) {
+export async function regrasDe({ instalacao, ip }, segredo, repeticao) {
   const rede = await impressaoDaRede(ip || 'desconhecida', segredo);
   return repeticao ? regrasDeUmaRepeticao(instalacao, rede) : regrasDeUmRelatoNovo(instalacao, rede);
 }
 
 export function criarLimites(estado, segredoDoIp) {
-  async function consumir(quem, { repeticao = false } = {}) {
+  async function consumir(quem, { repeticao }) {
     const { permitido, tentarDepoisDe } = await estado.consumir(await regrasDe(quem, segredoDoIp, repeticao));
     return permitido ? null : tentarDepoisDe;
   }
