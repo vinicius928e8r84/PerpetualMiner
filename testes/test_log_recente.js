@@ -123,7 +123,7 @@ const vazio = () => ({ erros: [], trilha: [] });
   };
   const relato = RelatoMontagem.montar({ instalacao: 'i', descricao: '', origem: { tela: 'painel/frases', por: 'lugar-fixo' }, ambiente: {}, fontes: { log }, agora: 100 * SEGUNDO });
   const noFio = JSON.parse(JSON.stringify(relato));
-  assert.deepStrictEqual(noFio.publico.erros, [{ contexto: 'painel', nome: 'TypeError', arquivo: 'lib/a.js', linha: 4, vezes: 1, quando: '1970-01-01T00:01Z' }]);
+  assert.deepStrictEqual(noFio.publico.erros, [{ contexto: 'painel', nome: 'TypeError', arquivo: 'lib/a.js', linha: 4, vezes: 1, quando: '1970-01-01T00:01Z', fundo: true }]);
   assert.strictEqual(noFio.publico.idDoUltimoErro, 'e-7f3a');
   assert.deepStrictEqual(noFio.publico.trilha, [
     { ha: 42, tipo: 'tela', codigo: 'painel/frases' },
@@ -132,6 +132,17 @@ const vazio = () => ({ erros: [], trilha: [] });
   ]);
   assert.doesNotMatch(JSON.stringify(noFio.publico), /falhou em|exemplo|site\.com/, 'nenhuma mensagem na parte pública');
   assert.deepStrictEqual(noFio.privado, { mensagensDosErros: ['falhou em com'] });
+
+  const comOClique = cliqueEm => JSON.parse(JSON.stringify(RelatoMontagem.montar({ instalacao: 'i', descricao: '', origem: { tela: 'painel/frases', por: 'lugar-fixo' }, ambiente: {}, fontes: { log }, agora: 100 * SEGUNDO, cliqueEm }))).publico.erros.map(({ fundo }) => fundo);
+  assert.deepStrictEqual(comOClique(91 * SEGUNDO), [true], 'um erro de antes do clique em Reportar é de fundo');
+  assert.deepStrictEqual(comOClique(90 * SEGUNDO), [false], 'um erro do mesmo instante do clique, ou de depois, é ligado ao relato');
+  assert.deepStrictEqual(comOClique(10 * SEGUNDO), [false], 'um erro de depois do clique é ligado ao relato');
+  assert.deepStrictEqual(comOClique(undefined), [true], 'sem o momento do clique, nenhum erro vale como ligado (o relato nunca inventa ligação)');
+  assert.deepStrictEqual(comOClique('ontem'), [true], 'um momento do clique que não é número vale como ausente');
+  assert.deepStrictEqual(comOClique(Number.NaN), [true], 'NaN vale como ausente');
+  const doisErros = { erros: [{ id: 'e-0001', ...erro('lib/velho.js', 1, { quando: 40 * SEGUNDO, mensagem: 'a' }) }, { id: 'e-0002', ...erro('lib/novo.js', 2, { quando: 95 * SEGUNDO, mensagem: 'b' }) }], trilha: [] };
+  const misto = RelatoMontagem.montar({ instalacao: 'i', descricao: '', origem: {}, ambiente: {}, fontes: { log: doisErros }, agora: 100 * SEGUNDO, cliqueEm: 60 * SEGUNDO });
+  assert.deepStrictEqual(misto.publico.erros.map(({ arquivo, fundo }) => [arquivo, fundo]), [['lib/velho.js', true], ['lib/novo.js', false]], 'cada erro leva a sua marca, na ordem do anel');
 
   const limpo = JSON.parse(JSON.stringify(RelatoMontagem.montar({ instalacao: 'i', descricao: '', origem: {}, ambiente: {}, fontes: {}, agora: 0 })));
   assert.deepStrictEqual([limpo.publico.erros, limpo.publico.trilha, limpo.publico.idDoUltimoErro, limpo.privado], [[], [], undefined, { mensagensDosErros: [] }]);

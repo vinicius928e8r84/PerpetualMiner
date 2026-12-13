@@ -3,7 +3,7 @@
     "metodo": "POST",
     "caminho": "/relatos",
     "corpo": {
-      "formato": 1,
+      "formato": 2,
       "instalacao": "11111111-2222-4333-8444-555555555555",
       "publico": {
         "versao": "5.0.1",
@@ -118,7 +118,8 @@
             "arquivo": "background.js",
             "linha": 412,
             "vezes": 3,
-            "quando": "2026-12-02T14:03Z"
+            "quando": "2026-12-02T14:03Z",
+            "fundo": true
           }
         ],
         "idDoUltimoErro": "e-7f3a",

@@ -283,13 +283,14 @@ function extrairContexto() {
     return ContextoDoSite.ler(window.location.hostname, document);
 }
 
-async function relatarPelaCaixinha(descricao, anexos, { por, codigo, dados }) {
+async function relatarPelaCaixinha(descricao, anexos, { por, codigo, dados, cliqueEm }) {
     const pedido = {
         type: 'RELATAR_DO_VIDEO',
         descricao,
         anexos,
         por,
         codigo,
+        cliqueEm,
         ambiente: { janela: { largura: window.innerWidth, altura: window.innerHeight } },
         video: dados,
     };
@@ -328,6 +329,7 @@ function dadosDoVideoParaORelato({ por, tocando }) {
 
 async function reportarDepoisDaCaptura({ por, codigo = null }) {
     if (Overlay.relatando()) return;
+    const cliqueEm = Date.now();
     const video = obterVideoAtivo();
     const tocando = estaTocando(video);
     const dados = dadosDoVideoParaORelato({ por, tocando });
@@ -340,7 +342,7 @@ async function reportarDepoisDaCaptura({ por, codigo = null }) {
             textos: por === POR_SITE_SEM_SUPORTE ? CaixinhaDeRelato.textosDoSiteSemSuporte(textoDaVoz) : CaixinhaDeRelato.textosDaVoz(textoDaVoz),
             consentido: await gravado.consentiu(),
             aoConsentir: () => gravado.consentir(),
-            aoEnviar: (descricao, anexos) => relatarPelaCaixinha(descricao, anexos, { por, codigo, dados }),
+            aoEnviar: (descricao, anexos) => relatarPelaCaixinha(descricao, anexos, { por, codigo, dados, cliqueEm }),
             aoFechar: retomar,
         });
     } catch {

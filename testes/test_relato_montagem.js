@@ -61,7 +61,7 @@ for (const [nome, valor] of Object.entries(PESSOAIS)) assert(!emTexto.includes(v
 for (const proibido of ['uid-da-ana', 'Ana Souza', 'ya29', 'Lisboa', 'Secreto', 'sk-', 'AIza', 'photoURL', 'tipoProprio', 'deckName', 'phraseId']) assert(!emTexto.includes(proibido), `${proibido} saiu no corpo`);
 
 assert.deepStrictEqual(Object.keys(corpo).sort(), ['descricao', 'formato', 'instalacao', 'privado', 'publico']);
-assert.strictEqual(corpo.formato, 1);
+assert.strictEqual(corpo.formato, 2);
 assert.strictEqual(corpo.instalacao, '11111111-2222-4333-8444-555555555555');
 assert.deepStrictEqual(corpo.privado, { mensagensDosErros: [] });
 assert.strictEqual(corpo.descricao, 'Travou. Escrevi para e abri');

@@ -170,6 +170,18 @@ test('um relato recusado por formato nao gasta o limite nem toca o GitHub', asyn
   assert.equal((await enviar(copiaDoPedido())).status, 201);
 });
 
+test('o relato do formato anterior (1, sem a marca de fundo nos erros) continua aceito, e o formato atual (2) tambem', async () => {
+  const { enviar } = umWorker();
+  const atual = copiaDoPedido();
+  assert.equal(atual.formato, 2);
+  assert.equal(typeof atual.publico.erros[0].fundo, 'boolean');
+  const anterior = comOutraInstalacao(copiaDoPedido(), 2);
+  anterior.formato = 1;
+  delete anterior.publico.erros[0].fundo;
+  assert.equal((await enviar(atual)).status, contrato.respostas.criado.status);
+  assert.equal((await enviar(anterior)).status, 200);
+});
+
 const comUltimaTentativa = (pedido, ultimaTentativa) => ({ ...pedido, publico: { ...pedido.publico, video: { ...pedido.publico.video, ultimaTentativa } } });
 
 test('a mineracao sem resposta do service worker (MIN-12) chega com a ultima tentativa sem-resposta', async () => {
@@ -185,7 +197,9 @@ test('a mineracao sem resposta do service worker (MIN-12) chega com a ultima ten
 
 const RECUSAS = {
   'ultima tentativa que nao e codigo da Voz nem sem-resposta': () => comUltimaTentativa(copiaDoPedidoCompleto(), 'sem resposta'),
-  'formato de outra versao': pedido => ({ ...pedido, formato: 2 }),
+  'formato de uma versao que o Worker ainda nao conhece': pedido => ({ ...pedido, formato: 3 }),
+  'formato 0': pedido => ({ ...pedido, formato: 0 }),
+  'marca de erro de fundo que nao e verdadeiro ou falso': pedido => ({ ...pedido, publico: { ...pedido.publico, erros: [{ ...pedido.publico.erros[0], fundo: 'sim' }] } }),
   'sem instalacao': ({ instalacao, ...resto }) => resto,
   'sem parte publica': ({ publico, ...resto }) => resto,
   'instalacao fora da forma': pedido => ({ ...pedido, instalacao: 'x y z' }),

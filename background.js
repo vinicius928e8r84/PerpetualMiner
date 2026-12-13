@@ -134,7 +134,7 @@ const RESULTADO_DO_RELATO = PerpetualMiner.RelatoEnvio.RESULTADO;
 const relatoEnvio = PerpetualMiner.RelatoEnvio.criar();
 const RELATADO_PELO_VIDEO = [RESULTADO_DO_RELATO.ENVIADO, RESULTADO_DO_RELATO.EM_REVISAO, PerpetualMiner.RelatoFila.GUARDADO];
 
-async function montarORelatoDoVideo({ descricao, anexos, por, codigo, ambiente, video }, captura) {
+async function montarORelatoDoVideo({ descricao, anexos, por, codigo, cliqueEm, ambiente, video }, captura) {
   const { RelatoMontagem } = PerpetualMiner;
   return RelatoMontagem.montar({
     instalacao: await relatoGravado.instalacao(),
@@ -152,6 +152,7 @@ async function montarORelatoDoVideo({ descricao, anexos, por, codigo, ambiente, 
     anexos,
     captura,
     agora: Date.now(),
+    cliqueEm,
   });
 }
 

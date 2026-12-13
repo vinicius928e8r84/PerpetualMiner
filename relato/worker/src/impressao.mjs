@@ -16,9 +16,11 @@ export async function impressaoDaPessoa(impressao, quem) {
   return emHexadecimal(await sha256(['pessoa', impressao, quem]));
 }
 
+const primeiroErroLigado = erros => erros?.find(erro => erro.fundo === false);
+
 export async function impressaoDe(relato, descricao, quem) {
   const { publico } = relato;
-  const primeiroErro = publico.erros?.[0];
+  const primeiroErro = primeiroErroLigado(publico.erros);
   const dono = semDescricaoNemCodigo(relato, descricao) && !primeiroErro ? quem : null;
   const partes = [publico.versao, publico.tela, publico.codigo, primeiroErro ? `${primeiroErro.arquivo}:${primeiroErro.linha}` : '', normalizar(descricao), dono];
   return emHexadecimal(await sha256(partes));
