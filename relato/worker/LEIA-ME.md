@@ -11,7 +11,7 @@ O intermediário entre a caixinha "Reportar bug" da extensão (#971) e o GitHub 
 | Resposta | Status | Quando |
 |---|---|---|
 | `criado` | 201 | As duas issues foram abertas. Se a pública falhou antes, a nova tentativa abre só a pública que faltou e liga à privada que já existe. |
-| `repetido` | 200 | Já havia um relato igual nas últimas 24 h: vira comentário "mais uma pessoa viu" nas duas issues. |
+| `repetido` | 200 | Já havia um relato igual nas últimas 24 h: vira comentário nas duas issues, "Mais uma pessoa viu isto (N pessoas no total)" ou, se é a mesma instalação, "A mesma pessoa reportou de novo (N vezes)". Sem descrição e sem código da Voz, uma instalação que já relatou naquela issue só repete no mesmo minuto do relógio dela (`publico.hora`: o clique repetido); em outro minuto abre issue nova. A issue nova fica numa chave própria dessa instalação, sem tocar o registro da issue antiga: as outras pessoas com o mesmo erro seguem na issue antiga, com a conta de pessoas intacta. Sem erro capturado também, o relato só se junta a relatos da mesma instalação. |
 | `emRevisao` | 202 | O filtro tirou algo da descrição: só a issue privada existe, com `revisar-antes-de-publicar`. |
 | `formato` | 400 | Corpo que não é JSON, grande demais, ou fora do esquema. Não gasta o limite. |
 | `limite` | 429 | Passou de 5 por hora ou 20 por dia por instalação, 10 por hora por rede ou 20 por hora no total; `tentarDepoisDe` em segundos (e `Retry-After`). |
@@ -41,7 +41,7 @@ Variáveis em `wrangler.toml`: `REPO_PUBLICO`, `REPO_PRIVADO`, `MODELO_DE_TITULO
 | `src/validar.mjs`, `src/esquema.mjs` | O validador e o esquema fechado do relato. |
 | `src/filtro.mjs` | O filtro do texto livre, repetido aqui porque a extensão pode estar adulterada. |
 | `src/relatar.mjs` | O fluxo: repetido, revisão ou as duas issues. |
-| `src/corpos.mjs`, `src/titulo.mjs`, `src/impressao.mjs` | Os textos das issues (descrição citada, sem `@`), o título (IA com o primeiro trecho da descrição como queda) e a impressão que reconhece o repetido. |
+| `src/corpos.mjs`, `src/titulo.mjs`, `src/impressao.mjs` | Os textos das issues (descrição citada, sem `@`), o título (IA com o primeiro trecho da descrição como queda) e a impressão que reconhece o repetido (as pessoas são contadas por um resumo SHA-256 da instalação, nunca pelo id). |
 | `src/github.mjs`, `src/issues.mjs` | O App do GitHub (JWT, token da instalação) e as chamadas de issues e arquivos. |
 | `src/limites.mjs`, `src/estado.mjs`, `src/montar.mjs` | Os limites, o armazenamento e a montagem das dependências. |
 
