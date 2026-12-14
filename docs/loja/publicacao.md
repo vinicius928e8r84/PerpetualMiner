@@ -1,6 +1,6 @@
 # Publicação diária na Chrome Web Store
 
-O workflow `.github/workflows/publicar-na-loja.yml` roda todo dia às 08:30 UTC, mais de duas horas depois da Noturna (05:17 UTC), e também sob demanda (Actions › Publicação na loja › Run workflow, só na `main`). O código é `scripts/ci/publicar-na-loja.js`.
+O workflow `.github/workflows/publicar-na-loja.yml` roda assim que o workflow `Commit verde` termina com sucesso na `main` (como o envio ao AnkiWeb), todo dia às 08:30 UTC (que também reenvia o que ficou esperando uma revisão) e sob demanda (Actions › Publicação na loja › Run workflow, só na `main`). O código é `scripts/ci/publicar-na-loja.js`.
 
 ## O que ele decide
 
@@ -8,14 +8,14 @@ Ele publica só quando as três condições valem, nesta ordem; qualquer outra c
 
 1. **A `main` mudou** desde a última versão enviada. A última versão enviada é a maior tag `extensao/vX.Y.Z`, e "mudou" quer dizer que a ponta da `main` é outro commit que o dessa tag.
 2. **A `main` está verde.** A ponta tem a tag `verde/*`, que o workflow `Commit verde` põe quando a Noturna e os testes da `main` passaram (`docs/adr/0017-o-que-vai-para-a-loja-sai-de-um-commit-verde.md`). Sem a tag, nada vai: a ponta ainda estava testando, ou falhou.
-3. **Não há versão em revisão na loja.** O workflow não envia por cima de uma versão submetida em revisão (`PENDING_REVIEW`) nem aprovada e esperando a publicação (`STAGED`): só registra e tenta de novo no dia seguinte. Um rascunho da ficha da loja (textos, imagens) não é submissão e não segura o envio.
+3. **Não há versão em revisão na loja.** O workflow não envia por cima de uma versão submetida em revisão (`PENDING_REVIEW`) nem aprovada e esperando a publicação (`STAGED`): só registra, e o próximo Commit verde ou o cron das 08:30 tenta de novo. Os dois gatilhos dividem a mesma fila (`concurrency: publicar-na-loja`, sem cancelar o envio em andamento), então nunca enviam ao mesmo tempo. Um rascunho da ficha da loja (textos, imagens) não é submissão e não segura o envio.
 
 Quando publica:
 
 - A versão nova é a maior entre a do `manifest.json`, a da última tag, a publicada na loja e a da última submissão, com o último número somado de 1. Ninguém edita o `manifest.json` nem faz commit: a versão entra só no zip (`node scripts/empacotar-extensao.mjs --versao X.Y.Z`), montado como sempre, do commit verde e sem a `key`.
 - Sobe o zip (upload), pede a publicação (publish) e, só se a loja aceitou, cria a tag `extensao/vX.Y.Z` e a release no GitHub, com o zip anexado.
 - Se a loja recusa a publicação com `INVALID_ITEM_METADATA`, o pacote subiu, mas a ficha do item no painel do desenvolvedor tem uma pendência (aba Listagem da loja, Práticas de privacidade ou Distribuição). A API não diz qual: o painel lista o que falta em "Por que não posso enviar?", ao lado do botão de enviar para revisão. O erro no log traz o corpo inteiro da resposta da loja.
-- Se o envio ou a publicação falham, o workflow termina vermelho e não cria tag; no dia seguinte tenta a mesma versão de novo. Se a loja aceitou a publicação e só a tag ou a release falhou, a versão fica em revisão na loja e o workflow não envia outra até ela sair da revisão; crie a tag `extensao/vX.Y.Z` na mão, no commit enviado, antes disso.
+- Se o envio ou a publicação falham, o workflow termina vermelho e não cria tag; no próximo Commit verde ou no cron seguinte tenta a mesma versão de novo. Se a loja aceitou a publicação e só a tag ou a release falhou, a versão fica em revisão na loja e o workflow não envia outra até ela sair da revisão; crie a tag `extensao/vX.Y.Z` na mão, no commit enviado, antes disso.
 
 ## Só decidir
 
@@ -54,3 +54,5 @@ Settings › Secrets and variables › Actions. O workflow falha logo no começo
    O campo `refresh_token` da resposta é o `CWS_REFRESH_TOKEN`. O `code` vale poucos minutos e uma vez só.
 6. **Guardar.** `gh secret set CWS_EXTENSION_ID` (e os outros quatro), colando o valor quando o comando pedir. Não ponha nenhum deles em arquivo do repositório.
 7. **Conferir.** Rode o workflow na mão com "Só decidir" marcado: o resumo diz o que ele faria, sem enviar nada. Sem marcar, e com a `main` verde e mudada, essa execução já publica.
+
+Depois de cada execução deste workflow (e dos do AnkiWeb e do servidor de relatos), o check `Publicação em dia` roda de novo: abre, atualiza ou fecha a issue `Publicação atrasada` (`docs/publicacao.md`).

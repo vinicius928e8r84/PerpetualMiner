@@ -4,8 +4,9 @@
   const { textoDaVoz, Atalhos, Veio, minerarFraseManual } = raiz;
   const { elemento } = Veio;
 
-  function limparErro(campo, erro) {
+  function limparRetorno(campo, erro, confirmacao) {
     erro.replaceChildren();
+    confirmacao.replaceChildren();
     campo.removeAttribute('aria-invalid');
   }
 
@@ -34,14 +35,16 @@
     const erro = elemento('div', 'bv-rapida__erro');
     erro.id = 'bv-erro-rapida';
     erro.setAttribute('role', 'alert');
+    const confirmacao = elemento('div', 'bv-rapida__confirmacao');
+    confirmacao.setAttribute('role', 'status');
 
-    const formulario = elemento('form', 'bv-rapida', elemento('div', 'bv-rapida__campo', campo, botao), erro);
+    const formulario = elemento('form', 'bv-rapida', elemento('div', 'bv-rapida__campo', campo, botao), erro, confirmacao);
     formulario.noValidate = true;
     formulario.addEventListener('submit', evento => {
       evento.preventDefault();
       minerarFraseRapida();
     });
-    campo.addEventListener('input', () => limparErro(campo, erro));
+    campo.addEventListener('input', () => limparRetorno(campo, erro, confirmacao));
 
     function minerarFraseRapida() {
       const texto = campo.value.trim();
@@ -50,7 +53,8 @@
       minerarFraseManual(texto).then(() => {
         minerando = false;
         campo.value = '';
-        limparErro(campo, erro);
+        limparRetorno(campo, erro, confirmacao);
+        confirmacao.replaceChildren(Veio.iconeVeio('certo'), textoDaVoz('ONB-05.minerada', { frase: texto }));
       }, () => {
         minerando = false;
         const falha = elemento('p', 'bv-falha', Veio.iconeVeio('alerta'), textoDaVoz('POP-06'));

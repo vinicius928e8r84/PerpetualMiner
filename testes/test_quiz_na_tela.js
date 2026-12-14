@@ -5,7 +5,7 @@ const assert = require('assert');
 const T = require('./quiz_na_tela_de_mentira.js');
 const ESPERADO = require('./quiz_na_tela_esperado.js');
 
-const { Quiz, textoDaVoz, chamadas, pedidos, mundo, saidas, usados, esperar, abrir, opcao, botaoDe, palco, aviso, cabecalho, vivos, passarOTempo, estados, hashDaTela } = T;
+const { Quiz, textoDaVoz, chamadas, pedidos, pedidosAoGoogle, mundo, saidas, usados, esperar, abrir, opcao, botaoDe, palco, aviso, cabecalho, vivos, passarOTempo, estados, hashDaTela } = T;
 const MOTIVO = T.raiz.ConversaComOAnki.MOTIVO;
 const gravando = process.env.GRAVAR_O_ESPERADO === '1';
 const gravados = {};
@@ -69,21 +69,44 @@ async function umQuizDeTresPerguntasDoPrimeiroAoUltimo() {
   await oResultadoLevaONivelEOUsarGrava(quiz);
 }
 
-async function aFalhaDoAudioDizPorQueEOOuvirDeNovoTentaOutraVez() {
+const GOOGLE_NAO_FALA = { ok: false, codigo: 'tts_unreachable' };
+
+async function semAConexaoOAudioVemDoGoogleENaoDoAnki() {
   const casos = [
-    ['sem conexão', { ok: false, motivo: MOTIVO.SEM_RESPOSTA }, 'ONB-21.audioSemConexao'],
-    ['Conexão antiga', { ok: false, motivo: MOTIVO.ANTIGA }, 'ONB-21.audioAntiga'],
-    ['outra falha', { ok: false, motivo: MOTIVO.RECUSADO }, 'ONB-21.semAudio'],
-    ['resposta sem áudio', { ok: true, dados: { audio: '' } }, 'ONB-21.semAudio'],
+    ['sem conexão', { ok: false, motivo: MOTIVO.SEM_RESPOSTA }],
+    ['Conexão antiga', { ok: false, motivo: MOTIVO.ANTIGA }],
+    ['navegador a parear', { ok: false, motivo: MOTIVO.A_PAREAR }],
   ];
   const vistos = {};
-  for (const [nome, desfecho, voz] of casos) {
+  for (const [nome, desfecho] of casos) {
     mundo.desfecho = desfecho;
+    mundo.google = { ok: true, audio: 'GOOGLE' };
     mundo.sotaque = nome;
+    pedidosAoGoogle.length = 0;
     const quiz = abrirNaEscuta(nome);
     await esperar();
-    vistos[nome] = { aviso: aviso(quiz).textContent, oculto: aviso(quiz).hidden, esperado: textoDaVoz(voz) };
+    vistos[nome] = { oculto: aviso(quiz).hidden, tocou: chamadas.some(([quem, url]) => quem === 'Audio' && url === 'data:audio/mpeg;base64,GOOGLE'), google: pedidosAoGoogle.slice() };
+    assert.deepStrictEqual(vistos[nome], { oculto: true, tocou: true, google: [{ lang: 'en', sotaque: nome, texto: QUESTOES.escuta[0].texto }] }, nome);
+  }
+}
+
+async function aFalhaDoAudioDizPorQueEOOuvirDeNovoTentaOutraVez() {
+  const casos = [
+    ['sem conexão e o Google não fala', { ok: false, motivo: MOTIVO.SEM_RESPOSTA }, 1],
+    ['o Google recusou pela Conexão', { ok: false, motivo: MOTIVO.RECUSADO }, 0],
+    ['resposta sem áudio', { ok: true, dados: { audio: '' } }, 0],
+  ];
+  const vistos = {};
+  for (const [nome, desfecho, idasAoGoogle] of casos) {
+    mundo.desfecho = desfecho;
+    mundo.google = GOOGLE_NAO_FALA;
+    mundo.sotaque = nome;
+    pedidosAoGoogle.length = 0;
+    const quiz = abrirNaEscuta(nome);
+    await esperar();
+    vistos[nome] = { aviso: aviso(quiz).textContent, oculto: aviso(quiz).hidden, esperado: textoDaVoz('ONB-21.semAudio') };
     assert.strictEqual(vistos[nome].aviso, vistos[nome].esperado, nome);
+    assert.strictEqual(pedidosAoGoogle.length, idasAoGoogle, nome);
   }
   conferir('falhas_do_audio', vistos);
   mundo.desfecho = { ok: true, dados: { audio: 'BBBB' } };
@@ -131,6 +154,7 @@ async function oRussoComecaPeloAlfabetoEQuemNaoLePulaOResultado() {
 async function main() {
   const casos = [
     umQuizDeTresPerguntasDoPrimeiroAoUltimo,
+    semAConexaoOAudioVemDoGoogleENaoDoAnki,
     aFalhaDoAudioDizPorQueEOOuvirDeNovoTentaOutraVez,
     sairParaOQuizEPoeOQueEstaTocandoEmSilencio,
     oRussoComecaPeloAlfabetoEQuemNaoLePulaOResultado,

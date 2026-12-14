@@ -1,0 +1,57 @@
+# O que o lead recebe, como chega até ele e quem vigia
+
+Inventário de tudo o que chega a quem usa o PerpetualMiner (o lead), com o caminho de cada coisa até lá. A coluna **O check cobre?** diz se o check **Publicação em dia** (`.github/workflows/publicacao-em-dia.yml`, `scripts/ci/publicacao-em-dia.js`) compara o que a `main` tem com o que está no ar e abre a issue `Publicação atrasada` quando algo espera mais de 24 horas. Lê-se "não deu para conferir" (o check fica vermelho) sempre que o check não consegue ler o que está no ar: nunca "em dia".
+
+Regra de manutenção: coisa nova que a `main` publica sozinha entra nesta tabela **e** no check, na mesma PR. A coisa que só se publica à mão entra aqui como manual, com a razão.
+
+| O que o lead recebe ou usa | Como publica | Gatilho | Automático? | O check cobre? |
+|---|---|---|---|---|
+| **Extensão** na Chrome Web Store (`ohpoogiccjmdgilgegholdidgfhjkadf`) | `.github/workflows/publicar-na-loja.yml` → `scripts/ci/publicar-na-loja.js`: zip do commit verde, upload e publish pela API da loja | Commit verde da `main` (`workflow_run`) e cron das 08:30 UTC; nunca reenvia com versão em revisão (`PENDING_REVIEW`) ou aprovada esperando (`STAGED`), e o cron seguinte tenta de novo (`docs/loja/publicacao.md`) | Sim | **Sim**: item "Extensão na Chrome Web Store" (última versão enviada vs. arquivos que entram no pacote) |
+| **Releases do GitHub** `extensao/vX.Y.Z`, com o zip anexado | O mesmo passo da loja: tag e release só nascem depois de a loja aceitar a publicação | O mesmo da loja | Sim | **Sim**, pelo item da loja (a tag é o marcador de "última versão enviada") |
+| **Arquivo de instalação** `conexao/perpetualminer.ankiaddon`, que vai dentro do zip da extensão | `scripts/empurrar-a-versao.js` põe na `main`, depois do merge, o commit "Conexão X.Y.Z: versão dada no merge" com o arquivo refeito (`scripts/ci/pr-de-versao.js` confere esse commit na PR) | Merge de PR que muda o complemento | Sim | **Sim**: o arquivo é parte do pacote da extensão (item da loja) e a versão da Conexão é a do item do AnkiWeb |
+| **Conexão com o Anki** no AnkiWeb (complemento 1108882947) | `.github/workflows/publicar-no-ankiweb.yml`: empacota e envia pelo Playwright (`docs/ankiweb/LEIA-ME.md`) | Commit verde da `main` e cron das 07:30 UTC | Sim | **Sim**: item "Conexão com o Anki no AnkiWeb" (versão da `main` vs. a que o AnkiWeb serve) |
+| **Servidor de relatos** (Cloudflare Worker, `relato.perpetualminer.com`) | `.github/workflows/publicar-o-relato.yml`: `wrangler deploy` (`relato/worker/LEIA-ME.md`) | Push na `main` que mude `relato/worker/**` | Sim | **Sim**: item "Servidor de relatos" (lê `GET /versao`) |
+| **Landing** `perpetualminer.com`: `/`, `/sobre/`, `/site/`, `/veio/` | VPS do projeto: cron da VPS roda `scripts/site/publicar-a-landing.sh` (rsync para `/var/www/perpetualminer.com`, atrás do proxy da Cloudflare) | Cron da VPS, a cada 10 minutos (seção abaixo) | Sim, depois de o dono instalar o cron | **Sim**: item "Landing perpetualminer.com" (lê `https://perpetualminer.com/versao.json`; sem o arquivo, "não deu para conferir") |
+| **Política de privacidade** `perpetualminer.com/privacidade/` e `/privacy/` | O mesmo script, a partir do repositório `perpetualminer-site` (privado) | O mesmo cron | Sim | **Em parte**: o `versao.json` registra o commit do `perpetualminer-site` que foi ao ar, mas o check não o compara com o `main` daquele repositório (o `GITHUB_TOKEN` daqui não lê o outro repositório) |
+| **Regras do Firestore** (`docs/seguranca/firestore.rules`) | À mão, no Firebase | Nenhum | **Não: manual** | Não |
+| **Ficha da Chrome Web Store** (textos, imagens, práticas de privacidade) | À mão, no painel do desenvolvedor (`docs/loja/`) | Nenhum | **Não: manual** | Não |
+| **Ficha do AnkiWeb** (título, descrição, fotos) | À mão, no formulário do AnkiWeb (`docs/ankiweb/`) | Nenhum | **Não: manual** | Não |
+| **Preview** (`perpetualminer-preview` na Vercel, de `preview/`) | Integração da Vercel com o GitHub; `preview/ignorar-build.sh` pula o build quando nada do que o preview mostra mudou | Push na `main` e nas branches `vitrine/*` | Sim | Não: é a vitrine interna para olhar mudança visual, o lead não a usa, e como a Vercel pula builds de propósito, "commit da `main` vs. deployment" daria alarme falso |
+
+## URLs que a extensão chama
+
+| URL | De quem é | Quem publica |
+|---|---|---|
+| `https://relato.perpetualminer.com` | Servidor de relatos do projeto | Linha "Servidor de relatos" acima |
+| `https://firestore.googleapis.com`, `https://identitytoolkit.googleapis.com`, `https://securetoken.googleapis.com`, `https://accounts.google.com`, `https://www.googleapis.com` | Firebase e login do Google (serviços do Google; só as regras do Firestore são nossas) | Regras do Firestore: manual (linha acima) |
+| `https://generativelanguage.googleapis.com` | Gemini, com a chave do próprio lead | Ninguém: serviço do Google |
+| `https://github.com/...` | Links para as issues e releases do repositório | Ninguém: o GitHub |
+
+## A Landing
+
+`scripts/site/arvore-da-landing.txt` é a lista, uma linha por arquivo (`main` ou `site`, caminho no repositório, caminho no site), do que vai para `perpetualminer.com`. O script:
+
+```
+scripts/site/publicar-a-landing.sh <clone da main> <destino> [<clone do perpetualminer-site>]
+```
+
+- monta a árvore só com as linhas da lista e a copia com `rsync` para `<destino>` (uma pasta, ou `usuario@maquina:pasta`);
+- **não apaga nada** do destino: um arquivo que saiu da lista, ou que nunca foi da lista, fica onde está;
+- só copia o que mudou (compara o conteúdo): rodar de novo sem commit novo não mexe em nada, nem no `Last-Modified`;
+- grava `versao.json` **por último**, `{"commit": "<main>", "site": "<perpetualminer-site ou null>"}`; o check só confia nele quando a árvore inteira já foi;
+- recusa clone com mudança não commitada, e arquivo da lista que não está no commit, antes de escrever qualquer coisa;
+- sem o clone do `perpetualminer-site`, publica só o que vem da `main` e deixa a política como está.
+
+De onde cada arquivo do ar vem (conferido byte a byte em 13/12): `sobre/index.html` = `preview/site/sobre.html`; `site/site.css` = `preview/site/site.css`; `veio/tokens.css`, `veio/fontes/*.woff2` e `veio/icones/icone.svg` e `icone-claro.svg` = os de `veio/`; `privacidade/` e `privacy/` = `privacidade/index.html` do `perpetualminer-site`; `index.html` era feito à mão (uma página que manda para `/sobre/`) e agora é `scripts/site/index.html`, idêntico ao que estava no ar.
+
+O check conta como "atrasado" qualquer commit da `main` que mude um arquivo `main` da lista, a própria lista ou o script, e que o `versao.json` do ar ainda não tenha. Arquivo novo que uma página passe a pedir precisa entrar na lista: `scripts/ci/test_publicar_a_landing.js` confere que tudo o que `sobre.html` e `veio/tokens.css` pedem está lá.
+
+### O cron da VPS
+
+Depois do merge, o dono instala na VPS (usuário que escreve em `/var/www/perpetualminer.com`), com um clone da `main` e outro do `perpetualminer-site` só para leitura (por exemplo, com uma deploy key só de leitura; esse acesso mora na VPS, não neste repositório):
+
+```
+*/10 * * * * flock -n /tmp/landing.lock sh -c 'git -C /srv/pm/main fetch -q origin main && git -C /srv/pm/main reset -q --hard origin/main && git -C /srv/pm/site pull -q --ff-only && /srv/pm/main/scripts/site/publicar-a-landing.sh /srv/pm/main /var/www/perpetualminer.com /srv/pm/site' >> /var/log/landing.log 2>&1
+```
+
+Se a VPS cair ou o cron parar, o `versao.json` do ar fica no último commit publicado: o check abre a issue 24 horas depois do primeiro commit da `main` que mudou a landing, e diz isso. Para refazer à mão, rode o comando entre aspas na VPS.

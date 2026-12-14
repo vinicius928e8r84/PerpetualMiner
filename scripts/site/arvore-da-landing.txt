@@ -1,0 +1,16 @@
+# O que vai para perpetualminer.com, uma linha por arquivo: <repositório> <caminho no repositório> <caminho no site>.
+# "main" é este repositório; "site" é o perpetualminer-site (a política de privacidade mora lá).
+# scripts/site/publicar-a-landing.sh monta o site só com estas linhas, e o check "Publicação em dia" vigia
+# os arquivos "main" daqui: uma linha nova (ou um arquivo novo que uma página passe a pedir) entra nos dois.
+main scripts/site/index.html index.html
+main preview/site/sobre.html sobre/index.html
+main preview/site/site.css site/site.css
+main veio/tokens.css veio/tokens.css
+main veio/fontes/manrope-latin.woff2 veio/fontes/manrope-latin.woff2
+main veio/fontes/manrope-cyrillic.woff2 veio/fontes/manrope-cyrillic.woff2
+main veio/fontes/jetbrains-mono-latin.woff2 veio/fontes/jetbrains-mono-latin.woff2
+main veio/fontes/jetbrains-mono-cyrillic.woff2 veio/fontes/jetbrains-mono-cyrillic.woff2
+main veio/icones/icone.svg veio/icones/icone.svg
+main veio/icones/icone-claro.svg veio/icones/icone-claro.svg
+site privacidade/index.html privacidade/index.html
+site privacidade/index.html privacy/index.html

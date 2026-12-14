@@ -27,5 +27,6 @@ A regra `indice-de-arquivos` exige uma linha, aqui ou em `extensao.md`, para cad
 | `e2e/fontconfig/fonts.conf` | The only fonts the test Chromium sees, so the visual references render the same everywhere. |
 | `.agents/skills/verify-perpetualminer/` | The skill that drives and proves the extension through the e2e harness, with the feature map. |
 | `.github/workflows/` | One workflow per job; each test job calls `node scripts/testar.mjs <group>`. |
+| `scripts/site/` | Publishes the landing (perpetualminer.com) from `main`: the list of files (`arvore-da-landing.txt`), the redirecting `index.html` and `publicar-a-landing.sh`, which a VPS cron runs (`docs/publicacao.md`). |
 | `preview/`, `vercel.json` | The static preview site Vercel publishes, copied from the repository files. |
 | `firebase.json`, `.firebaserc` | Publish only the Firestore rules (`docs/seguranca/firestore.rules`) to the project: no hosting, functions or indexes. The command is in `docs/testes.md`. |
