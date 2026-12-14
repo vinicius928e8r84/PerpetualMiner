@@ -1,5 +1,7 @@
 # Imagens da Chrome Web Store
 
+Os textos e estas imagens vão sozinhos para a ficha da loja, por um timer da VPS: [ficha-automatica.md](ficha-automatica.md). Mudou uma imagem aqui, o timer a envia na hora seguinte ao merge.
+
 Todas são PNG de 24 bits, sem transparência, feitas com frases de exemplo (nada pessoal, nenhuma série ou marca de streaming na tela). Cada arquivo vai num campo da aba **Listagem da loja**:
 
 | Arquivo | Tamanho | Campo do formulário |
