@@ -43,10 +43,11 @@ The area follows the Conexão state `ConexaoAnki` reports (`acompanhar`):
      no answer (10 s, or the host is not registered: an older Conexão) say what to do, with Tentar de novo and Chrome's message in Detalhes.
      The opener's state is one per page (the Boas-vindas and this card are in the same panel), so it is checked once. In this card the
      **Pronto** moment waits for step 4 to be resolved (found, or Agora não); a stored Agora não goes straight to Pronto.
-  The steps are marked by the real state, and before the Conexão the extension sees only the Conexão itself, so the first three turn ✓
-  together once `/health` answers; the fourth, when the opener finds Anki. If the Conexão goes off after answering once, only Reiniciar o
-  Anki goes pending (#1062). Without a person's choice, the card opens on the first step, or on Reiniciar o Anki while connecting; one that
-  has answered ligada once (on this page, or on this computer: `ConexaoAnki.jaConectou()`) falls back to it when the Conexão goes off again. After the card's own Tentar de novo it stays on step 3 (the F1's and the Boas-vindas' do not set the person's choice).
+  The steps are marked by the real state, and before the Conexão the extension sees only the Conexão itself (no AnkiConnect, no new
+  permission), so the first three steps say nothing about the Anki until `/health` answers, and turn ✓ together; the fourth, when the
+  opener finds Anki. Without a person's choice, the card opens on the first step, or on Reiniciar o Anki while connecting; one that has
+  answered ligada once (on this page, or on this computer: `ConexaoAnki.jaConectou()`) falls back to Reiniciar o Anki when the Conexão
+  goes off again. After the card's own Tentar de novo it stays on step 3 (the F1's and the Boas-vindas' do not set the person's choice).
   **2 minutes without an answer** (counted from when the person really sees the steps — the host passes the visibility to `mostrar` — or
   from Baixar) show the 3-item checklist and **Baixar de novo** in whatever step is open, while the check keeps going; it leaves when the
   Conexão answers. On step 3 an automatic check in flight over a Conexão that was off shows “Conectando” with no click
