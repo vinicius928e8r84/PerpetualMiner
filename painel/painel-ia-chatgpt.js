@@ -223,17 +223,19 @@
     return b;
   }
 
+  function aoMudarASituacao(situacao) {
+    const { LIGADA, CONECTANDO } = raiz.ConexaoAnki.SITUACAO;
+    if (situacao === LIGADA) {
+      if (estado.erro?.motivo === 'sem_conexao') estado.erro = null;
+      ler();
+    } else if (situacao !== CONECTANDO && estado.login) {
+      estado.login = null;
+      desenharTudo();
+    }
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
-    raiz.ConexaoAnki.acompanhar(situacao => {
-      if (situacao === raiz.ConexaoAnki.SITUACAO.LIGADA) {
-        if (estado.erro?.motivo === 'sem_conexao') estado.erro = null;
-        ler();
-      }
-      else if (situacao !== raiz.ConexaoAnki.SITUACAO.CONECTANDO && estado.login) {
-        estado.login = null;
-        desenharTudo();
-      }
-    });
+    raiz.ConexaoAnki.acompanhar(aoMudarASituacao);
     window.addEventListener('focus', () => { if (entrando()) ler(); });
     window.addEventListener('hashchange', () => {
       if (/^#(configuracoes|boas-vindas)\/ia\b/.test(location.hash) && raiz.ConexaoAnki.situacao() === raiz.ConexaoAnki.SITUACAO.LIGADA) ler();
