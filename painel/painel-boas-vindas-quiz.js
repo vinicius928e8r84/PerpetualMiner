@@ -6,7 +6,7 @@
   const PAUSA_DA_RESPOSTA_MS = 1000;
   const NOME_DO_IDIOMA = { en: IDIOMAS.INGLES, ru: IDIOMAS.RUSSO };
   const VOZ_DO_TIPO = { escuta: 'ONB-21.escuta', legenda: 'ONB-21.legenda', verso: 'ONB-21.verso' };
-  const VOZ_DO_AUDIO = { semConexao: 'ONB-21.audioSemConexao', antiga: 'ONB-21.audioAntiga', falhou: 'ONB-21.semAudio' };
+  const VOZ_DO_AUDIO = { falhou: 'ONB-21.semAudio' };
 
   const DESFECHO_DA_RESPOSTA = Object.freeze({ ACERTOU: 'acertou', PULOU: 'pulou', ERROU: 'errou' });
   const FALA_DO_DESFECHO = Object.freeze({
@@ -70,12 +70,18 @@
     return textoDaVoz('ONB-22.resumo', { acertos, perguntas, sequencia: melhorSequencia, escutaAcertos: escuta.acertos, escutaPerguntas: escuta.perguntas });
   }
 
+  const naoDependeDaConexao = (desfecho, { MOTIVO }) => [MOTIVO.SEM_RESPOSTA, MOTIVO.ANTIGA, MOTIVO.A_PAREAR].includes(desfecho.motivo);
+
+  async function falarSemAConexao(lang, sotaque, texto) {
+    const dito = await raiz.VozDoGoogle.falar({ lang, sotaque, texto });
+    return dito.ok ? { audio: dito.audio } : { erro: VOZ_DO_AUDIO.falhou };
+  }
+
   async function pedir(lang, sotaque, texto) {
     const { PedidoAoAnki, ConversaComOAnki } = raiz;
     const desfecho = await ConversaComOAnki.pedir(PedidoAoAnki.falarAFrase(lang, sotaque, texto), { formato: dados => typeof dados.audio === 'string' && dados.audio !== '' });
     if (desfecho.ok) return { audio: desfecho.dados.audio };
-    if (desfecho.motivo === ConversaComOAnki.MOTIVO.SEM_RESPOSTA) return { erro: VOZ_DO_AUDIO.semConexao };
-    return { erro: desfecho.motivo === ConversaComOAnki.MOTIVO.ANTIGA ? VOZ_DO_AUDIO.antiga : VOZ_DO_AUDIO.falhou };
+    return naoDependeDaConexao(desfecho, ConversaComOAnki) ? falarSemAConexao(lang, sotaque, texto) : { erro: VOZ_DO_AUDIO.falhou };
   }
 
   function montar({ lang, aoUsar, aoSair }) {

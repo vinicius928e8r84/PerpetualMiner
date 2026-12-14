@@ -33,6 +33,7 @@
   <script src="/lib/filtro-das-frases.js">
   <script src="/lib/atalhos.js">
   <script src="/lib/pedido-ao-anki.js">
+  <script src="/lib/voz-do-google.js">
   <script src="/lib/pareamento.js">
   <script src="/lib/conexao-anki.js">
   <script src="/lib/conexao-na-tela.js">

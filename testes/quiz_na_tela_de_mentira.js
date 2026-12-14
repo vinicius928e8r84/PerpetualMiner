@@ -18,7 +18,8 @@ const passarOTempo = () => { const [primeiro] = vivos(); primeiro.vivo = false; 
 
 const chamadas = [];
 const pedidos = [];
-const mundo = { sotaque: 'com', tocar: () => Promise.resolve() };
+const mundo = { sotaque: 'com', tocar: () => Promise.resolve(), google: { ok: true, audio: 'GOOGLE' } };
+const pedidosAoGoogle = [];
 globalThis.Audio = class {
   constructor(url) { chamadas.push(['Audio', url]); }
   play() { chamadas.push(['play']); return mundo.tocar(); }
@@ -34,6 +35,7 @@ raiz.ConversaComOAnki = {
     return naoTemOFormato(desfecho, formato) ? { ok: false, motivo: MOTIVO.INVALIDA } : desfecho;
   },
 };
+raiz.VozDoGoogle = { falar: async pedido => { pedidosAoGoogle.push(pedido); return mundo.google; } };
 raiz.SomDoQuiz = { criar: () => ({ alternar: () => false, acerto: nota => chamadas.push(['som.acerto', nota]), naoSei: () => chamadas.push(['som.naoSei']) }) };
 raiz.FestaNaTela = {
   saltar: no => chamadas.push(['saltar', no.className]),
@@ -88,4 +90,4 @@ function irAtePrimeiraPergunta(quiz, pontos = 0) {
 const hashDaTela = quiz => require('crypto').createHash('sha256').update(JSON.stringify(forma(palco(quiz)))).digest('hex').slice(0, 16);
 const estados = quiz => botoes(quiz).map(b => [b.textContent.slice(0, 12), b.dataset.estado || '', b.disabled ? 'desligado' : '', b.getAttribute('aria-current') || '']);
 
-module.exports = { hashDaTela, estados, documento, raiz, textoDaVoz, Quiz, timers, vivos, passarOTempo, chamadas, pedidos, mundo, saidas, usados, forma, abrir, palco, cabecalho, botoes, opcao, botaoDe, feedback, aviso, irAtePrimeiraPergunta, esperar };
+module.exports = { hashDaTela, estados, documento, raiz, textoDaVoz, Quiz, timers, vivos, passarOTempo, chamadas, pedidos, pedidosAoGoogle, mundo, saidas, usados, forma, abrir, palco, cabecalho, botoes, opcao, botaoDe, feedback, aviso, irAtePrimeiraPergunta, esperar };
