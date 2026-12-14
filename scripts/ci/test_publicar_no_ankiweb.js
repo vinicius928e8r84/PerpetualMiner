@@ -157,7 +157,7 @@ function localizadorFalso(registro, nome, { semArquivo = false, quantos = 1, val
 const RESPOSTA_DO_SAVE = { url: 'https://ankiweb.net/svc/shared/upload-addon', metodo: 'POST', status: 200 };
 const PAGINA_DEPOIS_DO_SAVE = 'https://ankiweb.net/shared/info/1108882947?cb=123';
 
-function paginaFalsa(registro, { campos, semArquivo, loginRecusado, respostas, enderecoDepoisDoSave, fechado }) {
+function paginaFalsa(registro, { campos, semArquivo, loginRecusado, respostas, enderecoDepoisDoSave, fechado, telaDepoisFalha }) {
   const localizador = (nome, extra) => localizadorFalso(registro, nome, { semArquivo, ...extra });
   const doCampo = rotulo => {
     const achado = Object.entries(campos).find(([chave]) => rotulo.test(chave));
@@ -181,7 +181,10 @@ function paginaFalsa(registro, { campos, semArquivo, loginRecusado, respostas, e
         return resolver(achada);
       }, 20));
     },
-    async screenshot(opcoes) { registro.telasDepois.push(opcoes); },
+    async screenshot(opcoes) {
+      if (telaDepoisFalha) throw new Error(`o print falhou com ${SENHA}`);
+      registro.telasDepois.push(opcoes);
+    },
     getByLabel: doCampo,
     locator: seletor => localizador(seletor),
     async waitForURL(predicado) {
@@ -192,10 +195,10 @@ function paginaFalsa(registro, { campos, semArquivo, loginRecusado, respostas, e
   };
 }
 
-function umaPagina({ campos = {}, semArquivo = false, loginRecusado = false, respostas = [RESPOSTA_DO_SAVE], enderecoDepoisDoSave = PAGINA_DEPOIS_DO_SAVE } = {}) {
+function umaPagina({ campos = {}, semArquivo = false, loginRecusado = false, respostas = [RESPOSTA_DO_SAVE], enderecoDepoisDoSave = PAGINA_DEPOIS_DO_SAVE, telaDepoisFalha = false } = {}) {
   const registro = { goto: [], preenchidos: [], arquivos: [], cliques: [], telas: [], telasDepois: [], clicouNoSave: false, respostaConsumida: false, respostaEntregueComNavegadorAberto: null };
   const fechado = { sim: false };
-  const pagina = paginaFalsa(registro, { campos, semArquivo, loginRecusado, respostas, enderecoDepoisDoSave, fechado });
+  const pagina = paginaFalsa(registro, { campos, semArquivo, loginRecusado, respostas, enderecoDepoisDoSave, fechado, telaDepoisFalha });
   const lancar = async () => ({ newContext: async () => ({ newPage: async () => pagina }), close: async () => { fechado.sim = true; } });
   return { registro, lancar, fechado };
 }
@@ -268,6 +271,16 @@ async function saveDoAnkiWeb() {
   await assert.rejects(enviarAoAnkiWeb({ ...pedido, ensaio: false, lancar: semNavegar.lancar }), erro => {
     assert.match(erro.message, /respondeu 200 ao Save, mas a página não foi para \/shared\/info\/1108882947/);
     assert(!erro.message.includes(SENHA));
+    return true;
+  });
+
+  const semPrint = umaPagina({ telaDepoisFalha: true });
+  const avisos = [];
+  assert.strictEqual((await enviarAoAnkiWeb({ ...pedido, ensaio: false, lancar: semPrint.lancar, avisar: linha => avisos.push(linha) })).enviado, true, 'um print que falha não derruba um envio que deu certo');
+  assert(avisos.some(linha => /não deu para guardar o print depois do Save/.test(linha)), 'o print que falha vira um aviso');
+  const recusaSemPrint = umaPagina({ telaDepoisFalha: true, respostas: [{ ...RESPOSTA_DO_SAVE, status: 413, texto: 'Versão repetida' }] });
+  await assert.rejects(enviarAoAnkiWeb({ ...pedido, ensaio: false, lancar: recusaSemPrint.lancar }), erro => {
+    assert.match(erro.message, /recusou o envio \(HTTP 413\): Versão repetida/, 'o print que falha não troca o erro do Save');
     return true;
   });
 
