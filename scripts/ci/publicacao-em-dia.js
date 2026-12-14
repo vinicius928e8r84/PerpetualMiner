@@ -11,6 +11,9 @@ const { ARQUIVO_DAS_REGRAS, impressaoDoTexto } = require('./regras-do-firestore.
 const { TITULO_DA_ISSUE, ROTULO_DA_ISSUE, emDia, pendente, desconhecido, avaliarTodos, textoDoResumo, corpoDaIssue, resumirExecucoes } = require('./publicacao-decisao.js');
 const { enderecoDoWorker } = require('./publicar-o-relato.js');
 const { camposQueDiferemNaPagina, ARQUIVO_DOS_CAMPOS, ARQUIVO_DA_DESCRICAO } = require('./ankiweb-pagina.js');
+const { coletarFicha, REFAZER: REFAZER_A_FICHA } = require('./ficha-da-loja-em-dia.js');
+const { fichaDoRepositorio } = require('../ficha-da-loja/ficha.js');
+const { lerFichaPublica } = require('../ficha-da-loja/ficha-publica.js');
 
 const RAIZ = path.resolve(__dirname, '..', '..');
 const NOMES = { ankiweb: 'Conexão com o Anki no AnkiWeb', relato: 'Servidor de relatos', loja: 'Extensão na Chrome Web Store', landing: 'Landing perpetualminer.com', firestore: 'Regras do Firestore' };
@@ -165,11 +168,12 @@ async function coletarFirestore(ambiente) {
   return pendente(nome, onde, menor(pendentes.map(commit => commit.quando)), aFazer);
 }
 
-const COLETORES = { ankiweb: coletarAnkiWeb, relato: coletarRelato, loja: coletarLoja, landing: coletarLanding, firestore: coletarFirestore };
+const COLETORES = { ankiweb: coletarAnkiWeb, relato: coletarRelato, loja: coletarLoja, landing: coletarLanding, firestore: coletarFirestore, ficha: coletarFicha };
 
 function comoRefazer(chave, repositorio) {
   const workflow = WORKFLOWS_DE_PUBLICACAO[chave];
-  return workflow ? `\`gh workflow run ${workflow} --ref main --repo ${repositorio}\`` : REFAZER_A_LANDING;
+  if (workflow) return `\`gh workflow run ${workflow} --ref main --repo ${repositorio}\``;
+  return chave === 'ficha' ? REFAZER_A_FICHA : REFAZER_A_LANDING;
 }
 
 async function execucoesDoWorkflow(ambiente, workflow, desde) {
@@ -260,6 +264,8 @@ if (require.main === module) {
     versaoDaLanding: () => versaoDaLanding(ENDERECO_DA_LANDING),
     enderecoDaLanding: ENDERECO_DA_LANDING,
     regrasNoAr: process.env.REGRAS_DO_FIRESTORE_NO_AR ?? '',
+    fichaPublica: () => lerFichaPublica(),
+    fichaDoRepositorio: () => fichaDoRepositorio(RAIZ),
     execucoes: execucoesDaGh(process.env.GITHUB_REPOSITORY),
     repositorio: process.env.GITHUB_REPOSITORY,
     agora: () => Date.now(),

@@ -1,0 +1,11 @@
+O PerpetualMiner transforma o que você assiste e lê em material de estudo de idiomas.
+
+• Minere a legenda de um vídeo com um atalho (padrão: Alt+S) ou selecione qualquer trecho de texto na página e minere a seleção. A frase é guardada com o nome do vídeo ou da página e o dia.
+• O painel de estudos reúne todas as frases, com busca, filtros por idioma e por fonte, e a lista do dia.
+• Minerar de uma foto: fotografe uma página de livro com trechos marcados e a extensão lê só os trechos marcados, usando o Gemini com a sua própria chave de API.
+• Mineração automática (desligada até você ligar): a extensão minera sozinha as linhas de legenda de um idioma enquanto o vídeo roda, até um limite diário que você define.
+• Envio ao Anki: com a Conexão com o Anki, um programa que roda no seu computador, as frases viram cartões do Anki.
+• Conta opcional: entre com o Google para sincronizar as frases entre computadores.
+• Idiomas: inglês e russo.
+
+Suas frases ficam no seu navegador. Se você entrar com o Google, elas também são sincronizadas com a sua conta na nuvem (Firebase/Firestore). O PerpetualMiner não tem servidor próprio nem análise de uso.

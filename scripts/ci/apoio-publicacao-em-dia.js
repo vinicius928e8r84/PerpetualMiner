@@ -29,7 +29,15 @@ function repositorio() {
 
 const SEM_EXECUCOES = () => [];
 
-function ambienteDe(repo, { versaoNoAnkiWeb = '0.4.58', publicadoNoRelato = { commit: null }, publicadoNaLanding, regrasNoAr, textoDoAnkiWeb = [], execucoes = SEM_EXECUCOES, issue = {} } = {}) {
+const FICHA_DO_REPOSITORIO = {
+  descricao: 'Descrição da loja.',
+  resumo: 'Resumo da loja.',
+  politica: 'https://exemplo.test/privacidade/',
+  imagens: { icone: [{}], capturas: [{}, {}], promoPequena: [{}], promoGrande: [{}] },
+};
+const FICHA_PUBLICA = { descricao: 'Descrição da loja.', resumo: 'Resumo da loja.', politica: 'https://exemplo.test/privacidade/', capturas: 2, icone: true, promoPequena: true, promoGrande: true };
+
+function ambienteDe(repo, { versaoNoAnkiWeb = '0.4.58', publicadoNoRelato = { commit: null }, publicadoNaLanding, regrasNoAr, textoDoAnkiWeb = [], fichaPublica = FICHA_PUBLICA, execucoes = SEM_EXECUCOES, issue = {} } = {}) {
   return {
     git: (...args) => repo.git(...args),
     gitOk: (...args) => spawnSync('git', ['-C', repo.pasta, ...args]).status === 0,
@@ -51,6 +59,11 @@ function ambienteDe(repo, { versaoNoAnkiWeb = '0.4.58', publicadoNoRelato = { co
       return publicadoNaLanding ?? { commit: repo.git('rev-parse', 'HEAD') };
     },
     enderecoDaLanding: 'https://landing.exemplo',
+    fichaPublica: async () => {
+      if (fichaPublica instanceof Error) throw fichaPublica;
+      return fichaPublica;
+    },
+    fichaDoRepositorio: () => FICHA_DO_REPOSITORIO,
     regrasNoAr: regrasNoAr ?? impressaoDoTexto(repo.git('show', 'HEAD:docs/seguranca/firestore.rules')),
     execucoes: async workflow => execucoes(workflow),
     repositorio: 'dono/repo',
@@ -89,4 +102,4 @@ function repositorioComTudoAtrasado() {
 
 const REGRAS_ANTIGAS_NO_AR = impressaoDoTexto('regra a\n');
 
-module.exports = { REGRAS_ANTIGAS_NO_AR, impressaoDoTexto, HORA, AGORA, horasAtras, repositorio, ambienteDe, config, item, LISTA_DA_LANDING, BASE, repositorioEmDia, repositorioComTudoAtrasado };
+module.exports = { FICHA_PUBLICA, FICHA_DO_REPOSITORIO, REGRAS_ANTIGAS_NO_AR, impressaoDoTexto, HORA, AGORA, horasAtras, repositorio, ambienteDe, config, item, LISTA_DA_LANDING, BASE, repositorioEmDia, repositorioComTudoAtrasado };
