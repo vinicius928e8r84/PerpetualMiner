@@ -172,7 +172,8 @@ function paginaFalsa(registro, { campos, semArquivo, loginRecusado, respostas, e
       return { ...botao, async click() { registro.cliques.push(`botao:${name}${exact ? ':exato' : ''}`); registro.clicouNoSave = true; } };
     },
     url: () => (registro.clicouNoSave ? enderecoDepoisDoSave : 'https://ankiweb.net/'),
-    waitForResponse(predicado) {
+    waitForResponse(predicado, opcoes) {
+      registro.esperaPelaResposta = opcoes && opcoes.timeout;
       return new Promise((resolver, rejeitar) => setTimeout(() => {
         const achada = registro.clicouNoSave && respostas.map(r => ({ url: () => r.url, status: () => r.status, request: () => ({ method: () => r.metodo }), text: async () => (typeof r.texto === 'function' ? r.texto() : r.texto || '') })).find(predicado);
         if (!achada) return rejeitar(new Error(`Timeout esperando a resposta com ${SENHA}`));
@@ -187,7 +188,8 @@ function paginaFalsa(registro, { campos, semArquivo, loginRecusado, respostas, e
     },
     getByLabel: doCampo,
     locator: seletor => localizador(seletor),
-    async waitForURL(predicado) {
+    async waitForURL(predicado, opcoes) {
+      if (registro.clicouNoSave) registro.esperaPelaPagina = opcoes && opcoes.timeout;
       if (loginRecusado) throw new Error(`Timeout com ${USUARIO}`);
       if (!predicado(registro.clicouNoSave ? enderecoDepoisDoSave : 'https://ankiweb.net/')) throw new Error(`Timeout com ${SENHA}`);
     },
@@ -245,6 +247,8 @@ async function saveDoAnkiWeb() {
   assert.deepStrictEqual(real.registro.cliques, ['botao:Log In', 'botao:Save:exato'], 'o envio real clica no botão exatamente Save');
   assert.strictEqual(real.registro.respostaConsumida, true, 'só termina depois de ver a resposta do POST /svc/shared/upload-addon');
   assert.strictEqual(real.registro.respostaEntregueComNavegadorAberto, true, 'o navegador segue aberto até a resposta chegar');
+  assert.strictEqual(real.registro.esperaPelaResposta, 45000, 'espera a resposta do Save por 45 s: o Save sobe o pacote inteiro, e uma espera curta daria falha onde o envio deu certo');
+  assert.strictEqual(real.registro.esperaPelaPagina, 45000, 'espera a página de informações por 45 s depois do 200');
   assert.strictEqual(real.registro.telasDepois.length, 1, 'guarda um print depois do Save');
   assert.strictEqual(real.registro.telasDepois[0].path, '/tmp/tela-depois.png');
   assert.strictEqual(real.registro.telasDepois[0].mask.length, 2, 'o print de depois sai sem o campo de senha e sem a barra da conta');
