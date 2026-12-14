@@ -114,6 +114,10 @@ async function falhaDepoisDoEnvioAchaOCaminhoNaExecucaoSeguinte() {
 }
 
 async function principal() {
+  const vigia = setTimeout(() => {
+    console.error('publicar-no-ankiweb: o teste travou esperando uma resposta que nunca chega');
+    process.exit(1);
+  }, 60000);
   await versaoIgualSoGuardaOArquivoDoAnkiWeb();
   await semSegredoFalhaAntesDeTudo();
   await pontaQueNaoEVerdeNaoEnvia();
@@ -124,6 +128,7 @@ async function principal() {
   assert.strictEqual(esconder(`erro com ${USUARIO} e ${SENHA}`, [USUARIO, SENHA, undefined, '']), 'erro com *** e ***');
   await navegadorComFalso();
   await saveDoAnkiWeb();
+  clearTimeout(vigia);
   console.log('publicar-no-ankiweb: ok');
 }
 
@@ -152,7 +157,7 @@ function localizadorFalso(registro, nome, { semArquivo = false, quantos = 1, val
 const RESPOSTA_DO_SAVE = { url: 'https://ankiweb.net/svc/shared/upload-addon', metodo: 'POST', status: 200 };
 const PAGINA_DEPOIS_DO_SAVE = 'https://ankiweb.net/shared/info/1108882947?cb=123';
 
-function paginaFalsa(registro, { campos, semArquivo, loginRecusado, avisoDeErro, respostas, enderecoDepoisDoSave, fechado }) {
+function paginaFalsa(registro, { campos, semArquivo, loginRecusado, respostas, enderecoDepoisDoSave, fechado }) {
   const localizador = (nome, extra) => localizadorFalso(registro, nome, { semArquivo, ...extra });
   const doCampo = rotulo => {
     const achado = Object.entries(campos).find(([chave]) => rotulo.test(chave));
@@ -169,7 +174,7 @@ function paginaFalsa(registro, { campos, semArquivo, loginRecusado, avisoDeErro,
     url: () => (registro.clicouNoSave ? enderecoDepoisDoSave : 'https://ankiweb.net/'),
     waitForResponse(predicado) {
       return new Promise((resolver, rejeitar) => setTimeout(() => {
-        const achada = registro.clicouNoSave && respostas.map(r => ({ url: () => r.url, status: () => r.status, request: () => ({ method: () => r.metodo }) })).find(predicado);
+        const achada = registro.clicouNoSave && respostas.map(r => ({ url: () => r.url, status: () => r.status, request: () => ({ method: () => r.metodo }), text: async () => (typeof r.texto === 'function' ? r.texto() : r.texto || '') })).find(predicado);
         if (!achada) return rejeitar(new Error(`Timeout esperando a resposta com ${SENHA}`));
         registro.respostaEntregueComNavegadorAberto = !fechado.sim;
         registro.respostaConsumida = true;
@@ -178,7 +183,7 @@ function paginaFalsa(registro, { campos, semArquivo, loginRecusado, avisoDeErro,
     },
     async screenshot(opcoes) { registro.telasDepois.push(opcoes); },
     getByLabel: doCampo,
-    locator: seletor => (/alert/.test(seletor) ? localizador('erro', { quantos: avisoDeErro ? 1 : 0, texto: avisoDeErro }) : localizador(seletor)),
+    locator: seletor => localizador(seletor),
     async waitForURL(predicado) {
       if (loginRecusado) throw new Error(`Timeout com ${USUARIO}`);
       if (!predicado(registro.clicouNoSave ? enderecoDepoisDoSave : 'https://ankiweb.net/')) throw new Error(`Timeout com ${SENHA}`);
@@ -187,10 +192,10 @@ function paginaFalsa(registro, { campos, semArquivo, loginRecusado, avisoDeErro,
   };
 }
 
-function umaPagina({ campos = {}, semArquivo = false, loginRecusado = false, avisoDeErro = null, respostas = [RESPOSTA_DO_SAVE], enderecoDepoisDoSave = PAGINA_DEPOIS_DO_SAVE } = {}) {
+function umaPagina({ campos = {}, semArquivo = false, loginRecusado = false, respostas = [RESPOSTA_DO_SAVE], enderecoDepoisDoSave = PAGINA_DEPOIS_DO_SAVE } = {}) {
   const registro = { goto: [], preenchidos: [], arquivos: [], cliques: [], telas: [], telasDepois: [], clicouNoSave: false, respostaConsumida: false, respostaEntregueComNavegadorAberto: null };
   const fechado = { sim: false };
-  const pagina = paginaFalsa(registro, { campos, semArquivo, loginRecusado, avisoDeErro, respostas, enderecoDepoisDoSave, fechado });
+  const pagina = paginaFalsa(registro, { campos, semArquivo, loginRecusado, respostas, enderecoDepoisDoSave, fechado });
   const lancar = async () => ({ newContext: async () => ({ newPage: async () => pagina }), close: async () => { fechado.sim = true; } });
   return { registro, lancar, fechado };
 }
@@ -249,12 +254,14 @@ async function saveDoAnkiWeb() {
   const outraRota = umaPagina({ respostas: [{ ...RESPOSTA_DO_SAVE, url: 'https://ankiweb.net/svc/shared/outra-coisa' }, { ...RESPOSTA_DO_SAVE, metodo: 'GET' }] });
   await assert.rejects(enviarAoAnkiWeb({ ...pedido, ensaio: false, lancar: outraRota.lancar }), /não respondeu ao Save/, 'só vale o POST de /svc/shared/upload-addon');
 
-  const recusa = umaPagina({ respostas: [{ ...RESPOSTA_DO_SAVE, status: 413 }], avisoDeErro: `Versão repetida ${SENHA}` });
-  await assert.rejects(enviarAoAnkiWeb({ ...pedido, ensaio: false, lancar: recusa.lancar }), erro => /recusou o envio \(HTTP 413\): Versão repetida \*\*\*/.test(erro.message));
+  const recusa = umaPagina({ respostas: [{ ...RESPOSTA_DO_SAVE, status: 413, texto: `Versão repetida ${SENHA}` }] });
+  await assert.rejects(enviarAoAnkiWeb({ ...pedido, ensaio: false, lancar: recusa.lancar }), erro => /recusou o envio \(HTTP 413\): Versão repetida \*\*\*/.test(erro.message), 'o motivo é o corpo da resposta, que é o texto que o AnkiWeb põe no alert()');
   assert.strictEqual(recusa.registro.telasDepois.length, 1, 'também guarda o print quando o envio falha');
   assert(recusa.fechado.sim);
+  const corpoQueNaoChega = umaPagina({ respostas: [{ ...RESPOSTA_DO_SAVE, status: 403, texto: () => new Promise(() => {}) }] });
+  await assert.rejects(enviarAoAnkiWeb({ ...pedido, ensaio: false, lancar: corpoQueNaoChega.lancar }), /recusou o envio \(HTTP 403\)$/, 'o 403 leva a página ao login e o corpo da resposta nunca chega: a recusa sai sem o motivo, em vez de esperar sem fim');
   for (const status of [400, 403, 500]) {
-    await assert.rejects(enviarAoAnkiWeb({ ...pedido, ensaio: false, lancar: umaPagina({ respostas: [{ ...RESPOSTA_DO_SAVE, status }] }).lancar }), new RegExp(`recusou o envio \\(HTTP ${status}\\)`));
+    await assert.rejects(enviarAoAnkiWeb({ ...pedido, ensaio: false, lancar: umaPagina({ respostas: [{ ...RESPOSTA_DO_SAVE, status }] }).lancar }), new RegExp(`recusou o envio \\(HTTP ${status}\\)$`), "sem corpo na resposta, sem detalhe");
   }
 
   const semNavegar = umaPagina({ enderecoDepoisDoSave: 'https://ankiweb.net/shared/upload?id=1108882947' });

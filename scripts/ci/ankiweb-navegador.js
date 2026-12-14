@@ -11,6 +11,7 @@ const ENDERECO_DO_ENVIO = `${ANKIWEB}/svc/shared/upload-addon`;
 const PAGINA_DE_INFORMACOES = `/shared/info/${CODIGO_DO_COMPLEMENTO}`;
 const PAGINA_DOS_COMPLEMENTOS = `${ANKIWEB}/shared/addons/`;
 const ESPERA_EM_MS = 45000;
+const ESPERA_DO_CORPO_EM_MS = 3000;
 const RAIZ = path.resolve(__dirname, '..', '..');
 
 const CAMPOS_DA_PAGINA = [
@@ -82,6 +83,16 @@ async function guardarATelaDepoisDoSave(pagina, destino, avisar) {
     avisar(`não deu para guardar o print depois do Save: ${erro.message}`);
   }
 }
+async function motivoDaRecusa(resposta) {
+  let relogio;
+  const semCorpo = new Promise(resolver => { relogio = setTimeout(() => resolver(''), ESPERA_DO_CORPO_EM_MS); });
+  try {
+    return await Promise.race([resposta.text().catch(() => ''), semCorpo]);
+  } finally {
+    clearTimeout(relogio);
+  }
+}
+
 async function esperarOSave(pagina) {
   const resposta = pagina.waitForResponse(
     r => r.url().startsWith(ENDERECO_DO_ENVIO) && r.request().method() === 'POST',
@@ -91,8 +102,8 @@ async function esperarOSave(pagina) {
   });
   const [resultado] = await Promise.all([resposta, pagina.getByRole('button', { name: 'Save', exact: true }).click()]);
   if (resultado.status() !== 200) {
-    const erro = pagina.locator('.alert-danger, [role=alert]').first();
-    const detalhe = (await erro.count()) ? `: ${(await erro.innerText()).trim().slice(0, 300)}` : '';
+    const motivo = (await motivoDaRecusa(resultado)).trim().slice(0, 300);
+    const detalhe = motivo ? `: ${motivo}` : '';
     throw new Error(`o AnkiWeb recusou o envio (HTTP ${resultado.status()})${detalhe}`);
   }
   try {
