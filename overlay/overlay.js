@@ -177,8 +177,11 @@
     else botao.removeAttribute('aria-hidden');
   }
 
+  const extensaoViva = () => Boolean(chrome.runtime?.id);
+
   function mostrarBotao(container) {
     if (host && host.parentNode === container) return;
+    if (!extensaoViva()) return;
     posicionar(container);
   }
 
