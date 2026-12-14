@@ -25,6 +25,17 @@ async function aLandingSoContaOsArquivosDela() {
   assert.match(item(emDiaAgora, 'Landing').detalhe, new RegExp(depoisDe.slice(0, 7)));
 }
 
+async function soMudarAListaDaLandingDeixaAtrasada() {
+  const repo = repositorio();
+  repo.commitar(BASE, 200, 'base');
+  const noAr = repo.git('rev-parse', 'HEAD');
+  const aLanding = () => conferir(ambienteDe(repo, { publicadoNaLanding: { commit: noAr } })).then(resultado => item(resultado, 'Landing'));
+  assert.strictEqual((await aLanding()).estado, 'em-dia', 'a landing começa em dia');
+  repo.commitar({ 'scripts/site/arvore-da-landing.txt': `${LISTA_DA_LANDING}main scripts/site/index.html index.html\n` }, 60, 'só a lista ganha uma linha');
+  const soPelaLista = await aLanding();
+  assert(soPelaLista.atrasado && Math.abs(soPelaLista.horas - 60) < 0.1, 'só a lista mudou e a landing no ar foi montada pela antiga: está atrasada desde esse commit');
+}
+
 async function aLandingSemVersaoNoArNaoEstaEmDia() {
   const { repo, enviada } = repositorioEmDia();
   const semArquivo = item(await conferir(ambienteDe(repo, { publicadoNoRelato: { commit: enviada }, publicadoNaLanding: { commit: null } })), 'Landing');
@@ -100,6 +111,7 @@ async function oQueNaoDeuParaConferirDizOComandoParaConferirDeNovo() {
 
 async function principal() {
   await aLandingSoContaOsArquivosDela();
+  await soMudarAListaDaLandingDeixaAtrasada();
   await aLandingSemVersaoNoArNaoEstaEmDia();
   asExecucoesDoWorkflowEntramNaConta();
   await aIssueDizOQueEstaAtrasDesdeQuandoOLinkEOComando();
