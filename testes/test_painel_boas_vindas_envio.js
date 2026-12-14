@@ -277,6 +277,7 @@ async function cadaFimSemSucessoTemOSeuMotivo() {
   const casos = [
     [{ estado: ESTADO.DESCONHECIDO }, {}, faladaDe('ONB-23.motivoConexao', TENTAR)],
     [{ estado: ESTADO.NAO_CONCLUIDO }, { lastError: 'openai_key_missing' }, faladaDe('ONB-23.motivoSemChave', TENTAR, TROCAR)],
+    [{ estado: ESTADO.NAO_CONCLUIDO }, { lastError: 'openai_rate_limited' }, faladaDe('ONB-23.motivoOpenAI', TENTAR)],
     [{ estado: ESTADO.EM_PARTE }, { lastError: 'inventado' }, faladaDe('ONB-23.motivoOutro', TENTAR, TROCAR)],
     [{ estado: ESTADO.NAO_CONCLUIDO }, { lastError: 'cards_failed', cards: { a: { status: 'failed', error: 'anki_write_failed' } } }, faladaDe('ONB-23.motivoAnki', TENTAR)],
     [{ estado: ESTADO.NAO_CONCLUIDO }, { lastError: 'cards_failed', cards: { a: { status: 'failed' }, b: { status: 'done', error: 'x' } } }, faladaDe('ONB-23.motivoOutro', TENTAR, TROCAR)],

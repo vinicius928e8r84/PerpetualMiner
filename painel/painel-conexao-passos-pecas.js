@@ -125,7 +125,7 @@
 
   function montarOAnkiFechado() {
     const bloco = elemento('div', 'pc-fechado',
-      elemento('p', 'bv-texto', textoDaVoz('ONB-16.soComOAnkiAberto')), raiz.AbrirOAnki.montarBotao());
+      elemento('p', 'pc-fechado__texto', textoDaVoz('ONB-16.soComOAnkiAberto')), raiz.AbrirOAnki.montarBotao());
     bloco.hidden = true;
     return { bloco };
   }

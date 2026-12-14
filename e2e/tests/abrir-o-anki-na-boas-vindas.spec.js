@@ -39,6 +39,17 @@ test('quem nunca conectou, com a Conexão desligada, não vê Abrir o Anki (o ab
 test.describe('com a permissão do abridor', () => {
   test.use({ permissaoDoAbridor: true });
 
+  test('quem nunca conectou, na falha do primeiro Envio com a Conexão desligada, não vê Abrir o Anki', async ({ page, extensao, fakes }) => {
+    fakes.anki.desligar();
+    await abrirOEnvio(page, extensao, { pm_anki_ja_conectou: null });
+
+    const falha = passo(page).getByRole('alert');
+    await expect(falha).toContainText('Este cartão não foi');
+    await expect(falha.getByRole('button')).toHaveText(['Tentar de novo', 'Reportar']);
+    await expect(abrirOAnki(page)).toHaveCount(0);
+    await estadoFinal(extensao, { pm_anki_ja_conectou: null, pm_boas_vindas: { primeiroEnvio: { corpo: { lang: 'en' } } } });
+  });
+
   test('quem já conectou e está com o Anki fechado: a falha tem Abrir o Anki, e quando a Conexão responde o Envio recomeça sozinho', async ({ page, extensao, fakes }) => {
     fakes.anki.desligar();
     await abrirOEnvio(page, extensao, { pm_anki_ja_conectou: true });
@@ -81,6 +92,28 @@ test.describe('no passo Reiniciar o Anki, com a permissão dada', () => {
     await expect.poll(() => aberturas(fakes).length).toBe(1);
     fakes.anki.ligar();
     await expect(page.locator('#bv4-passo-titulo')).toHaveText('Abrir o Anki sozinho');
+    await expect(abrirOAnki(page)).toBeHidden();
+    await estadoFinal(extensao, { pm_anki_ja_conectou: true });
+  });
+
+  test('o Anki que fecha depois de achado (#1062): o passo volta a Reiniciar o Anki e oferece Abrir o Anki', async ({ page, extensao, fakes, relogioParado }) => {
+    await extensao.gravarStorage({ pm_anki_ja_conectou: true });
+    const relogio = await relogioParado({ em: new Date('2026-09-18T12:00:00') });
+    await page.goto(extensao.url('painel.html#boas-vindas/anki'));
+    await expect(page.locator('#bv4-status')).toHaveText(/^Achei o Anki/);
+    await expect(abrirOAnki(page)).toBeHidden();
+
+    fakes.anki.desligar();
+    await relogio.avancar(15_000);
+    await expect(page.locator('#bv4-status')).toHaveText('Conexão com o Anki: desligada');
+    await expect(page.locator('#bv4-passo-titulo')).toHaveText('Reiniciar o Anki');
+    await expect(abrirOAnki(page)).toBeVisible();
+
+    await abrirOAnki(page).click();
+    await expect.poll(() => aberturas(fakes).length).toBe(1);
+    fakes.anki.ligar();
+    await relogio.avancar(15_000);
+    await expect(page.locator('#bv4-status')).toHaveText(/^Achei o Anki/);
     await expect(abrirOAnki(page)).toBeHidden();
     await estadoFinal(extensao, { pm_anki_ja_conectou: true });
   });

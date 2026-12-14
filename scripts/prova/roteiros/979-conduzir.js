@@ -250,11 +250,11 @@ async function boasVindasPasso9({ page, id, sw, worker, aConexao }) {
   await page.goto(`chrome-extension://${id}/painel/painel.html#boas-vindas/envio`);
   const falha = page.locator('.bv-envio').getByRole('alert').filter({ hasText: 'Este cartão não foi' });
   await falha.waitFor({ timeout: 60_000 });
-  assert.deepStrictEqual(await nomesDosBotoes(falha), ['Tentar de novo', 'Reportar']);
+  assert.deepStrictEqual(await nomesDosBotoes(falha), ['Tentar de novo', 'Abrir o Anki', 'Reportar']);
   await page.screenshot({ path: evidencia('boas-vindas-passo-9-falhou.png') });
   const corpo = await oReportarEnvia(page, worker, falha, 'boas-vindas-passo-9-falhou');
   assert.deepStrictEqual([corpo.publico.tela, corpo.publico.por, corpo.publico.codigo, corpo.publico.boasVindas.estadoDoPasso], ['boas-vindas/passo-9', 'aviso-de-erro', 'ONB-23', 'falhou']);
-  passo('Boas-vindas, passo 9, com a Conexão desligada: "Este cartão não foi" tem Tentar de novo e Reportar; o relato diz boas-vindas/passo-9, aviso-de-erro, ONB-23 e falhou');
+  passo('Boas-vindas, passo 9, com a Conexão desligada: "Este cartão não foi" tem Tentar de novo, Abrir o Anki e Reportar; o relato diz boas-vindas/passo-9, aviso-de-erro, ONB-23 e falhou');
 }
 
 async function conduzir() {
