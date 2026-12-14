@@ -33,7 +33,7 @@ test.describe('com a permissão do abridor', () => {
 
     await expect.poll(() => acoesDoAbridor(fakes)).toEqual(['consertar', 'abrir']);
     fakes.anki.ligar();
-    await expect(faixa(page)).toHaveCount(0, { timeout: 10_000 });
+    await expect(faixa(page)).toHaveCount(0);
     await expect(continuar(page)).toBeVisible();
     expect(fakes.chatgpt.abertas).toHaveLength(0);
 
