@@ -47,6 +47,7 @@ A regra `indice-de-arquivos` exige uma linha, aqui ou em [testes-e-ferramentas.m
 | `lib/historico.js` | The one owner of the writes of `frases`, under the `pm-historico` Web Lock. |
 | `lib/apagar-frases-pendente.js`, `lib/envio-gravado.js` | A pending Apagar tudo that resends itself; the writer of `pm_envio`. |
 | `lib/pedido-ao-anki.js` | The only way the extension asks the Conexão com o Anki: one builder per request. |
+| `lib/voz-do-google.js` | `VozDoGoogle.falar`: the extension asks Google's speech service directly (same service and accent rule as the Conexão's `voz.py`, one piece of up to 100 letters). The level quiz of the Boas-vindas uses it when the Conexão cannot answer (off, old or not paired), so the question is spoken without the Anki. |
 | `lib/pareamento.js` | This browser's Pareamento with the Conexão: the credential, the proof and the signatures. |
 | `lib/abridor.js` | The Conexão's opener seen from the extension (Native Messaging). |
 | `lib/abrir-o-anki.js` | Opening the Anki on the person's click, and the opener's own repair. |

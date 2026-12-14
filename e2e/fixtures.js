@@ -10,6 +10,7 @@ const { criarFakeAbridor } = require('./fakes/abridor');
 const { criarFakeAnki } = require('./fakes/anki');
 const { criarFakeGemini } = require('./fakes/gemini');
 const { criarFakeGoogle } = require('./fakes/google');
+const { criarFakeVozDoGoogle } = require('./fakes/voz-do-google');
 const { criarFakeRelatos } = require('./fakes/relatos');
 const { subirServidorDoLogin } = require('./fakes/login-google');
 const { subirPortaDaConexaoDeTeste, regrasQueTiramAPortaDoComputador } = require('./fakes/porta-da-conexao');
@@ -241,7 +242,7 @@ const test = base.extend({
     const anki = criarFakeAnki(), google = criarFakeGoogle();
     const abridor = criarFakeAbridor();
     anki.sincronizarCom(google);
-    await use({ anki, gemini: criarFakeGemini(), google, abridor, chatgpt: anki.chatgpt, relatos: criarFakeRelatos() });
+    await use({ anki, gemini: criarFakeGemini(), google, abridor, chatgpt: anki.chatgpt, relatos: criarFakeRelatos(), vozDoGoogle: criarFakeVozDoGoogle() });
     abridor.limpar();
   },
 
