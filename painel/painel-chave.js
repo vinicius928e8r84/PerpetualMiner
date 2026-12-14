@@ -41,7 +41,7 @@
   }
 
   function montar(corpo, { prefixo }) {
-    const lugar = { corpo, prefixo, trocando: false };
+    const lugar = { corpo, prefixo, trocando: false, conferindo: false };
     lugares.push(lugar);
     if (estado.chave !== null) desenhar(lugar);
     return lugar;
@@ -89,10 +89,11 @@
     campo.placeholder = textoDaVoz('CFG-15.campo');
     campo.setAttribute('aria-label', textoDaVoz('CFG-15.titulo'));
 
-    const erro = elemento('p', 'veio-campo-erro', textoDaVoz('CFG-16.vazia'));
+    const erro = elemento('p', 'veio-campo-erro');
     erro.id = idDe(lugar, 'erro');
+    erro.setAttribute('role', 'alert');
     erro.hidden = true;
-    campo.addEventListener('input', () => marcarVazia(campo, erro, false));
+    campo.addEventListener('input', () => marcarErro(campo, erro, ''));
 
     const salvar = elemento('button', `veio-botao veio-botao--${estado.chave ? 'secundario' : 'primario'}`,
       textoDaVoz('CFG-15.salvar'));
@@ -111,7 +112,7 @@
     formulario.noValidate = true;
     formulario.addEventListener('submit', evento => {
       evento.preventDefault();
-      salvarChave(lugar, campo, erro);
+      salvarChave(lugar, { campo, erro, salvar });
     });
 
     const partes = [formulario];
@@ -119,9 +120,10 @@
     return partes;
   }
 
-  function marcarVazia(campo, aviso, vazia) {
-    aviso.hidden = !vazia;
-    if (vazia) {
+  function marcarErro(campo, aviso, texto) {
+    aviso.hidden = !texto;
+    aviso.textContent = texto;
+    if (texto) {
       campo.setAttribute('aria-invalid', 'true');
       campo.setAttribute('aria-describedby', aviso.id);
     } else {
@@ -130,13 +132,12 @@
     }
   }
 
-  function salvarChave(lugar, campo, erro) {
-    const chave = campo.value.trim();
-    if (!chave) {
-      marcarVazia(campo, erro, true);
-      campo.focus();
-      return;
-    }
+  const TEXTO_DO_VEREDITO = {
+    [raiz.ConferenciaDaChaveDoGemini.VEREDITO.RECUSADA]: 'CFG-16.recusada',
+    [raiz.ConferenciaDaChaveDoGemini.VEREDITO.SEM_RESPOSTA]: 'CFG-16.semResposta',
+  };
+
+  function guardarAChave(lugar, chave) {
     chrome.storage.local.set({ geminiApiKey: chave }, () => {
       estado.chave = chave;
       lugar.trocando = false;
@@ -144,6 +145,31 @@
       porId(idDe(lugar, 'trocar')).focus();
       mostrarToastDeSucesso(textoDaVoz('CFG-16.salva'));
     });
+  }
+
+  function mostrarOConferindo(salvar, conferindo) {
+    salvar.textContent = textoDaVoz(conferindo ? 'CFG-16.conferindo' : 'CFG-15.salvar');
+    if (conferindo) salvar.setAttribute('aria-disabled', 'true');
+    else salvar.removeAttribute('aria-disabled');
+  }
+
+  async function salvarChave(lugar, { campo, erro, salvar }) {
+    if (lugar.conferindo) return;
+    const chave = campo.value.trim();
+    if (!chave) {
+      marcarErro(campo, erro, textoDaVoz('CFG-16.vazia'));
+      campo.focus();
+      return;
+    }
+    lugar.conferindo = true;
+    marcarErro(campo, erro, '');
+    mostrarOConferindo(salvar, true);
+    const veredito = await raiz.ConferenciaDaChaveDoGemini.conferir(chave);
+    lugar.conferindo = false;
+    mostrarOConferindo(salvar, false);
+    if (veredito === raiz.ConferenciaDaChaveDoGemini.VEREDITO.VALIDA) return guardarAChave(lugar, chave);
+    marcarErro(campo, erro, textoDaVoz(TEXTO_DO_VEREDITO[veredito]));
+    campo.focus();
   }
 
   function botao(variante, rotulo, aoUsar) {
