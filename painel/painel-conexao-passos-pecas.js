@@ -123,6 +123,13 @@
     return { bloco: elemento('div', 'bv-conexao', status, tentar), status, ponto, texto, tentar };
   }
 
+  function montarOAnkiFechado() {
+    const bloco = elemento('div', 'pc-fechado',
+      elemento('p', 'pc-fechado__texto', textoDaVoz('ONB-16.soComOAnkiAberto')), raiz.AbrirOAnki.montarBotao());
+    bloco.hidden = true;
+    return { bloco };
+  }
+
   function botaoDoAbridor(id, classe, rotulo, aoApertar) {
     const novo = botao(`veio-botao ${classe} veio-botao--compacto`, id, rotulo);
     novo.addEventListener('click', () => { if (novo.getAttribute('aria-disabled') !== 'true') aoApertar(); });
@@ -168,6 +175,6 @@
   }
 
   raiz.PecasDosPassos = Object.freeze({
-    montarALista, montarOTitulo, montarOAnki, montarOArquivo, montarAConexao, montarOAbridor, montarSemResposta, montarANavegacao,
+    montarALista, montarOTitulo, montarOAnki, montarOArquivo, montarAConexao, montarOAnkiFechado, montarOAbridor, montarSemResposta, montarANavegacao,
   });
 })(globalThis.PerpetualMiner = globalThis.PerpetualMiner || {});

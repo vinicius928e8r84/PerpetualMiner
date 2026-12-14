@@ -89,7 +89,17 @@ async function oSegundoConsertoSoValeSeMudouAlgo() {
   }
 }
 
+async function soRetomaOQueFezAConexaoResponder() {
+  const { AbrirOAnki } = carregar({});
+  const { DESFECHO, conexaoRespondeu } = AbrirOAnki;
+  const respondem = [DESFECHO.ABERTO, DESFECHO.RESPONDEU, DESFECHO.REINICIADO, DESFECHO.LIGADO];
+  for (const desfecho of Object.values(DESFECHO)) {
+    assert.strictEqual(conexaoRespondeu({ desfecho }), respondem.includes(desfecho), desfecho);
+  }
+}
+
 const CASOS = [
+  soRetomaOQueFezAConexaoResponder,
   oAnkiFechadoAbreEEspera,
   oAbridorQueNaoAbreDizOQueAconteceu,
   oAnkiTravadoReiniciaEEsperaAConexao,

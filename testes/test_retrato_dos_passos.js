@@ -11,7 +11,7 @@ require('../painel/painel-anki-primeira-conexao-estado.js');
 require('../painel/painel-conexao-passos-estado.js');
 delete globalThis.chrome;
 const { RetratoDosPassos, ConexaoAnki, Configuracao, ConversaComOAbridor } = globalThis.PerpetualMiner;
-const { PASSO, PASSOS, SEM_RESPOSTA_MS, cartaoAberto, marcasDosPassos, statusDaConexao, abridorNoCard, espera } = RetratoDosPassos;
+const { PASSO, PASSOS, SEM_RESPOSTA_MS, cartaoAberto, marcasDosPassos, statusDaConexao, abrirOAnkiNoCard, abridorNoCard, espera } = RetratoDosPassos;
 const { LIGADA, CONECTANDO, DESLIGADA } = ConexaoAnki.SITUACAO;
 const { FEITO, AGORA_NAO } = Configuracao.SITUACAO;
 const { FASE } = ConversaComOAbridor;
@@ -65,6 +65,16 @@ conferirCasos([
   ['pronto, o tentar de novo sai', status(PASSO.TENTAR, { pronto: true }).tentarSai, true],
   ['pronto mostra ligada', status(PASSO.ABRIDOR, { pronto: true }), { ...STATUS_DESLIGADA, mostrada: LIGADA, tentarSai: true }],
   ['pronto mas conectando mostra conectando', status(PASSO.ABRIDOR, { pronto: true, situacao: CONECTANDO }).mostrada, CONECTANDO],
+]);
+
+const comAnkiFechado = (id, mais = {}) => abrirOAnkiNoCard({ passo: passo(id), pronto: false, situacao: DESLIGADA, jaConectou: true, ...mais });
+conferirCasos([
+  ['quem já conectou e agora não tem resposta vê o Abrir o Anki no tentar de novo', comAnkiFechado(PASSO.TENTAR), true],
+  ['quem nunca conectou não vê (o abridor só existe depois de conectar)', comAnkiFechado(PASSO.TENTAR, { jaConectou: false }), false],
+  ['com a conexão ligada, não vê', comAnkiFechado(PASSO.TENTAR, { situacao: LIGADA }), false],
+  ['conectando, não vê (a conferência está rodando)', comAnkiFechado(PASSO.TENTAR, { situacao: CONECTANDO }), false],
+  ['pronto, não vê', comAnkiFechado(PASSO.TENTAR, { pronto: true }), false],
+  ['em outro passo, não vê', [PASSO.ANKI, PASSO.ARQUIVO, PASSO.ABRIDOR].map(id => comAnkiFechado(id)), [false, false, false]],
 ]);
 
 const noCard = (fase, mais = {}, tela = {}) => abridorNoCard(conversa(fase, mais), { passo: passo(PASSO.ABRIDOR), pronto: false, situacao: LIGADA, ...tela });

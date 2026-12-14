@@ -154,7 +154,7 @@ test('o primeiro Envio que não foi, na Boas-vindas: Reportar ao lado de Tentar 
   await page.goto(extensao.url('painel.html#boas-vindas/envio'));
   const falha = page.locator('.bv-envio').getByRole('alert');
   await expect(falha).toContainText('Este cartão não foi');
-  await expect(falha.getByRole('button')).toHaveText(['Tentar de novo', 'Reportar']);
+  await expect(falha.getByRole('button')).toHaveText(['Tentar de novo', 'Abrir o Anki', 'Reportar']);
   await reportar(falha).click();
 
   const corpo = await relatoEnviado(page, fakes);
