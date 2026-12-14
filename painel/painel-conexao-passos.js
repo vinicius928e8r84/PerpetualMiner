@@ -178,6 +178,7 @@
     tela.doArquivo.hidden = pronto || retrato.passo.id !== PASSO.ARQUIVO;
     desenharOAnki(tela, retrato);
     desenharOStatus(tela, retrato);
+    tela.doAnkiFechado.bloco.hidden = !RetratoDosPassos.abrirOAnkiNoCard(retrato);
     desenharOAbridor(tela, retrato);
     const { rodape, voltar, continuar } = tela.navegacao;
     rodape.hidden = !tela.opcoes.navegacao || pronto;
@@ -250,6 +251,7 @@
       estado.escolha = PASSO.TENTAR;
       ConexaoAnki.tentarDeNovo();
     });
+    tela.doAnkiFechado = PecasDosPassos.montarOAnkiFechado();
     tela.abridor = PecasDosPassos.montarOAbridor(id, destaque, { aoPermitir: pedirAPermissao, aoDizerAgoraNao: dizerAgoraNao });
     tela.semResposta = PecasDosPassos.montarSemResposta();
     tela.navegacao = PecasDosPassos.montarANavegacao(id, passos => abrirPasso(tela, PASSOS[indiceAberto(tela) + passos].id));
@@ -269,7 +271,7 @@
     tela.navegacao.rodape.hidden = !navegacao;
 
     const { sobretitulo, titulo, texto } = tela.cabecalho;
-    const controle = elemento('div', 'pc-controle', tela.anki.bloco, tela.doArquivo, tela.conexao.bloco, tela.abridor.bloco, tela.semResposta);
+    const controle = elemento('div', 'pc-controle', tela.anki.bloco, tela.doArquivo, tela.conexao.bloco, tela.doAnkiFechado.bloco, tela.abridor.bloco, tela.semResposta);
     const card = elemento('div', 'pc-card', sobretitulo, titulo, texto, controle, tela.navegacao.rodape);
     lugar.append(elemento('div', empilhado ? 'pc pc--empilhado' : 'pc', tela.lista, card));
 

@@ -246,6 +246,23 @@
   color: var(--veio-muted);
 }
 
+.pc-fechado {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+
+.pc-fechado[hidden] {
+  display: none;
+}
+
+.pc-fechado .abrir-o-anki {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
 .pc-abridor {
   display: grid;
   justify-items: start;

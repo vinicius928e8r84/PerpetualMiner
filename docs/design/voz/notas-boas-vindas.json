@@ -109,7 +109,7 @@
     "categoria": "vazio",
     "hoje": "(não existe)",
     "marca": "novo",
-    "nota": "No lugar das abas na primeira vez, com os passos da [F1]. “Extensões” é o menu do Anki; o código do AnkiWeb só existe depois do primeiro upload (#176): antes, o Detalhes diz que vem em breve. Desenho B (#74, #145, #146): passos pelo estado real; sem resposta em 2 minutos, o checklist e “Baixar de novo”."
+    "nota": "No lugar das abas na primeira vez, com os passos da [F1]. “Extensões” é o menu do Anki; o código do AnkiWeb só existe depois do primeiro upload (#176): antes, o Detalhes diz que vem em breve. Desenho B (#74, #145, #146): passos pelo estado real; sem resposta em 2 minutos, o checklist e “Baixar de novo”. Quem já conectou antes e agora não tem resposta (Anki fechado) vê, no passo de reiniciar, “A Conexão com o Anki só funciona com o Anki aberto.” e o botão Abrir o Anki (BRG-38), que espera a Conexão responder (#1089, #1091, #1095, #1101)."
   },
   "ONB-17": {
     "estado": "Passo Abrir o Anki sozinho, nos passos da F1",

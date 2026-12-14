@@ -10,7 +10,7 @@
     ru: `приходила : Она приходила вчера. ${CONTEXTO_DA_FRASE_DE_TESTE}`,
   };
   const { ESTADO, doCodigo, terminou } = raiz.SituacaoDoEnvio;
-  const DA_CONEXAO = { fala: 'ONB-23.motivoConexao', chave: false };
+  const DA_CONEXAO = { fala: 'ONB-23.motivoConexao', chave: false, abrirOAnki: true };
   const OUTRO = doCodigo(null);
 
   function botao(variante, id, aoClicar) {
@@ -64,13 +64,21 @@
     };
   }
 
-  function noDaFalha({ fala, chave }, { aoTentar, aoTrocarAChave }) {
-    const botoes = [botao('primario', 'ONB-23.tentarDeNovo', aoTentar)];
-    if (chave) botoes.push(botao('secundario', 'ONB-23.trocarAChave', aoTrocarAChave));
+  function acoesDaFalha({ fala, chave, abrirOAnki }, { aoTentar, aoTrocarAChave, aoAbrirOAnki }) {
+    const acoes = elemento('div', 'bv-envio__acoes', botao('primario', 'ONB-23.tentarDeNovo', aoTentar));
+    if (chave) acoes.append(botao('secundario', 'ONB-23.trocarAChave', aoTrocarAChave));
+    if (abrirOAnki) {
+      const tentarSeResponde = desfecho => { if (raiz.AbrirOAnki.conexaoRespondeu(desfecho)) aoAbrirOAnki(); };
+      raiz.AbrirOAnki.montarSeJaConectou(acoes, 'veio-botao veio-botao--secundario', tentarSeResponde);
+    }
     const reportar = Veio.botaoDeReportar?.(fala.split('.')[0]);
-    if (reportar) botoes.push(reportar);
+    if (reportar) acoes.append(reportar);
+    return acoes;
+  }
+
+  function noDaFalha(motivo, aoFalhar) {
     const titulo = elemento('h3', 'bv-envio__titulo', Veio.iconeVeio('alerta'), textoDaVoz('ONB-23.falhou'));
-    const falha = elemento('div', 'bv-envio__falha', titulo, elemento('p', 'bv-texto', textoDaVoz(fala)), elemento('div', 'bv-envio__acoes', ...botoes));
+    const falha = elemento('div', 'bv-envio__falha', titulo, elemento('p', 'bv-texto', textoDaVoz(motivo.fala)), acoesDaFalha(motivo, aoFalhar));
     falha.setAttribute('role', 'alert');
     return falha;
   }
@@ -141,7 +149,8 @@
     }
 
     const mostrarEnviando = () => mostrar('enviando', elemento('p', 'bv-envio__enviando', textoDaVoz('ONB-23.enviando')));
-    const mostrarFalha = motivo => mostrar('falhou', noDaFalha(motivo, { aoTentar: executar, aoTrocarAChave }));
+    const tentarDepoisDeAbrir = () => { if (andamento.comecou) executar(); };
+    const mostrarFalha = motivo => mostrar('falhou', noDaFalha(motivo, { aoTentar: executar, aoTrocarAChave, aoAbrirOAnki: tentarDepoisDeAbrir }));
 
     function previaDe(lang) {
       if (!previas.has(lang)) previas.set(lang, raiz.PreviaDoCartao.montar({ prefixo: 'bv-envio', lang }));
