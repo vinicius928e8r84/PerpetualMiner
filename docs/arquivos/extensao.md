@@ -18,6 +18,7 @@ A regra `indice-de-arquivos` exige uma linha, aqui ou em [testes-e-ferramentas.m
 | `lib/ranking.js` | The group ranking of the level quiz. |
 | `lib/atalhos.js` | The recorded shortcuts: storage, defaults and event matching. |
 | `lib/chave-legada.js` | The old `pm-segredos` store of the OpenAI key (open, read, clear) and the old `pm_chave_openai` marks. Temporary: delete it, its `<script>` in `painel/painel.html` and the migration in `limparLegado` after 2027-03-01. |
+| `lib/conferencia-da-chave-do-gemini.js` | Asks Google, with one light request that spends no credit, whether a Gemini key is valid before the card stores it (skill `configuracoes`). |
 | `lib/chave-da-openai.js` | The extension's side of the OpenAI key: requests to the Conexão and the cached summary (skill `configuracoes`). |
 | `conexao/perpetualminer.ankiaddon` | The Conexão com o Anki as the file the person downloads, built at the merge by `complemento/versao_no_merge.py`. |
 | `bookreader/bookreader.html/js/css` | Minerar de uma foto (skill `minerar-foto`). |

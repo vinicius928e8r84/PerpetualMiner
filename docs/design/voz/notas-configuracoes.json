@@ -90,10 +90,10 @@
     "nota": "Salva: “Chave salva” + a chave mascarada (CFG-28) + Trocar chave, que abre o campo com Salvar chave e Cancelar. Vazia: o campo aberto e a nota."
   },
   "CFG-16": {
-    "estado": "Chave: vazia / salva",
+    "estado": "Chave: vazia / conferindo / recusada / sem resposta / salva",
     "categoria": "sucesso",
     "hoje": "Digite uma API Key antes de salvar. · API Key salva!",
-    "nota": ""
+    "nota": "A chave só é salva depois que o Google a reconhece (uma consulta que não gasta crédito). Recusada: o Google disse que a chave não vale. Sem resposta: nada foi dito sobre a chave, então nada é salvo e a pessoa tenta de novo."
   },
   "CFG-17": {
     "estado": "Apagar todas as frases",
