@@ -45,18 +45,55 @@ function textoDoResumo(avaliados) {
   return avaliados.map(linhaDoItem).join('\n');
 }
 
-function corpoDaIssue({ avaliados, atrasados, desconhecidos }, url) {
-  const aFazer = [...atrasados, ...desconhecidos].map(item => `- ${item.nome}: ${item.aFazer}`);
+const quandoEmTexto = milissegundos => `${new Date(milissegundos).toISOString().slice(0, 16).replace('T', ' ')} UTC`;
+const FALHAS = ['failure', 'timed_out', 'startup_failure'];
+const CONCLUSOES = { success: 'terminou sem erro', failure: 'falhou', timed_out: 'estourou o tempo', cancelled: 'foi cancelada', skipped: 'foi pulada', startup_failure: 'nem chegou a começar' };
+
+function resumirExecucoes(execucoes, desde) {
+  const concluidas = execucoes
+    .filter(execucao => execucao.status === 'completed' && execucao.event !== 'pull_request')
+    .map(execucao => ({ ...execucao, quando: Date.parse(execucao.createdAt) }))
+    .sort((a, b) => b.quando - a.quando);
+  const ultimaQueFalhou = concluidas.find(execucao => FALHAS.includes(execucao.conclusion) && (desde === undefined || execucao.quando >= desde)) ?? null;
+  return { ultima: concluidas[0] ?? null, ultimaQueFalhou };
+}
+
+const execucaoEmTexto = execucao => `${CONCLUSOES[execucao.conclusion] ?? execucao.conclusion} em ${quandoEmTexto(execucao.quando)}: ${execucao.url}`;
+
+function linhasDaExecucao(item) {
+  if (!item.execucao) return [];
+  if (item.execucao.erro) return [`- Execuções do workflow: não consegui ler (${item.execucao.erro})`];
+  const { ultima, ultimaQueFalhou } = item.execucao;
+  if (!ultima) return ['- Execuções do workflow: nenhuma na main'];
+  const linhas = [`- Última execução do workflow: ${execucaoEmTexto(ultima)}`];
+  if (ultimaQueFalhou && ultimaQueFalhou.url !== ultima.url) linhas.push(`- Última que falhou desde então: ${execucaoEmTexto(ultimaQueFalhou)}`);
+  return linhas;
+}
+
+function secaoDoItem(item) {
+  if (item.estado === 'desconhecido') {
+    return [`## ${item.nome}: não deu para conferir`, `- O que aconteceu: ${item.detalhe}`, ...linhasDaExecucao(item), `- Para conferir de novo: \`${item.conferirDeNovo}\``, `- O que olhar: ${item.aFazer}`];
+  }
   return [
-    `Algo na main espera há mais de ${PRAZO_EM_HORAS} horas para chegar a quem usa, ou o check diário não conseguiu conferir. Esta issue é atualizada a cada execução e fechada quando tudo estiver em dia.`,
+    `## ${item.nome}: ATRASADO há ${horasEmTexto(item.horas)}`,
+    `- O que está atrás: ${item.detalhe}`,
+    `- Desde: ${quandoEmTexto(item.desde)}`,
+    ...linhasDaExecucao(item),
+    `- Para refazer: ${item.refazer}`,
+    `- O que olhar: ${item.aFazer}`,
+  ];
+}
+
+function corpoDaIssue({ avaliados, atrasados, desconhecidos }, url) {
+  const secoes = [...atrasados, ...desconhecidos].map(secaoDoItem);
+  return [
+    `Algo na main espera há mais de ${PRAZO_EM_HORAS} horas para chegar a quem usa, ou o check não conseguiu conferir. O check roda todo dia e depois de cada publicação; esta issue é atualizada a cada execução e fechada sozinha quando tudo estiver em dia.`,
     '',
     textoDoResumo(avaliados),
     '',
-    'O que falta fazer:',
-    ...aFazer,
-    '',
-    `Execução: ${url}`,
+    ...secoes.flatMap(secao => [...secao, '']),
+    `Execução do check: ${url}`,
   ].join('\n');
 }
 
-module.exports = { PRAZO_EM_HORAS, TITULO_DA_ISSUE, ROTULO_DA_ISSUE, decidirAnkiWeb, emDia, pendente, desconhecido, avaliarTodos, textoDoResumo, corpoDaIssue };
+module.exports = { PRAZO_EM_HORAS, TITULO_DA_ISSUE, ROTULO_DA_ISSUE, decidirAnkiWeb, emDia, pendente, desconhecido, avaliarTodos, textoDoResumo, corpoDaIssue, resumirExecucoes, quandoEmTexto };

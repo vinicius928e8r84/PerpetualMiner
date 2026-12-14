@@ -7,12 +7,19 @@ const path = require('path');
 const { PASTAS_DE_RUNTIME, FORA_DO_PACOTE } = require('../arquivos-do-pacote.js');
 const { executarGh } = require('./gh.js');
 const { compararVersoes, ultimaEnviada, PREFIXO_DA_TAG } = require('./loja-decisao.js');
-const { TITULO_DA_ISSUE, ROTULO_DA_ISSUE, emDia, pendente, desconhecido, avaliarTodos, textoDoResumo, corpoDaIssue } = require('./publicacao-decisao.js');
+const { TITULO_DA_ISSUE, ROTULO_DA_ISSUE, emDia, pendente, desconhecido, avaliarTodos, textoDoResumo, corpoDaIssue, resumirExecucoes } = require('./publicacao-decisao.js');
 const { enderecoDoWorker } = require('./publicar-o-relato.js');
 
 const RAIZ = path.resolve(__dirname, '..', '..');
-const NOMES = { ankiweb: 'Conexão com o Anki no AnkiWeb', relato: 'Servidor de relatos', loja: 'Extensão na Chrome Web Store' };
+const NOMES = { ankiweb: 'Conexão com o Anki no AnkiWeb', relato: 'Servidor de relatos', loja: 'Extensão na Chrome Web Store', landing: 'Landing perpetualminer.com' };
+const WORKFLOWS_DE_PUBLICACAO = { ankiweb: 'publicar-no-ankiweb.yml', relato: 'publicar-o-relato.yml', loja: 'publicar-na-loja.yml' };
+const WORKFLOW_DO_CHECK = 'publicacao-em-dia.yml';
+const LISTA_DA_LANDING = 'scripts/site/arvore-da-landing.txt';
+const SCRIPT_DA_LANDING = 'scripts/site/publicar-a-landing.sh';
+const REFAZER_A_LANDING = 'ela é publicada por um cron da VPS, sem workflow: entre na VPS e rode à mão o comando do cron (git fetch da main e scripts/site/publicar-a-landing.sh; docs/publicacao.md, seção Landing)';
 const CODIGO_DO_WORKER = ['relato/worker', ':(exclude)relato/worker/test', ':(exclude)relato/worker/LEIA-ME.md'];
+const ENDERECO_DA_LANDING = 'https://perpetualminer.com';
+const SHA_INTEIRO = /^[0-9a-f]{40}$/;
 const LINHA_DA_VERSAO = /^VERSAO = "([^"]+)"/m;
 
 const entraNoPacote = caminho => {
@@ -64,7 +71,7 @@ async function coletarAnkiWeb(ambiente) {
     return desconhecido(nome, `não achei na história da main desde quando a versão ${naMain} espera: ${erro.message}`, 'confira se o checkout do check tem a história inteira (fetch-depth: 0) e rode de novo');
   }
   return pendente(nome, `a main está na versão ${naMain}, o AnkiWeb serve a ${publicada}`, desde,
-    'rode o workflow "Publicar no AnkiWeb" (Actions › Run workflow) e leia o motivo da última execução; sem os segredos ANKIWEB_USUARIO e ANKIWEB_SENHA ele falha dizendo isso (docs/ankiweb/LEIA-ME.md)');
+    'leia o motivo na última execução de "Publicar no AnkiWeb"; sem os segredos ANKIWEB_USUARIO e ANKIWEB_SENHA ele falha dizendo isso (docs/ankiweb/LEIA-ME.md)');
 }
 
 async function coletarRelato(ambiente) {
@@ -81,7 +88,7 @@ async function coletarRelato(ambiente) {
   const onde = conhecido ? `o Worker publicado está no commit ${publicado.commit.slice(0, 7)}` : 'o Worker publicado não diz de que commit é (nunca foi publicado por este fluxo)';
   if (!pendentes.length) return emDia(nome, `${onde}, e a main não mudou o código dele desde então`);
   return pendente(nome, `${onde}; a main tem ${pendentes.length} commit(s) em relato/worker que ele não tem`, menor(pendentes.map(c => c.quando)),
-    'rode o workflow "Publicar o servidor de relatos" (Actions › Run workflow) e leia o motivo da última execução; sem CLOUDFLARE_API_TOKEN e CLOUDFLARE_ACCOUNT_ID ele falha dizendo isso (relato/worker/LEIA-ME.md)');
+    'leia o motivo na última execução de "Publicar o servidor de relatos"; sem CLOUDFLARE_API_TOKEN e CLOUDFLARE_ACCOUNT_ID ele falha dizendo isso (relato/worker/LEIA-ME.md)');
 }
 
 function tagsDaLoja(ambiente) {
@@ -96,11 +103,59 @@ function coletarLoja(ambiente) {
   const enviada = ultima ? `a última versão enviada à loja foi a ${ultima.versao}` : 'nenhuma versão foi enviada à loja por este fluxo';
   if (!mudancas.length) return emDia(nome, `${enviada}, e a extensão da main não mudou desde então`);
   return pendente(nome, `${enviada}; a main tem ${mudancas.length} commit(s) que mudam a extensão e ainda não foram enviados`, menor(mudancas.map(c => c.quando)),
-    'veja a última execução de "Publicação na loja" (Actions): ela diz se faltam os segredos CWS_*, se a main está vermelha ou se há versão em revisão (docs/loja/publicacao.md)');
+    'leia o resumo da última execução de "Publicação na loja": ela diz se faltam os segredos CWS_*, se a main está vermelha ou se há versão em revisão, e nesse caso o envio espera (docs/loja/publicacao.md)');
+}
+
+const ORIGENS_DA_MAIN = /^main\s+(\S+)/;
+
+function arquivosDaLanding(ambiente) {
+  const lista = ambiente.git('show', `HEAD:${LISTA_DA_LANDING}`);
+  const origens = lista.split('\n').map(linha => ORIGENS_DA_MAIN.exec(linha.trim())?.[1]).filter(Boolean);
+  return [...new Set([...origens, LISTA_DA_LANDING, SCRIPT_DA_LANDING])];
+}
+
+async function coletarLanding(ambiente) {
+  const nome = NOMES.landing;
+  const aFazer = 'confira se o cron da VPS está instalado e rodando (a cada 10 minutos: git fetch e scripts/site/publicar-a-landing.sh) e rode este check de novo (docs/publicacao.md, seção Landing)';
+  let publicada;
+  try {
+    publicada = await ambiente.versaoDaLanding();
+  } catch (erro) {
+    return desconhecido(nome, `não li ${ambiente.enderecoDaLanding}/versao.json: ${erro.message}`, aFazer);
+  }
+  if (!publicada.commit) return desconhecido(nome, `${ambiente.enderecoDaLanding}/versao.json não existe ou não diz o commit: a landing no ar não foi publicada por scripts/site/publicar-a-landing.sh, então não há como saber de que commit ela é`, aFazer);
+  const conhecido = ambiente.gitOk('merge-base', '--is-ancestor', publicada.commit, 'HEAD');
+  const pendentes = commitsQueMudam(ambiente, conhecido ? `${publicada.commit}..HEAD` : 'HEAD', arquivosDaLanding(ambiente));
+  const onde = conhecido ? `a landing no ar é do commit ${publicada.commit.slice(0, 7)}` : `a landing no ar diz ser do commit ${publicada.commit.slice(0, 7)}, que a main não conhece`;
+  if (!pendentes.length) return emDia(nome, `${onde}, e a main não mudou os arquivos dela desde então`);
+  return pendente(nome, `${onde}; a main tem ${pendentes.length} commit(s) que mudam os arquivos dela e ela não tem`, menor(pendentes.map(c => c.quando)), aFazer);
+}
+
+const COLETORES = { ankiweb: coletarAnkiWeb, relato: coletarRelato, loja: coletarLoja, landing: coletarLanding };
+
+function comoRefazer(chave, repositorio) {
+  const workflow = WORKFLOWS_DE_PUBLICACAO[chave];
+  return workflow ? `\`gh workflow run ${workflow} --ref main --repo ${repositorio}\`` : REFAZER_A_LANDING;
+}
+
+async function execucoesDoWorkflow(ambiente, workflow, desde) {
+  try {
+    return resumirExecucoes(await ambiente.execucoes(workflow), desde);
+  } catch (erro) {
+    return { erro: erro.message };
+  }
+}
+
+async function acrescentarOQueAjudaARefazer(item, chave, ambiente) {
+  if (item.estado === 'em-dia') return item;
+  const workflow = WORKFLOWS_DE_PUBLICACAO[chave];
+  const execucao = workflow ? await execucoesDoWorkflow(ambiente, workflow, item.desde) : undefined;
+  return { ...item, execucao, refazer: comoRefazer(chave, ambiente.repositorio), conferirDeNovo: `gh workflow run ${WORKFLOW_DO_CHECK} --ref main --repo ${ambiente.repositorio}` };
 }
 
 async function conferir(ambiente) {
-  const itens = [await coletarAnkiWeb(ambiente), await coletarRelato(ambiente), coletarLoja(ambiente)];
+  const itens = [];
+  for (const [chave, coletar] of Object.entries(COLETORES)) itens.push(await acrescentarOQueAjudaARefazer(await coletar(ambiente), chave, ambiente));
   return avaliarTodos(itens, ambiente.agora());
 }
 
@@ -149,6 +204,16 @@ async function versaoDoRelato(endereco) {
   return { commit: (await resposta.json()).commit ?? null };
 }
 
+async function versaoDaLanding(endereco) {
+  const resposta = await fetch(`${endereco}/versao.json?conferir=${Date.now()}`, { cache: 'no-store' });
+  if (resposta.status === 404) return { commit: null };
+  if (!resposta.ok) throw new Error(`respondeu ${resposta.status}`);
+  const commit = (await resposta.json()).commit;
+  return { commit: SHA_INTEIRO.test(commit ?? '') ? commit : null };
+}
+
+const execucoesDaGh = repositorio => workflow => JSON.parse(gh('run', 'list', '--repo', repositorio, '--workflow', workflow, '--branch', 'main', '--limit', '20', '--json', 'status,conclusion,url,createdAt,event'));
+
 if (require.main === module) {
   const endereco = enderecoDoWorker(fs.readFileSync(path.join(RAIZ, 'relato', 'worker', 'wrangler.toml'), 'utf8'));
   const ambiente = {
@@ -157,6 +222,10 @@ if (require.main === module) {
     versaoNoAnkiWeb: async () => lerPelaPython([]),
     versaoDoRelato: () => versaoDoRelato(endereco),
     enderecoDoRelato: endereco,
+    versaoDaLanding: () => versaoDaLanding(ENDERECO_DA_LANDING),
+    enderecoDaLanding: ENDERECO_DA_LANDING,
+    execucoes: execucoesDaGh(process.env.GITHUB_REPOSITORY),
+    repositorio: process.env.GITHUB_REPOSITORY,
     agora: () => Date.now(),
     urlDaExecucao: `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}`,
     issue: issueDaGh(),
