@@ -151,23 +151,30 @@ function localizadorFalso(registro, nome, { semArquivo = false, quantos = 1, val
   return este;
 }
 
-function paginaFalsa(registro, { campos, semArquivo, loginRecusado, avisoDeErro }) {
-  const localizador = (nome, extra) => localizadorFalso(registro, nome, { semArquivo, ...extra });
-  const doCampo = rotulo => {
-    const achado = Object.entries(campos).find(([chave]) => rotulo.test(chave));
-    return localizador(`rotulo:${rotulo}`, { quantos: achado ? 1 : 0, valor: achado ? achado[1] : '' });
-  };
+function localizadorDoCampo(rotulo, localizador, campos) {
+  const achado = Object.entries(campos).find(([chave]) => rotulo.test(chave));
+  return localizador(`rotulo:${rotulo}`, { quantos: achado ? 1 : 0, valor: achado ? achado[1] : '' });
+}
+
+function localizadorDaTela(seletor, localizador, { campos, avisoDeErro }) {
+  if (/alert/.test(seletor)) return localizador('erro', { quantos: avisoDeErro ? 1 : 0, texto: avisoDeErro });
+  if (seletor === 'form textarea') return localizador('textarea:Description', { quantos: 'textarea' in campos ? 1 : 0, valor: campos.textarea });
+  return localizador(seletor);
+}
+
+async function esperarOLogin(loginRecusado) {
+  if (loginRecusado) throw new Error(`Timeout com ${USUARIO}`);
+}
+
+function paginaFalsa(registro, opcoes) {
+  const localizador = (nome, extra) => localizadorFalso(registro, nome, { semArquivo: opcoes.semArquivo, ...extra });
   return {
     async goto(url) { registro.goto.push(url); },
     getByPlaceholder: nome => localizador(`placeholder:${nome}`),
     getByRole: (_papel, { name }) => localizador(`botao:${name}`),
-    getByLabel: doCampo,
-    locator: seletor => {
-      if (/alert/.test(seletor)) return localizador('erro', { quantos: avisoDeErro ? 1 : 0, texto: avisoDeErro });
-      if (seletor === 'form textarea') return localizador('textarea:Description', { quantos: 'textarea' in campos ? 1 : 0, valor: campos.textarea });
-      return localizador(seletor);
-    },
-    async waitForURL() { if (loginRecusado) throw new Error(`Timeout com ${USUARIO}`); },
+    getByLabel: rotulo => localizadorDoCampo(rotulo, localizador, opcoes.campos),
+    locator: seletor => localizadorDaTela(seletor, localizador, opcoes),
+    waitForURL: () => esperarOLogin(opcoes.loginRecusado),
     async waitForLoadState() {},
   };
 }

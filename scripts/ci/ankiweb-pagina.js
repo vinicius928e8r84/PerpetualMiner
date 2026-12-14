@@ -28,29 +28,42 @@ function camposDoRepositorioOuNada(lerArquivo) {
   }
 }
 
+function lerVarint(bytes, inicio) {
+  let posicao = inicio;
+  let valor = 0;
+  for (let passo = 0; ; passo += 7) {
+    const byte = bytes[posicao++];
+    if (byte === undefined) throw new Error('o AnkiWeb respondeu um corpo cortado');
+    valor += (byte & 0x7f) * 2 ** passo;
+    if (!(byte & 0x80)) return { valor, fim: posicao };
+  }
+}
+
+const LEITORES_DE_VALOR_DO_PROTOBUF = {
+  0: (bytes, posicao) => ({ fim: lerVarint(bytes, posicao).fim }),
+  1: (_bytes, posicao) => ({ fim: posicao + 8 }),
+  2: (bytes, posicao) => {
+    const tamanho = lerVarint(bytes, posicao);
+    return { valor: Buffer.from(bytes.subarray(tamanho.fim, tamanho.fim + tamanho.valor)), fim: tamanho.fim + tamanho.valor };
+  },
+  5: (_bytes, posicao) => ({ fim: posicao + 4 }),
+};
+
+function lerCampoDoProtobuf(bytes, inicio) {
+  const chave = lerVarint(bytes, inicio);
+  const tipo = chave.valor % 8;
+  const lerValor = LEITORES_DE_VALOR_DO_PROTOBUF[tipo];
+  if (!lerValor) throw new Error(`o AnkiWeb respondeu um corpo que não entendo (tipo ${tipo})`);
+  return { numero: Math.floor(chave.valor / 8), ...lerValor(bytes, chave.fim) };
+}
+
 function lerProtobuf(bytes) {
   const campos = new Map();
   let posicao = 0;
-  const varint = () => {
-    let valor = 0;
-    for (let passo = 0; ; passo += 7) {
-      const byte = bytes[posicao++];
-      if (byte === undefined) throw new Error('o AnkiWeb respondeu um corpo cortado');
-      valor += (byte & 0x7f) * 2 ** passo;
-      if (!(byte & 0x80)) return valor;
-    }
-  };
   while (posicao < bytes.length) {
-    const chave = varint();
-    const tipo = chave % 8;
-    if (tipo === 0) varint();
-    else if (tipo === 2) {
-      const tamanho = varint();
-      campos.set(Math.floor(chave / 8), Buffer.from(bytes.subarray(posicao, posicao + tamanho)));
-      posicao += tamanho;
-    } else if (tipo === 1) posicao += 8;
-    else if (tipo === 5) posicao += 4;
-    else throw new Error(`o AnkiWeb respondeu um corpo que não entendo (tipo ${tipo})`);
+    const campo = lerCampoDoProtobuf(bytes, posicao);
+    if (campo.valor) campos.set(campo.numero, campo.valor);
+    posicao = campo.fim;
   }
   return campos;
 }
