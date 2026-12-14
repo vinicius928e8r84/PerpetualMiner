@@ -632,6 +632,7 @@
   "ONB-05.video": "Num vídeo com legenda, aperte {atalho}. A frase vai para o histórico e já fica copiada.",
   "ONB-05.selecao": "Numa página ou PDF, selecione o texto e use o botão direito › Minerar com PerpetualMiner.",
   "ONB-05.colar": "Ou cole uma frase aqui, como no popup:",
+  "ONB-05.minerada": "Frase minerada: “{frase}”",
   "ONB-05.exemplo": "I never take it for granted.",
   "ONB-05.exemploPalavra": "take it for granted",
   "ONB-06": "Escolha uma tecla ou um botão extra do mouse para minerar o texto selecionado, sem abrir o menu.",
