@@ -1,8 +1,5 @@
 'use strict';
 
-// Exceção de teste: chrome-nativo (docs/testes.md).
-// Quem já conectou e está com o Anki fechado: Abrir o Anki na Boas-vindas (#1089, #1091, #1101).
-
 const { test, expect } = require('../fixtures');
 const { estadoFinal } = require('../estado-final');
 const { INGLESAS, enviosCriados } = require('../apoio-do-envio');
@@ -83,7 +80,7 @@ test.describe('no passo Reiniciar o Anki, com a permissão dada', () => {
 
     await expect.poll(() => aberturas(fakes).length).toBe(1);
     fakes.anki.ligar();
-    await expect(page.locator('#bv4-passo-titulo')).toHaveText('Abrir o Anki sozinho', { timeout: 10_000 });
+    await expect(page.locator('#bv4-passo-titulo')).toHaveText('Abrir o Anki sozinho');
     await expect(abrirOAnki(page)).toBeHidden();
     await estadoFinal(extensao, { pm_anki_ja_conectou: true });
   });
