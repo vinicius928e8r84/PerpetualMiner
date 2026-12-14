@@ -22,4 +22,4 @@ Exemplos: `exemplos-do-quiz.json`.
 |---|---|---|
 | `POST /voz/falar` | `{ lang, sotaque, texto }` | `200 { audio }`: o MP3 em base64 de `texto` (de 1 a 200 letras) dito com a voz do Google, no `sotaque`. `400 invalid_request` (idioma fora de `en`/`ru`, sotaque que não é de um endereço do Google, `texto` que não é uma frase de até 200 letras); `502` com o código da voz: `tts_rejected`, `tts_unreachable` ou `tts_empty` |
 
-É uma rota à parte do `Ouvir`: uma Conexão antiga responde `404` e a extensão pede para atualizá-la, em vez de tocar a frase de amostra no lugar da pergunta. Só o Google (de graça); a OpenAI não fala o quiz. Nada é guardado, e o log não leva a frase.
+É uma rota à parte do `Ouvir`: uma Conexão antiga responde `404`, e a extensão fala a pergunta pelo serviço de voz do Google direto (`lib/voz-do-google.js`), em vez de tocar a frase de amostra no lugar da pergunta; é o mesmo que ela faz com a Conexão desligada ou ainda não pareada. Só o Google (de graça); a OpenAI não fala o quiz. Nada é guardado, e o log não leva a frase.

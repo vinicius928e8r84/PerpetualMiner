@@ -21,6 +21,7 @@ Object.assign(raiz, {
   ConexaoAnki: { SITUACAO: { CONECTANDO: 'conectando', LIGADA: 'ligada', DESLIGADA: 'desligada' }, acompanhar: seguidor => seguidores.push(seguidor), situacao: () => 'ligada' },
   Veio: { ...raiz.Veio, mostrarToastDeSucesso: texto => avisos.push(texto) },
   ModeloDosCartoes: { reler: () => {} },
+  AbrirOAnki: { montarSeJaConectou: () => {} },
   CartaoDaIA: { temChave: () => mundo.temChave, baixarConexao: () => {} },
   ConversaComOAnki: { ...raiz.ConversaComOAnki, pedir: async pedido => responder(ROTAS[pedido.caminho]) },
 });

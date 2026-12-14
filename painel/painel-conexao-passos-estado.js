@@ -92,6 +92,10 @@
     };
   }
 
+  function abrirOAnkiNoCard({ passo, pronto, situacao, jaConectou }) {
+    return !pronto && jaConectou === true && passo.id === PASSO.TENTAR && situacao === CONEXAO.DESLIGADA;
+  }
+
   function abridorEscondido({ fase }, { passo, pronto, situacao }) {
     if (passo.id !== PASSO.ABRIDOR || ANTES_DE_LER_A_PERMISSAO.includes(fase)) return true;
     return !pronto && situacao !== CONEXAO.LIGADA;
@@ -142,6 +146,6 @@
   }
 
   raiz.RetratoDosPassos = Object.freeze({
-    PASSO, PASSOS, SEM_RESPOSTA_MS, cartaoAberto, marcasDosPassos, statusDaConexao, abridorNoCard, espera,
+    PASSO, PASSOS, SEM_RESPOSTA_MS, cartaoAberto, marcasDosPassos, statusDaConexao, abrirOAnkiNoCard, abridorNoCard, espera,
   });
 })(globalThis.PerpetualMiner = globalThis.PerpetualMiner || {});

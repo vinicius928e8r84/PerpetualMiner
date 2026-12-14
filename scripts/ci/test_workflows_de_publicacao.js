@@ -91,6 +91,7 @@ function asRegrasDoFirestoreSoSobemDepoisDoEmuladorEComSegredoNoEnvironment(regr
   assert.strictEqual(regras.jobs.publicar.needs, 'testar', 'só publica se os testes das regras no emulador passaram');
   assert.ok(passosDe(regras.jobs.testar).some(passo => /scripts\/testar\.mjs firestore/.test(passo.run || '')), 'o job de teste roda o emulador (testes/firestore)');
   assert.strictEqual(regras.jobs.publicar.environment, 'publicacao');
+  assert.match(regras.jobs.publicar.if, /github\.ref == 'refs\/heads\/main'/, 'o job que publica recusa outra branch mesmo se o Environment mudar');
   assert.ok(!regras.jobs.testar.environment && !/secrets\./.test(JSON.stringify(regras.jobs.testar)), 'o job de teste não vê segredo');
   assert.ok(!escreve(regras.jobs.publicar.permissions) && !escreve(regras.permissions), 'publicar as regras não pede escrita no repositório');
   const passoDePublicar = passosDe(regras.jobs.publicar).find(passo => /regras-do-firestore\.js publicar/.test(passo.run || ''));
@@ -104,6 +105,14 @@ function asRegrasDoFirestoreSoSobemDepoisDoEmuladorEComSegredoNoEnvironment(regr
   assert.ok(!emDia.jobs.conferir.environment && !/FIREBASE_SERVICE_ACCOUNT/.test(JSON.stringify(emDia.jobs.conferir)), 'o job que abre a issue nunca vê o segredo');
 }
 
+function oCommitVerdeNaoLeOCheckNemOEnvioDaLoja() {
+  const marcar = passosDe(lerWorkflow('commit-verde').jobs.marcar).find(passo => /commit-verde\.js marcar/.test(passo.run || ''));
+  for (const [arquivo, job] of [['publicacao-em-dia', 'conferir'], ['publicacao-em-dia', 'ler-as-regras-no-ar'], ['publicar-na-loja', 'publicar']]) {
+    const nome = lerWorkflow(arquivo).jobs[job].name;
+    assert.ok(marcar.run.includes(`--ignorar "${nome}"`), `o job "${nome}" roda na ponta da main sem testá-la: o Commit verde não pode lê-lo como check do commit`);
+  }
+}
+
 const ankiweb = lerWorkflow('publicar-no-ankiweb');
 const relato = lerWorkflow('publicar-o-relato');
 jobDePublicacaoNoEnvironment('publicar-no-ankiweb', ankiweb);
@@ -115,4 +124,5 @@ artefatosDeRetencaoCurta(ankiweb);
 checkDiarioDepoisDoEnvio(ankiweb);
 aLojaTambemPublicaNoCommitVerde(lerWorkflow('publicar-na-loja'));
 oCheckRodaDepoisDeCadaPublicacao(lerWorkflow('publicacao-em-dia'));
+oCommitVerdeNaoLeOCheckNemOEnvioDaLoja();
 console.log('workflows-de-publicacao: ok');

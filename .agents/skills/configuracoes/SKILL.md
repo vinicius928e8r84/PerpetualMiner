@@ -61,14 +61,13 @@ writes, the Envio does) and the dates (`complemento/modelos_da_ia.json`, none ye
 
 ### Chave do Gemini and Zona de perigo (`painel-chave.js`, `painel-perigo.js`)
 
-The Chave do Gemini card owns `geminiApiKey` (the same key the Minerar de uma foto reads) straight from
-`chrome.storage.local`. It is mountable (`ChaveDoGemini.montar(corpo, { prefixo })`): Configurações and step 6 of the
+The Chave do Gemini card owns `geminiApiKey` (read by Minerar de uma foto) in `chrome.storage.local`. It is mountable (`ChaveDoGemini.montar(corpo, { prefixo })`): Configurações and step 6 of the
 Boas-vindas draw the same card, each with its own Trocar chave state. Saved, it shows “Chave salva” and the key masked as in the summary (`Shell.mascararChave`), with
-Trocar chave, which opens an *empty* field with Salvar chave and Cancelar, so the old key never reaches the screen.
-Empty, the field stays open with the note. The field is a `<form>`, so Enter saves like the button; an empty (or blank)
+Trocar chave, which opens an *empty* field with Salvar chave and Cancelar, so the old key never shows.
+Empty, the field stays open with the note. The field is a `<form>` (Enter saves); an empty (or blank)
 save sets `aria-invalid` and the CFG-16 line linked by `aria-describedby`, and typing clears it. Saving trims the key,
-shows the CFG-16 toast and goes back to the summary. `#configuracoes/chave` with the key empty focuses the field. The key
-is not validated.
+shows the CFG-16 toast, back to the summary. `#configuracoes/chave` with the key empty focuses the field. The key
+is checked with Google before it is stored (`lib/conferencia-da-chave-do-gemini.js`).
 
 The Zona de perigo card is drawn from what `painel.js` reports through `PerpetualMiner.Perigo`: `mostrarFrases(frases)`,
 `mostrarConta(comConta)` and `aoApagarTudo(apagar)`. The outline danger button only opens the Veio modal (CFG-17:

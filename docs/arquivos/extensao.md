@@ -18,6 +18,7 @@ A regra `indice-de-arquivos` exige uma linha, aqui ou em [testes-e-ferramentas.m
 | `lib/ranking.js` | The group ranking of the level quiz. |
 | `lib/atalhos.js` | The recorded shortcuts: storage, defaults and event matching. |
 | `lib/chave-legada.js` | The old `pm-segredos` store of the OpenAI key (open, read, clear) and the old `pm_chave_openai` marks. Temporary: delete it, its `<script>` in `painel/painel.html` and the migration in `limparLegado` after 2027-03-01. |
+| `lib/conferencia-da-chave-do-gemini.js` | Asks Google, with one light request that spends no credit, whether a Gemini key is valid before the card stores it (skill `configuracoes`). |
 | `lib/chave-da-openai.js` | The extension's side of the OpenAI key: requests to the Conexão and the cached summary (skill `configuracoes`). |
 | `conexao/perpetualminer.ankiaddon` | The Conexão com o Anki as the file the person downloads, built at the merge by `complemento/versao_no_merge.py`. |
 | `bookreader/bookreader.html/js/css` | Minerar de uma foto (skill `minerar-foto`). |
@@ -47,6 +48,7 @@ A regra `indice-de-arquivos` exige uma linha, aqui ou em [testes-e-ferramentas.m
 | `lib/historico.js` | The one owner of the writes of `frases`, under the `pm-historico` Web Lock. |
 | `lib/apagar-frases-pendente.js`, `lib/envio-gravado.js` | A pending Apagar tudo that resends itself; the writer of `pm_envio`. |
 | `lib/pedido-ao-anki.js` | The only way the extension asks the Conexão com o Anki: one builder per request. |
+| `lib/voz-do-google.js` | `VozDoGoogle.falar`: the extension asks Google's speech service directly (same service and accent rule as the Conexão's `voz.py`, one piece of up to 100 letters). The level quiz of the Boas-vindas uses it when the Conexão cannot answer (off, old or not paired), so the question is spoken without the Anki. |
 | `lib/pareamento.js` | This browser's Pareamento with the Conexão: the credential, the proof and the signatures. |
 | `lib/abridor.js` | The Conexão's opener seen from the extension (Native Messaging). |
 | `lib/abrir-o-anki.js` | Opening the Anki on the person's click, and the opener's own repair. |

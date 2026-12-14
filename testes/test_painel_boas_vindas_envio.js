@@ -15,7 +15,7 @@ Date.now = () => AGORA;
 Object.defineProperty(globalThis, 'crypto', { value: { randomUUID: () => 'uuid-1' }, configurable: true });
 
 const registro = { guardado: [], envios: [], previas: [], pedidos: [], trocouAChave: 0, concluiu: 0, linhas: [] };
-const mundo = { frases: [], desfechoDoCriar: { ok: true }, abrirNoAnki: { ok: true }, mostrada: { previa: { deck: 'Inglês::Frases::Nível 2' } }, ajustesFalham: false, conta: '', contaFalha: false };
+const mundo = { frases: [], desfechoDoCriar: { ok: true }, abrirNoAnki: { ok: true }, mostrada: { previa: { deck: 'Inglês::Frases::Nível 2' } }, ajustesFalham: false, conta: '', contaFalha: false, jaConectou: false, desfechoDoAbrir: { desfecho: 'aberto' } };
 const AJUSTES = {
   en: { deckName: 'Inglês::Frases', imageSource: 'openverse', nivel: 'intermediario' },
   ru: { deckName: 'Русский::Фразы', imageSource: 'nenhuma', nivel: 'iniciante' },
@@ -29,6 +29,16 @@ raiz.AjustesDeEnvio = {
 raiz.ChaveDaOpenAI = { contaAtual: async () => { if (mundo.contaFalha) throw new Error('session_changed'); return mundo.conta; } };
 raiz.Configuracao = { guardarPrimeiroEnvio: async troca => { registro.guardado.push(troca()); } };
 raiz.ConversaComOAnki = { pedir: async pedido => { registro.pedidos.push(pedido); return mundo.abrirNoAnki; } };
+raiz.AbrirOAnki = {
+  conexaoRespondeu: ({ desfecho }) => desfecho === 'aberto',
+  montarSeJaConectou: (lugar, classe, aoTerminar) => {
+    if (!mundo.jaConectou) return;
+    const abrir = documento.createElement('button');
+    Object.assign(abrir, { textContent: textoDaVoz('BRG-38.abrir'), className: classe });
+    abrir.addEventListener('click', () => aoTerminar(mundo.desfechoDoAbrir));
+    lugar.append(abrir);
+  },
+};
 raiz.PedidoAoAnki = { abrirNoAnki: guid => `abrir:${guid}` };
 raiz.PreviaDoCartao = {
   montar: opcoes => {
@@ -217,6 +227,52 @@ async function quandoAConexaoNaoLeOEnvioFalhaESePodeTentarDeNovo() {
   assert.strictEqual(passo.lugar.dataset.estado, 'enviando');
 }
 
+const ABRIR = textoDaVoz('BRG-38.abrir');
+
+async function semAConexaoAPessoaPodeAbrirOAnkiEOEnvioRecomecaQuandoElaResponde() {
+  mundo.jaConectou = true;
+  const { passo, envio } = await comecar();
+  envio.quandoNaoLe();
+  assert.deepStrictEqual(falhaDe(passo.lugar), faladaDe('ONB-23.motivoConexao', TENTAR, ABRIR));
+  const total = registro.envios.length;
+  mundo.desfechoDoAbrir = { desfecho: 'nao_abriu' };
+  clicar(passo.lugar, ABRIR);
+  await assentar();
+  assert.strictEqual(registro.envios.length, total, 'sem Anki aberto não tenta de novo');
+  mundo.desfechoDoAbrir = { desfecho: 'aberto' };
+  clicar(passo.lugar, ABRIR);
+  await assentar();
+  assert.strictEqual(registro.envios.length, total + 1, 'respondendo, o Envio recomeça');
+
+  const outro = await comecar();
+  outro.envio.quandoNaoLe();
+  const antes = registro.envios.length;
+  outro.passo.desenhar(retratoComAutomatica(EM), false);
+  clicar(outro.passo.lugar, ABRIR);
+  await assentar();
+  assert.strictEqual(registro.envios.length, antes, 'fora do passo não começa Envio');
+  mundo.jaConectou = false;
+}
+
+async function soAFalhaDaConexaoOfereceAbrirOAnki() {
+  mundo.jaConectou = true;
+  const casos = [
+    [{ estado: ESTADO.NAO_CONCLUIDO }, { lastError: 'openai_key_missing' }, faladaDe('ONB-23.motivoSemChave', TENTAR, TROCAR)],
+    [{ estado: ESTADO.DESCONHECIDO }, {}, faladaDe('ONB-23.motivoConexao', TENTAR, ABRIR)],
+  ];
+  for (const [situacao, lido, esperado] of casos) {
+    const { passo, envio } = await comecar();
+    await envio.quandoMuda(situacao, lido);
+    assert.deepStrictEqual(falhaDe(passo.lugar), esperado);
+  }
+  for (const [status, esperado] of [[503, ['ONB-23.motivoConexao', TENTAR, ABRIR]], [400, ['ONB-23.motivoOutro', TENTAR, TROCAR]]]) {
+    mundo.desfechoDoCriar = { ok: false, status };
+    assert.deepStrictEqual(falhaDe((await comecar()).passo.lugar), faladaDe(...esperado));
+  }
+  mundo.desfechoDoCriar = { ok: true };
+  mundo.jaConectou = false;
+}
+
 async function cadaFimSemSucessoTemOSeuMotivo() {
   const casos = [
     [{ estado: ESTADO.DESCONHECIDO }, {}, faladaDe('ONB-23.motivoConexao', TENTAR)],
@@ -326,6 +382,8 @@ async function sairDeVistaLargaOEnvioEVoltarRecomeca() {
   await semFraseOIdiomaVemDaMineracaoAutomatica();
   await oEnvioJaGuardadoNaoMontaOCorpoDeNovo();
   await quandoAConexaoNaoLeOEnvioFalhaESePodeTentarDeNovo();
+  await semAConexaoAPessoaPodeAbrirOAnkiEOEnvioRecomecaQuandoElaResponde();
+  await soAFalhaDaConexaoOfereceAbrirOAnki();
   await cadaFimSemSucessoTemOSeuMotivo();
   await oPrimeiroEnvioSemMotivoNoCartaoEsqueceOCorpo();
   await trocarAChaveAvisaOPasso();

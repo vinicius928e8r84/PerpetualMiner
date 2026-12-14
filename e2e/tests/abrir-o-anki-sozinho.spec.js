@@ -131,12 +131,15 @@ test('quem já conectou e disse Agora não, com a Conexão desligada: o passo 4 
   await expect(page.locator('#bv4-passo-titulo')).toHaveText('Reiniciar o Anki');
   await expect(page.locator('#bv4-status')).toHaveText('Conexão com o Anki: desligada');
   await expect(page.locator('.bv-card').getByRole('button', { name: 'Tentar de novo' })).toBeVisible();
+  await expect(page.locator('.bv-card').getByText('A Conexão com o Anki só funciona com o Anki aberto.')).toBeVisible();
+  await expect(page.locator('.bv-card').getByRole('button', { name: 'Abrir o Anki', exact: true })).toBeVisible();
 
   fakes.anki.ligar();
   await page.locator('#bv4-tentar').click();
   await expect(page.locator('#bv4-status')).toHaveText(/^Achei o Anki/);
   await expect(page.locator('#bv4-passo-titulo')).toHaveText('Reiniciar o Anki');
   await expect(page.locator('#bv4-tentar')).toBeHidden();
+  await expect(page.locator('.bv-card').getByRole('button', { name: 'Abrir o Anki', exact: true })).toBeHidden();
   await estadoFinal(extensao, { pm_anki_ja_conectou: true, pm_abridor: { agoraNao: true } });
 });
 

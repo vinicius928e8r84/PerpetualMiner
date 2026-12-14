@@ -278,7 +278,7 @@ test('com a Conexão fora do ar, o Cartão não foi: o motivo é a Conexão, e T
   await abrirOEnvio(page, extensao, { frases: [MAIS_RECENTE] });
 
   await expect(passo(page).getByRole('alert')).toContainText('Este cartão não foi');
-  await expect(passo(page).getByRole('alert')).toContainText('A Conexão com o Anki não respondeu. Confira se ela está ligada.');
+  await expect(passo(page).getByRole('alert')).toContainText('A Conexão com o Anki não respondeu. Ela só funciona com o Anki aberto.');
   await expect(botao(page, 'Tentar de novo')).toBeVisible();
   await expect(botao(page, 'Trocar a chave')).toHaveCount(0);
   await estadoFinal(extensao, { pm_boas_vindas: { primeiroEnvio: { corpo: { lang: 'en' } } } });
@@ -296,14 +296,14 @@ test('a Conexão que recusa o pedido do Envio: algo impediu o envio, e o motivo 
 test('a Conexão que quebra ao criar o Envio, ou que não diz mais como ele vai: o motivo é a Conexão', async ({ page, extensao, fakes }) => {
   fakes.anki.responder('POST', '/jobs', () => ({ status: 500, json: { error: 'internal_error' } }));
   await abrirOEnvio(page, extensao, { frases: [MAIS_RECENTE] });
-  await expect(passo(page).getByRole('alert')).toContainText('A Conexão com o Anki não respondeu. Confira se ela está ligada.');
+  await expect(passo(page).getByRole('alert')).toContainText('A Conexão com o Anki não respondeu. Ela só funciona com o Anki aberto.');
 
   fakes.anki.pararDeResponder('POST', '/jobs');
   fakes.anki.responder('POST', '/jobs/get', () => ({ status: 500, json: { error: 'internal_error' } }));
   await botao(page, 'Tentar de novo').click();
 
   await expect.poll(() => fakes.anki.requisicoes.filter(r => r.caminho === '/jobs/get').length).toBeGreaterThan(0);
-  await expect(passo(page).getByRole('alert')).toContainText('A Conexão com o Anki não respondeu. Confira se ela está ligada.');
+  await expect(passo(page).getByRole('alert')).toContainText('A Conexão com o Anki não respondeu. Ela só funciona com o Anki aberto.');
   await estadoFinal(extensao, { pm_boas_vindas: { primeiroEnvio: { corpo: { lang: 'en' } } } });
 });
 
@@ -326,7 +326,7 @@ test.describe('num navegador nunca pareado', () => {
     await abrirOEnvio(page, extensao, { frases: [MAIS_RECENTE] });
 
     await expect(passo(page).getByRole('alert')).toContainText('Este cartão não foi');
-    await expect(passo(page).getByRole('alert')).toContainText('A Conexão com o Anki não respondeu. Confira se ela está ligada.');
+    await expect(passo(page).getByRole('alert')).toContainText('A Conexão com o Anki não respondeu. Ela só funciona com o Anki aberto.');
     await expect(botao(page, 'Trocar a chave')).toHaveCount(0);
     await estadoFinal(extensao, { pm_boas_vindas: { primeiroEnvio: { corpo: { lang: 'en' } } } });
   });

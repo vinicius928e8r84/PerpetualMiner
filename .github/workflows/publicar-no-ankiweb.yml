@@ -62,7 +62,7 @@ jobs:
         if: ${{ always() }}
         with:
           name: ankiweb-tela-de-envio
-          path: dist/ankiweb/tela-de-envio.png
+          path: dist/ankiweb/tela-de-envio*.png
           if-no-files-found: ignore
           retention-days: 3
       - uses: actions/upload-artifact@v6
