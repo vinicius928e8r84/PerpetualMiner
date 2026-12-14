@@ -32,8 +32,7 @@ to `#frases`.
 
 Step 1: ONB-05 with the recorded caption shortcut in a `kbd` (none → GLB-02 “Sem atalho” and Definir atalho, which goes
 to step 2 of this page), the static illustration of a marked caption (`escreverFrase` + `montarChipDaPalavra`, dark in
-both themes, `aria-hidden`) and the popup's quick mining (`lib/mineracao.js`; success is silent,
-POP-05; failure is POP-06 under the field, text kept). Step 2: ONB-06 and the same recorder as Configurações
+both themes, `aria-hidden`) and the popup's quick mining (`lib/mineracao.js`; success clears the field and says which Frase was mined under it, ONB-05.minerada in a `role="status"` line that goes away when the person types again, because this page has no list of the latest Frases like the popup's POP-05, #1088; failure is POP-06 under the field, text kept). Step 2: ONB-06 and the same recorder as Configurações
 (`GravadorDeAtalhos.montar(…, { prefixo: 'bv', lugar })`: `lugar` is what hides when the person leaves, which cancels
 a recording): same storage, same refusal of a repeated shortcut. Nothing of the panel opens over the page: the Envio
 summary waits and opens once the person enters one of `Shell.AREAS_DO_PAINEL`. Step 3 mounts the Conta & sync body

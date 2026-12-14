@@ -194,6 +194,27 @@
   font-size: var(--veio-tam-apoio);
 }
 
+.bv-rapida__confirmacao {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  color: var(--veio-muted);
+  font-size: var(--veio-tam-apoio);
+  overflow-wrap: anywhere;
+}
+
+.bv-rapida__confirmacao:not(:empty) {
+  margin-top: 8px;
+}
+
+.bv-rapida__confirmacao svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  margin-top: 1px;
+  color: var(--veio-success);
+}
+
 .bv-falha svg {
   width: 15px;
   height: 15px;

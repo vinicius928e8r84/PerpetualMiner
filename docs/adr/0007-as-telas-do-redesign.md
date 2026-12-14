@@ -16,7 +16,7 @@ Each screen was prototyped in several variants (the prototypes stay in `docs/des
 **Rules that stay with the choices.**
 
 - The Painel is a single page. Changing area swaps the view and never reloads, so the sync and the follow-up of an Envio do not restart. Minerar de uma foto is not in the sidebar: it is reached from Minerar frases → Foto.
-- The popup has no subtitle (the descriptive sentence belongs to Boas-vindas and to the store), and a successful mining in the popup shows no toast: the Frase appears at the top of the list, so the change is already on screen. A failure keeps the text in the field.
+- The popup has no subtitle (the descriptive sentence belongs to Boas-vindas and to the store), and a successful mining in the popup shows no toast: the Frase appears at the top of the list, so the change is already on screen. A failure keeps the text in the field. Boas-vindas step 1 has no such list, so there the same mining says under the field which Frase was mined (#1088).
 - The Mineração automática switch lives in two places on purpose, the popup and a step of Boas-vindas. In both, with the Conexão com o Anki off, it can be turned on with an honest status: it says nothing is mined that way, because the automatic miner needs the Vocabulário to know which word is new.
 - The "Configuração pela metade" reminder is hidden for good by Ocultar, in both places it shows, and Configurações has no entry to reopen Boas-vindas, since everything the page configures already lives there.
 - The Frase mined for the first Envio of Boas-vindas is not marked as sent: the daily Envio sends it again and the Conexão recognizes the duplicate. A duplicate counts as sent and offers no Abrir no Anki.
