@@ -105,6 +105,14 @@ function asRegrasDoFirestoreSoSobemDepoisDoEmuladorEComSegredoNoEnvironment(regr
   assert.ok(!emDia.jobs.conferir.environment && !/FIREBASE_SERVICE_ACCOUNT/.test(JSON.stringify(emDia.jobs.conferir)), 'o job que abre a issue nunca vê o segredo');
 }
 
+function oCommitVerdeNaoLeOCheckNemOEnvioDaLoja() {
+  const marcar = passosDe(lerWorkflow('commit-verde').jobs.marcar).find(passo => /commit-verde\.js marcar/.test(passo.run || ''));
+  for (const [arquivo, job] of [['publicacao-em-dia', 'conferir'], ['publicar-na-loja', 'publicar']]) {
+    const nome = lerWorkflow(arquivo).jobs[job].name;
+    assert.ok(marcar.run.includes(`--ignorar "${nome}"`), `o job "${nome}" roda na ponta da main sem testá-la: o Commit verde não pode lê-lo como check do commit`);
+  }
+}
+
 const ankiweb = lerWorkflow('publicar-no-ankiweb');
 const relato = lerWorkflow('publicar-o-relato');
 jobDePublicacaoNoEnvironment('publicar-no-ankiweb', ankiweb);
@@ -116,4 +124,5 @@ artefatosDeRetencaoCurta(ankiweb);
 checkDiarioDepoisDoEnvio(ankiweb);
 aLojaTambemPublicaNoCommitVerde(lerWorkflow('publicar-na-loja'));
 oCheckRodaDepoisDeCadaPublicacao(lerWorkflow('publicacao-em-dia'));
+oCommitVerdeNaoLeOCheckNemOEnvioDaLoja();
 console.log('workflows-de-publicacao: ok');

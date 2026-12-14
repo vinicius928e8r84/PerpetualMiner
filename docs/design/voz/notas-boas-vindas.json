@@ -32,7 +32,7 @@
     "categoria": "status",
     "hoje": "(não existe)",
     "marca": "novo",
-    "nota": "Mostra o atalho “Minerar legenda” gravado; sem atalho gravado: GLB-02. A ilustração estática da legenda marcada usa a frase de exemplo “I never take it for granted.” com a Palavra “take it for granted”."
+    "nota": "Mostra o atalho “Minerar legenda” gravado; sem atalho gravado: GLB-02. A ilustração estática da legenda marcada usa a frase de exemplo “I never take it for granted.” com a Palavra “take it for granted”. Ao minerar pelo campo, a Boas-vindas não tem a lista das últimas do popup, então a frase minerada é dita aqui mesmo (ONB-05.minerada, #1088): a linha some quando a pessoa volta a escrever."
   },
   "ONB-06": {
     "estado": "Passo 2",

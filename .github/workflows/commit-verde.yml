@@ -32,7 +32,7 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 24
-      - run: node scripts/ci/commit-verde.js marcar "$SHA" --esperar 20 --ignorar "Marcar commit verde"
+      - run: node scripts/ci/commit-verde.js marcar "$SHA" --esperar 20 --ignorar "Marcar commit verde" --ignorar "Conferir se tudo o que a main tem já chegou a quem usa" --ignorar "Publicar na Chrome Web Store"
         env:
           GH_TOKEN: ${{ github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
