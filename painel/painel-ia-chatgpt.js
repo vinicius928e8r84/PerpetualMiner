@@ -8,6 +8,7 @@
   const AUTORIZAR = 'https://auth.openai.com/api/accounts/authorize?';
   const RELER_A_CADA_MS = 2000;
   const AVISADO = 'pm_plano_do_chatgpt_avisado';
+  const BOTAO_DE_ABRIR = 'veio-botao veio-botao--contorno';
 
   const estado = { login: null, pedindo: false, erro: null, cancelado: false };
   const lugares = new Map();
@@ -211,6 +212,7 @@
       abertura: textoDaVoz('CFG-35.erroChatgptEntrada'), texto: textoDaVoz(cada[0]), icone: 'alerta', acao: cada[1], detalhes, fechavel: false,
     });
     aviso.id = `${lugar.prefixo}-ia-chatgpt-erro`;
+    if (motivo === 'sem_conexao') raiz.AbrirOAnki.montarSeJaConectou(aviso.querySelector('.veio-aviso__acoes'), BOTAO_DE_ABRIR);
     return aviso;
   }
 
@@ -223,7 +225,10 @@
 
   document.addEventListener('DOMContentLoaded', () => {
     raiz.ConexaoAnki.acompanhar(situacao => {
-      if (situacao === raiz.ConexaoAnki.SITUACAO.LIGADA) ler();
+      if (situacao === raiz.ConexaoAnki.SITUACAO.LIGADA) {
+        if (estado.erro?.motivo === 'sem_conexao') estado.erro = null;
+        ler();
+      }
       else if (situacao !== raiz.ConexaoAnki.SITUACAO.CONECTANDO && estado.login) {
         estado.login = null;
         desenharTudo();
