@@ -16,7 +16,7 @@ const lerDoRepositorio = caminho => fs.readFileSync(path.join(RAIZ, caminho), 'u
 
 const CAMPOS_DA_PAGINA = [
   { nome: 'título', rotulo: /^title/i, valor: () => camposDoRepositorio(lerDoRepositorio).titulo },
-  { nome: 'descrição', rotulo: /^description/i, valor: () => camposDoRepositorio(lerDoRepositorio).descricao },
+  { nome: 'descrição', rotulo: /^description/i, obrigatorio: true, localizar: pagina => pagina.getByLabel(/^description/i).or(pagina.locator('form textarea')), valor: () => camposDoRepositorio(lerDoRepositorio).descricao },
   { nome: 'página de suporte', rotulo: /support/i, valor: () => camposDoRepositorio(lerDoRepositorio).suporte },
   { nome: 'tags', rotulo: /^tags/i, valor: () => camposDoRepositorio(lerDoRepositorio).tags },
   { nome: 'licença', rotulo: /^licen[cs]e/i, valor: () => camposDoRepositorio(lerDoRepositorio).licenca },
@@ -52,8 +52,11 @@ async function abrirOEnvio(pagina) {
 async function escreverOsCampos(pagina) {
   const preenchidos = [];
   for (const campo of CAMPOS_DA_PAGINA) {
-    const achado = pagina.getByLabel(campo.rotulo).first();
-    if (!(await achado.count())) continue;
+    const achado = (campo.localizar ? campo.localizar(pagina) : pagina.getByLabel(campo.rotulo)).first();
+    if (!(await achado.count())) {
+      if (campo.obrigatorio) throw new Error(`o formulário de envio não tem o campo ${campo.nome} (o formulário de ${PAGINA_DOS_COMPLEMENTOS} mudou?); nada foi enviado`);
+      continue;
+    }
     await achado.fill(campo.valor());
     preenchidos.push(campo.nome);
   }

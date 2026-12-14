@@ -138,6 +138,7 @@ function localizadorFalso(registro, nome, { semArquivo = false, quantos = 1, val
     first: () => este,
     last: () => este,
     filter: () => este,
+    or: outro => (quantos ? este : outro),
     async fill(preenchido) { registro.preenchidos.push([nome, preenchido]); },
     async click() { registro.cliques.push(nome); },
     async count() { return quantos; },
@@ -161,13 +162,17 @@ function paginaFalsa(registro, { campos, semArquivo, loginRecusado, avisoDeErro 
     getByPlaceholder: nome => localizador(`placeholder:${nome}`),
     getByRole: (_papel, { name }) => localizador(`botao:${name}`),
     getByLabel: doCampo,
-    locator: seletor => (/alert/.test(seletor) ? localizador('erro', { quantos: avisoDeErro ? 1 : 0, texto: avisoDeErro }) : localizador(seletor)),
+    locator: seletor => {
+      if (/alert/.test(seletor)) return localizador('erro', { quantos: avisoDeErro ? 1 : 0, texto: avisoDeErro });
+      if (seletor === 'form textarea') return localizador('textarea:Description', { quantos: 'textarea' in campos ? 1 : 0, valor: campos.textarea });
+      return localizador(seletor);
+    },
     async waitForURL() { if (loginRecusado) throw new Error(`Timeout com ${USUARIO}`); },
     async waitForLoadState() {},
   };
 }
 
-function umaPagina({ campos = {}, semArquivo = false, loginRecusado = false, avisoDeErro = null } = {}) {
+function umaPagina({ campos = { textarea: '' }, semArquivo = false, loginRecusado = false, avisoDeErro = null } = {}) {
   const registro = { goto: [], preenchidos: [], arquivos: [], cliques: [], telas: [] };
   const pagina = paginaFalsa(registro, { campos, semArquivo, loginRecusado, avisoDeErro });
   const fechado = { sim: false };
@@ -179,7 +184,8 @@ async function navegadorComFalso() {
   const pedido = { arquivo: '/tmp/x.ankiaddon', usuario: USUARIO, senha: SENHA, destinoDaTela: '/tmp/tela.png', avisar: () => {} };
 
   const campos = camposDoRepositorio(caminho => require('fs').readFileSync(require('path').join(__dirname, '..', '..', caminho), 'utf8'));
-  const ensaio = umaPagina({ campos: { 'Title': 'PerpetualMiner', 'Description': '', 'Support page': 'https://x' } });
+  const comoOAnkiWebRealSemRotuloLigadoATextarea = { 'Title': 'PerpetualMiner', 'Support page': 'https://x', textarea: '<p>antiga</p>' };
+  const ensaio = umaPagina({ campos: comoOAnkiWebRealSemRotuloLigadoATextarea });
   const feito = await enviarAoAnkiWeb({ ...pedido, ensaio: true, lancar: ensaio.lancar });
   assert.strictEqual(feito.enviado, false);
   assert.deepStrictEqual(ensaio.registro.preenchidos.slice(0, 2).map(([nome, valor]) => [nome, valor]), [['placeholder:Email', USUARIO], ['placeholder:Password', SENHA]], 'entra com os dois segredos');
@@ -216,6 +222,10 @@ async function navegadorComFalso() {
     assert(!erro.message.includes(SENHA));
     return true;
   });
+
+  const semDescricao = umaPagina({ campos: { 'Title': 'x' } });
+  await assert.rejects(enviarAoAnkiWeb({ ...pedido, ensaio: false, lancar: semDescricao.lancar }), /não tem o campo descrição/);
+  assert.deepStrictEqual(semDescricao.registro.cliques, ['botao:Log In'], 'sem o campo da descrição não clica no envio');
 
   const recusa = umaPagina({ avisoDeErro: `Versão repetida ${SENHA}` });
   await assert.rejects(enviarAoAnkiWeb({ ...pedido, ensaio: false, lancar: recusa.lancar }), erro => /recusou o envio: Versão repetida \*\*\*/.test(erro.message));
