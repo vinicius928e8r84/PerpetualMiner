@@ -91,6 +91,7 @@ function asRegrasDoFirestoreSoSobemDepoisDoEmuladorEComSegredoNoEnvironment(regr
   assert.strictEqual(regras.jobs.publicar.needs, 'testar', 'só publica se os testes das regras no emulador passaram');
   assert.ok(passosDe(regras.jobs.testar).some(passo => /scripts\/testar\.mjs firestore/.test(passo.run || '')), 'o job de teste roda o emulador (testes/firestore)');
   assert.strictEqual(regras.jobs.publicar.environment, 'publicacao');
+  assert.match(regras.jobs.publicar.if, /github\.ref == 'refs\/heads\/main'/, 'o job que publica recusa outra branch mesmo se o Environment mudar');
   assert.ok(!regras.jobs.testar.environment && !/secrets\./.test(JSON.stringify(regras.jobs.testar)), 'o job de teste não vê segredo');
   assert.ok(!escreve(regras.jobs.publicar.permissions) && !escreve(regras.permissions), 'publicar as regras não pede escrita no repositório');
   const passoDePublicar = passosDe(regras.jobs.publicar).find(passo => /regras-do-firestore\.js publicar/.test(passo.run || ''));
