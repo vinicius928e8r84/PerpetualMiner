@@ -23,24 +23,68 @@ test('sem nada gravado, o Baralho é o que a Conexão cria: PerpetualMiner::Ingl
   await expect(resumo(page, 'Russo')).toHaveText('PerpetualMiner › Russo · foto real');
 });
 
-test('quem já gravou CIMV e RUSSIAN os mantém', async ({ page, extensao }) => {
-  const gravados = { en: { deckName: 'CIMV' }, ru: { deckName: 'RUSSIAN' } };
-  await abrirAjustes(page, extensao, { [CHAVE]: gravados });
+const ANTIGOS = { en: { deckName: 'CIMV' }, ru: { deckName: 'RUSSIAN' } };
+const baralhoEscolhido = page => page.getByRole('combobox', { name: 'Baralho' });
+const toasts = page => page.locator('.veio-toast');
+const gravadoAgora = async extensao => (await extensao.lerStorage(CHAVE))[CHAVE];
+
+async function abrirDepoisDeLerOsBaralhos(page, extensao, gravado, statusDaLista = 200) {
+  const lida = page.waitForResponse(resposta => resposta.url().endsWith('/anki/decks') && resposta.status() === statusDaLista);
+  await abrirAjustes(page, extensao, { [CHAVE]: gravado });
+  await lida;
+  await page.evaluate(() => new Promise(resolve => setTimeout(resolve, 200)));
+}
+
+test('quem gravou CIMV e RUSSIAN e tem esses baralhos no Anki os mantém', async ({ page, extensao, fakes }) => {
+  fakes.anki.definirBaralhosDoAnki(['Default', 'CIMV', 'RUSSIAN']);
+  await abrirDepoisDeLerOsBaralhos(page, extensao, ANTIGOS);
+
+  await expect(baralhoEscolhido(page)).toHaveValue('CIMV');
+  await expect(resumo(page, 'Inglês')).toHaveText('CIMV · foto real');
+  await expect(resumo(page, 'Russo')).toHaveText('RUSSIAN · foto real');
+  await expect(toasts(page)).toHaveCount(0);
+  expect(await gravadoAgora(extensao)).toEqual(ANTIGOS);
+});
+
+test('quem gravou CIMV e RUSSIAN e o Anki não respondeu a lista de baralhos os mantém', async ({ page, extensao }) => {
+  await abrirDepoisDeLerOsBaralhos(page, extensao, ANTIGOS, 503);
 
   await expect(baralho(page)).toHaveValue('CIMV');
   await expect(resumo(page, 'Inglês')).toHaveText('CIMV · foto real');
-  await expect(resumo(page, 'Russo')).toHaveText('RUSSIAN · foto real');
-  expect((await extensao.lerStorage(CHAVE))[CHAVE]).toEqual(gravados);
+  await expect(toasts(page)).toHaveCount(0);
+  expect(await gravadoAgora(extensao)).toEqual(ANTIGOS);
+});
+
+test('quem gravou CIMV e RUSSIAN e não tem esses baralhos no Anki migra para os que a Conexão cria e é avisado', async ({ page, extensao, fakes }) => {
+  fakes.anki.definirBaralhosDoAnki(['Default', 'PerpetualMiner::Inglês', 'PerpetualMiner::Russo']);
+  await abrirAjustes(page, extensao, { [CHAVE]: { en: { ...ANTIGOS.en, nivel: 'avancado' }, ru: ANTIGOS.ru } });
+
+  await expect(resumo(page, 'Inglês')).toHaveText('PerpetualMiner › Inglês · foto real');
+  await expect(resumo(page, 'Russo')).toHaveText('PerpetualMiner › Russo · foto real');
+  await expect(baralhoEscolhido(page)).toHaveValue('PerpetualMiner::Inglês');
+  await expect(toasts(page)).toHaveText([
+    'O baralho de Inglês “CIMV” não existe no seu Anki. Passou a ser “PerpetualMiner › Inglês”.',
+    'O baralho de Russo “RUSSIAN” não existe no seu Anki. Passou a ser “PerpetualMiner › Russo”.',
+  ]);
+  const gravado = await gravadoAgora(extensao);
+  expect([gravado.en.deckName, gravado.ru.deckName, gravado.en.nivel]).toEqual(['PerpetualMiner::Inglês', 'PerpetualMiner::Russo', 'avancado']);
+});
+
+test('quem escolheu um baralho que não está no Anki não o perde', async ({ page, extensao, fakes }) => {
+  fakes.anki.definirBaralhosDoAnki(['Default']);
+  const escolhidos = { en: { deckName: 'Inglês::Mineradas' }, ru: { deckName: 'Russo' } };
+  await abrirDepoisDeLerOsBaralhos(page, extensao, escolhidos);
+
+  await expect(resumo(page, 'Inglês')).toHaveText('Inglês › Mineradas · foto real');
+  await expect(toasts(page)).toHaveCount(0);
+  expect(await gravadoAgora(extensao)).toEqual(escolhidos);
 });
 
 // Exceção de teste: sem-estado-guardado — só a forma do campo Baralho na tela.
 test('uma lista de baralhos fora do formato não vira escolha: o Baralho segue um campo de texto', async ({ page, extensao, fakes }) => {
   fakes.anki.responder('POST', '/anki/decks', () => ({ json: { decks: 'nenhum' } }));
-  const lida = page.waitForResponse(resposta => resposta.url().endsWith('/anki/decks') && resposta.status() === 200);
-  await abrirAjustes(page, extensao, { [CHAVE]: { en: { deckName: 'CIMV' }, ru: { deckName: 'RUSSIAN' } } });
+  await abrirDepoisDeLerOsBaralhos(page, extensao, ANTIGOS);
 
-  await lida;
-  await page.evaluate(() => new Promise(resolve => setTimeout(resolve, 0)));
   await expect(baralho(page)).toHaveValue('CIMV');
-  await expect(page.getByRole('combobox', { name: 'Baralho' })).toHaveCount(0);
+  await expect(baralhoEscolhido(page)).toHaveCount(0);
 });

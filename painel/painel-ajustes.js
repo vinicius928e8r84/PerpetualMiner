@@ -70,9 +70,19 @@
     const desfecho = await raiz.ConversaComOAnki.pedir(raiz.PedidoAoAnki.baralhos(), { formato: dados => Array.isArray(dados.decks) });
     const baralhos = desfecho.ok ? desfecho.dados.decks.map(String) : null;
     if (leitura !== estado.ultimaLeituraDeBaralhos) return;
+    if (baralhos) await avisarOsBaralhosTrocados(baralhos);
     if (JSON.stringify(baralhos) === JSON.stringify(estado.baralhos)) return;
     estado.baralhos = baralhos;
     desenhar();
+  }
+
+  async function avisarOsBaralhosTrocados(baralhos) {
+    const trocados = await AjustesDeEnvio.trocarOPadraoAntigo(baralhos).catch(() => []);
+    for (const lang of trocados) {
+      Veio.mostrarToastDeSucesso(textoDaVoz('BRG-07.baralhoTrocado', {
+        idioma: NOME_DO_IDIOMA[lang], de: AjustesDeEnvio.PADRAO_ANTIGO[lang], para: AjustesDeEnvio.nomeDoBaralho(AjustesDeEnvio.baralhoPadrao(lang)),
+      }));
+    }
   }
 
   function esquecerOsBaralhos() {
