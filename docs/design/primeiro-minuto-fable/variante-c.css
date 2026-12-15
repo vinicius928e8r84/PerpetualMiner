@@ -1,0 +1,260 @@
+.c {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 20px;
+  height: 100%;
+  min-height: 600px;
+  padding: 18px 32px 0;
+}
+
+.c__topo {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  min-height: 36px;
+}
+
+.c__marca {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--veio-fonte-display);
+  font-size: var(--veio-tam-destaque);
+  font-weight: var(--veio-peso-display);
+}
+
+.c__marca-icone {
+  width: 28px;
+  height: 28px;
+}
+
+.c__nav {
+  display: flex;
+  gap: 4px;
+  animation: fala-entra var(--veio-mov-porta) var(--veio-curva-saida);
+}
+
+.c__item {
+  padding: 7px 14px;
+  border: 0;
+  border-radius: var(--veio-raio-pilula);
+  background: transparent;
+  color: var(--veio-muted);
+  font: inherit;
+  font-weight: var(--veio-peso-rotulo);
+  cursor: pointer;
+  transition: background var(--veio-transicao), color var(--veio-transicao);
+}
+
+.c__item:hover,
+.c__item[aria-current="true"] {
+  background: var(--veio-surface-2);
+  color: var(--veio-text);
+}
+
+.c__centro {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  overflow: auto;
+}
+
+.c__centro > .secao {
+  align-self: start;
+  width: min(760px, 100%);
+}
+
+.c__vaga {
+  display: grid;
+  gap: 14px;
+  width: 360px;
+  padding: 14px 14px 18px;
+  border: 1px dashed var(--veio-border-strong);
+  border-radius: var(--veio-raio-painel);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: border-color var(--veio-transicao);
+}
+
+.c__vaga:hover {
+  border-color: var(--veio-accent);
+}
+
+.c__vaga-foto {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: var(--veio-raio-input);
+}
+
+.c__vaga-foto .cena {
+  opacity: .35;
+}
+
+.c__vaga-teclas {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: var(--veio-tam-hero);
+}
+
+.c__vaga-teclas .veio-kbd {
+  padding: 4px 12px;
+  background: var(--veio-bg);
+  font-size: var(--veio-tam-hero);
+}
+
+.c__risco {
+  height: 14px;
+  margin-inline: 6px;
+  border-radius: var(--veio-raio-pilula);
+  background: var(--veio-surface-2);
+}
+
+.c__risco--curto {
+  width: 55%;
+}
+
+.c__vaga-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 6px 0;
+  border-top: 1px solid var(--veio-border);
+  color: var(--veio-muted);
+  font-size: var(--veio-tam-apoio);
+}
+
+.c__vaga-meta svg {
+  width: 16px;
+  height: 16px;
+  color: var(--veio-danger);
+}
+
+.c__vaga-meta .veio-selo {
+  margin-left: auto;
+}
+
+.c__frases {
+  display: grid;
+  grid-template-columns: auto minmax(0, 420px);
+  gap: 32px;
+  align-items: start;
+  justify-content: center;
+  width: 100%;
+}
+
+.c__heroi {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+}
+
+.c__baralho {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid var(--veio-border);
+  border-radius: var(--veio-raio-card);
+  background: var(--veio-surface);
+}
+
+.c__baralho svg {
+  width: 18px;
+  height: 18px;
+  color: var(--veio-success);
+}
+
+.c__baralho b {
+  margin-right: auto;
+}
+
+.c__barra {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  justify-self: center;
+  width: min(820px, 100%);
+  min-height: 68px;
+  padding: 12px 18px 12px 12px;
+  border: 1px solid var(--veio-border-strong);
+  border-radius: var(--veio-raio-painel);
+  background: var(--veio-surface);
+  box-shadow: var(--veio-sombra-ilha);
+}
+
+.c__ia {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--veio-accent-soft);
+  color: var(--veio-accent-text);
+}
+
+.c__ia svg {
+  width: 20px;
+  height: 20px;
+}
+
+.c__falas {
+  flex: 1;
+  min-width: 0;
+}
+
+.c__falas .fala {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.c__falas .fala__texto {
+  flex: 1;
+  min-width: 240px;
+  font-size: var(--veio-tam-destaque);
+  font-weight: var(--veio-peso-rotulo);
+}
+
+.c__falas .fala__rodape,
+.c__falas .anki-passos {
+  flex-basis: 100%;
+}
+
+.c__falas .anki-passos {
+  display: flex;
+  gap: 18px;
+}
+
+.c__pronto {
+  position: relative;
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+  zoom: .86;
+}
+
+.c__pronto-rodape {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.c__fechar {
+  position: absolute;
+  top: -6px;
+  right: -44px;
+  background: var(--veio-surface);
+  color: var(--veio-text);
+}
+
+.c__fechar svg {
+  width: 16px;
+  height: 16px;
+}
