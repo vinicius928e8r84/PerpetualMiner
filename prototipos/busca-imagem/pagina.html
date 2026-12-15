@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="generator" content="@generated por prototipos/busca-imagem/pagina.py. DO NOT EDIT: rode o roteiro de novo.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Busca de imagem: qual foto é melhor?</title>
+<style>*{box-sizing:border-box}
+body{font:17px/1.45 system-ui,sans-serif;margin:0;background:#f6f4ef;color:#1d1b16}
+.aviso{background:#ffe08a;padding:8px 20px;font-size:14px}
+.aviso.simulado{background:#b3261e;color:#fff;font-size:16px}
+main,section{max-width:1100px;margin:0 auto;padding:16px 20px}
+h1{margin:0 0 4px;font-size:28px}
+h2{margin:22px 0 8px;font-size:21px}
+.sub{margin:0 0 10px;color:#4a463c}
+#progresso{font-size:14px;color:#6b6557;margin:10px 0 2px}
+.termo{font-size:30px;font-weight:700}
+.frase{font-size:19px;font-style:italic;margin:0 0 10px}
+.par{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+figure{margin:0;background:#fff;border:1px solid #d8d2c4;border-radius:12px;padding:10px;text-align:center}
+figure img{max-width:100%;height:46vh;object-fit:contain;border-radius:6px;background:#eee8da}
+figure label{display:block;margin-top:8px;font-size:15px;cursor:pointer}
+figure small{display:block;color:#6b6557;font-size:12px;min-height:1.4em}
+.botoes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin:14px 0}
+button{font:inherit;padding:10px 14px;border:1px solid #b9b2a3;border-radius:10px;background:#fff;cursor:pointer}
+.botoes button{font-size:19px;font-weight:600;padding:14px}
+.botoes button.escolhido{background:#1d1b16;color:#fff}
+.navegar{display:flex;justify-content:space-between;gap:10px}
+table{border-collapse:collapse;background:#fff;font-size:15px;width:100%}
+td,th{border:1px solid #d8d2c4;padding:6px 9px;text-align:left;vertical-align:top}
+tr.base td{background:#f1eee6}
+.sim{color:#1b6b2f;font-weight:700}
+.nao{color:#b3261e;font-weight:700}
+details{margin:16px 0}
+summary{cursor:pointer;font-weight:600}
+textarea{width:100%;height:170px;font:13px/1.4 ui-monospace,monospace;margin-top:6px}
+footer{max-width:1100px;margin:0 auto;padding:20px;font-size:13px;color:#6b6557}
+@media(max-width:700px){.par{gap:6px}figure img{height:34vh}.botoes button{font-size:15px;padding:10px 4px}}
+</style></head><body>
+<div class="aviso">Pesquisa da busca de imagem (#1043). Nada foi gasto: buscas grátis e IA grátis. O seu voto é a medida que vale.</div>
+<main id="julgar">
+<h1>Qual foto é melhor para este Cartão?</h1>
+<p class="sub">Uma das duas fotos é a que o pipeline de hoje escolheu (a mesma do voto de 15/12). A outra saiu da busca nova: uma IA grátis escreve 6 consultas curtas para o sentido do Termo na Frase, a busca traz 4 fotos de cada uma e um juiz grátis fica com a melhor. O lado é sorteado e nada diz qual é qual. Pode parar e voltar depois: os votos ficam guardados neste navegador.</p>
+<p id="progresso"></p>
+<div class="termo" id="termo"></div>
+<div class="frase" id="frase"></div>
+<div class="par">
+<figure data-lado="esquerda"><a target="_blank" rel="noopener"><img></a><small></small><label><input type="checkbox"> Erro grave: esta foto ensina errado</label></figure>
+<figure data-lado="direita"><a target="_blank" rel="noopener"><img></a><small></small><label><input type="checkbox"> Erro grave: esta foto ensina errado</label></figure>
+</div>
+<div class="botoes">
+<button data-voto="esquerda">← A esquerda é melhor</button>
+<button data-voto="iguais">Iguais</button>
+<button data-voto="direita">A direita é melhor →</button>
+</div>
+<div class="navegar"><button id="voltar">Par anterior</button><button id="revelar">Ver o resultado</button></div>
+<p class="sub"><small>Erro grave é a foto que ensina errado: mostra outra coisa, mostra outro sentido do Termo, tem texto ou tem uma parte absurda.</small></p>
+</main>
+<section id="resultado" hidden>
+<h1>O resultado</h1>
+<p id="placar"></p>
+<table><thead><tr><th>Par</th><th>Cartão</th><th>Classe</th><th>Seu voto</th><th>Erro grave na de hoje</th><th>Erro grave na nova</th><th>Nota do rotulador grátis: hoje · nova</th></tr></thead><tbody id="linhas"></tbody></table>
+<h2>Para colar no ticket #1043</h2>
+<textarea id="copiar" readonly></textarea>
+<p><button id="continuar">Voltar aos pares</button></p>
+<details><summary>Créditos das fotos dos pares (autor e licença)</summary><ul id="creditos"></ul></details>
+</section>
+<footer>As fotos carregam direto do Flickr e do Wikimedia Commons; nenhuma cópia fica no repo. Clique numa foto para vê-la maior. Frases de teste do conjunto congelado v2; nenhum dado do dono. Gerado em 2026-12-15 07:30 UTC.</footer>
+<script type="application/json" id="dados">{"versao": "1", "pares": [{"id": "ru-19", "hoje": "direita", "mesma": false, "cartao": {"id": "ru-19", "idioma": "ru", "classe": "expressao", "termo": "в двух шагах", "frase": "Метро в двух шагах от гостиницы."}, "direita": {"foto": "https://live.staticflickr.com/3253/2535005001_0c32261a7f_z.jpg", "miniatura": "https://api.openverse.org/v1/images/07523533-14a3-439f-af18-9cba1293adec/thumb/", "pagina": "https://www.flickr.com/photos/23977460@N03/2535005001", "titulo": "Guimard Metro Entrance", "licenca": "by", "nota": 50}, "esquerda": {"foto": "https://live.staticflickr.com/6022/6009351077_a96149eed3_z.jpg", "miniatura": "https://api.openverse.org/v1/images/0072829d-734b-42d1-bec4-2de1978134f3/thumb/", "pagina": "https://www.flickr.com/photos/43406568@N03/6009351077", "titulo": "DC Metro", "licenca": "by-nc-nd", "nota": 72}}, {"id": "en-23", "hoje": "direita", "mesma": false, "cartao": {"id": "en-23", "idioma": "en", "classe": "expressao", "termo": "a piece of cake", "frase": "Don't worry about the exam, it'll be a piece of cake."}, "direita": {"foto": "https://live.staticflickr.com/2254/2474159463_98143ccf38_z.jpg", "miniatura": "https://api.openverse.org/v1/images/5636414b-27d6-4dab-881f-ef0ae6ce70ab/thumb/", "pagina": "https://www.flickr.com/photos/61787893@N00/2474159463", "titulo": "Cheers to you from Fuddruckers - Lunch out 2008, #5", "licenca": "by-nc-sa", "nota": 30}, "esquerda": {"foto": "https://live.staticflickr.com/3594/3571102858_54d5b5f58c_z.jpg", "miniatura": "https://api.openverse.org/v1/images/8b3f058d-e3d5-4453-984a-1f5dd5c9b412/thumb/", "pagina": "https://www.flickr.com/photos/23408922@N07/3571102858", "titulo": "Project 365 #147: 270509 Testing Times Ahead", "licenca": "pdm", "nota": 72}}, {"id": "en-08", "hoje": "esquerda", "mesma": false, "cartao": {"id": "en-08", "idioma": "en", "classe": "concreto", "termo": "scaffolding", "frase": "They put up scaffolding around the church to repair the roof."}, "esquerda": {"foto": "https://live.staticflickr.com/7103/8731467043_1478daf64c_z.jpg", "miniatura": "https://api.openverse.org/v1/images/951858b0-0c7d-400b-9ae6-fd016840d8f3/thumb/", "pagina": "https://www.flickr.com/photos/22711505@N05/8731467043", "titulo": "Scaffold Around the Washington Monument (DC) May 2013", "licenca": "by", "nota": 95}, "direita": {"foto": "https://live.staticflickr.com/2228/1805375428_68b0bc91bb_z.jpg", "miniatura": "https://api.openverse.org/v1/images/8355e276-aeba-4b19-be62-93027ba01456/thumb/", "pagina": "https://www.flickr.com/photos/54408024@N00/1805375428", "titulo": "Scaffold Spire", "licenca": "by-nc-sa", "nota": 97}}, {"id": "ru-18", "hoje": "direita", "mesma": false, "cartao": {"id": "ru-18", "idioma": "ru", "classe": "expressao", "termo": "водить за нос", "frase": "Он месяц водил нас за нос, а потом исчез."}, "direita": {"foto": "https://live.staticflickr.com/940/28965307387_20c95c69e0_z.jpg", "miniatura": "https://api.openverse.org/v1/images/fc3ac70c-0f34-461c-9f36-2e1d97700800/thumb/", "pagina": "https://www.flickr.com/photos/62586117@N05/28965307387", "titulo": "The whisper.", "licenca": "by-nc-nd", "nota": 58}, "esquerda": {"foto": "https://live.staticflickr.com/3656/3615917543_43866ee86f_z.jpg", "miniatura": "https://api.openverse.org/v1/images/cb401a8b-d810-487e-85d5-98049bcdab42/thumb/", "pagina": "https://www.flickr.com/photos/10563720@N03/3615917543", "titulo": "Out of the shadows...297/365", "licenca": "by", "nota": 68}}, {"id": "ru-12", "hoje": "esquerda", "mesma": false, "cartao": {"id": "ru-12", "idioma": "ru", "classe": "abstrato", "termo": "обида", "frase": "Он долго не мог забыть обиду."}, "esquerda": {"foto": "https://live.staticflickr.com/4070/4596761790_9e8ac5c0bc_z.jpg", "miniatura": "https://api.openverse.org/v1/images/7187301f-41a0-4c05-9714-89929d0ce2aa/thumb/", "pagina": "https://www.flickr.com/photos/29712408@N02/4596761790", "titulo": "Away (130/365)", "licenca": "by-sa", "nota": 74}, "direita": {"foto": "https://live.staticflickr.com/132/376641455_9e0c2df39a_z.jpg", "miniatura": "https://api.openverse.org/v1/images/21160619-8641-468a-9d36-9c6176adb110/thumb/", "pagina": "https://www.flickr.com/photos/31585202@N00/376641455", "titulo": "Tearful eyes", "licenca": "by-nc", "nota": 86}}, {"id": "ru-20", "hoje": "direita", "mesma": false, "cartao": {"id": "ru-20", "idioma": "ru", "classe": "expressao", "termo": "руки не доходят", "frase": "Давно хочу разобрать шкаф, но всё руки не доходят."}, "direita": {"foto": "https://live.staticflickr.com/4144/5006801313_965bf81eed_z.jpg", "miniatura": "https://api.openverse.org/v1/images/ddbc4fad-a66f-4dd8-832b-bbfc78f7461d/thumb/", "pagina": "https://www.flickr.com/photos/54102981@N03/5006801313", "titulo": "closet", "licenca": "by-nc-nd", "nota": 69}, "esquerda": {"foto": "https://live.staticflickr.com/3322/3619840218_0c3b23270e_z.jpg", "miniatura": "https://api.openverse.org/v1/images/8bd75367-fd86-4df7-a117-0c68d65004f8/thumb/", "pagina": "https://www.flickr.com/photos/55631425@N00/3619840218", "titulo": "Laundry FAIL, plus Home Organizer FAIL", "licenca": "by-nc", "nota": 86}}, {"id": "ru-10", "hoje": "direita", "mesma": false, "cartao": {"id": "ru-10", "idioma": "ru", "classe": "abstrato", "termo": "надежда", "frase": "Надежда умирает последней."}, "direita": {"foto": "https://live.staticflickr.com/8367/29001821644_a483d5aa0f_z.jpg", "miniatura": "https://api.openverse.org/v1/images/0c06df2e-743e-4ab1-931e-62f804813334/thumb/", "pagina": "https://www.flickr.com/photos/8525214@N06/29001821644", "titulo": "There is Always Light at the End of the Tunnel!", "licenca": "by-nc-sa", "nota": 22}, "esquerda": {"foto": "https://live.staticflickr.com/1795/30179420808_5c29303395_z.jpg", "miniatura": "https://api.openverse.org/v1/images/4679f708-6154-4976-9b84-7b8b93e2a022/thumb/", "pagina": "https://www.flickr.com/photos/19893353@N00/30179420808", "titulo": "Street broken and fresch green light reduced", "licenca": "by-nc-nd", "nota": 88}}, {"id": "en-22", "hoje": "esquerda", "mesma": false, "cartao": {"id": "en-22", "idioma": "en", "classe": "expressao", "termo": "look forward to", "frase": "I'm really looking forward to seeing you at the weekend."}, "esquerda": {"foto": "https://live.staticflickr.com/3527/3241975525_ed9c786e56_z.jpg", "miniatura": "https://api.openverse.org/v1/images/70969e8d-009c-45c6-bd39-d0286b92e56b/thumb/", "pagina": "https://www.flickr.com/photos/66814335@N00/3241975525", "titulo": "Do we have enough clothes?? Is our house safe?? Is it difficult to change diapers?? Will I ever sleep the next 18 years?", "licenca": "by-nc-sa", "nota": 24}, "direita": {"foto": "https://live.staticflickr.com/7187/6812124154_271daffb5a_z.jpg", "miniatura": "https://api.openverse.org/v1/images/1d324737-d4b0-481f-b207-d31f40e68ae7/thumb/", "pagina": "https://www.flickr.com/photos/68825227@N04/6812124154", "titulo": "All excited waiting for the event to start", "licenca": "by-nc-sa", "nota": 70}}, {"id": "en-06", "hoje": "esquerda", "mesma": false, "cartao": {"id": "en-06", "idioma": "en", "classe": "concreto", "termo": "bruise", "frase": "She woke up with a huge bruise on her knee and no memory of how it got there."}, "esquerda": {"foto": "https://live.staticflickr.com/7066/6962214225_8a96921382_z.jpg", "miniatura": "https://api.openverse.org/v1/images/3efcd3aa-e5e5-41c2-9ad3-706f03a28dce/thumb/", "pagina": "https://www.flickr.com/photos/21692054@N00/6962214225", "titulo": "I am sick of mystery bruises. My knee.", "licenca": "by-nd", "nota": 81}, "direita": {"foto": "https://live.staticflickr.com/4007/5077595440_23a93f23e3_z.jpg", "miniatura": "https://api.openverse.org/v1/images/87314cae-3159-42bb-aca2-697d2c8c72dd/thumb/", "pagina": "https://www.flickr.com/photos/65737797@N00/5077595440", "titulo": "Bruised Knees.", "licenca": "by-nd", "nota": 95}}, {"id": "en-30", "hoje": "direita", "mesma": false, "cartao": {"id": "en-30", "idioma": "en", "classe": "expressao", "termo": "put off", "frase": "Stop putting off the dentist, your tooth won't fix itself."}, "direita": {"foto": "https://live.staticflickr.com/4499/37728549301_481a3f16f3_z.jpg", "miniatura": "https://api.openverse.org/v1/images/fd316a8a-0b33-49bd-a2b6-75d9bed12502/thumb/", "pagina": "https://www.flickr.com/photos/153119425@N03/37728549301", "titulo": "Dental Fear and Avoidance", "licenca": "by", "nota": 40}, "esquerda": {"foto": "https://live.staticflickr.com/4032/4389124180_e60435e35e_z.jpg", "miniatura": "https://api.openverse.org/v1/images/ffb2df23-11fb-445a-81b8-f360ae16058c/thumb/", "pagina": "https://www.flickr.com/photos/37996646802@N01/4389124180", "titulo": "Live Audio Streaming Second Life", "licenca": "cc0", "nota": 38}}, {"id": "en-29", "hoje": "esquerda", "mesma": false, "cartao": {"id": "en-29", "idioma": "en", "classe": "expressao", "termo": "the last straw", "frase": "When he forgot her birthday again, that was the last straw."}, "esquerda": {"foto": "https://live.staticflickr.com/4641/24235877457_9ac80e3832_z.jpg", "miniatura": "https://api.openverse.org/v1/images/b7bd567a-5e68-4953-b12a-8830586b44cc/thumb/", "pagina": "https://www.flickr.com/photos/91593630@N08/24235877457", "titulo": "Morning Stretch", "licenca": "by-nc-nd", "nota": 10}, "direita": {"foto": "https://live.staticflickr.com/938/42205608600_230abd408d_z.jpg", "miniatura": "https://api.openverse.org/v1/images/099d9f97-9d07-45e3-af49-4d7f3534bc6d/thumb/", "pagina": "https://www.flickr.com/photos/159770474@N08/42205608600", "titulo": "frustrated woman credit to https://1dayreview.com", "licenca": "by", "nota": 85}}, {"id": "ru-14", "hoje": "direita", "mesma": false, "cartao": {"id": "ru-14", "idioma": "ru", "classe": "abstrato", "termo": "справедливость", "frase": "Дети больше всего ценят справедливость."}, "direita": {"foto": "https://live.staticflickr.com/7194/6922837835_01e832fd1e_z.jpg", "miniatura": "https://api.openverse.org/v1/images/c4f5eb86-e332-4996-94f4-11e949a3fab2/thumb/", "pagina": "https://www.flickr.com/photos/54621517@N08/6922837835", "titulo": "DSC08169", "licenca": "by", "nota": 26}, "esquerda": {"foto": "https://live.staticflickr.com/8546/8958807534_3c93b45e4c_z.jpg", "miniatura": "https://api.openverse.org/v1/images/cbf95927-0f9d-46bc-adba-d871dd339b1b/thumb/", "pagina": "https://www.flickr.com/photos/14908491@N02/8958807534", "titulo": "Balance Scales (Ethics)", "licenca": "by-nc-nd", "nota": 96}}, {"id": "en-21", "hoje": "direita", "mesma": false, "cartao": {"id": "en-21", "idioma": "en", "classe": "expressao", "termo": "give up", "frase": "Don't give up now, you're closer than you think."}, "direita": {"foto": "https://live.staticflickr.com/8207/8192756832_87961259b6_z.jpg", "miniatura": "https://api.openverse.org/v1/images/812ead86-2d25-4d5e-b579-604516386cbf/thumb/", "pagina": "https://www.flickr.com/photos/27236492@N00/8192756832", "titulo": "Exhausted Runners", "licenca": "by-nc-sa", "nota": 35}, "esquerda": {"foto": "https://live.staticflickr.com/174/424003697_cee17adb87_z.jpg", "miniatura": "https://api.openverse.org/v1/images/3eb8e297-4014-4d3d-acc2-770cfb1e3be4/thumb/", "pagina": "https://www.flickr.com/photos/22041187@N00/424003697", "titulo": "Determined Runner", "licenca": "by-nc-nd", "nota": 87}}, {"id": "ru-04", "hoje": "direita", "mesma": false, "cartao": {"id": "ru-04", "idioma": "ru", "classe": "concreto", "termo": "подоконник", "frase": "Кошка целый день спит на подоконнике."}, "direita": {"foto": "https://live.staticflickr.com/19/102807927_20cb22f6e1_z.jpg", "miniatura": "https://api.openverse.org/v1/images/c0403a78-599d-4bff-83bb-4926322a9a0e/thumb/", "pagina": "https://www.flickr.com/photos/86472208@N00/102807927", "titulo": "foster kitten sleeping on a windowsill", "licenca": "by-nd", "nota": 78}, "esquerda": {"foto": "https://live.staticflickr.com/4201/34746307780_9619ea01d2_z.jpg", "miniatura": "https://api.openverse.org/v1/images/21f250b0-29ef-4391-918f-911e916f6909/thumb/", "pagina": "https://www.flickr.com/photos/13497267@N04/34746307780", "titulo": "Sooty on the sill", "licenca": "by", "nota": 93}}, {"id": "en-16", "hoje": "direita", "mesma": false, "cartao": {"id": "en-16", "idioma": "en", "classe": "abstrato", "termo": "resent", "frase": "She resents being treated like the baby of the family."}, "direita": {"foto": "https://live.staticflickr.com/3253/3059005398_4448e361c9_z.jpg", "miniatura": "https://api.openverse.org/v1/images/87f5cc5a-32d0-4578-9059-35ee2016e7ab/thumb/", "pagina": "https://www.flickr.com/photos/25652278@N03/3059005398", "titulo": "Palestinian Children, Hebron", "licenca": "by", "nota": 34}, "esquerda": {"foto": "https://live.staticflickr.com/3129/2922043563_9d1195c3ff_z.jpg", "miniatura": "https://api.openverse.org/v1/images/d82ac4fc-6f44-4a11-871b-2fa6a67ce97f/thumb/", "pagina": "https://www.flickr.com/photos/10522622@N00/2922043563", "titulo": "Silent Conversation", "licenca": "by", "nota": 74}}, {"id": "en-10", "hoje": "esquerda", "mesma": false, "cartao": {"id": "en-10", "idioma": "en", "classe": "concreto", "termo": "doorknob", "frase": "The doorknob came off in my hand and I was stuck in the bathroom."}, "esquerda": {"foto": "https://live.staticflickr.com/7313/8721104823_234cd335fb_z.jpg", "miniatura": "https://api.openverse.org/v1/images/748fd2d6-4b25-4f29-b8bf-2c7ad19f2c86/thumb/", "pagina": "https://www.flickr.com/photos/40646519@N00/8721104823", "titulo": "Broken Doorknob", "licenca": "by-nc-sa", "nota": 88}, "direita": {"foto": "https://live.staticflickr.com/5036/5863496381_25112aeff4_z.jpg", "miniatura": "https://api.openverse.org/v1/images/d74ea39f-f8a7-40b6-af69-ae6779414dd8/thumb/", "pagina": "https://www.flickr.com/photos/64406815@N03/5863496381", "titulo": "doorknob", "licenca": "by", "nota": 90}}, {"id": "ru-05", "hoje": "direita", "mesma": false, "cartao": {"id": "ru-05", "idioma": "ru", "classe": "concreto", "termo": "лопата", "frase": "Дед взял лопату и пошёл копать картошку."}, "direita": {"foto": "https://live.staticflickr.com/4266/35876613355_312bdfb80c_z.jpg", "miniatura": "https://api.openverse.org/v1/images/29f29bca-8159-4e01-9073-12a718228818/thumb/", "pagina": "https://www.flickr.com/photos/45423546@N07/35876613355", "titulo": "Gardening near Lake Bam", "licenca": "by-nc-nd", "nota": 38}, "esquerda": {"foto": "https://live.staticflickr.com/5251/5439922524_f3c2bd5e73_z.jpg", "miniatura": "https://api.openverse.org/v1/images/60f19a4e-fa1c-482f-afeb-4a39ee918e33/thumb/", "pagina": "https://www.flickr.com/photos/61519791@N00/5439922524", "titulo": "a busted spade", "licenca": "by", "nota": 95}}, {"id": "ru-06", "hoje": "esquerda", "mesma": false, "cartao": {"id": "ru-06", "idioma": "ru", "classe": "concreto", "termo": "чинить", "frase": "Папа всё воскресенье чинил старый велосипед."}, "esquerda": {"foto": "https://live.staticflickr.com/3067/2570169532_16d3aeb8c3_z.jpg", "miniatura": "https://api.openverse.org/v1/images/c3d12523-2ce6-4c0e-b061-0199fbfcd34c/thumb/", "pagina": "https://www.flickr.com/photos/19907278@N00/2570169532", "titulo": "goodbye...", "licenca": "by-nc", "nota": 62}, "direita": {"foto": "https://live.staticflickr.com/3710/18911687728_bd657e9d41_z.jpg", "miniatura": "https://api.openverse.org/v1/images/10f3ac09-09f5-4862-8290-693e0ae7a144/thumb/", "pagina": "https://www.flickr.com/photos/29328098@N06/18911687728", "titulo": "Bike Maintenance Evening", "licenca": "by-nc-sa", "nota": 96}}, {"id": "ru-09", "hoje": "esquerda", "mesma": false, "cartao": {"id": "ru-09", "idioma": "ru", "classe": "abstrato", "termo": "совесть", "frase": "У тебя вообще есть совесть?"}, "esquerda": {"foto": "https://live.staticflickr.com/2418/2122087876_2d57b56329_z.jpg", "miniatura": "https://api.openverse.org/v1/images/9df7fdb9-bbfe-4c69-bd42-4e4d4c983778/thumb/", "pagina": "https://www.flickr.com/photos/63428572@N00/2122087876", "titulo": "Don Adam", "licenca": "by-sa", "nota": 18}, "direita": {"foto": "https://live.staticflickr.com/6203/6070312135_a359cc0cd1_z.jpg", "miniatura": "https://api.openverse.org/v1/images/2f01983a-89ec-4e3f-b220-3acd9c9120f1/thumb/", "pagina": "https://www.flickr.com/photos/27869077@N05/6070312135", "titulo": "Retrospective", "licenca": "by-nc-nd", "nota": 68}}, {"id": "en-24", "hoje": "direita", "mesma": false, "cartao": {"id": "en-24", "idioma": "en", "classe": "expressao", "termo": "to break the ice", "frase": "He told a silly joke to break the ice at the meeting."}, "direita": {"foto": "https://live.staticflickr.com/3713/8934902081_a7fc032776_z.jpg", "miniatura": "https://api.openverse.org/v1/images/d8e1c785-012e-4685-bf60-945a8aae8751/thumb/", "pagina": "https://www.flickr.com/photos/72098626@N00/8934902081", "titulo": "Why are you laughing at my dress, Andrew? It's *very* stylish!", "licenca": "by-nc-sa", "nota": 74}, "esquerda": {"foto": "https://live.staticflickr.com/7253/7654555660_db40b6bf8e_z.jpg", "miniatura": "https://api.openverse.org/v1/images/9fd1123d-8c85-4990-bb53-6d993400f9dd/thumb/", "pagina": "https://www.flickr.com/photos/48872883@N02/7654555660", "titulo": "Icebreaker activities at iLEAP", "licenca": "by", "nota": 72}}]}</script>
+<script>'use strict';
+
+const DADOS = JSON.parse(document.getElementById('dados').textContent);
+const GUARDA = 'busca-imagem:' + DADOS.versao;
+const LADOS = ['esquerda', 'direita'];
+const OUTRO = { esquerda: 'direita', direita: 'esquerda' };
+const el = id => document.getElementById(id);
+const votos = JSON.parse(localStorage.getItem(GUARDA) || '{}');
+let atual = 0;
+
+const guardar = () => localStorage.setItem(GUARDA, JSON.stringify(votos));
+const votoDe = par => votos[par.id] || { voto: null, grave: {} };
+const julgados = () => DADOS.pares.filter(par => votoDe(par).voto);
+
+function criar(nome, texto, classe) {
+  const no = document.createElement(nome);
+  no.textContent = texto === undefined ? '' : texto;
+  if (classe) no.className = classe;
+  return no;
+}
+
+function mostrarFoto(par, lado) {
+  const figura = document.querySelector(`figure[data-lado="${lado}"]`);
+  const foto = par[lado];
+  figura.querySelector('a').href = foto.foto;
+  const img = figura.querySelector('img');
+  img.dataset.reserva = foto.miniatura && foto.miniatura !== foto.foto ? foto.miniatura : '';
+  img.src = foto.foto;
+  img.alt = `Foto da ${lado}`;
+  figura.querySelector('small').textContent = '';
+  figura.querySelector('input').checked = Boolean(votoDe(par).grave[lado]);
+}
+
+function tentarAReserva(img, aviso) {
+  const reserva = img.dataset.reserva;
+  img.dataset.reserva = '';
+  if (reserva) img.src = reserva;
+  else aviso.textContent = 'A foto não carregou: clique para abrir.';
+}
+
+function mostrarPar() {
+  const par = DADOS.pares[atual];
+  el('progresso').textContent = `Par ${atual + 1} de ${DADOS.pares.length} · julgados: ${julgados().length}`;
+  el('termo').textContent = par.cartao.termo;
+  el('frase').textContent = par.cartao.frase;
+  LADOS.forEach(lado => mostrarFoto(par, lado));
+  document.querySelectorAll('.botoes button').forEach(botao => {
+    botao.classList.toggle('escolhido', botao.dataset.voto === votoDe(par).voto);
+  });
+  el('voltar').disabled = atual === 0;
+}
+
+function irPara(indice) {
+  if (indice >= DADOS.pares.length) return revelar();
+  atual = Math.max(0, indice);
+  return mostrarPar();
+}
+
+function votar(voto) {
+  const par = DADOS.pares[atual];
+  votos[par.id] = { voto, grave: votoDe(par).grave };
+  guardar();
+  irPara(atual + 1);
+}
+
+function marcarGrave(lado, marcado) {
+  const par = DADOS.pares[atual];
+  votos[par.id] = { voto: votoDe(par).voto, grave: { ...votoDe(par).grave, [lado]: marcado } };
+  guardar();
+}
+
+function lido(par) {
+  const { voto, grave } = votoDe(par);
+  const nova = OUTRO[par.hoje];
+  const quem = { iguais: 'iguais', [nova]: 'nova', [par.hoje]: 'hoje' }[voto] || 'sem voto';
+  return { quem, graveHoje: Boolean(grave[par.hoje]), graveNova: Boolean(grave[nova]) };
+}
+
+function fraseDoPlacar() {
+  const lidos = julgados().filter(par => !par.mesma).map(lido);
+  const conta = quem => lidos.filter(v => v.quem === quem).length;
+  const graves = campo => lidos.filter(v => v[campo]).length;
+  return `Pares de foto diferente julgados: ${lidos.length}. A nova ganhou em ${conta('nova')}, empatou em ${conta('iguais')} e perdeu em ${conta('hoje')}. ` +
+    `Erro grave: ${graves('graveHoje')} na de hoje, ${graves('graveNova')} na nova.`;
+}
+
+function encherLinhas() {
+  const corpo = el('linhas');
+  corpo.replaceChildren();
+  DADOS.pares.forEach((par, i) => {
+    const v = lido(par);
+    const tr = criar('tr');
+    const nova = OUTRO[par.hoje];
+    tr.append(criar('td', String(i + 1)), criar('td', `${par.cartao.termo} (${par.cartao.id})`), criar('td', par.cartao.classe),
+      criar('td', par.mesma ? `${v.quem} (mesma foto)` : v.quem), criar('td', v.graveHoje ? 'sim' : 'não'), criar('td', v.graveNova ? 'sim' : 'não'),
+      criar('td', `${par[par.hoje].nota ?? '–'} · ${par[nova].nota ?? '–'}`));
+    corpo.append(tr);
+  });
+}
+
+function encherCreditos() {
+  const lista = el('creditos');
+  lista.replaceChildren();
+  DADOS.pares.forEach((par, i) => {
+    const li = criar('li', `Par ${i + 1}: `);
+    LADOS.forEach((lado, j) => {
+      const a = criar('a', `${lado}: ${par[lado].titulo || 'sem título'} (${par[lado].licenca || 'licença na página'})`);
+      a.href = par[lado].pagina || par[lado].foto;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      li.append(a, criar('span', j ? '' : ' · '));
+    });
+    lista.append(li);
+  });
+}
+
+function revelar() {
+  const faltam = DADOS.pares.length - julgados().length;
+  if (faltam && !window.confirm(`Faltam ${faltam} pares. O resultado mostra qual foto é qual. Ver mesmo assim?`)) return;
+  el('placar').textContent = fraseDoPlacar();
+  encherLinhas();
+  encherCreditos();
+  el('copiar').value = [`Busca de imagem (#1043), voto do dono. ${fraseDoPlacar()}`, `Votos: ${JSON.stringify(votos)}`].join('\n');
+  el('julgar').hidden = true;
+  el('resultado').hidden = false;
+  window.scrollTo(0, 0);
+}
+
+function ligar() {
+  document.querySelectorAll('.botoes button').forEach(botao => botao.addEventListener('click', () => votar(botao.dataset.voto)));
+  document.querySelectorAll('figure').forEach(figura => {
+    figura.querySelector('input').addEventListener('change', e => marcarGrave(figura.dataset.lado, e.target.checked));
+    figura.querySelector('img').addEventListener('error', e => tentarAReserva(e.target, figura.querySelector('small')));
+  });
+  el('voltar').addEventListener('click', () => irPara(atual - 1));
+  el('revelar').addEventListener('click', revelar);
+  el('continuar').addEventListener('click', () => { el('resultado').hidden = true; el('julgar').hidden = false; irPara(Math.min(atual, DADOS.pares.length - 1)); });
+  const primeiro = DADOS.pares.findIndex(par => !votoDe(par).voto);
+  irPara(primeiro < 0 ? DADOS.pares.length - 1 : primeiro);
+}
+
+ligar();
+</script>
+</body></html>

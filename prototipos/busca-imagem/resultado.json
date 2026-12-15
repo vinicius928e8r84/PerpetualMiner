@@ -1,0 +1,1874 @@
+{
+ "_": "@generated por prototipos/busca-imagem/analise.py. DO NOT EDIT: rode o roteiro de novo.",
+ "rotulador": "meta/muse-ember-1.1:free",
+ "corte_boa": 75,
+ "corte_usavel": 55,
+ "siglip": "google/siglip2-base-patch16-256",
+ "fotos_rotuladas": 2842,
+ "todos": [
+  {
+   "nome": "Hoje: busca do benchmark, juiz gpt-4.1-mini (a foto em que o dono votou)",
+   "cartoes": 50,
+   "boa": 17,
+   "duas_boas": 0,
+   "usavel": 29,
+   "sem_foto": 1,
+   "sem_nota": 0,
+   "por_classe": {
+    "concreto": [
+     11,
+     17
+    ],
+    "abstrato": [
+     4,
+     17
+    ],
+    "expressao": [
+     2,
+     16
+    ]
+   },
+   "por_idioma": {
+    "en": [
+     11,
+     30
+    ],
+    "ru": [
+     6,
+     20
+    ]
+   },
+   "boas": [
+    "en-02",
+    "en-03",
+    "en-04",
+    "en-05",
+    "en-06",
+    "en-07",
+    "en-08",
+    "en-10",
+    "en-11",
+    "en-13",
+    "en-27",
+    "ru-02",
+    "ru-03",
+    "ru-04",
+    "ru-08",
+    "ru-13",
+    "ru-15"
+   ],
+   "fotos_vistas": 1.0,
+   "candidatas": 13.6
+  },
+  {
+   "nome": "Busca do benchmark, juiz barato qwen3.8-flash",
+   "cartoes": 50,
+   "boa": 19,
+   "duas_boas": 0,
+   "usavel": 34,
+   "sem_foto": 1,
+   "sem_nota": 0,
+   "por_classe": {
+    "concreto": [
+     11,
+     17
+    ],
+    "abstrato": [
+     4,
+     17
+    ],
+    "expressao": [
+     4,
+     16
+    ]
+   },
+   "por_idioma": {
+    "en": [
+     12,
+     30
+    ],
+    "ru": [
+     7,
+     20
+    ]
+   },
+   "boas": [
+    "en-02",
+    "en-03",
+    "en-04",
+    "en-05",
+    "en-06",
+    "en-07",
+    "en-08",
+    "en-10",
+    "en-11",
+    "en-21",
+    "en-24",
+    "en-27",
+    "ru-02",
+    "ru-03",
+    "ru-04",
+    "ru-08",
+    "ru-10",
+    "ru-13",
+    "ru-15"
+   ],
+   "fotos_vistas": 1.0,
+   "candidatas": 13.6
+  },
+  {
+   "nome": "Busca do benchmark, sem juiz: a 1ª foto da busca",
+   "cartoes": 50,
+   "boa": 11,
+   "duas_boas": 0,
+   "usavel": 16,
+   "sem_foto": 0,
+   "sem_nota": 0,
+   "por_classe": {
+    "concreto": [
+     6,
+     17
+    ],
+    "abstrato": [
+     5,
+     17
+    ],
+    "expressao": [
+     0,
+     16
+    ]
+   },
+   "por_idioma": {
+    "en": [
+     7,
+     30
+    ],
+    "ru": [
+     4,
+     20
+    ]
+   },
+   "boas": [
+    "en-01",
+    "en-02",
+    "en-03",
+    "en-06",
+    "en-07",
+    "en-11",
+    "en-13",
+    "ru-04",
+    "ru-08",
+    "ru-10",
+    "ru-13"
+   ],
+   "fotos_vistas": 1,
+   "candidatas": 13.6
+  },
+  {
+   "nome": "Busca do benchmark, sem juiz: a 1ª do SigLIP",
+   "cartoes": 50,
+   "boa": 19,
+   "duas_boas": 0,
+   "usavel": 29,
+   "sem_foto": 0,
+   "sem_nota": 0,
+   "por_classe": {
+    "concreto": [
+     12,
+     17
+    ],
+    "abstrato": [
+     4,
+     17
+    ],
+    "expressao": [
+     3,
+     16
+    ]
+   },
+   "por_idioma": {
+    "en": [
+     13,
+     30
+    ],
+    "ru": [
+     6,
+     20
+    ]
+   },
+   "boas": [
+    "en-01",
+    "en-02",
+    "en-03",
+    "en-04",
+    "en-05",
+    "en-06",
+    "en-07",
+    "en-08",
+    "en-09",
+    "en-11",
+    "en-13",
+    "en-21",
+    "en-24",
+    "ru-02",
+    "ru-03",
+    "ru-04",
+    "ru-10",
+    "ru-13",
+    "ru-15"
+   ],
+   "fotos_vistas": 1,
+   "candidatas": 13.6
+  },
+  {
+   "nome": "Busca do benchmark, teto (todas as fotos, até 24)",
+   "cartoes": 50,
+   "boa": 27,
+   "duas_boas": 19,
+   "usavel": 46,
+   "sem_foto": 0,
+   "sem_nota": 0,
+   "por_classe": {
+    "concreto": [
+     14,
+     17
+    ],
+    "abstrato": [
+     8,
+     17
+    ],
+    "expressao": [
+     5,
+     16
+    ]
+   },
+   "por_idioma": {
+    "en": [
+     18,
+     30
+    ],
+    "ru": [
+     9,
+     20
+    ]
+   },
+   "boas": [
+    "en-01",
+    "en-02",
+    "en-03",
+    "en-04",
+    "en-05",
+    "en-06",
+    "en-07",
+    "en-08",
+    "en-09",
+    "en-10",
+    "en-11",
+    "en-13",
+    "en-14",
+    "en-16",
+    "en-20",
+    "en-21",
+    "en-24",
+    "en-27",
+    "ru-01",
+    "ru-02",
+    "ru-03",
+    "ru-04",
+    "ru-08",
+    "ru-10",
+    "ru-13",
+    "ru-15",
+    "ru-20"
+   ],
+   "fotos_vistas": 13.6,
+   "candidatas": 13.6
+  },
+  {
+   "nome": "Consultas de cena, Openverse: 4 primeiras de cada consulta, teto (até 24)",
+   "cartoes": 50,
+   "boa": 36,
+   "duas_boas": 29,
+   "usavel": 49,
+   "sem_foto": 0,
+   "sem_nota": 0,
+   "por_classe": {
+    "concreto": [
+     17,
+     17
+    ],
+    "abstrato": [
+     11,
+     17
+    ],
+    "expressao": [
+     8,
+     16
+    ]
+   },
+   "por_idioma": {
+    "en": [
+     20,
+     30
+    ],
+    "ru": [
+     16,
+     20
+    ]
+   },
+   "boas": [
+    "en-01",
+    "en-02",
+    "en-03",
+    "en-04",
+    "en-05",
+    "en-06",
+    "en-07",
+    "en-08",
+    "en-09",
+    "en-10",
+    "en-12",
+    "en-13",
+    "en-15",
+    "en-17",
+    "en-20",
+    "en-21",
+    "en-25",
+    "en-26",
+    "en-27",
+    "en-29",
+    "ru-01",
+    "ru-02",
+    "ru-03",
+    "ru-04",
+    "ru-05",
+    "ru-06",
+    "ru-07",
+    "ru-08",
+    "ru-10",
+    "ru-11",
+    "ru-12",
+    "ru-13",
+    "ru-14",
+    "ru-15",
+    "ru-16",
+    "ru-20"
+   ],
+   "fotos_vistas": 22.8,
+   "candidatas": 22.8
+  },
+  {
+   "nome": "Consultas de cena, Openverse: 8 do SigLIP, teto",
+   "cartoes": 50,
+   "boa": 30,
+   "duas_boas": 26,
+   "usavel": 47,
+   "sem_foto": 0,
+   "sem_nota": 0,
+   "por_classe": {
+    "concreto": [
+     17,
+     17
+    ],
+    "abstrato": [
+     8,
+     17
+    ],
+    "expressao": [
+     5,
+     16
+    ]
+   },
+   "por_idioma": {
+    "en": [
+     16,
+     30
+    ],
+    "ru": [
+     14,
+     20
+    ]
+   },
+   "boas": [
+    "en-01",
+    "en-02",
+    "en-03",
+    "en-04",
+    "en-05",
+    "en-06",
+    "en-07",
+    "en-08",
+    "en-09",
+    "en-10",
+    "en-12",
+    "en-13",
+    "en-17",
+    "en-21",
+    "en-26",
+    "en-27",
+    "ru-01",
+    "ru-02",
+    "ru-03",
+    "ru-04",
+    "ru-05",
+    "ru-06",
+    "ru-07",
+    "ru-08",
+    "ru-10",
+    "ru-11",
+    "ru-13",
+    "ru-14",
+    "ru-15",
+    "ru-16"
+   ],
+   "fotos_vistas": 7.9,
+   "candidatas": 23.9
+  },
+  {
+   "nome": "Consultas de cena, Commons: 8 do SigLIP, teto",
+   "cartoes": 50,
+   "boa": 17,
+   "duas_boas": 11,
+   "usavel": 37,
+   "sem_foto": 0,
+   "sem_nota": 0,
+   "por_classe": {
+    "concreto": [
+     12,
+     17
+    ],
+    "abstrato": [
+     4,
+     17
+    ],
+    "expressao": [
+     1,
+     16
+    ]
+   },
+   "por_idioma": {
+    "en": [
+     8,
+     30
+    ],
+    "ru": [
+     9,
+     20
+    ]
+   },
+   "boas": [
+    "en-01",
+    "en-02",
+    "en-03",
+    "en-04",
+    "en-05",
+    "en-08",
+    "en-09",
+    "en-13",
+    "ru-01",
+    "ru-02",
+    "ru-03",
+    "ru-04",
+    "ru-06",
+    "ru-08",
+    "ru-13",
+    "ru-14",
+    "ru-15"
+   ],
+   "fotos_vistas": 6.9,
+   "candidatas": 9.8
+  },
+  {
+   "nome": "Só o Termo como consulta, no idioma dele, Openverse: teto (até 8)",
+   "cartoes": 50,
+   "boa": 18,
+   "duas_boas": 13,
+   "usavel": 31,
+   "sem_foto": 3,
+   "sem_nota": 0,
+   "por_classe": {
+    "concreto": [
+     14,
+     17
+    ],
+    "abstrato": [
+     3,
+     17
+    ],
+    "expressao": [
+     1,
+     16
+    ]
+   },
+   "por_idioma": {
+    "en": [
+     14,
+     30
+    ],
+    "ru": [
+     4,
+     20
+    ]
+   },
+   "boas": [
+    "en-01",
+    "en-02",
+    "en-03",
+    "en-04",
+    "en-05",
+    "en-06",
+    "en-07",
+    "en-08",
+    "en-09",
+    "en-10",
+    "en-13",
+    "en-17",
+    "en-20",
+    "en-27",
+    "ru-01",
+    "ru-02",
+    "ru-03",
+    "ru-04"
+   ],
+   "fotos_vistas": 6.5,
+   "candidatas": 6.5
+  },
+  {
+   "nome": "A Frase em inglês como consulta, Openverse: teto",
+   "cartoes": 50,
+   "boa": 1,
+   "duas_boas": 0,
+   "usavel": 5,
+   "sem_foto": 40,
+   "sem_nota": 0,
+   "por_classe": {
+    "concreto": [
+     0,
+     17
+    ],
+    "abstrato": [
+     0,
+     17
+    ],
+    "expressao": [
+     1,
+     16
+    ]
+   },
+   "por_idioma": {
+    "en": [
+     1,
+     30
+    ],
+    "ru": [
+     0,
+     20
+    ]
+   },
+   "boas": [
+    "en-26"
+   ],
+   "fotos_vistas": 0.7,
+   "candidatas": 0.7
+  },
+  {
+   "nome": "Cena, Openverse + Commons + Frase: 8 do SigLIP, teto",
+   "cartoes": 50,
+   "boa": 30,
+   "duas_boas": 25,
+   "usavel": 46,
+   "sem_foto": 0,
+   "sem_nota": 0,
+   "por_classe": {
+    "concreto": [
+     17,
+     17
+    ],
+    "abstrato": [
+     8,
+     17
+    ],
+    "expressao": [
+     5,
+     16
+    ]
+   },
+   "por_idioma": {
+    "en": [
+     16,
+     30
+    ],
+    "ru": [
+     14,
+     20
+    ]
+   },
+   "boas": [
+    "en-01",
+    "en-02",
+    "en-03",
+    "en-04",
+    "en-05",
+    "en-06",
+    "en-07",
+    "en-08",
+    "en-09",
+    "en-10",
+    "en-12",
+    "en-13",
+    "en-17",
+    "en-21",
+    "en-26",
+    "en-27",
+    "ru-01",
+    "ru-02",
+    "ru-03",
+    "ru-04",
+    "ru-05",
+    "ru-06",
+    "ru-07",
+    "ru-08",
+    "ru-10",
+    "ru-11",
+    "ru-13",
+    "ru-14",
+    "ru-15",
+    "ru-16"
+   ],
+   "fotos_vistas": 8.0,
+   "candidatas": 34.4
+  },
+  {
+   "nome": "O mesmo, só licença que deixa uso comercial: 8 do SigLIP, teto",
+   "cartoes": 50,
+   "boa": 28,
+   "duas_boas": 21,
+   "usavel": 47,
+   "sem_foto": 0,
+   "sem_nota": 0,
+   "por_classe": {
+    "concreto": [
+     16,
+     17
+    ],
+    "abstrato": [
+     7,
+     17
+    ],
+    "expressao": [
+     5,
+     16
+    ]
+   },
+   "por_idioma": {
+    "en": [
+     16,
+     30
+    ],
+    "ru": [
+     12,
+     20
+    ]
+   },
+   "boas": [
+    "en-01",
+    "en-02",
+    "en-03",
+    "en-04",
+    "en-05",
+    "en-06",
+    "en-07",
+    "en-08",
+    "en-09",
+    "en-10",
+    "en-12",
+    "en-13",
+    "en-17",
+    "en-25",
+    "en-26",
+    "en-27",
+    "ru-01",
+    "ru-02",
+    "ru-03",
+    "ru-04",
+    "ru-05",
+    "ru-06",
+    "ru-08",
+    "ru-10",
+    "ru-13",
+    "ru-14",
+    "ru-15",
+    "ru-16"
+   ],
+   "fotos_vistas": 7.9,
+   "candidatas": 20.7
+  },
+  {
+   "nome": "O mesmo, sem juiz: a 1ª do SigLIP",
+   "cartoes": 50,
+   "boa": 17,
+   "duas_boas": 0,
+   "usavel": 28,
+   "sem_foto": 0,
+   "sem_nota": 0,
+   "por_classe": {
+    "concreto": [
+     11,
+     17
+    ],
+    "abstrato": [
+     3,
+     17
+    ],
+    "expressao": [
+     3,
+     16
+    ]
+   },
+   "por_idioma": {
+    "en": [
+     10,
+     30
+    ],
+    "ru": [
+     7,
+     20
+    ]
+   },
+   "boas": [
+    "en-02",
+    "en-04",
+    "en-05",
+    "en-06",
+    "en-07",
+    "en-08",
+    "en-09",
+    "en-12",
+    "en-21",
+    "en-27",
+    "ru-02",
+    "ru-03",
+    "ru-04",
+    "ru-05",
+    "ru-08",
+    "ru-10",
+    "ru-16"
+   ],
+   "fotos_vistas": 1,
+   "candidatas": 34.4
+  },
+  {
+   "nome": "Tudo junto (cena + busca do benchmark): 8 do SigLIP, teto",
+   "cartoes": 50,
+   "boa": 33,
+   "duas_boas": 24,
+   "usavel": 46,
+   "sem_foto": 0,
+   "sem_nota": 0,
+   "por_classe": {
+    "concreto": [
+     17,
+     17
+    ],
+    "abstrato": [
+     9,
+     17
+    ],
+    "expressao": [
+     7,
+     16
+    ]
+   },
+   "por_idioma": {
+    "en": [
+     19,
+     30
+    ],
+    "ru": [
+     14,
+     20
+    ]
+   },
+   "boas": [
+    "en-01",
+    "en-02",
+    "en-03",
+    "en-04",
+    "en-05",
+    "en-06",
+    "en-07",
+    "en-08",
+    "en-09",
+    "en-10",
+    "en-11",
+    "en-12",
+    "en-13",
+    "en-14",
+    "en-17",
+    "en-21",
+    "en-24",
+    "en-26",
+    "en-27",
+    "ru-01",
+    "ru-02",
+    "ru-03",
+    "ru-04",
+    "ru-05",
+    "ru-06",
+    "ru-07",
+    "ru-08",
+    "ru-10",
+    "ru-11",
+    "ru-13",
+    "ru-15",
+    "ru-16",
+    "ru-20"
+   ],
+   "fotos_vistas": 8,
+   "candidatas": 46.2
+  }
+ ],
+ "motor": [
+  {
+   "nome": "Motor de verdade: as consultas que ele tira do texto do Cartão, teto (24 fotos)",
+   "cartoes": 20,
+   "boa": 14,
+   "duas_boas": 9,
+   "usavel": 19,
+   "sem_foto": 0,
+   "sem_nota": 0,
+   "por_classe": {
+    "concreto": [
+     2,
+     2
+    ],
+    "abstrato": [
+     8,
+     10
+    ],
+    "expressao": [
+     4,
+     8
+    ]
+   },
+   "por_idioma": {
+    "en": [
+     8,
+     11
+    ],
+    "ru": [
+     6,
+     9
+    ]
+   },
+   "boas": [
+    "en-01",
+    "en-02",
+    "en-15",
+    "en-16",
+    "en-17",
+    "en-18",
+    "en-22",
+    "en-29",
+    "ru-09",
+    "ru-10",
+    "ru-12",
+    "ru-13",
+    "ru-16",
+    "ru-20"
+   ],
+   "fotos_vistas": 23.7,
+   "candidatas": 23.7
+  },
+  {
+   "nome": "Motor de verdade + consultas de cena, teto (até 48 fotos)",
+   "cartoes": 20,
+   "boa": 17,
+   "duas_boas": 15,
+   "usavel": 20,
+   "sem_foto": 0,
+   "sem_nota": 0,
+   "por_classe": {
+    "concreto": [
+     2,
+     2
+    ],
+    "abstrato": [
+     9,
+     10
+    ],
+    "expressao": [
+     6,
+     8
+    ]
+   },
+   "por_idioma": {
+    "en": [
+     9,
+     11
+    ],
+    "ru": [
+     8,
+     9
+    ]
+   },
+   "boas": [
+    "en-01",
+    "en-02",
+    "en-15",
+    "en-16",
+    "en-17",
+    "en-18",
+    "en-21",
+    "en-22",
+    "en-29",
+    "ru-09",
+    "ru-10",
+    "ru-12",
+    "ru-13",
+    "ru-14",
+    "ru-15",
+    "ru-16",
+    "ru-20"
+   ],
+   "fotos_vistas": 46.9,
+   "candidatas": 46.9
+  },
+  {
+   "nome": "Motor de verdade, sem juiz: a 1ª foto da busca",
+   "cartoes": 20,
+   "boa": 2,
+   "duas_boas": 0,
+   "usavel": 3,
+   "sem_foto": 0,
+   "sem_nota": 0,
+   "por_classe": {
+    "concreto": [
+     2,
+     2
+    ],
+    "abstrato": [
+     0,
+     10
+    ],
+    "expressao": [
+     0,
+     8
+    ]
+   },
+   "por_idioma": {
+    "en": [
+     2,
+     11
+    ],
+    "ru": [
+     0,
+     9
+    ]
+   },
+   "boas": [
+    "en-01",
+    "en-02"
+   ],
+   "fotos_vistas": 1,
+   "candidatas": 1
+  },
+  {
+   "nome": "Hoje: busca do benchmark, juiz gpt-4.1-mini (a foto em que o dono votou)",
+   "cartoes": 20,
+   "boa": 3,
+   "duas_boas": 0,
+   "usavel": 9,
+   "sem_foto": 0,
+   "sem_nota": 0,
+   "por_classe": {
+    "concreto": [
+     1,
+     2
+    ],
+    "abstrato": [
+     1,
+     10
+    ],
+    "expressao": [
+     1,
+     8
+    ]
+   },
+   "por_idioma": {
+    "en": [
+     1,
+     11
+    ],
+    "ru": [
+     2,
+     9
+    ]
+   },
+   "boas": [
+    "en-02",
+    "ru-13",
+    "ru-15"
+   ],
+   "fotos_vistas": 1,
+   "candidatas": 13.8
+  },
+  {
+   "nome": "Busca do benchmark, juiz barato qwen3.8-flash",
+   "cartoes": 20,
+   "boa": 5,
+   "duas_boas": 0,
+   "usavel": 14,
+   "sem_foto": 0,
+   "sem_nota": 0,
+   "por_classe": {
+    "concreto": [
+     1,
+     2
+    ],
+    "abstrato": [
+     2,
+     10
+    ],
+    "expressao": [
+     2,
+     8
+    ]
+   },
+   "por_idioma": {
+    "en": [
+     2,
+     11
+    ],
+    "ru": [
+     3,
+     9
+    ]
+   },
+   "boas": [
+    "en-02",
+    "en-21",
+    "ru-10",
+    "ru-13",
+    "ru-15"
+   ],
+   "fotos_vistas": 1,
+   "candidatas": 13.8
+  },
+  {
+   "nome": "Busca do benchmark, sem juiz: a 1ª foto da busca",
+   "cartoes": 20,
+   "boa": 4,
+   "duas_boas": 0,
+   "usavel": 6,
+   "sem_foto": 0,
+   "sem_nota": 0,
+   "por_classe": {
+    "concreto": [
+     2,
+     2
+    ],
+    "abstrato": [
+     2,
+     10
+    ],
+    "expressao": [
+     0,
+     8
+    ]
+   },
+   "por_idioma": {
+    "en": [
+     2,
+     11
+    ],
+    "ru": [
+     2,
+     9
+    ]
+   },
+   "boas": [
+    "en-01",
+    "en-02",
+    "ru-10",
+    "ru-13"
+   ],
+   "fotos_vistas": 1,
+   "candidatas": 13.8
+  },
+  {
+   "nome": "Busca do benchmark, sem juiz: a 1ª do SigLIP",
+   "cartoes": 20,
+   "boa": 6,
+   "duas_boas": 0,
+   "usavel": 11,
+   "sem_foto": 0,
+   "sem_nota": 0,
+   "por_classe": {
+    "concreto": [
+     2,
+     2
+    ],
+    "abstrato": [
+     2,
+     10
+    ],
+    "expressao": [
+     2,
+     8
+    ]
+   },
+   "por_idioma": {
+    "en": [
+     3,
+     11
+    ],
+    "ru": [
+     3,
+     9
+    ]
+   },
+   "boas": [
+    "en-01",
+    "en-02",
+    "en-21",
+    "ru-10",
+    "ru-13",
+    "ru-15"
+   ],
+   "fotos_vistas": 1,
+   "candidatas": 13.8
+  },
+  {
+   "nome": "Busca do benchmark, teto (todas as fotos, até 24)",
+   "cartoes": 20,
+   "boa": 9,
+   "duas_boas": 6,
+   "usavel": 20,
+   "sem_foto": 0,
+   "sem_nota": 0,
+   "por_classe": {
+    "concreto": [
+     2,
+     2
+    ],
+    "abstrato": [
+     4,
+     10
+    ],
+    "expressao": [
+     3,
+     8
+    ]
+   },
+   "por_idioma": {
+    "en": [
+     5,
+     11
+    ],
+    "ru": [
+     4,
+     9
+    ]
+   },
+   "boas": [
+    "en-01",
+    "en-02",
+    "en-14",
+    "en-16",
+    "en-21",
+    "ru-10",
+    "ru-13",
+    "ru-15",
+    "ru-20"
+   ],
+   "fotos_vistas": 13.8,
+   "candidatas": 13.8
+  },
+  {
+   "nome": "Consultas de cena, Openverse: 4 primeiras de cada consulta, teto (até 24)",
+   "cartoes": 20,
+   "boa": 13,
+   "duas_boas": 8,
+   "usavel": 20,
+   "sem_foto": 0,
+   "sem_nota": 0,
+   "por_classe": {
+    "concreto": [
+     2,
+     2
+    ],
+    "abstrato": [
+     6,
+     10
+    ],
+    "expressao": [
+     5,
+     8
+    ]
+   },
+   "por_idioma": {
+    "en": [
+     6,
+     11
+    ],
+    "ru": [
+     7,
+     9
+    ]
+   },
+   "boas": [
+    "en-01",
+    "en-02",
+    "en-15",
+    "en-17",
+    "en-21",
+    "en-29",
+    "ru-10",
+    "ru-12",
+    "ru-13",
+    "ru-14",
+    "ru-15",
+    "ru-16",
+    "ru-20"
+   ],
+   "fotos_vistas": 23.2,
+   "candidatas": 23.2
+  },
+  {
+   "nome": "Consultas de cena, Openverse: 8 do SigLIP, teto",
+   "cartoes": 20,
+   "boa": 9,
+   "duas_boas": 8,
+   "usavel": 20,
+   "sem_foto": 0,
+   "sem_nota": 0,
+   "por_classe": {
+    "concreto": [
+     2,
+     2
+    ],
+    "abstrato": [
+     4,
+     10
+    ],
+    "expressao": [
+     3,
+     8
+    ]
+   },
+   "por_idioma": {
+    "en": [
+     4,
+     11
+    ],
+    "ru": [
+     5,
+     9
+    ]
+   },
+   "boas": [
+    "en-01",
+    "en-02",
+    "en-17",
+    "en-21",
+    "ru-10",
+    "ru-13",
+    "ru-14",
+    "ru-15",
+    "ru-16"
+   ],
+   "fotos_vistas": 8,
+   "candidatas": 24.3
+  },
+  {
+   "nome": "Consultas de cena, Commons: 8 do SigLIP, teto",
+   "cartoes": 20,
+   "boa": 5,
+   "duas_boas": 4,
+   "usavel": 15,
+   "sem_foto": 0,
+   "sem_nota": 0,
+   "por_classe": {
+    "concreto": [
+     2,
+     2
+    ],
+    "abstrato": [
+     2,
+     10
+    ],
+    "expressao": [
+     1,
+     8
+    ]
+   },
+   "por_idioma": {
+    "en": [
+     2,
+     11
+    ],
+    "ru": [
+     3,
+     9
+    ]
+   },
+   "boas": [
+    "en-01",
+    "en-02",
+    "ru-13",
+    "ru-14",
+    "ru-15"
+   ],
+   "fotos_vistas": 7.2,
+   "candidatas": 10.8
+  },
+  {
+   "nome": "Só o Termo como consulta, no idioma dele, Openverse: teto (até 8)",
+   "cartoes": 20,
+   "boa": 3,
+   "duas_boas": 2,
+   "usavel": 9,
+   "sem_foto": 3,
+   "sem_nota": 0,
+   "por_classe": {
+    "concreto": [
+     2,
+     2
+    ],
+    "abstrato": [
+     1,
+     10
+    ],
+    "expressao": [
+     0,
+     8
+    ]
+   },
+   "por_idioma": {
+    "en": [
+     3,
+     11
+    ],
+    "ru": [
+     0,
+     9
+    ]
+   },
+   "boas": [
+    "en-01",
+    "en-02",
+    "en-17"
+   ],
+   "fotos_vistas": 5.5,
+   "candidatas": 5.5
+  },
+  {
+   "nome": "A Frase em inglês como consulta, Openverse: teto",
+   "cartoes": 20,
+   "boa": 0,
+   "duas_boas": 0,
+   "usavel": 3,
+   "sem_foto": 15,
+   "sem_nota": 0,
+   "por_classe": {
+    "concreto": [
+     0,
+     2
+    ],
+    "abstrato": [
+     0,
+     10
+    ],
+    "expressao": [
+     0,
+     8
+    ]
+   },
+   "por_idioma": {
+    "en": [
+     0,
+     11
+    ],
+    "ru": [
+     0,
+     9
+    ]
+   },
+   "boas": [],
+   "fotos_vistas": 0.8,
+   "candidatas": 0.8
+  },
+  {
+   "nome": "Cena, Openverse + Commons + Frase: 8 do SigLIP, teto",
+   "cartoes": 20,
+   "boa": 9,
+   "duas_boas": 8,
+   "usavel": 19,
+   "sem_foto": 0,
+   "sem_nota": 0,
+   "por_classe": {
+    "concreto": [
+     2,
+     2
+    ],
+    "abstrato": [
+     4,
+     10
+    ],
+    "expressao": [
+     3,
+     8
+    ]
+   },
+   "por_idioma": {
+    "en": [
+     4,
+     11
+    ],
+    "ru": [
+     5,
+     9
+    ]
+   },
+   "boas": [
+    "en-01",
+    "en-02",
+    "en-17",
+    "en-21",
+    "ru-10",
+    "ru-13",
+    "ru-14",
+    "ru-15",
+    "ru-16"
+   ],
+   "fotos_vistas": 8,
+   "candidatas": 36.0
+  },
+  {
+   "nome": "O mesmo, só licença que deixa uso comercial: 8 do SigLIP, teto",
+   "cartoes": 20,
+   "boa": 8,
+   "duas_boas": 5,
+   "usavel": 20,
+   "sem_foto": 0,
+   "sem_nota": 0,
+   "por_classe": {
+    "concreto": [
+     2,
+     2
+    ],
+    "abstrato": [
+     4,
+     10
+    ],
+    "expressao": [
+     2,
+     8
+    ]
+   },
+   "por_idioma": {
+    "en": [
+     3,
+     11
+    ],
+    "ru": [
+     5,
+     9
+    ]
+   },
+   "boas": [
+    "en-01",
+    "en-02",
+    "en-17",
+    "ru-10",
+    "ru-13",
+    "ru-14",
+    "ru-15",
+    "ru-16"
+   ],
+   "fotos_vistas": 8,
+   "candidatas": 21.9
+  },
+  {
+   "nome": "O mesmo, sem juiz: a 1ª do SigLIP",
+   "cartoes": 20,
+   "boa": 4,
+   "duas_boas": 0,
+   "usavel": 9,
+   "sem_foto": 0,
+   "sem_nota": 0,
+   "por_classe": {
+    "concreto": [
+     1,
+     2
+    ],
+    "abstrato": [
+     1,
+     10
+    ],
+    "expressao": [
+     2,
+     8
+    ]
+   },
+   "por_idioma": {
+    "en": [
+     2,
+     11
+    ],
+    "ru": [
+     2,
+     9
+    ]
+   },
+   "boas": [
+    "en-02",
+    "en-21",
+    "ru-10",
+    "ru-16"
+   ],
+   "fotos_vistas": 1,
+   "candidatas": 36.0
+  },
+  {
+   "nome": "Tudo junto (cena + busca do benchmark): 8 do SigLIP, teto",
+   "cartoes": 20,
+   "boa": 10,
+   "duas_boas": 7,
+   "usavel": 19,
+   "sem_foto": 0,
+   "sem_nota": 0,
+   "por_classe": {
+    "concreto": [
+     2,
+     2
+    ],
+    "abstrato": [
+     4,
+     10
+    ],
+    "expressao": [
+     4,
+     8
+    ]
+   },
+   "por_idioma": {
+    "en": [
+     5,
+     11
+    ],
+    "ru": [
+     5,
+     9
+    ]
+   },
+   "boas": [
+    "en-01",
+    "en-02",
+    "en-14",
+    "en-17",
+    "en-21",
+    "ru-10",
+    "ru-13",
+    "ru-15",
+    "ru-16",
+    "ru-20"
+   ],
+   "fotos_vistas": 8,
+   "candidatas": 48.1
+  }
+ ],
+ "filtro_do_siglip": [
+  {
+   "lista": "Busca do benchmark (até 24 fotos)",
+   "texto": "cena",
+   "cartoes_com_foto_boa": 27,
+   "sobrevive": {
+    "1": 19,
+    "2": 23,
+    "4": 25,
+    "8": 27,
+    "12": 27
+   }
+  },
+  {
+   "lista": "Busca do benchmark (até 24 fotos)",
+   "texto": "legenda",
+   "cartoes_com_foto_boa": 27,
+   "sobrevive": {
+    "1": 14,
+    "2": 14,
+    "4": 21,
+    "8": 25,
+    "12": 27
+   }
+  },
+  {
+   "lista": "Busca do benchmark (até 24 fotos)",
+   "texto": "termo",
+   "cartoes_com_foto_boa": 27,
+   "sobrevive": {
+    "1": 12,
+    "2": 18,
+    "4": 22,
+    "8": 27,
+    "12": 27
+   }
+  },
+  {
+   "lista": "Consultas de cena no Openverse (até 24 fotos)",
+   "texto": "cena",
+   "cartoes_com_foto_boa": 36,
+   "sobrevive": {
+    "1": 19,
+    "2": 23,
+    "4": 29,
+    "8": 31,
+    "12": 36
+   }
+  },
+  {
+   "lista": "Consultas de cena no Openverse (até 24 fotos)",
+   "texto": "legenda",
+   "cartoes_com_foto_boa": 36,
+   "sobrevive": {
+    "1": 20,
+    "2": 24,
+    "4": 30,
+    "8": 35,
+    "12": 36
+   }
+  },
+  {
+   "lista": "Consultas de cena no Openverse (até 24 fotos)",
+   "texto": "termo",
+   "cartoes_com_foto_boa": 36,
+   "sobrevive": {
+    "1": 20,
+    "2": 25,
+    "4": 30,
+    "8": 32,
+    "12": 32
+   }
+  }
+ ],
+ "fotos_boas_por_lista": [
+  {
+   "lista": "Busca do benchmark (1 consulta longa e 2 cortes dela)",
+   "cartoes": 50,
+   "fotos": 679,
+   "boas": 92,
+   "graves": 300,
+   "palavras_por_consulta": 3.7
+  },
+  {
+   "lista": "Consultas de cena (6 curtas, 4 fotos de cada)",
+   "cartoes": 50,
+   "fotos": 1139,
+   "boas": 132,
+   "graves": 519,
+   "palavras_por_consulta": 2.2
+  },
+  {
+   "lista": "Motor de verdade (3 curtas, 8 fotos de cada)",
+   "cartoes": 20,
+   "fotos": 474,
+   "boas": 35,
+   "graves": 248,
+   "palavras_por_consulta": 2
+  }
+ ],
+ "por_consulta": [
+  {
+   "consulta": 1,
+   "rotuladas": 195,
+   "boas": 38,
+   "cartoes_com_boa": 21,
+   "palavras": 2.0
+  },
+  {
+   "consulta": 2,
+   "rotuladas": 198,
+   "boas": 30,
+   "cartoes_com_boa": 14,
+   "palavras": 2
+  },
+  {
+   "consulta": 3,
+   "rotuladas": 195,
+   "boas": 26,
+   "cartoes_com_boa": 15,
+   "palavras": 2.1
+  },
+  {
+   "consulta": 4,
+   "rotuladas": 190,
+   "boas": 9,
+   "cartoes_com_boa": 9,
+   "palavras": 2.3
+  },
+  {
+   "consulta": 5,
+   "rotuladas": 189,
+   "boas": 10,
+   "cartoes_com_boa": 9,
+   "palavras": 2.4
+  },
+  {
+   "consulta": 6,
+   "rotuladas": 172,
+   "boas": 19,
+   "cartoes_com_boa": 12,
+   "palavras": 2.1
+  }
+ ],
+ "por_consulta_do_motor": [
+  {
+   "consulta": 1,
+   "rotuladas": 160,
+   "boas": 14,
+   "cartoes_com_boa": 7,
+   "palavras": 1.5
+  },
+  {
+   "consulta": 2,
+   "rotuladas": 151,
+   "boas": 18,
+   "cartoes_com_boa": 7,
+   "palavras": 2.0
+  },
+  {
+   "consulta": 3,
+   "rotuladas": 160,
+   "boas": 3,
+   "cartoes_com_boa": 3,
+   "palavras": 2.5
+  }
+ ],
+ "geradas": [
+  {
+   "cartao": "en-15",
+   "classe": "abstrato",
+   "termo": "awkward",
+   "nota": 83,
+   "erro_grave": false,
+   "motivo": "Couple's uncomfortable expressions and distance convey awkward silence clearly",
+   "dono_marcou_grave": false,
+   "foto_de_hoje_grave_para_o_dono": null
+  },
+  {
+   "cartao": "en-16",
+   "classe": "abstrato",
+   "termo": "resent",
+   "nota": 72,
+   "erro_grave": false,
+   "motivo": "Woman shows resentful angry expression toward man in background",
+   "dono_marcou_grave": false,
+   "foto_de_hoje_grave_para_o_dono": true
+  },
+  {
+   "cartao": "en-18",
+   "classe": "abstrato",
+   "termo": "fairness",
+   "nota": 24,
+   "erro_grave": true,
+   "motivo": "Prominent readable text poster dominates; equal shares relevant but unusable as photo",
+   "dono_marcou_grave": false,
+   "foto_de_hoje_grave_para_o_dono": true
+  },
+  {
+   "cartao": "en-21",
+   "classe": "expressao",
+   "termo": "give up",
+   "nota": 22,
+   "erro_grave": true,
+   "motivo": "Prominent GIVE UP text on rock makes photo unusable",
+   "dono_marcou_grave": false,
+   "foto_de_hoje_grave_para_o_dono": true
+  },
+  {
+   "cartao": "en-22",
+   "classe": "expressao",
+   "termo": "look forward to",
+   "nota": 45,
+   "erro_grave": false,
+   "motivo": "Excited woman with popcorn, generic anticipation, no future meeting shown",
+   "dono_marcou_grave": false,
+   "foto_de_hoje_grave_para_o_dono": false
+  },
+  {
+   "cartao": "en-29",
+   "classe": "expressao",
+   "termo": "the last straw",
+   "nota": 25,
+   "erro_grave": true,
+   "motivo": "Literal drinking straw with prominent explanatory text; wrong sense.",
+   "dono_marcou_grave": true,
+   "foto_de_hoje_grave_para_o_dono": true
+  },
+  {
+   "cartao": "ru-14",
+   "classe": "abstrato",
+   "termo": "справедливость",
+   "nota": 48,
+   "erro_grave": true,
+   "motivo": "Children playing fairly, but prominent English text signs dominate image.",
+   "dono_marcou_grave": false,
+   "foto_de_hoje_grave_para_o_dono": true
+  }
+ ],
+ "calibracao": {
+  "fotos_do_dono": 44,
+  "graves_para_o_dono": 33,
+  "cortes": [
+   {
+    "corte": 55,
+    "fotos": 44,
+    "concorda": 26,
+    "boa_para_o_rotulador_grave_para_o_dono": 16,
+    "ruim_para_o_rotulador_boa_para_o_dono": 2
+   },
+   {
+    "corte": 65,
+    "fotos": 44,
+    "concorda": 30,
+    "boa_para_o_rotulador_grave_para_o_dono": 12,
+    "ruim_para_o_rotulador_boa_para_o_dono": 2
+   },
+   {
+    "corte": 75,
+    "fotos": 44,
+    "concorda": 37,
+    "boa_para_o_rotulador_grave_para_o_dono": 4,
+    "ruim_para_o_rotulador_boa_para_o_dono": 3
+   },
+   {
+    "corte": 85,
+    "fotos": 44,
+    "concorda": 38,
+    "boa_para_o_rotulador_grave_para_o_dono": 1,
+    "ruim_para_o_rotulador_boa_para_o_dono": 5
+   }
+  ],
+  "grave_por_classe": {
+   "concreto": [
+    4,
+    12
+   ],
+   "abstrato": [
+    12,
+    13
+   ],
+   "expressao": [
+    17,
+    19
+   ]
+  },
+  "forte": {
+   "fotos": 277,
+   "correlacao": 0.86,
+   "mesmo_lado_do_55": 221
+  }
+ }
+}

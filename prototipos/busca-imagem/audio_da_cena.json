@@ -1,0 +1,1036 @@
+{
+ "_": "@generated por audio_da_cena.py (DO NOT EDIT)",
+ "reconhecedor": "openai/whisper-base.en",
+ "filme": "Tears of Steel, (CC) Blender Foundation, mango.blender.org, CC BY 3.0",
+ "resumo": {
+  "0.00": {
+   "termo_ouvido": 30,
+   "frase_inteira": 11,
+   "palavras_da_frase_media": 0.69
+  },
+  "0.25": {
+   "termo_ouvido": 33,
+   "frase_inteira": 16,
+   "palavras_da_frase_media": 0.75
+  },
+  "0.50": {
+   "termo_ouvido": 32,
+   "frase_inteira": 17,
+   "palavras_da_frase_media": 0.76
+  }
+ },
+ "falas": [
+  {
+   "id": "cena-01",
+   "frase": "You're a jerk, Thom.",
+   "termo": "jerk",
+   "segundos": 1.5,
+   "folgas": {
+    "0.00": {
+     "ouvido": "You're a jerk tongue.",
+     "termo_ouvido": true,
+     "palavras_da_frase": 0.75
+    },
+    "0.25": {
+     "ouvido": "You're a jerk tongue.",
+     "termo_ouvido": true,
+     "palavras_da_frase": 0.75
+    },
+    "0.50": {
+     "ouvido": "Look",
+     "termo_ouvido": false,
+     "palavras_da_frase": 0.0
+    }
+   }
+  },
+  {
+   "id": "cena-02",
+   "frase": "Look Celia, we have to follow our passions;",
+   "termo": "passions",
+   "segundos": 2.0,
+   "folgas": {
+    "0.00": {
+     "ouvido": "We have to follow our passions.",
+     "termo_ouvido": true,
+     "palavras_da_frase": 0.75
+    },
+    "0.25": {
+     "ouvido": "Seemio, we have to follow our passions.",
+     "termo_ouvido": true,
+     "palavras_da_frase": 0.75
+    },
+    "0.50": {
+     "ouvido": "Look Celia, we have to follow our passions.",
+     "termo_ouvido": true,
+     "palavras_da_frase": 1.0
+    }
+   }
+  },
+  {
+   "id": "cena-03",
+   "frase": "...you have your robotics, and I just want to be awesome in space.",
+   "termo": "robotics",
+   "segundos": 3.5,
+   "folgas": {
+    "0.00": {
+     "ouvido": "You have your robotics and I just want to be awesome in space.",
+     "termo_ouvido": true,
+     "palavras_da_frase": 1.0
+    },
+    "0.25": {
+     "ouvido": "You have your robotics and I just want to be awesome in space.",
+     "termo_ouvido": true,
+     "palavras_da_frase": 1.0
+    },
+    "0.50": {
+     "ouvido": "You have your robotics and I just want to be awesome in space.",
+     "termo_ouvido": true,
+     "palavras_da_frase": 1.0
+    }
+   }
+  },
+  {
+   "id": "cena-04",
+   "frase": "Why don't you just admit that you're freaked out by my robot hand?",
+   "termo": "freaked out",
+   "segundos": 3.2,
+   "folgas": {
+    "0.00": {
+     "ouvido": "Why don't you just admit that you're freaked out by my robot?",
+     "termo_ouvido": true,
+     "palavras_da_frase": 0.92
+    },
+    "0.25": {
+     "ouvido": "Why don't you just admit that you're freaked out by my robot hand?",
+     "termo_ouvido": true,
+     "palavras_da_frase": 1.0
+    },
+    "0.50": {
+     "ouvido": "Why don't you just admit that you're freaked out by my robot hand?",
+     "termo_ouvido": true,
+     "palavras_da_frase": 1.0
+    }
+   }
+  },
+  {
+   "id": "cena-05",
+   "frase": "I'm not freaked out by- it's...",
+   "termo": "freaked out",
+   "segundos": 1.5,
+   "folgas": {
+    "0.00": {
+     "ouvido": "I'm not freaked out, but it's...",
+     "termo_ouvido": true,
+     "palavras_da_frase": 0.83
+    },
+    "0.25": {
+     "ouvido": "I'm not free dad, but it's...",
+     "termo_ouvido": false,
+     "palavras_da_frase": 0.5
+    },
+    "0.50": {
+     "ouvido": "I'm not free-doubt, but it's...",
+     "termo_ouvido": false,
+     "palavras_da_frase": 0.5
+    }
+   }
+  },
+  {
+   "id": "cena-06",
+   "frase": "I'm freaked out! I have nightmares that I'm being chased...",
+   "termo": "nightmares",
+   "segundos": 3.0,
+   "folgas": {
+    "0.00": {
+     "ouvido": "I'm fine. I'm freaked out. I'm having nightmares that I'm being chased by the...",
+     "termo_ouvido": true,
+     "palavras_da_frase": 0.8
+    },
+    "0.25": {
+     "ouvido": "I'm fine. I'm freaked out. I'm having nightmares that I'm being chased by these jockeys.",
+     "termo_ouvido": true,
+     "palavras_da_frase": 0.8
+    },
+    "0.50": {
+     "ouvido": "Alright fine, I'm freaked out, I'm having nightmares that I'm being chased by these giant",
+     "termo_ouvido": true,
+     "palavras_da_frase": 0.8
+    }
+   }
+  },
+  {
+   "id": "cena-07",
+   "frase": "...by these giant robotic claws of death...",
+   "termo": "claws",
+   "segundos": 1.0,
+   "folgas": {
+    "0.00": {
+     "ouvido": "He's giant, we're bunny!",
+     "termo_ouvido": false,
+     "palavras_da_frase": 0.14
+    },
+    "0.25": {
+     "ouvido": "But he's giant robotic",
+     "termo_ouvido": false,
+     "palavras_da_frase": 0.29
+    },
+    "0.50": {
+     "ouvido": "Chase but he's giant robotic class",
+     "termo_ouvido": false,
+     "palavras_da_frase": 0.29
+    }
+   }
+  },
+  {
+   "id": "cena-08",
+   "frase": "Whatever, Thom. We're done.",
+   "termo": "Whatever",
+   "segundos": 2.8,
+   "folgas": {
+    "0.00": {
+     "ouvido": "We're done!",
+     "termo_ouvido": false,
+     "palavras_da_frase": 0.5
+    },
+    "0.25": {
+     "ouvido": "We're done.",
+     "termo_ouvido": false,
+     "palavras_da_frase": 0.5
+    },
+    "0.50": {
+     "ouvido": "Oh, what an orang we're done.",
+     "termo_ouvido": false,
+     "palavras_da_frase": 0.5
+    }
+   }
+  },
+  {
+   "id": "cena-09",
+   "frase": "Robot's memory synced and locked!",
+   "termo": "synced",
+   "segundos": 3.5,
+   "folgas": {
+    "0.00": {
+     "ouvido": "Robots memory synced and locked",
+     "termo_ouvido": true,
+     "palavras_da_frase": 0.8
+    },
+    "0.25": {
+     "ouvido": "Robots memory synced and locked",
+     "termo_ouvido": true,
+     "palavras_da_frase": 0.8
+    },
+    "0.50": {
+     "ouvido": "Robots memory synced and locked.",
+     "termo_ouvido": true,
+     "palavras_da_frase": 0.8
+    }
+   }
+  },
+  {
+   "id": "cena-10",
+   "frase": "This is pretty freaky.",
+   "termo": "freaky",
+   "segundos": 2.0,
+   "folgas": {
+    "0.00": {
+     "ouvido": "This is pretty freaky.",
+     "termo_ouvido": true,
+     "palavras_da_frase": 1.0
+    },
+    "0.25": {
+     "ouvido": "This is pretty freaky.",
+     "termo_ouvido": true,
+     "palavras_da_frase": 1.0
+    },
+    "0.50": {
+     "ouvido": "This is pretty freaky",
+     "termo_ouvido": true,
+     "palavras_da_frase": 1.0
+    }
+   }
+  },
+  {
+   "id": "cena-11",
+   "frase": "Shouldn't you be down there?",
+   "termo": "down there",
+   "segundos": 2.0,
+   "folgas": {
+    "0.00": {
+     "ouvido": "Should it you be down there?",
+     "termo_ouvido": true,
+     "palavras_da_frase": 0.8
+    },
+    "0.25": {
+     "ouvido": "Should it be down there?",
+     "termo_ouvido": true,
+     "palavras_da_frase": 0.6
+    },
+    "0.50": {
+     "ouvido": "Should it you be down there?",
+     "termo_ouvido": true,
+     "palavras_da_frase": 0.8
+    }
+   }
+  },
+  {
+   "id": "cena-12",
+   "frase": "I heard you guys talking last night.",
+   "termo": "guys",
+   "segundos": 2.0,
+   "folgas": {
+    "0.00": {
+     "ouvido": "I heard you guys talking last night.",
+     "termo_ouvido": true,
+     "palavras_da_frase": 1.0
+    },
+    "0.25": {
+     "ouvido": "I heard you guys talking last night.",
+     "termo_ouvido": true,
+     "palavras_da_frase": 1.0
+    },
+    "0.50": {
+     "ouvido": "I heard you guys talking last night.",
+     "termo_ouvido": true,
+     "palavras_da_frase": 1.0
+    }
+   }
+  },
+  {
+   "id": "cena-13",
+   "frase": "It's not my fault, you know.",
+   "termo": "fault",
+   "segundos": 2.0,
+   "folgas": {
+    "0.00": {
+     "ouvido": "It's not my fault, you know.",
+     "termo_ouvido": true,
+     "palavras_da_frase": 1.0
+    },
+    "0.25": {
+     "ouvido": "It's not my fault, you know.",
+     "termo_ouvido": true,
+     "palavras_da_frase": 1.0
+    },
+    "0.50": {
+     "ouvido": "It's not my fault, you know.",
+     "termo_ouvido": true,
+     "palavras_da_frase": 1.0
+    }
+   }
+  },
+  {
+   "id": "cena-14",
+   "frase": "Of course you're ready, you're a rockstar.",
+   "termo": "rockstar",
+   "segundos": 2.0,
+   "folgas": {
+    "0.00": {
+     "ouvido": "already you're a rock star",
+     "termo_ouvido": false,
+     "palavras_da_frase": 0.43
+    },
+    "0.25": {
+     "ouvido": "Of course you're ready. You're a rock star.",
+     "termo_ouvido": false,
+     "palavras_da_frase": 0.86
+    },
+    "0.50": {
+     "ouvido": "Of course you're ready, you're a rock star!",
+     "termo_ouvido": false,
+     "palavras_da_frase": 0.86
+    }
+   }
+  },
+  {
+   "id": "cena-15",
+   "frase": "How's it looking, Barley?",
+   "termo": "looking",
+   "segundos": 1.0,
+   "folgas": {
+    "0.00": {
+     "ouvido": "Is it looking bad?",
+     "termo_ouvido": true,
+     "palavras_da_frase": 0.5
+    },
+    "0.25": {
+     "ouvido": "Is it looking bally?",
+     "termo_ouvido": true,
+     "palavras_da_frase": 0.5
+    },
+    "0.50": {
+     "ouvido": "Is it looking bally?",
+     "termo_ouvido": true,
+     "palavras_da_frase": 0.5
+    }
+   }
+  },
+  {
+   "id": "cena-16",
+   "frase": "We should have about ten minutes...",
+   "termo": "minutes",
+   "segundos": 2.0,
+   "folgas": {
+    "0.00": {
+     "ouvido": "should have about 10 minutes.",
+     "termo_ouvido": true,
+     "palavras_da_frase": 0.67
+    },
+    "0.25": {
+     "ouvido": "We should have about 10 minutes.",
+     "termo_ouvido": true,
+     "palavras_da_frase": 0.83
+    },
+    "0.50": {
+     "ouvido": "We should have about 10 minutes.",
+     "termo_ouvido": true,
+     "palavras_da_frase": 0.83
+    }
+   }
+  },
+  {
+   "id": "cena-17",
+   "frase": "Well that's perfect.",
+   "termo": "perfect",
+   "segundos": 1.5,
+   "folgas": {
+    "0.00": {
+     "ouvido": "Well, that's perfect.",
+     "termo_ouvido": true,
+     "palavras_da_frase": 1.0
+    },
+    "0.25": {
+     "ouvido": "Well, that's perfect.",
+     "termo_ouvido": true,
+     "palavras_da_frase": 1.0
+    },
+    "0.50": {
+     "ouvido": "Well, that's perfect.",
+     "termo_ouvido": true,
+     "palavras_da_frase": 1.0
+    }
+   }
+  },
+  {
+   "id": "cena-18",
+   "frase": "We're on in one! All systems go! Yeah you, go!",
+   "termo": "All systems go",
+   "segundos": 3.0,
+   "folgas": {
+    "0.00": {
+     "ouvido": "We're only one! All systems go!",
+     "termo_ouvido": true,
+     "palavras_da_frase": 0.6
+    },
+    "0.25": {
+     "ouvido": "We're only one all systems go",
+     "termo_ouvido": true,
+     "palavras_da_frase": 0.6
+    },
+    "0.50": {
+     "ouvido": "We're only one! All systems go!",
+     "termo_ouvido": true,
+     "palavras_da_frase": 0.6
+    }
+   }
+  },
+  {
+   "id": "cena-19",
+   "frase": "Go! Move your asses! Go go go!",
+   "termo": "asses",
+   "segundos": 4.0,
+   "folgas": {
+    "0.00": {
+     "ouvido": "Go! Go, Garasses! Go, Go, Go!",
+     "termo_ouvido": false,
+     "palavras_da_frase": 0.57
+    },
+    "0.25": {
+     "ouvido": "Go! Go, guys! Go, go, go!",
+     "termo_ouvido": false,
+     "palavras_da_frase": 0.57
+    },
+    "0.50": {
+     "ouvido": "Go! Go, Garasses! Go, Go, Go!",
+     "termo_ouvido": false,
+     "palavras_da_frase": 0.57
+    }
+   }
+  },
+  {
+   "id": "cena-20",
+   "frase": "I love it! Come on, go!",
+   "termo": "Come on",
+   "segundos": 4.0,
+   "folgas": {
+    "0.00": {
+     "ouvido": "I love it! Go! Go!",
+     "termo_ouvido": false,
+     "palavras_da_frase": 0.67
+    },
+    "0.25": {
+     "ouvido": "I love it! Go!",
+     "termo_ouvido": false,
+     "palavras_da_frase": 0.67
+    },
+    "0.50": {
+     "ouvido": "I love it! Go!",
+     "termo_ouvido": false,
+     "palavras_da_frase": 0.67
+    }
+   }
+  },
+  {
+   "id": "cena-21",
+   "frase": "Nothing to worry about.",
+   "termo": "worry",
+   "segundos": 1.2,
+   "folgas": {
+    "0.00": {
+     "ouvido": "Nothing to worry about.",
+     "termo_ouvido": true,
+     "palavras_da_frase": 1.0
+    },
+    "0.25": {
+     "ouvido": "Nothing to worry about. Duh!",
+     "termo_ouvido": true,
+     "palavras_da_frase": 1.0
+    },
+    "0.50": {
+     "ouvido": "Nothing to worry about, don't!",
+     "termo_ouvido": true,
+     "palavras_da_frase": 1.0
+    }
+   }
+  },
+  {
+   "id": "cena-22",
+   "frase": "She is your passion!",
+   "termo": "passion",
+   "segundos": 1.5,
+   "folgas": {
+    "0.00": {
+     "ouvido": "See your passion.",
+     "termo_ouvido": true,
+     "palavras_da_frase": 0.5
+    },
+    "0.25": {
+     "ouvido": "See your passion.",
+     "termo_ouvido": true,
+     "palavras_da_frase": 0.5
+    },
+    "0.50": {
+     "ouvido": "See your passion.",
+     "termo_ouvido": true,
+     "palavras_da_frase": 0.5
+    }
+   }
+  },
+  {
+   "id": "cena-23",
+   "frase": "Be tender to her.",
+   "termo": "tender",
+   "segundos": 1.0,
+   "folgas": {
+    "0.00": {
+     "ouvido": "and the tour.",
+     "termo_ouvido": false,
+     "palavras_da_frase": 0.0
+    },
+    "0.25": {
+     "ouvido": "Be tender to her.",
+     "termo_ouvido": true,
+     "palavras_da_frase": 1.0
+    },
+    "0.50": {
+     "ouvido": "Be tender to her.",
+     "termo_ouvido": true,
+     "palavras_da_frase": 1.0
+    }
+   }
+  },
+  {
+   "id": "cena-24",
+   "frase": "Be honest! Eh- be tender.",
+   "termo": "honest",
+   "segundos": 3.0,
+   "folgas": {
+    "0.00": {
+     "ouvido": "Be honest. Be tender.",
+     "termo_ouvido": true,
+     "palavras_da_frase": 0.8
+    },
+    "0.25": {
+     "ouvido": "Be honest, mmm... be tender.",
+     "termo_ouvido": true,
+     "palavras_da_frase": 0.8
+    },
+    "0.50": {
+     "ouvido": "Be honest, mmm... be tender.",
+     "termo_ouvido": true,
+     "palavras_da_frase": 0.8
+    }
+   }
+  },
+  {
+   "id": "cena-25",
+   "frase": "Remind her what love is.",
+   "termo": "love",
+   "segundos": 3.0,
+   "folgas": {
+    "0.00": {
+     "ouvido": "Reminder would love his.",
+     "termo_ouvido": true,
+     "palavras_da_frase": 0.2
+    },
+    "0.25": {
+     "ouvido": "Reminder would love his.",
+     "termo_ouvido": true,
+     "palavras_da_frase": 0.2
+    },
+    "0.50": {
+     "ouvido": "Reminder would love his.",
+     "termo_ouvido": true,
+     "palavras_da_frase": 0.2
+    }
+   }
+  },
+  {
+   "id": "cena-26",
+   "frase": "Memory overwrite in progress!",
+   "termo": "overwrite",
+   "segundos": 1.5,
+   "folgas": {
+    "0.00": {
+     "ouvido": "Memory overriding progress",
+     "termo_ouvido": false,
+     "palavras_da_frase": 0.5
+    },
+    "0.25": {
+     "ouvido": "Memory overriding progress",
+     "termo_ouvido": false,
+     "palavras_da_frase": 0.5
+    },
+    "0.50": {
+     "ouvido": "Memory overriding progress!",
+     "termo_ouvido": false,
+     "palavras_da_frase": 0.5
+    }
+   }
+  },
+  {
+   "id": "cena-27",
+   "frase": "We have to follow our passions.",
+   "termo": "passions",
+   "segundos": 2.0,
+   "folgas": {
+    "0.00": {
+     "ouvido": "We have to follow our passion.",
+     "termo_ouvido": false,
+     "palavras_da_frase": 0.83
+    },
+    "0.25": {
+     "ouvido": "We have to follow our passions.",
+     "termo_ouvido": true,
+     "palavras_da_frase": 1.0
+    },
+    "0.50": {
+     "ouvido": "We have to follow our passions.",
+     "termo_ouvido": true,
+     "palavras_da_frase": 1.0
+    }
+   }
+  },
+  {
+   "id": "cena-28",
+   "frase": "You have your robotics...",
+   "termo": "robotics",
+   "segundos": 2.0,
+   "folgas": {
+    "0.00": {
+     "ouvido": "You have your robotics?",
+     "termo_ouvido": true,
+     "palavras_da_frase": 1.0
+    },
+    "0.25": {
+     "ouvido": "You have your robotics?",
+     "termo_ouvido": true,
+     "palavras_da_frase": 1.0
+    },
+    "0.50": {
+     "ouvido": "You have your robotics?",
+     "termo_ouvido": true,
+     "palavras_da_frase": 1.0
+    }
+   }
+  },
+  {
+   "id": "cena-29",
+   "frase": "...and I just want to be awesome in space.",
+   "termo": "awesome",
+   "segundos": 3.0,
+   "folgas": {
+    "0.00": {
+     "ouvido": "and I just want to be awesome in space.",
+     "termo_ouvido": true,
+     "palavras_da_frase": 1.0
+    },
+    "0.25": {
+     "ouvido": "And I just want to be awesome in space.",
+     "termo_ouvido": true,
+     "palavras_da_frase": 1.0
+    },
+    "0.50": {
+     "ouvido": "And I just want to be awesome in space.",
+     "termo_ouvido": true,
+     "palavras_da_frase": 1.0
+    }
+   }
+  },
+  {
+   "id": "cena-30",
+   "frase": "Okay, they're coming. Two minutes left!",
+   "termo": "left",
+   "segundos": 2.0,
+   "folgas": {
+    "0.00": {
+     "ouvido": "Get her coming two minutes left",
+     "termo_ouvido": true,
+     "palavras_da_frase": 0.67
+    },
+    "0.25": {
+     "ouvido": "Get her coming two minutes left",
+     "termo_ouvido": true,
+     "palavras_da_frase": 0.67
+    },
+    "0.50": {
+     "ouvido": "Get her coming. Two minutes left.",
+     "termo_ouvido": true,
+     "palavras_da_frase": 0.67
+    }
+   }
+  },
+  {
+   "id": "cena-31",
+   "frase": "Speed it up, Thom!",
+   "termo": "Speed it up",
+   "segundos": 1.0,
+   "folgas": {
+    "0.00": {
+     "ouvido": "We're here, come on!",
+     "termo_ouvido": false,
+     "palavras_da_frase": 0.0
+    },
+    "0.25": {
+     "ouvido": "Speed it up, guys!",
+     "termo_ouvido": true,
+     "palavras_da_frase": 0.75
+    },
+    "0.50": {
+     "ouvido": "Speed it up, guys!",
+     "termo_ouvido": true,
+     "palavras_da_frase": 0.75
+    }
+   }
+  },
+  {
+   "id": "cena-32",
+   "frase": "Listen Celia, I was young...",
+   "termo": "young",
+   "segundos": 3.0,
+   "folgas": {
+    "0.00": {
+     "ouvido": "This is Celia. I was young.",
+     "termo_ouvido": true,
+     "palavras_da_frase": 0.8
+    },
+    "0.25": {
+     "ouvido": "This is Celia. I was young.",
+     "termo_ouvido": true,
+     "palavras_da_frase": 0.8
+    },
+    "0.50": {
+     "ouvido": "This is Celia. I was young.",
+     "termo_ouvido": true,
+     "palavras_da_frase": 0.8
+    }
+   }
+  },
+  {
+   "id": "cena-33",
+   "frase": "But that's no reason to destroy the world.",
+   "termo": "destroy",
+   "segundos": 2.0,
+   "folgas": {
+    "0.00": {
+     "ouvido": "But there's no reason to destroy the world.",
+     "termo_ouvido": true,
+     "palavras_da_frase": 0.88
+    },
+    "0.25": {
+     "ouvido": "But there's no reason to destroy the world.",
+     "termo_ouvido": true,
+     "palavras_da_frase": 0.88
+    },
+    "0.50": {
+     "ouvido": "But there's no reason to destroy the world.",
+     "termo_ouvido": true,
+     "palavras_da_frase": 0.88
+    }
+   }
+  },
+  {
+   "id": "cena-34",
+   "frase": "Why does he do this?",
+   "termo": "do",
+   "segundos": 1.0,
+   "folgas": {
+    "0.00": {
+     "ouvido": "Why does she do this?",
+     "termo_ouvido": true,
+     "palavras_da_frase": 0.8
+    },
+    "0.25": {
+     "ouvido": "Why does she do this?",
+     "termo_ouvido": true,
+     "palavras_da_frase": 0.8
+    },
+    "0.50": {
+     "ouvido": "Why does she do this?",
+     "termo_ouvido": true,
+     "palavras_da_frase": 0.8
+    }
+   }
+  },
+  {
+   "id": "cena-35",
+   "frase": "We already tried that one!",
+   "termo": "tried",
+   "segundos": 2.0,
+   "folgas": {
+    "0.00": {
+     "ouvido": "We already tried that one!",
+     "termo_ouvido": true,
+     "palavras_da_frase": 1.0
+    },
+    "0.25": {
+     "ouvido": "We already tried that one!",
+     "termo_ouvido": true,
+     "palavras_da_frase": 1.0
+    },
+    "0.50": {
+     "ouvido": "We already tried at one.",
+     "termo_ouvido": true,
+     "palavras_da_frase": 0.8
+    }
+   }
+  },
+  {
+   "id": "cena-36",
+   "frase": "You broke my heart.",
+   "termo": "broke my heart",
+   "segundos": 2.0,
+   "folgas": {
+    "0.00": {
+     "ouvido": "You broke my heart!",
+     "termo_ouvido": true,
+     "palavras_da_frase": 1.0
+    },
+    "0.25": {
+     "ouvido": "You broke my heart!",
+     "termo_ouvido": true,
+     "palavras_da_frase": 1.0
+    },
+    "0.50": {
+     "ouvido": "You broke my heart.",
+     "termo_ouvido": true,
+     "palavras_da_frase": 1.0
+    }
+   }
+  },
+  {
+   "id": "cena-37",
+   "frase": "You forgot me on earth.",
+   "termo": "earth",
+   "segundos": 2.0,
+   "folgas": {
+    "0.00": {
+     "ouvido": "You forgot me on Earth!",
+     "termo_ouvido": true,
+     "palavras_da_frase": 1.0
+    },
+    "0.25": {
+     "ouvido": "You forgot me on Earth!",
+     "termo_ouvido": true,
+     "palavras_da_frase": 1.0
+    },
+    "0.50": {
+     "ouvido": "You forgot me on Earth!",
+     "termo_ouvido": true,
+     "palavras_da_frase": 1.0
+    }
+   }
+  },
+  {
+   "id": "cena-38",
+   "frase": "I should just crush you.",
+   "termo": "crush",
+   "segundos": 2.5,
+   "folgas": {
+    "0.00": {
+     "ouvido": "I should just press you!",
+     "termo_ouvido": false,
+     "palavras_da_frase": 0.8
+    },
+    "0.25": {
+     "ouvido": "I should just special...",
+     "termo_ouvido": false,
+     "palavras_da_frase": 0.6
+    },
+    "0.50": {
+     "ouvido": "I should just press you",
+     "termo_ouvido": false,
+     "palavras_da_frase": 0.8
+    }
+   }
+  },
+  {
+   "id": "cena-39",
+   "frase": "We're out of time!",
+   "termo": "out of time",
+   "segundos": 1.0,
+   "folgas": {
+    "0.00": {
+     "ouvido": "Run, run, run, run!",
+     "termo_ouvido": false,
+     "palavras_da_frase": 0.0
+    },
+    "0.25": {
+     "ouvido": "Right",
+     "termo_ouvido": false,
+     "palavras_da_frase": 0.0
+    },
+    "0.50": {
+     "ouvido": "Run, run, run, run!",
+     "termo_ouvido": false,
+     "palavras_da_frase": 0.0
+    }
+   }
+  },
+  {
+   "id": "cena-40",
+   "frase": "Captain! We have to abort!",
+   "termo": "abort",
+   "segundos": 2.0,
+   "folgas": {
+    "0.00": {
+     "ouvido": "Captain, we have to avoid it.",
+     "termo_ouvido": false,
+     "palavras_da_frase": 0.8
+    },
+    "0.25": {
+     "ouvido": "Captain, we have to abort!",
+     "termo_ouvido": true,
+     "palavras_da_frase": 1.0
+    },
+    "0.50": {
+     "ouvido": "Captain, we have to abort!",
+     "termo_ouvido": true,
+     "palavras_da_frase": 1.0
+    }
+   }
+  },
+  {
+   "id": "cena-41",
+   "frase": "The world's changed, Celia...",
+   "termo": "world",
+   "segundos": 2.0,
+   "folgas": {
+    "0.00": {
+     "ouvido": "The world's changed.",
+     "termo_ouvido": false,
+     "palavras_da_frase": 0.75
+    },
+    "0.25": {
+     "ouvido": "The world's changed ceiling.",
+     "termo_ouvido": false,
+     "palavras_da_frase": 0.75
+    },
+    "0.50": {
+     "ouvido": "The world's changed, Celia.",
+     "termo_ouvido": false,
+     "palavras_da_frase": 1.0
+    }
+   }
+  },
+  {
+   "id": "cena-42",
+   "frase": "...maybe we can too.",
+   "termo": "maybe",
+   "segundos": 2.0,
+   "folgas": {
+    "0.00": {
+     "ouvido": "Maybe we can tune.",
+     "termo_ouvido": true,
+     "palavras_da_frase": 0.75
+    },
+    "0.25": {
+     "ouvido": "Maybe we can too.",
+     "termo_ouvido": true,
+     "palavras_da_frase": 1.0
+    },
+    "0.50": {
+     "ouvido": "Maybe we can too.",
+     "termo_ouvido": true,
+     "palavras_da_frase": 1.0
+    }
+   }
+  },
+  {
+   "id": "cena-43",
+   "frase": "There's a lesson to be learned from this.",
+   "termo": "lesson",
+   "segundos": 2.0,
+   "folgas": {
+    "0.00": {
+     "ouvido": "is a lesson to learn from this.",
+     "termo_ouvido": true,
+     "palavras_da_frase": 0.62
+    },
+    "0.25": {
+     "ouvido": "There's a lesson to learn from this.",
+     "termo_ouvido": true,
+     "palavras_da_frase": 0.75
+    },
+    "0.50": {
+     "ouvido": "There's a lesson to learn from this.",
+     "termo_ouvido": true,
+     "palavras_da_frase": 0.75
+    }
+   }
+  },
+  {
+   "id": "cena-44",
+   "frase": "Could'a gone worse.",
+   "termo": "Could'a",
+   "segundos": 1.0,
+   "folgas": {
+    "0.00": {
+     "ouvido": "Bit of Gomber's.",
+     "termo_ouvido": false,
+     "palavras_da_frase": 0.0
+    },
+    "0.25": {
+     "ouvido": "Kuda Gomber's",
+     "termo_ouvido": false,
+     "palavras_da_frase": 0.0
+    },
+    "0.50": {
+     "ouvido": "Good or gone worse",
+     "termo_ouvido": false,
+     "palavras_da_frase": 0.67
+    }
+   }
+  }
+ ]
+}

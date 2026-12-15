@@ -1,0 +1,859 @@
+{
+ "_": "@generated por consultas.py (DO NOT EDIT)",
+ "modelos": [
+  "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "z-ai/glm-5.3:free"
+ ],
+ "cartoes": {
+  "en-23": {
+   "sentido_pt": "muito fácil",
+   "classe": "expressao",
+   "cena": "A relaxed student smiles while effortlessly completing a simple test paper at a desk.",
+   "consultas": [
+    "student test",
+    "easy exam",
+    "thumbs up",
+    "confident smile",
+    "classroom desk",
+    "simple task"
+   ],
+   "legenda": "Don't worry about the exam, it'll be a piece of cake.",
+   "visual": "foto",
+   "seg": 20.12,
+   "modelo": "nvidia/nemotron-3-ultra-550b-a55b:free"
+  },
+  "ru-06": {
+   "sentido_pt": "consertar, reparar, arrumar",
+   "classe": "concreto",
+   "cena": "A man repairing an old bicycle with tools in a sunlit garage on a Sunday afternoon.",
+   "consultas": [
+    "repairing bicycle",
+    "fixing bike",
+    "bicycle tools",
+    "concentrated mechanic",
+    "garage workshop",
+    "bike maintenance"
+   ],
+   "legenda": "Dad repaired the old bicycle all Sunday.",
+   "visual": "foto",
+   "seg": 13.06,
+   "modelo": "nvidia/nemotron-3-ultra-550b-a55b:free"
+  },
+  "en-01": {
+   "sentido_pt": "carrinho de mão",
+   "classe": "concreto",
+   "cena": "A person pushing a red wheelbarrow loaded with bricks up a muddy slope.",
+   "consultas": [
+    "wheelbarrow",
+    "hand cart",
+    "loaded wheelbarrow",
+    "pushing wheelbarrow",
+    "muddy hill",
+    "garden barrow"
+   ],
+   "legenda": "He pushed the wheelbarrow full of bricks up the muddy hill.",
+   "visual": "foto",
+   "seg": 15.47,
+   "modelo": "nvidia/nemotron-3-ultra-550b-a55b:free"
+  },
+  "en-02": {
+   "sentido_pt": "chaleira para ferver água",
+   "classe": "concreto",
+   "cena": "A stainless steel electric kettle sits on a kitchen counter with steam rising from its spout, indicating it is boiling water.",
+   "consultas": [
+    "electric kettle",
+    "tea kettle",
+    "steam rising",
+    "pouring hot water",
+    "kitchen countertop",
+    "cordless kettle"
+   ],
+   "legenda": "Could you put the kettle on while I find the biscuits?",
+   "visual": "foto",
+   "seg": 26.96,
+   "modelo": "nvidia/nemotron-3-ultra-550b-a55b:free"
+  },
+  "en-03": {
+   "sentido_pt": "Farol antigo que ainda pisca",
+   "classe": "concreto",
+   "cena": "A weathered stone lighthouse on a rocky coastline at night, its lantern flashing a white beam across dark ocean waves.",
+   "consultas": [
+    "lighthouse",
+    "beacon",
+    "light beam",
+    "watching light",
+    "coastal night",
+    "sea light"
+   ],
+   "legenda": "The old lighthouse still blinks every ten seconds, even though no ships pass anymore.",
+   "visual": "foto",
+   "seg": 15.45,
+   "modelo": "nvidia/nemotron-3-ultra-550b-a55b:free"
+  },
+  "en-04": {
+   "sentido_pt": "Pequeno roedor de cauda peluda",
+   "classe": "concreto",
+   "cena": "A gray squirrel perched on a park bench clutching half a sandwich in its front paws.",
+   "consultas": [
+    "squirrel",
+    "tree squirrel",
+    "bushy tail",
+    "surprised face",
+    "park bench",
+    "urban wildlife"
+   ],
+   "legenda": "A squirrel stole half of my sandwich while I was reading on the bench.",
+   "visual": "foto",
+   "seg": 15.41,
+   "modelo": "nvidia/nemotron-3-ultra-550b-a55b:free"
+  },
+  "en-05": {
+   "sentido_pt": "escada de mão",
+   "classe": "concreto",
+   "cena": "A person gripping the base of an extension ladder steady against a house wall while another person climbs near the top rung.",
+   "consultas": [
+    "ladder",
+    "leaning ladder",
+    "climbing ladder",
+    "holding ladder steady",
+    "house exterior ladder",
+    "ladder against wall"
+   ],
+   "legenda": "Hold the ladder steady, I'm almost at the top.",
+   "visual": "foto",
+   "seg": 24.86,
+   "modelo": "nvidia/nemotron-3-ultra-550b-a55b:free"
+  },
+  "en-06": {
+   "sentido_pt": "marca roxa na pele por pancada",
+   "classe": "concreto",
+   "cena": "Close-up of a large purple bruise on a person's knee.",
+   "consultas": [
+    "bruise knee",
+    "contusion knee",
+    "purple skin mark",
+    "knee pain expression",
+    "bedroom morning",
+    "knee bruise"
+   ],
+   "legenda": "She woke up with a huge bruise on her knee and no memory of how it got there.",
+   "visual": "foto",
+   "seg": 27.06,
+   "modelo": "nvidia/nemotron-3-ultra-550b-a55b:free"
+  },
+  "en-07": {
+   "sentido_pt": "poça d'água",
+   "classe": "concreto",
+   "cena": "A child in yellow rain boots jumps into a muddy puddle on a wet sidewalk.",
+   "consultas": [
+    "puddle",
+    "water pool",
+    "rainwater",
+    "jumping child",
+    "rainy street",
+    "mud puddle"
+   ],
+   "legenda": "The kids jumped into every puddle on the way to school.",
+   "visual": "foto",
+   "seg": 13.49,
+   "modelo": "nvidia/nemotron-3-ultra-550b-a55b:free"
+  },
+  "en-08": {
+   "sentido_pt": "andaime para obras",
+   "classe": "concreto",
+   "cena": "Metal scaffolding structure surrounding a stone church building under repair, with workers visible on platforms.",
+   "consultas": [
+    "scaffolding",
+    "construction scaffold",
+    "building scaffold",
+    "worker on scaffold",
+    "church renovation",
+    "building scaffolding"
+   ],
+   "legenda": "They put up scaffolding around the church to repair the roof.",
+   "visual": "foto",
+   "seg": 19.01,
+   "modelo": "nvidia/nemotron-3-ultra-550b-a55b:free"
+  },
+  "en-09": {
+   "sentido_pt": "amassar a massa com as mãos",
+   "classe": "concreto",
+   "cena": "A person pressing and folding bread dough on a floured kitchen counter with both hands.",
+   "consultas": [
+    "kneading dough",
+    "working dough",
+    "bread dough hands",
+    "pressing dough",
+    "bread making kitchen",
+    "folding dough"
+   ],
+   "legenda": "You have to knead the dough for at least ten minutes.",
+   "visual": "foto",
+   "seg": 17.03,
+   "modelo": "nvidia/nemotron-3-ultra-550b-a55b:free"
+  },
+  "en-10": {
+   "sentido_pt": "Maçaneta que se soltou na mão",
+   "classe": "concreto",
+   "cena": "A hand holding a detached brass doorknob with the door latch mechanism exposed and bathroom tiles visible behind the doorway.",
+   "consultas": [
+    "detached doorknob",
+    "loose door handle",
+    "hand holding doorknob",
+    "frustrated person bathroom door",
+    "bathroom door broken latch",
+    "door knob came off"
+   ],
+   "legenda": "The doorknob came off in my hand and I was stuck in the bathroom.",
+   "visual": "foto",
+   "seg": 23.59,
+   "modelo": "nvidia/nemotron-3-ultra-550b-a55b:free"
+  },
+  "en-11": {
+   "sentido_pt": "Ressentimento duradouro contra alguém",
+   "classe": "abstrato",
+   "cena": "Two adult brothers standing apart at a family gathering, one with crossed arms and a cold stare, the other looking away uncomfortably.",
+   "consultas": [
+    "brothers conflict",
+    "sibling rivalry",
+    "crossed arms",
+    "resentful expression",
+    "family gathering tension",
+    "estranged brothers"
+   ],
+   "legenda": "He's held a grudge against his brother since that wedding.",
+   "visual": "foto",
+   "seg": 19.07,
+   "modelo": "nvidia/nemotron-3-ultra-550b-a55b:free"
+  },
+  "en-12": {
+   "sentido_pt": "hesitante em assinar sem ler",
+   "classe": "abstrato",
+   "cena": "A person holding a pen over a contract, pausing with a hesitant expression while glancing at the pages.",
+   "consultas": [
+    "signing contract",
+    "hesitating pen",
+    "hand hovering",
+    "uncertain expression",
+    "desk contract",
+    "reluctant signing"
+   ],
+   "legenda": "I was reluctant to sign anything before reading the whole contract.",
+   "visual": "foto",
+   "seg": 21.06,
+   "modelo": "nvidia/nemotron-3-ultra-550b-a55b:free"
+  },
+  "en-13": {
+   "sentido_pt": "saudade de tempos passados",
+   "classe": "abstrato",
+   "cena": "An adult sits on a wooden porch swing, eyes closed, listening to an old vinyl record player, one hand resting on a faded photograph of a farmhouse, face softened by a bittersweet smile.",
+   "consultas": [
+    "listening to music",
+    "vinyl record player",
+    "vintage photograph",
+    "thoughtful expression",
+    "front porch",
+    "reminiscing"
+   ],
+   "legenda": "That song fills me with nostalgia for summers at my grandmother's house.",
+   "visual": "foto",
+   "seg": 17.66,
+   "modelo": "nvidia/nemotron-3-ultra-550b-a55b:free"
+  },
+  "en-14": {
+   "sentido_pt": "poder de barganha",
+   "classe": "abstrato",
+   "cena": "A confident job candidate places two offer folders on the table during a salary negotiation with a hiring manager.",
+   "consultas": [
+    "job offer folders",
+    "competing offers",
+    "two options",
+    "confident posture",
+    "salary negotiation meeting",
+    "bargaining power"
+   ],
+   "legenda": "Without a second offer, you have no leverage in the negotiation.",
+   "visual": "foto",
+   "seg": 45.94,
+   "modelo": "nvidia/nemotron-3-ultra-550b-a55b:free"
+  },
+  "en-15": {
+   "sentido_pt": "constrangedor, embaraçoso, desconfortável",
+   "classe": "abstrato",
+   "cena": "Two people sitting at a kitchen table, both looking down at their hands with tense shoulders, avoiding eye contact after a difficult announcement.",
+   "consultas": [
+    "tense silence",
+    "awkward moment",
+    "avoiding eye contact",
+    "looking down uncomfortable",
+    "tense dinner table",
+    "social discomfort"
+   ],
+   "legenda": "There was an awkward silence after he mentioned the divorce.",
+   "visual": "foto",
+   "seg": 20.1,
+   "modelo": "nvidia/nemotron-3-ultra-550b-a55b:free"
+  },
+  "en-16": {
+   "sentido_pt": "ressentir-se de ser tratada como bebê",
+   "classe": "abstrato",
+   "cena": "A young woman with crossed arms and a tight jaw glares at her older siblings while a parent cuts her food into tiny pieces like a toddler.",
+   "consultas": [
+    "crossed arms glare",
+    "resentful woman",
+    "adult baby food",
+    "pouting adult",
+    "family dinner tension",
+    "patronized expression"
+   ],
+   "legenda": "She resents being treated like the baby of the family.",
+   "visual": "foto",
+   "seg": 24.77,
+   "modelo": "nvidia/nemotron-3-ultra-550b-a55b:free"
+  },
+  "en-17": {
+   "sentido_pt": "compreensão tardia do erro cometido",
+   "classe": "abstrato",
+   "cena": "A person sitting on a park bench in winter, staring at a resignation letter in their hands with a regretful expression, breath visible in cold air.",
+   "consultas": [
+    "regretful person",
+    "remorseful look",
+    "rearview mirror",
+    "facepalm regret",
+    "winter resignation",
+    "looking back realization"
+   ],
+   "legenda": "In hindsight, quitting my job in the middle of winter wasn't very smart.",
+   "visual": "foto",
+   "seg": 15.98,
+   "modelo": "nvidia/nemotron-3-ultra-550b-a55b:free"
+  },
+  "en-18": {
+   "sentido_pt": "justiça e equidade no tratamento",
+   "classe": "abstrato",
+   "cena": "Two children carefully dividing a cake into two exactly equal halves, each watching closely to ensure the pieces match.",
+   "consultas": [
+    "children sharing cake",
+    "kids dividing food",
+    "equal portions",
+    "fair expression",
+    "sharing moment",
+    "siblings sharing dessert"
+   ],
+   "legenda": "The children care more about fairness than about the size of the cake.",
+   "visual": "foto",
+   "seg": 15.03,
+   "modelo": "nvidia/nemotron-3-ultra-550b-a55b:free"
+  },
+  "en-19": {
+   "sentido_pt": "Disposição para aprender com erros",
+   "classe": "abstrato",
+   "cena": "A young woman nods attentively while a mentor points out corrections on her notebook, then immediately tries again with a focused, determined expression.",
+   "consultas": [
+    "learning from mistakes",
+    "accepting feedback",
+    "growth mindset",
+    "nodding attentively",
+    "mentor student interaction",
+    "embracing correction"
+   ],
+   "legenda": "What impressed us was her willingness to learn from her mistakes.",
+   "visual": "foto",
+   "seg": 18.98,
+   "modelo": "nvidia/nemotron-3-ultra-550b-a55b:free"
+  },
+  "en-20": {
+   "sentido_pt": "sombrio, sem esperança, desanimador",
+   "classe": "abstrato",
+   "cena": "A worried business owner staring at a declining financial chart on a laptop in a dim office.",
+   "consultas": [
+    "declining chart",
+    "falling stocks",
+    "closed factory",
+    "worried businessman",
+    "empty industrial area",
+    "economic downturn"
+   ],
+   "legenda": "The forecast for the local economy looks pretty bleak.",
+   "visual": "foto",
+   "seg": 26.46,
+   "modelo": "nvidia/nemotron-3-ultra-550b-a55b:free"
+  },
+  "en-21": {
+   "sentido_pt": "desistir",
+   "classe": "expressao",
+   "cena": "A tired marathon runner pushing forward near the finish line with a determined expression.",
+   "consultas": [
+    "determined runner",
+    "perseverance",
+    "finish line",
+    "gritted teeth",
+    "marathon",
+    "keep going"
+   ],
+   "legenda": "Don't give up now, you're closer than you think.",
+   "visual": "foto",
+   "seg": 26.84,
+   "modelo": "nvidia/nemotron-3-ultra-550b-a55b:free"
+  },
+  "en-22": {
+   "sentido_pt": "Ansioso para ver você no fim de semana",
+   "classe": "expressao",
+   "cena": "A young woman smiling broadly at her phone screen during a video call, morning sunlight streaming through a kitchen window, a packed overnight bag visible on the counter behind her.",
+   "consultas": [
+    "excited waiting",
+    "eager anticipation",
+    "phone video call",
+    "smiling at phone",
+    "weekend reunion",
+    "can't wait"
+   ],
+   "legenda": "I'm really looking forward to seeing you at the weekend.",
+   "visual": "foto",
+   "seg": 14.71,
+   "modelo": "nvidia/nemotron-3-ultra-550b-a55b:free"
+  },
+  "en-24": {
+   "sentido_pt": "descontrair o ambiente da reunião",
+   "classe": "expressao",
+   "cena": "A businessman telling a joke while colleagues laugh and relax around a conference table.",
+   "consultas": [
+    "telling joke",
+    "making laugh",
+    "team bonding",
+    "laughing colleagues",
+    "business meeting",
+    "icebreaker activity"
+   ],
+   "legenda": "He told a silly joke to break the ice at the meeting.",
+   "visual": "foto",
+   "seg": 18.96,
+   "modelo": "nvidia/nemotron-3-ultra-550b-a55b:free"
+  },
+  "en-25": {
+   "sentido_pt": "ficar sem",
+   "classe": "expressao",
+   "cena": "An open refrigerator showing an empty milk carton on the shelf, a person holding a black coffee cup with a resigned expression.",
+   "consultas": [
+    "empty milk carton",
+    "no milk left",
+    "empty bottle",
+    "disappointed coffee drinker",
+    "open refrigerator empty",
+    "out of milk"
+   ],
+   "legenda": "We ran out of milk, so I had my coffee black.",
+   "visual": "foto",
+   "seg": 35.86,
+   "modelo": "nvidia/nemotron-3-ultra-550b-a55b:free"
+  },
+  "en-26": {
+   "sentido_pt": "Encerrar o trabalho por hoje",
+   "classe": "expressao",
+   "cena": "A tired office worker closing a laptop and stretching at a desk late at night with a wall clock showing midnight.",
+   "consultas": [
+    "closing laptop",
+    "finishing work",
+    "midnight clock",
+    "yawning tired",
+    "office night",
+    "work done"
+   ],
+   "legenda": "It's almost midnight, let's call it a day.",
+   "visual": "foto",
+   "seg": 20.67,
+   "modelo": "nvidia/nemotron-3-ultra-550b-a55b:free"
+  },
+  "en-27": {
+   "sentido_pt": "Sentindo-se um pouco doente",
+   "classe": "expressao",
+   "cena": "A person wrapped in a blanket on a sofa, holding a tissue box and looking pale with a thermometer nearby.",
+   "consultas": [
+    "sick person",
+    "ill person",
+    "thermometer",
+    "sneezing",
+    "sick day home",
+    "feeling sick"
+   ],
+   "legenda": "I'm feeling a bit under the weather, so I'll stay home today.",
+   "visual": "foto",
+   "seg": 23.42,
+   "modelo": "nvidia/nemotron-3-ultra-550b-a55b:free"
+  },
+  "en-28": {
+   "sentido_pt": "Entender como funciona",
+   "classe": "expressao",
+   "cena": "A person pressing a button on a new printer with a satisfied expression, a printed page emerging from the tray.",
+   "consultas": [
+    "printer button pressing",
+    "operating printer",
+    "printed document success",
+    "focused expression",
+    "office printer setup",
+    "mastering new device"
+   ],
+   "legenda": "It took me an hour to figure out how the new printer works.",
+   "visual": "foto",
+   "seg": 102.42,
+   "modelo": "nvidia/nemotron-3-ultra-550b-a55b:free"
+  },
+  "en-29": {
+   "sentido_pt": "a gota d'água",
+   "classe": "expressao",
+   "cena": "A woman packs a suitcase in a bedroom while a man stands in the doorway holding a belated birthday card, looking remorseful.",
+   "consultas": [
+    "packing suitcase",
+    "moving out",
+    "final argument",
+    "frustrated woman",
+    "breakup scene",
+    "leaving partner"
+   ],
+   "legenda": "When he forgot her birthday again, that was the last straw.",
+   "visual": "foto",
+   "seg": 31.28,
+   "modelo": "nvidia/nemotron-3-ultra-550b-a55b:free"
+  },
+  "en-30": {
+   "sentido_pt": "adiar, postergar, protelar",
+   "classe": "expressao",
+   "cena": "A person wincing while holding their cheek, sitting at a table with a dental appointment card face down nearby.",
+   "consultas": [
+    "toothache person",
+    "procrastination",
+    "appointment card",
+    "avoiding task",
+    "living room avoidance",
+    "dental anxiety"
+   ],
+   "legenda": "Stop putting off the dentist, your tooth won't fix itself.",
+   "visual": "foto",
+   "seg": 18.51,
+   "modelo": "nvidia/nemotron-3-ultra-550b-a55b:free"
+  },
+  "ru-01": {
+   "sentido_pt": "frigideira para fritar alimentos",
+   "classe": "concreto",
+   "cena": "A frying pan being placed on a lit gas stove burner while oil is poured into it from a small bottle.",
+   "consultas": [
+    "frying pan",
+    "skillet",
+    "pouring oil",
+    "hand placing pan",
+    "stove top cooking",
+    "cast iron pan"
+   ],
+   "legenda": "Put the frying pan on the heat and pour in a little oil.",
+   "visual": "foto",
+   "seg": 7.56,
+   "modelo": "nvidia/nemotron-3-ultra-550b-a55b:free"
+  },
+  "ru-02": {
+   "sentido_pt": "acúmulo de neve formado pelo vento",
+   "classe": "concreto",
+   "cena": "A car with its wheels buried in a deep snowdrift next to an apartment building entrance, snow piled high around the tires and bumper.",
+   "consultas": [
+    "snowdrift",
+    "snow bank",
+    "buried car wheels",
+    "pushing stuck car",
+    "winter parking lot",
+    "snow pile"
+   ],
+   "legenda": "The car got stuck in a snowdrift right by the entrance.",
+   "visual": "foto",
+   "seg": 13.69,
+   "modelo": "nvidia/nemotron-3-ultra-550b-a55b:free"
+  },
+  "ru-03": {
+   "sentido_pt": "pequeno ouriço-cacheiro",
+   "classe": "concreto",
+   "cena": "A small hedgehog walking on garden grass at night under moonlight.",
+   "consultas": [
+    "hedgehog",
+    "spiny mammal",
+    "hedgehog spines",
+    "watching hedgehog",
+    "night garden",
+    "little hedgehog"
+   ],
+   "legenda": "At night in the garden we saw a little hedgehog.",
+   "visual": "foto",
+   "seg": 27.64,
+   "modelo": "nvidia/nemotron-3-ultra-550b-a55b:free"
+  },
+  "ru-04": {
+   "sentido_pt": "peitoril da janela",
+   "classe": "concreto",
+   "cena": "A cat sleeping on a sunny windowsill.",
+   "consultas": [
+    "windowsill",
+    "window ledge",
+    "sill",
+    "leaning on sill",
+    "sunny window",
+    "window board"
+   ],
+   "legenda": "The cat sleeps all day on the windowsill.",
+   "visual": "foto",
+   "seg": 62.02,
+   "modelo": "nvidia/nemotron-3-ultra-550b-a55b:free"
+  },
+  "ru-05": {
+   "sentido_pt": "pá para cavar terra",
+   "classe": "concreto",
+   "cena": "An elderly man holding a metal shovel stands in a potato patch with soil ready for harvesting.",
+   "consultas": [
+    "shovel",
+    "spade",
+    "garden tool",
+    "digging potatoes",
+    "vegetable garden",
+    "digging tool"
+   ],
+   "legenda": "Grandfather took the shovel and went to dig potatoes.",
+   "visual": "foto",
+   "seg": 41.73,
+   "modelo": "nvidia/nemotron-3-ultra-550b-a55b:free"
+  },
+  "ru-07": {
+   "sentido_pt": "Guarda-chuva",
+   "classe": "concreto",
+   "cena": "A folded umbrella left behind on a bus seat.",
+   "consultas": [
+    "umbrella",
+    "parasol",
+    "lost umbrella",
+    "checking pockets",
+    "bus seat",
+    "rain umbrella"
+   ],
+   "legenda": "I forgot my umbrella on the bus again.",
+   "visual": "foto",
+   "seg": 20.77,
+   "modelo": "nvidia/nemotron-3-ultra-550b-a55b:free"
+  },
+  "ru-08": {
+   "sentido_pt": "Melancolia profunda que o ataca no outono",
+   "classe": "abstrato",
+   "cena": "A man sitting alone on a park bench in late autumn, gazing downward with a heavy, wistful expression as golden leaves fall around him.",
+   "consultas": [
+    "sad man autumn",
+    "melancholy person fall",
+    "autumn leaves bench",
+    "gazing downward sad",
+    "lonely park bench autumn",
+    "seasonal depression mood"
+   ],
+   "legenda": "In autumn, melancholy always overcomes him.",
+   "visual": "foto",
+   "seg": 17.4,
+   "modelo": "nvidia/nemotron-3-ultra-550b-a55b:free"
+  },
+  "ru-09": {
+   "sentido_pt": "Consciência moral",
+   "classe": "abstrato",
+   "cena": "A person hesitating with hand over an unattended wallet, looking conflicted and guilty.",
+   "consultas": [
+    "hesitating person",
+    "conflicted face",
+    "angel devil shoulder",
+    "guilty expression",
+    "moral dilemma scene",
+    "ethical choice"
+   ],
+   "legenda": "Do you have a conscience at all?",
+   "visual": "foto",
+   "seg": 23.57,
+   "modelo": "nvidia/nemotron-3-ultra-550b-a55b:free"
+  },
+  "ru-10": {
+   "sentido_pt": "esperança",
+   "classe": "abstrato",
+   "cena": "A single green plant sprouting from a crack in grey concrete pavement under a pale sky.",
+   "consultas": [
+    "plant concrete crack",
+    "green sprout asphalt",
+    "light dark tunnel",
+    "person gazing horizon",
+    "barren landscape growth",
+    "hope metaphor photography"
+   ],
+   "legenda": "Hope dies last.",
+   "visual": "foto",
+   "seg": 25.42,
+   "modelo": "nvidia/nemotron-3-ultra-550b-a55b:free"
+  },
+  "ru-11": {
+   "sentido_pt": "preguiça de fazer algo",
+   "classe": "abstrato",
+   "cena": "A person lounging on a sofa holding a smartphone with a food delivery app open, looking unmotivated to get up",
+   "consultas": [
+    "lazy person sofa",
+    "unmotivated man couch",
+    "food delivery app phone",
+    "reluctant expression lazy",
+    "living room takeout evening",
+    "couch potato ordering"
+   ],
+   "legenda": "I was too lazy to go to the store, so I ordered pizza.",
+   "visual": "foto",
+   "seg": 16.13,
+   "modelo": "nvidia/nemotron-3-ultra-550b-a55b:free"
+  },
+  "ru-12": {
+   "sentido_pt": "Mágoa profunda, ressentimento duradouro",
+   "classe": "abstrato",
+   "cena": "A woman sitting on a park bench, gazing downward with a pained expression, clutching a crumpled letter.",
+   "consultas": [
+    "sad woman",
+    "grieving woman",
+    "crumpled letter",
+    "tearful eyes",
+    "lonely bench",
+    "emotional pain"
+   ],
+   "legenda": "He couldn't forget the grudge for a long time.",
+   "visual": "foto",
+   "seg": 18.19,
+   "modelo": "nvidia/nemotron-3-ultra-550b-a55b:free"
+  },
+  "ru-13": {
+   "sentido_pt": "Com confiança",
+   "classe": "abstrato",
+   "cena": "A woman standing tall at a podium, making steady eye contact with the audience, hands resting calmly on the lectern, speaking with a composed expression.",
+   "consultas": [
+    "confident speaker",
+    "assured woman",
+    "steady gaze",
+    "calm posture",
+    "public speaking",
+    "poised presenter"
+   ],
+   "legenda": "She spoke calmly and confidently, although she was very nervous.",
+   "visual": "foto",
+   "seg": 14.16,
+   "modelo": "nvidia/nemotron-3-ultra-550b-a55b:free"
+  },
+  "ru-14": {
+   "sentido_pt": "justiça, equidade, tratamento igualitário",
+   "classe": "abstrato",
+   "cena": "Two children dividing a snack into equal halves, both smiling as they each hold their portion.",
+   "consultas": [
+    "sharing equally",
+    "fair play",
+    "balance scale",
+    "happy sharing",
+    "children together",
+    "equal treatment"
+   ],
+   "legenda": "Children value fairness most of all.",
+   "visual": "foto",
+   "seg": 15.61,
+   "modelo": "nvidia/nemotron-3-ultra-550b-a55b:free"
+  },
+  "ru-15": {
+   "sentido_pt": "não desanimar",
+   "classe": "expressao",
+   "cena": "A student sitting at a desk with head resting on hands looking dejected, while a teacher stands nearby with a warm smile and open gesture of encouragement",
+   "consultas": [
+    "discouraged student",
+    "dejected person",
+    "slumped posture",
+    "head in hands",
+    "teacher encouragement",
+    "don't give up"
+   ],
+   "legenda": "Don't get discouraged, it'll still work out!",
+   "visual": "foto",
+   "seg": 17.34,
+   "modelo": "nvidia/nemotron-3-ultra-550b-a55b:free"
+  },
+  "ru-16": {
+   "sentido_pt": "parar de enrolar",
+   "classe": "expressao",
+   "cena": "A young man lying on a couch scrolling on his phone while a woman vacuums the living room floor nearby.",
+   "consultas": [
+    "lazy man",
+    "loafing",
+    "couch potato",
+    "bored expression",
+    "messy room",
+    "procrastinating"
+   ],
+   "legenda": "Stop loafing around, help me with the cleaning.",
+   "visual": "foto",
+   "seg": 14.11,
+   "modelo": "nvidia/nemotron-3-ultra-550b-a55b:free"
+  },
+  "ru-17": {
+   "sentido_pt": "Exatamente no momento certo",
+   "classe": "expressao",
+   "cena": "A man entering a dining room just as a woman places a steaming casserole on the table.",
+   "consultas": [
+    "arriving home",
+    "coming home",
+    "clock",
+    "checking watch",
+    "family dinner",
+    "right on time"
+   ],
+   "legenda": "You arrived just in time, dinner is ready.",
+   "visual": "foto",
+   "seg": 29.52,
+   "modelo": "nvidia/nemotron-3-ultra-550b-a55b:free"
+  },
+  "ru-18": {
+   "sentido_pt": "enganar, ludibriar por um mês",
+   "classe": "expressao",
+   "cena": "A confused young professional staring at an empty desk and unanswered phone, holding a crumpled note, realizing a colleague who promised help has vanished.",
+   "consultas": [
+    "confused professional",
+    "misled employee",
+    "empty desk",
+    "realization face",
+    "office betrayal",
+    "strung along"
+   ],
+   "legenda": "He strung us along for a month, then disappeared.",
+   "visual": "foto",
+   "seg": 11.97,
+   "modelo": "nvidia/nemotron-3-ultra-550b-a55b:free"
+  },
+  "ru-19": {
+   "sentido_pt": "a poucos passos",
+   "classe": "expressao",
+   "cena": "A hotel entrance with a metro station entrance clearly visible just a few meters away on the same sidewalk.",
+   "consultas": [
+    "hotel metro station",
+    "nearby entrance",
+    "short distance",
+    "pointing close",
+    "city street corner",
+    "walking distance"
+   ],
+   "legenda": "The metro is just a short walk from the hotel.",
+   "visual": "foto",
+   "seg": 18.83,
+   "modelo": "nvidia/nemotron-3-ultra-550b-a55b:free"
+  },
+  "ru-20": {
+   "sentido_pt": "não teve tempo ainda",
+   "classe": "expressao",
+   "cena": "A woman standing before a messy open closet, looking at her watch with a worried expression.",
+   "consultas": [
+    "messy closet",
+    "cluttered wardrobe",
+    "wristwatch",
+    "checking watch",
+    "home organization",
+    "procrastination"
+   ],
+   "legenda": "I've long wanted to sort out the closet, but I just haven't gotten around to it.",
+   "visual": "foto",
+   "seg": 14.52,
+   "modelo": "nvidia/nemotron-3-ultra-550b-a55b:free"
+  }
+ }
+}

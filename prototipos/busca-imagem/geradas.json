@@ -1,0 +1,49 @@
+{
+ "_": "As imagens geradas pelo modelo de hoje no benchmark da imagem (#1044), reduzidas a 400 px. São as 7 que já existiam: nada foi gerado nesta pesquisa.",
+ "origem": "origin/prototype/benchmark-imagem-gerada:docs/pesquisas/benchmark-imagem/imagens/",
+ "cartoes": {
+  "en-15": {
+   "foto": "http://contabo-vps.tailcc6c46.ts.net:8091/busca-imagem/geradas/en-15.webp",
+   "arquivo": "aa8da2787027d034.webp",
+   "dono_marcou_grave": false,
+   "foto_de_hoje_grave_para_o_dono": null
+  },
+  "en-16": {
+   "foto": "http://contabo-vps.tailcc6c46.ts.net:8091/busca-imagem/geradas/en-16.webp",
+   "arquivo": "c658c7e4cd79c3ad.webp",
+   "dono_marcou_grave": false,
+   "foto_de_hoje_grave_para_o_dono": true
+  },
+  "en-18": {
+   "foto": "http://contabo-vps.tailcc6c46.ts.net:8091/busca-imagem/geradas/en-18.webp",
+   "arquivo": "cfd5cf18ae2952cd.webp",
+   "dono_marcou_grave": false,
+   "foto_de_hoje_grave_para_o_dono": true
+  },
+  "en-21": {
+   "foto": "http://contabo-vps.tailcc6c46.ts.net:8091/busca-imagem/geradas/en-21.webp",
+   "arquivo": "db53e842e2aa0e93.webp",
+   "dono_marcou_grave": false,
+   "foto_de_hoje_grave_para_o_dono": true
+  },
+  "en-22": {
+   "foto": "http://contabo-vps.tailcc6c46.ts.net:8091/busca-imagem/geradas/en-22.webp",
+   "arquivo": "1144fcb6d07fc3ec.webp",
+   "dono_marcou_grave": false,
+   "foto_de_hoje_grave_para_o_dono": false
+  },
+  "en-29": {
+   "foto": "http://contabo-vps.tailcc6c46.ts.net:8091/busca-imagem/geradas/en-29.webp",
+   "arquivo": "5dfa31fd8345a416.webp",
+   "dono_marcou_grave": true,
+   "foto_de_hoje_grave_para_o_dono": true
+  },
+  "ru-14": {
+   "foto": "http://contabo-vps.tailcc6c46.ts.net:8091/busca-imagem/geradas/ru-14.webp",
+   "arquivo": "c13a9cc93b11ac81.webp",
+   "dono_marcou_grave": false,
+   "foto_de_hoje_grave_para_o_dono": true
+  }
+ },
+ "votos": "dono_marcou_grave: o voto do dono no benchmark da imagem (votos-benchmark-imagem-real.json), lado da imagem de hoje. foto_de_hoje_grave_para_o_dono: o voto de 15/12 no benchmark da foto, lado da foto de hoje (en-18 pelo par de controle; en-15 não entrou naquele voto)."
+}

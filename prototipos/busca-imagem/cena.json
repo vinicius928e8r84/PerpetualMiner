@@ -1,0 +1,624 @@
+{
+ "_": "@generated por cena.py (DO NOT EDIT)",
+ "filme": "Tears of Steel, (CC) Blender Foundation, mango.blender.org, CC BY 3.0",
+ "texto": "nvidia/nemotron-3-ultra-550b-a55b:free",
+ "rotulador": "meta/muse-ember-1.1:free",
+ "falas": [
+  {
+   "id": "cena-01",
+   "frase": "You're a jerk, Thom.",
+   "inicio": 23.0,
+   "fim": 24.5,
+   "termo": "jerk",
+   "classe": "concreto",
+   "brilho": 137.4,
+   "rotulador": {
+    "nota": 8,
+    "erro_grave": true,
+    "motivo": "Industrial plant unrelated to insulting person sense."
+   }
+  },
+  {
+   "id": "cena-02",
+   "frase": "Look Celia, we have to follow our passions;",
+   "inicio": 25.0,
+   "fim": 27.0,
+   "termo": "passions",
+   "classe": "abstrato",
+   "brilho": 116.1,
+   "rotulador": {
+    "nota": 35,
+    "erro_grave": false,
+    "motivo": "Two people talking on bridge; no passion activity shown, generic link."
+   }
+  },
+  {
+   "id": "cena-03",
+   "frase": "...you have your robotics, and I just want to be awesome in space.",
+   "inicio": 27.0,
+   "fim": 30.5,
+   "termo": "robotics",
+   "classe": "abstrato",
+   "brilho": 117.1,
+   "rotulador": {
+    "nota": 40,
+    "erro_grave": false,
+    "motivo": "Robotic hand tiny and easily missed; main focus people on bridge"
+   }
+  },
+  {
+   "id": "cena-04",
+   "frase": "Why don't you just admit that you're freaked out by my robot hand?",
+   "inicio": 30.8,
+   "fim": 34.0,
+   "termo": "freaked out",
+   "classe": "expressao",
+   "brilho": 119.9,
+   "rotulador": {
+    "nota": 25,
+    "erro_grave": false,
+    "motivo": "Two people talking on bridge; no freaked expression or robot hand visible."
+   }
+  },
+  {
+   "id": "cena-05",
+   "frase": "I'm not freaked out by- it's...",
+   "inicio": 34.5,
+   "fim": 36.0,
+   "termo": "freaked out",
+   "classe": "expressao",
+   "brilho": 120.6,
+   "rotulador": {
+    "nota": 27,
+    "erro_grave": true,
+    "motivo": "No freaked-out expression; prominent prosthetic arm and bridge mislead"
+   }
+  },
+  {
+   "id": "cena-06",
+   "frase": "I'm freaked out! I have nightmares that I'm being chased...",
+   "inicio": 38.0,
+   "fim": 41.0,
+   "termo": "nightmares",
+   "classe": "abstrato",
+   "brilho": 121.4,
+   "rotulador": {
+    "nota": 10,
+    "erro_grave": true,
+    "motivo": "Daytime conversation on bridge, no nightmare, fear, sleep or chase shown."
+   }
+  },
+  {
+   "id": "cena-07",
+   "frase": "...by these giant robotic claws of death...",
+   "inicio": 41.0,
+   "fim": 42.0,
+   "termo": "claws",
+   "classe": "concreto",
+   "brilho": 78.5,
+   "rotulador": {
+    "nota": 24,
+    "erro_grave": true,
+    "motivo": "No clear claws visible; cluttered neon robot holograms mislead"
+   }
+  },
+  {
+   "id": "cena-08",
+   "frase": "Whatever, Thom. We're done.",
+   "inicio": 42.2,
+   "fim": 45.0,
+   "termo": "Whatever",
+   "classe": "expressao",
+   "brilho": 41.2,
+   "rotulador": {
+    "nota": 0,
+    "erro_grave": true,
+    "motivo": "Unrelated sci-fi scene, prominent '40 YEARS LATER' text, no dismissive meaning"
+   }
+  },
+  {
+   "id": "cena-09",
+   "frase": "Robot's memory synced and locked!",
+   "inicio": 50.0,
+   "fim": 53.5,
+   "termo": "synced",
+   "classe": "abstrato",
+   "brilho": 133.7,
+   "rotulador": {
+    "nota": 40,
+    "erro_grave": false,
+    "motivo": "Generic tech lab, no robot or syncing visible; cluttered and vague."
+   }
+  },
+  {
+   "id": "cena-10",
+   "frase": "This is pretty freaky.",
+   "inicio": 61.0,
+   "fim": 63.0,
+   "termo": "freaky",
+   "classe": "abstrato",
+   "brilho": 97.7,
+   "rotulador": {
+    "nota": 75,
+    "erro_grave": false,
+    "motivo": "Bizarre cyborg examining brain clearly conveys weird, freaky feeling."
+   }
+  },
+  {
+   "id": "cena-11",
+   "frase": "Shouldn't you be down there?",
+   "inicio": 117.0,
+   "fim": 119.0,
+   "termo": "down there",
+   "classe": "expressao",
+   "brilho": 88.8,
+   "rotulador": {
+    "nota": 27,
+    "erro_grave": true,
+    "motivo": "Sniper on balcony aiming rifle; no clear down-there location"
+   }
+  },
+  {
+   "id": "cena-12",
+   "frase": "I heard you guys talking last night.",
+   "inicio": 131.0,
+   "fim": 133.0,
+   "termo": "guys",
+   "classe": "concreto",
+   "brilho": 80.5,
+   "rotulador": {
+    "nota": 36,
+    "erro_grave": false,
+    "motivo": "Only one clear man, no group talking visible; vague link."
+   }
+  },
+  {
+   "id": "cena-13",
+   "frase": "It's not my fault, you know.",
+   "inicio": 136.0,
+   "fim": 138.0,
+   "termo": "fault",
+   "classe": "abstrato",
+   "brilho": 60.5,
+   "rotulador": {
+    "nota": 35,
+    "erro_grave": false,
+    "motivo": "Dark distant kneeling man; vague guilt, no clear fault link"
+   }
+  },
+  {
+   "id": "cena-14",
+   "frase": "Of course you're ready, you're a rockstar.",
+   "inicio": 193.0,
+   "fim": 195.0,
+   "termo": "rockstar",
+   "classe": "concreto",
+   "brilho": 79.0,
+   "rotulador": {
+    "nota": 34,
+    "erro_grave": false,
+    "motivo": "Office scene with three people; no musical performance cues visible."
+   }
+  },
+  {
+   "id": "cena-15",
+   "frase": "How's it looking, Barley?",
+   "inicio": 197.0,
+   "fim": 198.0,
+   "termo": "looking",
+   "classe": "expressao",
+   "brilho": 80.8,
+   "rotulador": {
+    "nota": 35,
+    "erro_grave": false,
+    "motivo": "Generic staring people, cluttered movie still, vague idiomatic link"
+   }
+  },
+  {
+   "id": "cena-16",
+   "frase": "We should have about ten minutes...",
+   "inicio": 199.0,
+   "fim": 201.0,
+   "termo": "minutes",
+   "classe": "concreto",
+   "brilho": 117.1,
+   "rotulador": {
+    "nota": 5,
+    "erro_grave": true,
+    "motivo": "Sniper with rifle, no clock or time reference"
+   }
+  },
+  {
+   "id": "cena-17",
+   "frase": "Well that's perfect.",
+   "inicio": 201.5,
+   "fim": 203.0,
+   "termo": "perfect",
+   "classe": "abstrato",
+   "brilho": 77.3,
+   "rotulador": {
+    "nota": 10,
+    "erro_grave": true,
+    "motivo": "Unrelated movie scene with people; no link to perfect."
+   }
+  },
+  {
+   "id": "cena-18",
+   "frase": "We're on in one! All systems go! Yeah you, go!",
+   "inicio": 203.5,
+   "fim": 206.5,
+   "termo": "All systems go",
+   "classe": "expressao",
+   "brilho": 85.2,
+   "rotulador": {
+    "nota": 35,
+    "erro_grave": false,
+    "motivo": "People shouting in room, no systems or launch readiness visible."
+   }
+  },
+  {
+   "id": "cena-19",
+   "frase": "Go! Move your asses! Go go go!",
+   "inicio": 208.0,
+   "fim": 212.0,
+   "termo": "asses",
+   "classe": "concreto",
+   "brilho": 75.4,
+   "rotulador": {
+    "nota": 5,
+    "erro_grave": true,
+    "motivo": "Grade laranja abstrata, sem pessoas, nádegas ou movimento"
+   }
+  },
+  {
+   "id": "cena-20",
+   "frase": "I love it! Come on, go!",
+   "inicio": 213.0,
+   "fim": 217.0,
+   "termo": "Come on",
+   "classe": "expressao",
+   "brilho": 85.1,
+   "rotulador": {
+    "nota": 24,
+    "erro_grave": true,
+    "motivo": "Bizarre shouting man in costume; encouragement to go unclear and distracting"
+   }
+  },
+  {
+   "id": "cena-21",
+   "frase": "Nothing to worry about.",
+   "inicio": 224.5,
+   "fim": 225.7,
+   "termo": "worry",
+   "classe": "abstrato",
+   "brilho": 88.6,
+   "rotulador": {
+    "nota": 15,
+    "erro_grave": true,
+    "motivo": "Bizarre cyborg man dominates; no clear worry or reassurance shown."
+   }
+  },
+  {
+   "id": "cena-22",
+   "frase": "She is your passion!",
+   "inicio": 237.0,
+   "fim": 238.5,
+   "termo": "passion",
+   "classe": "abstrato",
+   "brilho": 119.2,
+   "rotulador": {
+    "nota": 20,
+    "erro_grave": true,
+    "motivo": "No romantic passion visible; backs of three people walking, distorted digital overlay."
+   }
+  },
+  {
+   "id": "cena-23",
+   "frase": "Be tender to her.",
+   "inicio": 240.0,
+   "fim": 241.0,
+   "termo": "tender",
+   "classe": "abstrato",
+   "brilho": 88.5,
+   "rotulador": {
+    "nota": 28,
+    "erro_grave": false,
+    "motivo": "No gentle affection; stern expressions, woman ignored"
+   }
+  },
+  {
+   "id": "cena-24",
+   "frase": "Be honest! Eh- be tender.",
+   "inicio": 241.5,
+   "fim": 244.5,
+   "termo": "honest",
+   "classe": "abstrato",
+   "brilho": 93.1,
+   "rotulador": {
+    "nota": 35,
+    "erro_grave": false,
+    "motivo": "People with serious faces; hand on chest vaguely suggests sincerity but unclear."
+   }
+  },
+  {
+   "id": "cena-25",
+   "frase": "Remind her what love is.",
+   "inicio": 245.0,
+   "fim": 248.0,
+   "termo": "love",
+   "classe": "abstrato",
+   "brilho": 89.4,
+   "rotulador": {
+    "nota": 22,
+    "erro_grave": false,
+    "motivo": "Three stern people together; no affection or love shown clearly."
+   }
+  },
+  {
+   "id": "cena-26",
+   "frase": "Memory overwrite in progress!",
+   "inicio": 296.5,
+   "fim": 298.0,
+   "termo": "overwrite",
+   "classe": "abstrato",
+   "brilho": 124.5,
+   "rotulador": {
+    "nota": 38,
+    "erro_grave": false,
+    "motivo": "Sci-fi computer scene vague; no clear overwrite action shown"
+   }
+  },
+  {
+   "id": "cena-27",
+   "frase": "We have to follow our passions.",
+   "inicio": 318.0,
+   "fim": 320.0,
+   "termo": "passions",
+   "classe": "abstrato",
+   "brilho": 110.8,
+   "rotulador": {
+    "nota": 36,
+    "erro_grave": false,
+    "motivo": "Generic intense face; no link to pursuing passions or interests."
+   }
+  },
+  {
+   "id": "cena-28",
+   "frase": "You have your robotics...",
+   "inicio": 321.0,
+   "fim": 323.0,
+   "termo": "robotics",
+   "classe": "abstrato",
+   "brilho": 92.6,
+   "rotulador": {
+    "nota": 5,
+    "erro_grave": true,
+    "motivo": "Woman portrait unrelated to robotics; no robot or technology shown."
+   }
+  },
+  {
+   "id": "cena-29",
+   "frase": "...and I just want to be awesome in space.",
+   "inicio": 325.0,
+   "fim": 328.0,
+   "termo": "awesome",
+   "classe": "abstrato",
+   "brilho": 110.6,
+   "rotulador": {
+    "nota": 15,
+    "erro_grave": false,
+    "motivo": "Generic man's face, no link to awesome or space."
+   }
+  },
+  {
+   "id": "cena-30",
+   "frase": "Okay, they're coming. Two minutes left!",
+   "inicio": 339.0,
+   "fim": 341.0,
+   "termo": "left",
+   "classe": "abstrato",
+   "brilho": 119.0,
+   "rotulador": {
+    "nota": 8,
+    "erro_grave": true,
+    "motivo": "Sniper aiming rifle; no link to remaining time."
+   }
+  },
+  {
+   "id": "cena-31",
+   "frase": "Speed it up, Thom!",
+   "inicio": 343.0,
+   "fim": 344.0,
+   "termo": "Speed it up",
+   "classe": "expressao",
+   "brilho": 94.5,
+   "rotulador": {
+    "nota": 12,
+    "erro_grave": true,
+    "motivo": "Cyborg eye close-up unrelated to speeding up; confusing and misleading."
+   }
+  },
+  {
+   "id": "cena-32",
+   "frase": "Listen Celia, I was young...",
+   "inicio": 356.0,
+   "fim": 359.0,
+   "termo": "young",
+   "classe": "abstrato",
+   "brilho": 102.4,
+   "rotulador": {
+    "nota": 35,
+    "erro_grave": true,
+    "motivo": "Young man visible but prominent robotic hand is absurd distracting element"
+   }
+  },
+  {
+   "id": "cena-33",
+   "frase": "But that's no reason to destroy the world.",
+   "inicio": 361.0,
+   "fim": 363.0,
+   "termo": "destroy",
+   "classe": "abstrato",
+   "brilho": 101.9,
+   "rotulador": {
+    "nota": 15,
+    "erro_grave": true,
+    "motivo": "Two people talking with robot hand; no destruction shown."
+   }
+  },
+  {
+   "id": "cena-34",
+   "frase": "Why does he do this?",
+   "inicio": 365.0,
+   "fim": 366.0,
+   "termo": "do",
+   "classe": "abstrato",
+   "brilho": 90.3,
+   "rotulador": {
+    "nota": 35,
+    "erro_grave": false,
+    "motivo": "Woman standing, no clear action shown for 'do'"
+   }
+  },
+  {
+   "id": "cena-35",
+   "frase": "We already tried that one!",
+   "inicio": 366.5,
+   "fim": 368.5,
+   "termo": "tried",
+   "classe": "abstrato",
+   "brilho": 90.3,
+   "rotulador": {
+    "nota": 10,
+    "erro_grave": true,
+    "motivo": "Man with cybernetic eyepatch, no link to trying something."
+   }
+  },
+  {
+   "id": "cena-36",
+   "frase": "You broke my heart.",
+   "inicio": 383.0,
+   "fim": 385.0,
+   "termo": "broke my heart",
+   "classe": "expressao",
+   "brilho": 74.9,
+   "rotulador": {
+    "nota": 24,
+    "erro_grave": true,
+    "motivo": "Shocked woman facing robot; no clear heartbreak, absurd distracting element"
+   }
+  },
+  {
+   "id": "cena-37",
+   "frase": "You forgot me on earth.",
+   "inicio": 387.0,
+   "fim": 389.0,
+   "termo": "earth",
+   "classe": "concreto",
+   "brilho": 85.5,
+   "rotulador": {
+    "nota": 15,
+    "erro_grave": true,
+    "motivo": "No planet Earth shown; unrelated woman and robot scene."
+   }
+  },
+  {
+   "id": "cena-38",
+   "frase": "I should just crush you.",
+   "inicio": 390.5,
+   "fim": 393.0,
+   "termo": "crush",
+   "classe": "abstrato",
+   "brilho": 82.9,
+   "rotulador": {
+    "nota": 18,
+    "erro_grave": true,
+    "motivo": "No crushing action; unrelated sci-fi face scan, misleading for 'crush you'"
+   }
+  },
+  {
+   "id": "cena-39",
+   "frase": "We're out of time!",
+   "inicio": 430.0,
+   "fim": 431.0,
+   "termo": "out of time",
+   "classe": "expressao",
+   "brilho": 88.8,
+   "rotulador": {
+    "nota": 20,
+    "erro_grave": true,
+    "motivo": "Gunman looking up; no clock or deadline, misleading for time urgency"
+   }
+  },
+  {
+   "id": "cena-40",
+   "frase": "Captain! We have to abort!",
+   "inicio": 506.0,
+   "fim": 508.0,
+   "termo": "abort",
+   "classe": "abstrato",
+   "brilho": 84.8,
+   "rotulador": {
+    "nota": 40,
+    "erro_grave": false,
+    "motivo": "Woman speaking to captain, but no mission abort depicted; vague generic scene."
+   }
+  },
+  {
+   "id": "cena-41",
+   "frase": "The world's changed, Celia...",
+   "inicio": 518.0,
+   "fim": 520.0,
+   "termo": "world",
+   "classe": "concreto",
+   "brilho": 117.7,
+   "rotulador": {
+    "nota": 22,
+    "erro_grave": true,
+    "motivo": "Portrait of sad man outdoors; no depiction of world or change"
+   }
+  },
+  {
+   "id": "cena-42",
+   "frase": "...maybe we can too.",
+   "inicio": 534.0,
+   "fim": 536.0,
+   "termo": "maybe",
+   "classe": "abstrato",
+   "brilho": 67.5,
+   "rotulador": {
+    "nota": 40,
+    "erro_grave": false,
+    "motivo": "Man looks thoughtful but link to maybe is vague and unclear"
+   }
+  },
+  {
+   "id": "cena-43",
+   "frase": "There's a lesson to be learned from this.",
+   "inicio": 562.0,
+   "fim": 564.0,
+   "termo": "lesson",
+   "classe": "abstrato",
+   "brilho": 86.4,
+   "rotulador": {
+    "nota": 5,
+    "erro_grave": true,
+    "motivo": "Unrelated man with eye device; no lesson concept"
+   }
+  },
+  {
+   "id": "cena-44",
+   "frase": "Could'a gone worse.",
+   "inicio": 566.0,
+   "fim": 567.0,
+   "termo": "Could'a",
+   "classe": "expressao",
+   "brilho": 80.8,
+   "rotulador": {
+    "nota": 20,
+    "erro_grave": false,
+    "motivo": "Generic indoor scene; no relief or worse/better contrast shown."
+   }
+  }
+ ]
+}

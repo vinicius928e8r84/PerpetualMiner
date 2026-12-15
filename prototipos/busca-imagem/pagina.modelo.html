@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="generator" content="{{GERADO}}">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Busca de imagem: qual foto é melhor?</title>
+<style>{{CSS}}</style></head><body>
+<div class="aviso">Pesquisa da busca de imagem (#1043). Nada foi gasto: buscas grátis e IA grátis. O seu voto é a medida que vale.</div>
+<main id="julgar">
+<h1>Qual foto é melhor para este Cartão?</h1>
+<p class="sub">Uma das duas fotos é a que o pipeline de hoje escolheu (a mesma do voto de 15/12). A outra saiu da busca nova: uma IA grátis escreve 6 consultas curtas para o sentido do Termo na Frase, a busca traz 4 fotos de cada uma e um juiz grátis fica com a melhor. O lado é sorteado e nada diz qual é qual. Pode parar e voltar depois: os votos ficam guardados neste navegador.</p>
+<p id="progresso"></p>
+<div class="termo" id="termo"></div>
+<div class="frase" id="frase"></div>
+<div class="par">
+<figure data-lado="esquerda"><a target="_blank" rel="noopener"><img></a><small></small><label><input type="checkbox"> Erro grave: esta foto ensina errado</label></figure>
+<figure data-lado="direita"><a target="_blank" rel="noopener"><img></a><small></small><label><input type="checkbox"> Erro grave: esta foto ensina errado</label></figure>
+</div>
+<div class="botoes">
+<button data-voto="esquerda">← A esquerda é melhor</button>
+<button data-voto="iguais">Iguais</button>
+<button data-voto="direita">A direita é melhor →</button>
+</div>
+<div class="navegar"><button id="voltar">Par anterior</button><button id="revelar">Ver o resultado</button></div>
+<p class="sub"><small>Erro grave é a foto que ensina errado: mostra outra coisa, mostra outro sentido do Termo, tem texto ou tem uma parte absurda.</small></p>
+</main>
+<section id="resultado" hidden>
+<h1>O resultado</h1>
+<p id="placar"></p>
+<table><thead><tr><th>Par</th><th>Cartão</th><th>Classe</th><th>Seu voto</th><th>Erro grave na de hoje</th><th>Erro grave na nova</th><th>Nota do rotulador grátis: hoje · nova</th></tr></thead><tbody id="linhas"></tbody></table>
+<h2>Para colar no ticket #1043</h2>
+<textarea id="copiar" readonly></textarea>
+<p><button id="continuar">Voltar aos pares</button></p>
+<details><summary>Créditos das fotos dos pares (autor e licença)</summary><ul id="creditos"></ul></details>
+</section>
+<footer>As fotos carregam direto do Flickr e do Wikimedia Commons; nenhuma cópia fica no repo. Clique numa foto para vê-la maior. Frases de teste do conjunto congelado v2; nenhum dado do dono. Gerado em {{GERADO_EM}}.</footer>
+<script type="application/json" id="dados">{{DADOS}}</script>
+<script>{{JS}}</script>
+</body></html>
