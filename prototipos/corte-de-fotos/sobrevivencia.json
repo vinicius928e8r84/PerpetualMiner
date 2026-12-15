@@ -1,0 +1,1593 @@
+{
+ "_": "@generated por corte.py. DO NOT EDIT: rode o roteiro de novo.",
+ "boa": ">= 75 sem erro grave (rotulador grátis)",
+ "listas": [
+  {
+   "lista": "cena24",
+   "cartoes": 50,
+   "com_foto_boa": 36,
+   "fotos_por_cartao": 22.8,
+   "boas_por_cartao_com_boa": 3.7,
+   "cortam": {
+    "4": 36,
+    "8": 35,
+    "12": 34
+   },
+   "regras": [
+    {
+     "regra": "Sem regra: as k primeiras da busca",
+     "sobrevive": {
+      "4": 21,
+      "8": 27,
+      "12": 32
+     },
+     "sobrevive_onde_corta": {
+      "4": [
+       21,
+       36
+      ],
+      "8": [
+       26,
+       35
+      ],
+      "12": [
+       30,
+       34
+      ]
+     },
+     "boas_mantidas": {
+      "4": 29,
+      "8": 52,
+      "12": 71
+     },
+     "fotos_que_ficam": 22.7,
+     "perde_a_boa_sem_cortar": 0,
+     "fica_sem_foto": 0
+    },
+    {
+     "regra": "Tirar repetidas (mesmo título e autor, ou foto quase igual)",
+     "sobrevive": {
+      "4": 21,
+      "8": 28,
+      "12": 32
+     },
+     "sobrevive_onde_corta": {
+      "4": [
+       21,
+       36
+      ],
+      "8": [
+       27,
+       35
+      ],
+      "12": [
+       30,
+       34
+      ]
+     },
+     "boas_mantidas": {
+      "4": 28,
+      "8": 51,
+      "12": 70
+     },
+     "fotos_que_ficam": 21.8,
+     "perde_a_boa_sem_cortar": 0,
+     "fica_sem_foto": 0
+    },
+    {
+     "regra": "Só foto quase igual (dHash)",
+     "sobrevive": {
+      "4": 21,
+      "8": 27,
+      "12": 32
+     },
+     "sobrevive_onde_corta": {
+      "4": [
+       21,
+       36
+      ],
+      "8": [
+       26,
+       35
+      ],
+      "12": [
+       30,
+       34
+      ]
+     },
+     "boas_mantidas": {
+      "4": 28,
+      "8": 52,
+      "12": 70
+     },
+     "fotos_que_ficam": 22.6,
+     "perde_a_boa_sem_cortar": 0,
+     "fica_sem_foto": 0
+    },
+    {
+     "regra": "Um por autor",
+     "sobrevive": {
+      "4": 21,
+      "8": 30,
+      "12": 32
+     },
+     "sobrevive_onde_corta": {
+      "4": [
+       21,
+       36
+      ],
+      "8": [
+       29,
+       35
+      ],
+      "12": [
+       30,
+       34
+      ]
+     },
+     "boas_mantidas": {
+      "4": 30,
+      "8": 52,
+      "12": 70
+     },
+     "fotos_que_ficam": 20.5,
+     "perde_a_boa_sem_cortar": 0,
+     "fica_sem_foto": 0
+    },
+    {
+     "regra": "Tamanho e proporção (lado menor ≥ 400 px, proporção 1:2 a 2:1)",
+     "sobrevive": {
+      "4": 19,
+      "8": 27,
+      "12": 32
+     },
+     "sobrevive_onde_corta": {
+      "4": [
+       19,
+       36
+      ],
+      "8": [
+       26,
+       35
+      ],
+      "12": [
+       31,
+       34
+      ]
+     },
+     "boas_mantidas": {
+      "4": 28,
+      "8": 45,
+      "12": 65
+     },
+     "fotos_que_ficam": 20.1,
+     "perde_a_boa_sem_cortar": 1,
+     "fica_sem_foto": 0
+    },
+    {
+     "regra": "Tamanho e proporção rígidos (≥ 600 px, 1:1,8 a 1,8:1)",
+     "sobrevive": {
+      "4": 18,
+      "8": 27,
+      "12": 29
+     },
+     "sobrevive_onde_corta": {
+      "4": [
+       18,
+       36
+      ],
+      "8": [
+       27,
+       35
+      ],
+      "12": [
+       29,
+       34
+      ]
+     },
+     "boas_mantidas": {
+      "4": 28,
+      "8": 49,
+      "12": 61
+     },
+     "fotos_que_ficam": 17.9,
+     "perde_a_boa_sem_cortar": 4,
+     "fica_sem_foto": 0
+    },
+    {
+     "regra": "Categoria e palavras proibidas nas etiquetas e no título",
+     "sobrevive": {
+      "4": 22,
+      "8": 30,
+      "12": 31
+     },
+     "sobrevive_onde_corta": {
+      "4": [
+       22,
+       36
+      ],
+      "8": [
+       29,
+       35
+      ],
+      "12": [
+       29,
+       34
+      ]
+     },
+     "boas_mantidas": {
+      "4": 30,
+      "8": 55,
+      "12": 71
+     },
+     "fotos_que_ficam": 21.3,
+     "perde_a_boa_sem_cortar": 1,
+     "fica_sem_foto": 0
+    },
+    {
+     "regra": "Etiqueta bate com a consulta: só essas (filtro estrito)",
+     "sobrevive": {
+      "4": 24,
+      "8": 32,
+      "12": 34
+     },
+     "sobrevive_onde_corta": {
+      "4": [
+       24,
+       36
+      ],
+      "8": [
+       31,
+       35
+      ],
+      "12": [
+       32,
+       34
+      ]
+     },
+     "boas_mantidas": {
+      "4": 31,
+      "8": 55,
+      "12": 73
+     },
+     "fotos_que_ficam": 18.8,
+     "perde_a_boa_sem_cortar": 0,
+     "fica_sem_foto": 0
+    },
+    {
+     "regra": "Etiqueta bate com a consulta: essas primeiro (sem tirar)",
+     "sobrevive": {
+      "4": 24,
+      "8": 32,
+      "12": 34
+     },
+     "sobrevive_onde_corta": {
+      "4": [
+       24,
+       36
+      ],
+      "8": [
+       31,
+       35
+      ],
+      "12": [
+       32,
+       34
+      ]
+     },
+     "boas_mantidas": {
+      "4": 31,
+      "8": 55,
+      "12": 73
+     },
+     "fotos_que_ficam": 22.7,
+     "perde_a_boa_sem_cortar": 0,
+     "fica_sem_foto": 0
+    },
+    {
+     "regra": "Rodízio das consultas (a 1ª de cada, depois a 2ª...)",
+     "sobrevive": {
+      "4": 25,
+      "8": 29,
+      "12": 33
+     },
+     "sobrevive_onde_corta": {
+      "4": [
+       25,
+       36
+      ],
+      "8": [
+       28,
+       35
+      ],
+      "12": [
+       31,
+       34
+      ]
+     },
+     "boas_mantidas": {
+      "4": 23,
+      "8": 43,
+      "12": 58
+     },
+     "fotos_que_ficam": 22.7,
+     "perde_a_boa_sem_cortar": 0,
+     "fica_sem_foto": 0
+    },
+    {
+     "regra": "Consulta 1 dobrada, depois o rodízio",
+     "sobrevive": {
+      "4": 25,
+      "8": 29,
+      "12": 33
+     },
+     "sobrevive_onde_corta": {
+      "4": [
+       25,
+       36
+      ],
+      "8": [
+       28,
+       35
+      ],
+      "12": [
+       31,
+       34
+      ]
+     },
+     "boas_mantidas": {
+      "4": 27,
+      "8": 43,
+      "12": 58
+     },
+     "fotos_que_ficam": 22.7,
+     "perde_a_boa_sem_cortar": 0,
+     "fica_sem_foto": 0
+    },
+    {
+     "regra": "Repetidas + tamanho + categoria, depois as k primeiras",
+     "sobrevive": {
+      "4": 20,
+      "8": 29,
+      "12": 31
+     },
+     "sobrevive_onde_corta": {
+      "4": [
+       20,
+       36
+      ],
+      "8": [
+       28,
+       35
+      ],
+      "12": [
+       30,
+       34
+      ]
+     },
+     "boas_mantidas": {
+      "4": 29,
+      "8": 51,
+      "12": 64
+     },
+     "fotos_que_ficam": 18.2,
+     "perde_a_boa_sem_cortar": 3,
+     "fica_sem_foto": 0
+    },
+    {
+     "regra": "Repetidas + tamanho + categoria + etiqueta primeiro",
+     "sobrevive": {
+      "4": 25,
+      "8": 29,
+      "12": 31
+     },
+     "sobrevive_onde_corta": {
+      "4": [
+       25,
+       36
+      ],
+      "8": [
+       28,
+       35
+      ],
+      "12": [
+       30,
+       34
+      ]
+     },
+     "boas_mantidas": {
+      "4": 33,
+      "8": 51,
+      "12": 64
+     },
+     "fotos_que_ficam": 18.2,
+     "perde_a_boa_sem_cortar": 3,
+     "fica_sem_foto": 0
+    },
+    {
+     "regra": "Repetidas + tamanho + categoria + rodízio",
+     "sobrevive": {
+      "4": 25,
+      "8": 28,
+      "12": 32
+     },
+     "sobrevive_onde_corta": {
+      "4": [
+       25,
+       36
+      ],
+      "8": [
+       27,
+       35
+      ],
+      "12": [
+       31,
+       34
+      ]
+     },
+     "boas_mantidas": {
+      "4": 25,
+      "8": 41,
+      "12": 57
+     },
+     "fotos_que_ficam": 18.2,
+     "perde_a_boa_sem_cortar": 3,
+     "fica_sem_foto": 0
+    },
+    {
+     "regra": "Repetidas + tamanho + categoria + etiqueta primeiro + rodízio",
+     "sobrevive": {
+      "4": 25,
+      "8": 28,
+      "12": 32
+     },
+     "sobrevive_onde_corta": {
+      "4": [
+       25,
+       36
+      ],
+      "8": [
+       27,
+       35
+      ],
+      "12": [
+       31,
+       34
+      ]
+     },
+     "boas_mantidas": {
+      "4": 25,
+      "8": 42,
+      "12": 58
+     },
+     "fotos_que_ficam": 18.2,
+     "perde_a_boa_sem_cortar": 3,
+     "fica_sem_foto": 0
+    },
+    {
+     "regra": "Etiqueta: quantas palavras batem, mais primeiro (sem tirar)",
+     "sobrevive": {
+      "4": 28,
+      "8": 33,
+      "12": 34
+     },
+     "sobrevive_onde_corta": {
+      "4": [
+       28,
+       36
+      ],
+      "8": [
+       32,
+       35
+      ],
+      "12": [
+       32,
+       34
+      ]
+     },
+     "boas_mantidas": {
+      "4": 32,
+      "8": 52,
+      "12": 69
+     },
+     "fotos_que_ficam": 22.7,
+     "perde_a_boa_sem_cortar": 0,
+     "fica_sem_foto": 0
+    },
+    {
+     "regra": "Rodízio, depois etiqueta primeiro",
+     "sobrevive": {
+      "4": 25,
+      "8": 32,
+      "12": 34
+     },
+     "sobrevive_onde_corta": {
+      "4": [
+       25,
+       36
+      ],
+      "8": [
+       31,
+       35
+      ],
+      "12": [
+       32,
+       34
+      ]
+     },
+     "boas_mantidas": {
+      "4": 23,
+      "8": 48,
+      "12": 62
+     },
+     "fotos_que_ficam": 22.7,
+     "perde_a_boa_sem_cortar": 0,
+     "fica_sem_foto": 0
+    },
+    {
+     "regra": "Repetidas + rodízio + etiqueta primeiro",
+     "sobrevive": {
+      "4": 25,
+      "8": 32,
+      "12": 34
+     },
+     "sobrevive_onde_corta": {
+      "4": [
+       25,
+       36
+      ],
+      "8": [
+       31,
+       35
+      ],
+      "12": [
+       32,
+       34
+      ]
+     },
+     "boas_mantidas": {
+      "4": 23,
+      "8": 48,
+      "12": 64
+     },
+     "fotos_que_ficam": 21.8,
+     "perde_a_boa_sem_cortar": 0,
+     "fica_sem_foto": 0
+    },
+    {
+     "regra": "Repetidas + etiqueta primeiro",
+     "sobrevive": {
+      "4": 24,
+      "8": 32,
+      "12": 34
+     },
+     "sobrevive_onde_corta": {
+      "4": [
+       24,
+       36
+      ],
+      "8": [
+       31,
+       35
+      ],
+      "12": [
+       32,
+       34
+      ]
+     },
+     "boas_mantidas": {
+      "4": 30,
+      "8": 54,
+      "12": 70
+     },
+     "fotos_que_ficam": 21.8,
+     "perde_a_boa_sem_cortar": 0,
+     "fica_sem_foto": 0
+    },
+    {
+     "regra": "Etiqueta primeiro + um por autor",
+     "sobrevive": {
+      "4": 24,
+      "8": 33,
+      "12": 34
+     },
+     "sobrevive_onde_corta": {
+      "4": [
+       24,
+       36
+      ],
+      "8": [
+       32,
+       35
+      ],
+      "12": [
+       32,
+       34
+      ]
+     },
+     "boas_mantidas": {
+      "4": 33,
+      "8": 58,
+      "12": 73
+     },
+     "fotos_que_ficam": 20.5,
+     "perde_a_boa_sem_cortar": 0,
+     "fica_sem_foto": 0
+    },
+    {
+     "regra": "SigLIP (texto: cena), a medida da pesquisa",
+     "sobrevive": {
+      "4": 29,
+      "8": 31,
+      "12": 36
+     },
+     "sobrevive_onde_corta": {
+      "4": [
+       29,
+       36
+      ],
+      "8": [
+       30,
+       35
+      ],
+      "12": [
+       34,
+       34
+      ]
+     },
+     "boas_mantidas": {
+      "4": 45,
+      "8": 71,
+      "12": 87
+     },
+     "fotos_que_ficam": 22.7,
+     "perde_a_boa_sem_cortar": 0,
+     "fica_sem_foto": 0
+    },
+    {
+     "regra": "SigLIP (texto: legenda)",
+     "sobrevive": {
+      "4": 30,
+      "8": 35,
+      "12": 36
+     },
+     "sobrevive_onde_corta": {
+      "4": [
+       30,
+       36
+      ],
+      "8": [
+       34,
+       35
+      ],
+      "12": [
+       34,
+       34
+      ]
+     },
+     "boas_mantidas": {
+      "4": 47,
+      "8": 74,
+      "12": 86
+     },
+     "fotos_que_ficam": 22.7,
+     "perde_a_boa_sem_cortar": 0,
+     "fica_sem_foto": 0
+    },
+    {
+     "regra": "SigLIP (texto: termo)",
+     "sobrevive": {
+      "4": 30,
+      "8": 32,
+      "12": 32
+     },
+     "sobrevive_onde_corta": {
+      "4": [
+       30,
+       36
+      ],
+      "8": [
+       31,
+       35
+      ],
+      "12": [
+       30,
+       34
+      ]
+     },
+     "boas_mantidas": {
+      "4": 52,
+      "8": 79,
+      "12": 90
+     },
+     "fotos_que_ficam": 22.7,
+     "perde_a_boa_sem_cortar": 0,
+     "fica_sem_foto": 0
+    }
+   ],
+   "aleatoria": {
+    "4": 18.3,
+    "8": 27.0,
+    "12": 31.3
+   }
+  },
+  {
+   "lista": "motor",
+   "cartoes": 20,
+   "com_foto_boa": 14,
+   "fotos_por_cartao": 23.7,
+   "boas_por_cartao_com_boa": 2.5,
+   "cortam": {
+    "4": 14,
+    "8": 14,
+    "12": 14
+   },
+   "regras": [
+    {
+     "regra": "Sem regra: as k primeiras da busca",
+     "sobrevive": {
+      "4": 5,
+      "8": 7,
+      "12": 9
+     },
+     "sobrevive_onde_corta": {
+      "4": [
+       5,
+       14
+      ],
+      "8": [
+       7,
+       14
+      ],
+      "12": [
+       9,
+       14
+      ]
+     },
+     "boas_mantidas": {
+      "4": 14,
+      "8": 40,
+      "12": 63
+     },
+     "fotos_que_ficam": 24,
+     "perde_a_boa_sem_cortar": 0,
+     "fica_sem_foto": 0
+    },
+    {
+     "regra": "Tirar repetidas (mesmo título e autor, ou foto quase igual)",
+     "sobrevive": {
+      "4": 5,
+      "8": 8,
+      "12": 9
+     },
+     "sobrevive_onde_corta": {
+      "4": [
+       5,
+       14
+      ],
+      "8": [
+       8,
+       14
+      ],
+      "12": [
+       9,
+       14
+      ]
+     },
+     "boas_mantidas": {
+      "4": 17,
+      "8": 46,
+      "12": 66
+     },
+     "fotos_que_ficam": 23.1,
+     "perde_a_boa_sem_cortar": 0,
+     "fica_sem_foto": 0
+    },
+    {
+     "regra": "Só foto quase igual (dHash)",
+     "sobrevive": {
+      "4": 5,
+      "8": 7,
+      "12": 9
+     },
+     "sobrevive_onde_corta": {
+      "4": [
+       5,
+       14
+      ],
+      "8": [
+       7,
+       14
+      ],
+      "12": [
+       9,
+       14
+      ]
+     },
+     "boas_mantidas": {
+      "4": 14,
+      "8": 43,
+      "12": 63
+     },
+     "fotos_que_ficam": 23.9,
+     "perde_a_boa_sem_cortar": 0,
+     "fica_sem_foto": 0
+    },
+    {
+     "regra": "Um por autor",
+     "sobrevive": {
+      "4": 5,
+      "8": 9,
+      "12": 9
+     },
+     "sobrevive_onde_corta": {
+      "4": [
+       5,
+       14
+      ],
+      "8": [
+       9,
+       14
+      ],
+      "12": [
+       9,
+       14
+      ]
+     },
+     "boas_mantidas": {
+      "4": 20,
+      "8": 51,
+      "12": 69
+     },
+     "fotos_que_ficam": 21.6,
+     "perde_a_boa_sem_cortar": 0,
+     "fica_sem_foto": 0
+    },
+    {
+     "regra": "Tamanho e proporção (lado menor ≥ 400 px, proporção 1:2 a 2:1)",
+     "sobrevive": {
+      "4": 7,
+      "8": 8,
+      "12": 10
+     },
+     "sobrevive_onde_corta": {
+      "4": [
+       7,
+       14
+      ],
+      "8": [
+       8,
+       14
+      ],
+      "12": [
+       10,
+       14
+      ]
+     },
+     "boas_mantidas": {
+      "4": 23,
+      "8": 49,
+      "12": 71
+     },
+     "fotos_que_ficam": 20.3,
+     "perde_a_boa_sem_cortar": 1,
+     "fica_sem_foto": 0
+    },
+    {
+     "regra": "Tamanho e proporção rígidos (≥ 600 px, 1:1,8 a 1,8:1)",
+     "sobrevive": {
+      "4": 7,
+      "8": 9,
+      "12": 12
+     },
+     "sobrevive_onde_corta": {
+      "4": [
+       7,
+       14
+      ],
+      "8": [
+       9,
+       14
+      ],
+      "12": [
+       12,
+       14
+      ]
+     },
+     "boas_mantidas": {
+      "4": 23,
+      "8": 51,
+      "12": 77
+     },
+     "fotos_que_ficam": 18.1,
+     "perde_a_boa_sem_cortar": 2,
+     "fica_sem_foto": 0
+    },
+    {
+     "regra": "Categoria e palavras proibidas nas etiquetas e no título",
+     "sobrevive": {
+      "4": 6,
+      "8": 7,
+      "12": 10
+     },
+     "sobrevive_onde_corta": {
+      "4": [
+       6,
+       14
+      ],
+      "8": [
+       7,
+       14
+      ],
+      "12": [
+       10,
+       14
+      ]
+     },
+     "boas_mantidas": {
+      "4": 20,
+      "8": 40,
+      "12": 69
+     },
+     "fotos_que_ficam": 22.5,
+     "perde_a_boa_sem_cortar": 0,
+     "fica_sem_foto": 0
+    },
+    {
+     "regra": "Etiqueta bate com a consulta: só essas (filtro estrito)",
+     "sobrevive": {
+      "4": 6,
+      "8": 9,
+      "12": 10
+     },
+     "sobrevive_onde_corta": {
+      "4": [
+       6,
+       14
+      ],
+      "8": [
+       9,
+       14
+      ],
+      "12": [
+       10,
+       14
+      ]
+     },
+     "boas_mantidas": {
+      "4": 29,
+      "8": 69,
+      "12": 77
+     },
+     "fotos_que_ficam": 19.7,
+     "perde_a_boa_sem_cortar": 0,
+     "fica_sem_foto": 0
+    },
+    {
+     "regra": "Etiqueta bate com a consulta: essas primeiro (sem tirar)",
+     "sobrevive": {
+      "4": 6,
+      "8": 9,
+      "12": 10
+     },
+     "sobrevive_onde_corta": {
+      "4": [
+       6,
+       14
+      ],
+      "8": [
+       9,
+       14
+      ],
+      "12": [
+       10,
+       14
+      ]
+     },
+     "boas_mantidas": {
+      "4": 29,
+      "8": 69,
+      "12": 77
+     },
+     "fotos_que_ficam": 24,
+     "perde_a_boa_sem_cortar": 0,
+     "fica_sem_foto": 0
+    },
+    {
+     "regra": "Rodízio das consultas (a 1ª de cada, depois a 2ª...)",
+     "sobrevive": {
+      "4": 6,
+      "8": 7,
+      "12": 8
+     },
+     "sobrevive_onde_corta": {
+      "4": [
+       6,
+       14
+      ],
+      "8": [
+       7,
+       14
+      ],
+      "12": [
+       8,
+       14
+      ]
+     },
+     "boas_mantidas": {
+      "4": 17,
+      "8": 31,
+      "12": 40
+     },
+     "fotos_que_ficam": 24,
+     "perde_a_boa_sem_cortar": 0,
+     "fica_sem_foto": 0
+    },
+    {
+     "regra": "Consulta 1 dobrada, depois o rodízio",
+     "sobrevive": {
+      "4": 6,
+      "8": 7,
+      "12": 8
+     },
+     "sobrevive_onde_corta": {
+      "4": [
+       6,
+       14
+      ],
+      "8": [
+       7,
+       14
+      ],
+      "12": [
+       8,
+       14
+      ]
+     },
+     "boas_mantidas": {
+      "4": 17,
+      "8": 31,
+      "12": 40
+     },
+     "fotos_que_ficam": 24,
+     "perde_a_boa_sem_cortar": 0,
+     "fica_sem_foto": 0
+    },
+    {
+     "regra": "Repetidas + tamanho + categoria, depois as k primeiras",
+     "sobrevive": {
+      "4": 7,
+      "8": 8,
+      "12": 11
+     },
+     "sobrevive_onde_corta": {
+      "4": [
+       7,
+       14
+      ],
+      "8": [
+       8,
+       14
+      ],
+      "12": [
+       11,
+       14
+      ]
+     },
+     "boas_mantidas": {
+      "4": 29,
+      "8": 49,
+      "12": 71
+     },
+     "fotos_que_ficam": 18.5,
+     "perde_a_boa_sem_cortar": 1,
+     "fica_sem_foto": 0
+    },
+    {
+     "regra": "Repetidas + tamanho + categoria + etiqueta primeiro",
+     "sobrevive": {
+      "4": 8,
+      "8": 9,
+      "12": 12
+     },
+     "sobrevive_onde_corta": {
+      "4": [
+       8,
+       14
+      ],
+      "8": [
+       9,
+       14
+      ],
+      "12": [
+       12,
+       14
+      ]
+     },
+     "boas_mantidas": {
+      "4": 40,
+      "8": 63,
+      "12": 74
+     },
+     "fotos_que_ficam": 18.5,
+     "perde_a_boa_sem_cortar": 1,
+     "fica_sem_foto": 0
+    },
+    {
+     "regra": "Repetidas + tamanho + categoria + rodízio",
+     "sobrevive": {
+      "4": 5,
+      "8": 9,
+      "12": 10
+     },
+     "sobrevive_onde_corta": {
+      "4": [
+       5,
+       14
+      ],
+      "8": [
+       9,
+       14
+      ],
+      "12": [
+       10,
+       14
+      ]
+     },
+     "boas_mantidas": {
+      "4": 14,
+      "8": 40,
+      "12": 54
+     },
+     "fotos_que_ficam": 18.5,
+     "perde_a_boa_sem_cortar": 1,
+     "fica_sem_foto": 0
+    },
+    {
+     "regra": "Repetidas + tamanho + categoria + etiqueta primeiro + rodízio",
+     "sobrevive": {
+      "4": 6,
+      "8": 9,
+      "12": 11
+     },
+     "sobrevive_onde_corta": {
+      "4": [
+       6,
+       14
+      ],
+      "8": [
+       9,
+       14
+      ],
+      "12": [
+       11,
+       14
+      ]
+     },
+     "boas_mantidas": {
+      "4": 20,
+      "8": 43,
+      "12": 57
+     },
+     "fotos_que_ficam": 18.5,
+     "perde_a_boa_sem_cortar": 1,
+     "fica_sem_foto": 0
+    },
+    {
+     "regra": "Etiqueta: quantas palavras batem, mais primeiro (sem tirar)",
+     "sobrevive": {
+      "4": 7,
+      "8": 10,
+      "12": 12
+     },
+     "sobrevive_onde_corta": {
+      "4": [
+       7,
+       14
+      ],
+      "8": [
+       10,
+       14
+      ],
+      "12": [
+       12,
+       14
+      ]
+     },
+     "boas_mantidas": {
+      "4": 37,
+      "8": 71,
+      "12": 89
+     },
+     "fotos_que_ficam": 24,
+     "perde_a_boa_sem_cortar": 0,
+     "fica_sem_foto": 0
+    },
+    {
+     "regra": "Rodízio, depois etiqueta primeiro",
+     "sobrevive": {
+      "4": 6,
+      "8": 8,
+      "12": 10
+     },
+     "sobrevive_onde_corta": {
+      "4": [
+       6,
+       14
+      ],
+      "8": [
+       8,
+       14
+      ],
+      "12": [
+       10,
+       14
+      ]
+     },
+     "boas_mantidas": {
+      "4": 23,
+      "8": 40,
+      "12": 57
+     },
+     "fotos_que_ficam": 24,
+     "perde_a_boa_sem_cortar": 0,
+     "fica_sem_foto": 0
+    },
+    {
+     "regra": "Repetidas + rodízio + etiqueta primeiro",
+     "sobrevive": {
+      "4": 6,
+      "8": 8,
+      "12": 10
+     },
+     "sobrevive_onde_corta": {
+      "4": [
+       6,
+       14
+      ],
+      "8": [
+       8,
+       14
+      ],
+      "12": [
+       10,
+       14
+      ]
+     },
+     "boas_mantidas": {
+      "4": 23,
+      "8": 40,
+      "12": 60
+     },
+     "fotos_que_ficam": 23.1,
+     "perde_a_boa_sem_cortar": 0,
+     "fica_sem_foto": 0
+    },
+    {
+     "regra": "Repetidas + etiqueta primeiro",
+     "sobrevive": {
+      "4": 6,
+      "8": 9,
+      "12": 11
+     },
+     "sobrevive_onde_corta": {
+      "4": [
+       6,
+       14
+      ],
+      "8": [
+       9,
+       14
+      ],
+      "12": [
+       11,
+       14
+      ]
+     },
+     "boas_mantidas": {
+      "4": 31,
+      "8": 69,
+      "12": 80
+     },
+     "fotos_que_ficam": 23.1,
+     "perde_a_boa_sem_cortar": 0,
+     "fica_sem_foto": 0
+    },
+    {
+     "regra": "Etiqueta primeiro + um por autor",
+     "sobrevive": {
+      "4": 6,
+      "8": 9,
+      "12": 10
+     },
+     "sobrevive_onde_corta": {
+      "4": [
+       6,
+       14
+      ],
+      "8": [
+       9,
+       14
+      ],
+      "12": [
+       10,
+       14
+      ]
+     },
+     "boas_mantidas": {
+      "4": 34,
+      "8": 69,
+      "12": 77
+     },
+     "fotos_que_ficam": 21.6,
+     "perde_a_boa_sem_cortar": 0,
+     "fica_sem_foto": 0
+    }
+   ],
+   "aleatoria": {
+    "4": 4.9,
+    "8": 8.1,
+    "12": 10.3
+   }
+  },
+  {
+   "lista": "bench",
+   "cartoes": 50,
+   "com_foto_boa": 27,
+   "fotos_por_cartao": 13.6,
+   "boas_por_cartao_com_boa": 3.4,
+   "cortam": {
+    "4": 27,
+    "8": 25,
+    "12": 18
+   },
+   "regras": [
+    {
+     "regra": "Sem regra: as k primeiras da busca",
+     "sobrevive": {
+      "4": 17,
+      "8": 25,
+      "12": 27
+     },
+     "sobrevive_onde_corta": {
+      "4": [
+       17,
+       27
+      ],
+      "8": [
+       23,
+       25
+      ],
+      "12": [
+       18,
+       18
+      ]
+     },
+     "boas_mantidas": {
+      "4": 33,
+      "8": 57,
+      "12": 84
+     },
+     "fotos_que_ficam": 14.4,
+     "perde_a_boa_sem_cortar": 0,
+     "fica_sem_foto": 0
+    },
+    {
+     "regra": "Tirar repetidas (mesmo título e autor, ou foto quase igual)",
+     "sobrevive": {
+      "4": 19,
+      "8": 25,
+      "12": 26
+     },
+     "sobrevive_onde_corta": {
+      "4": [
+       19,
+       27
+      ],
+      "8": [
+       24,
+       25
+      ],
+      "12": [
+       18,
+       18
+      ]
+     },
+     "boas_mantidas": {
+      "4": 34,
+      "8": 63,
+      "12": 80
+     },
+     "fotos_que_ficam": 13.0,
+     "perde_a_boa_sem_cortar": 1,
+     "fica_sem_foto": 0
+    },
+    {
+     "regra": "Só foto quase igual (dHash)",
+     "sobrevive": {
+      "4": 18,
+      "8": 25,
+      "12": 27
+     },
+     "sobrevive_onde_corta": {
+      "4": [
+       18,
+       27
+      ],
+      "8": [
+       23,
+       25
+      ],
+      "12": [
+       18,
+       18
+      ]
+     },
+     "boas_mantidas": {
+      "4": 33,
+      "8": 55,
+      "12": 83
+     },
+     "fotos_que_ficam": 14.3,
+     "perde_a_boa_sem_cortar": 0,
+     "fica_sem_foto": 0
+    },
+    {
+     "regra": "Tamanho e proporção (lado menor ≥ 400 px, proporção 1:2 a 2:1)",
+     "sobrevive": {
+      "4": 16,
+      "8": 24,
+      "12": 25
+     },
+     "sobrevive_onde_corta": {
+      "4": [
+       16,
+       27
+      ],
+      "8": [
+       22,
+       25
+      ],
+      "12": [
+       16,
+       18
+      ]
+     },
+     "boas_mantidas": {
+      "4": 28,
+      "8": 51,
+      "12": 76
+     },
+     "fotos_que_ficam": 12.7,
+     "perde_a_boa_sem_cortar": 2,
+     "fica_sem_foto": 0
+    },
+    {
+     "regra": "Tamanho e proporção rígidos (≥ 600 px, 1:1,8 a 1,8:1)",
+     "sobrevive": {
+      "4": 17,
+      "8": 25,
+      "12": 25
+     },
+     "sobrevive_onde_corta": {
+      "4": [
+       17,
+       27
+      ],
+      "8": [
+       23,
+       25
+      ],
+      "12": [
+       16,
+       18
+      ]
+     },
+     "boas_mantidas": {
+      "4": 28,
+      "8": 52,
+      "12": 75
+     },
+     "fotos_que_ficam": 11.3,
+     "perde_a_boa_sem_cortar": 2,
+     "fica_sem_foto": 0
+    },
+    {
+     "regra": "SigLIP (texto: cena), a medida da pesquisa",
+     "sobrevive": {
+      "4": 25,
+      "8": 27,
+      "12": 27
+     },
+     "sobrevive_onde_corta": {
+      "4": [
+       25,
+       27
+      ],
+      "8": [
+       25,
+       25
+      ],
+      "12": [
+       18,
+       18
+      ]
+     },
+     "boas_mantidas": {
+      "4": 60,
+      "8": 87,
+      "12": 99
+     },
+     "fotos_que_ficam": 14.4,
+     "perde_a_boa_sem_cortar": 0,
+     "fica_sem_foto": 0
+    },
+    {
+     "regra": "SigLIP (texto: legenda)",
+     "sobrevive": {
+      "4": 21,
+      "8": 25,
+      "12": 27
+     },
+     "sobrevive_onde_corta": {
+      "4": [
+       21,
+       27
+      ],
+      "8": [
+       23,
+       25
+      ],
+      "12": [
+       18,
+       18
+      ]
+     },
+     "boas_mantidas": {
+      "4": 48,
+      "8": 77,
+      "12": 95
+     },
+     "fotos_que_ficam": 14.4,
+     "perde_a_boa_sem_cortar": 0,
+     "fica_sem_foto": 0
+    },
+    {
+     "regra": "SigLIP (texto: termo)",
+     "sobrevive": {
+      "4": 22,
+      "8": 27,
+      "12": 27
+     },
+     "sobrevive_onde_corta": {
+      "4": [
+       22,
+       27
+      ],
+      "8": [
+       25,
+       25
+      ],
+      "12": [
+       18,
+       18
+      ]
+     },
+     "boas_mantidas": {
+      "4": 51,
+      "8": 87,
+      "12": 97
+     },
+     "fotos_que_ficam": 14.4,
+     "perde_a_boa_sem_cortar": 0,
+     "fica_sem_foto": 0
+    }
+   ],
+   "aleatoria": {
+    "4": 17.1,
+    "8": 23.8,
+    "12": 25.8
+   }
+  }
+ ]
+}
