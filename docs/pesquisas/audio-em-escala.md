@@ -15,7 +15,7 @@ Pergunta (ticket #1142): com o caminho B (o serviço nosso paga), qual é o limi
 ## Onde está o detalhe
 
 - [A voz grátis do Google: limite, termos e o que acontece quando chega](audio-em-escala/voz-gratis-do-google.md): a evidência de limite, os termos, o código de hoje e a escala em pedidos por segundo.
-- [Tabela de opções de voz e onde cada degrau grátis acaba](audio-em-escala/tabela-de-opcoes.md): 24 opções, custo por Cartão em inglês e russo, limites, licença e idiomas.
+- [Tabela de opções de voz e onde cada degrau grátis acaba](audio-em-escala/tabela-de-opcoes.md): 20 opções, custo por Cartão em inglês e russo, limites, licença e idiomas.
 - [Voz aberta no nosso serviço (Piper)](audio-em-escala/voz-aberta-piper.md): licenças das vozes, a medida em 50 Cartões e a conta no Cloud Run.
 
 ## O que o Cartão pede de voz
