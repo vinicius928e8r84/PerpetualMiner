@@ -1,5 +1,6 @@
 'use strict';
 
+const USUARIO = 'dona@exemplo.com';
 const SENHA = 'senha-secreta-de-mentira';
 
 function localizadorFalso(registro, nome, { semArquivo = false, quantos = 1, valor = '', texto = '' } = {}) {
