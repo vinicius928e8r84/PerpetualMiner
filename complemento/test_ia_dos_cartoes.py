@@ -225,10 +225,10 @@ class AImagemPelaChavePresa(unittest.TestCase):
             ia, _ = porta_na_openai(pasta, "sem login", openai)
             _, presa = ia.para_a_imagem(False)
             veredito, _ = presa.texto("gpt-4o-mini", "You are a classifier.", "bicycle", temperatura=0, max_tokens=1)
-            imagem = presa.imagem("gpt-image-1", "a bicycle", "1024x1024")
+            imagem, _ = presa.imagem("gpt-image-1", "a bicycle", "1024x1024")
             [autorizacao_da_imagem] = [autorizacao for metodo, caminho, autorizacao in openai.pedidos if caminho == "/v1/images/generations"]
         self.assertEqual((veredito, openai.triagens), ("C", [("Bearer " + CHAVE_GUARDADA, "bicycle")]))
-        self.assertTrue(imagem)
+        self.assertEqual(imagem, {"b64_json": base64.b64encode(openai.imagem_gerada).decode("ascii")})
         self.assertEqual(autorizacao_da_imagem, "Bearer " + CHAVE_GUARDADA)
 
 
