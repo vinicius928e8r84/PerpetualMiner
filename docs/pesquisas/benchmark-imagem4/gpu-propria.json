@@ -1,0 +1,196 @@
+{
+ "sobre": "Fase B (#1044), só estimativa e sem gastar nada: US$ por imagem = segundos por imagem x preço da GPU por segundo, com a GPU 100% ocupada. Preços: tabela serverless da página pública da Runpod lida em 15/12/2026 (US$/hora). Os segundos por imagem são SUPOSIÇÕES de faixa (mínimo, máximo), não medidas: ninguém rodou os modelos numa GPU da Runpod. A partida a frio (carregar o modelo, dezenas de segundos) e a ociosidade ficam de fora e só aumentam o número.",
+ "usd_por_hora": {
+  "4090 PRO (24 GB)": 1.34,
+  "L4/A5000/3090 (24 GB)": 0.75,
+  "A4000/A4500 (16 GB)": 0.58
+ },
+ "alvo_por_imagem": 0.00052,
+ "estimativas": [
+  {
+   "gpu": "4090 PRO (24 GB)",
+   "modelo": "SDXL Lightning 4 passos, 1024 px",
+   "seg_min_max": [
+    0.8,
+    1.5
+   ],
+   "usd_por_imagem": [
+    0.0003,
+    0.00056
+   ]
+  },
+  {
+   "gpu": "4090 PRO (24 GB)",
+   "modelo": "FLUX.2 klein 4B, 512 px",
+   "seg_min_max": [
+    0.4,
+    0.8
+   ],
+   "usd_por_imagem": [
+    0.00015,
+    0.0003
+   ]
+  },
+  {
+   "gpu": "4090 PRO (24 GB)",
+   "modelo": "FLUX.2 klein 4B, 1024 px",
+   "seg_min_max": [
+    0.8,
+    1.6
+   ],
+   "usd_por_imagem": [
+    0.0003,
+    0.0006
+   ]
+  },
+  {
+   "gpu": "4090 PRO (24 GB)",
+   "modelo": "Z-Image Turbo 8 passos, 1024 px",
+   "seg_min_max": [
+    1.5,
+    3.0
+   ],
+   "usd_por_imagem": [
+    0.00056,
+    0.00112
+   ]
+  },
+  {
+   "gpu": "4090 PRO (24 GB)",
+   "modelo": "FLUX.1 schnell 4 passos, 1024 px",
+   "seg_min_max": [
+    1.5,
+    3.0
+   ],
+   "usd_por_imagem": [
+    0.00056,
+    0.00112
+   ]
+  },
+  {
+   "gpu": "L4/A5000/3090 (24 GB)",
+   "modelo": "SDXL Lightning 4 passos, 1024 px",
+   "seg_min_max": [
+    0.8,
+    1.5
+   ],
+   "usd_por_imagem": [
+    0.00017,
+    0.00031
+   ]
+  },
+  {
+   "gpu": "L4/A5000/3090 (24 GB)",
+   "modelo": "FLUX.2 klein 4B, 512 px",
+   "seg_min_max": [
+    0.4,
+    0.8
+   ],
+   "usd_por_imagem": [
+    8e-05,
+    0.00017
+   ]
+  },
+  {
+   "gpu": "L4/A5000/3090 (24 GB)",
+   "modelo": "FLUX.2 klein 4B, 1024 px",
+   "seg_min_max": [
+    0.8,
+    1.6
+   ],
+   "usd_por_imagem": [
+    0.00017,
+    0.00033
+   ]
+  },
+  {
+   "gpu": "L4/A5000/3090 (24 GB)",
+   "modelo": "Z-Image Turbo 8 passos, 1024 px",
+   "seg_min_max": [
+    1.5,
+    3.0
+   ],
+   "usd_por_imagem": [
+    0.00031,
+    0.00063
+   ]
+  },
+  {
+   "gpu": "L4/A5000/3090 (24 GB)",
+   "modelo": "FLUX.1 schnell 4 passos, 1024 px",
+   "seg_min_max": [
+    1.5,
+    3.0
+   ],
+   "usd_por_imagem": [
+    0.00031,
+    0.00063
+   ]
+  },
+  {
+   "gpu": "A4000/A4500 (16 GB)",
+   "modelo": "SDXL Lightning 4 passos, 1024 px",
+   "seg_min_max": [
+    0.8,
+    1.5
+   ],
+   "usd_por_imagem": [
+    0.00013,
+    0.00024
+   ]
+  },
+  {
+   "gpu": "A4000/A4500 (16 GB)",
+   "modelo": "FLUX.2 klein 4B, 512 px",
+   "seg_min_max": [
+    0.4,
+    0.8
+   ],
+   "usd_por_imagem": [
+    6e-05,
+    0.00013
+   ]
+  },
+  {
+   "gpu": "A4000/A4500 (16 GB)",
+   "modelo": "FLUX.2 klein 4B, 1024 px",
+   "seg_min_max": [
+    0.8,
+    1.6
+   ],
+   "usd_por_imagem": [
+    0.00013,
+    0.00026
+   ]
+  },
+  {
+   "gpu": "A4000/A4500 (16 GB)",
+   "modelo": "Z-Image Turbo 8 passos, 1024 px",
+   "seg_min_max": [
+    1.5,
+    3.0
+   ],
+   "usd_por_imagem": [
+    0.00024,
+    0.00048
+   ]
+  },
+  {
+   "gpu": "A4000/A4500 (16 GB)",
+   "modelo": "FLUX.1 schnell 4 passos, 1024 px",
+   "seg_min_max": [
+    1.5,
+    3.0
+   ],
+   "usd_por_imagem": [
+    0.00024,
+    0.00048
+   ]
+  }
+ ],
+ "precos_publicos_da_runpod": {
+  "Z Image Turbo": "US$ 0,005 por pedido",
+  "FLUX.1 Schnell": "US$ 0,0024 por megapixel",
+  "Pruna Image T2I": "US$ 0,005 por pedido"
+ }
+}

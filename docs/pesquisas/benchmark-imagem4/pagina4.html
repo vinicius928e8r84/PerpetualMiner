@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Benchmark da imagem gerada · rodada 4 · #1044</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="pagina.css">
+</head>
+<body>
+<p class="faixa" id="faixa"></p>
+<p class="simulado" id="simulado" hidden>DADOS SIMULADOS: as imagens são desenhos, os vereditos do juiz foram sorteados e os custos são os de tabela. Nenhuma API foi chamada e nada aqui mede modelo nenhum.</p>
+
+<main id="julgar" hidden>
+  <header>
+    <h1>Qual imagem serve melhor a este Cartão?</h1>
+    <p class="como">Uma das duas é a imagem de hoje; você não sabe qual. Marque "erro grave" na imagem que ensinaria errado: outro sentido do Termo, texto na imagem ou parte absurda.</p>
+  </header>
+
+  <section class="cartao">
+    <p class="passo" id="passo"></p>
+    <p class="termo" id="termo"></p>
+    <p class="frase" id="frase"></p>
+  </section>
+
+  <div class="par">
+    <figure>
+      <img id="img-esquerda" alt="imagem da esquerda">
+      <label><input type="checkbox" id="grave-esquerda"> erro grave nesta</label>
+    </figure>
+    <figure>
+      <img id="img-direita" alt="imagem da direita">
+      <label><input type="checkbox" id="grave-direita"> erro grave nesta</label>
+    </figure>
+  </div>
+
+  <nav class="votos">
+    <button type="button" data-voto="esquerda">← Esquerda melhor</button>
+    <button type="button" data-voto="iguais">Iguais</button>
+    <button type="button" data-voto="direita">Direita melhor →</button>
+  </nav>
+  <p class="rodape"><button id="voltar" type="button" class="link">← Par anterior</button> · <button id="pular" type="button" class="link">Ir ao resultado</button> · teclas: ← esquerda, ↓ iguais, → direita</p>
+</main>
+
+<main id="resultado" hidden>
+  <header>
+    <h1>Resultado</h1>
+    <p class="como" id="resumo"></p>
+  </header>
+  <section id="veredito" class="veredito"></section>
+  <h2>Todos os modelos</h2>
+  <p class="como" id="sobre-o-juiz"></p>
+  <div class="rolagem">
+    <table>
+      <thead><tr><th>Modelo</th><th>Juiz forte: empata ou ganha</th><th>Seu voto</th><th>Por imagem</th><th>Tempo (mediana)</th><th>Gasto</th></tr></thead>
+      <tbody id="linhas"></tbody>
+    </table>
+  </div>
+  <nav class="botoes">
+    <button id="rever" type="button">← Voltar a julgar</button>
+    <button id="baixar" type="button" class="principal">Baixar os votos (.json)</button>
+    <button id="limpar" type="button" class="link">Apagar os votos</button>
+  </nav>
+</main>
+
+<script src="dados4.js"></script>
+<script src="pagina.js"></script>
+</body>
+</html>
