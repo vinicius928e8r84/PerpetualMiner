@@ -153,7 +153,15 @@
     return reportar;
   }
 
+  const extensaoViva = () => Boolean(chrome.runtime?.id);
+
   function posicionar(container) {
+    if (!extensaoViva()) return false;
+    colocarOHost(container);
+    return true;
+  }
+
+  function colocarOHost(container) {
     montar();
     const livre = !container;
     const pai = container || document.documentElement;
@@ -257,7 +265,7 @@
 
   function mostrar(feedback) {
     const { tipo, lugar } = feedback;
-    if (!temBotao()) posicionar(null);
+    if (!temBotao() && !posicionar(null)) return () => {};
     fecharTudo();
     if (pedeFraseErrada(feedback) && temBotao()) partes.pm.classList.add('pm--falou');
 
@@ -428,7 +436,7 @@
 
   function abrirCaixinha({ textos, consentido, aoConsentir, aoEnviar, aoFechar }) {
     if (caixinha) return;
-    if (!temBotao()) posicionar(null);
+    if (!temBotao() && !posicionar(null)) return;
     const { pm } = partes;
     const cobertura = elemento('div', 'pm-relato');
     for (const tipo of TECLAS_DO_PLAYER) cobertura.addEventListener(tipo, evento => evento.stopPropagation());
