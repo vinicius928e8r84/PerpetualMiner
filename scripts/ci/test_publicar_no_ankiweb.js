@@ -6,8 +6,7 @@ const { SEGREDOS, AMBIENTE_DOS_SEGREDOS, segredosQueFaltam, mensagemDeSegredos, 
 const { esconder, enviarAoAnkiWeb } = require('./ankiweb-navegador.js');
 const { camposDoRepositorio } = require('./ankiweb-pagina.js');
 
-const USUARIO = 'dona@exemplo.com';
-const SENHA = 'senha-secreta-de-mentira';
+const { USUARIO, SENHA, RESPOSTA_DO_SAVE, umaPagina } = require('./pagina-falsa-do-ankiweb.js');
 const ENV = { ANKIWEB_USUARIO: USUARIO, ANKIWEB_SENHA: SENHA };
 
 assert.strictEqual(decidirAnkiWeb({ naMain: '0.4.59', noAnkiWeb: '0.4.58' }).publicar, true, 'main maior: publica');
@@ -116,6 +115,10 @@ async function falhaDepoisDoEnvioAchaOCaminhoNaExecucaoSeguinte() {
 }
 
 async function principal() {
+  const vigia = setTimeout(() => {
+    console.error('publicar-no-ankiweb: o teste travou esperando uma resposta que nunca chega');
+    process.exit(1);
+  }, 60000);
   await versaoIgualSoGuardaOArquivoDoAnkiWeb();
   await semSegredoFalhaAntesDeTudo();
   await pontaQueNaoEVerdeNaoEnvia();
@@ -126,6 +129,7 @@ async function principal() {
   assert.strictEqual(esconder(`erro com ${USUARIO} e ${SENHA}`, [USUARIO, SENHA, undefined, '']), 'erro com *** e ***');
   await navegadorComFalso();
   await saveDoAnkiWeb();
+  clearTimeout(vigia);
   console.log('publicar-no-ankiweb: ok');
 }
 
@@ -133,87 +137,6 @@ principal().catch(erro => {
   console.error(erro);
   process.exit(1);
 });
-
-function localizadorFalso(registro, nome, { semArquivo = false, quantos = 1, valor = '', texto = '' } = {}) {
-  const este = {
-    first: () => este,
-    last: () => este,
-    filter: () => este,
-    or: outro => (quantos ? este : outro),
-    async fill(preenchido) { registro.preenchidos.push([nome, preenchido]); },
-    async click() { registro.cliques.push(nome); },
-    async count() { return quantos; },
-    async inputValue() { return valor; },
-    async innerText() { return texto; },
-    async waitFor() { if (semArquivo) throw new Error(`Timeout ao esperar o arquivo com ${SENHA}`); },
-    async setInputFiles(caminho) { registro.arquivos.push(caminho); },
-    async screenshot(opcoes) { registro.telas.push(opcoes); },
-  };
-  return este;
-}
-
-const RESPOSTA_DO_SAVE = { url: 'https://ankiweb.net/svc/shared/upload-addon', metodo: 'POST', status: 200 };
-const PAGINA_DEPOIS_DO_SAVE = 'https://ankiweb.net/shared/info/1108882947?cb=123';
-
-function localizadorDoCampo(rotulo, localizador, campos) {
-  const achado = Object.entries(campos).find(([chave]) => rotulo.test(chave));
-  return localizador(`rotulo:${rotulo}`, { quantos: achado ? 1 : 0, valor: achado ? achado[1] : '' });
-}
-
-function localizadorDaTela(seletor, localizador, { campos, avisoDeErro }) {
-  if (/alert/.test(seletor)) return localizador('erro', { quantos: avisoDeErro ? 1 : 0, texto: avisoDeErro });
-  if (seletor === 'form textarea') return localizador('textarea:Description', { quantos: 'textarea' in campos ? 1 : 0, valor: campos.textarea });
-  return localizador(seletor);
-}
-
-function botaoDaTela(registro, localizador, { name, exact }) {
-  const botao = localizador(`botao:${name}`);
-  if (name !== 'Save') return botao;
-  return { ...botao, async click() { registro.cliques.push(`botao:${name}${exact ? ':exato' : ''}`); registro.clicouNoSave = true; } };
-}
-
-function enderecoAtual(registro, { enderecoDepoisDoSave }) {
-  return registro.clicouNoSave ? enderecoDepoisDoSave : 'https://ankiweb.net/';
-}
-
-async function esperarOEndereco(registro, opcoes, predicado) {
-  if (opcoes.loginRecusado) throw new Error(`Timeout com ${USUARIO}`);
-  if (!predicado(enderecoAtual(registro, opcoes))) throw new Error(`Timeout com ${SENHA}`);
-}
-
-function esperarARespostaDoSave(registro, { respostas, fechado }, predicado) {
-  return new Promise((resolver, rejeitar) => setTimeout(() => {
-    const achada = registro.clicouNoSave && respostas.map(r => ({ url: () => r.url, status: () => r.status, request: () => ({ method: () => r.metodo }) })).find(predicado);
-    if (!achada) return rejeitar(new Error(`Timeout esperando a resposta com ${SENHA}`));
-    registro.respostaEntregueComNavegadorAberto = !fechado.sim;
-    registro.respostaConsumida = true;
-    return resolver(achada);
-  }, 20));
-}
-
-function paginaFalsa(registro, opcoes) {
-  const localizador = (nome, extra) => localizadorFalso(registro, nome, { semArquivo: opcoes.semArquivo, ...extra });
-  return {
-    async goto(url) { registro.goto.push(url); },
-    getByPlaceholder: nome => localizador(`placeholder:${nome}`),
-    getByRole: (_papel, argumentos) => botaoDaTela(registro, localizador, argumentos),
-    getByLabel: rotulo => localizadorDoCampo(rotulo, localizador, opcoes.campos),
-    locator: seletor => localizadorDaTela(seletor, localizador, opcoes),
-    url: () => enderecoAtual(registro, opcoes),
-    waitForResponse: predicado => esperarARespostaDoSave(registro, opcoes, predicado),
-    async screenshot(captura) { registro.telasDepois.push(captura); },
-    waitForURL: predicado => esperarOEndereco(registro, opcoes, predicado),
-    async waitForLoadState() {},
-  };
-}
-
-function umaPagina({ campos = { textarea: '' }, semArquivo = false, loginRecusado = false, avisoDeErro = null, respostas = [RESPOSTA_DO_SAVE], enderecoDepoisDoSave = PAGINA_DEPOIS_DO_SAVE } = {}) {
-  const registro = { goto: [], preenchidos: [], arquivos: [], cliques: [], telas: [], telasDepois: [], clicouNoSave: false, respostaConsumida: false, respostaEntregueComNavegadorAberto: null };
-  const fechado = { sim: false };
-  const pagina = paginaFalsa(registro, { campos, semArquivo, loginRecusado, avisoDeErro, respostas, enderecoDepoisDoSave, fechado });
-  const lancar = async () => ({ newContext: async () => ({ newPage: async () => pagina }), close: async () => { fechado.sim = true; } });
-  return { registro, lancar, fechado };
-}
 
 const pedido = { arquivo: '/tmp/x.ankiaddon', usuario: USUARIO, senha: SENHA, destinoDaTela: '/tmp/tela.png', avisar: () => {} };
 
@@ -267,6 +190,8 @@ async function saveDoAnkiWeb() {
   assert(real.registro.preenchidos.some(([nome, valor]) => /textarea/.test(nome) && valor.includes('Needs the PerpetualMiner Chrome extension')), 'o envio real escreve a descrição do repositório antes de clicar em Save');
   assert.strictEqual(real.registro.respostaConsumida, true, 'só termina depois de ver a resposta do POST /svc/shared/upload-addon');
   assert.strictEqual(real.registro.respostaEntregueComNavegadorAberto, true, 'o navegador segue aberto até a resposta chegar');
+  assert.strictEqual(real.registro.esperaPelaResposta, 45000, 'espera a resposta do Save por 45 s: o Save sobe o pacote inteiro, e uma espera curta daria falha onde o envio deu certo');
+  assert.strictEqual(real.registro.esperaPelaPagina, 45000, 'espera a página de informações por 45 s depois do 200');
   assert.strictEqual(real.registro.telasDepois.length, 1, 'guarda um print depois do Save');
   assert.strictEqual(real.registro.telasDepois[0].path, '/tmp/tela-depois.png');
   assert.strictEqual(real.registro.telasDepois[0].mask.length, 2, 'o print de depois sai sem o campo de senha e sem a barra da conta');
@@ -279,18 +204,30 @@ async function saveDoAnkiWeb() {
   const outraRota = umaPagina({ respostas: [{ ...RESPOSTA_DO_SAVE, url: 'https://ankiweb.net/svc/shared/outra-coisa' }, { ...RESPOSTA_DO_SAVE, metodo: 'GET' }] });
   await assert.rejects(enviarAoAnkiWeb({ ...pedido, ensaio: false, lancar: outraRota.lancar }), /não respondeu ao Save/, 'só vale o POST de /svc/shared/upload-addon');
 
-  const recusa = umaPagina({ respostas: [{ ...RESPOSTA_DO_SAVE, status: 413 }], avisoDeErro: `Versão repetida ${SENHA}` });
-  await assert.rejects(enviarAoAnkiWeb({ ...pedido, ensaio: false, lancar: recusa.lancar }), erro => /recusou o envio \(HTTP 413\): Versão repetida \*\*\*/.test(erro.message));
+  const recusa = umaPagina({ respostas: [{ ...RESPOSTA_DO_SAVE, status: 413, texto: `Versão repetida ${SENHA}` }] });
+  await assert.rejects(enviarAoAnkiWeb({ ...pedido, ensaio: false, lancar: recusa.lancar }), erro => /recusou o envio \(HTTP 413\): Versão repetida \*\*\*/.test(erro.message), 'o motivo é o corpo da resposta, que é o texto que o AnkiWeb põe no alert()');
   assert.strictEqual(recusa.registro.telasDepois.length, 1, 'também guarda o print quando o envio falha');
   assert(recusa.fechado.sim);
+  const corpoQueNaoChega = umaPagina({ respostas: [{ ...RESPOSTA_DO_SAVE, status: 403, texto: () => new Promise(() => {}) }] });
+  await assert.rejects(enviarAoAnkiWeb({ ...pedido, ensaio: false, lancar: corpoQueNaoChega.lancar }), /recusou o envio \(HTTP 403\)$/, 'o 403 leva a página ao login e o corpo da resposta nunca chega: a recusa sai sem o motivo, em vez de esperar sem fim');
   for (const status of [400, 403, 500]) {
-    await assert.rejects(enviarAoAnkiWeb({ ...pedido, ensaio: false, lancar: umaPagina({ respostas: [{ ...RESPOSTA_DO_SAVE, status }] }).lancar }), new RegExp(`recusou o envio \\(HTTP ${status}\\)`));
+    await assert.rejects(enviarAoAnkiWeb({ ...pedido, ensaio: false, lancar: umaPagina({ respostas: [{ ...RESPOSTA_DO_SAVE, status }] }).lancar }), new RegExp(`recusou o envio \\(HTTP ${status}\\)$`), "sem corpo na resposta, sem detalhe");
   }
 
   const semNavegar = umaPagina({ enderecoDepoisDoSave: 'https://ankiweb.net/shared/upload?id=1108882947' });
   await assert.rejects(enviarAoAnkiWeb({ ...pedido, ensaio: false, lancar: semNavegar.lancar }), erro => {
     assert.match(erro.message, /respondeu 200 ao Save, mas a página não foi para \/shared\/info\/1108882947/);
     assert(!erro.message.includes(SENHA));
+    return true;
+  });
+
+  const semPrint = umaPagina({ telaDepoisFalha: true });
+  const avisos = [];
+  assert.strictEqual((await enviarAoAnkiWeb({ ...pedido, ensaio: false, lancar: semPrint.lancar, avisar: linha => avisos.push(linha) })).enviado, true, 'um print que falha não derruba um envio que deu certo');
+  assert(avisos.some(linha => /não deu para guardar o print depois do Save/.test(linha)), 'o print que falha vira um aviso');
+  const recusaSemPrint = umaPagina({ telaDepoisFalha: true, respostas: [{ ...RESPOSTA_DO_SAVE, status: 413, texto: 'Versão repetida' }] });
+  await assert.rejects(enviarAoAnkiWeb({ ...pedido, ensaio: false, lancar: recusaSemPrint.lancar }), erro => {
+    assert.match(erro.message, /recusou o envio \(HTTP 413\): Versão repetida/, 'o print que falha não troca o erro do Save');
     return true;
   });
 
