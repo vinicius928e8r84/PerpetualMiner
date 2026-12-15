@@ -82,6 +82,19 @@ O dono não julga os 110 pares. Quem julga são dois juízes IA pela assinatura 
 - A amostra do dono (`amostra.py`) tem 20 pares: todos os pares de finalista em que os dois juízes IA discordam no lado da régua (um diz que o finalista perdeu, o outro que não), um sorteio que completa por Idioma e finalista, e um par de controle por Idioma. Os pares que o dono já votou (`votos-do-dono.json`) contam na comparação e não voltam.
 - A página mostra só a amostra. Depois do voto, mostra par a par o que cada juiz disse, quantas vezes cada juiz concordou com o dono, e a régua pelos juízes IA.
 
+## Mais 40 Frases em russo, só para o gpt-6-luna
+
+O `gpt-6-luna` com a instrução enxuta passou em inglês e, em russo, ficou abaixo dos 80% com 10 e 20 pares, como o próprio controle. Para decidir o russo com mais pares, `russo_a_mais.py` julga 40 Frases novas (`frases-do-russo-a-mais.json`, ru-25 a ru-64, inventadas, fora do conjunto fixo):
+
+```
+/tmp/bench/bin/python prototipos/benchmark-texto/russo_a_mais.py --ligar --juizes fable-5.2,gpt-6.3-astra
+```
+
+- Escreve três Cartões por Frase: o do `gpt-4o` de hoje, uma segunda resposta do `gpt-4o` (o controle) e o do `gpt-6-luna` enxuta. `--ligar` paga só o que não está na guarda; o teto é de US$ 0,50 (`--teto-usd`).
+- Os juízes de assinatura julgam os 80 pares (40 do finalista, 40 de controle) às cegas e com os lados trocados, sem crédito de API. O juiz forte não entra.
+- Grava `russo-a-mais.json` com os Cartões, os vereditos e o placar de cada juiz. `fica_com_o_finalista` responde à pergunta: o finalista não ficou abaixo do controle e não teve mais erros graves que o Cartão de hoje nos mesmos pares.
+- Essas Frases não entram no `dados.js` nem na página de voto.
+
 ## O que cada arquivo é
 
 | Arquivo | O que é |
@@ -105,6 +118,9 @@ O dono não julga os 110 pares. Quem julga são dois juízes IA pela assinatura 
 | `juizes-ia.json` | Gerado pelo `juizes_ia.py`: o que cada juiz de assinatura disse de cada par. Não edite. |
 | `amostra.py` | A régua sobre os juízes IA, a concordância entre os juízes e a amostra de pares do dono. |
 | `votos-do-dono.json` | Os votos que o dono já deu, copiados do arquivo que ele baixou. |
+| `russo_a_mais.py` | Mais 40 Frases em russo para o `gpt-6-luna` enxuta e o controle, julgadas pelos juízes de assinatura. Grava `russo-a-mais.json`. |
+| `frases-do-russo-a-mais.json` | As 40 Frases a mais em russo (ru-25 a ru-64), inventadas, fora do conjunto fixo. |
+| `russo-a-mais.json` | Gerado pelo `russo_a_mais.py`. Não edite. |
 
 ## Escolhas que o dono pode trocar
 

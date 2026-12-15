@@ -1,0 +1,288 @@
+{
+ "sobre": "40 Frases a mais em russo (ru-25 a ru-64), só para a pergunta do #1045: o gpt-6-luna com a instrução enxuta fica no nível do gpt-4o de hoje em russo? Inventadas para este fim, como as do conjunto fixo: nenhuma vem das Frases do dono nem de obra com direito autoral. Ficam fora do frases.json, que é o conjunto dos três benchmarks e não muda. 14 concretas, 13 abstratas, 13 expressões.",
+ "frases": [
+  {
+   "id": "ru-25",
+   "idioma": "ru",
+   "classe": "concreto",
+   "termo": "чайник",
+   "frase": "Чайник уже закипел, выключи плиту."
+  },
+  {
+   "id": "ru-26",
+   "idioma": "ru",
+   "classe": "concreto",
+   "termo": "полотенце",
+   "frase": "Возьми чистое полотенце в шкафу."
+  },
+  {
+   "id": "ru-27",
+   "idioma": "ru",
+   "classe": "concreto",
+   "termo": "лужа",
+   "frase": "После дождя во дворе была огромная лужа."
+  },
+  {
+   "id": "ru-28",
+   "idioma": "ru",
+   "classe": "concreto",
+   "termo": "скамейка",
+   "frase": "Бабушка сидит на скамейке у дома и кормит голубей.",
+   "contexto": "Teste - Vídeo inventado - 03:20"
+  },
+  {
+   "id": "ru-29",
+   "idioma": "ru",
+   "classe": "concreto",
+   "termo": "рюкзак",
+   "frase": "Он положил учебники в рюкзак и побежал в школу."
+  },
+  {
+   "id": "ru-30",
+   "idioma": "ru",
+   "classe": "concreto",
+   "termo": "варежки",
+   "frase": "Надень варежки, на улице мороз."
+  },
+  {
+   "id": "ru-31",
+   "idioma": "ru",
+   "classe": "concreto",
+   "termo": "белка",
+   "frase": "Белка схватила орех и убежала на дерево."
+  },
+  {
+   "id": "ru-32",
+   "idioma": "ru",
+   "classe": "concreto",
+   "termo": "ключ",
+   "frase": "Я не могу найти ключи от квартиры."
+  },
+  {
+   "id": "ru-33",
+   "idioma": "ru",
+   "classe": "concreto",
+   "termo": "подушка",
+   "frase": "Эта подушка слишком мягкая для меня."
+  },
+  {
+   "id": "ru-34",
+   "idioma": "ru",
+   "classe": "concreto",
+   "termo": "веник",
+   "frase": "Возьми веник и подмети пол на кухне."
+  },
+  {
+   "id": "ru-35",
+   "idioma": "ru",
+   "classe": "concreto",
+   "termo": "гулять",
+   "frase": "Мы гуляли по набережной до самого вечера."
+  },
+  {
+   "id": "ru-36",
+   "idioma": "ru",
+   "classe": "concreto",
+   "termo": "пирог",
+   "frase": "Мама испекла яблочный пирог к приезду гостей."
+  },
+  {
+   "id": "ru-37",
+   "idioma": "ru",
+   "classe": "concreto",
+   "termo": "лестница",
+   "frase": "Лифт сломался, и нам пришлось подниматься по лестнице."
+  },
+  {
+   "id": "ru-38",
+   "idioma": "ru",
+   "classe": "concreto",
+   "termo": "стирать",
+   "frase": "Я стираю рубашки по субботам."
+  },
+  {
+   "id": "ru-39",
+   "idioma": "ru",
+   "classe": "abstrato",
+   "termo": "скука",
+   "frase": "От скуки он начал рисовать на полях тетради."
+  },
+  {
+   "id": "ru-40",
+   "idioma": "ru",
+   "classe": "abstrato",
+   "termo": "зависть",
+   "frase": "Зависть мешает радоваться чужим успехам."
+  },
+  {
+   "id": "ru-41",
+   "idioma": "ru",
+   "classe": "abstrato",
+   "termo": "терпение",
+   "frase": "У учителя должно быть много терпения."
+  },
+  {
+   "id": "ru-42",
+   "idioma": "ru",
+   "classe": "abstrato",
+   "termo": "гордость",
+   "frase": "Он с гордостью показал нам свой диплом."
+  },
+  {
+   "id": "ru-43",
+   "idioma": "ru",
+   "classe": "abstrato",
+   "termo": "стыдно",
+   "frase": "Мне до сих пор стыдно за эти слова."
+  },
+  {
+   "id": "ru-44",
+   "idioma": "ru",
+   "classe": "abstrato",
+   "termo": "привычка",
+   "frase": "У неё есть привычка читать перед сном."
+  },
+  {
+   "id": "ru-45",
+   "idioma": "ru",
+   "classe": "abstrato",
+   "termo": "одиночество",
+   "frase": "В большом городе легко почувствовать одиночество.",
+   "contexto": "Teste - Série inventada - S02E03"
+  },
+  {
+   "id": "ru-46",
+   "idioma": "ru",
+   "classe": "abstrato",
+   "termo": "удача",
+   "frase": "Пожелай мне удачи на экзамене!"
+  },
+  {
+   "id": "ru-47",
+   "idioma": "ru",
+   "classe": "abstrato",
+   "termo": "доверие",
+   "frase": "Доверие трудно заслужить и легко потерять."
+  },
+  {
+   "id": "ru-48",
+   "idioma": "ru",
+   "classe": "abstrato",
+   "termo": "любопытство",
+   "frase": "Из любопытства я открыл старую коробку."
+  },
+  {
+   "id": "ru-49",
+   "idioma": "ru",
+   "classe": "abstrato",
+   "termo": "честно",
+   "frase": "Скажи честно, тебе понравился фильм?"
+  },
+  {
+   "id": "ru-50",
+   "idioma": "ru",
+   "classe": "abstrato",
+   "termo": "случайно",
+   "frase": "Я случайно удалил все фотографии с телефона."
+  },
+  {
+   "id": "ru-51",
+   "idioma": "ru",
+   "classe": "abstrato",
+   "termo": "усталость",
+   "frase": "К вечеру усталость стала невыносимой."
+  },
+  {
+   "id": "ru-52",
+   "idioma": "ru",
+   "classe": "expressao",
+   "termo": "делать из мухи слона",
+   "frase": "Не делай из мухи слона, это просто царапина."
+  },
+  {
+   "id": "ru-53",
+   "idioma": "ru",
+   "classe": "expressao",
+   "termo": "ни пуха ни пера",
+   "frase": "Завтра у тебя экзамен? Ни пуха ни пера!"
+  },
+  {
+   "id": "ru-54",
+   "idioma": "ru",
+   "classe": "expressao",
+   "termo": "как рыба в воде",
+   "frase": "На сцене она чувствует себя как рыба в воде."
+  },
+  {
+   "id": "ru-55",
+   "idioma": "ru",
+   "classe": "expressao",
+   "termo": "душа ушла в пятки",
+   "frase": "Когда собака залаяла, у меня душа ушла в пятки."
+  },
+  {
+   "id": "ru-56",
+   "idioma": "ru",
+   "classe": "expressao",
+   "termo": "рукой подать",
+   "frase": "До моря отсюда рукой подать."
+  },
+  {
+   "id": "ru-57",
+   "idioma": "ru",
+   "classe": "expressao",
+   "termo": "сидеть сложа руки",
+   "frase": "Нельзя сидеть сложа руки, надо что-то делать."
+  },
+  {
+   "id": "ru-58",
+   "idioma": "ru",
+   "classe": "expressao",
+   "termo": "выйти из себя",
+   "frase": "Он вышел из себя и хлопнул дверью.",
+   "contexto": "Teste - Vídeo inventado - 07:45"
+  },
+  {
+   "id": "ru-59",
+   "idioma": "ru",
+   "classe": "expressao",
+   "termo": "тянуть время",
+   "frase": "Перестань тянуть время и скажи правду."
+  },
+  {
+   "id": "ru-60",
+   "idioma": "ru",
+   "classe": "expressao",
+   "termo": "взять себя в руки",
+   "frase": "Возьми себя в руки, всё не так страшно."
+  },
+  {
+   "id": "ru-61",
+   "idioma": "ru",
+   "classe": "expressao",
+   "termo": "всё равно",
+   "frase": "Мне всё равно, куда мы пойдём ужинать."
+  },
+  {
+   "id": "ru-62",
+   "idioma": "ru",
+   "classe": "expressao",
+   "termo": "на самом деле",
+   "frase": "На самом деле он очень добрый человек."
+  },
+  {
+   "id": "ru-63",
+   "idioma": "ru",
+   "classe": "expressao",
+   "termo": "ничего себе",
+   "frase": "Ничего себе, как ты вырос за лето!"
+  },
+  {
+   "id": "ru-64",
+   "idioma": "ru",
+   "classe": "expressao",
+   "termo": "морочить голову",
+   "frase": "Не морочь мне голову, говори прямо."
+  }
+ ]
+}
