@@ -179,6 +179,10 @@
     "medido_por_par": {"entrada": 2110, "do_cache": 1540, "saida": 2744, "usd": 0.01838, "pares": 35, "quando": "2026-12-15"},
     "nota": "escolha provisória do chief, a mesma nos três benchmarks (#1043, #1044, #1045); o dono pode trocar aqui. É de outra família que todos os candidatos (#1041); o raciocínio não desliga, fica no mínimo. Alternativa: mistralai/mistral-large-4-0 (US$ 0,7 / 2,1)"
   },
+  "juizes_de_assinatura": [
+    {"id": "fable-5.2", "nome": "Claude Fable 5.2", "modelo_no_pi": "claude-bridge/claude-fable-5-2", "raciocinio": "high", "nota": "pela assinatura do dono, chamado pelo pi; não passa pelo OpenRouter e não gasta crédito de API"},
+    {"id": "gpt-6.3-astra", "nome": "GPT 6.3 Astra", "modelo_no_pi": "openai-codex/gpt-6.3-astra", "raciocinio": "medium", "nota": "pela assinatura do dono, chamado pelo pi; não passa pelo OpenRouter e não gasta crédito de API"}
+  ],
   "juizes_alternativos": [
     {
       "id": "mistral-large-2512",
