@@ -14,7 +14,7 @@
 | gemma-4-26b | texto | openverse_hoje | 24 | en | 0.53 | 0.79 | 1 | 28/30 (93%) |  | 17/20 (85%) |  | 57 | 24 | 6 en + 5 ru | – |
 | seed-2.0-mini | texto | openverse_hoje | 24 | en | 0.57 | 0.83 | 1 | 27/30 (90%) | 90% · 83% = 87% | 18/20 (90%) | 90% · 75% = 82% | 54 | 22 | 5 en + 6 ru | 30/50 (60%) |
 | gemini-2.5-flash-lite | texto | commons_p180:8 > openverse_hoje:24 | cadeia | não | 0.58 | 0.84 | 1 | 21/30 (70%) |  | 14/20 (70%) |  | 52 | 22 | 8 en + 7 ru | – |
-| qwen3.8-flash | schema_min | openverse_filtrado:8 > openverse_hoje:24 | cadeia | en, ru | 0.59 | 0.86 | 1 | 27/30 (90%) |  | 16/20 (80%) |  | 58 | 25 | 7 en + 4 ru | – |
+| qwen3.8-flash | schema_min | openverse_filtrado:8 > openverse_hoje:24 | cadeia | en | 0.59 | 0.86 | 1 | 27/30 (90%) | 90% · 83% = 87% | 16/20 (80%) | 80% · 75% = 78% | 58 | 25 | 7 en + 4 ru | 38/50 (76%) |
 | gemini-2.5-flash-lite | texto | openverse_filtrado:8 > openverse_hoje:24 | cadeia | não | 0.59 | 0.86 | 1 | 23/30 (77%) |  | 15/20 (75%) |  | 54 | 21 | 9 en + 5 ru | – |
 | seed-2.0-mini | schema_min | openverse_hoje | 24 | en | 0.38 | 0.90 | 2 | 27/30 (90%) |  | 17/20 (85%) |  | 56 | 22 | 5 en + 6 ru | – |
 | gemini-2.5-flash-lite | texto | openverse_hoje | 24 | en | 0.76 | 1.02 | 1 | 27/30 (90%) | 90% · 93% = 92% | 16/20 (80%) | 80% · 85% = 82% | 57 | 23 | 7 en + 4 ru | 24/50 (48%) |
@@ -51,7 +51,7 @@
 | qwen3.8-flash | schema_min | wikidata_p18 | 4 | não | 0.03 | 7.67 | 29 | 22/30 (73%) |  | 14/20 (70%) |  | 69 | 14 | 2 en + 1 ru | – |
 | gemini-2.5-flash-lite | texto | wikidata_p18 | 4 | não | 0.07 | 7.71 | 29 | 22/30 (73%) |  | 14/20 (70%) |  | 69 | 14 | 2 en + 1 ru | – |
 | sem-juiz | nenhum | openverse_filtrado | 24 | não | 0.00 | 9.75 | 37 | 19/30 (63%) |  | 10/20 (50%) |  | 48 | 6 | 2 en + 2 ru | – |
-| qwen3.8-flash | schema_min | openverse_filtrado | 8 | não | 0.06 | 9.80 | 37 | 21/30 (70%) |  | 11/20 (55%) |  | 62 | 7 | 2 en + 1 ru | – |
+| qwen3.8-flash | schema_min | openverse_filtrado | 8 | não | 0.06 | 9.80 | 37 | 21/30 (70%) | 70% · 67% = 68% | 11/20 (55%) | 55% · 50% = 52% | 62 | 7 | 2 en + 1 ru | 47/50 (94%) |
 | gemini-2.5-flash-lite | texto | openverse_filtrado | 8 | não | 0.07 | 9.81 | 37 | 20/30 (67%) |  | 11/20 (55%) |  | 60 | 7 | 3 en + 1 ru | – |
 | qwen3.8-flash | texto | openverse_hoje | 24 | não | 0.91 | 10.13 | 35 | 23/30 (77%) |  | 11/20 (55%) |  | 56 | 7 | 2 en + 2 ru | – |
 | gpt-4.1-nano | schema_graus | openverse_hoje | 24 | não | 1.09 | 11.63 | 40 | 22/30 (73%) |  | 12/20 (60%) |  | 65 | 6 | 1 en + 0 ru | – |

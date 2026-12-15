@@ -175,23 +175,36 @@ def resumir(nome, reps, cartoes, hoje_rep0, pedidos_do_forte):
             "votos_do_forte": votos, "forte": forte}
 
 
-def cadeia(juiz, formato, passos, combos, cartoes, hoje_rep0, pedidos_do_forte):
-    """Busca em ordem: a primeira (fonte, fotos) em que o juiz fica com uma foto ganha; o custo soma os juízes chamados."""
-    chaves = ["%s|%s|%s|%d" % (juiz, formato, fonte, n) for fonte, n in passos]
-    if any(k not in combos or 0 not in combos[k] for k in chaves):
-        return None
-    reps = {0: {}}
+def _cadeia_numa_rep(chaves, combos, numero, cartoes):
+    """{cartao: registro} da cadeia numa repetição, ou None se falta algum passo de algum Cartão."""
+    rep = {}
     for c in cartoes:
         usd, escolhido = 0.0, None
         for chave in chaves:
-            r = combos[chave][0].get(c["id"])
+            r = combos[chave][numero].get(c["id"])
             if r is None:
                 return None
             usd += r.get("usd", 0.0)
             if _final(c, r):
                 escolhido = r
                 break
-        reps[0][c["id"]] = dict(escolhido or {"valido": True, "serve": False, "seg": 0}, usd=usd, rep=0, cartao=c["id"])
+        rep[c["id"]] = dict(escolhido or {"valido": True, "serve": False, "seg": 0}, usd=usd, rep=numero, cartao=c["id"])
+    return rep
+
+
+def cadeia(juiz, formato, passos, combos, cartoes, hoje_rep0, pedidos_do_forte):
+    """Busca em ordem: a primeira (fonte, fotos) em que o juiz fica com uma foto ganha; o custo soma os juízes chamados."""
+    chaves = ["%s|%s|%s|%d" % (juiz, formato, fonte, n) for fonte, n in passos]
+    if any(k not in combos or 0 not in combos[k] for k in chaves):
+        return None
+    # cada repetição que todos os passos têm, completa (a repetição 0 sempre)
+    reps = {}
+    for numero in sorted(set.intersection(*(set(combos[k]) for k in chaves))):
+        rep = _cadeia_numa_rep(chaves, combos, numero, cartoes)
+        if rep is None and numero == 0:
+            return None
+        if rep is not None:
+            reps[numero] = rep
     nome = "%s|%s|%s|0" % (juiz, formato, " > ".join("%s:%d" % passo for passo in passos))
     combo = resumir(nome, reps, cartoes, hoje_rep0, pedidos_do_forte)
     combo["cadeia"] = chaves

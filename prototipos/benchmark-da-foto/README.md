@@ -4,7 +4,7 @@ Protótipo descartável do mapa #1035. Fica só na branch `prototype/benchmark-d
 
 Segue a régua da #1041 e o conjunto de teste congelado v2 (branch `research/custo-medido`, #1036).
 
-**A rodada paga rodou de verdade (2026-12-15), pelo OpenRouter, com o custo devolvido em cada resposta (`usage.cost`).** Gasto do benchmark, ensaios incluídos: US$ 3,64 (R$ 20,76), abaixo do ponto de parada de US$ 4. Nada no fal nem na OpenAI.
+**A rodada paga rodou de verdade (2026-12-15), pelo OpenRouter, com o custo devolvido em cada resposta (`usage.cost`).** Gasto do benchmark, ensaios incluídos: US$ 3,65 (R$ 20,85), abaixo do ponto de parada de US$ 4. Nada no fal nem na OpenAI.
 
 ## Abrir
 
@@ -25,8 +25,8 @@ A página mostra um par de fotos por vez para o mesmo Cartão: a que o pipeline 
   - `schema_min`: saída estruturada estrita, só a escolha numa lista fechada de índices ou "nenhuma";
   - `schema_graus`: saída estruturada, um grau fechado por foto (ótima, boa, fraca, inútil) e a escolha.
 - **Buscas:** Openverse como hoje (até 24, 8 ou 4 fotos), Openverse filtrado pelas etiquetas, Commons (P180) e Wikidata (P18), e quatro cascatas (por exemplo "Wikidata, senão Commons, senão Openverse"), montadas na análise a partir das rodadas de cada busca, com o custo somado.
-- **Repetições:** a mesma pergunta com as fotos em outra ordem (semente fixa) no juiz de hoje e nas sete combinações baratas que pareciam boas na primeira rodada. 2.556 julgamentos pagos nos 50 Cartões.
-- **Juiz forte** (`forte.py`, `x-ai/grok-4.7`, outra família): um pedido por Cartão, às cegas, com todas as fotos que alguma combinação escolheu (a de hoje sempre junto); devolve nota de 0 a 100 e erro grave por foto. 85 pedidos, 487 notas. Mais 10 Cartões julgados de novo, em outra ordem, para medir o quanto o próprio forte varia.
+- **Repetições:** a mesma pergunta com as fotos em outra ordem (semente fixa) no juiz de hoje, nas sete combinações baratas que pareciam boas na primeira rodada e na cascata mais barata que passou nela. 2.389 julgamentos pagos nos 50 Cartões.
+- **Juiz forte** (`forte.py`, `x-ai/grok-4.7`, outra família): um pedido por Cartão, às cegas, com todas as fotos que alguma combinação escolheu (a de hoje sempre junto); devolve nota de 0 a 100 e erro grave por foto. 87 pedidos, 411 notas. Mais 10 Cartões julgados de novo, em outra ordem (80 notas), para medir o quanto o próprio forte varia.
 
 ## Como a régua (#1041) foi aplicada
 

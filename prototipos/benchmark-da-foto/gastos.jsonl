@@ -2629,3 +2629,18 @@
 {"em": 1797303889, "etiqueta": "forte ru-13 rep 1", "modelo": "x-ai/grok-4.7", "usd": 0.014998, "tokens": {"entrada": 4493, "saida": 1322}}
 {"em": 1797303894, "etiqueta": "forte en-17 rep 1", "modelo": "x-ai/grok-4.7", "usd": 0.016288, "tokens": {"entrada": 4136, "saida": 1624}}
 {"em": 1797303894, "etiqueta": "forte ru-03 rep 1", "modelo": "x-ai/grok-4.7", "usd": 0.022068, "tokens": {"entrada": 6093, "saida": 1935}}
+{"em":1797304680,"etiqueta":"juiz qwen3.8-flash|schema_min|openverse_filtrado|8|1|en-02","modelo":"qwen/qwen3.8-flash","usd":0.00041823,"tokens":{"entrada":2760,"saida":9}}
+{"em":1797304680,"etiqueta":"juiz qwen3.8-flash|schema_min|openverse_filtrado|8|1|en-06","modelo":"qwen/qwen3.8-flash","usd":0.000143626,"tokens":{"entrada":1158,"saida":9}}
+{"em":1797304680,"etiqueta":"juiz qwen3.8-flash|schema_min|openverse_filtrado|8|1|en-08","modelo":"qwen/qwen3.8-flash","usd":0.000194476,"tokens":{"entrada":1497,"saida":9}}
+{"em":1797304680,"etiqueta":"juiz qwen3.8-flash|schema_min|openverse_filtrado|8|1|en-14","modelo":"qwen/qwen3.8-flash","usd":0.000102872,"tokens":{"entrada":1115,"saida":9}}
+{"em":1797304682,"etiqueta":"juiz qwen3.8-flash|schema_min|openverse_filtrado|8|1|en-16","modelo":"qwen/qwen3.8-flash","usd":6.4622e-05,"tokens":{"entrada":860,"saida":9}}
+{"em":1797304683,"etiqueta":"juiz qwen3.8-flash|schema_min|openverse_filtrado|8|1|en-26","modelo":"qwen/qwen3.8-flash","usd":0.00020778,"tokens":{"entrada":1357,"saida":9}}
+{"em":1797304684,"etiqueta":"juiz qwen3.8-flash|schema_min|openverse_filtrado|8|1|en-18","modelo":"qwen/qwen3.8-flash","usd":0.000489722,"tokens":{"entrada":3694,"saida":9}}
+{"em":1797304685,"etiqueta":"juiz qwen3.8-flash|schema_min|openverse_filtrado|8|1|en-03","modelo":"qwen/qwen3.8-flash","usd":0.000397726,"tokens":{"entrada":2852,"saida":9}}
+{"em":1797304685,"etiqueta":"juiz qwen3.8-flash|schema_min|openverse_filtrado|8|1|ru-01","modelo":"qwen/qwen3.8-flash","usd":0.000160172,"tokens":{"entrada":1497,"saida":9}}
+{"em":1797304685,"etiqueta":"juiz qwen3.8-flash|schema_min|openverse_filtrado|8|1|en-09","modelo":"qwen/qwen3.8-flash","usd":0.000383072,"tokens":{"entrada":2983,"saida":9}}
+{"em":1797304686,"etiqueta":"juiz qwen3.8-flash|schema_min|openverse_filtrado|8|1|ru-03","modelo":"qwen/qwen3.8-flash","usd":5.9072e-05,"tokens":{"entrada":823,"saida":9}}
+{"em":1797304688,"etiqueta":"juiz qwen3.8-flash|schema_min|openverse_filtrado|8|1|en-27","modelo":"qwen/qwen3.8-flash","usd":0.000162526,"tokens":{"entrada":1284,"saida":9}}
+{"em":1797304688,"etiqueta":"juiz qwen3.8-flash|schema_min|openverse_filtrado|8|1|ru-17","modelo":"qwen/qwen3.8-flash","usd":6.0722e-05,"tokens":{"entrada":834,"saida":9}}
+{"em":1797304717,"etiqueta":"forte en-26 rep 0","modelo":"x-ai/grok-4.7","usd":0.005486,"tokens":{"entrada":2269,"saida":446}}
+{"em":1797304724,"etiqueta":"forte ru-01 rep 0","modelo":"x-ai/grok-4.7","usd":0.007776,"tokens":{"entrada":2292,"saida":820}}
