@@ -1,9 +1,13 @@
 import json
+import math
 import re
 
 import bancada as mesa
+import rodada as passos
 from rede import ErroDaRede
-from rodada import TetoAtingido
+
+PERGUNTAS_POR_PAR = 2
+Z_95 = 1.96
 
 LIMITE_PARA_PASSAR = 0.8
 LADOS = ("esquerdo", "direito")
@@ -19,8 +23,9 @@ def so_o_que_se_estuda(texto):
     return re.sub(r"\n{3,}", "\n\n", "\n".join(linhas)).strip()
 
 
-def lado_do_candidato(config, frase):
-    return LADOS[int(mesa.sorte("lado", config, frase["id"]) < 0.5)]
+def lado_do_candidato(config, frase, tirada):
+    semente = ("lado", config, frase["id"]) if tirada == 1 else ("lado", config, frase["id"], tirada)
+    return LADOS[int(mesa.sorte(*semente) < 0.5)]
 
 
 def mensagem_do_juiz(frase, esquerdo, direito):
@@ -55,8 +60,12 @@ def resultado_do_voto(voto, lado):
     return "ganhou" if voto["melhor"] == lado else "perdeu"
 
 
+def comum_do_par(par, pago_usd):
+    return {"frase": par["frase"]["id"], "idioma": par["frase"]["idioma"], "config": par["config"], "tirada": par["tirada"], "lado": par["lado"], "pago_usd": pago_usd}
+
+
 def veredito(par, voto, pago_usd):
-    comum = {"frase": par["frase"]["id"], "idioma": par["frase"]["idioma"], "config": par["config"], "lado": par["lado"], "pago_usd": pago_usd}
+    comum = comum_do_par(par, pago_usd)
     if not voto_valido(voto):
         return {**comum, "resultado": "sem_veredito", "erro": None, "erro_da_base": None, "trecho": "", "motivo": ""}
     outro = LADOS[1 - LADOS.index(par["lado"])]
@@ -72,7 +81,81 @@ def veredito(par, voto, pago_usd):
 
 
 def sem_chamar(par, resultado):
-    return {"frase": par["frase"]["id"], "idioma": par["frase"]["idioma"], "config": par["config"], "lado": par["lado"], "pago_usd": 0.0, "resultado": resultado, "erro": None, "erro_da_base": None, "trecho": "", "motivo": ""}
+    return {**comum_do_par(par, 0.0), "resultado": resultado, "erro": None, "erro_da_base": None, "trecho": "", "motivo": ""}
+
+
+def outro_lado(lado):
+    return LADOS[1 - LADOS.index(lado)]
+
+
+def pedido_do_juiz(rodada, par, lado, de_novo):
+    esquerdo, direito = (par["do_candidato"], par["da_base"]) if lado == "esquerdo" else (par["da_base"], par["do_candidato"])
+    mensagem = mensagem_do_juiz(par["frase"], esquerdo, direito)
+    return {"tipo": "juiz", "instrucao": rodada.bancada["rubrica"], "mensagem": mensagem, "temperature": 0, "json": True, "frase": par["frase"], "config": par["config"], "tirada": par["tirada"], "de_novo": de_novo, "lado_do_candidato": lado}
+
+
+def perguntar(rodada, par, lado):
+    pago, voto = 0.0, None
+    for de_novo in range(PERGUNTAS_POR_PAR):
+        try:
+            uso = rodada.chamar(rodada.bancada["juiz"], pedido_do_juiz(rodada, par, lado, de_novo))
+        except ErroDaRede:
+            return {**veredito({**par, "lado": lado}, None, round(pago, 6)), "perguntas": de_novo}
+        pago += uso["pago_usd"]
+        voto = objeto_da_resposta(uso["texto"])
+        if voto_valido(voto):
+            break
+    return {**veredito({**par, "lado": lado}, voto, round(pago, 6)), "perguntas": de_novo + 1}
+
+
+PONTOS = {"ganhou": 1, "empatou": 0, "perdeu": -1}
+PELO_SINAL_DA_SOMA = {1: "ganhou", 0: "empatou", -1: "perdeu"}
+CAMPOS_DE_UM_LADO = ("lado", "resultado", "voto", "erro", "erro_da_base", "trecho", "motivo")
+
+
+def visto_nos_dois_lados(primeiro, segundo, campo):
+    return primeiro[campo] if primeiro[campo] == segundo[campo] else None
+
+
+def resultado_dos_dois_lados(vistos, erro_confirmado):
+    if erro_confirmado:
+        return "perdeu"
+    soma = sum(PONTOS[visto["resultado"]] for visto in vistos)
+    return PELO_SINAL_DA_SOMA[(soma > 0) - (soma < 0)]
+
+
+def lado_que_explica(vistos):
+    return next((visto for visto in vistos if visto["erro"] or visto["erro_da_base"]), vistos[0])
+
+
+def erros_de_um_lado_so(vistos, confirmado):
+    return [visto["erro"] for visto in vistos if visto["erro"] and visto["erro"] != confirmado]
+
+
+def contas_dos_dois_lados(primeiro, segundo):
+    return {
+        "lados": [{campo: visto.get(campo) for campo in CAMPOS_DE_UM_LADO} for visto in (primeiro, segundo)],
+        "pago_usd": round(primeiro["pago_usd"] + segundo["pago_usd"], 6),
+        "perguntas": primeiro["perguntas"] + segundo["perguntas"],
+    }
+
+
+def juntar_os_lados(primeiro, segundo):
+    vistos = [visto for visto in (primeiro, segundo) if visto["resultado"] in PONTOS]
+    comum = contas_dos_dois_lados(primeiro, segundo)
+    if len(vistos) < 2:
+        return {**(vistos[0] if vistos else primeiro), **comum, "um_lado_so": True}
+    confirmado = visto_nos_dois_lados(primeiro, segundo, "erro")
+    explica = lado_que_explica(vistos)
+    return {
+        **primeiro, **comum,
+        "resultado": resultado_dos_dois_lados(vistos, confirmado),
+        "erro": confirmado,
+        "erro_da_base": visto_nos_dois_lados(primeiro, segundo, "erro_da_base"),
+        "erro_em_um_lado": erros_de_um_lado_so(vistos, confirmado),
+        "trecho": explica["trecho"],
+        "motivo": explica["motivo"],
+    }
 
 
 def julgar_um(rodada, par):
@@ -80,69 +163,100 @@ def julgar_um(rodada, par):
         return sem_chamar(par, "sem_base")
     if par["do_candidato"] is None:
         return sem_chamar(par, "sem_cartao")
-    esquerdo, direito = (par["do_candidato"], par["da_base"]) if par["lado"] == "esquerdo" else (par["da_base"], par["do_candidato"])
-    pedido = {"tipo": "juiz", "instrucao": rodada.bancada["rubrica"], "mensagem": mensagem_do_juiz(par["frase"], esquerdo, direito), "temperature": 0, "frase": par["frase"], "config": par["config"], "lado_do_candidato": par["lado"]}
-    try:
-        uso = rodada.chamar(rodada.bancada["juiz"], pedido)
-    except ErroDaRede:
-        return sem_chamar(par, "sem_veredito")
-    return veredito(par, objeto_da_resposta(uso["texto"]), uso["pago_usd"])
+    primeiro = perguntar(rodada, par, par["lado"])
+    if not rodada.bancada.get("dois_lados"):
+        return primeiro
+    return juntar_os_lados(primeiro, perguntar(rodada, par, outro_lado(par["lado"])))
 
 
 def textos_aceitos(cartoes):
-    return {(cartao["config"], cartao["frase"]): cartao["texto"] for cartao in cartoes if cartao["tirada"] == 1 and not cartao["falha"]}
+    return {(cartao["config"], cartao["frase"], cartao["tirada"]): cartao["texto"] for cartao in cartoes if not cartao["falha"]}
+
+
+def par_do_juiz(config, frase, tirada, textos_do_par):
+    do_candidato, da_base = textos_do_par
+    return {"config": config, "frase": frase, "tirada": tirada, "lado": lado_do_candidato(config, frase, tirada), "do_candidato": do_candidato, "da_base": da_base}
+
+
+def pares_de_controle(bancada, aceitos, escritos):
+    base, tirada = mesa.chave_da_base(bancada), mesa.TIRADA_DO_CONTROLE
+    return [
+        par_do_juiz(mesa.CONTROLE, frase, tirada, (aceitos.get((base, frase["id"], tirada)), aceitos.get((base, frase["id"], 1))))
+        for frase in bancada["frases"]
+        if (base, frase["id"], tirada) in escritos and mesa.controle_no_escopo(bancada, frase)
+    ]
 
 
 def pares_do_juiz(bancada, cartoes):
     aceitos = textos_aceitos(cartoes)
     base = mesa.chave_da_base(bancada)
-    escritos = {(cartao["config"], cartao["frase"]) for cartao in cartoes if cartao["tirada"] == 1}
-    pares = []
-    for modelo, nome in mesa.configuracoes(bancada):
-        config = mesa.chave_da_configuracao(modelo, nome)
-        pares += [
-            {"config": config, "frase": frase, "lado": lado_do_candidato(config, frase), "do_candidato": aceitos.get((config, frase["id"])), "da_base": aceitos.get((base, frase["id"]))}
-            for frase in bancada["frases"]
-            if config != base and (config, frase["id"]) in escritos
-        ]
-    return pares
+    escritos = {(cartao["config"], cartao["frase"], cartao["tirada"]) for cartao in cartoes}
+    frase_de = {frase["id"]: frase for frase in bancada["frases"]}
+    candidatos = sorted((config, frase, tirada) for config, frase, tirada in escritos if config != base and mesa.no_escopo(bancada, config, frase_de[frase]))
+    pares = [par_do_juiz(config, frase_de[frase], tirada, (aceitos.get((config, frase, tirada)), aceitos.get((base, frase, tirada)))) for config, frase, tirada in candidatos]
+    return pares + pares_de_controle(bancada, aceitos, escritos)
 
 
 def julgar(rodada, cartoes, avisar):
-    vereditos = []
-    for par in pares_do_juiz(rodada.bancada, cartoes):
-        try:
-            vereditos.append(julgar_um(rodada, par))
-        except TetoAtingido as parada:
-            avisar(str(parada))
-            break
-        avisar(None)
-    return vereditos
+    grupos = passos.em_grupos(pares_do_juiz(rodada.bancada, cartoes), lambda par: (par["config"], par["tirada"]))
+    return passos.fazer_em_paralelo(rodada, grupos, julgar_um, avisar)
 
 
 def placar_vazio():
-    return {"pares": 0, "ganhou": 0, "empatou": 0, "perdeu": 0, "sem_cartao": 0, "sem_base": 0, "sem_veredito": 0, "erros_de_idioma": [], "erros_de_sentido": []}
+    return {"pares": 0, "ganhou": 0, "empatou": 0, "perdeu": 0, "sem_cartao": 0, "sem_base": 0, "sem_veredito": 0, "erros_de_idioma": [], "erros_de_sentido": [], "erros_da_base": [], "por_tirada": {}}
 
 
 def somar_ao_placar(placar, visto):
     placar[visto["resultado"]] += 1
-    placar["pares"] += int(visto["resultado"] not in NAO_CONTA)
+    conta = visto["resultado"] not in NAO_CONTA
+    placar["pares"] += int(conta)
+    tirada = placar["por_tirada"].setdefault(str(visto["tirada"]), {"pares": 0, "nao_perdeu": 0})
+    tirada["pares"] += int(conta)
+    tirada["nao_perdeu"] += int(visto["resultado"] in ("ganhou", "empatou"))
     if visto["erro"]:
-        placar["erros_de_" + visto["erro"]].append(visto["frase"])
+        placar["erros_de_" + visto["erro"]].append({"frase": visto["frase"], "tirada": visto["tirada"], "trecho": visto["trecho"], "motivo": visto["motivo"]})
+    if visto.get("erro_da_base"):
+        placar["erros_da_base"].append({"frase": visto["frase"], "tirada": visto["tirada"], "erro": visto["erro_da_base"], "trecho": visto["trecho"], "motivo": visto["motivo"]})
 
 
-def fechar_o_placar(placar, frases_do_idioma):
+def intervalo_de_wilson(acertos, total):
+    if not total:
+        return None
+    parte = acertos / total
+    meio = Z_95 ** 2 / (2 * total)
+    centro = (parte + meio) / (1 + Z_95 ** 2 / total)
+    folga = Z_95 * math.sqrt(parte * (1 - parte) / total + Z_95 ** 2 / (4 * total ** 2)) / (1 + Z_95 ** 2 / total)
+    return [round(max(0.0, centro - folga), 4), round(min(1.0, centro + folga), 4)]
+
+
+def fechar_o_placar(placar, esperados):
     nao_perdeu = placar["ganhou"] + placar["empatou"]
     placar["nao_perdeu"] = round(nao_perdeu / placar["pares"], 4) if placar["pares"] else None
-    placar["completo"] = placar["pares"] + placar["sem_base"] == frases_do_idioma
+    placar["intervalo"] = intervalo_de_wilson(nao_perdeu, placar["pares"])
+    placar["tiradas"] = len(placar["por_tirada"])
+    placar["completo"] = placar["pares"] + placar["sem_base"] == esperados
     acima_do_limite = placar["nao_perdeu"] is not None and placar["nao_perdeu"] >= LIMITE_PARA_PASSAR
     placar["passou"] = acima_do_limite and not placar["erros_de_idioma"] and placar["completo"]
+    placar["fora_do_alcance"] = bool(placar["intervalo"]) and placar["intervalo"][1] < LIMITE_PARA_PASSAR
     return placar
 
 
-def placares(bancada, vereditos):
+def esperados_por_placar(bancada, cartoes):
+    base = mesa.chave_da_base(bancada)
+    esperados = {}
+    frase_de = {frase["id"]: frase for frase in bancada["frases"]}
+    for cartao in cartoes:
+        config = mesa.CONTROLE if cartao["config"] == base and cartao["tirada"] == mesa.TIRADA_DO_CONTROLE else cartao["config"]
+        frase = frase_de[cartao["frase"]]
+        no_escopo = mesa.controle_no_escopo(bancada, frase) if config == mesa.CONTROLE else mesa.no_escopo(bancada, config, frase)
+        if config != base and no_escopo:
+            esperados[(config, cartao["idioma"])] = esperados.get((config, cartao["idioma"]), 0) + 1
+    return esperados
+
+
+def placares(bancada, vereditos, cartoes):
     abertos = {}
     for visto in vereditos:
         somar_ao_placar(abertos.setdefault((visto["config"], visto["idioma"]), placar_vazio()), visto)
-    quantas = {idioma: len(mesa.frases_de(bancada, idioma)) for idioma in mesa.IDIOMAS}
-    return {chave: fechar_o_placar(placar, quantas[chave[1]]) for chave, placar in abertos.items()}
+    esperados = esperados_por_placar(bancada, cartoes)
+    return {chave: fechar_o_placar(placar, esperados.get(chave, 0)) for chave, placar in abertos.items()}

@@ -81,12 +81,25 @@ def previsto_dos_cartoes(bancada, tokens):
     return total * FOLGA_DAS_REPETICOES
 
 
+def uso_suposto_do_juiz(juiz, tokens):
+    medido = juiz.get("medido_por_par")
+    if medido:
+        return {"entrada": medido["entrada"], "do_cache": medido["do_cache"], "escrita": 0, "saida": medido["saida"]}
+    saida_media = statistics.mean(SAIDA_SUPOSTA[idioma]["hoje"] for idioma in SAIDA_SUPOSTA)
+    return {"entrada": tokens["rubrica_do_juiz"] + 2 * saida_media + 80, "do_cache": 0, "escrita": 0, "saida": SAIDA_SUPOSTA_DO_JUIZ}
+
+
+def pares_previstos(bancada):
+    candidatos = [mesa.chave_da_configuracao(modelo, nome) for modelo, nome in mesa.configuracoes(bancada) if mesa.chave_da_configuracao(modelo, nome) != mesa.chave_da_base(bancada)]
+    pares = sum(mesa.no_escopo(bancada, config, frase) for config in candidatos for frase in bancada["frases"])
+    controle = sum(mesa.controle_no_escopo(bancada, frase) for frase in bancada["frases"]) if bancada["controle"] else 0
+    return (pares + controle) * (2 if bancada["dois_lados"] else 1)
+
+
 def previsto_do_juiz(bancada, tokens):
     juiz = bancada["juiz"]
-    pares = (len(mesa.configuracoes(bancada)) - 1) * len(bancada["frases"])
-    saida_media = statistics.mean(SAIDA_SUPOSTA[idioma]["hoje"] for idioma in SAIDA_SUPOSTA)
-    entrada = tokens["rubrica_do_juiz"] + 2 * saida_media + 80
-    um_par = custo_do_uso(juiz, {"entrada": entrada, "do_cache": 0, "escrita": 0, "saida": SAIDA_SUPOSTA_DO_JUIZ})
+    pares = pares_previstos(bancada)
+    um_par = custo_do_uso(juiz, uso_suposto_do_juiz(juiz, tokens))
     return {"pares": pares, "usd": pares * um_par}
 
 

@@ -2,6 +2,7 @@
 import argparse
 import json
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -26,7 +27,40 @@ def argumentos():
     leitor.add_argument("--teto-usd", type=float, default=TETO_DESTA_RODADA_USD, help="teto desta rodada (Cartões e juiz forte); nunca passa do que sobra do TETO_USD")
     leitor.add_argument("--frases", type=int, default=0, help="só as primeiras N Frases de cada Idioma (ensaio barato)")
     leitor.add_argument("--sem-juiz", action="store_true", help="escreve os Cartões e não chama o juiz forte")
+    leitor.add_argument("--repetir", default="", help="configurações que ganham mais tiradas, separadas por vírgula: modelo|instrução@idioma (sem @idioma, os dois Idiomas)")
+    leitor.add_argument("--tiradas", type=int, default=3, help="quantas tiradas ao todo nas configurações de --repetir (a base ganha as mesmas)")
+    leitor.add_argument("--paralelo", type=int, default=8, help="quantas configurações correm ao mesmo tempo")
+    leitor.add_argument("--juiz", default=None, help="id do juiz em modelos.json (juiz_forte ou juizes_alternativos); sem ele, o juiz_forte")
+    leitor.add_argument("--dois-lados", action="store_true", help="pergunta ao juiz cada par duas vezes, com os lados trocados, e só conta o erro que ele acha nas duas")
+    leitor.add_argument("--fase-1", action="store_true", help="o juiz e o controle só olham as Frases da fase 1 (por Idioma: 4 concretas, 3 abstratas e 3 expressões); os Cartões saem para todas")
+    leitor.add_argument("--todas-as-frases", default="", help="com --fase-1, configurações que o juiz olha em todas as Frases: modelo|instrução@idioma, separadas por vírgula")
+    leitor.add_argument("--sem-controle", action="store_true", help="não escreve a segunda tirada do gpt-4o de hoje, que o controle compara com a primeira")
+    leitor.add_argument("--so-da-guarda", action="store_true", help="com --ligar, só usa o que já está em cache/ e não chama a rede (não gasta nada)")
     return leitor.parse_args()
+
+
+def repeticoes(pedido):
+    pedidas = {}
+    for item in filter(None, (parte.strip() for parte in pedido.repetir.split(","))):
+        config, _, idioma = item.partition("@")
+        for um in [idioma] if idioma else mesa.IDIOMAS:
+            pedidas[(config, um)] = pedido.tiradas
+    return pedidas
+
+
+def escopo(pedido, bancada):
+    todas = set()
+    for item in filter(None, (parte.strip() for parte in pedido.todas_as_frases.split(","))):
+        config, _, idioma = item.partition("@")
+        todas |= {(config, um) for um in ([idioma] if idioma else mesa.IDIOMAS)}
+    return {"frases": mesa.frases_da_fase_1(bancada) if pedido.fase_1 else None, "todas": todas}
+
+
+def conferir_as_repeticoes(bancada):
+    conhecidas = {mesa.chave_da_configuracao(modelo, nome) for modelo, nome in mesa.configuracoes(bancada)}
+    estranhas = sorted({config for config, idioma in bancada["repetir"] if config not in conhecidas or idioma not in mesa.IDIOMAS})
+    if estranhas:
+        sys.exit(f"--repetir com configuração desconhecida: {', '.join(estranhas)}")
 
 
 def so_as_primeiras(bancada, quantas):
@@ -46,6 +80,7 @@ def ligar(bancada, pedido):
     if motivo:
         sys.exit(motivo)
     servico = rede.OpenRouter(bancada["tabela"], quem["chave"])
+    servico.so_da_guarda = pedido.so_da_guarda
     antes = servico.gasto_da_chave()
     teto = teto_que_vale(pedido, quem, antes)
     if teto <= 0:
@@ -62,14 +97,17 @@ class Andamento:
         self.caixa = caixa
         self.feitos = 0
         self.parou = None
+        self.trava = threading.Lock()
 
     def avisar(self, recado):
-        self.feitos += 1
-        if recado:
-            self.parou = recado
-            sys.stderr.write(recado + "\n")
-        elif self.feitos % A_CADA == 0:
-            sys.stderr.write(f"  {self.feitos} feitos, US$ {self.caixa.gasto:.4f}\n")
+        with self.trava:
+            if recado:
+                self.parou = recado
+                sys.stderr.write(recado + "\n")
+                return
+            self.feitos += 1
+            if self.feitos % A_CADA == 0:
+                sys.stderr.write(f"  {self.feitos} feitos, US$ {self.caixa.gasto:.4f} (novos {self.caixa.novo:.4f})\n")
 
 
 def gasto_da_rodada(rodada, nos_cartoes, parou):
@@ -89,13 +127,13 @@ def gasto_da_rodada(rodada, nos_cartoes, parou):
 def medir(bancada, servico, caixa, pedido):
     contar, como = mesa.contador()
     tokens = {**custo.medir_os_tokens(bancada, contar), "como_contou": como}
-    rodada = passos.Rodada(bancada, servico.pedir, caixa)
+    rodada = passos.Rodada(bancada, servico.pedir, caixa, pedido.paralelo)
     andamento = Andamento(caixa)
     cartoes = passos.escrever_os_cartoes(rodada, andamento.avisar)
     nos_cartoes = caixa.gasto
     pula_o_juiz = pedido.sem_juiz or bool(andamento.parou)
     vereditos = [] if pula_o_juiz else juiz.julgar(rodada, cartoes, andamento.avisar)
-    medicoes = {"tokens": tokens, "cartoes": cartoes, "vereditos": vereditos, "placares": juiz.placares(bancada, vereditos)}
+    medicoes = {"tokens": tokens, "cartoes": cartoes, "vereditos": vereditos, "placares": juiz.placares(bancada, vereditos, cartoes)}
     return medicoes, gasto_da_rodada(rodada, nos_cartoes, andamento.parou)
 
 
@@ -120,19 +158,28 @@ def em_dolar(valor):
     return "—" if valor is None else f"{valor * 100:.4f}"
 
 
+def juizo_do_placar(placar):
+    if not placar or placar.get("nao_perdeu") is None:
+        return "—"
+    baixo, alto = placar["intervalo"]
+    tiradas = "/".join(f"{tirada['nao_perdeu'] / max(1, tirada['pares']):.0%}" for _, tirada in sorted(placar["por_tirada"].items()))
+    estado = "passou" if placar["passou"] else ("INCOMPLETO" if not placar["completo"] else "cortado")
+    return f"{placar['nao_perdeu']:.0%} [{baixo:.0%}–{alto:.0%}] {placar['pares']} pares, tiradas {tiradas}, idioma {len(placar['erros_de_idioma'])}, sentido {len(placar['erros_de_sentido'])} {estado}"
+
+
 def linha_do_idioma(linha, idioma):
-    projecao, medido, placar = linha["projecao"][idioma], linha["medido"][idioma] or {}, linha["placar"][idioma] or {}
-    nao_perdeu = placar.get("nao_perdeu")
+    projecao, medido, placar = linha["projecao"][idioma], linha["medido"][idioma] or {}, linha["placar"][idioma]
     colunas = [em_dolar(projecao["sem_cache"]), em_dolar(projecao["com_cache"]), em_dolar(medido.get("pago_usd")), str(medido.get("recusadas_na_primeira", "—")), str(medido.get("sem_cartao", "—"))]
-    juizo = "—" if nao_perdeu is None else f"{nao_perdeu:.0%}" + (" passou" if placar["passou"] else " cortado")
-    return f"{linha['nome'][:24]:24} {linha['instrucao']:7}" + "".join(f"{coluna:>11}" for coluna in colunas) + f"  {juizo}"
+    return f"{linha['nome'][:24]:24} {linha['instrucao']:7}" + "".join(f"{coluna:>11}" for coluna in colunas) + f"  {juizo_do_placar(placar)}"
 
 
 def imprimir_o_idioma(resultado, idioma):
     sys.stdout.write(f"\n{NOME[idioma]} · US$ por 100 Cartões\n{'modelo':24} {'instr.':7}{'sem cache':>11}{'com cache':>11}{'medido':>11}{'recusou 1ª':>11}{'sem Cartão':>11}  juiz forte\n")
     for linha in resultado["configuracoes"]:
         sys.stdout.write(linha_do_idioma(linha, idioma) + "\n")
+    sys.stdout.write(f"Controle (gpt-4o contra ele mesmo, tirada 2 contra 1): {juizo_do_placar(resultado['controle'][idioma])}\n")
     sys.stdout.write(f"Finalistas, do mais barato ao mais caro: {', '.join(resultado['finalistas'][idioma]) or 'nenhum; fica ' + str(resultado['substituto'][idioma])}\n")
+    sys.stdout.write(f"Ainda no páreo, para repetir (as 3 mais baratas e as 2 mais baratas com a instrução de hoje): {','.join(chave + '@' + idioma for chave in resultado['a_repetir'][idioma]) or 'nenhuma'}\n")
 
 
 def imprimir(resultado):
@@ -152,7 +199,9 @@ def imprimir(resultado):
 
 def main():
     pedido = argumentos()
-    bancada = so_as_primeiras(mesa.montar(), pedido.frases)
+    bancada = {**so_as_primeiras(mesa.montar(pedido.juiz), pedido.frases), "repetir": repeticoes(pedido), "dois_lados": pedido.dois_lados, "controle": not pedido.sem_controle}
+    bancada["escopo"] = escopo(pedido, bancada)
+    conferir_as_repeticoes(bancada)
     contar, _ = mesa.contador()
     servico, caixa, antes = ligar(bancada, pedido) if pedido.ligar else simular(contar, pedido)
     inicio = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())

@@ -21,7 +21,7 @@
   }
 
   function ditoDoJuiz(cartao) {
-    const veredito = D.vereditos.find(visto => visto.config === cartao.config && visto.frase === cartao.frase);
+    const veredito = D.vereditos.find(visto => visto.config === cartao.config && visto.frase === cartao.frase && (visto.tirada ?? 1) === cartao.tirada);
     if (!veredito) return 'sem veredito';
     const erro = veredito.erro ? `, erro de ${veredito.erro}` : '';
     return `${DITO[veredito.resultado] ?? veredito.resultado}${erro}`;

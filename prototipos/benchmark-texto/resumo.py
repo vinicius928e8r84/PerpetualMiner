@@ -5,6 +5,8 @@ import bancada as mesa
 import custo
 
 FINALISTAS_COM_PARES = 3
+A_REPETIR_DO_IDIOMA = 3
+A_REPETIR_DE_HOJE = 2
 MEDIAS = ("pago_usd", "tabela_usd", "saida", "raciocinio", "segundos")
 
 
@@ -105,8 +107,9 @@ def pares_do_finalista(bancada, aceitos, config, idioma):
 
 def pares_de_controle(bancada, aceitos):
     base = mesa.chave_da_base(bancada)
-    origem = {"tipo": "controle", "config": base, "tirada": 2, "base": base}
-    frases = [frase for idioma in mesa.IDIOMAS for frase in com_os_dois_cartoes(bancada, aceitos, origem, idioma)]
+    origem = {"tipo": "controle", "config": base, "tirada": mesa.TIRADA_DO_CONTROLE, "base": base}
+    sorteadas = {frase["id"] for frase in mesa.frases_do_controle(bancada)}
+    frases = [frase for idioma in mesa.IDIOMAS for frase in com_os_dois_cartoes(bancada, aceitos, origem, idioma) if frase["id"] in sorteadas]
     return [par_do_dono(aceitos, origem, frase) for frase in frases]
 
 
@@ -131,6 +134,38 @@ def assinatura(conteudo):
     return hashlib.sha256(json.dumps(conteudo, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()[:16]
 
 
+def ainda_no_pareo(linha, idioma):
+    placar = linha["placar"][idioma]
+    return bool(placar) and not linha["base"] and placar["completo"] and not placar["fora_do_alcance"] and not placar["erros_de_idioma"]
+
+
+def a_repetir(linhas, idioma):
+    no_pareo = sorted((linha for linha in linhas if ainda_no_pareo(linha, idioma)), key=lambda linha: custo_no_idioma(linha, idioma))
+    de_hoje = [linha for linha in no_pareo if linha["instrucao"] == "hoje"]
+    escolhidas = no_pareo[:A_REPETIR_DO_IDIOMA] + de_hoje[:A_REPETIR_DE_HOJE]
+    return list(dict.fromkeys(linha["chave"] for linha in escolhidas))
+
+
+def melhores(linhas, idioma, por_idioma):
+    passaram = por_idioma[idioma]
+    de_hoje = [chave for chave in passaram if chave.endswith("|hoje")]
+    return {"qualquer_instrucao": passaram[0] if passaram else None, "instrucao_de_hoje": de_hoje[0] if de_hoje else None}
+
+
+def leitura_dos_idiomas(linhas, medicoes, por_idioma):
+    return {
+        "finalistas": por_idioma,
+        "melhores": {idioma: melhores(linhas, idioma, por_idioma) for idioma in mesa.IDIOMAS},
+        "controle": {idioma: medicoes["placares"].get((mesa.CONTROLE, idioma)) for idioma in mesa.IDIOMAS},
+        "a_repetir": {idioma: a_repetir(linhas, idioma) for idioma in mesa.IDIOMAS},
+        "substituto": {idioma: substituto(linhas, idioma) for idioma in mesa.IDIOMAS},
+    }
+
+
+def repetidas(bancada):
+    return sorted(f"{config}@{idioma}" for (config, idioma), tiradas in bancada["repetir"].items() if tiradas > 1)
+
+
 def montar(bancada, medicoes):
     linhas = [linha_da_configuracao(bancada, config, medicoes) for config in mesa.configuracoes(bancada)]
     por_idioma = {idioma: finalistas(linhas, idioma) for idioma in mesa.IDIOMAS}
@@ -141,8 +176,8 @@ def montar(bancada, medicoes):
         "cambio_brl_por_usd": bancada["cambio"],
         "juiz": {"nome": bancada["juiz"]["nome"], "modelo_na_api": bancada["juiz"]["modelo_na_api"], "nota": bancada["juiz"]["nota"]},
         "configuracoes": linhas,
-        "finalistas": por_idioma,
-        "substituto": {idioma: substituto(linhas, idioma) for idioma in mesa.IDIOMAS},
+        **leitura_dos_idiomas(linhas, medicoes, por_idioma),
+        "repetidas": repetidas(bancada),
         "frases": [frase_da_pagina(frase) for frase in bancada["frases"]],
         "cartoes": [cartao_da_pagina(cartao) for cartao in medicoes["cartoes"]],
         "vereditos": medicoes["vereditos"],

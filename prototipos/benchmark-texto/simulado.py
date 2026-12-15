@@ -74,7 +74,7 @@ def erro_sorteado(semente, lado):
 
 
 def texto_do_veredito(modelo, pedido):
-    semente = (pedido["config"], pedido["frase"]["id"])
+    semente = (pedido["config"], pedido["frase"]["id"], pedido.get("tirada", 1))
     tirada = mesa.sorte("voto", *semente)
     outro = "direito" if pedido["lado_do_candidato"] == "esquerdo" else "esquerdo"
     melhor = outro if tirada < CANDIDATO_PERDE else "iguais"
@@ -94,6 +94,9 @@ class Simulador:
     def pedir(self, modelo, pedido):
         texto = TEXTOS[pedido["tipo"]](modelo, pedido)
         entrada = self.contar(pedido["instrucao"]) + self.contar(pedido["mensagem"])
+        medido = modelo.get("medido_por_par") if pedido["tipo"] == "juiz" else None
+        if medido:
+            return {"texto": texto, "entrada": medido["entrada"], "do_cache": medido["do_cache"], "escrita": 0, "saida": medido["saida"], "raciocinio": medido["saida"] - self.contar(texto), "cobrado_usd": None, "fim": "stop", "provedor": "simulado", "segundos": 0.0}
         return {"texto": texto, "entrada": entrada, "do_cache": 0, "escrita": 0, "saida": self.contar(texto), "raciocinio": 0, "cobrado_usd": None, "fim": "stop", "provedor": "simulado", "segundos": 0.0}
 
     def gasto_da_chave(self):

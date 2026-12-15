@@ -144,7 +144,7 @@
   }
 
   function vereditoDoJuiz(par) {
-    return D.vereditos.find(visto => visto.config === par.config && visto.frase === par.frase);
+    return D.vereditos.find(visto => visto.config === par.config && visto.frase === par.frase && (visto.tirada ?? 1) === (par.tirada ?? 1));
   }
 
   function discordancias(pares) {

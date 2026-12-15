@@ -15,6 +15,9 @@ BASE = ("gpt-4o", "hoje")
 IDIOMAS = ("en", "ru")
 PARES_POR_IDIOMA = 10
 CONTROLES_POR_IDIOMA = 2
+TIRADA_DO_CONTROLE = 2
+CONTROLE = "controle"
+FASE_1 = {"concreto": 4, "abstrato": 3, "expressao": 3}
 INSTRUCOES = {
     "en": {"hoje": RAIZ / "engine" / "prompts" / "en_iniciante.txt", "enxuta": AQUI / "instrucoes" / "en_iniciante_enxuta.txt"},
     "ru": {"hoje": RAIZ / "engine" / "prompts" / "ru_iniciante.txt", "enxuta": AQUI / "instrucoes" / "ru_iniciante_enxuta.txt"},
@@ -84,16 +87,28 @@ def frase_pronta(frase):
     return {**frase, "job": job, "termo_enviado": job.keyword if regras["manda_o_termo"] else None, "mensagem": regras["mensagem"](job)}
 
 
-def montar():
+def juiz_escolhido(tabela, qual):
+    juizes = [tabela["juiz_forte"], *tabela.get("juizes_alternativos", [])]
+    achados = [juiz for juiz in juizes if qual in (None, juiz["id"])]
+    if not achados:
+        raise SystemExit(f"juiz desconhecido: {qual}; há {', '.join(juiz['id'] for juiz in juizes)}")
+    return achados[0]
+
+
+def montar(juiz=None):
     tabela = ler("modelos.json")
     return {
         "tabela": tabela,
         "modelos": tabela["modelos"],
-        "juiz": tabela["juiz_forte"],
+        "juiz": juiz_escolhido(tabela, juiz),
         "cambio": tabela["cambio_brl_por_usd"],
         "frases": [frase_pronta(frase) for frase in ler("frases.json")["frases"]],
         "instrucoes": {idioma: {nome: caminho.read_text(encoding="utf-8").strip() for nome, caminho in pares.items()} for idioma, pares in INSTRUCOES.items()},
         "rubrica": (AQUI / "instrucoes" / "juiz_forte.txt").read_text(encoding="utf-8").strip(),
+        "repetir": {},
+        "dois_lados": False,
+        "controle": True,
+        "escopo": {"frases": None, "todas": set()},
     }
 
 
@@ -113,6 +128,11 @@ def chave_da_base(bancada):
     return chave_da_configuracao(modelo_base(bancada), BASE[1])
 
 
+def tiradas_da_base(bancada, idioma):
+    repetidas = [tiradas for (_, do_idioma), tiradas in bancada["repetir"].items() if do_idioma == idioma]
+    return max([TIRADA_DO_CONTROLE if bancada["controle"] else 1, *repetidas])
+
+
 def sorte(*partes):
     marca = hashlib.sha256(json.dumps(partes, ensure_ascii=False).encode("utf-8")).hexdigest()
     return int(marca[:12], 16) / 16 ** 12
@@ -129,6 +149,24 @@ def sorteadas(frases, quantas, semente):
 
 def frases_de(bancada, idioma):
     return [frase for frase in bancada["frases"] if frase["idioma"] == idioma]
+
+
+def frases_da_fase_1(bancada):
+    escolhidas = []
+    for idioma in IDIOMAS:
+        for classe, quantas in FASE_1.items():
+            escolhidas += [frase["id"] for frase in frases_de(bancada, idioma) if frase["classe"] == classe][:quantas]
+    return set(escolhidas)
+
+
+def no_escopo(bancada, config, frase):
+    escopo = bancada["escopo"]
+    return escopo["frases"] is None or frase["id"] in escopo["frases"] or (config, frase["idioma"]) in escopo["todas"]
+
+
+def controle_no_escopo(bancada, frase):
+    escopo = bancada["escopo"]
+    return escopo["frases"] is None or frase["id"] in escopo["frases"] or any(idioma == frase["idioma"] for _, idioma in escopo["todas"])
 
 
 def frases_do_controle(bancada):
