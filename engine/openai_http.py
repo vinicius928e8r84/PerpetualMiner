@@ -1,3 +1,4 @@
+import functools
 import json
 import ssl
 import time
@@ -42,6 +43,7 @@ class ErroDaOpenAI(Exception):
         self.status = status
 
 
+@functools.lru_cache(maxsize=None)
 def contexto_tls():
     try:
         import certifi

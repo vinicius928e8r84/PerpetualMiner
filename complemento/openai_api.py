@@ -1,3 +1,4 @@
+import functools
 import json
 import ssl
 import urllib.error
@@ -17,6 +18,7 @@ class ErroDaChave(Exception):
         self.codigo = codigo
 
 
+@functools.lru_cache(maxsize=None)
 def contexto_tls():
     try:
         import certifi
