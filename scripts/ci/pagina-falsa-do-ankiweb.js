@@ -1,7 +1,5 @@
 'use strict';
 
-// A página do AnkiWeb de mentira que test_publicar_no_ankiweb.js entrega a enviarAoAnkiWeb no lugar do navegador.
-const USUARIO = 'dona@exemplo.com';
 const SENHA = 'senha-secreta-de-mentira';
 
 function localizadorFalso(registro, nome, { semArquivo = false, quantos = 1, valor = '', texto = '' } = {}) {
