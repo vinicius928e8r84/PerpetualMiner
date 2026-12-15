@@ -119,12 +119,12 @@ class TextoPeloPlano(unittest.TestCase):
 class Imagem(unittest.TestCase):
     def test_a_primeira_imagem_da_resposta_volta_e_o_pedido_leva_o_modelo_o_prompt_e_o_tamanho(self):
         with OpenAIDeMentira([(200, {"data": [{"b64_json": "AAAA"}, {"b64_json": "BBBB"}]})]) as openai:
-            item = provedores.imagem(pela_chave(openai.base, "gpt-image-2.5-flare"), "uma maçã", "1024x1024")
-        self.assertEqual(item, {"b64_json": "AAAA"})
+            item, uso = provedores.imagem(pela_chave(openai.base, "gpt-image-2.5-flare"), "uma maçã", "1024x1024")
+        self.assertEqual((item, uso), ({"b64_json": "AAAA"}, {}))
         self.assertEqual(openai.pedidos, [{
             "caminho": "/v1/images/generations",
             "autorizacao": "Bearer " + CHAVE,
-            "corpo": {"model": "gpt-image-2.5-flare", "prompt": "uma maçã", "n": 1, "size": "1024x1024"},
+            "corpo": {"model": "gpt-image-2.5-flare", "prompt": "uma maçã", "n": 1, "size": "1024x1024", "quality": "high"},
         }])
 
 
@@ -133,7 +133,7 @@ class AChavePresa(unittest.TestCase):
         with OpenAIDeMentira([resposta_do_chat("C", entrada=80, saida=1), (200, {"data": [{"b64_json": "AAAA"}]})]) as openai:
             presa = provedores.PelaChave(CHAVE, openai.base)
             texto, uso = presa.texto("gpt-4o-mini", "o sistema", "bicycle", temperatura=0, max_tokens=1)
-            item = presa.imagem("gpt-image-2.5-flare", "uma maçã", "1024x1024")
+            item, _ = presa.imagem("gpt-image-2.5-flare", "uma maçã", "1024x1024")
         self.assertEqual((texto, uso, item), ("C", {"entrada": 80, "saida": 1}, {"b64_json": "AAAA"}))
         self.assertEqual([(p["caminho"], p["autorizacao"], p["corpo"]["model"]) for p in openai.pedidos], [
             ("/v1/chat/completions", "Bearer " + CHAVE, "gpt-4o-mini"), ("/v1/images/generations", "Bearer " + CHAVE, "gpt-image-2.5-flare")])

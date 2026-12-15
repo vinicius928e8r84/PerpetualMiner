@@ -187,7 +187,8 @@ class OpenAIDeMentira(CorrecaoDeMentira, TermosDeMentira):
         self.imagens.append((autorizacao, corpo))
         if self.recusa_da_imagem:
             return _erro(self.recusa_da_imagem[0], "Billing hard limit " + (autorizacao or ""), "x", self.recusa_da_imagem[1])
-        return 200, {"data": [{"b64_json": base64.b64encode(self.imagem_gerada).decode("ascii")}]}
+        uso = {"input_tokens": 20, "input_tokens_details": {"text_tokens": 20, "image_tokens": 0}, "output_tokens": 1756, "total_tokens": 1776}
+        return 200, {"data": [{"b64_json": base64.b64encode(self.imagem_gerada).decode("ascii")}], "usage": uso}
 
     def _chat(self, autorizacao, corpo):
         sistema = corpo["messages"][0]["content"]
