@@ -50,4 +50,20 @@ assert.strictEqual(pedacos.length, 12);
 assert.strictEqual(new Set(pedacos.map(p => `${p.dx},${p.dy}`)).size, 12);
 assert.deepStrictEqual(FestaDoQuiz.pedacos(12), pedacos);
 
+assert.deepStrictEqual([0, 1, 2, 3, 4, 9].map(FestaDoQuiz.calor), [0, 1, 2, 3, 3, 3], 'o calor sobe com a sequência e para no teto');
+assert.strictEqual(FestaDoQuiz.calor(3), FestaDoQuiz.CALOR_MAXIMO);
+
+assert.deepStrictEqual(FestaDoQuiz.trilha([], 3, 0), ['atual', 'falta', 'falta']);
+assert.deepStrictEqual(FestaDoQuiz.trilha(['acertou'], 3, 0), ['acertou', 'falta', 'falta'], 'a respondida mostra o desfecho, não a vez');
+assert.deepStrictEqual(FestaDoQuiz.trilha(['acertou', 'errou'], 6, 2), ['acertou', 'errou', 'atual', 'falta', 'falta', 'falta'], 'a trilha cresce quando o quiz abre mais perguntas');
+assert.deepStrictEqual(FestaDoQuiz.trilha(['acertou', 'pulou', 'errou'], 3, 2), ['acertou', 'pulou', 'errou']);
+
+const rodada = (acertos, perguntas, melhorSequencia, escuta) => ({ acertos, perguntas, melhorSequencia, escuta: { acertos: escuta[0], perguntas: escuta[1] } });
+assert.deepStrictEqual(FestaDoQuiz.conquistas(rodada(6, 6, 6, [2, 2])), ['perfeita', 'embalo', 'ouvido']);
+assert.deepStrictEqual(FestaDoQuiz.conquistas(rodada(5, 6, 5, [1, 2])), ['embalo']);
+assert.deepStrictEqual(FestaDoQuiz.conquistas(rodada(4, 6, 2, [2, 2])), ['ouvido']);
+assert.deepStrictEqual(FestaDoQuiz.conquistas(rodada(2, 6, 2, [0, 2])), [], 'quem não ganhou conquista não vê nenhuma');
+assert.deepStrictEqual(FestaDoQuiz.conquistas(rodada(0, 0, 0, [0, 0])), [], 'sem pergunta não há rodada perfeita nem bom ouvido');
+assert.strictEqual(FestaDoQuiz.conquistas(rodada(3, 6, FestaDoQuiz.SEQUENCIA_DA_CONQUISTA - 1, [0, 2])).length, 0);
+
 console.log('test_festa_do_quiz.js: ok');
