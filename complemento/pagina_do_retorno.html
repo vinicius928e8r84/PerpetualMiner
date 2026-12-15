@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>PerpetualMiner</title>
+<style>
+  :root {
+    --bg: #121110;
+    --surface: #1B1A17;
+    --border: #302D27;
+    --text: #F2EEE6;
+    --muted: #A89F90;
+    --accent: #F5B83D;
+    --accent-ink: #1A1204;
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg: #F7F4EE;
+      --surface: #FFFFFF;
+      --border: #E4DCCD;
+      --text: #1C1A16;
+      --muted: #625B4F;
+      --accent: #F0AE2E;
+      --accent-ink: #1A1204;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background: var(--bg);
+    color: var(--text);
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  main {
+    width: 100%;
+    max-width: 440px;
+    padding: 32px 28px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    background: var(--surface);
+    text-align: center;
+  }
+  .marca { display: block; width: 56px; height: 56px; margin: 0 auto 20px; border-radius: 14px; box-shadow: 0 0 0 1px var(--border); }
+  .selo {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    margin: 0 auto 16px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+  h1 { margin: 0 0 8px; font-size: 22px; line-height: 1.25; letter-spacing: -0.02em; }
+  p { margin: 0; }
+  .corpo { font-size: 16px; }
+  .apoio { margin-top: 12px; color: var(--muted); font-size: 13.5px; }
+  .nome { margin-top: 24px; color: var(--muted); font-size: 13px; letter-spacing: -0.02em; }
+  .nome b { color: var(--text); font-weight: 800; }
+</style>
+<body>
+  <main>
+    <svg class="marca" viewBox="0 0 128 128" role="img" aria-label="PerpetualMiner">
+      <rect width="128" height="128" rx="28" fill="#1B1A17"/>
+      <polygon points="64,14 64,114 38,92 38,36" fill="#FFD27A"/>
+      <polygon points="64,14 90,36 90,92 64,114" fill="#D9901A"/>
+      <polygon points="64,14 90,36 64,46 38,36" fill="#FFE3A6"/>
+      <rect x="30" y="68" width="68" height="10" fill="#1B1A17"/>
+    </svg>
+    <div class="selo" aria-hidden="true">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 10.5l3.5 3.5 7.5-8"/></svg>
+    </div>
+    <h1>Pronto por aqui</h1>
+    <p class="corpo">Pode fechar esta aba e voltar ao PerpetualMiner.</p>
+    <p class="apoio">É lá que aparece se a entrada com o ChatGPT deu certo.</p>
+    <p class="nome"><b>Perpetual</b>Miner</p>
+  </main>
+</body>
+</html>

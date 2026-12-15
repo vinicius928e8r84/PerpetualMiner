@@ -1,7 +1,9 @@
 'use strict';
 
-const PAGINA_DO_RETORNO = '<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>PerpetualMiner</title>'
-  + '<p>Pode fechar esta aba e voltar ao PerpetualMiner.</p></html>';
+const fs = require('fs');
+const path = require('path');
+
+const PAGINA_DO_RETORNO = fs.readFileSync(path.join(__dirname, '..', '..', 'complemento', 'pagina_do_retorno.html'), 'utf8');
 const AUTORIZAR = 'https://auth.openai.com/api/accounts/authorize';
 const ESPERANDO = '<!doctype html><title>ChatGPT</title><p>Entrar</p>';
 const HTML = 'text/html; charset=utf-8';

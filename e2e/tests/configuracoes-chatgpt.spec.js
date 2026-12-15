@@ -37,7 +37,8 @@ test('Continuar com o ChatGPT: o ChatGPT abre numa aba, a pessoa autoriza e a co
 
   const [aba] = await Promise.all([context.waitForEvent('page'), continuar(page).click()]);
   await expect(aba).toHaveURL('http://127.0.0.1:8766/auth/callback?code=codigo-do-fake&state=state-da-tentativa-1&client_id=oaiapp_fake');
-  await expect(aba.locator('body')).toHaveText('Pode fechar esta aba e voltar ao PerpetualMiner.');
+  await expect(aba.getByRole('heading', { name: 'Pronto por aqui' })).toBeVisible();
+  await expect(aba.getByText('Pode fechar esta aba e voltar ao PerpetualMiner.')).toBeVisible();
   const [aberta] = fakes.chatgpt.abertas;
   expect([aberta.client_id, aberta.redirect_uri, aberta.code_challenge_method]).toEqual(['dynamic_agent_client', 'http://127.0.0.1:8766/auth/callback', 'S256']);
 
@@ -58,7 +59,8 @@ test('a aba de retorno do ChatGPT chega à porta da Conexão de teste, nunca à 
 
   const [aba] = await Promise.all([context.waitForEvent('page'), continuar(page).click()]);
   await expect(aba).toHaveURL(`http://127.0.0.1:${PORTA_DO_COMPUTADOR}/auth/callback?code=codigo-do-fake&state=state-da-tentativa-1&client_id=oaiapp_fake`);
-  await expect(aba.locator('body')).toHaveText('Pode fechar esta aba e voltar ao PerpetualMiner.');
+  await expect(aba.getByRole('heading', { name: 'Pronto por aqui' })).toBeVisible();
+  await expect(aba.getByText('Pode fechar esta aba e voltar ao PerpetualMiner.')).toBeVisible();
   await expect(coluna(page)).toContainText('Usando o plano do ChatGPT');
 
   expect(retornosSemResposta).toEqual([]);
@@ -163,7 +165,8 @@ test('o login que acabou: recusar no ChatGPT ao entrar de novo deixa o login aca
   await expect(faixa(page)).toContainText(ACABOU);
 
   const [aba] = await Promise.all([context.waitForEvent('page'), continuar(page).click()]);
-  await expect(aba.locator('body')).toHaveText('Pode fechar esta aba e voltar ao PerpetualMiner.');
+  await expect(aba.getByRole('heading', { name: 'Pronto por aqui' })).toBeVisible();
+  await expect(aba.getByText('Pode fechar esta aba e voltar ao PerpetualMiner.')).toBeVisible();
   await expect(faixa(page)).toContainText(ACABOU);
   await expect(faixa(page).getByRole('button', { name: 'Usar a chave' })).toBeVisible();
   await expect(continuar(page)).toBeEnabled();
