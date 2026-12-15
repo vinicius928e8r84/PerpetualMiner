@@ -68,7 +68,7 @@ Cada script imprime um JSON, e o que saiu está em `experimentos/saidas/`. Os te
 
 Depois das rodadas acima, os scripts `e1-a-e4-abrir-e-fechar.py`, `e6-e7-sincronizacao.py`, `e9-fechar-por-dentro.py` e `medir-no-mac.py` foram reorganizados. O motivo é a regra de saúde do código do repo (`saude-do-codigo`, em `scripts/regras/`), que o gancho de antes do push aplica a todo arquivo Python, inclusive os desta pasta. O que cada um mede não mudou: as funções grandes viraram funções com nome, e os passos e as esperas são os mesmos.
 
-Para conferir, os três primeiros rodaram de novo na mesma VPS, em 2026-12-15, entre 08:31 e 08:40 UTC, com o mesmo Anki 26.11. Os scripts que estão nesta pasta são os reorganizados. As saídas novas estão ao lado das antigas, e os resultados se repetiram:
+Para conferir, os três primeiros rodaram de novo na mesma VPS, em 2026-12-15, entre 07:31 e 07:40 UTC, com o mesmo Anki 26.11. Os scripts que estão nesta pasta são os reorganizados. As saídas novas estão ao lado das antigas, e os resultados se repetiram:
 
 - **Experimentos 1 a 4, segunda rodada** (saída `e1-a-e4-rodada-2.json`).
   - Na primeira abertura, o `/health` respondeu em 16,84 s, e o perfil apareceu em 17,32 s. O SIGTERM fechou em 2,25 s, com código 0, uma cópia de segurança nova e nenhum `-wal` sobrando.
