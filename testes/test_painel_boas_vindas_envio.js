@@ -89,9 +89,9 @@ async function oPrimeiroEnvioDeTesteComecaEMostraEnviando() {
   assert.strictEqual(passo.lugar.getAttribute('aria-live'), 'polite');
   passo.desenhar(null, true);
   assert.strictEqual(registro.envios.length, 0, 'sem retrato, nada começa');
-  passo.desenhar(retratoComAutomatica(EM), true);
   assert.strictEqual(passo.lugar.dataset.estado, 'enviando');
-  assert.strictEqual(passo.lugar.textContent, textoDaVoz('ONB-23.enviando'));
+  passo.desenhar(retratoComAutomatica(EM), true);
+  assert.strictEqual(passo.lugar.textContent, textoDaVoz('ONB-23.enviando') + textoDaVoz('ONB-23.enviandoAjuda'));
   await assentar();
   assert.deepStrictEqual(registro.guardado.splice(0), [{ corpo: registro.envios[0].corpo }]);
   assert.deepStrictEqual(registro.envios[0].corpo, {
@@ -111,8 +111,8 @@ async function aConclusaoMostraOCartaoEnviado(passo) {
   assert.deepStrictEqual(registro.guardado.splice(0), [{ chegou: true, guid: 'g-1' }]);
   assert.strictEqual(passo.lugar.dataset.estado, 'enviado');
   assert.deepStrictEqual(botoes(passo.lugar), [textoDaVoz('ONB-23.abrirNoAnki'), textoDaVoz('ONB-23.concluir')]);
-  assert.strictEqual(passo.lugar.children[1].textContent, textoDaVoz('ONB-23.teste'));
-  assert.strictEqual(passo.lugar.children[0].querySelector('.bv-envio__baralho').textContent, 'Inglês › Frases › Nível 2');
+  assert.strictEqual(passo.lugar.querySelector('.bv-nota').textContent, textoDaVoz('ONB-23.teste'));
+  assert.strictEqual(passo.lugar.querySelector('.bv-envio__baralho').textContent, 'Inglês › Frases › Nível 2');
   assert.deepStrictEqual(registro.previas.splice(0), [['nota', 'g-1']]);
   assert.deepStrictEqual(registro.montadas.splice(0), [{ prefixo: 'bv-envio', lang: 'en' }]);
 
@@ -139,7 +139,7 @@ async function oTesteDepoisDeMinerarSemPalavraDizOutraNota() {
   await assentar();
   assert.strictEqual(registro.envios.length, antes, 'quando o primeiro envio já chegou, não cria outro');
   assert.strictEqual(passo.lugar.dataset.estado, 'enviado');
-  assert.strictEqual(passo.lugar.children[1].textContent, textoDaVoz('ONB-23.testeSemPalavra'));
+  assert.strictEqual(passo.lugar.querySelector('.bv-nota').textContent, textoDaVoz('ONB-23.testeSemPalavra'));
   assert.deepStrictEqual(botoes(passo.lugar), [textoDaVoz('ONB-23.concluir')]);
   assert.strictEqual(passo.lugar.querySelector('.bv-envio__baralho').textContent, 'Inglês › Frases › Nível 2');
   assert.deepStrictEqual(registro.previas.splice(0), [['mostrar', 'ru', 'iniciante']]);
