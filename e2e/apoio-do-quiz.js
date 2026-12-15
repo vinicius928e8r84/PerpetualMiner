@@ -79,6 +79,9 @@ async function percorrer(partida, roteiro) {
   return tipos;
 }
 
+const numerosDoResultado = (page, idioma = 'Inglês') => quiz(page, idioma).locator('.quiz__numero');
+const conquistasDoResultado = (page, idioma = 'Inglês') => quiz(page, idioma).getByRole('list', { name: 'Conquistas' }).getByRole('listitem');
+
 const partidaDoQuiz = (page, fakes, relogio, idioma = 'Inglês') => ({ page, idioma, fakes, relogio });
 
 async function naParte2({ page, extensao, fakes, relogioParado }, nivel = 'iniciante') {
@@ -107,5 +110,5 @@ module.exports = {
   CHAVE, FALAR, SO_O_INGLES, OS_DOIS, PAUSA_DA_RESPOSTA_MS, CERTA, LEGENDA, VERSO, ESCUTA,
   CINCO_CERTAS_E_UMA_ERRADA,
   card, grupo, quiz, pergunta, dizeres, pedidosDaPrevia, abrirOQuiz, responderAParte1, fraseDaPergunta, responder, percorrer, usarOEstilo,
-  partidaDoQuiz, naParte2, chegarAoNivelSugerido,
+  partidaDoQuiz, naParte2, chegarAoNivelSugerido, numerosDoResultado, conquistasDoResultado,
 };
