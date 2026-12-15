@@ -1,0 +1,429 @@
+.ano {
+  --quadro-l: 366px;
+  --quadro-l: max(250px, min(440px, calc(100vw - 24px), calc((100vh - 215px) * .8)));
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  padding: 10px 12px calc(var(--barra-altura) + 36px);
+  overflow-y: auto;
+  background: var(--veio-bg);
+  outline: 0;
+}
+
+.ano__dentro {
+  display: grid;
+  gap: 10px;
+  width: var(--quadro-l);
+}
+
+.ano__topo {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.ano__titulo {
+  flex: 1;
+  font-size: var(--veio-tam-card);
+  font-weight: 700;
+}
+
+.ano__passos {
+  display: flex;
+  justify-content: center;
+  gap: 9px;
+  padding: 2px 0;
+}
+
+.passo {
+  width: 7px;
+  height: 7px;
+  border-radius: var(--veio-raio-losango);
+  background: var(--veio-border-strong);
+  transform: rotate(45deg);
+  transition: transform var(--veio-transicao), background var(--veio-transicao);
+}
+
+.passo--feito {
+  background: var(--veio-accent);
+  opacity: .5;
+}
+
+.passo--agora {
+  background: var(--veio-accent);
+  transform: rotate(45deg) scale(1.45);
+}
+
+.quadro {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border: 1px solid var(--veio-border);
+  border-radius: var(--veio-raio-painel);
+  background: var(--veio-surface);
+  container-type: inline-size;
+}
+
+.toque {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 2;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.toque--volta {
+  left: 0;
+  width: 30%;
+}
+
+.toque--segue {
+  right: 0;
+  width: 70%;
+}
+
+.q {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  padding: 7.5%;
+  font-size: 14.6px;
+  font-size: 4cqw;
+  animation: q-entra 340ms var(--veio-curva-saida) both;
+}
+
+@keyframes q-entra {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+.q__texto {
+  display: grid;
+  align-content: start;
+  gap: .42em;
+  min-width: 0;
+}
+
+.q__sobre {
+  color: var(--veio-muted);
+  font-size: .78em;
+  font-weight: 700;
+  letter-spacing: var(--veio-tracking-legenda);
+  text-transform: uppercase;
+}
+
+.q__titulo {
+  font-size: 2.9em;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1;
+}
+
+.q__chamada {
+  font-size: 2.3em;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.04;
+}
+
+.q__numero {
+  color: var(--veio-accent-text);
+  font-size: 6em;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.045em;
+  line-height: .92;
+}
+
+.q__nome {
+  font-size: 1.3em;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.q__frase {
+  color: var(--veio-muted);
+  line-height: 1.4;
+}
+
+.q .veio-selo {
+  justify-self: start;
+  font-size: .76em;
+}
+
+.q__colunas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .5em 1em;
+}
+
+.q__colunas--3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.q__coluna {
+  display: grid;
+  min-width: 0;
+  padding-left: .7em;
+  border-left: 2px solid var(--veio-accent);
+}
+
+.q__coluna b {
+  font-family: var(--veio-fonte-mono);
+  font-size: 1.2em;
+  line-height: 1.2;
+}
+
+.q__coluna span {
+  overflow: hidden;
+  color: var(--veio-muted);
+  font-size: .82em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.q--ficha {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 1em;
+  padding: 9%;
+}
+
+.q--ficha::before {
+  content: "";
+  position: absolute;
+  inset: 3.4%;
+  border: 1px solid var(--veio-border-strong);
+  border-radius: var(--veio-raio-losango);
+  opacity: .55;
+}
+
+.q__pagina {
+  display: flex;
+  justify-content: space-between;
+  gap: 1em;
+  color: var(--veio-muted);
+  font-family: var(--veio-fonte-mono);
+  font-size: .72em;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.q__meio {
+  display: grid;
+  align-content: start;
+  gap: 1.5em;
+  padding-top: 1em;
+}
+
+.q--ficha .q__numero {
+  font-size: 7em;
+}
+
+.q--ficha .q__titulo {
+  font-size: 3.3em;
+}
+
+.q--ficha .q__titulo::after {
+  content: "";
+  display: block;
+  width: 1.1em;
+  height: .1em;
+  margin-top: .3em;
+  background: var(--veio-accent);
+}
+
+.q__linhas {
+  display: grid;
+  gap: .55em;
+}
+
+.q__linha {
+  display: flex;
+  align-items: baseline;
+  gap: .6em;
+}
+
+.q__fio {
+  flex: 1;
+  min-width: 1em;
+  border-bottom: 2px dotted var(--veio-border-strong);
+  transform: translateY(-.25em);
+}
+
+.q__linha b {
+  font-family: var(--veio-fonte-mono);
+}
+
+.carimbo {
+  display: inline-grid;
+  justify-items: center;
+  justify-self: start;
+  gap: .1em;
+  padding: .5em 1em;
+  border: 2px solid var(--veio-accent-text);
+  border-radius: .5em;
+  outline: 1px solid var(--veio-accent-text);
+  outline-offset: 3px;
+  color: var(--veio-accent-text);
+  font-family: var(--veio-fonte-mono);
+  font-size: .8em;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  transform: rotate(-6deg);
+}
+
+.carimbo b {
+  font-size: 2.2em;
+  letter-spacing: 0;
+  line-height: 1;
+}
+
+.q--cristal {
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: .5em;
+  padding: 5% 7.5% 7%;
+}
+
+.q__arte {
+  display: block;
+  width: 100%;
+  aspect-ratio: 10 / 7;
+}
+
+.q--cristal .q__numero {
+  font-size: 3.5em;
+}
+
+.q--cristal .q__titulo {
+  font-size: 2.4em;
+}
+
+.q--anel {
+  grid-template-rows: auto minmax(0, 1fr);
+  justify-items: center;
+  gap: .4em;
+  padding: 3.5% 7.5% 6%;
+}
+
+.q__anel {
+  position: relative;
+  width: 91%;
+  aspect-ratio: 1;
+}
+
+.q__anel canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.q__centro {
+  position: absolute;
+  inset: 29%;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: .15em;
+  text-align: center;
+}
+
+.q__centro strong {
+  color: var(--veio-accent-text);
+  font-size: 2.6em;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1;
+}
+
+.q__centro span {
+  max-width: 9em;
+  color: var(--veio-muted);
+  font-size: .8em;
+  line-height: 1.2;
+}
+
+.q--anel .q__texto {
+  justify-items: center;
+  width: 100%;
+  text-align: center;
+}
+
+.q--anel .q__titulo {
+  font-size: 1.9em;
+}
+
+.q--anel .q__colunas {
+  width: 100%;
+  text-align: left;
+}
+
+.q--imagem {
+  padding: 0;
+}
+
+.q__poster {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.ano__controles {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ano__conta {
+  min-width: 62px;
+  color: var(--veio-muted);
+  font-family: var(--veio-fonte-mono);
+  font-size: var(--veio-tam-apoio);
+  text-align: center;
+}
+
+.ano__controles .veio-botao-icone {
+  width: 36px;
+  height: 36px;
+  border-color: var(--veio-border);
+  color: var(--veio-text);
+}
+
+.ano__controles .veio-botao--link {
+  margin-left: auto;
+}
+
+.ano__entrega {
+  display: grid;
+  gap: 10px;
+}
+
+.ano__serie {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ano__serie input {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: var(--veio-accent);
+}
+
+.ano__nota {
+  color: var(--veio-muted);
+  font-size: var(--veio-tam-legenda);
+  line-height: 1.5;
+}
