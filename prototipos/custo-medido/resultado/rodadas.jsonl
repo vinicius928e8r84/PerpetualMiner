@@ -1,0 +1,2 @@
+{"modo": "centavos", "inicio_utc": "2026-12-15T01:58:20+00:00", "fim_utc": "2026-12-15T02:00:13+00:00", "frases_pedidas": 2, "frases_feitas": 2, "parou_na_trava": false, "chamadas_bloqueadas": 0, "limite_usd": 0.3, "gasto_da_rodada_usd": 0.041089, "gasto_total_usd": 0.041089}
+{"modo": "rodada", "inicio_utc": "2026-12-15T02:00:27+00:00", "fim_utc": "2026-12-15T02:57:39+00:00", "frases_pedidas": 50, "frases_feitas": 50, "parou_na_trava": false, "chamadas_bloqueadas": 0, "limite_usd": 4.0, "gasto_da_rodada_usd": 0.863707, "gasto_total_usd": 0.904796}
