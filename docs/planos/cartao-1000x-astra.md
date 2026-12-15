@@ -11,6 +11,8 @@
 - Minha primeira aposta: testar de graça quantas vezes uma ilustração já aprovada serve de novo **no mesmo sentido**. Se não chegar perto de 95%, testar a escolha no próprio aparelho antes de pagar por mais comparações.
 - Com 95% de reuso e uma imagem barata que ainda precisa passar no voto, a conta chega a US$ 0,057 por mil. Sem reuso, com as mesmas peças, dá US$ 0,318. Nenhuma das duas combinações foi aprovada ainda.
 
+**[Quatro ideias do dono, com contas](cartao-1000x-astra-alavancas.md):** recomendo formato por código e resgate seletivo; lote só sem pressa. Não alugar máquina ainda.
+
 ## 1. De onde partir
 
 US$ por Cartão, não por chamada. Base: motor em `210573a0`, com chave, não plano de assinatura. **M** = uso observado; **E** = projeção. O dinheiro é o custo marginal, não o preço de venda.
