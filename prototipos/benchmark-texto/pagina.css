@@ -27,6 +27,8 @@ p.sub { color: #5d574d; margin: 0 0 18px; }
 .votos { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin: 14px 0 8px; }
 .votos button { padding: 14px; font-size: 17px; font-weight: 600; }
 .votos button.escolhido { background: #0a7a3d; color: #fff; border-color: #0a7a3d; }
+.guarda { color: #0a7a3d; font-size: 14px; margin: 0 0 8px; }
+.guarda.falhou { color: #fff; background: #c0392b; padding: 10px 14px; border-radius: 6px; font-weight: 600; }
 .passos { display: flex; justify-content: space-between; align-items: center; color: #5d574d; font-size: 14px; }
 .resultado { background: #fff; border-radius: 8px; padding: 14px 18px; margin-bottom: 12px; border-left: 6px solid #b9b2a4; }
 .resultado.passou { border-left-color: #0a7a3d; }

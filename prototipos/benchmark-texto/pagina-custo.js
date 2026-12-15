@@ -81,10 +81,22 @@
     return el('tr', { className: classeDaLinha(linha, idioma) }, [...nos, el('td', { className: classe }, resultado)]);
   }
 
+  function julgadoPeloJuiz(idioma) {
+    return D.configuracoes.some(linha => linha.placar[idioma]?.completo);
+  }
+
   function finalistasDoIdioma(idioma) {
     const lista = D.finalistas[idioma];
-    if (lista.length) return `${lista.length} passaram pelo juiz forte (marcados em verde, do mais barato ao mais caro). O dono julga a partir do mais barato.`;
-    return `Nenhum passou pelo juiz forte. Fica o substituto oficial: ${D.substituto[idioma] ?? 'sem Cartão medido'}.`;
+    const amostra = `O juiz forte olhou ${D.amostra[idioma]} Frases deste Idioma${D.dois_lados ? ', cada par duas vezes, com os lados trocados' : ''}.`;
+    if (!julgadoPeloJuiz(idioma)) return 'O juiz forte ainda não julgou este Idioma.';
+    if (lista.length) return `${amostra} ${lista.length} passaram pelos ${porcento(D.limite_para_passar)} (marcados em verde, do mais barato ao mais caro).`;
+    return `${amostra} Nenhum passou pelos ${porcento(D.limite_para_passar)}; veja a leitura contra o controle.`;
+  }
+
+  function firmezaDosLados() {
+    const firmeza = D.firmeza_dos_lados;
+    if (!firmeza.pares) return [];
+    return el('p', { className: 'nota' }, `Lados trocados: em ${firmeza.mesmo_resultado} de ${firmeza.pares} pares o juiz forte deu o mesmo resultado nas duas ordens. Em ${firmeza.votou_no_mesmo_lado} ele escolheu o mesmo lado da tela nas duas vezes (${firmeza.no_esquerdo} no esquerdo), ou seja, votou pela posição; esses pares contam como empate.`);
   }
 
   function tabelaDoIdioma(idioma) {
@@ -112,5 +124,5 @@
     ];
   }
 
-  trocar(secao, [el('h1', {}, 'Custo e validação'), medidas(), ...Object.keys(D.finalistas).flatMap(tabelaDoIdioma), ...notas()]);
+  trocar(secao, [el('h1', {}, 'Custo e validação'), medidas(), firmezaDosLados(), ...Object.keys(D.finalistas).flatMap(tabelaDoIdioma), ...notas()].flat());
 })();
