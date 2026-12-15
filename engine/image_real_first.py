@@ -82,7 +82,8 @@ class RealFirst:
     def _search(self) -> None:
         pending = list(self.queries)
         while pending and not self._search_is_full():
-            wave, pending = pending[:self._searches_still_needed()], pending[self._searches_still_needed():]
+            size = self._searches_a_full_page_each_would_still_need()
+            wave, pending = pending[:size], pending[size:]
             with ThreadPoolExecutor(max_workers=len(wave)) as pool:
                 found = list(pool.map(self._search_one, wave))
             for query, raw_candidates in zip(wave, found):
@@ -91,8 +92,7 @@ class RealFirst:
                 unique_for_query = self._collect(raw_candidates)
                 self.query_stats.append({"query": query, "raw_candidates": len(raw_candidates), "unique_candidates": unique_for_query})
 
-    def _searches_still_needed(self) -> int:
-        # Only as many at once as the sequential order would have made if every page came back full, so it never asks more than before.
+    def _searches_a_full_page_each_would_still_need(self) -> int:
         missing = self.pipeline.real_total_candidate_limit - len(self.collected)
         return max(1, -(-missing // max(1, self.pipeline.real_candidate_limit)))
 
