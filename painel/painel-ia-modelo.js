@@ -74,9 +74,9 @@
     return [elemento('p', 'cfg-nota', textoDaVoz('CFG-44.erro')), botao(textoDaVoz('CFG-35.erroTentarDeNovo'), reler)];
   }
 
-  const semNadaParaMostrar = () => !estado.erro && !estado.modelo?.paga;
-
   const temNovidade = ({ aviso, trocou }) => Boolean(aviso || trocou);
+
+  const haOQueMostrar = modelo => Boolean(modelo?.paga) && (modelo.escolha !== AUTOMATICO || temNovidade(modelo));
 
   const novidadeAbreOPainel = modelo => !estado.erro && temNovidade(modelo);
 
@@ -86,7 +86,7 @@
     if (assinatura === registro.assinatura) return;
     registro.assinatura = assinatura;
     const { modelo } = estado;
-    if (semNadaParaMostrar()) return registro.no.replaceChildren();
+    if (!haOQueMostrar(modelo)) return registro.no.replaceChildren();
     const detalhes = elemento('details', 'anki-avancado ia-avancado', elemento('summary', '', textoDaVoz('BRG-32.titulo')),
       elemento('div', 'anki-avancado__corpo', ...(estado.erro ? semALista() : corpo(lugar, modelo))));
     detalhes.open = estado.aberto ?? novidadeAbreOPainel(modelo);

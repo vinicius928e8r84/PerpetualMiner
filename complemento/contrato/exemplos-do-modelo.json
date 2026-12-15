@@ -18,6 +18,42 @@
       ],
       "saidas": {}
     },
+    "gpt-4.1-mini escolhido, sem data de saída": {
+      "hoje": "2026-11-01",
+      "escolha": "gpt-4.1-mini",
+      "trocou": null,
+      "conta": [
+        "gpt-4o",
+        "gpt-4.1",
+        "gpt-4.1-mini",
+        "gpt-3.5-turbo",
+        "gpt-image-1",
+        "text-embedding-3-small"
+      ],
+      "plano": [
+        "gpt-6-luna",
+        "gpt-6-sol"
+      ],
+      "saidas": {}
+    },
+    "gpt-6-luna escolhido, sem data de saída": {
+      "hoje": "2026-11-01",
+      "escolha": "gpt-6-luna",
+      "trocou": null,
+      "conta": [
+        "gpt-4o",
+        "gpt-4.1",
+        "gpt-4.1-mini",
+        "gpt-3.5-turbo",
+        "gpt-image-1",
+        "text-embedding-3-small"
+      ],
+      "plano": [
+        "gpt-6-luna",
+        "gpt-6-sol"
+      ],
+      "saidas": {}
+    },
     "gpt-4.1-mini sai em 20/11": {
       "hoje": "2026-11-01",
       "escolha": "gpt-4.1-mini",

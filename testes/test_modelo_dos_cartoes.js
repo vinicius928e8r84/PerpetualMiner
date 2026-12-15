@@ -57,7 +57,10 @@ const comOModelo = (extra = {}) => ({ modelos: ['gpt-a', 'gpt-b'], escolha: 'aut
   assert.strictEqual(detalhes(), null, 'sem quem pague, não há o que mostrar');
 
   await leitura(comOModelo());
-  assert.ok(detalhes(), 'com quem pague, o painel aparece');
+  assert.strictEqual(detalhes(), null, 'no Automático e sem novidade, a pessoa comum não vê a escolha do modelo');
+
+  await leitura(comOModelo({ escolha: 'gpt-a' }));
+  assert.ok(detalhes(), 'quem já escolheu um modelo o vê, para poder voltar ao Automático');
   assert.strictEqual(detalhes().open, false, 'sem novidade, nasce fechado');
   assert.ok(corpoDoAvancado().includes('CFG-44.chave'));
   assert.strictEqual(detalhes().querySelector('select').id, 'cfg-ia-modelo');
@@ -72,7 +75,7 @@ const comOModelo = (extra = {}) => ({ modelos: ['gpt-a', 'gpt-b'], escolha: 'aut
 
   resposta.atual = { status: 503, dados: null };
   await ModeloDosCartoes.reler();
-  assert.strictEqual(detalhes().open, false, 'o erro não abre o painel, mesmo com a novidade da leitura anterior');
+  assert.strictEqual(detalhes(), null, 'sem poder ler os modelos, não há o que oferecer: a escolha some, nem o erro aparece');
   await leitura(comOModelo({ trocou: { de: 'gpt-a', porque: 'pagador' } }));
 
   detalhes().open = false;
@@ -82,8 +85,9 @@ const comOModelo = (extra = {}) => ({ modelos: ['gpt-a', 'gpt-b'], escolha: 'aut
   assert.ok(corpoDoAvancado().includes('CFG-44.trocou'));
 
   resposta.atual = { status: 503, dados: null };
-  await ModeloDosCartoes.reler();
-  assert.ok(corpoDoAvancado().includes('CFG-44.erro'), 'o erro de 503 mostra a nota e Tentar de novo');
+  detalhes().querySelector('select').disparar('change');
+  await new Promise(resolver => setImmediate(resolver));
+  assert.ok(corpoDoAvancado().includes('CFG-44.erro'), 'a escolha que não deu certo mostra a nota e Tentar de novo');
   assert.ok(detalhes().querySelector('button'));
 
   acompanhar(SITUACAO.DESLIGADA);
@@ -94,7 +98,7 @@ const comOModelo = (extra = {}) => ({ modelos: ['gpt-a', 'gpt-b'], escolha: 'aut
   assert.strictEqual(detalhes(), null);
   assert.strictEqual(pedidos.length, antes, 'desligada de novo, sem estado, não faz nada');
 
-  resposta.atual = { status: 200, dados: comOModelo() };
+  resposta.atual = { status: 200, dados: comOModelo({ escolha: 'gpt-a' }) };
   acompanhar(SITUACAO.LIGADA);
   await new Promise(resolver => setImmediate(resolver));
   assert.ok(detalhes(), 'ao ligar, relê o estado');
