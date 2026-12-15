@@ -56,15 +56,16 @@ test('Continuar com o ChatGPT com a Conexão desligada: a causa em Detalhes é �
 
 test('escolher um modelo que a Conexão não guarda: o Avançado diz que não deu para ler os modelos, e o guardado não muda', async ({ page, extensao, fakes }) => {
   fakes.anki.guardarChaveNaConexao('9f3a');
+  fakes.anki.modelo.definir('gpt-4.1-mini escolhido, sem data de saída');
   await extensao.gravarStorage({ pm_chave_openai: { ultimos4: '9f3a' } });
   await abrirIA(page, extensao);
   await avancado(page).locator('summary').click();
   fakes.anki.responder('POST', '/ia/modelo/escolher', () => ({ status: 500, json: { error: 'internal_error' } }));
 
-  await seletor(page).selectOption('gpt-4.1-mini');
+  await seletor(page).selectOption('gpt-4o');
 
   await expect(avancado(page)).toContainText('Não deu para ler os modelos da sua conta. Tente de novo.');
-  await estadoFinalEm('o modelo dos cartões na Conexão', () => fakes.anki.modelo.guardado(), { escolha: 'automatico', trocou: null });
+  await estadoFinalEm('o modelo dos cartões na Conexão', () => fakes.anki.modelo.guardado(), { escolha: 'gpt-4.1-mini', trocou: null });
 });
 
 for (const { caso, resposta, texto, causa } of [

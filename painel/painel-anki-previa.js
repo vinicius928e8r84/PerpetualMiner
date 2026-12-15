@@ -5,8 +5,11 @@
   const { elemento } = Veio;
   const NOME_DO_IDIOMA = { en: IDIOMAS.INGLES, ru: IDIOMAS.RUSSO };
   const VOZ_DO_NIVEL = { iniciante: 'BRG-42.iniciante', intermediario: 'BRG-42.intermediario', avancado: 'BRG-42.avancado' };
-  const ALTURA_MINIMA = 140;
-  const ALTURA_MAXIMA = 460;
+  const PASSO_DO_ZOOM = 0.05;
+  const MEDIDAS = Object.freeze({
+    compacta: Object.freeze({ minima: 96, maxima: 270, encolheAte: 0.55 }),
+    inteira: Object.freeze({ minima: 140, maxima: 460, encolheAte: 1 }),
+  });
   const POLITICA = "default-src 'none'; img-src data:; style-src 'unsafe-inline'";
   const { MOTIVO } = ConversaComOAnki;
   const ESTADO = Object.freeze({ CARREGANDO: 'carregando', PRONTA: 'pronta', SEM_CONEXAO: 'semConexao', ANTIGA: 'antiga', SEM_NOTA: 'semNota', SEM_TIPO: 'semTipo', FALHOU: 'falhou' });
@@ -44,9 +47,23 @@
     return { estado: desfecho.codigo === 'note_type_missing' ? ESTADO.SEM_TIPO : ESTADO.FALHOU };
   }
 
-  function montar({ prefixo, lang }) {
+  function encaixar(quadro, { minima, maxima, encolheAte }) {
+    const pagina = quadro.contentDocument?.documentElement;
+    if (!pagina) return;
+    let zoom = 1;
+    while (pagina.scrollHeight > maxima && zoom > encolheAte) {
+      zoom = Math.max(encolheAte, Math.round((zoom - PASSO_DO_ZOOM) * 100) / 100);
+      pagina.style.zoom = zoom;
+    }
+    const altura = Math.min(maxima, Math.max(minima, pagina.scrollHeight));
+    if (encolheAte < 1) pagina.style.overflow = pagina.scrollHeight <= altura ? 'hidden' : 'auto';
+    quadro.style.height = `${altura}px`;
+  }
+
+  function montar({ prefixo, lang, idiomaNoTitulo = false, compacta = true }) {
+    const medida = MEDIDAS[compacta ? 'compacta' : 'inteira'];
     const id = `${prefixo}-previa-${lang}`;
-    const estado = { nivel: null, tipoProprio: null, nota: null, face: 'back', previa: null, vez: 0 };
+    const estado = { lang, nivel: null, tipoProprio: null, nota: null, face: 'back', previa: null, vez: 0 };
 
     const titulo = elemento('span', 'previa__titulo', textoDaVoz('BRG-43.titulo'));
     titulo.id = `${id}-titulo`;
@@ -61,7 +78,7 @@
     }));
     faces.setAttribute('role', 'radiogroup');
     faces.setAttribute('aria-labelledby', titulo.id);
-    const legenda = elemento('p', 'previa__legenda');
+    const legenda = elemento('p', compacta ? 'previa__legenda veio-so-leitor' : 'previa__legenda');
     const palco = elemento('div', 'previa__palco');
     palco.setAttribute('aria-live', 'polite');
     const no = elemento('section', 'previa', elemento('div', 'previa__cabecalho', titulo, faces), legenda, palco);
@@ -73,11 +90,8 @@
       const quadro = elemento('iframe', 'previa__quadro');
       quadro.title = textoDaVoz('BRG-43.quadro');
       quadro.setAttribute('sandbox', 'allow-same-origin');
-      quadro.style.height = `${ALTURA_MINIMA}px`;
-      quadro.addEventListener('load', () => {
-        const altura = quadro.contentDocument?.documentElement?.scrollHeight || 0;
-        quadro.style.height = `${Math.min(ALTURA_MAXIMA, Math.max(ALTURA_MINIMA, altura))}px`;
-      });
+      quadro.style.height = `${medida.minima}px`;
+      quadro.addEventListener('load', () => encaixar(quadro, medida));
       quadro.srcdoc = documentoDoQuadro(estado.previa.css, estado.previa[estado.face]);
       palco.replaceChildren(quadro);
     }
@@ -87,13 +101,14 @@
         tom: 'info',
         texto: textoDaVoz(`BRG-43.${estadoDoErro}`),
         fechavel: false,
-        ...(estadoDoErro !== ESTADO.ANTIGA && { acao: { rotulo: textoDaVoz('BRG-43.tentarDeNovo'), aoUsar: () => (estado.nota ? mostrarNota(estado.nota) : mostrar(estado.nivel, estado.tipoProprio)) } }),
+        ...(estadoDoErro !== ESTADO.ANTIGA && { acao: { rotulo: textoDaVoz('BRG-43.tentarDeNovo'), aoUsar: () => (estado.nota ? mostrarNota(estado.nota) : mostrar(estado.nivel, estado.tipoProprio, estado.lang)) } }),
       }));
     }
 
     async function exibir(textoDaLegenda, ler) {
       const vez = ++estado.vez;
       legenda.textContent = textoDaLegenda;
+      if (idiomaNoTitulo) titulo.textContent = `${textoDaVoz('BRG-43.titulo')} · ${NOME_DO_IDIOMA[estado.lang]}`;
       no.dataset.estado = ESTADO.CARREGANDO;
       palco.replaceChildren(elemento('p', 'previa__carregando', textoDaVoz('BRG-43.carregando')));
       const { estado: resultado, previa } = await ler();
@@ -105,9 +120,9 @@
       return { estado: resultado, previa };
     }
 
-    function mostrar(nivel, tipoProprio = null) {
-      Object.assign(estado, { nivel, tipoProprio, nota: null });
-      return exibir(textoDaVoz('BRG-43.legenda', { nivel: textoDaVoz(VOZ_DO_NIVEL[nivel]), idioma: NOME_DO_IDIOMA[lang].toLowerCase() }), () => ler(lang, nivel, tipoProprio));
+    function mostrar(nivel, tipoProprio = null, idioma = estado.lang) {
+      Object.assign(estado, { lang: idioma, nivel, tipoProprio, nota: null });
+      return exibir(textoDaVoz('BRG-43.legenda', { nivel: textoDaVoz(VOZ_DO_NIVEL[nivel]), idioma: NOME_DO_IDIOMA[idioma].toLowerCase() }), () => ler(idioma, nivel, tipoProprio));
     }
 
     function mostrarNota(guid) {

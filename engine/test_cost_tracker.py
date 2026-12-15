@@ -97,5 +97,52 @@ class RegistroDeTokens(unittest.TestCase):
         self.assertEqual(resumo["alltime"], resumo["today"])
 
 
+class RegistroPeloUsoDevolvido(unittest.TestCase):
+    def test_os_tokens_de_entrada_que_vieram_do_cache_custam_a_tarifa_do_cache(self):
+        with tempfile.TemporaryDirectory() as pasta:
+            custo = cost_tracker.record_tokens(pasta, cost_tracker.TokenUsage("gpt-4o", 1000, 200, 600), "olho")
+            [gravado] = linhas(pasta)
+        self.assertAlmostEqual(custo, (400 * 2.5 + 600 * 1.25 + 200 * 10.0) / 1e6, places=12)
+        self.assertEqual((gravado["input_tokens"], gravado["cached_tokens"], gravado["cost_usd"]), (1000, 600, round(custo, 6)))
+
+    def test_o_uso_sem_cache_custa_o_mesmo_de_antes_e_o_registro_nao_ganha_campo(self):
+        with tempfile.TemporaryDirectory() as pasta:
+            cost_tracker.record_tokens(pasta, cost_tracker.TokenUsage("gpt-4o", 1000, 200))
+            [gravado] = linhas(pasta)
+        self.assertNotIn("cached_tokens", gravado)
+        self.assertEqual(gravado["cost_usd"], round((1000 * 2.5 + 200 * 10.0) / 1e6, 6))
+
+    def test_o_uso_do_motor_vira_tokens_gastos_com_o_cache_junto(self):
+        gasto = cost_tracker.TokenUsage.from_usage("gpt-4.1-mini", {"entrada": 27000, "saida": 50, "em_cache": 26000})
+        self.assertEqual(gasto, cost_tracker.TokenUsage("gpt-4.1-mini", 27000, 50, 26000))
+        self.assertEqual(cost_tracker.TokenUsage.from_usage("gpt-4o", {}), cost_tracker.TokenUsage("gpt-4o", 0, 0, 0))
+
+    def test_o_cache_o_plano_e_a_correcao_tambem_descontam(self):
+        gasto = cost_tracker.TokenUsage("gpt-4o", 1000, 0, 1000)
+        with tempfile.TemporaryDirectory() as pasta:
+            hipotetico = cost_tracker.record_plan_tokens(pasta, gasto, "gpt-4o", "a")
+            paga = cost_tracker.record_correction(pasta, gasto)
+        self.assertAlmostEqual(hipotetico, 1000 * 1.25 / 1e6, places=12)
+        self.assertAlmostEqual(paga, 1000 * 1.25 / 1e6, places=12)
+
+    def test_a_imagem_custa_o_que_o_uso_diz_e_o_resumo_soma_esse_valor(self):
+        uso = {"entrada_de_texto": 20, "entrada_de_imagem": 40, "saida": 1756}
+        with tempfile.TemporaryDirectory() as pasta:
+            custo = cost_tracker.record_generated_image(pasta, "gpt-image-2.5-flare", uso, keyword="gato")
+            [gravado] = linhas(pasta)
+            resumo = cost_tracker.summary(pasta)
+        esperado = (20 * 5.0 + 40 * 8.0 + 1756 * 30.0) / 1e6
+        self.assertAlmostEqual(custo, esperado, places=12)
+        self.assertEqual((gravado["cost_usd"], gravado["input_tokens"], gravado["output_tokens"]), (round(esperado, 6), 60, 1756))
+        self.assertEqual((resumo["today"]["total_usd"], resumo["today"]["n_images_dalle"]), (round(esperado, 4), 1))
+
+    def test_a_imagem_sem_uso_ou_de_modelo_sem_tarifa_custa_o_preco_do_arquivo(self):
+        uso = {"entrada_de_texto": 20, "entrada_de_imagem": 0, "saida": 1756}
+        with tempfile.TemporaryDirectory() as pasta:
+            sem_uso = cost_tracker.record_generated_image(pasta, "gpt-image-2.5-flare", {})
+            sem_tarifa = cost_tracker.record_generated_image(pasta, "gpt-image-1", uso)
+        self.assertEqual((sem_uso, sem_tarifa), (cost_tracker.PRICES["gpt-image-2.5-flare"], cost_tracker.PRICES["gpt-image-1"]))
+
+
 if __name__ == "__main__":
     unittest.main()

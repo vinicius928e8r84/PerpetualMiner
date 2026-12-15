@@ -4,7 +4,7 @@ const { test, expect } = require('../fixtures');
 const { estadoFinal } = require('../estado-final');
 const {
   CHAVE, FALAR, CERTA, ESCUTA, PAUSA_DA_RESPOSTA_MS, CINCO_CERTAS_E_UMA_ERRADA,
-  card, grupo, quiz, pergunta, dizeres, pedidosDaPrevia, abrirOQuiz, responderAParte1, fraseDaPergunta, responder, usarOEstilo, naParte2, chegarAoNivelSugerido,
+  card, grupo, quiz, pergunta, dizeres, pedidosDaPrevia, abrirOQuiz, responderAParte1, fraseDaPergunta, responder, usarOEstilo, naParte2, chegarAoNivelSugerido, numerosDoResultado,
 } = require('../apoio-do-quiz');
 
 async function escolherAPrimeiraAlternativaEEsperarAPausa({ page, relogio }) {
@@ -46,7 +46,7 @@ test.describe('o ritmo e a sequência', () => {
     await expect(quiz(page, 'Inglês').locator('.quiz__opcao[data-estado="certa"]')).toHaveCount(1);
     await partida.relogio.avancar(PAUSA_DA_RESPOSTA_MS);
 
-    await expect(quiz(page, 'Inglês').locator('.quiz__resumo')).toHaveText('2 de 3 certas · melhor sequência: 2 · escuta: 1 de 1');
+    await expect(numerosDoResultado(page)).toHaveText(['Certas2 de 3', 'Melhor sequência2', 'Escuta1 de 1', 'Pontos30']);
     await expect(quiz(page, 'Inglês').getByRole('radio', { name: 'Iniciante' })).toBeChecked();
     // Exceção de teste: sem-estado-guardado
     expect((await extensao.lerStorage(CHAVE))[CHAVE]).toBeUndefined();
@@ -63,7 +63,7 @@ test.describe('o ritmo e a sequência', () => {
     await expect(quiz(page, 'Inglês')).toContainText('Sequência: 0');
     await partida.relogio.avancar(PAUSA_DA_RESPOSTA_MS);
 
-    await expect(quiz(page, 'Inglês').locator('.quiz__resumo')).toHaveText('2 de 3 certas · melhor sequência: 2 · escuta: 1 de 1');
+    await expect(numerosDoResultado(page)).toHaveText(['Certas2 de 3', 'Melhor sequência2', 'Escuta1 de 1', 'Pontos30']);
     // Exceção de teste: sem-estado-guardado — a sequência é só o que aparece na tela; nada é guardado até Usar este nível.
     expect((await extensao.lerStorage(CHAVE))[CHAVE]).toBeUndefined();
   });

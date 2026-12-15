@@ -112,6 +112,17 @@
   min-width: 0;
 }
 
+.ajustes-campo--estilo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 270px);
+  gap: 12px 20px;
+  align-items: start;
+}
+
+.ajustes-campo--estilo > :nth-child(n+3) {
+  grid-column: 1 / -1;
+}
+
 .ajustes-campo .veio-segmentado {
   align-self: flex-start;
 }
@@ -874,5 +885,11 @@
   .anki-ponto,
   .anki-ponto-status--andando {
     animation: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .ajustes-campo--estilo {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

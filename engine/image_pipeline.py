@@ -116,7 +116,6 @@ class ImagePipeline:
         self.count_generated(card)
 
     def count_generated(self, card: Card) -> None:
-        cost_tracker.record_image(self.log_dir, model=self.image_model, source="dalle", keyword=card.stem)
         self.img_sources[card.stem.lower()] = "gerada"
 
     def record_pipeline(self, card: Card, fields: dict) -> None:

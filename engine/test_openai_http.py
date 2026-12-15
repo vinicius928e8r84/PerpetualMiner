@@ -24,6 +24,11 @@ Definition: Makes a deliberate personal effort.
 """
 
 
+class Cortada:
+    def __init__(self, resposta):
+        self.resposta = resposta
+
+
 class OpenAIDeMentira:
     def __init__(self, respostas):
         self.respostas = list(respostas)
@@ -38,12 +43,14 @@ class OpenAIDeMentira:
                 corpo = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
                 dono.pedidos.append({"caminho": self.path, "autorizacao": self.headers.get("Authorization"), "corpo": corpo})
                 status, resposta = dono.respostas.pop(0)
-                dados = json.dumps(resposta).encode("utf-8")
+                cortada = isinstance(resposta, Cortada)
+                dados = json.dumps(resposta.resposta if cortada else resposta).encode("utf-8")
                 self.send_response(status)
                 self.send_header("Content-Type", "application/json")
                 self.send_header("Content-Length", str(len(dados)))
                 self.end_headers()
-                self.wfile.write(dados)
+                self.wfile.write(dados[: len(dados) // 2] if cortada else dados)
+                self.close_connection = True
 
         self._servidor = ThreadingHTTPServer(("127.0.0.1", 0), Atendente)
         self.base = "http://127.0.0.1:%d" % self._servidor.server_address[1]

@@ -21,7 +21,7 @@ def responder_a_pagina(atendente, pagina):
     corpo = pagina(atendente.conexao, _consulta_do_endereco(atendente.path), atendente.headers.get("Host"))
     atendente.send_response(200)
     for nome, valor in (("Content-Type", "text/html; charset=utf-8"), ("Content-Length", str(len(corpo))), ("Cache-Control", "no-store"),
-                        ("Referrer-Policy", "no-referrer"), ("Content-Security-Policy", "default-src 'none'"),
+                        ("Referrer-Policy", "no-referrer"), ("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'"),
                         ("X-Content-Type-Options", "nosniff")):
         atendente.send_header(nome, valor)
     atendente.end_headers()

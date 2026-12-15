@@ -33,7 +33,7 @@ class OsPrecosMoramNoArquivoDeDados(unittest.TestCase):
         for modelo, entrada in precos()["texto"].items():
             with self.subTest(modelo):
                 self.assertEqual(entrada["fonte"], PAGINA_DE_PRECOS)
-                self.assertEqual(entrada["data"], "2026-11-26")
+                self.assertEqual(entrada["data"], "2026-12-15")
 
     def test_o_preco_estimado_mostra_a_conta_e_a_conta_fecha_com_o_valor(self):
         estimados = [(modelo, entrada) for modelo, entrada in precos()["imagem"].items() if "estimativa" in entrada]
@@ -41,7 +41,7 @@ class OsPrecosMoramNoArquivoDeDados(unittest.TestCase):
         for modelo, entrada in estimados:
             with self.subTest(modelo):
                 conta = entrada["estimativa"]
-                self.assertRegex(conta["fonte_dos_tokens"], r"^https://\S+$")
+                self.assertRegex(conta["fonte_da_medicao"], r"^https://\S+$")
                 self.assertIn("estimativa", conta["conta"])
                 self.assertAlmostEqual(entrada["usd"], conta["tokens_de_saida"] * conta["saida_de_imagem_por_1m"] / UM_MILHAO, places=9)
                 self.assertEqual(conta["saida_de_imagem_por_1m"], entrada["tarifa_por_1m_de_tokens"]["saida_de_imagem"])
@@ -58,6 +58,23 @@ class OsPrecosMoramNoArquivoDeDados(unittest.TestCase):
                 so_saida = cost_tracker.TokenUsage(modelo, 0, UM_MILHAO).priced_as(modelo)
                 self.assertAlmostEqual(so_entrada, entrada["entrada"])
                 self.assertAlmostEqual(so_saida, entrada["saida"])
+
+    def test_o_preco_do_texto_em_cache_vem_do_arquivo_e_custa_menos_que_o_sem_cache(self):
+        for modelo, entrada in precos()["texto"].items():
+            with self.subTest(modelo):
+                em_cache = cost_tracker.TokenUsage(modelo, UM_MILHAO, 0, UM_MILHAO).priced_as(modelo)
+                self.assertAlmostEqual(em_cache, entrada["entrada_em_cache"])
+                self.assertLess(entrada["entrada_em_cache"], entrada["entrada"])
+
+    def test_a_tarifa_da_imagem_pelo_uso_e_a_do_arquivo(self):
+        for modelo, entrada in precos()["imagem"].items():
+            tarifa = entrada.get("tarifa_por_1m_de_tokens")
+            if not tarifa:
+                continue
+            with self.subTest(modelo):
+                for campo, chave in (("entrada_de_texto", "entrada_de_texto"), ("entrada_de_imagem", "entrada_de_imagem"), ("saida", "saida_de_imagem")):
+                    custo = cost_tracker.image_priced_from(modelo, {campo: UM_MILHAO})
+                    self.assertAlmostEqual(custo, tarifa[chave])
 
     def test_o_preco_da_imagem_vem_do_arquivo_e_o_registro_cobra_esse_valor(self):
         for modelo, entrada in precos()["imagem"].items():

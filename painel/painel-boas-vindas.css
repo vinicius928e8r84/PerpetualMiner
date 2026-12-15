@@ -13,6 +13,22 @@
   margin-bottom: 26px;
 }
 
+@media (max-height: 820px) {
+  .bv[data-tela="envio"],
+  .bv[data-tela="nivel"]:not(:has(.bv-niveis--com-quiz)) {
+    padding-bottom: 16px;
+  }
+
+  .bv[data-tela="envio"] .bv-topo,
+  .bv[data-tela="nivel"]:not(:has(.bv-niveis--com-quiz)) .bv-topo {
+    margin-bottom: 20px;
+  }
+
+  .bv[data-tela="nivel"]:not(:has(.bv-niveis--com-quiz)) :is(.bv-niveis__blocos, .bv-nivel, .bv-nivel__corpo) {
+    gap: 8px;
+  }
+}
+
 .bv-nome {
   font-size: var(--veio-tam-pagina);
 }

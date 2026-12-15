@@ -31,41 +31,58 @@
     if (frente) frente.hidden = Boolean(rascunho.tipoProprio);
   }
 
-  function campo(lang, rascunho, { prefixo = 'ajustes', aoEscolher, aoConfirmar, tipoProprio = prefixo === 'ajustes' } = {}) {
+  function previaDoCampo({ lang, prefixo, rascunho, previaCompartilhada }) {
+    if (previaCompartilhada) return previaCompartilhada;
+    const previa = raiz.PreviaDoCartao.montar({ prefixo, lang, compacta: prefixo !== 'bvq' });
+    previa.mostrar(rascunho.nivel);
+    previa.no.hidden = Boolean(rascunho.tipoProprio);
+    return previa;
+  }
+
+  function opcaoDoNivel({ id, lang, rascunho, texto, previa, proprio, aoEscolher, aoConfirmar }, nivel) {
+    const radio = elemento('input', '');
+    radio.type = 'radio';
+    radio.name = id;
+    radio.value = nivel;
+    radio.checked = rascunho.nivel === nivel;
+    radio.addEventListener('click', () => { if (rascunho.nivel === nivel) aoConfirmar?.(nivel); });
+    radio.addEventListener('change', () => {
+      rascunho.nivel = nivel;
+      preencher(lang, nivel, texto);
+      previa.mostrar(nivel);
+      proprio?.mostrarNivel();
+      AO_MUDAR_O_NIVEL.get(rascunho)?.(nivel);
+      aoEscolher?.(nivel);
+    });
+    return elemento('label', 'veio-segmentado__opcao', radio, elemento('span', '', textoDaVoz(VOZ_DO_NIVEL[nivel][0])));
+  }
+
+  function juntarOCampo({ prefixo, escolha, previa, proprio, compartilhada }) {
+    if (compartilhada) return elemento('div', 'ajustes-campo', ...escolha);
+    const resto = [previa.no, ...(proprio ? [proprio.no] : [])];
+    if (prefixo !== 'ajustes') return elemento('div', 'ajustes-campo', ...escolha, ...resto);
+    return elemento('div', 'ajustes-campo ajustes-campo--estilo', elemento('div', 'ajustes-campo', ...escolha), ...resto);
+  }
+
+  function campo(lang, rascunho, { prefixo = 'ajustes', aoEscolher, aoConfirmar, tipoProprio = prefixo === 'ajustes', previaCompartilhada = null } = {}) {
     const id = `${prefixo}-estilo-${lang}`;
     const rotulo = elemento('span', 'ajustes-campo__rotulo', textoDaVoz('BRG-42.titulo'));
     rotulo.id = `${id}-rotulo`;
     const texto = elemento('span', 'ajustes-campo__ajuda');
     texto.id = `${id}-texto`;
     preencher(lang, rascunho.nivel, texto);
-    const previa = raiz.PreviaDoCartao.montar({ prefixo, lang });
-    previa.mostrar(rascunho.nivel);
-    previa.no.hidden = Boolean(rascunho.tipoProprio);
+    const previa = previaDoCampo({ lang, prefixo, rascunho, previaCompartilhada });
     const proprio = !tipoProprio ? null : raiz.TipoProprioDoCartao.montar({
       lang, rascunho, nivelAtual: () => rascunho.nivel,
       aoMudar: () => esconderAPreviaEAFrenteNoTipoProprio(lang, rascunho, previa),
     });
-    const grupo = elemento('div', 'veio-segmentado', ...NIVEIS.map(nivel => {
-      const radio = elemento('input', '');
-      radio.type = 'radio';
-      radio.name = id;
-      radio.value = nivel;
-      radio.checked = rascunho.nivel === nivel;
-      radio.addEventListener('click', () => { if (rascunho.nivel === nivel) aoConfirmar?.(nivel); });
-      radio.addEventListener('change', () => {
-        rascunho.nivel = nivel;
-        preencher(lang, nivel, texto);
-        previa.mostrar(nivel);
-        proprio?.mostrarNivel();
-        AO_MUDAR_O_NIVEL.get(rascunho)?.(nivel);
-        aoEscolher?.(nivel);
-      });
-      return elemento('label', 'veio-segmentado__opcao', radio, elemento('span', '', textoDaVoz(VOZ_DO_NIVEL[nivel][0])));
-    }));
+    const contexto = { id, lang, rascunho, texto, previa, proprio, aoEscolher, aoConfirmar };
+    const grupo = elemento('div', 'veio-segmentado', ...NIVEIS.map(nivel => opcaoDoNivel(contexto, nivel)));
     grupo.setAttribute('role', 'radiogroup');
     grupo.setAttribute('aria-labelledby', rotulo.id);
     grupo.setAttribute('aria-describedby', texto.id);
-    return elemento('div', 'ajustes-campo', rotulo, grupo, texto, previa.no, ...(proprio ? [proprio.no] : []));
+    if (previaCompartilhada) grupo.addEventListener('focusin', () => previa.mostrar(rascunho.nivel));
+    return juntarOCampo({ prefixo, escolha: [rotulo, grupo, texto], previa, proprio, compartilhada: Boolean(previaCompartilhada) });
   }
 
   function campoDaFrente(lang, rascunho) {

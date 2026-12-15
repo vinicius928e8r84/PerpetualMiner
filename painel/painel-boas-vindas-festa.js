@@ -62,16 +62,57 @@
     return lista;
   }
 
-  function revelacao({ nivel, som, quiz }) {
+  function revelacao({ nivel, som, quiz, numeros }) {
+    const { CONFETES_DA_REVELACAO, CONQUISTA } = raiz.FestaDoQuiz;
     const cheias = raiz.FestaDoQuiz.portas(nivel).filter(p => p.cheia).length;
     const revelado = elemento('div', 'quiz__revelado');
     revelado.style.setProperty('--cheias', cheias);
     const ate = ((cheias - 1) * tempoDoToken('--veio-mov-entre-portas') + tempoDoToken('--veio-mov-porta')) / 1000;
     som.rufar(8 + cheias * 6, ate);
     som.acorde(ate);
-    confete(quiz, raiz.FestaDoQuiz.CONFETES_DA_REVELACAO, { atraso: ate * 1000, classe: 'quiz__confete--revelacao' });
+    confete(quiz, CONFETES_DA_REVELACAO, { atraso: ate * 1000, classe: 'quiz__confete--revelacao' });
+    if (raiz.FestaDoQuiz.conquistas(numeros).includes(CONQUISTA.PERFEITA)) {
+      som.brilho(ate);
+      confete(quiz, CONFETES_DA_REVELACAO, { atraso: ate * 1000 + tempoDoToken('--veio-mov-porta'), classe: 'quiz__confete--revelacao quiz__confete--perfeita' });
+    }
     return { portas: portas(nivel), revelado };
   }
 
-  raiz.FestaNaTela = Object.freeze({ acertou, revelacao, saltar });
+  function conquistas(numeros) {
+    const ganhas = raiz.FestaDoQuiz.conquistas(numeros);
+    if (!ganhas.length) return [];
+    const lista = elemento('ul', 'quiz__conquistas');
+    lista.setAttribute('aria-label', textoDaVoz('ONB-22.conquistas'));
+    ganhas.forEach((conquista, ordem) => {
+      const item = elemento('li', 'quiz__conquista', textoDaVoz(`ONB-22.${conquista}`, { n: numeros.melhorSequencia }));
+      item.dataset.conquista = conquista;
+      item.style.setProperty('--ordem', ordem);
+      lista.append(item);
+    });
+    return [lista];
+  }
+
+  function numero({ voz, valor, conta }, ordem) {
+    const dito = elemento('dd', 'quiz__valor', conta === undefined ? valor : elemento('span', 'veio-so-leitor', valor));
+    if (conta !== undefined) {
+      dito.dataset.conta = '';
+      dito.style.setProperty('--quiz-n', conta);
+    }
+    const no = elemento('div', 'quiz__numero', elemento('dt', 'quiz__rotulo', textoDaVoz(voz)), dito);
+    no.style.setProperty('--ordem', ordem);
+    return no;
+  }
+
+  function resumo(numeros) {
+    const { acertos, perguntas, melhorSequencia, escuta, pontos } = numeros;
+    const lista = elemento('dl', 'quiz__numeros', ...[
+      { voz: 'ONB-22.certas', valor: textoDaVoz('ONB-22.deTotal', { n: acertos, total: perguntas }) },
+      { voz: 'ONB-22.melhorSequencia', valor: String(melhorSequencia) },
+      { voz: 'ONB-22.escuta', valor: textoDaVoz('ONB-22.deTotal', { n: escuta.acertos, total: escuta.perguntas }) },
+      { voz: 'ONB-22.pontos', valor: String(pontos), conta: pontos },
+    ].map(numero));
+    return [...conquistas(numeros), lista];
+  }
+
+  raiz.FestaNaTela = Object.freeze({ acertou, revelacao, resumo, saltar });
 })(globalThis.PerpetualMiner = globalThis.PerpetualMiner || {});

@@ -155,7 +155,10 @@ linha que o overlay desenha sob o texto capturado), `--veio-ciclo-dos-quadros` (
 inteira da animação de dois quadros do aviso do Anki, ONB-19), e o movimento da
 festa do quiz de nível (#171): `--veio-mov-pulo`, `--veio-mov-ponto`, `--veio-mov-confete`,
 `--veio-mov-porta`, `--veio-mov-entre-portas` e `--veio-mov-brilho` (os tempos) com `--veio-curva-mola` (passa um
-pouco e volta) e `--veio-curva-saida` (rápida e assenta devagar). Movimento novo usa esses
+pouco e volta) e `--veio-curva-saida` (rápida e assenta devagar), mais os do quiz refeito (#1168):
+`--veio-mov-entrada` (a pergunta que entra), `--veio-mov-cascata` (o passo entre uma alternativa e a
+seguinte), `--veio-mov-tremor` (a alternativa errada que balança) e `--veio-mov-pulsar` (o cristal da
+pergunta da vez e a sequência quente). Movimento novo usa esses
 tokens e só começa depois de um toque; com movimento reduzido sai e fica só a cor.
 
 ### O overlay redefine as fontes

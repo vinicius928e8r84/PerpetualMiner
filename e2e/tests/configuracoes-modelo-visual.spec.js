@@ -15,10 +15,11 @@ async function abrirComAChave(page, extensao, fakes, cenario) {
   await expect(page.locator('#cfg-ia').getByRole('combobox', { name: 'Modelo dos cartões' })).toBeVisible();
 }
 
-test('IA dos cartões com a chave: o Avançado aberto, o Modelo dos cartões em Automático e Pago pela sua chave', async ({ page, extensao, fakes }) => {
+test('IA dos cartões com a chave: o Avançado aberto, o Modelo dos cartões já escolhido e Pago pela sua chave', async ({ page, extensao, fakes }) => {
   test.fixme(true, AGUARDA_O_DONO);
   await semearComoNoPrototipo(extensao, fakes);
   fakes.anki.guardarChaveNaConexao('9f3a');
+  fakes.anki.modelo.definir('gpt-4.1-mini escolhido, sem data de saída');
   await extensao.gravarStorage({ pm_chave_openai: { ultimos4: '9f3a' } });
   await abrirConfiguracoes(page, extensao, '#configuracoes/ia');
   await page.locator('#cfg-ia details.ia-avancado summary').click();
