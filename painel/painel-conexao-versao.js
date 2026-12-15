@@ -219,8 +219,16 @@
     if (tinhaFoco) no.querySelector('input, button')?.focus();
   }
 
+  function cartaoNoInicioELivre(atual) {
+    return atual?.tipo === 'inicio' && !conectando.mensagem && !conectando.ocupado;
+  }
+
+  function podeComecarSozinho(atual) {
+    return cartaoNoInicioELivre(atual) && !comecouSozinho && vagaDoPasso4();
+  }
+
   function comecarSozinho(atual) {
-    if (atual?.tipo !== 'inicio' || conectando.mensagem || conectando.ocupado || comecouSozinho || !vagaDoPasso4()) return;
+    if (!podeComecarSozinho(atual)) return;
     comecouSozinho = true;
     conectar();
   }

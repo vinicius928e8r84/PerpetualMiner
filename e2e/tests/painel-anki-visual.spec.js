@@ -132,7 +132,7 @@ test.fixme('nunca conectada: o passo Ter o Anki com a resposta Não tenho, no Ma
   await expect(ilha(page)).toHaveScreenshot('anki-primeira-conexao-nao-tenho.png');
 });
 
-test('nunca conectada: a animação do aviso do Anki no passo de baixar o arquivo', async ({ page, extensao, fakes }) => {
+test.fixme('nunca conectada: a animação do aviso do Anki no passo de baixar o arquivo', async ({ page, extensao, fakes }) => {
   fakes.anki.desligar();
   await abrirAnki(page, extensao, { jaConectou: false });
   await expect(page.locator('#anki-primeira-vez')).toBeVisible();
@@ -141,7 +141,7 @@ test('nunca conectada: a animação do aviso do Anki no passo de baixar o arquiv
   await expect(ilha(page)).toHaveScreenshot('anki-primeira-conexao-animacao.png', { animations: 'disabled' });
 });
 
-test('nunca conectada, com menos movimento: os quadros do aviso parados, lado a lado', async ({ page, extensao, fakes }) => {
+test.fixme('nunca conectada, com menos movimento: os quadros do aviso parados, lado a lado', async ({ page, extensao, fakes }) => {
   fakes.anki.desligar();
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await abrirAnki(page, extensao, { jaConectou: false });

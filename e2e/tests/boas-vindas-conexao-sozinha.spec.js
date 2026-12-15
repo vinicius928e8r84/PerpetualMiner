@@ -35,3 +35,23 @@ test('passo 4: com o Anki já ligado ao abrir, a Boas-vindas não pula o passo s
   await relogio.avancar(5000);
   await expect(page).toHaveURL(/#boas-vindas\/anki$/);
 });
+
+test('passo 4: as conferências da pressa não fazem o status piscar em “Conectando”', async ({ page, extensao, fakes, relogioParado }) => {
+  fakes.anki.desligar();
+  const relogio = await relogioParado({ em: new Date('2026-09-18T12:00:00') });
+  await abrirBoasVindas(page, extensao, 'anki');
+  await card(page).getByRole('navigation', { name: 'Como ligar' }).getByRole('button', { name: 'Reiniciar o Anki' }).click();
+  const status = card(page).getByRole('status');
+  await expect(status).toHaveText('Conexão com o Anki: desligada');
+  await page.evaluate(() => {
+    window.__textos = new Set();
+    const alvo = document.getElementById('bv4-status');
+    const anotar = () => window.__textos.add(alvo.textContent);
+    new MutationObserver(anotar).observe(alvo, { childList: true, characterData: true, subtree: true });
+    anotar();
+  });
+
+  for (let i = 0; i < 5; i++) await relogio.avancar(2000);
+  expect(await page.evaluate(() => [...window.__textos])).toEqual(['Conexão com o Anki: desligada']);
+  await estadoFinal(extensao, { pm_anki_ja_conectou: null });
+});

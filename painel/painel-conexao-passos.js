@@ -301,8 +301,8 @@
     ConexaoAnki.acompanhar(situacao => aoMudarAConexao(tela, situacao));
     ouvintesDoAbridor.add(() => aoMudarOAbridor(tela));
     ConexaoAnki.aoConferir(conferindo => {
-      tela.estado.conferindo = conferindo;
-      if (conferindo) desenhar(tela);
+      tela.estado.conferindo = conferindo && ConexaoAnki.situacao() === CONEXAO.CONECTANDO;
+      if (tela.estado.conferindo) desenhar(tela);
     });
     setInterval(() => { if (tela.estado.visivel) desenharAEspera(tela); }, INTERVALO_DO_TIQUE);
 
