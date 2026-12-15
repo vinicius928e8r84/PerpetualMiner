@@ -4,15 +4,12 @@
   'use strict';
 
   const PM = raiz.PrimeiroMinuto;
-  const { CARTAO, MONTAGEM, ANDAMENTO, CAMINHO, PASSOS, OPCOES, CONSERTO_DO_CONFLITO, NOTAS, REVISAO, NOTA_QUE_TRAZ_DE_VOLTA } = PM.Simulado;
+  const { CARTAO, MONTAGEM, ANDAMENTO, PASSOS, OPCOES, CONSERTO_DO_CONFLITO, REVISAO, NOTA_QUE_TRAZ_DE_VOLTA } = PM.Simulado;
   const { estado, segundos } = PM.Pecas;
   const { TELAS } = PM.Telas;
-  const { quadro, proximaFase, duracaoDaFase } = PM.TelaDoAnki;
+  const { proximaFase, duracaoDaFase } = PM.TelaDoAnki;
 
   const palco = document.getElementById('palco');
-  const trilho = document.getElementById('trilho');
-  const nota = document.getElementById('nota');
-  const quadroDoAnki = document.getElementById('quadro');
   const PASSO_DO_ANKI = 'anki';
   const PASSO_DO_VIDEO = 'video';
   const PASSO_DO_CARTAO = 'cartao';
@@ -48,30 +45,6 @@
     depoisDe(MONTAGEM.pronto + 0.4, () => trazerOCartaoParaCima(linha));
   }
 
-  // ── a moldura do protótipo: as 3 perguntas, o trilho e a nota ────
-  function pintarAsPerguntas() {
-    document.querySelectorAll('[data-escolha]').forEach((botao) => {
-      botao.setAttribute('aria-pressed', String(estado[botao.dataset.escolha] === botao.dataset.opcao));
-    });
-    document.querySelectorAll('[data-explica]').forEach((linha) => {
-      linha.textContent = OPCOES[linha.dataset.explica][estado[linha.dataset.explica]];
-    });
-    document.querySelector('[data-ritmo]').textContent = estado.rapido ? 'Espera simulada: 3 s' : 'Espera simulada: 10 s';
-  }
-
-  function passoDoTrilho(id, indice) {
-    const atual = id === estado.passo ? 'aria-current="step"' : '';
-    return `<button type="button" data-ir="${id}" ${atual}><b>${indice + 1} · ${PASSOS[id].rotulo[estado.anki]}</b><small>${PASSOS[id].relogio[estado.anki]}</small></button>`;
-  }
-
-  function pintarAMoldura() {
-    pintarAsPerguntas();
-    trilho.innerHTML = CAMINHO[estado.anki].map(passoDoTrilho).join('');
-    nota.innerHTML = NOTAS[estado.passo](estado).map((linha) => `<li>${linha}</li>`).join('');
-    quadroDoAnki.hidden = estado.passo !== PASSO_DO_ANKI;
-    quadroDoAnki.innerHTML = quadro();
-  }
-
   // ── o Anki sendo ligado: as etapas que andam sozinhas ────────────
   function avancarOAnki() {
     estado.fase = proximaFase();
@@ -96,7 +69,7 @@
     narrarAEspera();
     deixarOAnkiAndar();
     if (!animar || SEMPRE_NO_FIM[estado.passo]) rolarOFio('instant');
-    pintarAMoldura();
+
     history.replaceState(null, '', `#${[estado.anki, estado.lugar, estado.uau, estado.passo].join('.')}`);
   }
 
@@ -109,7 +82,7 @@
   }
 
   function recomecar() {
-    Object.assign(estado, { passo: 'loja' }, AO_ENTRAR.cartao, AO_ENTRAR.anki);
+    Object.assign(estado, { passo: 'ia' }, AO_ENTRAR.cartao, AO_ENTRAR.anki);
     mostrar();
   }
 
@@ -255,6 +228,22 @@
     desfazerOConflito('uau');
   }
 
-  lerOEndereco();
+  const variantes = { A: ['antes','aba','monta'], B: ['antes','painel','pronto'], C: ['depois','dois','noanki'] };
+  const id = new URLSearchParams(location.search).get('variant');
+  const atual = Object.hasOwn(variantes, id) ? id : 'A';
+  const [anki, lugar, uau] = variantes[atual];
+  Object.assign(estado, { anki, lugar, uau, passo: 'cartao', rapido: true });
+  if (location.hash.startsWith('#' + [anki,lugar,uau,''].join('.'))) lerOEndereco();
+  document.querySelector('output').textContent = atual;
+  function trocar(delta) {
+    const ids = Object.keys(variantes);
+    location.href = '?variant=' + ids[(ids.indexOf(atual) + delta + ids.length) % ids.length];
+  }
+  document.querySelectorAll('[data-delta]').forEach(b => b.onclick = () => trocar(Number(b.dataset.delta)));
+  document.addEventListener('keydown', e => {
+    if (e.target.closest('input,textarea,[contenteditable]')) return;
+    if (e.key === 'ArrowRight') trocar(1);
+    if (e.key === 'ArrowLeft') trocar(-1);
+  });
   mostrar();
 })(globalThis);
