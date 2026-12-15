@@ -1,0 +1,12 @@
+# Apêndice: os experimentos
+
+Parte da pesquisa [Ler a coleção do Anki com o Anki fechado, e saber se ele está aberto](../ponte-ler-a-colecao.md).
+
+Os experimentos rodaram com Python 3.12 do sistema (`sqlite3` 3.45.1) como leitor e com `anki==26.11` (Python 3.13) e `anki==2.1.50` (Python 3.9) como "Anki de teste". A coleção é sintética: os Baralhos `Russo` e `Russo::Frases`; as notas `привет/olá`, `спасибо/obrigado` e `да/sim`; um Cartão Maduro (`ivl` 30), um Recente (`ivl` 5) e um Novo.
+
+- **Experimento 1, esquema e leituras.** Criar a coleção com cada lib e comparar `select type, name, sql from sqlite_master`; o `diff` sai vazio. Rodar as leituras da Ponte com o `sqlite3` puro: `select id, name from decks`, `select … from fields`, `notetypes` e a contagem por `type` e `ivl` funcionam. `order by name`, `where name = …` e o filtro de Cartões pelo nome do Baralho falham com `no such collation sequence: unicase`. O mesmo com `close(downgrade=True)` dá `ver` 11 e cinco tabelas (`cards`, `col`, `graves`, `notes`, `revlog`).
+- **Experimento 2, leitor contra o Anki aberto.** Um processo abre `Collection(path)`, grava uma nota e espera. Outro lê com `mode=ro` (`database is locked`) e com `immutable=1` (3 notas). Um terceiro tenta abrir o `Collection` (`Anki already open, or media currently syncing.`). Ao fechar, o `-wal` some.
+- **Experimento 3, o Anki abre no meio de uma leitura.** O leitor faz `begin` e `select id from notes`, lê uma linha e espera 4 s; enquanto isso, o Anki de teste abre. Com `mode=ro`, o Anki falha e sobram `-shm` e `-wal`. Com `immutable`, o Anki abre e nada sobra.
+- **Experimento 4, Anki morto.** `kill -9` no Anki de teste depois de gravar a nota: o `-wal` fica com 41.232 bytes e sem trava. O `immutable` lê 3 notas. A cópia de `.anki2` + `-wal` numa pasta temporária lê 4 notas, e `quick_check` dá `ok`.
+- **Experimento 5, sonda de trava.** `fcntl(F_GETLK)`, com `struct.pack("hhqqi", F_WRLCK, SEEK_SET, 0x40000000, 512, 0)` (layout do Linux x86_64), devolve: livre com a coleção fechada; trava de escrita, início `0x40000002`, 510 bytes, PID do Anki de teste com ela aberta; trava de leitura com o PID do leitor `mode=ro`.
+- **Experimento 6, leitor em laço contra o Anki escrevendo.** O Anki de teste grava 1.718 notas em 25 s. O leitor `immutable` faz 14.977 leituras: 14.952 coerentes (notas = Cartões, sem Cartão órfão) e 25 com `database disk image is malformed`. Depois, a coleção estava íntegra.
