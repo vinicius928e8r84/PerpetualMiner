@@ -2,7 +2,7 @@
 
 Protótipo descartável do mapa #1035. Fica só na branch `prototype/benchmark-texto`, nunca na main.
 
-**Nenhuma API paga foi chamada e nenhuma conta foi criada.** O `dados.js` desta branch é **simulado**: os Cartões são moldes sem tradução, e os votos do juiz forte e as recusas da validação foram sorteados. De verdade, só os tokens da instrução e da mensagem, os preços do catálogo do OpenRouter e a validação do motor. A página avisa isso numa faixa no topo.
+**O `dados.js` desta branch é de verdade, sem juiz ainda (15/12):** os Cartões das 60 Frases do conjunto congelado v2 nas 18 combinações (9 modelos × instrução de hoje e enxuta), mais a segunda tirada do gpt-4o de hoje nas 20 Frases da fase 1, que o controle usa. Custaram US$ 0,79 no OpenRouter (soma do `usage.cost` de cada pedido). O juiz forte espera o dono aprovar o teto (D90). A aba "Custo e validação" já mostra o custo medido por Cartão; a aba "Todos os Cartões" mostra os Cartões lado a lado e sem rótulo.
 
 ## Abrir
 
