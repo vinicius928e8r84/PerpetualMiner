@@ -1,0 +1,379 @@
+/* PROTÓTIPO DESCARTÁVEL (#1055) · Variante B: a área Progresso, com o ano como mapa. */
+
+.b-pagina .shell-cabecalho .veio-botao svg {
+  width: 15px;
+  height: 15px;
+}
+
+.b-controles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  margin-bottom: 14px;
+}
+
+.b-periodo {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.b-periodo__titulo {
+  min-width: 0;
+  padding: 0 6px;
+  font-size: var(--veio-tam-hero);
+  font-weight: var(--veio-peso-display);
+  letter-spacing: var(--veio-tracking-display);
+  white-space: nowrap;
+}
+
+.b-periodo .veio-selo {
+  margin-left: 8px;
+}
+
+.b-mapa {
+  padding: 14px 18px 12px;
+  border: 1px solid var(--veio-border);
+  border-radius: var(--veio-raio-card);
+  background: var(--veio-bg);
+}
+
+.b-grade {
+  --b-vao: 3px;
+  display: grid;
+  gap: 6px;
+}
+
+.b-trilho,
+.b-meses,
+.b-semanas {
+  display: grid;
+  grid-template-columns: repeat(53, minmax(0, 1fr));
+  gap: var(--b-vao);
+}
+
+.b-trilho {
+  height: 22px;
+  align-items: center;
+  border-bottom: 1px dashed var(--veio-border);
+}
+
+.b-marco {
+  grid-row: 1;
+  display: grid;
+  place-items: center;
+  justify-self: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--veio-raio-pilula);
+  background: transparent;
+  cursor: pointer;
+}
+
+.b-marco i {
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--veio-accent);
+  border-radius: var(--veio-raio-losango);
+  background: var(--veio-accent);
+  transform: rotate(45deg);
+  transition: transform var(--veio-transicao);
+}
+
+.b-marco[data-futuro] i {
+  background: transparent;
+  border-color: var(--veio-border-strong);
+}
+
+.b-marco:hover i,
+.b-marco[aria-pressed="true"] i {
+  transform: rotate(45deg) scale(1.35);
+}
+
+.b-marco[aria-pressed="true"] {
+  background: var(--veio-accent-soft);
+}
+
+.b-marco:focus-visible,
+.b-mes:focus-visible,
+.b-semana:focus-visible,
+.b-cartao-de-marco:focus-visible {
+  outline: 2px solid var(--veio-accent);
+  outline-offset: 2px;
+}
+
+.b-mes {
+  min-width: 0;
+  padding: 3px 0;
+  border: 1px solid transparent;
+  border-radius: var(--veio-raio-pilula);
+  background: transparent;
+  color: var(--veio-muted);
+  font-family: var(--veio-fonte-mono);
+  font-size: var(--veio-tam-legenda);
+  font-weight: var(--veio-peso-num);
+  cursor: pointer;
+}
+
+.b-mes:hover {
+  background: var(--veio-surface-2);
+  color: var(--veio-text);
+}
+
+.b-mes[aria-pressed="true"] {
+  border-color: color-mix(in srgb, var(--veio-accent) 45%, var(--veio-border));
+  background: color-mix(in srgb, var(--veio-accent) 12%, var(--veio-surface));
+  color: var(--veio-accent-text);
+}
+
+.b-semana {
+  display: grid;
+  gap: var(--b-vao);
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.b-semana:disabled {
+  cursor: default;
+}
+
+.b-semana:hover:not(:disabled),
+.b-semana[aria-pressed="true"] {
+  outline: 2px solid var(--veio-text);
+  outline-offset: 2px;
+}
+
+.b-semana[aria-pressed="true"] {
+  outline-color: var(--veio-accent);
+}
+
+.b-dia {
+  --b-cheia: var(--veio-accent);
+  display: block;
+  aspect-ratio: 1;
+  border-radius: 3px;
+  background: var(--veio-surface-2);
+}
+
+[data-camada="estudo"] .b-dia {
+  --b-cheia: var(--veio-success);
+}
+
+.b-dia[data-nivel="1"] { background: color-mix(in srgb, var(--b-cheia) 30%, var(--veio-surface-2)); }
+.b-dia[data-nivel="2"] { background: color-mix(in srgb, var(--b-cheia) 52%, var(--veio-surface-2)); }
+.b-dia[data-nivel="3"] { background: color-mix(in srgb, var(--b-cheia) 76%, var(--veio-surface-2)); }
+.b-dia[data-nivel="4"] { background: var(--b-cheia); }
+
+.b-dia[data-fora-do-ano] {
+  visibility: hidden;
+}
+
+.b-dia[data-futuro] {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--veio-border);
+}
+
+.b-dia[data-apagado] {
+  opacity: .28;
+}
+
+.b-mapa__pe {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 10px;
+  color: var(--veio-muted);
+  font-size: var(--veio-tam-legenda);
+}
+
+.b-escala {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.b-escala .b-dia {
+  width: 11px;
+}
+
+.b-painel {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.b-azulejos {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.b-azulejos .veio-azulejo {
+  align-content: start;
+  gap: 6px;
+  background: var(--veio-bg);
+}
+
+.b-azulejos .veio-azulejo--escolhido {
+  background: color-mix(in srgb, var(--veio-accent) 5%, var(--veio-bg));
+}
+
+.b-azulejos .veio-azulejo--escolhido .veio-azulejo__numero {
+  color: var(--veio-accent-text);
+}
+
+.b-azulejos--quatro .veio-azulejo__numero {
+  font-size: 40px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.b-azulejo__nota {
+  color: var(--veio-muted);
+  font-size: var(--veio-tam-apoio);
+  font-weight: var(--veio-peso-rotulo);
+}
+
+.b-azulejo__nota.proto-sobe {
+  color: var(--veio-success);
+}
+
+.b-cartao-de-marco {
+  color: var(--veio-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.b-cartao-de-marco:hover {
+  border-color: var(--veio-border-strong);
+}
+
+.b-cartao-de-marco[data-futuro] {
+  border-style: dashed;
+}
+
+.b-cartao-de-marco[data-futuro] .veio-azulejo__numero {
+  color: var(--veio-muted);
+}
+
+.b-blocos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.b-bloco {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--veio-border);
+  border-radius: var(--veio-raio-card);
+  background: var(--veio-bg);
+}
+
+.b-ranking {
+  display: grid;
+  gap: 9px;
+  list-style: none;
+}
+
+.b-ranking li {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) 34px;
+  gap: 10px;
+  align-items: center;
+}
+
+.b-ranking__nome {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  font-weight: var(--veio-peso-rotulo);
+  line-height: 1.3;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.b-ranking__nome small {
+  color: var(--veio-muted);
+  font-size: var(--veio-tam-legenda);
+  font-weight: 500;
+}
+
+.b-ranking b {
+  text-align: right;
+}
+
+.b-nicho__nome,
+.b-sugestao__titulo {
+  font-size: var(--veio-tam-destaque);
+  font-weight: var(--veio-peso-display);
+  line-height: 1.25;
+}
+
+.b-nicho__conta,
+.b-sugestao__motivo {
+  color: var(--veio-muted);
+}
+
+.b-nicho__conta b {
+  color: var(--veio-text);
+}
+
+.b-sugestao__titulo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.b-sugestao__titulo svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--veio-accent-text);
+}
+
+.b-modal {
+  width: min(100%, 920px);
+}
+
+.b-imagem {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--veio-raio-card);
+}
+
+@media (max-width: 1100px) {
+  .b-azulejos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .b-blocos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.b-blocos > :only-child {
+  grid-column: 1 / -1;
+}
+
+.b-blocos > :only-child .b-ranking {
+  grid-template-rows: repeat(3, auto);
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  column-gap: 48px;
+}
