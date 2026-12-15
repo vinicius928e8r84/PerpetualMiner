@@ -19,7 +19,7 @@ A página mostra um par de fotos por vez para o mesmo Cartão: a que o pipeline 
 ## O que rodou
 
 - **Cartões:** os 50 com `medir: true` do conjunto congelado v2 (30 en, 20 ru; 17 concretos, 17 abstratos, 16 expressões). Os 10 de reserva ficam de fora. Todas as combinações viram os mesmos 50.
-- **Juízes** (`candidatos.json`): o de hoje (`openai/gpt-4.1-mini` com a foto cheia, como `engine/image_judge.py`), o mesmo com a miniatura de 600 px, e dez modelos menores com a miniatura: `gpt-6-luna` (raciocínio mínimo e "none"), `gemini-2.5-flash-lite`, `claude-haiku-5.5`, `seed-2.0-mini`, `qwen3.8-flash`, `qwen4-35b-a3b`, `glm-5.3-flash`, `gemma-4-26b`, `gpt-4.1-nano`. Mais uma linha de base de custo zero, "sem juiz": a primeira foto da busca.
+- **Juízes** (`candidatos.json`): o de hoje (`openai/gpt-4.1-mini` com a foto cheia, como `engine/image_judge.py`), o mesmo com a miniatura de 600 px, e nove modelos menores com a miniatura (dez juízes, porque o `gpt-6-luna` entra duas vezes): `gpt-6-luna` (sem raciocínio; com a imagem em `detail: low` e em `auto`), `gemini-2.5-flash-lite`, `claude-haiku-5.5`, `seed-2.0-mini`, `qwen3.8-flash`, `qwen4-35b-a3b`, `glm-5.3-flash`, `gemma-4-26b`, `gpt-4.1-nano`. Mais uma linha de base de custo zero, "sem juiz": a primeira foto da busca.
 - **Formato da resposta** (`pago.py`), a mesma instrução do motor nos três:
   - `texto`: o de hoje, JSON livre com nota e motivo de cada foto (`json_object`);
   - `schema_min`: saída estruturada estrita, só a escolha numa lista fechada de índices ou "nenhuma";
