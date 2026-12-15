@@ -10,6 +10,8 @@ const [MAIS_RECENTE] = INGLESAS;
 const card = page => page.locator('.bv-card');
 const passo = page => page.locator('.bv-envio');
 const botao = (page, nome) => card(page).getByRole('button', { name: nome, exact: true });
+const marcaDoPasso = (page, nome) => page.locator('.bv-card').getByRole('navigation', { name: 'Como ligar' }).getByRole('button', { name: new RegExp(`^${nome}\\s*(,.*)?$`) });
+const feito = nome => `${nome} , feito`;
 const abrirOAnki = page => botao(page, 'Abrir o Anki');
 const aberturas = fakes => fakes.abridor.pedidos().filter(p => p.mensagem.acao === 'abrir');
 const idDoCartao = envio => `${envio.entries[0].phraseId}-0`;
@@ -102,12 +104,19 @@ test.describe('no passo Reiniciar o Anki, com a permissão dada', () => {
     await page.goto(extensao.url('painel.html#boas-vindas/anki'));
     await expect(page.locator('#bv4-status')).toHaveText(/^Achei o Anki/);
     await expect(abrirOAnki(page)).toBeHidden();
+    for (const nome of ['Ter o Anki', 'Pôr a Conexão no Anki', 'Reiniciar o Anki', 'Abrir o Anki sozinho']) {
+      await expect(marcaDoPasso(page, nome)).toHaveAccessibleName(feito(nome));
+    }
 
     fakes.anki.desligar();
     await relogio.avancar(15_000);
     await expect(page.locator('#bv4-status')).toHaveText('Conexão com o Anki: desligada');
     await expect(page.locator('#bv4-passo-titulo')).toHaveText('Reiniciar o Anki');
     await expect(abrirOAnki(page)).toBeVisible();
+    await expect(marcaDoPasso(page, 'Ter o Anki')).toHaveAccessibleName(feito('Ter o Anki'));
+    await expect(marcaDoPasso(page, 'Pôr a Conexão no Anki')).toHaveAccessibleName(feito('Pôr a Conexão no Anki'));
+    await expect(marcaDoPasso(page, 'Reiniciar o Anki')).toHaveAccessibleName('Reiniciar o Anki');
+    await expect(marcaDoPasso(page, 'Abrir o Anki sozinho')).toHaveAccessibleName(feito('Abrir o Anki sozinho'));
 
     await abrirOAnki(page).click();
     await expect.poll(() => aberturas(fakes).length).toBe(1);
@@ -115,6 +124,7 @@ test.describe('no passo Reiniciar o Anki, com a permissão dada', () => {
     await relogio.avancar(15_000);
     await expect(page.locator('#bv4-status')).toHaveText(/^Achei o Anki/);
     await expect(abrirOAnki(page)).toBeHidden();
+    await expect(marcaDoPasso(page, 'Reiniciar o Anki')).toHaveAccessibleName(feito('Reiniciar o Anki'));
     await estadoFinal(extensao, { pm_anki_ja_conectou: true });
   });
 });
