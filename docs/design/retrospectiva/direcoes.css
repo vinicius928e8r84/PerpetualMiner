@@ -379,6 +379,11 @@ button {
   font-size: var(--veio-tam-apoio);
 }
 
+.veio-toasts {
+  bottom: calc(var(--barra-altura) + max(12px, env(safe-area-inset-bottom)) + 12px);
+  z-index: 90;
+}
+
 .veu {
   position: fixed;
   inset: 0;
