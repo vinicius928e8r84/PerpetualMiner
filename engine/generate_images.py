@@ -8,8 +8,9 @@ from pathlib import Path
 from typing import Callable, List, Optional
 
 if __package__:
-    from . import openai_http, provedores
+    from . import cost_tracker, openai_http, provedores
 else:
+    import cost_tracker
     import openai_http
     import provedores
 
@@ -72,8 +73,14 @@ def _download_legacy_dall_e_url(url: Optional[str], dest: Path) -> bool:
     return False
 
 
-def _generate(config: dict, prompt: str) -> dict:
-    return config["pela_chave"].imagem(config["openai"]["image_model"], prompt, config["openai"]["image_size"])
+def _generate(config: dict, stem: str, prompt: str) -> dict:
+    modelo = config["openai"]["image_model"]
+    log_dir = Path(config["paths"]["log_dir"])
+    log_dir.mkdir(exist_ok=True)
+    registrar_tentativa_cortada_ao_preco_fixo = lambda: cost_tracker.record_image(log_dir, modelo, keyword=stem)
+    item, usage = config["pela_chave"].imagem(modelo, prompt, config["openai"]["image_size"], registrar_tentativa_cortada_ao_preco_fixo)
+    cost_tracker.record_generated_image(log_dir, modelo, usage, keyword=stem)
+    return item
 
 
 def generate_one(config: dict, stem: str, prompt: str, dest: Optional[Path] = None) -> bool:
@@ -81,7 +88,7 @@ def generate_one(config: dict, stem: str, prompt: str, dest: Optional[Path] = No
         output_dir = Path(config["paths"]["output_dir"])
         output_dir.mkdir(exist_ok=True)
 
-        item = _generate(config, prompt)
+        item = _generate(config, stem, prompt)
         dest = dest or (output_dir / f"{stem}.png")
         return _save_from_response(item, dest)
     except Exception as exc:
@@ -113,7 +120,7 @@ def run(
         prompt = prompt.strip()
 
         try:
-            item = _generate(config, prompt)
+            item = _generate(config, stem, prompt)
             dest = output_dir / f"{stem}.png"
             ok   = _save_from_response(item, dest)
             log_lines.append(f"{stem}: {prompt}\n{dest.name if ok else 'SAVE_FAILED'}\n")

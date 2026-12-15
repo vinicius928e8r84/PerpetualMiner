@@ -148,7 +148,15 @@
       lugar.dataset.estado = estado;
     }
 
-    const mostrarEnviando = () => mostrar('enviando', elemento('p', 'bv-envio__enviando', textoDaVoz('ONB-23.enviando')));
+    function mostrarEnviando() {
+      const ponto = elemento('span', 'anki-ponto');
+      ponto.setAttribute('aria-hidden', 'true');
+      const esqueleto = elemento('div', 'veio-esqueleto bv-envio__esqueleto');
+      esqueleto.setAttribute('aria-hidden', 'true');
+      mostrar('enviando',
+        elemento('div', 'bv-envio__texto', elemento('p', 'bv-envio__enviando', ponto, textoDaVoz('ONB-23.enviando')), elemento('p', 'bv-nota', textoDaVoz('ONB-23.enviandoAjuda'))),
+        esqueleto);
+    }
     const tentarDepoisDeAbrir = () => { if (andamento.comecou) executar(); };
     const mostrarFalha = motivo => mostrar('falhou', noDaFalha(motivo, { aoTentar: executar, aoTrocarAChave, aoAbrirOAnki: tentarDepoisDeAbrir }));
 
@@ -163,7 +171,7 @@
       const previa = previaDe(lang);
       const partes = partesDoPronto({ corpo, guid, aoConcluir });
       const nota = corpo.teste ? await notaDoTeste() : [];
-      mostrar('enviado', partes.ok, ...nota, previa.no, partes.erroAoAbrir, partes.acoes);
+      mostrar('enviado', elemento('div', 'bv-envio__texto', partes.ok, ...nota, partes.erroAoAbrir, partes.acoes), previa.no);
       await preencherAPrevia(() => minha === andamento.vez, { previa, chip: partes.chip, guid, lang });
     }
 
@@ -233,7 +241,8 @@
     function desenhar(novoRetrato, aVista) {
       andamento.retrato = novoRetrato;
       if (!aVista) return sairDeVista();
-      if (andamento.comecou || !novoRetrato) return undefined;
+      if (andamento.comecou) return undefined;
+      if (!novoRetrato) return lugar.dataset.estado ? undefined : mostrarEnviando();
       andamento.comecou = true;
       return executar();
     }

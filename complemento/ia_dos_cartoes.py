@@ -64,7 +64,7 @@ class PedidosDoTexto:
         }[(etapa, pelo_plano)]
 
     def _gasto(self, uso):
-        return self._custos.TokenUsage(self._cred["modelo"], uso.get("entrada", 0), uso.get("saida", 0))
+        return self._custos.TokenUsage.from_usage(self._cred["modelo"], uso)
 
     def _correcao_pelo_plano(self, sistema, mensagem, rotulo):
         texto, uso = self._provedores.texto(self._cred, sistema, mensagem)
@@ -78,7 +78,7 @@ class PedidosDoTexto:
 
     def _texto_pelo_plano(self, sistema, mensagem, rotulo):
         texto, uso = self._provedores.texto(self._cred, sistema, mensagem)
-        gasto = self._custos.TokenUsage(self._cred["modelo"], uso["entrada"], uso["saida"])
+        gasto = self._custos.TokenUsage.from_usage(self._cred["modelo"], uso)
         self._custos.record_plan_tokens(self._pasta, gasto, self._modelo_da_chave, rotulo)
         return texto
 
@@ -139,7 +139,7 @@ class IaDosCartoes:
             raise ErroDaIA(erro.codigo) from None
 
     def anotar_os_termos(self, pagador, uso, pasta, modelo_da_chave):
-        gasto = self._motor.cost_tracker.TokenUsage(pagador.credencial["modelo"], uso.get("entrada", 0), uso.get("saida", 0))
+        gasto = self._motor.cost_tracker.TokenUsage.from_usage(pagador.credencial["modelo"], uso)
         self._motor.cost_tracker.record_terms(pasta, gasto, modelo_da_chave, paid=pagador.quem == CHAVE)
 
     def para_a_imagem(self, pela_chave=False):

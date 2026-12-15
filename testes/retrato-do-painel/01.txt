@@ -20,6 +20,7 @@
   <link href="painel-teto.css" rel="stylesheet">
   <link href="painel-previa.css" rel="stylesheet">
   <link href="painel-quiz.css" rel="stylesheet">
+  <link href="painel-quiz-jogo.css" rel="stylesheet">
   <link href="painel-conexao-arraste.css" rel="stylesheet">
  <body>
   <div class="bv" hidden id="boas-vindas">

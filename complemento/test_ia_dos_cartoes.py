@@ -12,7 +12,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from complemento import envio
 from complemento.chaves import Cofre
-from complemento.ia_dos_cartoes import CORRECAO, ETAPAS, IMAGEM, JUIZ, OUVIR, TERMOS, TEXTO, VOZ, IaDosCartoes, MotorNaOpenAI, Situacao, quem_paga_a_etapa
+from complemento.ia_dos_cartoes import CORRECAO, ETAPAS, IMAGEM, JUIZ, OUVIR, TERMOS, TEXTO, VOZ, IaDosCartoes, MotorNaOpenAI, PedidosDoTexto, Situacao, quem_paga_a_etapa
 from complemento.login_do_chatgpt import ACABOU, CONECTADA, SAIU, SEM_LOGIN, ErroDoPlano, LoginDoChatGPT
 from complemento.modelo_dos_cartoes import CHAVE, PARADO, PLANO, Conta, ListaDosModelos, ModeloDosCartoes, lista_nossa
 from complemento.test_imagens_de_mentira import png_de
@@ -155,6 +155,24 @@ def custos(config):
         return [json.loads(linha) for linha in arquivo]
 
 
+class OTextoPelaChaveDescontaOCache(unittest.TestCase):
+    def test_o_registro_do_texto_pela_chave_usa_os_tokens_em_cache_que_a_openai_devolveu(self):
+        with tempfile.TemporaryDirectory() as pasta:
+            motor = envio.motor_do_complemento()
+
+            class ProvedoresComCache:
+                @staticmethod
+                def texto(cred, sistema, mensagem, **opcoes):
+                    return "Front: oi", {"entrada": 1000, "saida": 200, "em_cache": 600}
+
+            motor_com_cache = type("MotorComCache", (), {"provedores": ProvedoresComCache, "cost_tracker": motor.cost_tracker})
+            pedidos = PedidosDoTexto(motor_com_cache, {"modelo": "gpt-4o"}, pasta, "gpt-4o")
+            pedidos.do_caso(TEXTO, False)("s", "m", "olho")
+            with open(os.path.join(pasta, "costs.jsonl"), encoding="utf-8") as arquivo:
+                [registro] = [json.loads(linha) for linha in arquivo]
+        self.assertEqual((registro["input_tokens"], registro["cached_tokens"], registro["cost_usd"]), (1000, 600, round((400 * 2.5 + 600 * 1.25 + 200 * 10.0) / 1e6, 6)))
+
+
 class UmFormatoDeCredencial(unittest.TestCase):
     def test_quem_paga_o_texto_leva_a_credencial_do_provedor_e_nada_de_config(self):
         vistos = {}
@@ -207,10 +225,10 @@ class AImagemPelaChavePresa(unittest.TestCase):
             ia, _ = porta_na_openai(pasta, "sem login", openai)
             _, presa = ia.para_a_imagem(False)
             veredito, _ = presa.texto("gpt-4o-mini", "You are a classifier.", "bicycle", temperatura=0, max_tokens=1)
-            imagem = presa.imagem("gpt-image-1", "a bicycle", "1024x1024")
+            imagem, _ = presa.imagem("gpt-image-1", "a bicycle", "1024x1024")
             [autorizacao_da_imagem] = [autorizacao for metodo, caminho, autorizacao in openai.pedidos if caminho == "/v1/images/generations"]
         self.assertEqual((veredito, openai.triagens), ("C", [("Bearer " + CHAVE_GUARDADA, "bicycle")]))
-        self.assertTrue(imagem)
+        self.assertEqual(imagem, {"b64_json": base64.b64encode(openai.imagem_gerada).decode("ascii")})
         self.assertEqual(autorizacao_da_imagem, "Bearer " + CHAVE_GUARDADA)
 
 

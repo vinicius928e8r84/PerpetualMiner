@@ -178,7 +178,7 @@ class ORetorno(unittest.TestCase):
         self.assertIn("Pode fechar esta aba e voltar ao PerpetualMiner.", corpo.decode("utf-8"))
         self.assertEqual(
             (cabecalhos["Content-Type"], cabecalhos["Cache-Control"], cabecalhos["Referrer-Policy"], cabecalhos["Content-Security-Policy"]),
-            ("text/html; charset=utf-8", "no-store", "no-referrer", "default-src 'none'"),
+            ("text/html; charset=utf-8", "no-store", "no-referrer", "default-src 'none'; style-src 'unsafe-inline'"),
         )
         for valor in (consulta["code"], consulta["state"], consulta["client_id"], MARCA):
             self.assertNotIn(valor.encode("utf-8"), corpo)

@@ -38,9 +38,38 @@
 }
 
 .bv-niveis {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 270px);
+  gap: 16px;
+  align-items: start;
+}
+
+.bv-niveis--com-quiz {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.bv-niveis--com-quiz > .previa {
+  display: none;
+}
+
+.bv-niveis--com-quiz .bv-niveis__blocos {
+  gap: 20px;
+}
+
+.bv-niveis__blocos {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 16px;
+  min-width: 0;
+}
+
+.bv-niveis .previa {
+  max-width: none;
+}
+
+.bv-niveis:not(.bv-niveis--com-quiz) .veio-segmentado__opcao {
+  padding-inline: 10px;
+  font-size: var(--veio-tam-apoio);
 }
 
 .bv-nivel {
@@ -76,6 +105,34 @@
   flex-direction: column;
   gap: 12px;
   margin-top: 12px;
+}
+
+.bv-envio[data-estado="enviando"],
+.bv-envio[data-estado="enviado"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 270px);
+  gap: 16px;
+  align-items: start;
+}
+
+.bv-envio__texto {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.bv-envio__texto .bv-nota {
+  margin: 0;
+}
+
+.bv-envio .previa {
+  max-width: none;
+}
+
+.bv-envio__esqueleto {
+  height: 260px;
+  border-radius: var(--veio-raio-card);
 }
 
 .bv-envio__enviando,
@@ -126,4 +183,12 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+}
+
+@media (max-width: 760px) {
+  .bv-niveis,
+  .bv-envio[data-estado="enviando"],
+  .bv-envio[data-estado="enviado"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

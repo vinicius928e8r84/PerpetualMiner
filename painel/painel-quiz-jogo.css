@@ -1,0 +1,523 @@
+@property --quiz-n {
+  syntax: '<integer>';
+  inherits: false;
+  initial-value: 0;
+}
+
+.quiz {
+  transition: border-color var(--veio-transicao), box-shadow var(--veio-transicao);
+}
+
+.quiz:has(.quiz__sequencia[data-calor="3"]) {
+  border-color: var(--veio-accent);
+  box-shadow: var(--veio-brilho-da-linha);
+}
+
+.quiz__progresso {
+  font-weight: var(--veio-peso-legenda);
+  letter-spacing: var(--veio-tracking-legenda);
+  text-transform: uppercase;
+}
+
+.quiz__som {
+  gap: 5px;
+}
+
+.quiz__som::before {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9.500h3l5-4v13l-5-4H4z'/%3E%3Cpath d='M16 9a4.200 4.200 0 0 1 0 6M18.700 6.500a8 8 0 0 1 0 11'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9.500h3l5-4v13l-5-4H4z'/%3E%3Cpath d='M16 9a4.200 4.200 0 0 1 0 6M18.700 6.500a8 8 0 0 1 0 11'/%3E%3C/svg%3E") center / contain no-repeat;
+  content: '';
+}
+
+.quiz__som[aria-pressed="false"]::before {
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9.500h3l5-4v13l-5-4H4z'/%3E%3Cpath d='M16.500 9.500l5 5M21.500 9.500l-5 5'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9.500h3l5-4v13l-5-4H4z'/%3E%3Cpath d='M16.500 9.500l5 5M21.500 9.500l-5 5'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.quiz__painel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  color: var(--veio-muted);
+  font-size: var(--veio-tam-legenda);
+}
+
+.quiz__painel[hidden] {
+  display: none;
+}
+
+.quiz__trilha {
+  display: flex;
+  flex: 1 1 120px;
+  align-items: center;
+  min-width: 0;
+}
+
+.quiz__cristal {
+  position: relative;
+  flex: 1 1 0;
+  max-width: 40px;
+  height: 16px;
+  animation: quiz-chegar var(--veio-mov-entrada) var(--veio-curva-saida) backwards;
+}
+
+.quiz__cristal:first-child {
+  flex: none;
+  width: 16px;
+}
+
+.quiz__cristal::before {
+  position: absolute;
+  top: 7px;
+  right: 15px;
+  left: -1px;
+  height: 2px;
+  border-radius: var(--veio-raio-linha);
+  background: var(--veio-border);
+  content: '';
+  transition: background var(--veio-transicao);
+}
+
+.quiz__cristal:first-child::before {
+  display: none;
+}
+
+.quiz__cristal::after {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  box-sizing: border-box;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--veio-border-strong);
+  border-radius: var(--veio-raio-losango);
+  background: var(--veio-surface);
+  rotate: 45deg;
+  content: '';
+  transition: background var(--veio-transicao), border-color var(--veio-transicao);
+}
+
+.quiz__cristal:not([data-marca="falta"])::before {
+  background: var(--veio-border-strong);
+}
+
+.quiz__cristal[data-marca="acertou"]::before {
+  background: var(--veio-accent);
+}
+
+.quiz__cristal[data-marca="acertou"]::after {
+  border-color: var(--veio-accent);
+  background: var(--veio-accent);
+  box-shadow: var(--veio-brilho-da-linha);
+  animation: quiz-cravar var(--veio-mov-pulo) var(--veio-curva-mola);
+}
+
+.quiz__cristal[data-marca="errou"]::after {
+  border-color: var(--veio-danger);
+  background: var(--veio-danger-soft);
+}
+
+.quiz__cristal[data-marca="pulou"]::after {
+  border-color: var(--veio-muted);
+  background: var(--veio-surface-2);
+}
+
+.quiz__cristal[data-marca="atual"]::after {
+  border-color: var(--veio-accent);
+  box-shadow: var(--veio-brilho-da-linha);
+  animation: quiz-pulsar var(--veio-mov-pulsar) ease-in-out infinite;
+}
+
+.quiz__sequencia,
+.quiz__placar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border: 1px solid var(--veio-border);
+  border-radius: var(--veio-raio-pilula);
+  background: var(--veio-surface-2);
+  color: var(--veio-text);
+  font-weight: var(--veio-peso-num);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transition: background var(--veio-transicao), border-color var(--veio-transicao), color var(--veio-transicao), box-shadow var(--veio-transicao);
+}
+
+.quiz__sequencia::before {
+  flex: none;
+  width: 13px;
+  height: 13px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'%3E%3Cpath d='M12.4 2c.5 3 2.2 4.600 3.700 6.500 1.300 1.700 2.100 3.400 2.100 5.500a6.200 6.200 0 0 1-12.400 0c0-1.800.7-3.300 1.700-4.500.3 1.500 1 2.400 2.100 2.700-.4-3.700.5-7.200 2.800-10.200z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'%3E%3Cpath d='M12.4 2c.5 3 2.2 4.600 3.700 6.500 1.300 1.700 2.100 3.400 2.100 5.500a6.200 6.200 0 0 1-12.400 0c0-1.800.7-3.300 1.700-4.500.3 1.500 1 2.400 2.100 2.700-.4-3.700.5-7.200 2.800-10.200z'/%3E%3C/svg%3E") center / contain no-repeat;
+  content: '';
+}
+
+.quiz__placar::before {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--veio-raio-losango);
+  background: var(--veio-accent);
+  rotate: 45deg;
+  content: '';
+}
+
+.quiz__sequencia[data-calor="0"] {
+  color: var(--veio-muted);
+}
+
+.quiz__sequencia[data-calor="1"],
+.quiz__sequencia[data-calor="2"] {
+  background: var(--veio-accent-soft);
+  color: var(--veio-accent-text);
+}
+
+.quiz__sequencia[data-calor="2"] {
+  border-color: var(--veio-accent);
+}
+
+.quiz__sequencia[data-calor="3"],
+.quiz__sequencia[data-calor="3"][data-subiu] {
+  position: relative;
+  border-color: var(--veio-accent);
+  background: var(--veio-accent);
+  color: var(--veio-accent-ink);
+}
+
+.quiz__sequencia[data-calor="3"]::after {
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  box-shadow: var(--veio-brilho-da-linha);
+  pointer-events: none;
+  content: '';
+  animation: quiz-arder var(--veio-mov-pulsar) ease-in-out infinite;
+}
+
+.quiz__pergunta,
+.quiz__frase,
+.quiz__ouvir,
+.quiz__opcao,
+.quiz__rodape {
+  animation: quiz-chegar var(--veio-mov-entrada) var(--veio-curva-saida) backwards;
+}
+
+.quiz__frase,
+.quiz__ouvir {
+  animation-delay: var(--veio-mov-cascata);
+}
+
+.quiz__opcao:nth-child(1) { animation-delay: calc(var(--veio-mov-cascata) * 2); }
+.quiz__opcao:nth-child(2) { animation-delay: calc(var(--veio-mov-cascata) * 3); }
+.quiz__opcao:nth-child(3) { animation-delay: calc(var(--veio-mov-cascata) * 4); }
+.quiz__opcao:nth-child(4) { animation-delay: calc(var(--veio-mov-cascata) * 5); }
+.quiz__rodape { animation-delay: calc(var(--veio-mov-cascata) * 6); }
+
+.quiz__opcao {
+  gap: 10px;
+  min-height: 44px;
+  padding: 10px 14px;
+  transition: background var(--veio-transicao), border-color var(--veio-transicao), color var(--veio-transicao), transform var(--veio-transicao);
+}
+
+.quiz__opcao:not(:disabled):hover {
+  border-color: var(--veio-accent);
+  transform: translateY(-1px);
+}
+
+.quiz__opcao:not(:disabled):active {
+  transform: scale(.985);
+}
+
+.quiz__opcao::after {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-left: auto;
+  scale: 0;
+  content: '';
+}
+
+.quiz__opcao[data-estado]::after {
+  scale: 1;
+  animation: quiz-cravar var(--veio-mov-pulo) var(--veio-curva-mola) backwards;
+}
+
+.quiz__opcao[data-estado="certa"]::after {
+  background: var(--veio-success);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12l5 5L20 6'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12l5 5L20 6'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.quiz__opcao[data-estado="errada"]::after {
+  background: var(--veio-danger);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.quiz__opcao[data-estado="errada"] {
+  animation: quiz-tremor var(--veio-mov-tremor) ease-in-out;
+}
+
+.quiz__opcao[data-estado="certa"][data-pulo]::before {
+  position: absolute;
+  inset: -1px;
+  border: 2px solid var(--veio-success);
+  border-radius: inherit;
+  opacity: 0;
+  pointer-events: none;
+  content: '';
+  animation: quiz-onda var(--veio-mov-ponto) var(--veio-curva-saida);
+}
+
+.quiz__rodape {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  min-height: 24px;
+}
+
+.quiz__feedback {
+  font-weight: var(--veio-peso-num);
+}
+
+.quiz__feedback[data-desfecho] {
+  animation: quiz-chegar var(--veio-mov-entrada) var(--veio-curva-saida);
+}
+
+.quiz__feedback[data-desfecho="acertou"] {
+  color: var(--veio-success);
+}
+
+.quiz__confete {
+  font-size: var(--veio-tam-destaque);
+}
+
+.quiz__pedaco:nth-child(4n) {
+  width: .5em;
+  height: .5em;
+}
+
+.quiz__pedaco:nth-child(5n) {
+  width: .4em;
+  height: .4em;
+  border-radius: 50%;
+}
+
+.quiz__confete--perfeita .quiz__pedaco:nth-child(n) {
+  background: var(--veio-accent);
+}
+
+.quiz__revelado {
+  --apos-as-portas: calc((var(--cheias) - 1) * var(--veio-mov-entre-portas) + var(--veio-mov-porta));
+}
+
+.quiz__conquistas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.quiz__conquista {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px 4px 10px;
+  border: 1px solid var(--veio-accent);
+  border-radius: var(--veio-raio-pilula);
+  background: var(--veio-accent-soft);
+  color: var(--veio-accent-text);
+  font-size: var(--veio-tam-apoio);
+  font-weight: var(--veio-peso-titulo);
+  animation: quiz-cravar var(--veio-mov-pulo) var(--veio-curva-mola) calc(var(--apos-as-portas) + var(--veio-mov-porta) + var(--ordem) * var(--veio-mov-cascata) * 4) backwards;
+}
+
+.quiz__conquista::before {
+  flex: none;
+  width: 13px;
+  height: 13px;
+  background: currentColor;
+  content: '';
+}
+
+.quiz__conquista[data-conquista="perfeita"]::before {
+  width: 9px;
+  height: 9px;
+  border-radius: var(--veio-raio-losango);
+  rotate: 45deg;
+}
+
+.quiz__conquista[data-conquista="embalo"]::before {
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'%3E%3Cpath d='M12.4 2c.5 3 2.2 4.600 3.700 6.500 1.300 1.700 2.100 3.400 2.100 5.500a6.200 6.200 0 0 1-12.400 0c0-1.800.7-3.300 1.700-4.500.3 1.500 1 2.400 2.100 2.700-.4-3.700.5-7.200 2.800-10.200z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'%3E%3Cpath d='M12.4 2c.5 3 2.2 4.600 3.700 6.500 1.300 1.700 2.100 3.400 2.100 5.500a6.200 6.200 0 0 1-12.400 0c0-1.800.7-3.300 1.700-4.500.3 1.500 1 2.400 2.100 2.700-.4-3.700.5-7.200 2.800-10.200z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.quiz__conquista[data-conquista="ouvido"]::before {
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9.500h3l5-4v13l-5-4H4z'/%3E%3Cpath d='M16 9a4.200 4.200 0 0 1 0 6M18.700 6.500a8 8 0 0 1 0 11'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9.500h3l5-4v13l-5-4H4z'/%3E%3Cpath d='M16 9a4.200 4.200 0 0 1 0 6M18.700 6.500a8 8 0 0 1 0 11'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.quiz__numeros {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+
+.quiz__numero {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--veio-border);
+  border-radius: var(--veio-raio-input);
+  background: var(--veio-surface-2);
+  animation: quiz-chegar var(--veio-mov-entrada) var(--veio-curva-saida) calc(var(--apos-as-portas) + var(--veio-mov-porta) + var(--ordem) * var(--veio-mov-cascata) * 2) backwards;
+}
+
+.quiz__rotulo {
+  color: var(--veio-muted);
+  font-size: var(--veio-tam-legenda);
+}
+
+.quiz__valor {
+  position: relative;
+  margin: 0;
+  font-family: var(--veio-fonte-mono);
+  font-size: var(--veio-tam-contador);
+  font-weight: var(--veio-peso-num);
+  font-variant-numeric: tabular-nums;
+  word-spacing: -0.3em;
+  white-space: nowrap;
+}
+
+.quiz__numero:has([data-conta]) {
+  border-color: var(--veio-accent);
+  background: var(--veio-accent-soft);
+}
+
+.quiz__valor[data-conta] {
+  color: var(--veio-accent-text);
+  counter-reset: quiz-n var(--quiz-n);
+  animation: quiz-contar var(--veio-mov-confete) var(--veio-curva-saida) calc(var(--apos-as-portas) + var(--veio-mov-porta)) backwards;
+}
+
+.quiz__valor[data-conta]::after {
+  content: counter(quiz-n) / '';
+}
+
+.quiz__portas {
+  height: 112px;
+}
+
+.quiz__porta {
+  height: calc(56% + var(--ordem) * 22%);
+}
+
+.quiz__porta[data-cheia]:not([data-alvo]) .quiz__porta-enchimento {
+  background: var(--veio-accent-soft);
+}
+
+.quiz__porta[data-alvo] .quiz__porta-nome {
+  font-size: var(--veio-tam-corpo);
+  font-weight: var(--veio-peso-titulo);
+}
+
+.quiz__porta[data-alvo] .quiz__porta-enchimento::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, var(--veio-brilho) 50%, transparent 65%);
+  transform: translateX(-100%);
+  content: '';
+  animation: quiz-lampejo var(--veio-mov-brilho) var(--veio-curva-saida) calc(var(--ordem) * var(--veio-mov-entre-portas) + var(--veio-mov-porta)) backwards;
+}
+
+@keyframes quiz-chegar {
+  from { opacity: 0; transform: translateY(8px); }
+}
+
+@keyframes quiz-cravar {
+  from { scale: 0; }
+  60% { scale: 1.35; }
+}
+
+@keyframes quiz-pulsar {
+  50% { scale: 1.35; }
+}
+
+@keyframes quiz-arder {
+  50% { opacity: .2; }
+}
+
+@keyframes quiz-tremor {
+  20% { transform: translateX(-5px); }
+  40% { transform: translateX(4px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(2px); }
+}
+
+@keyframes quiz-onda {
+  from { opacity: .9; transform: scale(1); }
+  to { opacity: 0; transform: scale(1.05, 1.45); }
+}
+
+@keyframes quiz-lampejo {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+
+@keyframes quiz-contar {
+  from { --quiz-n: 0; }
+}
+
+@media (max-width: 480px) {
+  .quiz__numeros {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .quiz__porta[data-alvo] .quiz__porta-nome {
+    font-size: inherit;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quiz__cristal,
+  .quiz__cristal[data-marca]::after,
+  .quiz__sequencia[data-calor="3"]::after,
+  .quiz__pergunta,
+  .quiz__frase,
+  .quiz__ouvir,
+  .quiz__opcao,
+  .quiz__opcao[data-estado="errada"],
+  .quiz__opcao[data-estado]::after,
+  .quiz__rodape,
+  .quiz__feedback[data-desfecho],
+  .quiz__conquista,
+  .quiz__numero,
+  .quiz__valor[data-conta] {
+    animation: none;
+  }
+
+  .quiz__opcao[data-estado="certa"][data-pulo]::before,
+  .quiz__porta[data-alvo] .quiz__porta-enchimento::after {
+    display: none;
+  }
+
+  .quiz__opcao:not(:disabled):hover,
+  .quiz__opcao:not(:disabled):active {
+    transform: none;
+  }
+}
