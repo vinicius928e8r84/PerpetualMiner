@@ -1,0 +1,155 @@
+/* PROTÓTIPO DESCARTÁVEL (#1055). O que as três variantes dividem; nenhuma cor é escrita à mão. */
+
+.proto-cabecalho__acoes {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.frases-filtros {
+  margin-top: 0;
+}
+
+.shell-conteudo {
+  padding-bottom: 96px;
+}
+
+/* Barra que alterna as variantes. Invertida de propósito: ela não faz parte do desenho em julgamento. */
+.proto-barra {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px;
+  border-radius: var(--veio-raio-pilula);
+  background: var(--veio-text);
+  color: var(--veio-bg);
+  box-shadow: var(--veio-sombra);
+  transform: translateX(-50%);
+  font-size: var(--veio-tam-apoio);
+}
+
+.proto-barra button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: var(--veio-raio-pilula);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: var(--veio-peso-rotulo);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.proto-barra button:hover {
+  background: color-mix(in srgb, var(--veio-bg) 14%, transparent);
+}
+
+.proto-barra button:focus-visible {
+  outline: 2px solid var(--veio-accent);
+  outline-offset: 1px;
+}
+
+.proto-barra svg {
+  width: 16px;
+  height: 16px;
+}
+
+.proto-barra__opcoes {
+  display: flex;
+  gap: 2px;
+}
+
+.proto-barra__opcao b {
+  font-family: var(--veio-fonte-mono);
+  font-weight: 700;
+}
+
+.proto-barra__opcao[aria-pressed="true"],
+.proto-barra__opcao[aria-pressed="true"]:hover {
+  background: var(--veio-bg);
+  color: var(--veio-text);
+}
+
+.proto-barra__opcao[aria-pressed="true"] b {
+  color: var(--veio-accent-text);
+}
+
+.proto-barra__fio {
+  width: 1px;
+  height: 18px;
+  margin: 0 2px;
+  background: color-mix(in srgb, var(--veio-bg) 30%, transparent);
+}
+
+@media (max-width: 760px) {
+  .proto-barra__opcao span {
+    display: none;
+  }
+}
+
+/* Barrinhas de um período (uma por dia). */
+.proto-barras {
+  display: flex;
+  align-items: flex-end;
+  gap: 5px;
+  height: 56px;
+}
+
+.proto-barras__dia {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+  height: 100%;
+  min-width: 0;
+}
+
+.proto-barras__dia i {
+  display: block;
+  width: 100%;
+  border-radius: var(--veio-raio-linha);
+  background: var(--veio-accent);
+}
+
+.proto-barras__dia i[data-vazio] {
+  background: var(--veio-border);
+}
+
+.proto-barras__dia small {
+  color: var(--veio-muted);
+  font-family: var(--veio-fonte-mono);
+  font-size: var(--veio-tam-micro);
+  line-height: 1;
+}
+
+.proto-legenda {
+  color: var(--veio-muted);
+  font-size: var(--veio-tam-legenda);
+  font-weight: var(--veio-peso-legenda);
+  letter-spacing: var(--veio-tracking-legenda);
+  text-transform: uppercase;
+}
+
+.proto-num {
+  font-family: var(--veio-fonte-mono);
+  font-weight: var(--veio-peso-num);
+  font-variant-numeric: tabular-nums;
+}
+
+.proto-sobe {
+  color: var(--veio-success);
+}
+
+.proto-desce {
+  color: var(--veio-muted);
+}
