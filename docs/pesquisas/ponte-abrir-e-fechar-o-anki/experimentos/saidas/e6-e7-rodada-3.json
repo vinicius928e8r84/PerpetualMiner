@@ -1,0 +1,232 @@
+[
+  {
+    "caso": "E6_fecho_com_servidor",
+    "primeira_sincronizacao_da_colecao_nova_pediu": 0,
+    "notas_no_servidor_antes": 0,
+    "health_com_perfil_s": 1.96,
+    "notas_no_servidor_antes_de_fechar": "não deu para ler com o servidor aberto (database is locked)",
+    "sigterm_em_s": 10.61,
+    "codigo_de_saida": 0,
+    "fechou_em_s": 4.83,
+    "notas_no_servidor_depois": 1,
+    "usn_das_notas_locais_depois": [
+      2
+    ],
+    "linha_do_tempo": [
+      {
+        "t": 2.06,
+        "evento": "profile_did_open"
+      },
+      {
+        "t": 2.06,
+        "evento": "sync_will_start"
+      },
+      {
+        "t": 2.12,
+        "evento": "janelas",
+        "visiveis": [
+          "AnkiQt|Teste - Anki"
+        ]
+      },
+      {
+        "t": 2.31,
+        "evento": "media_sync",
+        "rodando": true
+      },
+      {
+        "t": 2.31,
+        "evento": "sync_did_finish"
+      },
+      {
+        "t": 2.32,
+        "evento": "janelas",
+        "visiveis": [
+          "AnkiQt|Teste - Anki",
+          "CustomLabel|",
+          "ProgressDialog|Checking..."
+        ]
+      },
+      {
+        "t": 2.56,
+        "evento": "media_sync",
+        "rodando": false
+      },
+      {
+        "t": 2.75,
+        "evento": "janelas",
+        "visiveis": [
+          "AnkiQt|Teste - Anki",
+          "CustomLabel|"
+        ]
+      },
+      {
+        "t": 4.47,
+        "evento": "escreveu",
+        "notas": 1
+      },
+      {
+        "t": 5.57,
+        "evento": "janelas",
+        "visiveis": [
+          "AnkiQt|Teste - Anki"
+        ]
+      },
+      {
+        "t": 11.24,
+        "evento": "profile_will_close"
+      },
+      {
+        "t": 11.28,
+        "evento": "sync_will_start"
+      },
+      {
+        "t": 12.01,
+        "evento": "janelas",
+        "visiveis": [
+          "AnkiQt|Teste - Anki",
+          "ProgressDialog|Syncing..."
+        ]
+      },
+      {
+        "t": 12.86,
+        "evento": "janelas",
+        "visiveis": [
+          "AnkiQt|Teste - Anki",
+          "ProgressDialog|Checking..."
+        ]
+      },
+      {
+        "t": 13.53,
+        "evento": "media_sync",
+        "rodando": true
+      },
+      {
+        "t": 13.53,
+        "evento": "sync_did_finish"
+      },
+      {
+        "t": 13.53,
+        "evento": "media_sync",
+        "rodando": false
+      },
+      {
+        "t": 14.1,
+        "evento": "janelas",
+        "visiveis": []
+      }
+    ],
+    "log_do_anki": [
+      "Starting Anki 26.11...",
+      "2026-12-15 08:33:52,125:INFO:aqt.mediasrv: Serving on http://127.0.0.1:34933",
+      "Starting main loop...",
+      "mpv not found, reverting to mplayer",
+      "2026-12-15 08:34:04,526:WARNING:waitress: unhandled close event",
+      "ignored late js callback None",
+      "ignored late js callback None"
+    ]
+  },
+  {
+    "caso": "E7_fecho_sem_servidor",
+    "primeira_sincronizacao_da_colecao_nova_pediu": 0,
+    "notas_no_servidor_antes": 0,
+    "health_com_perfil_s": 3.07,
+    "notas_no_servidor_antes_de_fechar": "não deu para ler com o servidor aberto (database is locked)",
+    "sigterm_em_s": 11.93,
+    "codigo_de_saida": 0,
+    "fechou_em_s": 1.09,
+    "notas_no_servidor_depois": 0,
+    "usn_das_notas_locais_depois": [
+      -1
+    ],
+    "linha_do_tempo": [
+      {
+        "t": 3.19,
+        "evento": "profile_did_open"
+      },
+      {
+        "t": 3.19,
+        "evento": "sync_will_start"
+      },
+      {
+        "t": 3.22,
+        "evento": "janelas",
+        "visiveis": [
+          "AnkiQt|Teste - Anki"
+        ]
+      },
+      {
+        "t": 3.37,
+        "evento": "janelas",
+        "visiveis": [
+          "AnkiQt|Teste - Anki",
+          "ProgressDialog|Checking..."
+        ]
+      },
+      {
+        "t": 3.43,
+        "evento": "media_sync",
+        "rodando": true
+      },
+      {
+        "t": 3.43,
+        "evento": "sync_did_finish"
+      },
+      {
+        "t": 3.5,
+        "evento": "janelas",
+        "visiveis": [
+          "AnkiQt|Teste - Anki",
+          "CustomLabel|",
+          "ProgressDialog|Checking..."
+        ]
+      },
+      {
+        "t": 3.7,
+        "evento": "media_sync",
+        "rodando": false
+      },
+      {
+        "t": 3.9,
+        "evento": "janelas",
+        "visiveis": [
+          "AnkiQt|Teste - Anki",
+          "CustomLabel|"
+        ]
+      },
+      {
+        "t": 5.59,
+        "evento": "escreveu",
+        "notas": 1
+      },
+      {
+        "t": 6.6,
+        "evento": "janelas",
+        "visiveis": [
+          "AnkiQt|Teste - Anki"
+        ]
+      },
+      {
+        "t": 12.1,
+        "evento": "profile_will_close"
+      },
+      {
+        "t": 12.1,
+        "evento": "sync_will_start"
+      },
+      {
+        "t": 12.14,
+        "evento": "sync_did_finish"
+      }
+    ],
+    "log_do_anki": [
+      "Starting Anki 26.11...",
+      "2026-12-15 08:34:13,925:INFO:aqt.mediasrv: Serving on http://127.0.0.1:37043",
+      "Starting main loop...",
+      "mpv not found, reverting to mplayer",
+      "Window should have been closed: <aqt.utils.MessageBox object at 0x799c143179d0>",
+      "2026-12-15 08:34:24,129:WARNING:waitress: unhandled close event",
+      "ignored late js callback None",
+      "ignored late js callback None"
+    ]
+  }
+]

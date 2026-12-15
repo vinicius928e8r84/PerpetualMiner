@@ -1,0 +1,80 @@
+{
+  "python": "/tmp/pesq1123/venv-2611/bin/python",
+  "E1_primeira_abertura": {
+    "health_ok_s": 33.28,
+    "perfil_s": 37.62,
+    "perfil": "User 1",
+    "perfil_no_primeiro_health": null
+  },
+  "E1_fecho_sigterm": {
+    "saiu_em_s": 5.33,
+    "codigo": 0,
+    "backups_novos": [
+      "backup-2026-12-15-06.17.38.colpkg"
+    ],
+    "wal_sobrou": false
+  },
+  "E2_abertura_com_p": {
+    "health_ok_s": 10.6,
+    "perfil_s": 10.86,
+    "perfil": "User 1",
+    "perfil_no_primeiro_health": null
+  },
+  "E3_segunda_instancia": {
+    "saiu_em_s": 2.47,
+    "codigo": 0,
+    "ultimas_linhas": [
+      "Starting Anki 26.11...",
+      "Qt warning: QObject::disconnect: wildcard call disconnects from destroyed signal of QNativeSocketEngine::unnamed",
+      "Already running; reusing existing instance."
+    ],
+    "perfil_do_primeiro_depois": "User 1",
+    "perfis_na_pasta": [
+      "User 1",
+      "logs"
+    ]
+  },
+  "E2_fecho_sigterm": {
+    "saiu_em_s": 1.69,
+    "codigo": 0,
+    "backups_novos": [],
+    "wal_sobrou": false
+  },
+  "E4_p_inexistente": {
+    "health_ok_s": 5.4,
+    "perfil_s": null,
+    "perfil": null,
+    "perfil_no_primeiro_health": null,
+    "perfil_depois_de_20s": null
+  },
+  "E4_fecho_sigterm": {
+    "saiu_em_s": 60.0,
+    "codigo": null
+  },
+  "logs": {
+    "e1": [
+      "Qt warning: QRhiGles2: Failed to create context",
+      "Qt warning: Failed to create RHI for backend: OpenGL",
+      "Starting main loop...",
+      "mpv not found, reverting to mplayer",
+      "Qt warning: This plugin does not support propagateSizeHints()",
+      "Qt warning: This plugin does not support raise()",
+      "2026-12-15 06:17:39,239:WARNING:waitress: unhandled close event",
+      "ignored late js callback <bound method TopWebView.set_body_height of <aqt.toolbar.TopWebView object at 0x7ef7dafaecb0>>"
+    ],
+    "e2": [
+      "Qt warning: This plugin does not support propagateSizeHints()",
+      "Qt warning: This plugin does not support raise()",
+      "Qt warning: GPUInfo not initialized on GpuInfoUpdate",
+      "Qt warning: This plugin does not support raise()",
+      "Qt warning: QObject::disconnect: wildcard call disconnects from destroyed signal of QNativeSocketEngine::unnamed",
+      "Qt warning: This plugin does not support propagateSizeHints()",
+      "Qt warning: This plugin does not support propagateSizeHints()",
+      "2026-12-15 06:17:58,662:WARNING:waitress: unhandled close event"
+    ],
+    "e4": [
+      "Starting Anki 26.11...",
+      "2026-12-15 06:18:03,720:INFO:aqt.mediasrv: Serving on http://127.0.0.1:35895"
+    ]
+  }
+}

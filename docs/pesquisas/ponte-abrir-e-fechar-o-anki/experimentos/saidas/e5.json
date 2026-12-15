@@ -1,0 +1,18 @@
+{
+  "primeira_abertura": "respondeu",
+  "primeira_fechou": 0,
+  "conexao": "respondeu",
+  "health_antes_do_sinal": {
+    "ok": true,
+    "versao": "0.4.58",
+    "perfil": null
+  },
+  "codigo": "ainda aberto depois de 30 s",
+  "espera_s": 30.0,
+  "log": [
+    "Starting Anki 26.11...",
+    "2026-12-15 06:20:56,887:INFO:aqt.mediasrv: Serving on http://127.0.0.1:39029",
+    "Starting main loop...",
+    "Ignored progress func as collection unloaded: <function AnkiQt.onUnixSignal.<locals>.quit at 0x76b07018e2a0>"
+  ]
+}

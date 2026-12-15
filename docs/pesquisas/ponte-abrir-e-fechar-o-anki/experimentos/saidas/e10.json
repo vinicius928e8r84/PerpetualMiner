@@ -1,0 +1,21 @@
+{
+  "codigo": 0,
+  "abriu_e_fechou_em_s": 6.12,
+  "sonda": [
+    {
+      "evento": "profile_did_open",
+      "perfil": "Teste",
+      "estado": "deckBrowser",
+      "check_for_updates": false,
+      "check_for_addon_updates": false,
+      "can_auto_sync": false
+    }
+  ],
+  "na_base_depois": [
+    "Teste",
+    "crash.log",
+    "logs",
+    "prefs21.db"
+  ],
+  "colecao_do_teste_criada": true
+}

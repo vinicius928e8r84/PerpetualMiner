@@ -1,0 +1,23 @@
+{
+  "perfil_s": 4.24,
+  "segunda_saiu_em_s": 2.83,
+  "segunda_codigo": 0,
+  "segunda_disse": [
+    "Starting Anki 26.11...",
+    "Already running; reusing existing instance."
+  ],
+  "sonda": [
+    {
+      "t": 4.29,
+      "evento": "profile_did_open",
+      "estado": "deckBrowser"
+    },
+    {
+      "t": 9.52,
+      "evento": "appMsg",
+      "msg": "raise",
+      "estado": "deckBrowser"
+    }
+  ],
+  "primeira_ainda_aberta": true
+}

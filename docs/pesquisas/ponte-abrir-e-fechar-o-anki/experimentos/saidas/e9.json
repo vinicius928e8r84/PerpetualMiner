@@ -1,0 +1,49 @@
+{
+  "E9a_com_o_perfil_aberto": {
+    "health_antes": {
+      "ok": true,
+      "versao": "0.4.58",
+      "perfil": "User 1"
+    },
+    "codigo": 0,
+    "saiu_em_s": 3.0,
+    "sonda": [
+      {
+        "t": 0.05,
+        "evento": "mw.close",
+        "estado": "deckBrowser"
+      },
+      {
+        "t": 0.05,
+        "evento": "profile_will_close"
+      }
+    ]
+  },
+  "E9b_na_tela_de_perfis": {
+    "health_antes": {
+      "ok": true,
+      "versao": "0.4.58",
+      "perfil": null
+    },
+    "codigo": 0,
+    "saiu_em_s": 1.28,
+    "sonda": [
+      {
+        "t": 0.12,
+        "evento": "mw.close",
+        "estado": "profileManager"
+      }
+    ]
+  },
+  "log": [
+    "Starting Anki 26.11...",
+    "2026-12-15 06:51:17,327:INFO:aqt.mediasrv: Serving on http://127.0.0.1:33203",
+    "Starting main loop...",
+    "mpv not found, reverting to mplayer",
+    "2026-12-15 06:51:24,478:WARNING:waitress: unhandled close event",
+    "Starting Anki 26.11...",
+    "2026-12-15 06:51:29,860:INFO:aqt.mediasrv: Serving on http://127.0.0.1:42471",
+    "Starting main loop...",
+    "2026-12-15 06:51:36,138:WARNING:waitress: unhandled close event"
+  ]
+}
