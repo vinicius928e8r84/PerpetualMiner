@@ -1,6 +1,8 @@
 import hashlib
+import http.client
 import json
 import os
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -12,11 +14,15 @@ TEMPERATURE_DO_MOTOR = 0.2
 MAXIMO_DE_SAIDA = 1500
 MAXIMO_DE_SAIDA_COM_RACIOCINIO = 4000
 ESPERA_SEGUNDOS = 120
-TENTATIVAS = 3
+TENTATIVAS = 4
+ESPERA_DO_LIMITE_SEGUNDOS = 30
 VOLTA_A_TENTAR = (408, 429, 500, 502, 503, 504)
 SEM_CHAVE = "Falta {variavel} em {arquivo} (ou no ambiente). Quem põe a chave é o dono, direto no arquivo (#1042)."
 SEM_TETO = "Falta TETO_USD em {arquivo} (ou no ambiente): sem teto aprovado, nada é chamado (#1042)."
 TETO_GASTO = "O teto aprovado (TETO_USD = {teto}) já foi gasto nesta chave do OpenRouter (uso até agora: US$ {gasto}): nada foi chamado."
+
+
+FORA_DA_GUARDA = "fora_da_guarda"
 
 
 class ErroDaRede(Exception):
@@ -68,7 +74,13 @@ def corpo_do_pedido(modelo, pedido):
         corpo["temperature"] = pedido.get("temperature", TEMPERATURE_DO_MOTOR)
     if modelo["raciocinio"] is not None:
         corpo["reasoning"] = modelo["raciocinio"]
+    if pedido.get("json"):
+        corpo["response_format"] = {"type": "json_object"}
     return corpo
+
+
+def marca_do_pedido(corpo, pedido):
+    return hashlib.sha256(json.dumps([corpo, pedido.get("tirada", 1), pedido.get("de_novo", 0)], sort_keys=True).encode("utf-8")).hexdigest()
 
 
 def erro_legivel(erro):
@@ -81,6 +93,11 @@ def vale_tentar_de_novo(erro):
     if isinstance(erro, urllib.error.HTTPError):
         return erro.code in VOLTA_A_TENTAR
     return True
+
+
+def espera_antes_de_tentar(erro, tentativa):
+    limite = isinstance(erro, urllib.error.HTTPError) and erro.code == 429
+    return ESPERA_DO_LIMITE_SEGUNDOS * tentativa if limite else 5 * tentativa
 
 
 def numero(caixa, campo):
@@ -112,6 +129,8 @@ class OpenRouter:
     def __init__(self, tabela, chave):
         self.endereco = tabela["endereco"]
         self.chave = chave
+        self.so_da_guarda = False
+        self.trava = threading.Lock()
         self.guardadas = self.ler_as_guardadas()
 
     def arquivo(self):
@@ -124,10 +143,11 @@ class OpenRouter:
         return {linha["marca"]: linha["uso"] for linha in linhas}
 
     def guardar(self, marca, uso):
-        PASTA_DAS_CHAMADAS.mkdir(exist_ok=True)
-        with self.arquivo().open("a", encoding="utf-8") as saida:
-            saida.write(json.dumps({"marca": marca, "uso": uso}, ensure_ascii=False) + "\n")
-        self.guardadas[marca] = uso
+        with self.trava:
+            PASTA_DAS_CHAMADAS.mkdir(exist_ok=True)
+            with self.arquivo().open("a", encoding="utf-8") as saida:
+                saida.write(json.dumps({"marca": marca, "uso": uso}, ensure_ascii=False) + "\n")
+            self.guardadas[marca] = uso
 
     def abrir(self, caminho, corpo):
         dados = None if corpo is None else json.dumps(corpo).encode("utf-8")
@@ -140,18 +160,20 @@ class OpenRouter:
         for tentativa in range(1, TENTATIVAS + 1):
             try:
                 return self.abrir(caminho, corpo)
-            except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as erro:
+            except (OSError, http.client.HTTPException, json.JSONDecodeError) as erro:
                 ultima = tentativa == TENTATIVAS
                 if ultima or not vale_tentar_de_novo(erro):
                     raise ErroDaRede(erro_legivel(erro), getattr(erro, "code", None)) from None
-                time.sleep(5 * tentativa)
+                time.sleep(espera_antes_de_tentar(erro, tentativa))
         raise ErroDaRede("sem resposta")
 
     def pedir(self, modelo, pedido):
         corpo = corpo_do_pedido(modelo, pedido)
-        marca = hashlib.sha256(json.dumps([corpo, pedido.get("tirada", 1)], sort_keys=True).encode("utf-8")).hexdigest()
+        marca = marca_do_pedido(corpo, pedido)
         if marca in self.guardadas:
             return {**self.guardadas[marca], "da_guarda": True}
+        if self.so_da_guarda:
+            raise ErroDaRede("não está na guarda e --so-da-guarda não chama a rede", FORA_DA_GUARDA)
         inicio = time.time()
         uso = {**uso_da_resposta(self.enviar("/chat/completions", corpo)), "segundos": round(time.time() - inicio, 2)}
         self.guardar(marca, uso)
