@@ -11,6 +11,13 @@ const ACORDE = [523.25, 659.25, 783.99, 1046.5];
 const BRILHO = [1046.5, 1318.51, 1567.98, 2093];
 const trilha = page => quiz(page, 'Inglês').locator('.quiz__cristal').evaluateAll(lista => lista.map(no => no.dataset.marca).join(' '));
 const sequencia = page => quiz(page, 'Inglês').locator('.quiz__sequencia');
+const corDoToken = (page, token) => page.evaluate((nome) => {
+  const amostra = document.body.appendChild(document.createElement('i'));
+  amostra.style.color = `var(${nome})`;
+  const cor = getComputedStyle(amostra).color;
+  amostra.remove();
+  return cor;
+}, token);
 const ultimasNotas = async page => (await page.evaluate(() => window.__sons)).notas.slice(-4).map(n => n.hz);
 
 test.beforeEach(async ({ page }) => {
@@ -112,14 +119,14 @@ test.describe('a festa do acerto', () => {
 
     const certa = quiz(page, 'Inglês').locator('.quiz__opcao[data-estado="certa"]');
     await quiz(page, 'Inglês').locator('.quiz__opcao').nth(1).click();
+    await expect(certa.locator('.quiz__ganho')).toHaveText('+10');
+    await expect(quiz(page, 'Inglês').locator('.quiz__ganho')).toHaveCount(1);
     await expect(certa).toHaveAttribute('data-pulo', '');
     await expect(certa.locator('.quiz__pedaco').first()).toBeAttached();
+    const primeiro = await certa.locator('.quiz__pedaco').count();
+    await expect(quiz(page, 'Inglês')).toContainText('Pontos: 10');
     await expect(certa).toHaveCSS('opacity', '1');
     await expect(quiz(page, 'Inglês').locator('.quiz__opcao:disabled:not([data-estado])').first()).toHaveCSS('opacity', '0.45');
-    const primeiro = await certa.locator('.quiz__pedaco').count();
-    await expect(quiz(page, 'Inglês').locator('.quiz__ganho')).toHaveText('+10');
-    await expect(quiz(page, 'Inglês')).toContainText('Pontos: 10');
-    await expect(certa.locator('.quiz__ganho')).toHaveCount(1);
     await partida.relogio.avancar(1000);
 
     const certa2 = CERTA[await fraseDaPergunta(page, 'Inglês', fakes)];
@@ -171,7 +178,7 @@ test.describe('a trilha e a sequência', () => {
       await partida.relogio.avancar(1000);
     }
     await expect(quiz(page, 'Inglês')).toContainText('Pergunta 4 de 6');
-    await expect(quiz(page, 'Inglês')).toHaveCSS('border-top-color', await sequencia(page).evaluate(no => getComputedStyle(no).backgroundColor));
+    await expect(quiz(page, 'Inglês')).toHaveCSS('border-top-color', await corDoToken(page, '--veio-accent'));
 
     await responder(partida, 'errado');
     await expect(sequencia(page)).toHaveAttribute('data-calor', '0');
