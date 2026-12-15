@@ -52,16 +52,6 @@ class PhotosDownloadTogether(unittest.TestCase):
         self.assertGreater(state["peak"], 1)
         self.assertLessEqual(state["peak"], image_real_first.PHOTOS_AT_ONCE)
 
-    def test_the_wait_of_24_photos_is_a_few_rounds_not_24(self):
-        def download(meta, dest):
-            time.sleep(0.05)
-            dest.write_bytes(b"x")
-            return True
-
-        start = time.monotonic()
-        self.download_all(24, download)
-        self.assertLess(time.monotonic() - start, 0.05 * 24 / 2)
-
 
 class PhotoReadsAreCappedForTheWholeProcess(unittest.TestCase):
     def test_cards_downloading_together_never_open_more_reads_than_the_cap(self):
@@ -91,23 +81,26 @@ class SearchesGoInWaves(unittest.TestCase):
         real = RealFirst.__new__(RealFirst)
         real.queries, real.collected, real.seen_urls, real.query_stats = queries, [], set(), []
         real.pipeline = mock.Mock(real_total_candidate_limit=limit, real_candidate_limit=8, openverse_hosts={})
-        asked, lock = [], threading.Lock()
+        asked, lock, state = [], threading.Lock(), {"now": 0, "peak": 0}
 
         def search_candidates(query, limit=8, **hosts):
             with lock:
                 asked.append(query)
-            time.sleep(0.05)
+                state["now"] += 1
+                state["peak"] = max(state["peak"], state["now"])
+            time.sleep(0.2)
+            with lock:
+                state["now"] -= 1
             return [{"url": f"mock://{query}/{i}"} for i in range(per_page)]
 
-        start = time.monotonic()
         with mock.patch.object(google_images, "search_candidates", search_candidates):
             real._search()
-        return real, asked, time.monotonic() - start
+        return real, asked, state["peak"]
 
     def test_full_pages_ask_exactly_the_three_searches_the_sequential_order_asked_and_all_at_once(self):
-        real, asked, took = self.search([f"q{i}" for i in range(6)], per_page=8)
+        real, asked, at_once = self.search([f"q{i}" for i in range(6)], per_page=8)
         self.assertEqual((sorted(asked), len(real.collected), [s["query"] for s in real.query_stats]), (["q0", "q1", "q2"], 24, ["q0", "q1", "q2"]))
-        self.assertLess(took, 0.05 * 2.5)
+        self.assertEqual(at_once, 3)
 
     def test_short_pages_ask_for_another_wave_in_the_order_of_the_queries_until_full_or_out_of_queries(self):
         real, asked, _ = self.search([f"q{i}" for i in range(6)], per_page=2)
