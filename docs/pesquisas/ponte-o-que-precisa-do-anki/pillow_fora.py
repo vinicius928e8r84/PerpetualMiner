@@ -6,4 +6,4 @@ from engine import image_utils
 a = image_utils.AdaptadorDoPillow()
 for nome in sorted(os.listdir(sys.argv[2])):
     dados = open(os.path.join(sys.argv[2], nome), "rb").read()
-    print(nome, [image_utils.detect_supported_image_format(a.converter(dados, f)) for f in ("PNG", "JPEG")])
+    print("%s: PNG e JPEG viraram %s" % (nome, [image_utils.detect_supported_image_format(a.converter(dados, f)) for f in ("PNG", "JPEG")]))

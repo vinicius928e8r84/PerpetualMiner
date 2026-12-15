@@ -21,4 +21,4 @@ for guid, frase in (("pmguid000000000000001", "I keep trying"), ("pmguid00000000
     frente = FrenteDoCartao(("Frase",), send_to_anki.normalize_front(frase, "en"), lambda v: send_to_anki.normalize_front(v, "en"))
     c.gravar_cartao(NotaAGravar("PerpetualMiner::Inglês", "PerpetualMiner Inglês", {"Frase": frase}, (), guid), frente)
 col.close()
-print(caminho)
+print("coleção criada e fechada:", caminho)

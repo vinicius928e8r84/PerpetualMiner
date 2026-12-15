@@ -3,7 +3,7 @@
 2) recria o tipo numa coleção PRÓPRIA e descartável e renderiza com Note.ephemeral_card;
 3) compara com a prévia de hoje (cartoes_do_anki.renderizado) feita na coleção original (descartável também).
 Uso: <python com anki> previa_fora.py <worktree> <collection.anki2 fechada> <guid> <pasta vazia>"""
-import contextlib, os, sqlite3, sys, types
+import contextlib, os, sqlite3, sys
 sys.path.insert(0, sys.argv[1])
 from anki import notetypes_pb2
 from anki.collection import Collection
@@ -40,5 +40,5 @@ hoje = cartoes_do_anki.renderizado(original, nome, valores)
 original.close()
 print("tipo:", nome, "| campos:", len(campos), "| modelos:", len(modelos), "| css:", len(css), "caracteres")
 for parte in ("frente", "verso", "css"):
-    print(parte, "igual:", fora[parte] == hoje[parte], "| tamanho:", len(hoje[parte]))
+    print("%s igual: %s | tamanho: %d" % (parte, fora[parte] == hoje[parte], len(hoje[parte])))
 print("frente (começo):", hoje["frente"][:120].replace("\n", " "))
