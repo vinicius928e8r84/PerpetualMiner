@@ -1,0 +1,372 @@
+/* PROTÓTIPO DESCARTÁVEL (#1055) · Variante C: círculos no topo de Frases e uma tela por número. */
+
+.c-fileira {
+  display: flex;
+  gap: 22px;
+  margin-bottom: 18px;
+}
+
+.c-circulo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--veio-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.c-circulo__anel {
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  border: 2px solid var(--veio-accent);
+  border-radius: var(--veio-raio-pilula);
+  background: var(--veio-bg);
+  box-shadow: inset 0 0 0 4px var(--veio-bg), inset 0 0 0 80px color-mix(in srgb, var(--veio-accent) 12%, var(--veio-surface));
+  color: var(--veio-accent-text);
+  font-size: var(--veio-tam-destaque);
+  transition: transform var(--veio-transicao);
+}
+
+.c-circulo:hover .c-circulo__anel {
+  transform: scale(1.05);
+}
+
+.c-circulo:focus-visible {
+  outline: none;
+}
+
+.c-circulo:focus-visible .c-circulo__anel {
+  outline: 2px solid var(--veio-accent);
+  outline-offset: 3px;
+}
+
+.c-circulo[data-vista] .c-circulo__anel {
+  border-color: var(--veio-border-strong);
+  box-shadow: inset 0 0 0 4px var(--veio-bg), inset 0 0 0 80px var(--veio-surface);
+  color: var(--veio-text);
+}
+
+.c-circulo__losango {
+  width: 18px;
+  height: 18px;
+  border-radius: var(--veio-raio-losango);
+  background: currentColor;
+  transform: rotate(45deg);
+}
+
+.c-circulo__nome {
+  font-size: var(--veio-tam-apoio);
+  font-weight: var(--veio-peso-rotulo);
+}
+
+/* O palco: tela cheia, por cima do Painel. */
+.c-palco {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 20px 20px 70px;
+  background: var(--veio-bg);
+}
+
+.c-palco[hidden] {
+  display: none;
+}
+
+.c-cena {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.c-cena > .veio-botao-icone:disabled {
+  visibility: hidden;
+}
+
+.c-quadro {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: min(calc(100vh - 160px), 760px);
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
+  border: 1px solid var(--veio-border);
+  border-radius: var(--veio-raio-painel);
+  background: var(--veio-surface);
+  box-shadow: var(--veio-sombra);
+  container-type: size;
+  cursor: pointer;
+}
+
+.c-topo {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 8px 0 16px;
+}
+
+.c-trilho {
+  display: flex;
+  flex: 1;
+  gap: 4px;
+}
+
+.c-trilho__parte {
+  flex: 1;
+  height: 16px;
+  padding: 0;
+  border: 0;
+  background: linear-gradient(var(--veio-border-strong), var(--veio-border-strong)) center / 100% 3px no-repeat;
+  opacity: .5;
+  cursor: pointer;
+}
+
+.c-trilho__parte[data-vista] {
+  background-image: linear-gradient(var(--veio-accent), var(--veio-accent));
+  opacity: 1;
+}
+
+.c-trilho__parte:focus-visible {
+  outline: 2px solid var(--veio-accent);
+  outline-offset: 1px;
+}
+
+.c-tela {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 5cqh;
+  min-height: 0;
+  padding: 2cqh 8cqw 7cqh;
+}
+
+.c-tela[data-tela="resumo"] {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+}
+
+.c-resumo {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.c-legenda {
+  font-size: max(11px, 2.8cqw);
+}
+
+.c-chamada {
+  margin-top: 4cqh;
+  font-size: 7cqw;
+  font-weight: var(--veio-peso-display);
+  letter-spacing: var(--veio-tracking-display);
+  line-height: 1.15;
+}
+
+.c-miolo {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 0;
+}
+
+.c-numero {
+  margin-left: -1cqw;
+  color: var(--veio-accent-text);
+  font-size: 30cqw;
+  font-weight: 700;
+  letter-spacing: -0.05em;
+  line-height: 1;
+}
+
+.c-titulo {
+  margin-top: 2cqh;
+  font-size: 7.6cqw;
+  font-weight: var(--veio-peso-display);
+  letter-spacing: var(--veio-tracking-display);
+  line-height: 1.12;
+}
+
+.c-nome {
+  font-size: 9cqw;
+  font-weight: var(--veio-peso-display);
+  letter-spacing: var(--veio-tracking-display);
+  line-height: 1.1;
+}
+
+.c-nota {
+  margin-top: 1.6cqh;
+  color: var(--veio-muted);
+  font-size: 4cqw;
+  font-weight: var(--veio-peso-rotulo);
+  line-height: 1.35;
+}
+
+.c-nota.proto-sobe {
+  color: var(--veio-success);
+}
+
+.c-nota b {
+  color: var(--veio-text);
+}
+
+.c-barras {
+  height: 16cqh;
+  gap: 2.4cqw;
+}
+
+.c-barras--finas {
+  gap: 2px;
+}
+
+.c-fato {
+  display: flex;
+  align-items: baseline;
+  gap: 3cqw;
+  padding-top: 3cqh;
+  border-top: 1px solid var(--veio-border);
+}
+
+.c-fato b {
+  font-size: 9cqw;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.c-fato span {
+  display: flex;
+  flex-direction: column;
+  font-size: 3.8cqw;
+  font-weight: var(--veio-peso-rotulo);
+  line-height: 1.3;
+}
+
+.c-fato small {
+  color: var(--veio-muted);
+  font-size: 3.3cqw;
+  font-weight: 500;
+}
+
+.c-ranking {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3.4cqh;
+  list-style: none;
+}
+
+.c-ranking li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1cqh 3cqw;
+  align-items: end;
+}
+
+.c-ranking .veio-medidor {
+  grid-column: 1 / -1;
+}
+
+.c-ranking__nome {
+  display: flex;
+  flex-direction: column;
+  font-size: 5cqw;
+  font-weight: var(--veio-peso-titulo);
+  line-height: 1.2;
+}
+
+.c-ranking__nome small {
+  color: var(--veio-muted);
+  font-size: 3.2cqw;
+  font-weight: 500;
+}
+
+.c-ranking b {
+  font-size: 6cqw;
+  line-height: 1.1;
+}
+
+.c-ranking li[data-primeiro] b {
+  color: var(--veio-accent-text);
+}
+
+.c-medidor {
+  margin-top: 3cqh;
+}
+
+.c-termos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.c-picareta {
+  display: grid;
+  place-items: center;
+  width: 14cqw;
+  height: 14cqw;
+  margin-bottom: 3cqh;
+  border-radius: var(--veio-raio-icone);
+  background: var(--veio-accent-soft);
+  color: var(--veio-accent-text);
+}
+
+.c-picareta svg {
+  width: 7cqw;
+  height: 7cqw;
+}
+
+.c-acao .veio-botao svg,
+.c-pe .veio-botao svg {
+  width: 15px;
+  height: 15px;
+}
+
+.c-partes__barra {
+  display: block;
+  height: 2.4cqh;
+  overflow: hidden;
+  border-radius: var(--veio-raio-pilula);
+  background: var(--veio-border-strong);
+}
+
+.c-partes__barra i {
+  display: block;
+  height: 100%;
+  background: var(--veio-accent);
+}
+
+.c-partes p {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 1.6cqh;
+  color: var(--veio-muted);
+  font-size: 3.6cqw;
+  font-weight: var(--veio-peso-rotulo);
+}
+
+.c-partes p b {
+  color: var(--veio-text);
+}
+
+.c-pe {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+}
