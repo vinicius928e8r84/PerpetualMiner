@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="generator" content="{{GERADO}}">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Benchmark da foto: qual foto é melhor?</title>
+<style>{{CSS}}</style></head><body>
+<div class="aviso{{CLASSE_DO_AVISO}}">{{AVISO}}</div>
+<main id="julgar">
+<h1>Qual foto é melhor para este Cartão?</h1>
+<p class="sub">Uma das duas é a foto que o pipeline de hoje escolheu; a outra, a de uma combinação mais barata de busca e juiz. O lado é sorteado. Pode parar e voltar depois: os votos ficam guardados neste navegador.</p>
+<p id="progresso"></p>
+<div class="termo" id="termo"></div>
+<div class="frase" id="frase"></div>
+<div class="par">
+<figure data-lado="esquerda"><a target="_blank" rel="noopener"><img></a><small></small><label><input type="checkbox"> Erro grave: esta foto ensina errado</label></figure>
+<figure data-lado="direita"><a target="_blank" rel="noopener"><img></a><small></small><label><input type="checkbox"> Erro grave: esta foto ensina errado</label></figure>
+</div>
+<div class="botoes">
+<button data-voto="esquerda">← A esquerda é melhor</button>
+<button data-voto="iguais">Iguais</button>
+<button data-voto="direita">A direita é melhor →</button>
+</div>
+<div class="navegar"><button id="voltar">Par anterior</button><button id="revelar">Ver o resultado</button></div>
+<p class="sub"><small>Erro grave é a foto que ensina errado: mostra outra coisa, mostra outro sentido do Termo, tem texto ou tem uma parte absurda.</small></p>
+</main>
+<section id="resultado" hidden>
+<h1>O resultado</h1>
+<p class="sub" id="sem-pares" hidden>Nenhuma combinação mais barata passou no corte do juiz forte: não há pares para julgar. Pela régua (#1041), fica o substituto oficial do juiz de hoje.</p>
+<table><thead><tr><th>Combinação: busca · juiz · fotos</th><th>Seu voto: empatou ou ganhou da de hoje</th><th>Erros graves</th><th>Pela régua</th><th>Juiz forte, nos {{CARTOES}} Cartões: empatou ou ganhou</th><th>Cartões sem foto (iriam para a imagem gerada)</th><th>Juiz, por 1.000 Cartões</th><th>Com a imagem gerada dos sem foto, por 1.000 Cartões</th></tr></thead><tbody id="finalistas"></tbody></table>
+<p id="controle"></p>
+<p><small>Passou: empatou ou ganhou em pelo menos {{MINIMO}}% dos pares e nenhum erro grave (#1041). Onde o seu voto e o do juiz forte discordam, vale o seu. O juiz forte ({{FORTE}}) compara só os Cartões em que as duas combinações ficaram com uma foto; quando é a mesma foto, conta empate sem perguntar. Cada Cartão sem foto paga a imagem gerada de hoje, US$ {{USD_DA_IMAGEM}}.</small></p>
+<h2>Para colar no ticket #1043</h2>
+<textarea id="copiar" readonly></textarea>
+<p><button id="continuar">Voltar aos pares</button></p>
+<details><summary>Todas as {{COMBINACOES}} combinações, da mais barata à mais cara</summary>
+<table><thead><tr><th>Combinação: busca · juiz · fotos</th><th>Situação</th><th>Juiz forte: empatou ou ganhou</th><th>Cartões sem foto</th><th>Juiz, por 1.000 Cartões</th><th>Com a imagem gerada, por 1.000 Cartões</th></tr></thead><tbody id="todas"></tbody></table>
+</details>
+<details><summary>As quatro buscas grátis, antes de qualquer juiz</summary>
+<table><thead><tr><th>Busca</th><th>Cartões em que não trouxe nenhuma foto</th><th>Fotos por Cartão, em média</th></tr></thead><tbody id="buscas"></tbody></table>
+</details>
+</section>
+<footer>As fotos carregam direto do Openverse e do Wikimedia Commons; nenhuma cópia fica no repo. Clique numa foto para abrir a página dela, com autor e licença. Frases de teste inventadas (#1036); nenhum dado do dono. Gerado em {{GERADO_EM}}.</footer>
+<script type="application/json" id="dados">{{DADOS}}</script>
+<script>{{JS}}</script>
+</body></html>
