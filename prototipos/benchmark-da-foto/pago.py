@@ -107,16 +107,12 @@ class Rodada:
 
     def gravar(self, registro):
         with self.trava:
-            with open(EXECUCOES, "a", encoding="utf-8") as f:
-                f.write(json.dumps(registro, ensure_ascii=False, separators=(",", ":")) + "\n")
+            nucleo.anexar_jsonl(EXECUCOES, registro, "pago.py")
             self.feitos.add(registro["k"])
 
 
 def _feitos():
-    if not os.path.exists(EXECUCOES):
-        return set()
-    with open(EXECUCOES, encoding="utf-8") as f:
-        return {json.loads(l)["k"] for l in f if l.strip()}
+    return {r["k"] for r in nucleo.ler_jsonl(EXECUCOES)}
 
 
 def chave_da_execucao(juiz, formato, fonte, quantas, rep, cartao):

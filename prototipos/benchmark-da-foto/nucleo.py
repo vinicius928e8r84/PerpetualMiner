@@ -50,6 +50,28 @@ def chave_do_openrouter():
     sys.exit("Falta OPENROUTER_API_KEY em %s" % ARQUIVO_DAS_CHAVES)
 
 
+# ---------------------------------------------------------------- as medições (.jsonl)
+
+GERADO = "@generated por prototipos/benchmark-da-foto/%s. DO NOT EDIT: cada linha é uma medição; rode o roteiro de novo."
+
+
+def ler_jsonl(caminho):
+    """Os registros de um .jsonl de medições, sem a primeira linha (a marca de gerado, {"_": ...})."""
+    if not os.path.exists(caminho):
+        return []
+    with open(caminho, encoding="utf-8") as f:
+        return [r for r in (json.loads(l) for l in f if l.strip()) if "_" not in r]
+
+
+def anexar_jsonl(caminho, registro, roteiro):
+    """Acrescenta um registro; num arquivo novo, a primeira linha é a marca de gerado."""
+    novo = not os.path.exists(caminho) or os.path.getsize(caminho) == 0
+    with open(caminho, "a", encoding="utf-8") as f:
+        if novo:
+            f.write(json.dumps({"_": GERADO % roteiro}, ensure_ascii=False) + "\n")
+        f.write(json.dumps(registro, ensure_ascii=False, separators=(",", ":")) + "\n")
+
+
 # ---------------------------------------------------------------- o livro de gastos
 
 class Livro:
@@ -59,9 +81,7 @@ class Livro:
         self.teto = teto
         self.trava = threading.Lock()
         self.total = 0.0
-        if os.path.exists(LIVRO):
-            with open(LIVRO, encoding="utf-8") as f:
-                self.total = sum(json.loads(l)["usd"] for l in f if l.strip())
+        self.total = sum(r["usd"] for r in ler_jsonl(LIVRO))
 
     def antes(self):
         with self.trava:
@@ -71,8 +91,7 @@ class Livro:
     def depois(self, usd, etiqueta, modelo, tokens):
         with self.trava:
             self.total += usd
-            with open(LIVRO, "a", encoding="utf-8") as f:
-                f.write(json.dumps({"em": int(time.time()), "etiqueta": etiqueta, "modelo": modelo, "usd": usd, "tokens": tokens}) + "\n")
+            anexar_jsonl(LIVRO, {"em": int(time.time()), "etiqueta": etiqueta, "modelo": modelo, "usd": usd, "tokens": tokens}, "nucleo.py")
 
 
 # ---------------------------------------------------------------- as fotos

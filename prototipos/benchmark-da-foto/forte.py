@@ -59,11 +59,7 @@ SCHEMA = {"type": "json_schema", "json_schema": {"name": "notas_das_fotos", "str
                        "motivo": {"type": "string"}}}}}}}}
 
 
-def ler_jsonl(caminho):
-    if not os.path.exists(caminho):
-        return []
-    with open(caminho, encoding="utf-8") as f:
-        return [json.loads(l) for l in f if l.strip()]
+ler_jsonl = nucleo.ler_jsonl
 
 
 def combinacao(registro):
@@ -181,8 +177,8 @@ def main():
     parou = []
 
     def gravar(registro):
-        with trava, open(VOTOS, "a", encoding="utf-8") as f:
-            f.write(json.dumps(registro, ensure_ascii=False, separators=(",", ":")) + "\n")
+        with trava:
+            nucleo.anexar_jsonl(VOTOS, registro, "forte.py")
 
     def um(item):
         try:
