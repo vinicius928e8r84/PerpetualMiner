@@ -13,6 +13,7 @@
 
   let maquina = AvisoDaVersao.inicial();
   let assinatura = '';
+  let comecouSozinho = false;
 
   const porId = id => document.getElementById(id);
   const espera = ms => new Promise(resolver => setTimeout(resolver, ms));
@@ -161,8 +162,9 @@
   }
 
   function montarOCodigo() {
-    const pergunta = elemento('p', null, textoDaVoz('BRG-52.digite'));
+    const pergunta = elemento('p', 'painel-pareamento__pergunta', textoDaVoz('BRG-52.digite'));
     pergunta.id = 'painel-pareamento-pergunta';
+    const dica = elemento('p', 'anki-apoio painel-pareamento__dica', textoDaVoz('BRG-52.dica'));
     const campo = elemento('input', 'veio-campo painel-pareamento__campo');
     Object.assign(campo, { id: 'painel-pareamento-campo', type: 'text', autocomplete: 'off', spellcheck: false, maxLength: 16 });
     campo.setAttribute('aria-labelledby', pergunta.id);
@@ -173,7 +175,7 @@
     resposta.setAttribute('role', 'alert');
     botao.addEventListener('click', () => confirmar(campo));
     campo.addEventListener('keydown', evento => { if (evento.key === 'Enter') confirmar(campo); });
-    return elemento('section', 'anki-cartao painel-pareamento', pergunta, elemento('p', 'painel-pareamento__linha', campo, botao), resposta);
+    return elemento('section', 'anki-cartao painel-pareamento', pergunta, dica, elemento('p', 'painel-pareamento__linha', campo, botao), resposta);
   }
 
   function visaoDoPareamento() {
@@ -217,8 +219,15 @@
     if (tinhaFoco) no.querySelector('input, button')?.focus();
   }
 
+  function comecarSozinho(atual) {
+    if (atual?.tipo !== 'inicio' || conectando.mensagem || conectando.ocupado || comecouSozinho || !vagaDoPasso4()) return;
+    comecouSozinho = true;
+    conectar();
+  }
+
   function desenharOPareamento() {
     const atual = visaoDoPareamento();
+    comecarSozinho(atual);
     const assinatura = atual ? JSON.stringify([atual.tipo, conectando.mensagem]) : '';
     if (assinatura === conectando.assinatura) return;
     conectando.assinatura = assinatura;
@@ -253,7 +262,11 @@
     ConexaoAnki.acompanhar(lerASaude);
     ConexaoAnki.acompanhar(desenharOPareamento);
     PareamentoComOAnki.aoMudar(desenharOPareamento);
-    addEventListener('hashchange', () => setTimeout(() => { const no = porId('painel-pareamento'); if (no) ponhaNoLugar(no); }));
+    addEventListener('hashchange', () => setTimeout(() => {
+      const no = porId('painel-pareamento');
+      if (no) ponhaNoLugar(no);
+      comecarSozinho(visaoDoPareamento());
+    }));
   }
 
   raiz.ConexaoVersao = { iniciar, conectar };

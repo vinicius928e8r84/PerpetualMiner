@@ -7,6 +7,8 @@
 
   const ABERTURA = 'abertura';
   const PRONTO = 'pronto';
+  const ESPERA_DO_PASSO4_MS = 1500;
+  const ONDE_CRIAR_A_CHAVE_DO_GEMINI = 'https://aistudio.google.com/apikey';
 
   const DESTA_PAGINA = {
     minerar: {
@@ -83,6 +85,7 @@
   let passoDeMinerar = null;
   let rodapeDesenhadoPara = null;
   let passo4 = null;
+  let seguiuSozinhoDoPasso4 = false;
   let passo6 = null;
   let ondeConseguirAChave = null;
   let passoDoNivel = null;
@@ -202,10 +205,17 @@
     return elemento('div', null, elemento('p', 'bv-texto', textoDaVoz('ONB-07')), elemento('div', 'bv-controle', cartao));
   }
 
+  function seguirSozinhoDoPasso4() {
+    if (seguiuSozinhoDoPasso4 || estado.tela !== 'anki') return;
+    seguiuSozinhoDoPasso4 = true;
+    setTimeout(() => { if (estado.tela === 'anki') irPara(TELAS[TELAS.indexOf('anki') + 1]); }, ESPERA_DO_PASSO4_MS);
+  }
+
   function montarPasso4() {
     const lugar = elemento('div', 'bv-controle');
     passo4 = PassosDaConexao.montar(lugar, {
-      prefixo: 'bv4', navegacao: false, empilhado: true, aoSairOBotao: () => porId('bv-titulo'),
+      prefixo: 'bv4', navegacao: false, empilhado: true, apressar: true, aoLigar: seguirSozinhoDoPasso4,
+      aoSairOBotao: () => porId('bv-titulo'),
     });
     const vagaDoPareamento = elemento('div');
     vagaDoPareamento.id = 'bv4-pareamento';
@@ -307,9 +317,9 @@
   function montarPassoDaChave() {
     const cartao = elemento('div', 'cfg-corpo bv-cartao');
     raiz.ChaveDoGemini.montar(cartao, { prefixo: 'bv' });
-    ondeConseguirAChave = elemento('details', 'bv-onde',
-      elemento('summary', null, textoDaVoz('ONB-11.onde')),
-      elemento('p', null, textoDaVoz('ONB-11.detalhes')));
+    const abrirPagina = elemento('a', 'veio-botao veio-botao--contorno veio-botao--compacto', textoDaVoz('ONB-11.abrirPagina'));
+    Object.assign(abrirPagina, { href: ONDE_CRIAR_A_CHAVE_DO_GEMINI, target: '_blank', rel: 'noopener noreferrer' });
+    ondeConseguirAChave = elemento('div', 'bv-onde', elemento('p', null, textoDaVoz('ONB-11.detalhes')), abrirPagina);
     ondeConseguirAChave.hidden = true;
     const controle = elemento('div', 'bv-controle', cartao, ondeConseguirAChave);
     return elemento('div', null, elemento('p', 'bv-texto', textoDaVoz('ONB-11.corpo')), controle);

@@ -113,12 +113,24 @@ test('“Já tenho” sem a permissão do abridor: o caminho manual de sempre, s
 
   await jaTenho(page).click();
 
-  await expect(resultadoDoAnki(page)).toHaveText('Abra o Anki para continuar.');
+  await expect(resultadoDoAnki(page)).toHaveText('Abra o Anki. Assim que ele responder, eu sigo sozinho.');
   await expect(resultadoDoAnki(page)).toHaveAttribute('aria-live', 'polite');
   await expect(resultadoDoAnki(page)).not.toHaveAttribute('hidden', /.*/);
   expect(fakes.abridor.pedidos()).toEqual([]);
   await estadoFinalEm('a permissão nativeMessaging no Chrome', () => extensao.permissaoDoAbridor(), false);
   await estadoFinal(extensao, { pm_abridor: null });
+});
+
+test('“Já tenho” traz o atalho “Ainda não pus a Conexão no Anki”, que leva direto ao arquivo da Conexão (#1156)', async ({ page, extensao }) => {
+  await abrirOCard(page, extensao);
+  await expect(card(page).getByRole('button', { name: 'Ainda não pus a Conexão no Anki' })).toBeHidden();
+
+  await jaTenho(page).click();
+  await card(page).getByRole('button', { name: 'Ainda não pus a Conexão no Anki' }).click();
+
+  await expect(tituloDoPasso(page)).toHaveText('Pôr a Conexão no Anki');
+  await expect(card(page).getByRole('link', { name: 'Baixar a Conexão com o Anki' })).toBeVisible();
+  await estadoFinal(extensao, { pm_anki_ja_conectou: null });
 });
 
 test.describe('com a permissão que o Chrome guardou depois de Permitir', () => {
@@ -165,7 +177,7 @@ test.describe('com a permissão que o Chrome guardou depois de Permitir', () => 
 
     await jaTenho(page).click();
 
-    await expect(resultadoDoAnki(page)).toHaveText('Abra o Anki para continuar.');
+    await expect(resultadoDoAnki(page)).toHaveText('Abra o Anki. Assim que ele responder, eu sigo sozinho.');
     expect(fakes.abridor.pedidos()).toEqual([]);
     await estadoFinalEm('a permissão nativeMessaging no Chrome', () => extensao.permissaoDoAbridor(), true);
   });
@@ -188,7 +200,7 @@ test.describe('com a permissão que o Chrome guardou depois de Permitir', () => 
 
       await jaTenho(page).click();
 
-      await expect(resultadoDoAnki(page)).toHaveText('Abra o Anki para continuar.');
+      await expect(resultadoDoAnki(page)).toHaveText('Abra o Anki. Assim que ele responder, eu sigo sozinho.');
       await expect(card(page)).not.toContainText('O Anki está abrindo…');
       expect(fakes.abridor.pedidos()).toEqual([ABRIR]);
       await expect(itemDaLista(page, /^Ter o Anki/)).not.toHaveAccessibleName(/feito$|agora não$/);

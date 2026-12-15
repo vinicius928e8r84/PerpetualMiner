@@ -360,8 +360,9 @@ test('passo 4: dois minutos sem resposta mostram o checklist e Baixar de novo, e
 
   fakes.anki.ligar();
   await relogio.avancar(15_000);
-  await expect(card(page).getByRole('status')).toHaveText(/^Achei o Anki/);
-  await expect(card(page).getByText('A Conexão com o Anki ainda não respondeu. Confira:')).toBeHidden();
+  await expect(page.locator('#bv4-status')).toHaveText(/^Achei o Anki/);
+  await relogio.avancar(2000);
+  await expect(page).toHaveURL(/#boas-vindas\/ia$/);
   await expect.poll(async () => (await extensao.lerStorage('pm_anki_ja_conectou')).pm_anki_ja_conectou).toBe(true);
 });
 
@@ -480,8 +481,8 @@ test('passo 7: o campo de Configurações › Chave do Gemini; salvar grava a ch
   await expect(campo).toHaveAttribute('aria-invalid', 'true');
   await expect(card(page)).toContainText('Cole a chave antes de salvar');
 
-  await card(page).getByText('Onde conseguir a chave', { exact: true }).filter({ visible: true }).click();
-  await expect(card(page)).toContainText('No Google AI Studio, em “Get API key”.');
+  await expect(card(page)).toContainText('A chave se cria no Google');
+  await expect(card(page).getByRole('link', { name: 'Abrir o Google AI Studio' })).toHaveAttribute('href', /aistudio\.google\.com\/apikey$/);
 
   await campo.fill('  AIzaSyExemplo1234  ');
   await campo.press('Enter');
