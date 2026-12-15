@@ -114,7 +114,7 @@ CAMPOS_DE_UM_LADO = ("lado", "resultado", "voto", "erro", "erro_da_base", "trech
 
 
 def visto_nos_dois_lados(primeiro, segundo, campo):
-    return primeiro[campo] if primeiro[campo] == segundo[campo] else None
+    return primeiro[campo] if primeiro[campo] and segundo[campo] else None
 
 
 def resultado_dos_dois_lados(vistos, erro_confirmado):
@@ -128,8 +128,8 @@ def lado_que_explica(vistos):
     return next((visto for visto in vistos if visto["erro"] or visto["erro_da_base"]), vistos[0])
 
 
-def erros_de_um_lado_so(vistos, confirmado):
-    return [visto["erro"] for visto in vistos if visto["erro"] and visto["erro"] != confirmado]
+def erros_de_um_lado_so(vistos, confirmado, campo="erro"):
+    return [] if confirmado else [visto[campo] for visto in vistos if visto[campo]]
 
 
 def contas_dos_dois_lados(primeiro, segundo):
@@ -147,12 +147,14 @@ def juntar_os_lados(primeiro, segundo):
         return {**(vistos[0] if vistos else primeiro), **comum, "um_lado_so": True}
     confirmado = visto_nos_dois_lados(primeiro, segundo, "erro")
     explica = lado_que_explica(vistos)
+    da_base = visto_nos_dois_lados(primeiro, segundo, "erro_da_base")
     return {
         **primeiro, **comum,
         "resultado": resultado_dos_dois_lados(vistos, confirmado),
         "erro": confirmado,
-        "erro_da_base": visto_nos_dois_lados(primeiro, segundo, "erro_da_base"),
+        "erro_da_base": da_base,
         "erro_em_um_lado": erros_de_um_lado_so(vistos, confirmado),
+        "erro_da_base_em_um_lado": erros_de_um_lado_so(vistos, da_base, "erro_da_base"),
         "trecho": explica["trecho"],
         "motivo": explica["motivo"],
     }
@@ -225,7 +227,7 @@ def firmeza_dos_lados(vereditos):
 
 
 def placar_vazio():
-    return {"pares": 0, "ganhou": 0, "empatou": 0, "perdeu": 0, "sem_cartao": 0, "sem_base": 0, "sem_veredito": 0, "erros_de_idioma": [], "erros_de_sentido": [], "erros_da_base": [], "por_tirada": {}}
+    return {"pares": 0, "ganhou": 0, "empatou": 0, "perdeu": 0, "sem_cartao": 0, "sem_base": 0, "sem_veredito": 0, "erros_de_idioma": [], "erros_de_sentido": [], "erros_da_base": [], "numa_ordem_so": {"candidato": 0, "base": 0}, "por_tirada": {}}
 
 
 def somar_ao_placar(placar, visto):
@@ -239,6 +241,8 @@ def somar_ao_placar(placar, visto):
         placar["erros_de_" + visto["erro"]].append({"frase": visto["frase"], "tirada": visto["tirada"], "trecho": visto["trecho"], "motivo": visto["motivo"]})
     if visto.get("erro_da_base"):
         placar["erros_da_base"].append({"frase": visto["frase"], "tirada": visto["tirada"], "erro": visto["erro_da_base"], "trecho": visto["trecho"], "motivo": visto["motivo"]})
+    placar["numa_ordem_so"]["candidato"] += int(bool(visto.get("erro_em_um_lado")))
+    placar["numa_ordem_so"]["base"] += int(bool(visto.get("erro_da_base_em_um_lado")))
 
 
 def intervalo_de_wilson(acertos, total):
@@ -251,14 +255,23 @@ def intervalo_de_wilson(acertos, total):
     return [round(max(0.0, centro - folga), 4), round(min(1.0, centro + folga), 4)]
 
 
+def acima_do_limite(placar):
+    if not placar["completo"]:
+        return False
+    return (placar["nao_perdeu"] or 0) >= LIMITE_PARA_PASSAR
+
+
 def fechar_o_placar(placar, esperados):
     nao_perdeu = placar["ganhou"] + placar["empatou"]
     placar["nao_perdeu"] = round(nao_perdeu / placar["pares"], 4) if placar["pares"] else None
     placar["intervalo"] = intervalo_de_wilson(nao_perdeu, placar["pares"])
     placar["tiradas"] = len(placar["por_tirada"])
     placar["completo"] = placar["pares"] + placar["sem_base"] == esperados
-    acima_do_limite = placar["nao_perdeu"] is not None and placar["nao_perdeu"] >= LIMITE_PARA_PASSAR
-    placar["passou"] = acima_do_limite and not placar["erros_de_idioma"] and placar["completo"]
+    placar["erros_graves"] = len(placar["erros_de_idioma"]) + len(placar["erros_de_sentido"])
+    placar["erros_graves_da_base"] = len(placar["erros_da_base"])
+    placar["acima_do_limite"] = acima_do_limite(placar)
+    placar["passou"] = placar["acima_do_limite"] and placar["erros_graves"] <= placar["erros_graves_da_base"]
+    placar["passou_pela_letra"] = placar["acima_do_limite"] and placar["erros_graves"] == 0
     placar["fora_do_alcance"] = bool(placar["intervalo"]) and placar["intervalo"][1] < LIMITE_PARA_PASSAR
     return placar
 

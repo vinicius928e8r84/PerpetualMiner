@@ -4,7 +4,7 @@
   const { D, NOME_DO_IDIOMA, el, trocar, dolar, porcento } = window.Pagina;
   const secao = document.getElementById('custo');
   const base = D.configuracoes.find(linha => linha.base);
-  const COLUNAS = ['Modelo', 'Instrução', 'Conta sem cache', 'Conta com cache', 'Medido', '× mais barato', 'Recusou na 1ª', 'Sem Cartão', 'Lido do cache', 'Juiz forte: não perdeu', 'Erros de idioma', 'Resultado'];
+  const COLUNAS = ['Modelo', 'Instrução', 'Conta sem cache', 'Conta com cache', 'Medido', '× mais barato', 'Recusou na 1ª', 'Sem Cartão', 'Lido do cache', 'Juiz forte: não perdeu', 'Erros graves', 'Resultado'];
 
   function medida(valor, legenda) {
     return el('div', { className: 'medida' }, [el('b', {}, valor), el('span', {}, legenda)]);
@@ -63,8 +63,7 @@
     const placar = linha.placar[idioma];
     if (linha.base) return ['é a régua', '—'];
     if (!placar) return ['—', '—'];
-    const daBase = placar.erros_da_base.filter(erro => erro.erro === 'idioma').length;
-    return [`${porcento(placar.nao_perdeu)}${intervalo(placar)} de ${placar.pares}`, `${placar.erros_de_idioma.length} (no de hoje ${daBase})`];
+    return [`${porcento(placar.nao_perdeu)}${intervalo(placar)} de ${placar.pares}`, `${placar.erros_graves} (no de hoje ${placar.erros_graves_da_base})`];
   }
 
   function classeDaLinha(linha, idioma) {
@@ -120,7 +119,7 @@
       el('p', { className: 'nota' }, 'O juiz forte é escolha provisória do chief, a mesma nos três benchmarks; o dono pode trocar numa linha de modelos.json.'),
       el('p', { className: 'nota' }, `"Conta" é o preço de tabela vezes os tokens: instrução de ${tokens.instrucao.en.hoje} (inglês) e ${tokens.instrucao.ru.hoje} (russo) tokens hoje, ${tokens.instrucao.en.enxuta} e ${tokens.instrucao.ru.enxuta} na enxuta (${tokens.como_contou}); saída ${tokens.de_onde_vem_a_saida}. "Com cache" supõe uma sessão de 100 Cartões seguidos; "não entra" é instrução menor que o mínimo do cache do modelo ou modelo sem cache.`),
       el('p', { className: 'nota' }, '"Medido" é o que o OpenRouter cobrou, em média por Cartão, já com as repetições que a validação do motor pediu. "Recusou na 1ª" conta as vezes em que a validação do motor recusou a primeira resposta; "Sem Cartão" são as Frases que ficaram sem Cartão aceito.'),
-      el('p', { className: 'nota' }, `Passa pelo juiz forte quem empata ou ganha em pelo menos ${porcento(D.limite_para_passar)} dos pares contra o Cartão de hoje, sem nenhum erro de idioma. Câmbio: US$ 1 = R$ ${dolar(D.cambio_brl_por_usd, 2)}.`),
+      el('p', { className: 'nota' }, `Passa pelo juiz forte quem empata ou ganha em pelo menos ${porcento(D.limite_para_passar)} dos pares contra o Cartão de hoje e não tem mais erros graves que o Cartão de hoje nos mesmos pares (régua decidida em 15/12; pela letra da #1041 era "nenhum erro grave"). Erro grave é erro de idioma ou sentido errado, e só conta o que o juiz apontou nas duas ordens. Câmbio: US$ 1 = R$ ${dolar(D.cambio_brl_por_usd, 2)}.`),
     ];
   }
 

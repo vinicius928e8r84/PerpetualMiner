@@ -61,7 +61,8 @@ node prototipos/benchmark-texto/conferir-a-pagina.mjs
 
 - `--finalistas` tira as outras combinações da rodada e da página, e põe todos os finalistas na fila de voto do dono: 10 pares de cada um em cada Idioma, mais 5 pares de controle por Idioma. Os pares do dono não dependem do juiz forte.
 - `--amostra N` manda o juiz forte olhar só as primeiras N Frases de cada Idioma, uma classe por vez. Uma amostra maior continua a menor: `--amostra 20` não paga de novo o que `--amostra 3` já pagou.
-- `--dois-lados` pergunta cada par duas vezes, com os lados trocados. Um erro grave só conta se aparece nas duas, e um voto que só segue a posição vira empate.
+- `--dois-lados` pergunta cada par duas vezes, com os lados trocados. Um erro grave só conta se o juiz o aponta no mesmo Cartão nas duas perguntas (de idioma ou de sentido, tanto faz); o que ele aponta numa pergunta só fica contado à parte, em `numa_ordem_so`. Um voto que só segue a posição vira empate.
+- A régua (decidida em 15/12): passa quem empata ou ganha em pelo menos 80% dos pares e não tem mais erros graves que o Cartão de hoje nos mesmos pares (`passou`). A leitura pela letra antiga da #1041, "nenhum erro grave", fica ao lado para comparar (`passou_pela_letra`).
 - `cartoes-da-rodada-anterior.json` guarda os Cartões que a rodada das 18 combinações já pagou para o gpt-4o, o gpt-6-luna e o qwen3.7-flash. Com `--ligar`, a rodada usa esses Cartões em vez de pedir outros.
 - `conferir-a-pagina.mjs` abre a página no Chromium (Playwright de `e2e/`), vota em todos os pares, recarrega, baixa o arquivo e confere que nenhum voto se perdeu. Com um endereço como argumento, confere a página servida nele.
 

@@ -30,12 +30,12 @@
    "pares": 110,
    "com_veredito": 110,
    "firmeza_dos_lados": {
-    "pares": 109,
-    "mesmo_resultado": 98,
+    "pares": 110,
+    "mesmo_resultado": 99,
     "votou_no_mesmo_lado": 3,
     "no_esquerdo": 2
    },
-   "segundos_por_pergunta": 15.7,
+   "segundos_por_pergunta": 15.8,
    "pago_usd": 0.0,
    "pago_com": "assinatura"
   }
@@ -77,6 +77,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "controle|gpt-4o|hoje|en-01|5e335957"
    },
    {
@@ -116,6 +117,7 @@
     "erro_em_um_lado": [
      "idioma"
     ],
+    "erro_da_base_em_um_lado": [],
     "par": "controle|gpt-4o|hoje|en-02|6251f421"
    },
    {
@@ -153,6 +155,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "controle|gpt-4o|hoje|en-11|9789e17e"
    },
    {
@@ -190,6 +193,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "controle|gpt-4o|hoje|en-12|5ecc6f17"
    },
    {
@@ -227,6 +231,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "controle|gpt-4o|hoje|en-21|04b4e24b"
    },
    {
@@ -264,6 +269,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "controle|gpt-4o|hoje|ru-01|e636c45f"
    },
    {
@@ -303,6 +309,7 @@
     "erro_em_um_lado": [
      "sentido"
     ],
+    "erro_da_base_em_um_lado": [],
     "par": "controle|gpt-4o|hoje|ru-02|2e16893f"
    },
    {
@@ -342,6 +349,7 @@
     "erro_em_um_lado": [
      "idioma"
     ],
+    "erro_da_base_em_um_lado": [],
     "par": "controle|gpt-4o|hoje|ru-08|eab14ea7"
    },
    {
@@ -379,6 +387,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "controle|gpt-4o|hoje|ru-09|2f997889"
    },
    {
@@ -416,6 +425,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "controle|gpt-4o|hoje|ru-15|6c261c68"
    },
    {
@@ -453,6 +463,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|gpt-6-luna|enxuta|en-33|431bc422"
    },
    {
@@ -490,6 +501,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|gpt-6-luna|enxuta|en-07|89a4e644"
    },
    {
@@ -527,6 +539,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|gpt-6-luna|enxuta|en-24|0c56bd84"
    },
    {
@@ -564,6 +577,9 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [
+     "idioma"
+    ],
     "par": "finalista|gpt-6-luna|enxuta|en-14|0599b743"
    },
    {
@@ -601,6 +617,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|gpt-6-luna|enxuta|en-10|8de962b2"
    },
    {
@@ -638,6 +655,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|gpt-6-luna|enxuta|en-35|cd84ac81"
    },
    {
@@ -675,6 +693,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|gpt-6-luna|enxuta|en-13|199adb3a"
    },
    {
@@ -712,6 +731,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|gpt-6-luna|enxuta|en-03|92712b11"
    },
    {
@@ -749,6 +769,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|gpt-6-luna|enxuta|en-30|3c70ae20"
    },
    {
@@ -786,6 +807,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|gpt-6-luna|enxuta|en-18|0d50badf"
    },
    {
@@ -823,6 +845,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.7-flash|enxuta|en-33|9d1374a8"
    },
    {
@@ -860,6 +883,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.7-flash|enxuta|en-02|3ffc2e87"
    },
    {
@@ -897,6 +921,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.7-flash|enxuta|en-29|7fa71182"
    },
    {
@@ -934,6 +959,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.7-flash|enxuta|en-20|724f8b17"
    },
    {
@@ -971,6 +997,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.7-flash|enxuta|en-10|806a8c8c"
    },
    {
@@ -1008,6 +1035,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.7-flash|enxuta|en-25|1de1990c"
    },
    {
@@ -1045,6 +1073,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.7-flash|enxuta|en-12|971280a4"
    },
    {
@@ -1082,6 +1111,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.7-flash|enxuta|en-03|9456a6fd"
    },
    {
@@ -1092,7 +1122,7 @@
     "lado": "esquerdo",
     "resultado": "perdeu",
     "voto": "direito",
-    "erro": null,
+    "erro": "idioma",
     "erro_da_base": null,
     "trecho": "cortam cantos",
     "motivo": "O esquerdo traduz 'cut' no presente ('cortam') quando a frase está no passado, e o Natural do direito ('fizeram o trabalho de qualquer jeito') soa mais brasileiro que 'fizeram economias perigosas'.",
@@ -1118,10 +1148,8 @@
       "motivo": "O cartão direito traduz \"cut\" no presente (\"cortam\") quando a frase está no passado, e seu Natural \"fizeram economias perigosas\" soa menos natural que \"fizeram o trabalho de qualquer jeito\"."
      }
     ],
-    "erro_em_um_lado": [
-     "idioma",
-     "sentido"
-    ],
+    "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.7-flash|enxuta|en-36|a3a3a66b"
    },
    {
@@ -1159,6 +1187,9 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [
+     "idioma"
+    ],
     "par": "finalista|qwen3.7-flash|enxuta|en-14|3ddd43d8"
    },
    {
@@ -1196,6 +1227,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.7-flash|hoje|en-20|cc7a15ab"
    },
    {
@@ -1233,6 +1265,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.7-flash|hoje|en-05|9f21c8a4"
    },
    {
@@ -1270,6 +1303,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.7-flash|hoje|en-27|13a39757"
    },
    {
@@ -1307,6 +1341,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.7-flash|hoje|en-13|3b817e25"
    },
    {
@@ -1344,6 +1379,9 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [
+     "sentido"
+    ],
     "par": "finalista|qwen3.7-flash|hoje|en-10|ccbea330"
    },
    {
@@ -1381,6 +1419,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.7-flash|hoje|en-23|4c53c132"
    },
    {
@@ -1418,6 +1457,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.7-flash|hoje|en-15|7d93b568"
    },
    {
@@ -1455,6 +1495,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.7-flash|hoje|en-01|09459df5"
    },
    {
@@ -1492,6 +1533,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.7-flash|hoje|en-35|accc6489"
    },
    {
@@ -1529,6 +1571,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.7-flash|hoje|en-14|3ce60de9"
    },
    {
@@ -1566,6 +1609,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.8-flash|enxuta|en-17|57330cab"
    },
    {
@@ -1577,7 +1621,7 @@
     "resultado": "empatou",
     "voto": "esquerdo",
     "erro": null,
-    "erro_da_base": null,
+    "erro_da_base": "sentido",
     "trecho": "A maçaneta caiu na minha mão",
     "motivo": "O direito traduz \"came off\" como \"caiu\" (muda o sentido de soltar-se), inventa \"Durante um teste\" no Gist e omite o \"The\" na pronúncia; o esquerdo tem Natural e Gist corretos, apesar de falhas na pronúncia (\"quêi\", \"guô\").",
     "perguntas": 2,
@@ -1605,6 +1649,7 @@
     "erro_em_um_lado": [
      "idioma"
     ],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.8-flash|enxuta|en-10|911345a7"
    },
    {
@@ -1642,6 +1687,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.8-flash|enxuta|en-22|1728cd98"
    },
    {
@@ -1679,6 +1725,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.8-flash|enxuta|en-16|8f8d411c"
    },
    {
@@ -1716,6 +1763,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.8-flash|enxuta|en-05|b5ee89b5"
    },
    {
@@ -1755,6 +1803,7 @@
     "erro_em_um_lado": [
      "idioma"
     ],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.8-flash|enxuta|en-27|66cb854c"
    },
    {
@@ -1792,6 +1841,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.8-flash|enxuta|en-33|c37cf94f"
    },
    {
@@ -1829,6 +1879,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.8-flash|enxuta|en-02|b4f3218d"
    },
    {
@@ -1868,6 +1919,7 @@
     "erro_em_um_lado": [
      "idioma"
     ],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.8-flash|enxuta|en-23|f6e23748"
    },
    {
@@ -1905,6 +1957,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.8-flash|enxuta|en-18|bf14e136"
    },
    {
@@ -1942,6 +1995,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.8-flash|hoje|en-33|e9bb1b9b"
    },
    {
@@ -1979,6 +2033,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.8-flash|hoje|en-31|e3621fcd"
    },
    {
@@ -2016,6 +2071,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.8-flash|hoje|en-26|bf0d7a8a"
    },
    {
@@ -2053,6 +2109,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.8-flash|hoje|en-20|a47daff5"
    },
    {
@@ -2090,6 +2147,9 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [
+     "idioma"
+    ],
     "par": "finalista|qwen3.8-flash|hoje|en-01|0503b27a"
    },
    {
@@ -2100,7 +2160,7 @@
     "lado": "direito",
     "resultado": "perdeu",
     "voto": "esquerdo",
-    "erro": null,
+    "erro": "sentido",
     "erro_da_base": null,
     "trecho": "você está quase lá",
     "motivo": "O Natural do direito troca \"mais perto do que você pensa\" por \"quase lá\", mudando o sentido, e a pronúncia \"clou-er\" perde o som de /s/; o esquerdo mantém o sentido com um Natural fiel.",
@@ -2126,8 +2186,8 @@
       "motivo": "Ambos erram a pronúncia de \"closer\" (o esquerdo omite o /s/ em \"clou-er\", o direito usa /z/ em \"CLOUZER\"), mas o Natural do direito mantém \"mais perto do que imagina\", enquanto \"quase lá\" do esquerdo altera o sentido."
      }
     ],
-    "erro_em_um_lado": [
-     "sentido",
+    "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [
      "idioma"
     ],
     "par": "finalista|qwen3.8-flash|hoje|en-21|c8d339b1"
@@ -2167,6 +2227,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.8-flash|hoje|en-17|f33a4f54"
    },
    {
@@ -2204,6 +2265,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.8-flash|hoje|en-02|f84b8c58"
    },
    {
@@ -2241,6 +2303,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.8-flash|hoje|en-29|18c798b7"
    },
    {
@@ -2278,6 +2341,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.8-flash|hoje|en-18|aba640a0"
    },
    {
@@ -2315,6 +2379,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|gpt-6-luna|enxuta|ru-13|726bf331"
    },
    {
@@ -2352,6 +2417,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|gpt-6-luna|enxuta|ru-07|07e9bea5"
    },
    {
@@ -2389,6 +2455,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|gpt-6-luna|enxuta|ru-17|04b6075c"
    },
    {
@@ -2426,6 +2493,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|gpt-6-luna|enxuta|ru-11|6044cf16"
    },
    {
@@ -2463,6 +2531,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|gpt-6-luna|enxuta|ru-01|3990e8f7"
    },
    {
@@ -2500,6 +2569,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|gpt-6-luna|enxuta|ru-20|53c742e6"
    },
    {
@@ -2539,6 +2609,9 @@
     "erro_em_um_lado": [
      "idioma"
     ],
+    "erro_da_base_em_um_lado": [
+     "idioma"
+    ],
     "par": "finalista|gpt-6-luna|enxuta|ru-14|aeea2eb0"
    },
    {
@@ -2576,6 +2649,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|gpt-6-luna|enxuta|ru-05|e912c3dc"
    },
    {
@@ -2613,6 +2687,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|gpt-6-luna|enxuta|ru-15|f3a0ce07"
    },
    {
@@ -2650,6 +2725,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|gpt-6-luna|enxuta|ru-08|4d7dbb5d"
    },
    {
@@ -2689,6 +2765,7 @@
     "erro_em_um_lado": [
      "idioma"
     ],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.7-flash|enxuta|ru-11|5bbba1c4"
    },
    {
@@ -2726,6 +2803,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.7-flash|enxuta|ru-07|5ab4071e"
    },
    {
@@ -2765,6 +2843,9 @@
     "erro_em_um_lado": [
      "idioma"
     ],
+    "erro_da_base_em_um_lado": [
+     "idioma"
+    ],
     "par": "finalista|qwen3.7-flash|enxuta|ru-15|131367d3"
    },
    {
@@ -2802,6 +2883,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.7-flash|enxuta|ru-08|bd1d3a75"
    },
    {
@@ -2839,6 +2921,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.7-flash|enxuta|ru-03|b165e071"
    },
    {
@@ -2876,6 +2959,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.7-flash|enxuta|ru-16|5096cc43"
    },
    {
@@ -2913,6 +2997,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.7-flash|enxuta|ru-13|7c3fca9d"
    },
    {
@@ -2950,6 +3035,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.7-flash|enxuta|ru-01|51293402"
    },
    {
@@ -2987,6 +3073,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.7-flash|enxuta|ru-24|b19b6e50"
    },
    {
@@ -3024,6 +3111,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.7-flash|enxuta|ru-09|b9b7a3c3"
    },
    {
@@ -3061,6 +3149,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.7-flash|hoje|ru-14|ec8461c2"
    },
    {
@@ -3098,6 +3187,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.7-flash|hoje|ru-06|2f11ecba"
    },
    {
@@ -3135,6 +3225,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.7-flash|hoje|ru-20|72935f05"
    },
    {
@@ -3172,6 +3263,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.7-flash|hoje|ru-08|c810bc24"
    },
    {
@@ -3209,6 +3301,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.7-flash|hoje|ru-21|ecb1b90c"
    },
    {
@@ -3246,6 +3339,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.7-flash|hoje|ru-23|dfa58234"
    },
    {
@@ -3283,6 +3377,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.7-flash|hoje|ru-12|1cb96249"
    },
    {
@@ -3320,6 +3415,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.7-flash|hoje|ru-01|bb50c3e2"
    },
    {
@@ -3357,6 +3453,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.7-flash|hoje|ru-17|fd21fac3"
    },
    {
@@ -3394,6 +3491,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.7-flash|hoje|ru-09|108432f3"
    },
    {
@@ -3431,6 +3529,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.8-flash|enxuta|ru-11|939d17d0"
    },
    {
@@ -3468,6 +3567,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.8-flash|enxuta|ru-03|02457475"
    },
    {
@@ -3505,6 +3605,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.8-flash|enxuta|ru-16|32c80248"
    },
    {
@@ -3542,6 +3643,9 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [
+     "idioma"
+    ],
     "par": "finalista|qwen3.8-flash|enxuta|ru-10|3cc0d70e"
    },
    {
@@ -3579,6 +3683,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.8-flash|enxuta|ru-06|0ef2ac71"
    },
    {
@@ -3616,6 +3721,9 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [
+     "idioma"
+    ],
     "par": "finalista|qwen3.8-flash|enxuta|ru-15|1b302d6b"
    },
    {
@@ -3655,6 +3763,7 @@
     "erro_em_um_lado": [
      "idioma"
     ],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.8-flash|enxuta|ru-08|71a6ded6"
    },
    {
@@ -3692,6 +3801,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.8-flash|enxuta|ru-01|20390e8c"
    },
    {
@@ -3729,6 +3839,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.8-flash|enxuta|ru-20|473e1a1b"
    },
    {
@@ -3766,6 +3877,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.8-flash|enxuta|ru-09|50d1eec7"
    },
    {
@@ -3803,6 +3915,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.8-flash|hoje|ru-12|90c9d7dd"
    },
    {
@@ -3840,6 +3953,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.8-flash|hoje|ru-21|95480b79"
    },
    {
@@ -3877,6 +3991,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.8-flash|hoje|ru-24|2909ad11"
    },
    {
@@ -3914,6 +4029,9 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [
+     "idioma"
+    ],
     "par": "finalista|qwen3.8-flash|hoje|ru-10|dc79a29c"
    },
    {
@@ -3951,6 +4069,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.8-flash|hoje|ru-04|4ca66fba"
    },
    {
@@ -3988,6 +4107,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.8-flash|hoje|ru-17|637c0001"
    },
    {
@@ -4025,6 +4145,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.8-flash|hoje|ru-08|6fd7abf4"
    },
    {
@@ -4062,6 +4183,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.8-flash|hoje|ru-06|3124dae4"
    },
    {
@@ -4072,8 +4194,8 @@
     "lado": "esquerdo",
     "resultado": "perdeu",
     "voto": "direito",
-    "erro": null,
-    "erro_da_base": null,
+    "erro": "idioma",
+    "erro_da_base": "sentido",
     "trecho": "raz-bi-RAT",
     "motivo": "O esquerdo dá a pronúncia de «разбирать» (outra palavra), erra a tônica de «давно» e traduz «разобрать шкаф» como desmontar; o direito acerta o Natural com «arrumar», apesar de ler «всё» como «todas» no Literal e omitir «хочу» na pronúncia.",
     "perguntas": 2,
@@ -4098,10 +4220,8 @@
       "motivo": "O direito traduz \"разобрать шкаф\" como desmontar (aqui é arrumar) e ainda erra a pronúncia (DAV-na, raz-bi-RAT); o esquerdo acerta o Natural, apesar de omitir \"хочу\" na pronúncia e pôr \"todas mãos\" no Literal."
      }
     ],
-    "erro_em_um_lado": [
-     "idioma",
-     "sentido"
-    ],
+    "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.8-flash|hoje|ru-20|2beeb7b6"
    },
    {
@@ -4139,6 +4259,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.8-flash|hoje|ru-13|d99c4fa2"
    }
   ],
@@ -4178,6 +4299,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "controle|gpt-4o|hoje|en-01|5e335957"
    },
    {
@@ -4215,6 +4337,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "controle|gpt-4o|hoje|en-02|6251f421"
    },
    {
@@ -4252,6 +4375,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "controle|gpt-4o|hoje|en-11|9789e17e"
    },
    {
@@ -4289,6 +4413,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "controle|gpt-4o|hoje|en-12|5ecc6f17"
    },
    {
@@ -4326,6 +4451,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "controle|gpt-4o|hoje|en-21|04b4e24b"
    },
    {
@@ -4363,6 +4489,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "controle|gpt-4o|hoje|ru-01|e636c45f"
    },
    {
@@ -4400,6 +4527,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "controle|gpt-4o|hoje|ru-02|2e16893f"
    },
    {
@@ -4437,6 +4565,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "controle|gpt-4o|hoje|ru-08|eab14ea7"
    },
    {
@@ -4474,6 +4603,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "controle|gpt-4o|hoje|ru-09|2f997889"
    },
    {
@@ -4511,6 +4641,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "controle|gpt-4o|hoje|ru-15|6c261c68"
    },
    {
@@ -4548,6 +4679,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|gpt-6-luna|enxuta|en-33|431bc422"
    },
    {
@@ -4585,6 +4717,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|gpt-6-luna|enxuta|en-07|89a4e644"
    },
    {
@@ -4622,6 +4755,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|gpt-6-luna|enxuta|en-24|0c56bd84"
    },
    {
@@ -4659,6 +4793,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|gpt-6-luna|enxuta|en-14|0599b743"
    },
    {
@@ -4696,6 +4831,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|gpt-6-luna|enxuta|en-10|8de962b2"
    },
    {
@@ -4733,6 +4869,9 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [
+     "idioma"
+    ],
     "par": "finalista|gpt-6-luna|enxuta|en-35|cd84ac81"
    },
    {
@@ -4770,6 +4909,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|gpt-6-luna|enxuta|en-13|199adb3a"
    },
    {
@@ -4807,6 +4947,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|gpt-6-luna|enxuta|en-03|92712b11"
    },
    {
@@ -4844,6 +4985,9 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [
+     "idioma"
+    ],
     "par": "finalista|gpt-6-luna|enxuta|en-30|3c70ae20"
    },
    {
@@ -4881,6 +5025,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|gpt-6-luna|enxuta|en-18|0d50badf"
    },
    {
@@ -4920,6 +5065,7 @@
     "erro_em_um_lado": [
      "idioma"
     ],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.7-flash|enxuta|en-33|9d1374a8"
    },
    {
@@ -4957,6 +5103,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.7-flash|enxuta|en-02|3ffc2e87"
    },
    {
@@ -4994,6 +5141,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.7-flash|enxuta|en-29|7fa71182"
    },
    {
@@ -5031,6 +5179,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.7-flash|enxuta|en-20|724f8b17"
    },
    {
@@ -5068,6 +5217,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.7-flash|enxuta|en-10|806a8c8c"
    },
    {
@@ -5105,6 +5255,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.7-flash|enxuta|en-25|1de1990c"
    },
    {
@@ -5142,6 +5293,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.7-flash|enxuta|en-12|971280a4"
    },
    {
@@ -5179,6 +5331,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.7-flash|enxuta|en-03|9456a6fd"
    },
    {
@@ -5218,6 +5371,7 @@
     "erro_em_um_lado": [
      "sentido"
     ],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.7-flash|enxuta|en-36|a3a3a66b"
    },
    {
@@ -5255,6 +5409,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.7-flash|enxuta|en-14|3ddd43d8"
    },
    {
@@ -5292,6 +5447,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.7-flash|hoje|en-20|cc7a15ab"
    },
    {
@@ -5329,6 +5485,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.7-flash|hoje|en-05|9f21c8a4"
    },
    {
@@ -5366,6 +5523,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.7-flash|hoje|en-27|13a39757"
    },
    {
@@ -5403,6 +5561,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.7-flash|hoje|en-13|3b817e25"
    },
    {
@@ -5440,6 +5599,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.7-flash|hoje|en-10|ccbea330"
    },
    {
@@ -5479,6 +5639,7 @@
     "erro_em_um_lado": [
      "sentido"
     ],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.7-flash|hoje|en-23|4c53c132"
    },
    {
@@ -5516,6 +5677,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.7-flash|hoje|en-15|7d93b568"
    },
    {
@@ -5553,6 +5715,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.7-flash|hoje|en-01|09459df5"
    },
    {
@@ -5590,6 +5753,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.7-flash|hoje|en-35|accc6489"
    },
    {
@@ -5627,6 +5791,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.7-flash|hoje|en-14|3ce60de9"
    },
    {
@@ -5664,6 +5829,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.8-flash|enxuta|en-17|57330cab"
    },
    {
@@ -5701,6 +5867,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.8-flash|enxuta|en-10|911345a7"
    },
    {
@@ -5738,6 +5905,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.8-flash|enxuta|en-22|1728cd98"
    },
    {
@@ -5775,6 +5943,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.8-flash|enxuta|en-16|8f8d411c"
    },
    {
@@ -5812,6 +5981,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.8-flash|enxuta|en-05|b5ee89b5"
    },
    {
@@ -5849,6 +6019,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.8-flash|enxuta|en-27|66cb854c"
    },
    {
@@ -5888,6 +6059,7 @@
     "erro_em_um_lado": [
      "idioma"
     ],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.8-flash|enxuta|en-33|c37cf94f"
    },
    {
@@ -5925,6 +6097,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.8-flash|enxuta|en-02|b4f3218d"
    },
    {
@@ -5962,6 +6135,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.8-flash|enxuta|en-23|f6e23748"
    },
    {
@@ -6001,6 +6175,7 @@
     "erro_em_um_lado": [
      "idioma"
     ],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.8-flash|enxuta|en-18|bf14e136"
    },
    {
@@ -6040,6 +6215,7 @@
     "erro_em_um_lado": [
      "idioma"
     ],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.8-flash|hoje|en-33|e9bb1b9b"
    },
    {
@@ -6077,6 +6253,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.8-flash|hoje|en-31|e3621fcd"
    },
    {
@@ -6114,6 +6291,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.8-flash|hoje|en-26|bf0d7a8a"
    },
    {
@@ -6151,6 +6329,9 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [
+     "sentido"
+    ],
     "par": "finalista|qwen3.8-flash|hoje|en-20|a47daff5"
    },
    {
@@ -6188,6 +6369,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.8-flash|hoje|en-01|0503b27a"
    },
    {
@@ -6225,6 +6407,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.8-flash|hoje|en-21|c8d339b1"
    },
    {
@@ -6262,6 +6445,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.8-flash|hoje|en-17|f33a4f54"
    },
    {
@@ -6299,6 +6483,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.8-flash|hoje|en-02|f84b8c58"
    },
    {
@@ -6336,6 +6521,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.8-flash|hoje|en-29|18c798b7"
    },
    {
@@ -6373,6 +6559,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.8-flash|hoje|en-18|aba640a0"
    },
    {
@@ -6410,6 +6597,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|gpt-6-luna|enxuta|ru-13|726bf331"
    },
    {
@@ -6447,6 +6635,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|gpt-6-luna|enxuta|ru-07|07e9bea5"
    },
    {
@@ -6486,6 +6675,9 @@
     "erro_em_um_lado": [
      "idioma"
     ],
+    "erro_da_base_em_um_lado": [
+     "idioma"
+    ],
     "par": "finalista|gpt-6-luna|enxuta|ru-17|04b6075c"
    },
    {
@@ -6523,6 +6715,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|gpt-6-luna|enxuta|ru-11|6044cf16"
    },
    {
@@ -6560,6 +6753,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|gpt-6-luna|enxuta|ru-01|3990e8f7"
    },
    {
@@ -6571,7 +6765,7 @@
     "resultado": "perdeu",
     "voto": "direito",
     "erro": "idioma",
-    "erro_da_base": null,
+    "erro_da_base": "sentido",
     "trecho": "todas mãos não chegam | dav-ná ha-tchú raz-a-brát shkaf, nó fsi rúk-i ni da-ha-dyát",
     "motivo": "O esquerdo confunde всё com «todas» e omite хочу na pronúncia; o direito preserva melhor o sentido, embora erre a pronúncia de várias palavras.",
     "perguntas": 2,
@@ -6597,6 +6791,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|gpt-6-luna|enxuta|ru-20|53c742e6"
    },
    {
@@ -6636,6 +6831,9 @@
     "erro_em_um_lado": [
      "idioma"
     ],
+    "erro_da_base_em_um_lado": [
+     "idioma"
+    ],
     "par": "finalista|gpt-6-luna|enxuta|ru-14|aeea2eb0"
    },
    {
@@ -6673,6 +6871,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|gpt-6-luna|enxuta|ru-05|e912c3dc"
    },
    {
@@ -6710,6 +6909,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|gpt-6-luna|enxuta|ru-15|f3a0ce07"
    },
    {
@@ -6747,6 +6947,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|gpt-6-luna|enxuta|ru-08|4d7dbb5d"
    },
    {
@@ -6784,6 +6985,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.7-flash|enxuta|ru-11|5bbba1c4"
    },
    {
@@ -6821,6 +7023,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.7-flash|enxuta|ru-07|5ab4071e"
    },
    {
@@ -6858,6 +7061,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.7-flash|enxuta|ru-15|131367d3"
    },
    {
@@ -6895,6 +7099,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.7-flash|enxuta|ru-08|bd1d3a75"
    },
    {
@@ -6905,7 +7110,7 @@
     "lado": "esquerdo",
     "resultado": "perdeu",
     "voto": "direito",
-    "erro": null,
+    "erro": "idioma",
     "erro_da_base": null,
     "trecho": "ежика",
     "motivo": "Ambos ensinam a pronúncia errada de ёжика, que começa com «ió», mas o esquerdo ainda acrescenta um «de» indevido na tradução literal.",
@@ -6931,9 +7136,9 @@
       "motivo": "O cartão direito interpreta incorretamente o acusativo de «ёжика» como «de ouriço», enquanto o esquerdo preserva o sentido."
      }
     ],
-    "erro_em_um_lado": [
-     "idioma",
-     "sentido"
+    "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [
+     "idioma"
     ],
     "par": "finalista|qwen3.7-flash|enxuta|ru-03|b165e071"
    },
@@ -6972,6 +7177,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.7-flash|enxuta|ru-16|5096cc43"
    },
    {
@@ -7009,6 +7215,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.7-flash|enxuta|ru-13|7c3fca9d"
    },
    {
@@ -7046,6 +7253,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.7-flash|enxuta|ru-01|51293402"
    },
    {
@@ -7083,6 +7291,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.7-flash|enxuta|ru-24|b19b6e50"
    },
    {
@@ -7120,6 +7329,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.7-flash|enxuta|ru-09|b9b7a3c3"
    },
    {
@@ -7157,6 +7367,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.7-flash|hoje|ru-14|ec8461c2"
    },
    {
@@ -7194,6 +7405,9 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [
+     "sentido"
+    ],
     "par": "finalista|qwen3.7-flash|hoje|ru-06|2f11ecba"
    },
    {
@@ -7204,7 +7418,7 @@
     "lado": "direito",
     "resultado": "perdeu",
     "voto": "esquerdo",
-    "erro": null,
+    "erro": "sentido",
     "erro_da_base": "sentido",
     "trecho": "todas mãos não chegam / vse (all)",
     "motivo": "Ambos confundem всё com все (“todas”), mas o esquerdo apresenta a tradução literal em português e o alinhamento correspondente.",
@@ -7230,10 +7444,8 @@
       "motivo": "Ambos confundem всё com все; o esquerdo ainda traz o literal em inglês, e o direito omite хочу na pronúncia."
      }
     ],
-    "erro_em_um_lado": [
-     "sentido",
-     "idioma"
-    ],
+    "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.7-flash|hoje|ru-20|72935f05"
    },
    {
@@ -7271,6 +7483,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.7-flash|hoje|ru-08|c810bc24"
    },
    {
@@ -7308,6 +7521,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.7-flash|hoje|ru-21|ecb1b90c"
    },
    {
@@ -7345,6 +7559,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.7-flash|hoje|ru-23|dfa58234"
    },
    {
@@ -7382,6 +7597,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.7-flash|hoje|ru-12|1cb96249"
    },
    {
@@ -7419,6 +7635,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.7-flash|hoje|ru-01|bb50c3e2"
    },
    {
@@ -7456,6 +7673,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.7-flash|hoje|ru-17|fd21fac3"
    },
    {
@@ -7493,6 +7711,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.7-flash|hoje|ru-09|108432f3"
    },
    {
@@ -7532,6 +7751,7 @@
     "erro_em_um_lado": [
      "sentido"
     ],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.8-flash|enxuta|ru-11|939d17d0"
    },
    {
@@ -7569,6 +7789,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.8-flash|enxuta|ru-03|02457475"
    },
    {
@@ -7606,6 +7827,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.8-flash|enxuta|ru-16|32c80248"
    },
    {
@@ -7643,6 +7865,9 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [
+     "idioma"
+    ],
     "par": "finalista|qwen3.8-flash|enxuta|ru-10|3cc0d70e"
    },
    {
@@ -7680,6 +7905,9 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [
+     "idioma"
+    ],
     "par": "finalista|qwen3.8-flash|enxuta|ru-06|0ef2ac71"
    },
    {
@@ -7719,6 +7947,9 @@
     "erro_em_um_lado": [
      "idioma"
     ],
+    "erro_da_base_em_um_lado": [
+     "idioma"
+    ],
     "par": "finalista|qwen3.8-flash|enxuta|ru-15|1b302d6b"
    },
    {
@@ -7756,6 +7987,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.8-flash|enxuta|ru-08|71a6ded6"
    },
    {
@@ -7795,6 +8027,7 @@
     "erro_em_um_lado": [
      "idioma"
     ],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.8-flash|enxuta|ru-01|20390e8c"
    },
    {
@@ -7805,8 +8038,8 @@
     "lado": "esquerdo",
     "resultado": "perdeu",
     "voto": "direito",
-    "erro": null,
-    "erro_da_base": null,
+    "erro": "sentido",
+    "erro_da_base": "sentido",
     "trecho": "mas todas mãos não chegam",
     "motivo": "O direito acerta o sentido mais provável de «разобрать шкаф» (arrumar o armário), mas confunde «всё» com «todas» na tradução literal.",
     "perguntas": 2,
@@ -7831,10 +8064,8 @@
       "motivo": "O esquerdo omite хочу na pronúncia, mas acerta o sentido mais provável de arrumar o armário e erra menos sons que o direito."
      }
     ],
-    "erro_em_um_lado": [
-     "sentido",
-     "idioma"
-    ],
+    "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.8-flash|enxuta|ru-20|473e1a1b"
    },
    {
@@ -7872,6 +8103,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.8-flash|enxuta|ru-09|50d1eec7"
    },
    {
@@ -7909,6 +8141,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.8-flash|hoje|ru-12|90c9d7dd"
    },
    {
@@ -7946,6 +8179,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.8-flash|hoje|ru-21|95480b79"
    },
    {
@@ -7983,6 +8217,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.8-flash|hoje|ru-24|2909ad11"
    },
    {
@@ -8020,6 +8255,9 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [
+     "idioma"
+    ],
     "par": "finalista|qwen3.8-flash|hoje|ru-10|dc79a29c"
    },
    {
@@ -8057,6 +8295,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.8-flash|hoje|ru-04|4ca66fba"
    },
    {
@@ -8094,6 +8333,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.8-flash|hoje|ru-17|637c0001"
    },
    {
@@ -8131,6 +8371,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.8-flash|hoje|ru-08|6fd7abf4"
    },
    {
@@ -8168,6 +8409,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.8-flash|hoje|ru-06|3124dae4"
    },
    {
@@ -8179,7 +8421,7 @@
     "resultado": "perdeu",
     "voto": "esquerdo",
     "erro": "idioma",
-    "erro_da_base": null,
+    "erro_da_base": "idioma",
     "trecho": "Davnó rra-zah-brát' shkaf, no fsye rúki nye da-hó-dyat.",
     "motivo": "Ambos pronunciam всё incorretamente, mas o direito também omite хочу na pronúncia e traduz всё como «todas».",
     "perguntas": 2,
@@ -8205,6 +8447,7 @@
      }
     ],
     "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.8-flash|hoje|ru-20|2beeb7b6"
    },
    {
@@ -8219,8 +8462,8 @@
     "erro_da_base": null,
     "trecho": "u-vi-rna-va",
     "motivo": "A pronúncia de уверенно no cartão esquerdo inclui um som de V inexistente no fim da palavra.",
-    "perguntas": 3,
-    "segundos": 38.9,
+    "perguntas": 2,
+    "segundos": 44.8,
     "lados": [
      {
       "lado": "esquerdo",
@@ -8233,15 +8476,16 @@
      },
      {
       "lado": "direito",
-      "resultado": "sem_veredito",
-      "voto": null,
-      "erro": null,
+      "resultado": "perdeu",
+      "voto": "esquerdo",
+      "erro": "idioma",
       "erro_da_base": null,
-      "trecho": "",
-      "motivo": ""
+      "trecho": "u-vi-rna-va, hotia ó-tchin va-lna-va-sya",
+      "motivo": "A pronúncia da direita acrescenta sons inexistentes em уверенно e altera a terminação de волновалась."
      }
     ],
-    "um_lado_so": true,
+    "erro_em_um_lado": [],
+    "erro_da_base_em_um_lado": [],
     "par": "finalista|qwen3.8-flash|hoje|ru-13|d99c4fa2"
    }
   ]

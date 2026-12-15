@@ -95,12 +95,12 @@
   function celulaDoPlacar(placar) {
     if (!placar || placar.nao_perdeu == null) return '—';
     const [baixo, alto] = placar.intervalo;
-    const daBase = placar.erros_da_base.filter(erro => erro.erro === 'idioma').length;
-    return `${porcento(placar.nao_perdeu)} [${porcento(baixo)}–${porcento(alto)}] de ${placar.pares} · idioma ${placar.erros_de_idioma.length} (hoje ${daBase}) · sentido ${placar.erros_de_sentido.length}`;
+    const soNumaOrdem = placar.numa_ordem_so;
+    return `${porcento(placar.nao_perdeu)} [${porcento(baixo)}–${porcento(alto)}] de ${placar.pares} · graves ${placar.erros_graves} (hoje ${placar.erros_graves_da_base}) · numa ordem só ${soNumaOrdem.candidato} (hoje ${soNumaOrdem.base})`;
   }
 
-  function ditoDaRegua(placares) {
-    const passou = DA_REGUA.filter(juiz => placares[juiz]?.passou).length;
+  function ditoDaRegua(placares, campo) {
+    const passou = DA_REGUA.filter(juiz => placares[juiz]?.[campo]).length;
     if (passou === DA_REGUA.length) return 'passou';
     return passou ? `passou só em ${passou} de ${DA_REGUA.length}` : 'não passou';
   }
@@ -114,7 +114,7 @@
     const placares = D.regua_dos_juizes[idioma][config];
     const eControle = config === CONTROLE;
     const nome = eControle ? 'Controle: gpt-4o contra ele mesmo' : nomeDaConfiguracao(config);
-    const fim = eControle ? ['—', '—', '—'] : [vezesMaisBarato(config, idioma), ditoDaRegua(placares), ditoContraOControle(placares)];
+    const fim = eControle ? ['—', '—', '—', '—'] : [vezesMaisBarato(config, idioma), ditoDaRegua(placares, 'passou'), ditoDaRegua(placares, 'passou_pela_letra'), ditoContraOControle(placares)];
     return [nome, ...DA_REGUA.map(juiz => celulaDoPlacar(placares[juiz])), ...fim];
   }
 
@@ -125,7 +125,7 @@
   }
 
   function reguaDoIdioma(idioma) {
-    const colunas = ['Finalista', ...DA_REGUA.map(juiz => `${NOME_DO_JUIZ[juiz]}: não perdeu · erros graves`), 'US$ por 100 Cartões', `Régua (${porcento(D.limite_para_passar)}, sem erro de idioma)`, 'Contra o controle'];
+    const colunas = ['Finalista', ...DA_REGUA.map(juiz => `${NOME_DO_JUIZ[juiz]}: não perdeu · erros graves`), 'US$ por 100 Cartões', `Régua (${porcento(D.limite_para_passar)} e não mais erros graves que o de hoje)`, 'Pela letra antiga (nenhum erro grave)', 'Contra o controle'];
     const no = el('div', {}, [el('h2', {}, `${NOME_DO_IDIOMA[idioma]}: a régua pelos juízes IA, do mais barato ao mais caro`), tabela(colunas, configuracoesDaRegua(idioma).map(config => linhaDaRegua(config, idioma)))]);
     no.dataset.regua = idioma;
     return no;
@@ -151,7 +151,7 @@
   }
 
   function comoLerARegua() {
-    return el('p', { className: 'nota' }, `Régua da #1041 sobre os juízes IA (${DA_REGUA.map(juiz => NOME_DO_JUIZ[juiz]).join(' e ')}), que julgaram ${D.pares.length} pares pela assinatura, sem gastar crédito de API: passa quem empata ou ganha em pelo menos ${porcento(D.limite_para_passar)} dos pares e não tem erro de idioma, nos dois juízes. Entre colchetes, o intervalo de 95%. "Hoje" é quantos erros de idioma o juiz achou no Cartão do gpt-4o nos mesmos pares. "No páreo do controle" quer dizer que o limite de cima do intervalo chega ao que o gpt-4o faz contra ele mesmo.`);
+    return el('p', { className: 'nota' }, `Régua da #1041 sobre os juízes IA (${DA_REGUA.map(juiz => NOME_DO_JUIZ[juiz]).join(' e ')}), que julgaram ${D.pares.length} pares pela assinatura, sem gastar crédito de API: passa quem empata ou ganha em pelo menos ${porcento(D.limite_para_passar)} dos pares e não tem mais erros graves que o Cartão de hoje nos mesmos pares, nos dois juízes (régua decidida em 15/12; a letra antiga da #1041, "nenhum erro grave", fica na coluna ao lado). Entre colchetes, o intervalo de 95%. "Graves" são os erros de idioma ou de sentido que o juiz apontou nas duas ordens; "hoje" é a mesma conta no Cartão do gpt-4o, nos mesmos pares. "Numa ordem só" são os erros que o juiz apontou só numa das duas perguntas: não entram na régua e ficam contados à parte. "No páreo do controle" quer dizer que o limite de cima do intervalo chega ao que o gpt-4o faz contra ele mesmo.`);
   }
 
   function quadros(linhas) {
