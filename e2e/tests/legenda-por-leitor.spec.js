@@ -19,6 +19,8 @@ const pagina = (corpo, fora = '') => `<!doctype html>
     .no-alto { position: absolute; left: 12px; top: 12px; font-size: 18px; }
     .na-base { position: absolute; left: 0; right: 0; bottom: 36px; text-align: center; font-size: 22px; }
     .no-rodape { position: absolute; left: 0; right: 0; bottom: 4px; text-align: center; font-size: 28px; }
+    .faixa-do-selo { position: absolute; left: 0; right: 0; bottom: 0; display: flex; padding: 0 12px 12px; pointer-events: none; }
+    .selo { pointer-events: auto; background: rgba(0, 0, 0, .8); padding: 2px 6px; border-radius: 2px; font-size: 13px; }
     .da-pagina { position: absolute; left: 24px; top: 300px; font-size: 20px; }
   </style>
 </head>
@@ -126,6 +128,23 @@ test('no JW Player sem fala na tela e com o menu de legendas aberto, nada é min
 
 test('num player com a fala na tela e um menu aberto cujo nome tem "caption", a fala é minerada: o seletor do player vem antes do genérico', async ({ page, extensao }) => {
   await abrirOPlayer(page, faixaDoJw(FALA) + menuDeLegendasDoJw({ aberto: true, papeis: false }));
+
+  await page.keyboard.press('Alt+KeyS');
+
+  await expect.poll(() => textos(extensao)).toEqual([FALA]);
+});
+
+test('num vídeo sem legenda com o selo "GIF" no canto de baixo, o selo não é minerado: diz que não achou legenda (#1110)', async ({ page, extensao }) => {
+  await abrirOPlayer(page, '<div class="faixa-do-selo"><div class="selo">GIF</div></div>');
+
+  await page.keyboard.press('Alt+KeyS');
+
+  await expect(page.getByRole('status')).toContainText('Nenhuma legenda na tela');
+  expect(await textos(extensao)).toEqual([]);
+});
+
+test('num vídeo com a fala na tela e o selo "GIF" no canto de baixo, a fala é minerada e não o selo (#1110)', async ({ page, extensao }) => {
+  await abrirOPlayer(page, '<div class="faixa-do-selo"><div class="selo">GIF</div></div><div class="na-base">' + FALA + '</div>');
 
   await page.keyboard.press('Alt+KeyS');
 
