@@ -1,7 +1,7 @@
-PAGINA_DO_RETORNO = (
-    "<!doctype html><html lang=\"pt-BR\"><meta charset=\"utf-8\"><title>PerpetualMiner</title>"
-    "<p>Pode fechar esta aba e voltar ao PerpetualMiner.</p></html>"
-).encode("utf-8")
+import os
+
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "pagina_do_retorno.html"), "rb") as arquivo:
+    PAGINA_DO_RETORNO = arquivo.read()
 
 
 def estado_do_chatgpt(conexao, corpo):
