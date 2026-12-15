@@ -77,7 +77,7 @@ class PhotoReadsAreCappedForTheWholeProcess(unittest.TestCase):
 
 
 class SearchesGoInWaves(unittest.TestCase):
-    def search(self, queries, per_page, pages=None, limit=24):
+    def search(self, queries, per_page, limit=24, together=None):
         real = RealFirst.__new__(RealFirst)
         real.queries, real.collected, real.seen_urls, real.query_stats = queries, [], set(), []
         real.pipeline = mock.Mock(real_total_candidate_limit=limit, real_candidate_limit=8, openverse_hosts={})
@@ -88,7 +88,8 @@ class SearchesGoInWaves(unittest.TestCase):
                 asked.append(query)
                 state["now"] += 1
                 state["peak"] = max(state["peak"], state["now"])
-            time.sleep(0.2)
+            if together:
+                together.wait(timeout=10)
             with lock:
                 state["now"] -= 1
             return [{"url": f"mock://{query}/{i}"} for i in range(per_page)]
@@ -98,7 +99,7 @@ class SearchesGoInWaves(unittest.TestCase):
         return real, asked, state["peak"]
 
     def test_full_pages_ask_exactly_the_three_searches_the_sequential_order_asked_and_all_at_once(self):
-        real, asked, at_once = self.search([f"q{i}" for i in range(6)], per_page=8)
+        real, asked, at_once = self.search([f"q{i}" for i in range(6)], per_page=8, together=threading.Barrier(3))
         self.assertEqual((sorted(asked), len(real.collected), [s["query"] for s in real.query_stats]), (["q0", "q1", "q2"], 24, ["q0", "q1", "q2"]))
         self.assertEqual(at_once, 3)
 
