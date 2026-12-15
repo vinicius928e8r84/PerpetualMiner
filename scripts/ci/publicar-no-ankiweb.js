@@ -7,6 +7,7 @@ const path = require('path');
 const { conferir: conferirCommitVerde } = require('./commit-verde.js');
 const { decidirAnkiWeb } = require('./publicacao-decisao.js');
 const { enviarAoAnkiWeb, esconder } = require('./ankiweb-navegador.js');
+const { camposQueDiferemNaPagina } = require('./ankiweb-pagina.js');
 
 const RAIZ = path.resolve(__dirname, '..', '..');
 const SEGREDOS = ['ANKIWEB_USUARIO', 'ANKIWEB_SENHA'];
@@ -33,24 +34,41 @@ function mensagemDeSegredos(faltam) {
 
 const versaoDaMain = texto => (LINHA_DA_VERSAO.exec(texto) || [])[1];
 
+async function leituraDaPagina(ambiente, versao) {
+  const lida = (await ambiente.versaoNoAnkiWeb()).versao;
+  if (lida !== versao) return { pronta: false, ultima: lida };
+  const faltam = await ambiente.camposDiferentes();
+  return faltam.length ? { pronta: false, ultima: `${lida}, mas o texto da página ainda difere do repositório em: ${faltam.join(', ')}` } : { pronta: true };
+}
+
 async function confirmarNoAr({ versao, ambiente }) {
   let ultima = 'sem leitura';
   for (let tentativa = 0; tentativa < TENTATIVAS_DE_CONFERIR; tentativa++) {
     try {
-      ultima = (await ambiente.versaoNoAnkiWeb()).versao;
-      if (ultima === versao) return;
+      const leitura = await leituraDaPagina(ambiente, versao);
+      if (leitura.pronta) return;
+      ultima = leitura.ultima;
     } catch (erro) {
       ultima = erro.message;
     }
     await ambiente.dormir(SEGUNDOS_ENTRE_TENTATIVAS);
   }
-  throw new Error(`o envio terminou, mas a página pública do AnkiWeb não passou a servir a versão ${versao} (última leitura: ${ultima}); confira em https://ankiweb.net/shared/info/1108882947 antes de rodar de novo`);
+  throw new Error(`o envio terminou, mas a página pública do AnkiWeb não passou a servir a versão ${versao} com o texto do repositório (última leitura: ${ultima}); confira em https://ankiweb.net/shared/info/1108882947 antes de rodar de novo`);
+}
+
+async function camposQueDiferem(ambiente) {
+  try {
+    return await ambiente.camposDiferentes();
+  } catch (erro) {
+    ambiente.registrar(`não li o texto da página pública do AnkiWeb: ${erro.message}`);
+    return [];
+  }
 }
 
 async function executar({ env, ensaio, ambiente }) {
   const naMain = versaoDaMain(ambiente.lerConfiguracao());
   const noAnkiWeb = (await ambiente.versaoNoAnkiWeb()).versao;
-  const decisao = decidirAnkiWeb({ naMain, noAnkiWeb, ensaio });
+  const decisao = decidirAnkiWeb({ naMain, noAnkiWeb, ensaio, camposDiferentes: await camposQueDiferem(ambiente) });
   ambiente.registrar(decisao.motivo);
   if (decisao.igual) {
     ambiente.guardarOArquivoDoAnkiWeb();
@@ -68,7 +86,7 @@ async function executar({ env, ensaio, ambiente }) {
   await confirmarNoAr({ versao: naMain, ambiente });
   ambiente.registrar(`a versão ${naMain} está no ar no AnkiWeb`);
   ambiente.guardarOArquivoDoAnkiWeb();
-  return { publicou: true, versao: naMain };
+  return { publicou: true, versao: naMain, soTexto: Boolean(decisao.soTexto) };
 }
 
 module.exports = { SEGREDOS, AMBIENTE_DOS_SEGREDOS, segredosQueFaltam, mensagemDeSegredos, confirmarNoAr, executar };
@@ -94,6 +112,7 @@ function oQueSeLeDoRepositorio() {
   return {
     lerConfiguracao: () => fs.readFileSync(path.join(RAIZ, 'complemento', 'configuracao.py'), 'utf8'),
     versaoNoAnkiWeb: async () => lerAVersaoQueOAnkiWebServe(),
+    camposDiferentes: () => camposQueDiferemNaPagina({ lerArquivo: caminho => fs.readFileSync(path.join(RAIZ, caminho), 'utf8') }),
     verde: () => conferirCommitVerde({ raiz: RAIZ, modo: 'exigir' }),
   };
 }
@@ -115,7 +134,9 @@ if (require.main === module) {
   const ensaio = process.argv.includes('--ensaio') || process.env.ANKIWEB_ENSAIO === '1';
   const env = process.env;
   executar({ env, ensaio, ambiente: ambienteReal() }).then(resultado => {
-    const linha = resultado.publicou
+    const linha = resultado.soTexto
+      ? `Publicado: o texto da página do AnkiWeb foi reescrito com o do repositório; a versão ${resultado.versao} continua a mesma`
+      : resultado.publicou
       ? `Publicado: a Conexão ${resultado.versao} está no ar no AnkiWeb; o arquivo que ele serve, com o mod dele, está no artefato "ankiweb-arquivo-com-o-mod"`
       : `Não enviou: ${resultado.motivo}`;
     console.log(linha);

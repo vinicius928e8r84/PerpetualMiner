@@ -13,6 +13,8 @@ const FRASES = [
   { id: 2, texto: 'Мне всё равно.', data: HOJE, streaming: 'youtube', idioma: 'Russo', contexto: { fonte: 'youtube', titulo: 'Russian with Max', detalhe: '' } },
 ];
 
+const BARALHOS_ANTIGOS_GRAVADOS = { en: 'CIMV', ru: 'RUSSIAN' };
+
 const AGUARDA_O_DONO = 'a referência visual espera a aprovação do dono';
 
 const progresso = page => page.getByRole('dialog', { name: 'Enviando ao Anki…' });
@@ -22,8 +24,9 @@ test.beforeEach(({ fakes }) => {
   fakes.anki.usarRelogio(() => AGORA);
 });
 
-async function abrirFrases(page, extensao) {
-  await extensao.gravarStorage({ frases: FRASES, ankiBridgePresets: { en: { deckName: 'CIMV' }, ru: { deckName: 'RUSSIAN' } } });
+async function abrirFrases(page, extensao, fakes) {
+  fakes.anki.definirBaralhosDoAnki(['Default', ...Object.values(BARALHOS_ANTIGOS_GRAVADOS)]);
+  await extensao.gravarStorage({ frases: FRASES, ankiBridgePresets: { en: { deckName: BARALHOS_ANTIGOS_GRAVADOS.en }, ru: { deckName: BARALHOS_ANTIGOS_GRAVADOS.ru } } });
   await page.clock.setFixedTime(AGORA);
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto(extensao.url('painel.html#frases'));
@@ -42,7 +45,7 @@ async function enviarTodas(page, fakes, n, criados = n) {
 test('o progresso: um Envio andando, o outro que não começou (ENV-03)', async ({ page, extensao, fakes, conexaoDoTeste }) => {
   test.skip(Boolean(conexaoDoTeste), 'a Conexão real carimba a hora de cada mudança do Envio (Fila.mudar): só o fake volta o updatedAt no tempo');
   fakes.anki.recusarEnvios('ru');
-  await abrirFrases(page, extensao);
+  await abrirFrases(page, extensao, fakes);
   await enviarTodas(page, fakes, 2, 1);
   const [ingles] = fakes.anki.enviosEm('en');
   fakes.anki.moverEnvio(ingles.jobId, {
@@ -58,7 +61,7 @@ test('o progresso: um Envio andando, o outro que não começou (ENV-03)', async 
 
 test('o progresso: um Envio em parte, com Tentar de novo', async ({ page, extensao, fakes }) => {
   test.fixme(true, AGUARDA_O_DONO);
-  await abrirFrases(page, extensao);
+  await abrirFrases(page, extensao, fakes);
   await enviarTodas(page, fakes, 2);
   const [ingles, russo] = fakes.anki.envios;
   fakes.anki.moverEnvio(russo.jobId, { stage: 'send_to_anki' });
@@ -69,7 +72,7 @@ test('o progresso: um Envio em parte, com Tentar de novo', async ({ page, extens
 });
 
 test('o resumo concluído em parte (ENV-10), com Tentar de novo as que falharam', async ({ page, extensao, fakes }) => {
-  await abrirFrases(page, extensao);
+  await abrirFrases(page, extensao, fakes);
   await enviarTodas(page, fakes, 2);
   const [ingles, russo] = fakes.anki.envios;
   fakes.anki.concluirEnvio(ingles.jobId, { duplicadas: [4] });
@@ -80,7 +83,7 @@ test('o resumo concluído em parte (ENV-10), com Tentar de novo as que falharam'
 });
 
 test('o resumo concluído (ENV-10), aberto em Configurações', async ({ page, extensao, fakes }) => {
-  await abrirFrases(page, extensao);
+  await abrirFrases(page, extensao, fakes);
   await enviarTodas(page, fakes, 2);
   await page.keyboard.press('Escape');
   await page.locator('.shell-item[data-area="configuracoes"]').click();
@@ -92,7 +95,7 @@ test('o resumo concluído (ENV-10), aberto em Configurações', async ({ page, e
 
 test('Enviar ao Anki indisponível com a Conexão desligada, com o tooltip', async ({ page, extensao, fakes }) => {
   fakes.anki.desligar();
-  await abrirFrases(page, extensao);
+  await abrirFrases(page, extensao, fakes);
   await page.getByRole('checkbox', { name: 'Selecionar página' }).check();
   const botao = page.locator('#frases-barra').getByRole('button', { name: 'Enviar ao Anki', exact: true });
   await expect(botao).toHaveAttribute('aria-disabled', 'true');
@@ -104,7 +107,7 @@ test('Enviar ao Anki indisponível com a Conexão desligada, com o tooltip', asy
 
 test('o Envio esperando o Anki: a coleção fechada ou sincronizando, e a Conexão espera', async ({ page, extensao, fakes, conexaoDoTeste }) => {
   test.skip(Boolean(conexaoDoTeste), 'a Conexão real carimba a hora de cada mudança do Envio (Fila.mudar): só o fake volta o updatedAt no tempo');
-  await abrirFrases(page, extensao);
+  await abrirFrases(page, extensao, fakes);
   await enviarTodas(page, fakes, 2);
   const [ingles, russo] = fakes.anki.envios;
   fakes.anki.moverEnvio(ingles.jobId, { stage: 'wait_anki', atualizadoEm: new Date(AGORA.getTime() - 120_000) });
@@ -121,7 +124,7 @@ test('o Envio com um código da Conexão: um Cartão não entrou, Tentar de novo
     let n = 0;
     crypto.randomUUID = () => `00000000-0000-4000-8000-${String(++n).padStart(12, '0')}`;
   });
-  await abrirFrases(page, extensao);
+  await abrirFrases(page, extensao, fakes);
   await enviarTodas(page, fakes, 2, 1);
   const [ingles] = fakes.anki.enviosEm('en');
   fakes.anki.concluirEnvio(ingles.jobId, { erro: 'openai_key_missing' });
@@ -136,7 +139,7 @@ const faixaDoAnkiFechado = page => page.locator('#frases-avisos [data-aviso="env
 async function enviarComOAnkiFechado(page, extensao, fakes) {
   await extensao.gravarStorage({ pm_anki_ja_conectou: true });
   fakes.anki.desligar();
-  await abrirFrases(page, extensao);
+  await abrirFrases(page, extensao, fakes);
   await page.getByRole('checkbox', { name: 'Selecionar página' }).check();
   await page.locator('#frases-barra').getByRole('button', { name: 'Enviar ao Anki', exact: true }).click();
 }
@@ -162,7 +165,7 @@ test('Enviar com o Anki fechado e sem a permissão: a faixa “Abra o Anki para 
 test('o Envio parado porque o Anki fechou: “3 de 10 no Anki” e Continuar envio', async ({ page, extensao, fakes }) => {
   test.fixme(true, AGUARDA_O_DONO);
   await extensao.gravarStorage({ pm_anki_ja_conectou: true });
-  await abrirFrases(page, extensao);
+  await abrirFrases(page, extensao, fakes);
   await enviarTodas(page, fakes, 2);
   const [ingles, russo] = fakes.anki.envios;
   const cartoes = (frase, prontos, de) => Object.fromEntries(Array.from({ length: de }, (_, i) => [`${frase}-${i}`, i < prontos ? 'added' : 'pending']));
@@ -177,7 +180,7 @@ test('o Envio parado porque o Anki fechou: “3 de 10 no Anki” e Continuar env
 
 test('o Envio no limite do plano: “Faltam 7 cartões” com Gerenciar uso, Usar a minha chave e Tentar de novo', async ({ page, extensao, fakes }) => {
   test.fixme(true, AGUARDA_O_DONO);
-  await abrirFrases(page, extensao);
+  await abrirFrases(page, extensao, fakes);
   await enviarTodas(page, fakes, 2);
   const [ingles, russo] = fakes.anki.envios;
   const cartoes = (frase, prontos, de) => Object.fromEntries(Array.from({ length: de }, (_, i) => [`${frase}-${i}`, i < prontos ? 'added' : 'pending']));
@@ -190,7 +193,7 @@ test('o Envio no limite do plano: “Faltam 7 cartões” com Gerenciar uso, Usa
 
 test('o Envio que o plano do ChatGPT parou no limite de uso: o resumo com Gerenciar uso e Tentar de novo', async ({ page, extensao, fakes }) => {
   test.fixme(true, AGUARDA_O_DONO);
-  await abrirFrases(page, extensao);
+  await abrirFrases(page, extensao, fakes);
   await enviarTodas(page, fakes, 2);
   const [ingles, russo] = fakes.anki.envios;
   fakes.anki.concluirEnvio(ingles.jobId, { erro: 'chatgpt_usage_limit' });
