@@ -8,29 +8,65 @@ import os
 import shutil
 import sys
 
-raiz = os.path.abspath(sys.argv[1])
-lib = glob.glob(os.path.join(raiz, "lib", "python3.*"))[0]
+PREFIXOS_DA_LIB = ("tcl", "tk", "itcl", "thread", "libtcl", "libtk", "pkgconfig")
+FERRAMENTAS_DO_BIN = ("idle", "pip", "pydoc")
+CONFIGS_DO_BIN = ("python3-config", "python3.1")
 
 
-def tamanho(p):
-    if os.path.isfile(p) or os.path.islink(p):
-        return os.lstat(p).st_size
-    return sum(os.lstat(os.path.join(d, f)).st_size for d, _, fs in os.walk(p) for f in fs)
+def tamanho_da_pasta(pasta):
+    return sum(os.lstat(os.path.join(d, f)).st_size for d, _, arquivos in os.walk(pasta) for f in arquivos)
 
 
-antes = tamanho(raiz)
-alvos = [os.path.join(raiz, p) for p in ("include", "share")]
-alvos += [os.path.join(lib, p) for p in ("idlelib", "tkinter", "turtledemo", "ensurepip", "site-packages")]
-alvos += glob.glob(os.path.join(lib, "config-*"))
-alvos += glob.glob(os.path.join(lib, "lib-dynload", "_tkinter*"))
-alvos += [p for p in glob.glob(os.path.join(raiz, "lib", "*")) if os.path.basename(p).startswith(("tcl", "tk", "itcl", "thread", "libtcl", "libtk", "pkgconfig"))]
-alvos += [p for p in glob.glob(os.path.join(raiz, "bin", "*")) if os.path.basename(p).startswith(("idle", "pip", "pydoc", "python3-config", "python3.1")) and "config" in os.path.basename(p) or os.path.basename(p).startswith(("idle", "pip", "pydoc"))]
-for p in sorted(set(alvos)):
-    t = tamanho(p)
-    if os.path.isdir(p) and not os.path.islink(p):
-        shutil.rmtree(p)
+def tamanho(caminho):
+    if os.path.isfile(caminho) or os.path.islink(caminho):
+        return os.lstat(caminho).st_size
+    return tamanho_da_pasta(caminho)
+
+
+def com_prefixo(pasta, prefixos):
+    return [p for p in glob.glob(os.path.join(pasta, "*")) if os.path.basename(p).startswith(prefixos)]
+
+
+def eh_ferramenta_do_bin(nome):
+    if nome.startswith(FERRAMENTAS_DO_BIN):
+        return True
+    return nome.startswith(CONFIGS_DO_BIN) and "config" in nome
+
+
+def alvos_do_bin(raiz):
+    pasta = os.path.join(raiz, "bin")
+    return [p for p in glob.glob(os.path.join(pasta, "*")) if eh_ferramenta_do_bin(os.path.basename(p))]
+
+
+def alvos_da_biblioteca(raiz, lib):
+    alvos = [os.path.join(lib, p) for p in ("idlelib", "tkinter", "turtledemo", "ensurepip", "site-packages")]
+    alvos += glob.glob(os.path.join(lib, "config-*"))
+    alvos += glob.glob(os.path.join(lib, "lib-dynload", "_tkinter*"))
+    return alvos + com_prefixo(os.path.join(raiz, "lib"), PREFIXOS_DA_LIB)
+
+
+def alvos_da_ponte(raiz, lib):
+    alvos = [os.path.join(raiz, p) for p in ("include", "share")]
+    return sorted(set(alvos + alvos_da_biblioteca(raiz, lib) + alvos_do_bin(raiz)))
+
+
+def remover(caminho):
+    if os.path.isdir(caminho) and not os.path.islink(caminho):
+        shutil.rmtree(caminho)
     else:
-        os.remove(p)
-    print("tirado %12d  %s" % (t, os.path.relpath(p, raiz)))
-os.makedirs(os.path.join(lib, "site-packages"))
-print("antes %d bytes, depois %d bytes" % (antes, tamanho(raiz)))
+        os.remove(caminho)
+
+
+def aparar(raiz):
+    lib = glob.glob(os.path.join(raiz, "lib", "python3.*"))[0]
+    antes = tamanho(raiz)
+    for caminho in alvos_da_ponte(raiz, lib):
+        peso = tamanho(caminho)
+        remover(caminho)
+        print("tirado %12d  %s" % (peso, os.path.relpath(caminho, raiz)))
+    os.makedirs(os.path.join(lib, "site-packages"))
+    print("antes %d bytes, depois %d bytes" % (antes, tamanho(raiz)))
+
+
+if __name__ == "__main__":
+    aparar(os.path.abspath(sys.argv[1]))

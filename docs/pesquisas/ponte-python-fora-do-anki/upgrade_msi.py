@@ -7,14 +7,40 @@ from pathlib import Path
 
 import pymsi
 
-pacote = pymsi.Package(Path(sys.argv[1]))
-for nome in ("Upgrade",):
-    t = pacote.get(nome)
-    for linha in (t.iter() if t is not None else []):
-        print(nome, dict(linha))
-prop = {str(l["Property"]): str(l["Value"]) for l in pacote.get("Property").iter()}
-print("ProductCode", prop.get("ProductCode"), "ProductVersion", prop.get("ProductVersion"))
-seq = pacote.get("InstallExecuteSequence")
-for l in sorted(seq.iter(), key=lambda l: int(l["Sequence"] or 0)):
-    if str(l["Action"]) in ("InstallValidate", "InstallInitialize", "RemoveExistingProducts", "InstallFiles", "InstallFinalize", "FindRelatedProducts", "uninstallOldAnki", "RemoveFiles"):
-        print("seq", l["Sequence"], l["Action"], l["Condition"])
+ACOES = (
+    "InstallValidate", "InstallInitialize", "RemoveExistingProducts", "InstallFiles",
+    "InstallFinalize", "FindRelatedProducts", "uninstallOldAnki", "RemoveFiles",
+)
+
+
+def linhas(pacote, nome):
+    tabela = pacote.get(nome)
+    return list(tabela.iter()) if tabela is not None else []
+
+
+def mostrar_upgrade(pacote):
+    for linha in linhas(pacote, "Upgrade"):
+        print("Upgrade", dict(linha))
+
+
+def mostrar_produto(pacote):
+    propriedades = {str(l["Property"]): str(l["Value"]) for l in linhas(pacote, "Property")}
+    print("ProductCode", propriedades.get("ProductCode"), "ProductVersion", propriedades.get("ProductVersion"))
+
+
+def mostrar_sequencia(pacote):
+    sequencia = sorted(linhas(pacote, "InstallExecuteSequence"), key=lambda l: int(l["Sequence"] or 0))
+    for linha in sequencia:
+        if str(linha["Action"]) in ACOES:
+            print("seq", linha["Sequence"], linha["Action"], linha["Condition"])
+
+
+def main():
+    pacote = pymsi.Package(Path(sys.argv[1]))
+    mostrar_upgrade(pacote)
+    mostrar_produto(pacote)
+    mostrar_sequencia(pacote)
+
+
+if __name__ == "__main__":
+    main()

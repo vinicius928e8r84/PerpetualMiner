@@ -15,42 +15,59 @@ CPU = {0x01000007: "x86_64", 0x0100000C: "arm64"}
 
 
 def fatias(dados):
-    if struct.unpack(">I", dados[:4])[0] == FAT_MAGIC:
-        n = struct.unpack(">I", dados[4:8])[0]
-        for i in range(n):
-            cpu, _sub, deslocamento, tamanho, _alinh = struct.unpack(">iiIII", dados[8 + 20 * i: 28 + 20 * i])
-            yield CPU.get(cpu & 0xFFFFFFFF, hex(cpu)), dados[deslocamento: deslocamento + tamanho]
-    else:
+    if struct.unpack(">I", dados[:4])[0] != FAT_MAGIC:
         yield "fino", dados
+        return
+    n = struct.unpack(">I", dados[4:8])[0]
+    for i in range(n):
+        cpu, _sub, deslocamento, tamanho, _alinh = struct.unpack(">iiIII", dados[8 + 20 * i: 28 + 20 * i])
+        yield CPU.get(cpu & 0xFFFFFFFF, hex(cpu)), dados[deslocamento: deslocamento + tamanho]
 
 
-def texto(cmd_bytes, deslocamento):
-    fim = cmd_bytes.index(b"\0", deslocamento)
-    return cmd_bytes[deslocamento:fim].decode()
+def texto(corpo):
+    deslocamento = struct.unpack("<I", corpo[8:12])[0]
+    return corpo[deslocamento: corpo.index(b"\0", deslocamento)].decode()
+
+
+def versao_minima(corpo):
+    _plat, minos = struct.unpack("<II", corpo[8:16])
+    return "minos %d.%d" % (minos >> 16, (minos >> 8) & 0xFF)
+
+
+def comandos_de_carga(macho):
+    ncmds = struct.unpack("<I", macho[16:20])[0]
+    pos = 32
+    for _ in range(ncmds):
+        cmd, tamanho = struct.unpack("<II", macho[pos: pos + 8])
+        yield cmd, macho[pos: pos + tamanho]
+        pos += tamanho
+
+
+def descrever(cmd, corpo):
+    if cmd in (LC_LOAD_DYLIB, LC_LOAD_WEAK_DYLIB):
+        return "dylib " + texto(corpo)
+    if cmd == LC_RPATH:
+        return "rpath " + texto(corpo)
+    if cmd == LC_BUILD_VERSION:
+        return versao_minima(corpo)
+    return None
+
+
+def achados_da_fatia(macho):
+    achados = (descrever(cmd, corpo) for cmd, corpo in comandos_de_carga(macho))
+    return [a for a in achados if a]
+
+
+def relatar(caminho, dados):
+    for arquitetura, macho in fatias(dados):
+        if struct.unpack("<I", macho[:4])[0] == MH_MAGIC_64:
+            print("%s [%s]: %s" % (caminho, arquitetura, "; ".join(achados_da_fatia(macho))))
 
 
 def main():
     for caminho in sys.argv[1:]:
         with open(caminho, "rb") as arquivo:
-            dados = arquivo.read()
-        for arquitetura, macho in fatias(dados):
-            if struct.unpack("<I", macho[:4])[0] != MH_MAGIC_64:
-                continue
-            ncmds = struct.unpack("<I", macho[16:20])[0]
-            pos = 32
-            achados = []
-            for _ in range(ncmds):
-                cmd, tamanho = struct.unpack("<II", macho[pos: pos + 8])
-                corpo = macho[pos: pos + tamanho]
-                if cmd in (LC_LOAD_DYLIB, LC_LOAD_WEAK_DYLIB):
-                    achados.append("dylib " + texto(corpo, struct.unpack("<I", corpo[8:12])[0]))
-                elif cmd == LC_RPATH:
-                    achados.append("rpath " + texto(corpo, struct.unpack("<I", corpo[8:12])[0]))
-                elif cmd == LC_BUILD_VERSION:
-                    _plat, minos = struct.unpack("<II", corpo[8:16])
-                    achados.append("minos %d.%d" % (minos >> 16, (minos >> 8) & 0xFF))
-                pos += tamanho
-            print("%s [%s]: %s" % (caminho, arquitetura, "; ".join(achados)))
+            relatar(caminho, arquivo.read())
 
 
 if __name__ == "__main__":
