@@ -117,7 +117,7 @@ class ImageCostFromTheUsageTests(unittest.TestCase):
             generate_images.generate_one(_config(root, openai.base, MODELO_COM_TARIFA), "cat", "a cat")
             self.assertEqual(_costs(root), [])
 
-    def test_an_answer_that_arrives_cut_is_asked_again_and_the_card_gets_its_image_paid_once(self):
+    def test_an_answer_that_arrives_cut_is_asked_again_and_each_attempt_is_recorded_at_the_fixed_price(self):
         resposta = (200, {"data": [{"b64_json": B64}], "usage": USO_DA_IMAGEM})
         with tempfile.TemporaryDirectory() as tmp, OpenAIDeMentira([(200, Cortada(resposta[1])), resposta]) as openai, \
                 mock.patch.object(openai_http.time, "sleep"):
@@ -126,7 +126,27 @@ class ImageCostFromTheUsageTests(unittest.TestCase):
             guardada = (root / "Output" / "cat.png").read_bytes()
             registros = _costs(root)
             pedidos = len(openai.pedidos)
-        self.assertEqual((ok, guardada, pedidos, len(registros), _failure_log(root)), (True, PNG_BYTES, 2, 1, []))
+            falhas = _failure_log(root)
+        custos = [(r["type"], r["model"], r["keyword"], r["cost_usd"], "input_tokens" in r) for r in registros]
+        fixo = (cost_tracker.PRICES[MODELO_COM_TARIFA], False)
+        self.assertEqual((ok, guardada, pedidos, falhas), (True, PNG_BYTES, 2, []))
+        self.assertEqual(custos[0], ("image", MODELO_COM_TARIFA, "cat") + fixo)
+        self.assertEqual(len(registros), 2)
+        self.assertNotEqual(registros[1]["cost_usd"], registros[0]["cost_usd"])
+        self.assertIn("input_tokens", registros[1])
+
+    def test_three_cut_answers_record_three_fixed_price_attempts_and_the_card_gets_no_image(self):
+        resposta = {"data": [{"b64_json": B64}], "usage": USO_DA_IMAGEM}
+        with tempfile.TemporaryDirectory() as tmp, OpenAIDeMentira([(200, Cortada(resposta))] * 3) as openai, \
+                mock.patch.object(openai_http.time, "sleep"):
+            root = Path(tmp)
+            ok = generate_images.generate_one(_config(root, openai.base, MODELO_COM_TARIFA), "cat", "a cat")
+            registros = _costs(root)
+            pedidos = len(openai.pedidos)
+            sem_imagem = not (root / "Output" / "cat.png").exists()
+            falhas = len(_failure_log(root))
+        self.assertEqual((ok, pedidos, sem_imagem, falhas), (False, 3, True, 1))
+        self.assertEqual([(r["type"], r["cost_usd"], "input_tokens" in r) for r in registros], [("image", cost_tracker.PRICES[MODELO_COM_TARIFA], False)] * 3)
 
 
 class ImageGenerationFailureTests(unittest.TestCase):

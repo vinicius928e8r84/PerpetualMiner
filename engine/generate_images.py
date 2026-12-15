@@ -74,10 +74,12 @@ def _download_legacy_dall_e_url(url: Optional[str], dest: Path) -> bool:
 
 
 def _generate(config: dict, stem: str, prompt: str) -> dict:
-    item, usage = config["pela_chave"].imagem(config["openai"]["image_model"], prompt, config["openai"]["image_size"])
+    modelo = config["openai"]["image_model"]
     log_dir = Path(config["paths"]["log_dir"])
     log_dir.mkdir(exist_ok=True)
-    cost_tracker.record_generated_image(log_dir, config["openai"]["image_model"], usage, keyword=stem)
+    registrar_tentativa_cortada_ao_preco_fixo = lambda: cost_tracker.record_image(log_dir, modelo, keyword=stem)
+    item, usage = config["pela_chave"].imagem(modelo, prompt, config["openai"]["image_size"], registrar_tentativa_cortada_ao_preco_fixo)
+    cost_tracker.record_generated_image(log_dir, modelo, usage, keyword=stem)
     return item
 
 
