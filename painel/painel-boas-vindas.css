@@ -13,6 +13,16 @@
   margin-bottom: 26px;
 }
 
+@media (max-height: 820px) {
+  .bv:is([data-tela="nivel"], [data-tela="envio"]):not(:has(.bv-niveis--com-quiz)) {
+    padding-bottom: 16px;
+  }
+
+  .bv:is([data-tela="nivel"], [data-tela="envio"]):not(:has(.bv-niveis--com-quiz)) .bv-topo {
+    margin-bottom: 20px;
+  }
+}
+
 .bv-nome {
   font-size: var(--veio-tam-pagina);
 }
