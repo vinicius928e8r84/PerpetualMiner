@@ -24,7 +24,7 @@ function criar(nome, texto, classe) {
 function mostrarFoto(par, lado) {
   const figura = document.querySelector(`figure[data-lado="${lado}"]`);
   const foto = par[lado];
-  figura.querySelector('a').href = foto.pagina || foto.miniatura;
+  figura.querySelector('a').href = foto.original || foto.miniatura;
   const img = figura.querySelector('img');
   img.dataset.reserva = foto.original || '';
   img.src = foto.miniatura;
@@ -102,11 +102,8 @@ function celulasDoDono(p) {
 }
 
 function celulasDosNumeros(linha) {
-  const forte = linha.forte.comparados
-    ? `${linha.forte.empata_ou_ganha} de ${linha.forte.comparados} (a mesma foto em ${linha.forte.mesma_foto})`
-    : '–';
   return [
-    criar('td', forte),
+    criar('td', linha.forte_texto),
     criar('td', `${linha.sem_foto} de ${linha.cartoes}`),
     criar('td', dinheiro(linha.usd_do_juiz)),
     criar('td', dinheiro(linha.usd_com_a_geracao)),
@@ -127,16 +124,26 @@ function encherFinalistas() {
   corpo.append(linhaDaTabela(DADOS.linha_de_base, vazias, 'base'));
 }
 
-function situacao(linha) {
-  if (linha.id === DADOS.linha_de_base.id) return 'a de hoje';
-  if (DADOS.finalistas.some(f => f.id === linha.id)) return 'finalista';
-  return linha.forte.passou ? 'passou no corte' : 'cortada pelo juiz forte';
-}
-
 function encherTodas() {
   const corpo = el('todas');
   corpo.replaceChildren();
-  DADOS.combinacoes.forEach(linha => corpo.append(linhaDaTabela(linha, [criar('td', situacao(linha))])));
+  DADOS.combinacoes.forEach(linha => corpo.append(linhaDaTabela(linha, [criar('td', linha.situacao)])));
+}
+
+function encherCreditos() {
+  const lista = el('creditos');
+  lista.replaceChildren();
+  DADOS.creditos.forEach(c => {
+    const li = criar('li', `Par ${c.par}: `);
+    LADOS.forEach((lado, i) => {
+      const a = criar('a', `${lado}: ${c[lado].titulo || 'sem título'}${c[lado].atribuicao ? ' (' + c[lado].atribuicao + ')' : ''}`);
+      a.href = c[lado].pagina || c[lado].miniatura;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      li.append(a, criar('span', i ? '' : ' · '));
+    });
+    lista.append(li);
+  });
 }
 
 function encherBuscas() {
@@ -172,6 +179,7 @@ function revelar() {
   encherFinalistas();
   encherTodas();
   encherBuscas();
+  encherCreditos();
   el('controle').textContent = fraseDoControle();
   el('copiar').value = textoParaCopiar();
   el('julgar').hidden = true;

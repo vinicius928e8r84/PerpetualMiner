@@ -13,23 +13,42 @@ def embaralhados(itens, semente):
     return lista
 
 
-def candidatas(combo, cartao):
-    return cartao["fontes"][combo["fonte"]]["candidatas"][:combo["fotos"]]
-
-
 def foto_escolhida(combo, cartao):
-    veredito = combo["escolhas"][cartao["id"]]
-    if not veredito["serviu"]:
+    """A foto com que a combinação deixou o Cartão (a resumida de analise.py), ou None: sem foto, iria para a imagem gerada."""
+    veredito = combo["escolhas"].get(cartao["id"])
+    if not veredito or not veredito["serviu"]:
         return None
-    return candidatas(combo, cartao)[veredito["escolha"]]
+    return veredito["foto"]
+
+
+def _custo(combo):
+    return combo["resumo"]["usd_por_cartao_com_a_geracao"]
+
+
+def _confirmada(combo):
+    return combo["forte"].get("junto", {}).get("repeticoes", 1) > 1
 
 
 def finalistas(julgamentos):
+    """As finalistas: mais baratas que a de hoje e aprovadas no corte do forte, uma por modelo, a mais barata primeiro.
+    Na ordem de preferência: passou nos dois Idiomas (um juiz só para en e ru é o mais simples no produto), e passou
+    também na repetição (o corte com a soma das repetições), porque passar numa rodada só pode ser sorte."""
     combos = julgamentos["combinacoes"]
-    custo = lambda combo: combo["resumo"]["usd_por_cartao_com_a_geracao"]
     base = next(c for c in combos if c["id"] == julgamentos["linha_de_base"])
-    passaram = [c for c in combos if c["forte"]["passou"] and custo(c) < custo(base)]
-    return sorted(passaram, key=custo)[:julgamentos["regua"]["finalistas"]]
+    passaram = [c for c in combos if c["id"] != base["id"] and any(c["corte"].values()) and _custo(c) < _custo(base)]
+    ordem = sorted(passaram, key=lambda c: (not all(c["corte"].values()), not _confirmada(c), _custo(c)))
+    escolhidas, modelos = [], set()
+    for combo in ordem:
+        if combo["juiz"] not in modelos:
+            escolhidas.append(combo)
+            modelos.add(combo["juiz"])
+    return escolhidas[:julgamentos["regua"]["finalistas"]]
+
+
+def unidades(julgamentos):
+    """O que o dono julga: cada finalista em cada Idioma em que passou no corte (en e ru passam cada um por si, #1041)."""
+    return [{"id": "%s@%s" % (c["id"], idioma), "combo": c, "idioma": idioma}
+            for c in finalistas(julgamentos) for idioma in sorted(c["corte"]) if c["corte"][idioma]]
 
 
 def _um_de_cada_idioma(cartoes):
@@ -61,27 +80,33 @@ def _os_novos_primeiro(cartoes, usados):
     return sorted(cartoes, key=lambda c: c["id"] in usados)
 
 
-def _pares_do_finalista(base, combo, sorteio):
-    votos = combo["votos_do_forte"]
-    diferentes = [c for c in sorteio["cartoes"] if votos.get(c["id"]) and not votos[c["id"]].get("mesma_foto")]
-    embaralhadas = _os_novos_primeiro(embaralhados(diferentes, "pares|" + combo["id"]), sorteio["usados"])
-    sorteados = _um_de_cada_idioma(embaralhadas)[:sorteio["quantos"]]
+def _pares_da_unidade(base, unidade, sorteio, quantos):
+    combo, votos = unidade["combo"], unidade["combo"]["votos_do_forte"]
+    diferentes = [c for c in sorteio["cartoes"] if c["idioma"] == unidade["idioma"] and votos.get(c["id"])
+                  and not votos[c["id"]].get("mesma_foto") and foto_escolhida(base, c) and foto_escolhida(combo, c)
+                  and foto_escolhida(base, c)["miniatura"] != foto_escolhida(combo, c)["miniatura"]]
+    sorteados = _os_novos_primeiro(embaralhados(diferentes, "pares|" + unidade["id"]), sorteio["usados"])[:quantos]
     sorteio["usados"].update(c["id"] for c in sorteados)
-    return [_par(c, combo["id"], (foto_escolhida(base, c), foto_escolhida(combo, c)), votos[c["id"]]["voto"]) for c in sorteados]
+    return [_par(c, unidade["id"], (foto_escolhida(base, c), foto_escolhida(combo, c)), votos[c["id"]]["voto"]) for c in sorteados]
 
 
-def _pares_de_controle(base, sorteio):
+def _pares_de_controle(base, sorteio, quantos):
     com_foto = [c for c in embaralhados(sorteio["cartoes"], "controle") if foto_escolhida(base, c)]
-    sorteados = _um_de_cada_idioma(_os_novos_primeiro(com_foto, sorteio["usados"]))[:sorteio["quantos"]]
+    sorteados = _um_de_cada_idioma(_os_novos_primeiro(com_foto, sorteio["usados"]))[:quantos]
     return [_par(c, "controle", (foto_escolhida(base, c),) * 2, None) for c in sorteados]
 
 
 def pares_do_dono(julgamentos, cartoes):
+    """Os pares que o dono julga às cegas: 20 divididos entre as unidades (finalista x Idioma) e 4 de controle."""
     regua, combos = julgamentos["regua"], julgamentos["combinacoes"]
     base = next(c for c in combos if c["id"] == julgamentos["linha_de_base"])
-    escolhidos = finalistas(julgamentos)
-    julgados = [c for c in cartoes if c["id"] in base["escolhas"]]
-    sorteio = {"cartoes": julgados, "usados": set(), "quantos": regua["pares_do_dono"] // max(1, len(escolhidos))}
-    pares = [p for combo in escolhidos for p in _pares_do_finalista(base, combo, sorteio)]
-    controle = _pares_de_controle(base, dict(sorteio, quantos=regua["pares_de_controle"]))
+    lista = unidades(julgamentos)
+    if not lista:
+        return []
+    sorteio = {"cartoes": [c for c in cartoes if c["id"] in base["escolhas"]], "usados": set()}
+    pares = []
+    for posicao, unidade in enumerate(lista):
+        quantos = regua["pares_do_dono"] // len(lista) + (posicao < regua["pares_do_dono"] % len(lista))
+        pares += _pares_da_unidade(base, unidade, sorteio, quantos)
+    controle = _pares_de_controle(base, sorteio, regua["pares_de_controle"])
     return embaralhados(pares + controle, "ordem do dono")
