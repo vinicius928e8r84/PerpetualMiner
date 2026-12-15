@@ -58,11 +58,11 @@ class GeneratedImageModeTests(unittest.TestCase):
             result = _run_images(pipeline, ["saw:A person witnessing an event"])
             return result, calls, sorted(p.name for p in output_dir.glob("*.png")), _records(log_dir)
 
-    def test_a_concrete_word_is_generated_and_recorded_as_a_generated_image(self):
+    def test_a_concrete_word_is_generated_and_the_pipeline_records_it_as_generated(self):
         (files, skipped, sources), calls, pngs, records = self.run_mode(wants=True, generated=True)
         self.assertEqual((files, skipped, sources, pngs), (["saw.png"], 0, {"saw": "gerada"}, ["saw.png"]))
         self.assertEqual(calls["generate"], [("saw", "A person witnessing an event")])
-        self.assertEqual([(r["type"], r.get("source") or r.get("result")) for r in records], [("image", "dalle"), ("image_pipeline", "generated_direct")])
+        self.assertEqual([(r["type"], r.get("source") or r.get("result")) for r in records], [("image_pipeline", "generated_direct")])
 
     def test_an_abstract_word_is_skipped_without_paying_for_the_generation(self):
         (files, skipped, sources), calls, pngs, records = self.run_mode(wants=False, generated=True)

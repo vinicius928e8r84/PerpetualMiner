@@ -8,8 +8,9 @@ from pathlib import Path
 from typing import Callable, List, Optional
 
 if __package__:
-    from . import openai_http, provedores
+    from . import cost_tracker, openai_http, provedores
 else:
+    import cost_tracker
     import openai_http
     import provedores
 
@@ -73,7 +74,10 @@ def _download_legacy_dall_e_url(url: Optional[str], dest: Path) -> bool:
 
 
 def _generate(config: dict, stem: str, prompt: str) -> dict:
-    item, _ = config["pela_chave"].imagem(config["openai"]["image_model"], prompt, config["openai"]["image_size"])
+    item, usage = config["pela_chave"].imagem(config["openai"]["image_model"], prompt, config["openai"]["image_size"])
+    log_dir = Path(config["paths"]["log_dir"])
+    log_dir.mkdir(exist_ok=True)
+    cost_tracker.record_generated_image(log_dir, config["openai"]["image_model"], usage, keyword=stem)
     return item
 
 

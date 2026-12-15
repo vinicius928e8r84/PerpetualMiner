@@ -86,6 +86,6 @@ def _record_the_check(log_dir: str, usage: dict, label: str) -> None:
     if usage:
         cost_tracker.record_tokens(
             log_dir,
-            cost_tracker.TokenUsage("gpt-4o-mini", usage.get("entrada", 0), usage.get("saida", 0)),
+            cost_tracker.TokenUsage.from_usage("gpt-4o-mini", usage),
             keyword=f"[image_guard] {label}",
         )

@@ -3,9 +3,13 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
+import cost_tracker
 import generate_images
+import openai_http
 import provedores
+from test_openai_http import Cortada, OpenAIDeMentira
 from test_servidor_de_mentira import ServidorDeMentira
 
 PNG_BYTES = b"fake png bytes"
@@ -76,6 +80,53 @@ class ImageModelFromConfigTests(unittest.TestCase):
         config = json.loads((Path(__file__).parent / "config.json").read_text(encoding="utf-8"))
 
         self.assertEqual(config["openai"]["image_model"], "gpt-image-2.5-flare")
+
+
+USO_DA_IMAGEM = {"input_tokens": 60, "input_tokens_details": {"text_tokens": 20, "image_tokens": 40}, "output_tokens": 1756, "total_tokens": 1816}
+MODELO_COM_TARIFA = "gpt-image-2.5-flare"
+
+
+def _costs(root: Path) -> list[dict]:
+    path = root / "log" / "costs.jsonl"
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()] if path.exists() else []
+
+
+class ImageCostFromTheUsageTests(unittest.TestCase):
+    def test_the_image_is_recorded_at_what_the_usage_says_it_cost_not_at_the_fixed_price(self):
+        resposta = (200, {"data": [{"b64_json": B64}], "usage": USO_DA_IMAGEM})
+        with tempfile.TemporaryDirectory() as tmp, ServidorDeMentira({"/v1/images/generations": resposta}) as openai:
+            root = Path(tmp)
+            generate_images.generate_one(_config(root, openai.base, MODELO_COM_TARIFA), "cat", "a cat")
+            [registro] = _costs(root)
+        esperado = (20 * 5.0 + 40 * 8.0 + 1756 * 30.0) / 1_000_000
+        self.assertEqual((registro["type"], registro["source"], registro["model"], registro["keyword"]), ("image", "dalle", MODELO_COM_TARIFA, "cat"))
+        self.assertEqual((registro["cost_usd"], registro["input_tokens"], registro["output_tokens"]), (round(esperado, 6), 60, 1756))
+        self.assertNotEqual(registro["cost_usd"], cost_tracker.PRICES[MODELO_COM_TARIFA])
+
+    def test_an_answer_without_usage_is_recorded_at_the_model_price(self):
+        resposta = (200, {"data": [{"b64_json": B64}]})
+        with tempfile.TemporaryDirectory() as tmp, ServidorDeMentira({"/v1/images/generations": resposta}) as openai:
+            root = Path(tmp)
+            generate_images.generate_one(_config(root, openai.base, MODELO_COM_TARIFA), "cat", "a cat")
+            [registro] = _costs(root)
+        self.assertEqual((registro["cost_usd"], "input_tokens" in registro), (cost_tracker.PRICES[MODELO_COM_TARIFA], False))
+
+    def test_a_failed_generation_records_no_cost(self):
+        with tempfile.TemporaryDirectory() as tmp, ServidorDeMentira({"/v1/images/generations": _model_gone}) as openai:
+            root = Path(tmp)
+            generate_images.generate_one(_config(root, openai.base, MODELO_COM_TARIFA), "cat", "a cat")
+            self.assertEqual(_costs(root), [])
+
+    def test_an_answer_that_arrives_cut_is_asked_again_and_the_card_gets_its_image_paid_once(self):
+        resposta = (200, {"data": [{"b64_json": B64}], "usage": USO_DA_IMAGEM})
+        with tempfile.TemporaryDirectory() as tmp, OpenAIDeMentira([(200, Cortada(resposta[1])), resposta]) as openai, \
+                mock.patch.object(openai_http.time, "sleep"):
+            root = Path(tmp)
+            ok = generate_images.generate_one(_config(root, openai.base, MODELO_COM_TARIFA), "cat", "a cat")
+            guardada = (root / "Output" / "cat.png").read_bytes()
+            registros = _costs(root)
+            pedidos = len(openai.pedidos)
+        self.assertEqual((ok, guardada, pedidos, len(registros), _failure_log(root)), (True, PNG_BYTES, 2, 1, []))
 
 
 class ImageGenerationFailureTests(unittest.TestCase):
