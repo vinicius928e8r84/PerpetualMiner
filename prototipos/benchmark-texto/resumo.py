@@ -134,9 +134,21 @@ def assinatura(conteudo):
     return hashlib.sha256(json.dumps(conteudo, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()[:16]
 
 
+def fora_do_pareo(placar):
+    if placar["abaixo_do_controle"] is None:
+        return placar["fora_do_alcance"]
+    return placar["abaixo_do_controle"]
+
+
+def erra_o_idioma_mais_que_o_de_hoje(placar):
+    da_base = [erro for erro in placar["erros_da_base"] if erro["erro"] == "idioma"]
+    return len(placar["erros_de_idioma"]) > len(da_base)
+
+
 def ainda_no_pareo(linha, idioma):
     placar = linha["placar"][idioma]
-    return bool(placar) and not linha["base"] and placar["completo"] and not placar["fora_do_alcance"] and not placar["erros_de_idioma"]
+    medido = bool(placar) and not linha["base"] and placar["completo"]
+    return medido and not fora_do_pareo(placar) and not erra_o_idioma_mais_que_o_de_hoje(placar)
 
 
 def a_repetir(linhas, idioma):

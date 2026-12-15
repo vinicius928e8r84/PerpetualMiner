@@ -32,7 +32,19 @@
   function resultadoDoJuiz(placar) {
     if (!placar) return ['—', ''];
     if (!placar.completo) return ['incompleto', 'cortado'];
-    return placar.passou ? ['passou', 'passou'] : ['cortado', 'cortado'];
+    if (placar.passou) return ['passou', 'passou'];
+    return placar.abaixo_do_controle === false ? ['cortado pelos 80%, no páreo do controle', ''] : ['cortado', 'cortado'];
+  }
+
+  function intervalo(placar) {
+    return placar.intervalo ? ` [${porcento(placar.intervalo[0])}–${porcento(placar.intervalo[1])}]` : '';
+  }
+
+  function linhaDoControle(idioma) {
+    const controle = D.controle?.[idioma];
+    if (!controle || controle.nao_perdeu == null) return [];
+    const texto = `Controle, o gpt-4o de hoje contra ele mesmo (segunda tirada contra a primeira): não perdeu em ${porcento(controle.nao_perdeu)}${intervalo(controle)} de ${controle.pares} pares. Um modelo tão bom quanto o de hoje fica perto disso. "No páreo do controle" quer dizer que o limite de cima do intervalo de 95% do modelo chega a esse número.`;
+    return el('p', { className: 'nota' }, texto);
   }
 
   function vezes(medido, idioma) {
@@ -51,7 +63,8 @@
     const placar = linha.placar[idioma];
     if (linha.base) return ['é a régua', '—'];
     if (!placar) return ['—', '—'];
-    return [`${porcento(placar.nao_perdeu)} de ${placar.pares}`, String(placar.erros_de_idioma.length)];
+    const daBase = placar.erros_da_base.filter(erro => erro.erro === 'idioma').length;
+    return [`${porcento(placar.nao_perdeu)}${intervalo(placar)} de ${placar.pares}`, `${placar.erros_de_idioma.length} (no de hoje ${daBase})`];
   }
 
   function classeDaLinha(linha, idioma) {
@@ -79,6 +92,7 @@
     return [
       el('h2', {}, `${NOME_DO_IDIOMA[idioma]} · US$ por 100 Cartões`),
       el('p', { className: 'nota' }, `${finalistasDoIdioma(idioma)}${marca}`),
+      linhaDoControle(idioma),
       el('table', {}, [
         el('thead', {}, el('tr', {}, COLUNAS.map(nome => el('th', {}, nome)))),
         el('tbody', {}, D.configuracoes.map(linha => linhaDaTabela(linha, idioma))),

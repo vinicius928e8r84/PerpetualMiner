@@ -254,9 +254,17 @@ def esperados_por_placar(bancada, cartoes):
     return esperados
 
 
+def contra_o_controle(placar, controle):
+    medido = controle and controle["nao_perdeu"] is not None and placar["intervalo"]
+    placar["controle_nao_perdeu"] = controle["nao_perdeu"] if medido else None
+    placar["abaixo_do_controle"] = placar["intervalo"][1] < controle["nao_perdeu"] if medido else None
+    return placar
+
+
 def placares(bancada, vereditos, cartoes):
     abertos = {}
     for visto in vereditos:
         somar_ao_placar(abertos.setdefault((visto["config"], visto["idioma"]), placar_vazio()), visto)
     esperados = esperados_por_placar(bancada, cartoes)
-    return {chave: fechar_o_placar(placar, esperados.get(chave, 0)) for chave, placar in abertos.items()}
+    fechados = {chave: fechar_o_placar(placar, esperados.get(chave, 0)) for chave, placar in abertos.items()}
+    return {(config, idioma): contra_o_controle(placar, fechados.get((mesa.CONTROLE, idioma))) for (config, idioma), placar in fechados.items()}

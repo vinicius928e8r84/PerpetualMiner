@@ -164,7 +164,10 @@ def juizo_do_placar(placar):
     baixo, alto = placar["intervalo"]
     tiradas = "/".join(f"{tirada['nao_perdeu'] / max(1, tirada['pares']):.0%}" for _, tirada in sorted(placar["por_tirada"].items()))
     estado = "passou" if placar["passou"] else ("INCOMPLETO" if not placar["completo"] else "cortado")
-    return f"{placar['nao_perdeu']:.0%} [{baixo:.0%}–{alto:.0%}] {placar['pares']} pares, tiradas {tiradas}, idioma {len(placar['erros_de_idioma'])}, sentido {len(placar['erros_de_sentido'])} {estado}"
+    controle = "" if placar.get("abaixo_do_controle") is None else (", ABAIXO do controle" if placar["abaixo_do_controle"] else ", no páreo do controle")
+    da_base = len([erro for erro in placar["erros_da_base"] if erro["erro"] == "idioma"])
+    erros = f"idioma {len(placar['erros_de_idioma'])} (no de hoje {da_base}), sentido {len(placar['erros_de_sentido'])}"
+    return f"{placar['nao_perdeu']:.0%} [{baixo:.0%}–{alto:.0%}] {placar['pares']} pares, tiradas {tiradas}, {erros} {estado}{controle}"
 
 
 def linha_do_idioma(linha, idioma):
@@ -179,7 +182,7 @@ def imprimir_o_idioma(resultado, idioma):
         sys.stdout.write(linha_do_idioma(linha, idioma) + "\n")
     sys.stdout.write(f"Controle (gpt-4o contra ele mesmo, tirada 2 contra 1): {juizo_do_placar(resultado['controle'][idioma])}\n")
     sys.stdout.write(f"Finalistas, do mais barato ao mais caro: {', '.join(resultado['finalistas'][idioma]) or 'nenhum; fica ' + str(resultado['substituto'][idioma])}\n")
-    sys.stdout.write(f"Ainda no páreo, para repetir (as 3 mais baratas e as 2 mais baratas com a instrução de hoje): {','.join(chave + '@' + idioma for chave in resultado['a_repetir'][idioma]) or 'nenhuma'}\n")
+    sys.stdout.write(f"Ainda no páreo (não ficou abaixo do controle e não errou o idioma mais que o de hoje), as 3 mais baratas e as 2 mais baratas com a instrução de hoje: {','.join(chave + '@' + idioma for chave in resultado['a_repetir'][idioma]) or 'nenhuma'}\n")
 
 
 def imprimir(resultado):
