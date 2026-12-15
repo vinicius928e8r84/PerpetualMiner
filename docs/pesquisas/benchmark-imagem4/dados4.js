@@ -2,7 +2,7 @@
 window.BENCHMARK = {
  "estado": "real",
  "rodada": 4,
- "gerado_em": "2026-12-15 12:42 UTC",
+ "gerado_em": "2026-12-15 13:27 UTC",
  "cambio_brl_por_usd": 5.71,
  "decisoes": "Rodada 4 de #1044: os mesmos 30 Cartões da rodada 3, as duas formas de pedido, juiz Astra (gpt-6.3-astra), todas as imagens a 400 px.",
  "regua": {
@@ -27,7 +27,7 @@ window.BENCHMARK = {
  ],
  "juiz": {
   "modelo": "openai-codex/gpt-6.3-astra",
-  "pares": 1245,
+  "pares": 1315,
   "falhas": 0,
   "gasto": 0.0,
   "tipo": "juiz",
@@ -82,7 +82,7 @@ window.BENCHMARK = {
    "corte": 0.8
   }
  },
- "gasto": 4.99,
+ "gasto": 5.17,
  "controle": {
   "en": {
    "julgados": 8,
@@ -386,6 +386,105 @@ window.BENCHMARK = {
      "firmes": 15,
      "passou": false,
      "erros_graves_hoje": 6,
+     "passa_a_regua_completa": false
+    }
+   },
+   "mesmo_pedido": null
+  },
+  {
+   "id": "flux1-schnell-512+cena",
+   "nome": "FLUX.1 [schnell] a 512 px, pedido melhor (cena sem texto)",
+   "conta": "fal",
+   "usd_por_imagem": 0.0032,
+   "nota": null,
+   "ligado": true,
+   "imagens": 30,
+   "falhas": 0,
+   "usd_medio": 0.003,
+   "usd_medido": true,
+   "segundos": 1.26,
+   "gasto": 0.09,
+   "papel": "candidato",
+   "finalista_em": [],
+   "juiz": {
+    "en": {
+     "julgados": 15,
+     "ganha": 10,
+     "empata": 1,
+     "perde": 4,
+     "erros_graves": 3,
+     "taxa": 0.7333,
+     "intervalo": [
+      0.4805,
+      0.891
+     ],
+     "firmes": 14,
+     "passou": false,
+     "erros_graves_hoje": 7,
+     "passa_a_regua_completa": false
+    },
+    "ru": {
+     "julgados": 15,
+     "ganha": 4,
+     "empata": 3,
+     "perde": 8,
+     "erros_graves": 3,
+     "taxa": 0.4667,
+     "intervalo": [
+      0.2481,
+      0.6988
+     ],
+     "firmes": 13,
+     "passou": false,
+     "erros_graves_hoje": 6,
+     "passa_a_regua_completa": false
+    }
+   },
+   "mesmo_pedido": null
+  },
+  {
+   "id": "flux1-schnell-512-molde",
+   "nome": "FLUX.1 [schnell] a 512 px, molde fixo (Termo + Frase)",
+   "conta": "fal",
+   "usd_por_imagem": 0.0032,
+   "nota": null,
+   "ligado": true,
+   "imagens": 30,
+   "falhas": 0,
+   "usd_medio": 0.003,
+   "usd_medido": true,
+   "segundos": 1.17,
+   "gasto": 0.09,
+   "papel": "candidato",
+   "finalista_em": [],
+   "juiz": {
+    "en": {
+     "julgados": 7,
+     "ganha": 2,
+     "empata": 0,
+     "perde": 5,
+     "erros_graves": 4,
+     "taxa": 0.2857,
+     "intervalo": [
+      0.0822,
+      0.6411
+     ],
+     "firmes": 7,
+     "passou": false,
+     "erros_graves_hoje": 1,
+     "passa_a_regua_completa": false
+    },
+    "ru": {
+     "julgados": 0,
+     "ganha": 0,
+     "empata": 0,
+     "perde": 0,
+     "erros_graves": 0,
+     "taxa": null,
+     "intervalo": null,
+     "firmes": 0,
+     "passou": false,
+     "erros_graves_hoje": 0,
      "passa_a_regua_completa": false
     }
    },
