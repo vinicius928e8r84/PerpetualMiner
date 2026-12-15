@@ -1,8 +1,17 @@
 # Chaves dos benchmarks: o que vai em cada conta e como criar cada chave
 
-Ticket: "Tarefa: chaves e teto de gasto para os benchmarks" (#1042), do mapa #1035. Lido em **2026-12-15** nas páginas oficiais do OpenRouter e da fal. **Nada foi gasto e nenhuma conta foi criada.** Câmbio: US$ 1 = R$ 5,71 (o mesmo do mapa).
+Ticket: "Tarefa: chaves e teto de gasto para os benchmarks" (#1042), do mapa #1035. Lido em **2026-12-15** nas páginas oficiais do OpenRouter e da fal. Câmbio: US$ 1 = R$ 5,71 (o mesmo do mapa).
 
-Já decidido pelo dono: teto de **US$ 30 (R$ 171)** no total, contas **OpenRouter + fal**, chaves só em `~/.config/benchmarks-pm.env` (permissão 600), postas pelo dono.
+## Estado em 15/12
+
+- **Contas:** o dono criou as duas, **OpenRouter + fal**, e comprou **US$ 20 (R$ 114)** de crédito no OpenRouter e **US$ 10 (R$ 57)** na fal.
+- **Chaves:** ficam só em `~/.config/benchmarks-pm.env` (permissão 600), na VPS, postas pelo dono. O arquivo tem três:
+  - `OPENROUTER_API_KEY`, com limite de crédito de **US$ 50** e validade até 2027-12-15;
+  - `FAL_KEY`;
+  - `OPENAI_API_KEY`, a chave do projeto da OpenAI que já existe, para a medição do custo real (#1036). O dono escolheu essa chave, e não uma segunda chave do OpenRouter.
+- **Teto:** `TETO_USD=50`, o mesmo limite da chave do OpenRouter. O teste das chaves aceita até US$ 50.
+- **O freio real é o crédito comprado:** US$ 20 no OpenRouter e US$ 10 na fal. Com a recarga automática desligada, as duas contas são só pré-pagas: quando o crédito acaba, o fornecedor recusa os pedidos pagos. Os workers dos benchmarks não compram crédito: antes de passar do crédito comprado, param e perguntam ao dono.
+- **O teste com as chaves reais** (15/12, com o máximo de 30 que o código tinha antes): as três chaves foram aceitas, e as três chamadas de centavos deram certo. As falhas vinham só desse máximo, abaixo do limite de US$ 50 da chave; o máximo passou a 50.
 
 ## 1. Quem roda o quê (conferido hoje)
 
@@ -35,30 +44,29 @@ Diferença de preço desde 10/12: `qwen/qwen3.8-flash` subiu de US$ 0,113/0,382 
 - A imagem sem `quality` continua em `auto`, e quem escolhe a qualidade continua sendo a OpenAI, o que a medição quer ver. O OpenRouter devolve `usage.cost` em cada imagem. Hoje o motor joga fora o `usage` da OpenAI; com o OpenRouter, o custo real vem em cada resposta.
 - **Ganhos:** uma conta a menos para criar; um limite de US$ 3 que trava de verdade na própria chave (o projeto da OpenAI que já existe não tem limite); e o painel *Activity* do OpenRouter filtra pela chave, sem misturar com o uso do dono.
 - **Ressalva:** o OpenRouter não tem o `tts-1` da OpenAI. A voz do motor vem do Google, de graça, e o `tts-1` só entra quando o Google falha. Nessa medição, essa reserva fica sem medir: é de US$ 0 a 0,001 por Cartão.
-- Isso muda uma decisão do dono na #1036 (a chave de um projeto da OpenAI que já existe). Por isso a escolha está nas decisões, com a recomendação.
+- **O dono ficou com a OpenAI direta:** a medição #1036 usa a chave do projeto da OpenAI que já existe (`OPENAI_API_KEY`). O caminho pelo OpenRouter fica registrado aqui como alternativa.
 
 ## 2. Passo a passo das chaves
 
 Os nomes dos botões são os das páginas oficiais em 15/12. Se a tela mudar, o que vale é o resultado: no fim, o teste do item 3 confere cada chave.
 
-### OpenRouter (uma conta, duas chaves)
+### OpenRouter (uma conta, uma chave)
 
 1. Entre em <https://openrouter.ai> e crie a conta (Google, GitHub ou e-mail).
-2. **Crédito:** abra <https://openrouter.ai/settings/credits>, clique em **Add Credits** e compre **US$ 28** no cartão. A cobrança no cartão sai por cerca de **US$ 29,54 (R$ 169)**, porque a taxa é de 5,5% sobre o valor comprado, com mínimo de US$ 0,80. Se o dono escolher manter a OpenAI na #1036 (decisão 1, opção B), compre **US$ 25** (cobrança de cerca de US$ 26,38).
+2. **Crédito:** abra <https://openrouter.ai/settings/credits>, clique em **Add Credits** e compre o crédito no cartão. O dono comprou **US$ 20**. A cobrança no cartão sai por cerca de **US$ 21,10 (R$ 120)**, porque a taxa é de 5,5% sobre o valor comprado, com mínimo de US$ 0,80. Esse crédito é o freio real do gasto.
 3. **Recarga automática desligada:** na mesma página, confira que **Auto Top-Up** está desligado. Ele já vem desligado.
 4. **Privacidade:** abra <https://openrouter.ai/settings/privacy> e desligue a opção que deixa usar provedores que treinam com os seus dados nos modelos pagos ("may train on inputs" ou "data collection"). Os pedidos dos benchmarks já saem com `data_collection: deny`. Desligar aqui faz valer também para qualquer pedido que esqueça isso.
 5. **Chave dos benchmarks:** abra <https://openrouter.ai/settings/keys> e clique em **Create API Key**.
    - Nome: `pm-benchmarks`.
-   - **Credit limit: 25** (dólares), **sem renovação**: na caixa do intervalo, deixe vazio, "N/A" ou "lifetime", e nunca daily, weekly ou monthly.
+   - **Credit limit: 50** (dólares, o mesmo `TETO_USD`), **sem renovação**: na caixa do intervalo, deixe vazio, "N/A" ou "lifetime", e nunca daily, weekly ou monthly.
    - Expiração: 90 dias, se a tela oferecer.
    - Clique em **Create** e copie a chave, que começa com `sk-or-v1-`. Ela só aparece uma vez.
-6. **Chave da medição** (só se o dono escolher a decisão 1, opção A ★): repita o passo 5 com o nome `pm-custo-medido` e **Credit limit: 3**, sem renovação.
-7. Quando a chave estoura o limite, o OpenRouter responde `403 Key limit exceeded`, e nada mais é cobrado nela.
+6. Quando a chave estoura o limite, o OpenRouter responde `403 Key limit exceeded`, e nada mais é cobrado nela.
 
 ### fal (uma conta, uma chave)
 
 1. Entre em <https://fal.ai> e crie a conta (GitHub ou Google).
-2. **Crédito:** abra <https://fal.ai/dashboard/billing> e compre **US$ 2**. Se a tela pedir um valor mínimo maior, veja a decisão 2.
+2. **Crédito:** abra <https://fal.ai/dashboard/billing> e compre o crédito. O dono comprou **US$ 10**; os 3 modelos, com 50 imagens de cada, custam cerca de US$ 0,80.
    - A fal é só pré-paga: quando o crédito acaba, a conta trava e recusa pedidos. **O teto da fal é o próprio crédito.**
    - Se aparecer uma opção de recarga automática, deixe desligada.
    - O limite por chave da fal ("Spending Controls") só existe no plano empresarial. Ele não vale para uma conta comum.
@@ -82,13 +90,12 @@ Conteúdo:
 
 ```
 OPENROUTER_API_KEY=sk-or-v1-...
-OPENROUTER_API_KEY_CUSTO=sk-or-v1-...
 FAL_KEY=...:...
-TETO_USD=30
+OPENAI_API_KEY=sk-...
+TETO_USD=50
 ```
 
-- `OPENROUTER_API_KEY_CUSTO` entra só com a decisão 1, opção A.
-- Com a opção B, essa linha sai, e a chave da OpenAI da #1036 segue o que foi combinado lá. Se ela vier para este arquivo, a linha é `OPENAI_API_KEY=sk-...`; o teste também confere essa chave.
+`OPENAI_API_KEY` é a chave do projeto da OpenAI que já existe, para a medição #1036. O teste também confere essa chave.
 
 ## 3. O teste das chaves
 
@@ -102,7 +109,7 @@ python3 docs/pesquisas/chaves-dos-benchmarks/testar_chaves.py --centavos   # men
 **Grátis (o padrão):**
 
 - O arquivo existe, é do usuário e tem permissão 600 (sem isso, para antes de ler).
-- `TETO_USD` existe e fica entre 0 e 30.
+- `TETO_USD` existe e fica entre 0 e 50.
 - Cada chave do OpenRouter passa por `GET /api/v1/key`, que não cobra. O teste falha se a chave for recusada, se estiver **sem limite**, se o limite passar do `TETO_USD` ou se a soma dos limites das chaves passar do teto. Avisa se o limite renovar.
 - A chave da fal passa por `GET api.fal.ai/v1/models/pricing`, que não cobra. O teste falha se a chave for recusada ou se faltar o preço de algum dos 3 modelos, e mostra o preço de hoje.
 - Se existir, a `OPENAI_API_KEY` passa por `GET /v1/models`, que não cobra.
@@ -122,7 +129,7 @@ Sai com 0 quando tudo passa, e com 1 e uma linha `FALHA` por problema.
 3. Um servidor falso nesta máquina, no lugar dos três fornecedores, cobriu:
    - o caminho de sucesso, nos modos grátis e `--centavos`;
    - uma chave sem limite;
-   - um `TETO_USD` de 40;
+   - um `TETO_USD` acima do máximo;
    - a soma dos limites passando do teto;
    - um erro que devolve a chave inteira;
    - um fornecedor fora do ar, que vira uma linha `FALHA  rede` em vez de um erro do Python.

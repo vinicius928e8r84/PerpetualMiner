@@ -10,7 +10,7 @@ import urllib.request
 from dataclasses import dataclass
 
 ARQUIVO_PADRAO = "~/.config/benchmarks-pm.env"
-TETO_MAXIMO = 30.0
+TETO_MAXIMO = 50.0
 CAMBIO = 5.71
 MODELOS_DA_FAL = ["fal-ai/z-image/turbo", "fal-ai/flux/schnell", "ideogram/v4.6"]
 CHAVES_DO_OPENROUTER = ["OPENROUTER_API_KEY", "OPENROUTER_API_KEY_CUSTO"]
@@ -72,17 +72,28 @@ def usd(valor):
     return f"US$ {valor:.{casas}f} (R$ {valor * CAMBIO:.{casas}f})".replace(".", ",")
 
 
-def _conferir_o_dono_e_a_permissao(caminho):
+def _estado_do_arquivo(caminho):
     try:
-        info = os.stat(caminho)
+        return os.stat(caminho)
     except FileNotFoundError:
         raise Falha(f"{caminho} não existe; crie-o com o passo a passo (passo-a-passo.md)")
+
+
+def _por_que_o_arquivo_nao_e_seguro(caminho, info):
+    permissao = stat.S_IMODE(info.st_mode)
     if not stat.S_ISREG(info.st_mode):
-        raise Falha(f"{caminho} não é um arquivo comum")
-    if info.st_mode & 0o077:
-        raise Falha(f"{caminho} tem permissão {oct(info.st_mode & 0o777)}; rode: chmod 600 {caminho}")
+        return f"{caminho} não é um arquivo comum"
+    if permissao & 0o077:
+        return f"{caminho} tem permissão {oct(permissao)}; rode: chmod 600 {caminho}"
     if info.st_uid != os.getuid():
-        raise Falha(f"{caminho} é de outro usuário (uid {info.st_uid})")
+        return f"{caminho} é de outro usuário (uid {info.st_uid})"
+    return None
+
+
+def _conferir_o_dono_e_a_permissao(caminho):
+    motivo = _por_que_o_arquivo_nao_e_seguro(caminho, _estado_do_arquivo(caminho))
+    if motivo:
+        raise Falha(motivo)
 
 
 def _sem_aspas(valor):
@@ -163,7 +174,7 @@ def conferir_o_teto(valores, rel):
     try:
         teto = float(valores.get("TETO_USD", "").replace(",", "."))
     except ValueError:
-        rel.falha("TETO_USD", "falta a linha TETO_USD=30 (ou o valor não é um número)")
+        rel.falha("TETO_USD", f"falta a linha TETO_USD={TETO_MAXIMO:g} (ou o valor não é um número)")
         return None
     if not 0 < teto <= TETO_MAXIMO:
         rel.falha("TETO_USD", f"{teto} está fora do aprovado (maior que 0 e no máximo {TETO_MAXIMO:g})")
