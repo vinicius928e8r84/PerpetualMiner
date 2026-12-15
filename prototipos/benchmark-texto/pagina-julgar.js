@@ -1,16 +1,15 @@
 'use strict';
 
 (() => {
-  const { D, NOME_DO_IDIOMA, configuracaoDe, fraseDe, el, trocar, soOQueSeEstuda, textoDoCartao, nomeDaConfiguracao, dolar, porcento, cabecalhoDaFrase } = window.Pagina;
+  const { D, fraseDe, el, trocar, soOQueSeEstuda, textoDoCartao, cabecalhoDaFrase, resultado } = window.Pagina;
   const secao = document.getElementById('julgar');
   const GUARDADO_EM = 'benchmark-texto/votos-dos-finalistas';
-  const IDIOMAS = Object.keys(D.para_o_dono);
-  const PARES = [...D.pares].sort((um, outro) => um.rodada - outro.rodada || um.ordem - outro.ordem);
-  const RODADAS = Math.max(0, ...PARES.map(par => par.rodada + 1));
+  const PAR_DE = Object.fromEntries(D.pares.map(par => [par.id, par]));
+  const PARES = D.amostra_do_dono.map(escolhido => ({ ...PAR_DE[escolhido.id], motivo: escolhido.motivo }));
+  const JA_VOTADOS = D.ja_votados;
   const LADOS = ['esquerdo', 'direito'];
   const BOTOES = [['esquerdo', '← Esquerdo melhor'], ['iguais', '↓ Iguais'], ['direito', 'Direito melhor →']];
   const TECLAS = { ArrowLeft: 'esquerdo', ArrowDown: 'iguais', ArrowRight: 'direito' };
-  const DITO = { ganhou: 'o finalista ganhou', empatou: 'empate', perdeu: 'o finalista perdeu' };
   const SEM_GUARDA = 'ATENÇÃO: este navegador não está guardando os votos (janela anônima ou armazenamento bloqueado). Baixe o arquivo de votos antes de fechar a página.';
   const estado = lerOEstado();
   let guardou = false;
@@ -135,7 +134,7 @@
   function telaDoPar(par) {
     return [
       el('h1', {}, 'Qual Cartão ensina melhor?'),
-      el('p', { className: 'sub' }, `Par ${PARES.indexOf(par) + 1} de ${PARES.length} · rodada ${par.rodada + 1} de ${RODADAS}. Um dos lados é o Cartão de hoje (gpt-4o); o outro é de um dos finalistas, sem rótulo e em lado sorteado. Cada rodada traz um par de cada finalista em cada Idioma: parar no fim de uma rodada deixa todos com o mesmo número de votos.`),
+      el('p', { className: 'sub' }, `Par ${PARES.indexOf(par) + 1} de ${PARES.length}. É uma amostra: os juízes IA já julgaram os ${D.pares.length} pares, e o seu voto aqui serve para conferir se eles julgam como você. Um dos lados é o Cartão de hoje (gpt-4o); o outro é de um finalista, sem rótulo e em lado sorteado. Os ${JA_VOTADOS.length} votos que você já deu contam e não voltam aqui.`),
       linhaDaGuarda(),
       barraDeAndamento(),
       cabecalhoDaFrase(fraseDe[par.frase]),
@@ -152,93 +151,6 @@
     return voto === par.candidato ? 'ganhou' : 'perdeu';
   }
 
-  function paresDe(tipo, config, idioma) {
-    return PARES.filter(par => par.tipo === tipo && par.config === config && par.idioma === idioma);
-  }
-
-  function placarDoDono(config, idioma) {
-    const pares = paresDe('finalista', config, idioma);
-    const vistos = pares.filter(julgado);
-    const naoPerdeu = vistos.filter(par => resultadoDoPar(par) !== 'perdeu').length;
-    const erros = vistos.filter(par => votoDe(par)[`erro_${par.candidato}`]).length;
-    const parte = vistos.length ? naoPerdeu / vistos.length : null;
-    const completo = vistos.length === pares.length && pares.length > 0;
-    return { config, idioma, pares, vistos, naoPerdeu, erros, parte, completo, passou: completo && parte >= D.limite_para_passar && erros === 0 };
-  }
-
-  function vereditoDoJuiz(par) {
-    return D.vereditos.find(visto => visto.config === par.config && visto.frase === par.frase && (visto.tirada ?? 1) === 1);
-  }
-
-  function discordancias(pares) {
-    const lado = par => ({ par, dono: resultadoDoPar(par), juiz: vereditoDoJuiz(par)?.resultado });
-    return pares.map(lado).filter(visto => visto.juiz && visto.juiz !== visto.dono);
-  }
-
-  function linhaDaDiscordancia({ par, dono, juiz }) {
-    return el('li', {}, `${par.frase} (${fraseDe[par.frase].termo}): você disse "${DITO[dono]}", o juiz forte disse "${DITO[juiz] ?? juiz}". Vale o seu voto.`);
-  }
-
-  function custoDoFinalista(config, idioma) {
-    const medido = configuracaoDe[config].medido[idioma];
-    const hoje = D.configuracoes.find(linha => linha.base).medido[idioma];
-    if (!medido || !hoje) return 'Custo ainda não medido.';
-    const marca = D.simulado ? ' (simulado)' : '';
-    return `US$ ${dolar(medido.pago_usd * 100, 4)} por 100 Cartões, ${dolar(hoje.pago_usd / medido.pago_usd, 0)}× mais barato que o de hoje${marca}.`;
-  }
-
-  function ditoDoPlacar(placar) {
-    if (!placar.completo) return `falta julgar (${placar.vistos.length} de ${placar.pares.length} pares)`;
-    return placar.passou ? 'passou' : 'não passou';
-  }
-
-  function classeDoPlacar(placar) {
-    if (!placar.completo) return 'resultado';
-    return `resultado ${placar.passou ? 'passou' : 'reprovou'}`;
-  }
-
-  function linhaDoJuiz(config, idioma) {
-    const placar = configuracaoDe[config].placar[idioma];
-    if (!placar || placar.nao_perdeu == null) return 'Juiz forte: ainda não julgou este finalista neste Idioma.';
-    const [baixo, alto] = placar.intervalo;
-    const controle = placar.controle_nao_perdeu == null ? '' : ` O gpt-4o contra ele mesmo ficou em ${porcento(placar.controle_nao_perdeu)}.`;
-    return `Juiz forte: não perdeu em ${porcento(placar.nao_perdeu)} de ${placar.pares} pares (intervalo de 95%: ${porcento(baixo)} a ${porcento(alto)}).${controle}`;
-  }
-
-  function linhasDasDiscordancias(placar) {
-    const comJuiz = placar.vistos.filter(par => vereditoDoJuiz(par));
-    if (comJuiz.length === 0) return [];
-    const diferentes = discordancias(comJuiz);
-    const frase = diferentes.length ? `Onde você e o juiz forte discordaram (${diferentes.length} de ${comJuiz.length} pares que os dois julgaram):` : `Você e o juiz forte concordaram nos ${comJuiz.length} pares que os dois julgaram.`;
-    return [el('p', {}, frase), el('ul', {}, diferentes.map(linhaDaDiscordancia))];
-  }
-
-  function resultadoDoFinalista(placar) {
-    const seu = placar.vistos.length ? `Você: empatou ou ganhou em ${placar.naoPerdeu} de ${placar.vistos.length} pares julgados (${porcento(placar.parte)}; passa com ${porcento(D.limite_para_passar)} nos ${placar.pares.length}). Erros graves marcados nele: ${placar.erros} (passa com 0).` : 'Você ainda não julgou nenhum par dele.';
-    const no = el('div', { className: classeDoPlacar(placar) }, [
-      el('h3', {}, `${nomeDaConfiguracao(placar.config)}: ${ditoDoPlacar(placar)}`),
-      el('p', {}, custoDoFinalista(placar.config, placar.idioma)),
-      el('p', {}, seu),
-      el('p', {}, linhaDoJuiz(placar.config, placar.idioma)),
-      ...linhasDasDiscordancias(placar),
-    ]);
-    no.dataset.finalista = `${placar.config}@${placar.idioma}`;
-    return no;
-  }
-
-  function custoNoIdioma(config, idioma) {
-    return configuracaoDe[config].medido[idioma]?.pago_usd ?? Infinity;
-  }
-
-  function finalistasDo(idioma) {
-    return [...D.para_o_dono[idioma]].sort((um, outro) => custoNoIdioma(um, idioma) - custoNoIdioma(outro, idioma));
-  }
-
-  function resultadoDoIdioma(idioma) {
-    const placares = finalistasDo(idioma).map(config => placarDoDono(config, idioma));
-    return [el('h2', {}, `${NOME_DO_IDIOMA[idioma]}: finalistas do mais barato ao mais caro`), ...placares.map(resultadoDoFinalista)];
-  }
-
   function contasDoControle() {
     const vistos = PARES.filter(par => par.tipo === 'controle' && julgado(par));
     return {
@@ -249,29 +161,21 @@
     };
   }
 
-  function resultadoDoControle() {
-    const controle = contasDoControle();
-    return el('div', { className: 'resultado' }, [
-      el('h3', {}, 'Controle: o de hoje contra ele mesmo'),
-      el('p', {}, `Dos ${controle.pares} pares em que os dois lados eram o Cartão de hoje (duas tiradas do mesmo modelo), você julgou ${controle.julgados}: marcou "iguais" em ${controle.iguais} e erro grave em ${controle.erros_graves}. É o quanto o próprio julgamento varia.`),
-    ]);
-  }
-
   function linhaDoVoto(par) {
     const voto = votoDe(par);
-    return { par: par.id, tipo: par.tipo, idioma: par.idioma, config: par.config, frase: par.frase, rodada: par.rodada, candidato: par.candidato, voto: voto.voto, resultado: resultadoDoPar(par), erro_esquerdo: voto.erro_esquerdo, erro_direito: voto.erro_direito, erro_do_candidato: voto[`erro_${par.candidato}`], quando: voto.quando };
+    return { par: par.id, tipo: par.tipo, idioma: par.idioma, config: par.config, frase: par.frase, motivo: par.motivo, candidato: par.candidato, voto: voto.voto, resultado: resultadoDoPar(par), erro_esquerdo: voto.erro_esquerdo, erro_direito: voto.erro_direito, erro_do_candidato: voto[`erro_${par.candidato}`], quando: voto.quando };
   }
 
-  function resumoDoPlacar({ pares, vistos, naoPerdeu, erros, parte, completo, passou }) {
-    return { pares: pares.length, julgados: vistos.length, nao_perdeu: naoPerdeu, parte, erros_graves: erros, completo, passou };
+  function votosDaAmostra() {
+    return PARES.filter(julgado).map(linhaDoVoto);
   }
 
-  function resumoDoIdioma(idioma) {
-    return [idioma, Object.fromEntries(D.para_o_dono[idioma].map(config => [config, resumoDoPlacar(placarDoDono(config, idioma))]))];
+  function todosOsVotos() {
+    return [...JA_VOTADOS, ...votosDaAmostra()];
   }
 
   function votosDeParesAntigos() {
-    const daPagina = new Set(PARES.map(par => par.id));
+    const daPagina = new Set([...PARES.map(par => par.id), ...JA_VOTADOS.map(linha => linha.par)]);
     return Object.entries(estado.votos).filter(([id]) => !daPagina.has(id)).map(([par, voto]) => ({ par, ...voto }));
   }
 
@@ -283,16 +187,17 @@
       baixado_em: new Date().toISOString(),
       pares: PARES.length,
       julgados: julgados(),
-      resultado: Object.fromEntries(IDIOMAS.map(resumoDoIdioma)),
       controle: contasDoControle(),
-      votos: PARES.filter(julgado).map(linhaDoVoto),
+      votos: votosDaAmostra(),
+      votos_ja_dados: JA_VOTADOS,
+      com_os_juizes: resultado.contasComOsJuizes(todosOsVotos()),
       votos_de_pares_antigos: votosDeParesAntigos(),
     };
   }
 
   function baixarOsVotos() {
     const arquivo = new Blob([JSON.stringify(conteudoDoArquivo(), null, 1)], { type: 'application/json' });
-    const ligacao = el('a', { href: URL.createObjectURL(arquivo), download: `votos-benchmark-texto3-${julgados()}-de-${PARES.length}.json`, hidden: true });
+    const ligacao = el('a', { href: URL.createObjectURL(arquivo), download: `votos-texto3-amostra-${julgados()}-de-${PARES.length}.json`, hidden: true });
     document.body.append(ligacao);
     ligacao.click();
     setTimeout(() => {
@@ -302,8 +207,9 @@
   }
 
   function recomecar() {
-    if (!window.confirm('Apagar todos os votos deste navegador e recomeçar?')) return;
-    Object.assign(estado, estadoNovo());
+    if (!window.confirm('Apagar os votos desta amostra neste navegador e recomeçar?')) return;
+    for (const par of PARES) delete estado.votos[par.id];
+    Object.assign(estado, { aberto: null, tela: 'pares' });
     guardar();
     desenhar();
   }
@@ -317,16 +223,15 @@
   function telaDoResultado() {
     return [
       el('h1', {}, 'Resultado do seu julgamento'),
-      el('p', { className: 'sub' }, `${julgados()} de ${PARES.length} pares julgados. Régua da #1041: o finalista passa se empata ou ganha em pelo menos ${porcento(D.limite_para_passar)} dos pares e não tem erro grave. Cada Idioma passa sozinho. Onde você e o juiz forte discordam, vale o seu voto.`),
+      el('p', { className: 'sub' }, `${julgados()} de ${PARES.length} pares da amostra julgados, mais os ${JA_VOTADOS.length} votos de antes. A régua vale sobre os juízes IA; os seus votos mostram se eles julgam como você. Só aparecem aqui os pares que você já julgou.`),
       linhaDaGuarda(),
-      ...IDIOMAS.flatMap(resultadoDoIdioma),
-      resultadoDoControle(),
-      el('div', { className: 'acoes' }, [botaoDeVoltar(), botao('Baixar os votos (JSON)', baixarOsVotos, 'principal'), botao('Apagar os votos e recomeçar', recomecar)]),
+      ...resultado.quadros(todosOsVotos()),
+      el('div', { className: 'acoes' }, [botaoDeVoltar(), botao('Baixar os votos (JSON)', baixarOsVotos, 'principal'), botao('Apagar os votos da amostra e recomeçar', recomecar)]),
     ];
   }
 
   function telaVazia() {
-    return [el('h1', {}, 'Não há par para julgar'), el('p', { className: 'sub' }, 'A rodada não escreveu os Cartões dos finalistas. Veja a aba "Custo e validação".')];
+    return [el('h1', {}, 'Não há par para julgar'), el('p', { className: 'sub' }, 'A rodada não escreveu os Cartões dos finalistas. Veja a aba "Custo e validação".'), ...resultado.quadros(JA_VOTADOS)];
   }
 
   function tela() {
@@ -354,6 +259,7 @@
 
   document.addEventListener('keydown', aoTeclar);
   window.addEventListener('storage', juntarOsVotosDaOutraAba);
+  if (julgados() === 0) estado.tela = 'pares';
   guardar();
   desenhar();
 })();

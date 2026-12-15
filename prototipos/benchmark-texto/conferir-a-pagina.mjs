@@ -53,8 +53,19 @@ async function votar(pagina, de, ate, esperados) {
   for (let indice = de; indice < ate; indice += 1) await votarUmPar(pagina, indice, esperados);
 }
 
-async function guardadosNoNavegador(pagina) {
+async function tudoOQueONavegadorGuarda(pagina) {
   return pagina.evaluate(chave => JSON.parse(localStorage.getItem(chave) ?? '{"votos":{}}').votos, CHAVE);
+}
+
+async function guardadosNoNavegador(pagina, pares) {
+  const votos = await tudoOQueONavegadorGuarda(pagina);
+  return Object.fromEntries(Object.entries(votos).filter(([id]) => pares.includes(id)));
+}
+
+async function comOsVotosAntigosDoDono(pagina, jaVotados) {
+  const votos = Object.fromEntries(jaVotados.map(id => [id, { voto: 'iguais', erro_esquerdo: false, erro_direito: false, quando: '2026-12-15T05:00:00.000Z' }]));
+  await pagina.evaluate(([chave, estado]) => localStorage.setItem(chave, JSON.stringify(estado)), [CHAVE, { votos, aberto: null, tela: 'resultado' }]);
+  await pagina.reload();
 }
 
 function iguais(guardados, esperados) {
@@ -77,13 +88,18 @@ async function conferirAPagina(navegador, endereco) {
   const erros = [];
   pagina.on('pageerror', erro => erros.push(String(erro)));
   await pagina.goto(endereco);
-  const pares = await pagina.evaluate(() => window.DADOS.pares.map(par => par.id));
-  const finalistas = await pagina.evaluate(() => window.DADOS.pares.filter(par => par.tipo === 'finalista').length);
-  conferir(pares.length > ANTES_DE_RECARREGAR && finalistas > 0, `a página tem ${pares.length} pares, ${finalistas} de finalista e ${pares.length - finalistas} de controle`);
+  const pares = await pagina.evaluate(() => window.DADOS.amostra_do_dono.map(par => par.id));
+  const jaVotados = await pagina.evaluate(() => window.DADOS.ja_votados.map(linha => linha.par));
+  const juizes = await pagina.evaluate(() => window.DADOS.juizes.map(juiz => juiz.id));
+  const finalistas = pares.filter(id => id.startsWith('finalista|')).length;
+  conferir(pares.length > ANTES_DE_RECARREGAR && finalistas > 0, `a amostra tem ${pares.length} pares, ${finalistas} de finalista e ${pares.length - finalistas} de controle`);
+  conferir(new Set(pares).size === pares.length && !pares.some(id => jaVotados.includes(id)), `nenhum par se repete e nenhum dos ${jaVotados.length} já votados volta`);
   const esperados = {};
 
+  await comOsVotosAntigosDoDono(pagina, jaVotados);
+  conferir(await pagina.locator('#julgar .par').count() === 1, `com os ${jaVotados.length} votos antigos do dono já no navegador, a página abre num par da amostra`);
   await votar(pagina, 0, ANTES_DE_RECARREGAR, esperados);
-  conferir(iguais(await guardadosNoNavegador(pagina), esperados), `${ANTES_DE_RECARREGAR} votos guardados no navegador`);
+  conferir(iguais(await guardadosNoNavegador(pagina, pares), esperados), `${ANTES_DE_RECARREGAR} votos guardados no navegador`);
   await pagina.reload();
   conferir(await pagina.locator('#julgar .guarda').getAttribute('data-guardados') === String(ANTES_DE_RECARREGAR), `depois de recarregar, a página mostra ${ANTES_DE_RECARREGAR} votos guardados`);
   conferir(!(await pagina.locator('#julgar .par').getAttribute('data-par') in esperados), 'depois de recarregar, o par aberto é um que ainda não foi julgado');
@@ -91,18 +107,24 @@ async function conferirAPagina(navegador, endereco) {
   await votar(pagina, ANTES_DE_RECARREGAR, pares.length, esperados);
   conferir(Object.keys(esperados).length === pares.length && pares.every(id => id in esperados), `votei nos ${pares.length} pares, cada um uma vez`);
   await pagina.getByRole('heading', { name: 'Resultado do seu julgamento' }).waitFor();
-  conferir(iguais(await guardadosNoNavegador(pagina), esperados), `os ${pares.length} votos estão guardados no navegador`);
+  conferir(iguais(await guardadosNoNavegador(pagina, pares), esperados), `os ${pares.length} votos estão guardados no navegador`);
 
   await pagina.reload();
   await pagina.getByRole('heading', { name: 'Resultado do seu julgamento' }).waitFor();
   conferir(await pagina.locator('#julgar .guarda').getAttribute('data-guardados') === String(pares.length), `depois de recarregar, a página mostra os ${pares.length} votos`);
-  conferir(iguais(await guardadosNoNavegador(pagina), esperados), 'depois de recarregar, os votos guardados são os mesmos');
-  conferir(await pagina.locator('#julgar [data-finalista]').count() === new Set(pares.filter(id => id.startsWith('finalista|')).map(id => id.split('|').slice(1, 3).join('|'))).size * 2, 'o resultado tem um quadro por finalista em cada Idioma');
+  conferir(iguais(await guardadosNoNavegador(pagina, pares), esperados), 'depois de recarregar, os votos guardados são os mesmos');
+  conferir(await pagina.locator('#julgar [data-par-julgado]').count() === pares.length + jaVotados.length, `o resultado mostra, par a par, os ${pares.length} da amostra e os ${jaVotados.length} de antes`);
+  conferir(await pagina.locator('#julgar [data-regua]').count() === 2, 'o resultado tem a régua dos juízes IA nos dois Idiomas');
 
   const { nome, conteudo } = await baixar(pagina);
   conferir(conteudo.julgados === pares.length && conteudo.votos.length === pares.length, `o arquivo baixado (${nome}) tem os ${pares.length} votos`);
   conferir(iguais(votosDoArquivo(conteudo), esperados), 'cada voto do arquivo é o voto dado, com a caixa de erro grave');
   conferir(conteudo.votos.filter(linha => linha.tipo === 'finalista').length === finalistas, `${finalistas} votos do arquivo são de finalista`);
+  conferir(conteudo.votos_ja_dados.length === jaVotados.length, `o arquivo leva junto os ${jaVotados.length} votos de antes`);
+  conferir(juizes.every(juiz => conteudo.com_os_juizes.find(conta => conta.juiz === juiz)?.pares > 0), `o arquivo compara os votos com cada juiz (${juizes.join(', ')})`);
+
+  const guardados = Object.keys(await tudoOQueONavegadorGuarda(pagina));
+  conferir(jaVotados.every(id => guardados.includes(id)), `os ${jaVotados.length} votos antigos continuam guardados no navegador`);
 
   const outra = await contexto.newPage();
   await outra.goto(endereco);

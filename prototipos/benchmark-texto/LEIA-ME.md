@@ -67,6 +67,20 @@ node prototipos/benchmark-texto/conferir-a-pagina.mjs
 
 Os votos do dono ficam no navegador, numa chave fixa, e cada par tem um nome que só muda se um dos dois Cartões mudar. Gerar o `dados.js` de novo, com mais pares do juiz forte, não apaga voto nenhum.
 
+## Os juízes de assinatura e a amostra do dono
+
+O dono não julga os 110 pares. Quem julga são dois juízes IA pela assinatura dele, chamados pelo `pi`, sem crédito de API: Claude Fable 5.2 (raciocínio alto) e GPT 6.3 Astra (raciocínio médio). Eles recebem a mesma rubrica e a mesma mensagem do juiz forte, às cegas, cada par duas vezes com os lados trocados. A régua da #1041 vale sobre eles.
+
+```
+/tmp/bench/bin/python prototipos/benchmark-texto/juizes_ia.py
+/tmp/bench/bin/python prototipos/benchmark-texto/benchmark.py --ligar --finalistas "$FIN" --dois-lados --amostra 20 --teto-usd 8 --paralelo 4
+```
+
+- `juizes_ia.py` lê os pares do `dados.js`, pergunta aos dois juízes e grava `juizes-ia.json`. As respostas ficam em `cache/juizes-ia.jsonl`: rodar de novo não pergunta de novo.
+- O `benchmark.py`, rodado depois, junta ao `dados.js` o que os juízes disseram, a régua por Idioma, a concordância entre os juízes, o juiz forte e o dono, e a amostra do dono. Com a guarda cheia, essa segunda rodada não paga nada.
+- A amostra do dono (`amostra.py`) tem 20 pares: todos os pares de finalista em que os dois juízes IA discordam no lado da régua (um diz que o finalista perdeu, o outro que não), um sorteio que completa por Idioma e finalista, e um par de controle por Idioma. Os pares que o dono já votou (`votos-do-dono.json`) contam na comparação e não voltam.
+- A página mostra só a amostra. Depois do voto, mostra par a par o que cada juiz disse, quantas vezes cada juiz concordou com o dono, e a régua pelos juízes IA.
+
 ## O que cada arquivo é
 
 | Arquivo | O que é |
@@ -86,6 +100,10 @@ Os votos do dono ficam no navegador, numa chave fixa, e cada par tem um nome que
 | `dados.js` | Gerado pelo roteiro. Não edite. |
 | `cartoes-da-rodada-anterior.json` | Os Cartões já pagos na rodada das 18 combinações, para a rodada dos finalistas não pagar de novo. Não edite. |
 | `conferir-a-pagina.mjs` | Vota em todos os pares da página, recarrega, baixa e confere os votos. |
+| `juizes_ia.py` | Os dois juízes de assinatura julgam os pares da página pelo `pi`. Grava `juizes-ia.json`. |
+| `juizes-ia.json` | Gerado pelo `juizes_ia.py`: o que cada juiz de assinatura disse de cada par. Não edite. |
+| `amostra.py` | A régua sobre os juízes IA, a concordância entre os juízes e a amostra de pares do dono. |
+| `votos-do-dono.json` | Os votos que o dono já deu, copiados do arquivo que ele baixou. |
 
 ## Escolhas que o dono pode trocar
 

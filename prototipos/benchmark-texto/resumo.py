@@ -1,6 +1,7 @@
 import hashlib
 import json
 
+import amostra
 import bancada as mesa
 import custo
 import juiz
@@ -222,5 +223,6 @@ def montar(bancada, medicoes):
         "amostra": {idioma: len([frase for frase in mesa.frases_de(bancada, idioma) if mesa.controle_no_escopo(bancada, frase)]) for idioma in mesa.IDIOMAS},
         "para_o_dono": para_o_dono,
         "pares": pares,
+        **amostra.montar(bancada, pares, medicoes["vereditos"]),
         "assinatura": assinatura(pares),
     }

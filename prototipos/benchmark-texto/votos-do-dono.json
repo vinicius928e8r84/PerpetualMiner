@@ -1,0 +1,82 @@
+{
+ "_": "Os votos que o dono já deu na página dos 110 pares, copiados do arquivo que ele baixou (votos-texto3-dono-5-de-110.json). Contam na comparação com os juízes e não voltam na amostra.",
+ "baixado_em": "2026-12-15T06:01:40.959Z",
+ "assinatura": "16d51d466288a9f5",
+ "votos": [
+  {
+   "par": "finalista|qwen3.7-flash|hoje|ru-14|ec8461c2",
+   "tipo": "finalista",
+   "idioma": "ru",
+   "config": "qwen3.7-flash|hoje",
+   "frase": "ru-14",
+   "rodada": 0,
+   "candidato": "direito",
+   "voto": "esquerdo",
+   "resultado": "perdeu",
+   "erro_esquerdo": false,
+   "erro_direito": true,
+   "erro_do_candidato": true,
+   "quando": "2026-12-15T05:48:23.305Z"
+  },
+  {
+   "par": "finalista|qwen3.8-flash|enxuta|en-17|57330cab",
+   "tipo": "finalista",
+   "idioma": "en",
+   "config": "qwen3.8-flash|enxuta",
+   "frase": "en-17",
+   "rodada": 0,
+   "candidato": "esquerdo",
+   "voto": "esquerdo",
+   "resultado": "ganhou",
+   "erro_esquerdo": false,
+   "erro_direito": false,
+   "erro_do_candidato": false,
+   "quando": "2026-12-15T05:54:35.706Z"
+  },
+  {
+   "par": "finalista|qwen3.7-flash|hoje|en-20|cc7a15ab",
+   "tipo": "finalista",
+   "idioma": "en",
+   "config": "qwen3.7-flash|hoje",
+   "frase": "en-20",
+   "rodada": 0,
+   "candidato": "direito",
+   "voto": "esquerdo",
+   "resultado": "perdeu",
+   "erro_esquerdo": false,
+   "erro_direito": false,
+   "erro_do_candidato": false,
+   "quando": "2026-12-15T05:55:18.783Z"
+  },
+  {
+   "par": "finalista|qwen3.8-flash|hoje|en-33|e9bb1b9b",
+   "tipo": "finalista",
+   "idioma": "en",
+   "config": "qwen3.8-flash|hoje",
+   "frase": "en-33",
+   "rodada": 0,
+   "candidato": "direito",
+   "voto": "direito",
+   "resultado": "ganhou",
+   "erro_esquerdo": false,
+   "erro_direito": false,
+   "erro_do_candidato": false,
+   "quando": "2026-12-15T05:58:06.490Z"
+  },
+  {
+   "par": "finalista|qwen3.8-flash|hoje|ru-12|90c9d7dd",
+   "tipo": "finalista",
+   "idioma": "ru",
+   "config": "qwen3.8-flash|hoje",
+   "frase": "ru-12",
+   "rodada": 0,
+   "candidato": "esquerdo",
+   "voto": "esquerdo",
+   "resultado": "ganhou",
+   "erro_esquerdo": false,
+   "erro_direito": false,
+   "erro_do_candidato": false,
+   "quando": "2026-12-15T06:00:33.992Z"
+  }
+ ]
+}

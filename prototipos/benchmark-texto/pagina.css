@@ -50,6 +50,8 @@ tr.finalista td:first-child { box-shadow: inset 4px 0 0 #0a7a3d; }
 td.passou { color: #0a7a3d; font-weight: 700; }
 td.cortado { color: #c0392b; }
 td.vezes { font-weight: 700; }
+#julgar td { white-space: normal; }
+#julgar .resultado li { margin-bottom: 6px; }
 .simulado { color: #9a6b00; }
 .nota { color: #5d574d; font-size: 14px; }
 .grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 12px; }
