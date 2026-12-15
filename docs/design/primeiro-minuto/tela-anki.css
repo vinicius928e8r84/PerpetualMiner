@@ -1,0 +1,106 @@
+/* PROTÓTIPO DESCARTÁVEL (#1051). A IA ligando o Anki: as etapas que andam sozinhas, as janelas do
+   Chrome, do Mac e do Anki (desenhos) e o quadro do que dá para automatizar. */
+.etapas { display: grid; gap: 4px; width: 100%; max-width: 520px; margin: 0; padding: 0 0 0 30px; list-style: none; }
+.painel__ia .etapas { padding-left: 0; }
+.etapa {
+  position: relative;
+  display: flex; align-items: center; gap: 10px;
+  padding: 7px 12px;
+  overflow: hidden;
+  border: 1px solid var(--veio-border);
+  border-radius: var(--veio-raio-input);
+  font-weight: 600;
+}
+.etapa__marca { position: relative; flex: none; width: 20px; height: 20px; }
+.etapa__marca i { position: absolute; inset: 0; border-radius: var(--veio-raio-pilula); }
+.etapa__roda { border: 2px solid var(--veio-border-strong); border-top-color: var(--veio-accent); opacity: 0; }
+.etapa__ok {
+  background: var(--veio-success-soft); color: var(--veio-success);
+  font-style: normal; font-size: var(--veio-tam-legenda); line-height: 20px; text-align: center;
+}
+.etapa__marca::before { content: ""; position: absolute; inset: 0; border: 1px dashed var(--veio-border-strong); border-radius: var(--veio-raio-pilula); }
+.etapa--feita .etapa__marca::before { display: none; }
+.etapa--espera { color: var(--veio-muted); }
+.etapa--espera .etapa__ok { opacity: 0; }
+.etapa--fazendo .etapa__marca::before { animation: sumir .01s linear var(--comeca) both; }
+.etapa--fazendo { animation: acender var(--veio-transicao) linear var(--comeca) both; }
+.etapa--fazendo .etapa__roda { animation: girar var(--veio-mov-ponto) linear infinite, a-vista var(--dura) linear var(--comeca); }
+.etapa--fazendo .etapa__ok { animation: aparecer var(--veio-transicao) linear calc(var(--comeca) + var(--dura)) both; }
+.etapa--fazendo.etapa--com-barra::after {
+  content: ""; position: absolute; left: 0; bottom: 0; height: 2px;
+  background: var(--veio-accent);
+  animation: encher var(--dura) linear var(--comeca) both;
+}
+@keyframes acender { from { color: var(--veio-muted); } }
+@keyframes girar { to { rotate: 360deg; } }
+@keyframes a-vista { from, to { opacity: 1; } }
+@keyframes encher { from { width: 0; } to { width: 100%; opacity: 0; } }
+
+/* ── as janelas que não são do PerpetualMiner, por cima da aba ──── */
+.do-prototipo {
+  justify-self: start;
+  padding: 1px 8px;
+  border: 1px dashed var(--veio-accent);
+  border-radius: var(--veio-raio-pilula);
+  color: var(--veio-accent-text);
+  font-size: var(--veio-tam-micro); font-weight: 700;
+}
+.sistema { position: absolute; inset: 0; z-index: 2; display: flex; padding: 10px 14px; pointer-events: none; }
+.sistema--esquerda { align-items: flex-start; justify-content: flex-start; }
+.sistema--direita { align-items: flex-start; justify-content: flex-end; }
+.sistema--meio { align-items: center; justify-content: center; background: rgba(0, 0, 0, .45); pointer-events: auto; }
+.sistema__janela {
+  display: grid; gap: 10px;
+  width: 340px; max-width: 100%;
+  padding: 14px 16px;
+  border: 1px solid var(--veio-border-strong);
+  border-radius: var(--veio-raio-card);
+  background: var(--veio-surface-2);
+  box-shadow: var(--veio-sombra);
+  pointer-events: auto;
+  animation: subir var(--veio-mov-porta) var(--veio-curva-saida) both;
+}
+.sistema__janela p { margin: 0; color: var(--veio-muted); line-height: 1.45; }
+.sistema__titulo { font-size: var(--veio-tam-card); line-height: 1.35; }
+.sistema__botoes { display: flex; justify-content: flex-end; gap: 8px; }
+.sistema__arquivo { display: flex; align-items: center; gap: 10px; }
+.sistema__arquivo span { flex: 1; min-width: 0; display: grid; }
+.sistema__arquivo small { color: var(--veio-muted); }
+.sistema__icone {
+  justify-self: center;
+  display: grid; justify-items: center; gap: 6px;
+  padding: 14px 20px;
+  border: 1px solid transparent;
+  border-radius: var(--veio-raio-card);
+  background: transparent;
+  color: var(--veio-text); font: inherit; font-weight: 700;
+  cursor: pointer;
+}
+.sistema__icone:hover, .sistema__icone:focus-visible { border-color: var(--veio-accent); background: var(--veio-accent-soft); }
+.sistema__icone .veio-marca { width: 72px; height: 72px; }
+.sistema__janela--disco p { text-align: center; }
+.sistema__lista { max-height: 132px; margin: 0; padding: 4px; overflow: auto; border: 1px solid var(--veio-border); border-radius: var(--veio-raio-icone); background: var(--veio-bg); list-style: none; }
+.sistema__lista li { padding: 4px 8px; border-radius: var(--veio-raio-checkbox); }
+.sistema__lista li[aria-selected] { background: var(--veio-accent-soft); font-weight: 700; }
+
+/* ── o quadro do protótipo ──────────────────────────────────────── */
+.proto-quadro {
+  max-width: 1112px; margin: 0 auto 12px; padding: 14px 16px;
+  border: 1px dashed var(--veio-border-strong);
+  border-radius: var(--veio-raio-card);
+  font-size: var(--veio-tam-apoio); line-height: 1.5;
+}
+.proto-quadro h2 { margin: 0 0 6px; font-size: var(--veio-tam-destaque); }
+.proto-quadro p { margin: 6px 0; color: var(--veio-muted); }
+.proto-quadro .quadro__resumo { color: var(--veio-text); font-size: var(--veio-tam-card); }
+.quadro__gestos { display: flex; flex-wrap: wrap; gap: 4px 22px; margin: 0; padding-left: 20px; font-weight: 600; }
+.quadro__rola { margin: 10px 0; overflow-x: auto; }
+.proto-quadro table { width: 100%; min-width: 860px; border-collapse: collapse; }
+.proto-quadro :is(th, td) { padding: 8px 10px; border-top: 1px solid var(--veio-border); text-align: left; vertical-align: top; }
+.proto-quadro thead th { border-top: 0; color: var(--veio-muted); font-size: var(--veio-tam-legenda); white-space: nowrap; }
+.proto-quadro tbody th { width: 17%; }
+.proto-quadro td { color: var(--veio-muted); }
+.proto-quadro .quadro__atual { background: var(--veio-accent-soft); color: var(--veio-text); }
+.quadro__quem { display: inline-block; padding: 1px 9px; border-radius: var(--veio-raio-pilula); background: var(--veio-success-soft); color: var(--veio-success); font-weight: 700; white-space: nowrap; }
+.quadro__linha--pessoa .quadro__quem { background: var(--veio-accent-soft); color: var(--veio-accent-text); }
+.quadro__linha--decisao .quadro__quem { background: var(--veio-danger-soft); color: var(--veio-danger); white-space: normal; }
