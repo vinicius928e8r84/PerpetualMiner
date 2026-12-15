@@ -86,5 +86,42 @@ class PhotoReadsAreCappedForTheWholeProcess(unittest.TestCase):
         self.assertLessEqual(state["peak"], google_images.PHOTO_READS_AT_ONCE)
 
 
+class SearchesGoInWaves(unittest.TestCase):
+    def search(self, queries, per_page, pages=None, limit=24):
+        real = RealFirst.__new__(RealFirst)
+        real.queries, real.collected, real.seen_urls, real.query_stats = queries, [], set(), []
+        real.pipeline = mock.Mock(real_total_candidate_limit=limit, real_candidate_limit=8, openverse_hosts={})
+        asked, lock = [], threading.Lock()
+
+        def search_candidates(query, limit=8, **hosts):
+            with lock:
+                asked.append(query)
+            time.sleep(0.05)
+            return [{"url": f"mock://{query}/{i}"} for i in range(per_page)]
+
+        start = time.monotonic()
+        with mock.patch.object(google_images, "search_candidates", search_candidates):
+            real._search()
+        return real, asked, time.monotonic() - start
+
+    def test_full_pages_ask_exactly_the_three_searches_the_sequential_order_asked_and_all_at_once(self):
+        real, asked, took = self.search([f"q{i}" for i in range(6)], per_page=8)
+        self.assertEqual((sorted(asked), len(real.collected), [s["query"] for s in real.query_stats]), (["q0", "q1", "q2"], 24, ["q0", "q1", "q2"]))
+        self.assertLess(took, 0.05 * 2.5)
+
+    def test_short_pages_ask_for_another_wave_in_the_order_of_the_queries_until_full_or_out_of_queries(self):
+        real, asked, _ = self.search([f"q{i}" for i in range(6)], per_page=2)
+        self.assertEqual((sorted(asked), len(real.collected)), ([f"q{i}" for i in range(6)], 12))
+        self.assertEqual([s["query"] for s in real.query_stats], [f"q{i}" for i in range(6)])
+
+    def test_the_same_photo_in_two_queries_is_collected_once(self):
+        real = RealFirst.__new__(RealFirst)
+        real.queries, real.collected, real.seen_urls, real.query_stats = ["a", "b"], [], set(), []
+        real.pipeline = mock.Mock(real_total_candidate_limit=24, real_candidate_limit=8, openverse_hosts={})
+        with mock.patch.object(google_images, "search_candidates", lambda query, limit=8, **hosts: [{"url": "mock://same"}]):
+            real._search()
+        self.assertEqual(([m["url"] for m in real.collected], [s["unique_candidates"] for s in real.query_stats]), (["mock://same"], [1, 0]))
+
+
 if __name__ == "__main__":
     unittest.main()

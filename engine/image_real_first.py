@@ -80,14 +80,24 @@ class RealFirst:
             return self._choose_among_downloads(Path(tmpdir))
 
     def _search(self) -> None:
-        for query in self.queries:
-            raw_candidates = google_images.search_candidates(
-                query, limit=self.pipeline.real_candidate_limit, **self.pipeline.openverse_hosts,
-            )
-            unique_for_query = self._collect(raw_candidates)
-            self.query_stats.append({"query": query, "raw_candidates": len(raw_candidates), "unique_candidates": unique_for_query})
-            if self._search_is_full():
-                break
+        pending = list(self.queries)
+        while pending and not self._search_is_full():
+            wave, pending = pending[:self._searches_still_needed()], pending[self._searches_still_needed():]
+            with ThreadPoolExecutor(max_workers=len(wave)) as pool:
+                found = list(pool.map(self._search_one, wave))
+            for query, raw_candidates in zip(wave, found):
+                if self._search_is_full():
+                    return
+                unique_for_query = self._collect(raw_candidates)
+                self.query_stats.append({"query": query, "raw_candidates": len(raw_candidates), "unique_candidates": unique_for_query})
+
+    def _searches_still_needed(self) -> int:
+        # Only as many at once as the sequential order would have made if every page came back full, so it never asks more than before.
+        missing = self.pipeline.real_total_candidate_limit - len(self.collected)
+        return max(1, -(-missing // max(1, self.pipeline.real_candidate_limit)))
+
+    def _search_one(self, query: str) -> list:
+        return google_images.search_candidates(query, limit=self.pipeline.real_candidate_limit, **self.pipeline.openverse_hosts)
 
     def _search_is_full(self) -> bool:
         return len(self.collected) >= self.pipeline.real_total_candidate_limit
