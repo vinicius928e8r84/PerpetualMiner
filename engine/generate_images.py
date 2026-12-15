@@ -72,8 +72,9 @@ def _download_legacy_dall_e_url(url: Optional[str], dest: Path) -> bool:
     return False
 
 
-def _generate(config: dict, prompt: str) -> dict:
-    return config["pela_chave"].imagem(config["openai"]["image_model"], prompt, config["openai"]["image_size"])
+def _generate(config: dict, stem: str, prompt: str) -> dict:
+    item, _ = config["pela_chave"].imagem(config["openai"]["image_model"], prompt, config["openai"]["image_size"])
+    return item
 
 
 def generate_one(config: dict, stem: str, prompt: str, dest: Optional[Path] = None) -> bool:
@@ -81,7 +82,7 @@ def generate_one(config: dict, stem: str, prompt: str, dest: Optional[Path] = No
         output_dir = Path(config["paths"]["output_dir"])
         output_dir.mkdir(exist_ok=True)
 
-        item = _generate(config, prompt)
+        item = _generate(config, stem, prompt)
         dest = dest or (output_dir / f"{stem}.png")
         return _save_from_response(item, dest)
     except Exception as exc:
@@ -113,7 +114,7 @@ def run(
         prompt = prompt.strip()
 
         try:
-            item = _generate(config, prompt)
+            item = _generate(config, stem, prompt)
             dest = output_dir / f"{stem}.png"
             ok   = _save_from_response(item, dest)
             log_lines.append(f"{stem}: {prompt}\n{dest.name if ok else 'SAVE_FAILED'}\n")

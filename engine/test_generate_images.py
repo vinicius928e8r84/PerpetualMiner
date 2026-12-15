@@ -55,7 +55,7 @@ class ImageModelFromConfigTests(unittest.TestCase):
         self.assertTrue(ok)
         self.assertEqual(guardada, PNG_BYTES)
         self.assertEqual(pedido["cabecalhos"]["Authorization"], "Bearer " + CHAVE)
-        self.assertEqual(pedido["corpo"], {"model": "some-other-model", "prompt": "a cat", "n": 1, "size": "1024x1024"})
+        self.assertEqual(pedido["corpo"], {"model": "some-other-model", "prompt": "a cat", "n": 1, "size": "1024x1024", "quality": "high"})
 
     def test_generate_one_can_write_where_the_caller_says(self):
         with tempfile.TemporaryDirectory() as tmp, ServidorDeMentira({"/v1/images/generations": _ok}) as openai:
