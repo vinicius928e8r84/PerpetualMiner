@@ -40,32 +40,41 @@ function notificar() {
   aviso.innerHTML=`<div class="linha"><small>Google Chrome · PerpetualMiner</small>${botao('Fechar','aviso.hidden=true')}</div>
     <strong>Sua semana está pronta</strong><p>49 cartões chegaram ao Anki.</p>${botao('Ver minha semana',"selo.hidden=true;abrir('Sua semana')",'primario')}`;
 }
-function desenhar() {
+function atualizarNavegacao() {
   document.documentElement.dataset.tema=B?'claro':'escuro';
   document.body.className=B?'memoria':'pulso';
   variante.textContent=B?'B · Lembrança':'A · Ritmo';
   menu.innerHTML=abas.map(nome=>botao(nome,`abrir('${nome}')`,'fantasma',nome===tela)).join('');
+}
+function desenhar() {
+  atualizarNavegacao();
   if(abas.indexOf(tela)>1) return retrospectiva();
   const p=perfis[idioma];
   const total=p.dias.reduce((s,n)=>s+n);
   const destaque=p.frase.replace(p.termo,`<mark>${p.termo}</mark>`);
   const saldo=`${total-p.anterior} a mais que na semana anterior`;
+  const tutor=pergunteAoTutor(p);
+  const fontes=`<div class="fontes"><div><small>Mais minerados</small><b>${p.serie} · ${idioma?8:18}</b>${p.canal} · ${idioma?5:12}</div><div><small>Seu ponto forte</small><b>${p.assunto}</b>${p.ilha} termos maduros</div></div>`;
+  const dados=`<div class="dados"><div><strong>${total}</strong> frases mineradas<small>${saldo}</small></div><div><strong>${p.anki}</strong> cartões no Anki<small>nesta semana</small></div><div><strong>${p.maduras}</strong> palavras maduras<small>hoje · +${p.novas} nesta semana</small></div></div>`;
+  raiz.innerHTML=`<div class="linha topo"><div><small>30 nov — 6 dez 2026</small><h1>${tela}</h1></div><div>${idiomas.map((nome,i)=>botao(nome,`idioma=${i};abrir('${tela}')`,'fantasma',i===idioma)).join('')}</div></div>
+    ${tela==='Frases'?'':B?VariantB(p,destaque,dados+fontes,tutor):VariantA(p,dados,fontes,tutor)}
+    ${listaDeFrases(destaque,p)}`;
+  paisagem(document.querySelector('.convite canvas'));
+}
+function listaDeFrases(destaque,p){
+  return `    <div class="linha lista"><h3>${tela==='Frases'?'Últimas frases':'Última frase'}</h3>${tela==='Frases'?botao('Ver minha semana',`abrir('Sua semana')`,'contorno'):botao('Recolher semana',`abrir('Frases')`)}</div>
+    <details><summary>${destaque} <small>${p.serie}</small></summary>${p.termo} · ${p.sentido}</details>
+    ${tela==='Frases'?`<details><summary>${idioma?'Это наш поезд.':'Move him to the ward.'} <small>${p.canal}</small></summary>${idioma?'поезд · trem':'ward · ala'}</details>`:''}`;
+}
+function pergunteAoTutor(p){
   const perguntas=[
     ['Onde travei?',p.erro], [p.duvida,p.resposta],
     ['O que amadureceu?',`Nesta semana, ${p.novas} palavras passaram a ter intervalo de pelo menos 21 dias no Anki. Uma delas foi ${p.termo} (${p.sentido}).`],
     ['Quanto gastei?',`Os envios de ${idiomas[idioma].toLowerCase()} da semana custaram US$ ${p.custo}.`],
     ['Quanto tempo assisti?','Não sei. Tenho as datas das frases, mas não a duração dos vídeos que você assistiu.']
   ];
-  const tutor=`<div class="tutor"><h3>Pergunte ao tutor</h3><div class="opcoes">${perguntas.map(([q],i)=>botao(q,`responder(${i})`,'contorno',i===pergunta)).join('')}</div>
+  return `<div class="tutor"><h3>Pergunte ao tutor</h3><div class="opcoes">${perguntas.map(([q],i)=>botao(q,`responder(${i})`,'contorno',i===pergunta)).join('')}</div>
     ${pergunta<0?'':`<div id="resposta" role="status"><b>${perguntas[pergunta][0]}</b><p>${perguntas[pergunta][1]}</p>${botao('Fechar resposta','responder(-1)')}</div>`}</div>`;
-  const fontes=`<div class="fontes"><div><small>Mais minerados</small><b>${p.serie} · ${idioma?8:18}</b>${p.canal} · ${idioma?5:12}</div><div><small>Seu ponto forte</small><b>${p.assunto}</b>${p.ilha} termos maduros</div></div>`;
-  const dados=`<div class="dados"><div><strong>${total}</strong> frases mineradas<small>${saldo}</small></div><div><strong>${p.anki}</strong> cartões no Anki<small>nesta semana</small></div><div><strong>${p.maduras}</strong> palavras maduras<small>hoje · +${p.novas} nesta semana</small></div></div>`;
-  raiz.innerHTML=`<div class="linha topo"><div><small>30 nov — 6 dez 2026</small><h1>${tela}</h1></div><div>${idiomas.map((nome,i)=>botao(nome,`idioma=${i};abrir('${tela}')`,'fantasma',i===idioma)).join('')}</div></div>
-    ${tela==='Frases'?'':B?VariantB(p,destaque,dados,fontes,tutor):VariantA(p,dados,fontes,tutor)}
-    <div class="linha lista"><h3>${tela==='Frases'?'Últimas frases':'Última frase'}</h3>${tela==='Frases'?botao('Ver minha semana',`abrir('Sua semana')`,'contorno'):botao('Recolher semana',`abrir('Frases')`)}</div>
-    <details><summary>${destaque} <small>${p.serie}</small></summary>${p.termo} · ${p.sentido}</details>
-    ${tela==='Frases'?`<details><summary>${idioma?'Это наш поезд.':'Move him to the ward.'} <small>${p.canal}</small></summary>${idioma?'поезд · trem':'ward · ala'}</details>`:''}`;
-  paisagem(document.querySelector('.convite canvas'));
 }
 function responder(i){pergunta=pergunta===i?-1:i;desenhar();document.querySelector('#resposta')?.scrollIntoView({block:'nearest'});}
 function convite(){return `<div class="convite"><canvas width="900" height="600"></canvas><div><small>2026</small><h2>Seu ano minerado</h2>${botao('Ver meu ano →',`abrir('${ano}')`,'primario')}</div></div>`;}
@@ -75,9 +84,9 @@ function VariantA(p,dados,fontes,tutor){
     ${dia<0?'':`<p>${['Segunda','Terça','Quarta','Quinta','Sexta','Sábado','Domingo'][dia]}, ${dia?dia+' de dezembro':'30 de novembro'} · ${p.dias[dia]} frases em ${idiomas[idioma].toLowerCase()}</p>`}
     ${fontes}<p class="dica">${p.dica}</p>${tutor}</article>${convite()}</section>`;
 }
-function VariantB(p,destaque,dados,fontes,tutor){
+function VariantB(p,destaque,estatisticas,tutor){
   return `<article class="folha"><div><small>Uma das ${p.novas} palavras que amadureceram</small><h2>${verso?p.sentido:destaque}</h2>
-    ${botao(verso?'Voltar à frase':'Ver significado',`verso=!verso;desenhar()`,'contorno')}<p class="dica">${p.dica}</p>${tutor}</div><div>${dados}${fontes}</div></article>${convite()}`;
+    ${botao(verso?'Voltar à frase':'Ver significado',`verso=!verso;desenhar()`,'contorno')}<p class="dica">${p.dica}</p>${tutor}</div><div>${estatisticas}</div></article>${convite()}`;
 }
 window.onkeydown=e=>{
   if(e.target.matches('input,textarea,select,[contenteditable]'))return;
