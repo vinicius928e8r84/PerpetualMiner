@@ -2,6 +2,7 @@
 
 const { test, expect } = require('../fixtures');
 const { estadoFinal } = require('../estado-final');
+const { abrirOQuiz } = require('../apoio-do-quiz');
 
 const CHAVE = 'ankiBridgePresets';
 const PREVIA = '/anki/card-preview';
@@ -266,5 +267,39 @@ test.describe('num navegador nunca pareado', () => {
 
     await expect(previaUnica(page)).toContainText('A prévia aparece com a Conexão com o Anki ligada.');
     await expect(previaUnica(page)).not.toContainText('Não deu para montar a prévia');
+  });
+});
+
+test.describe('numa tela de 1366×768 a página não rola', () => {
+  const rolagem = page => page.evaluate(() => ({ pagina: document.documentElement.scrollHeight, janela: window.innerHeight }));
+  const NIVEIS = nivelDoRusso => ({ [CHAVE]: { en: { nivel: 'intermediario', versao: 1 }, ru: { nivel: nivelDoRusso, versao: 1 } } });
+
+  test.beforeEach(async ({ page }) => {
+    await page.setViewportSize({ width: 1366, height: 768 });
+  });
+
+  for (const nivelDoRusso of ['iniciante', 'intermediario']) {
+    test(`o passo do nível, com os dois idiomas ligados e o inglês no Intermediário (o texto mais comprido), cabe na janela (russo: ${nivelDoRusso})`, async ({ page, extensao }) => {
+      await abrirONivel(page, extensao, { automatica: OS_DOIS, gravado: NIVEIS(nivelDoRusso) });
+      await expect(estilo(page, 'Inglês')).toBeVisible();
+      await expect(estilo(page, 'Russo')).toBeVisible();
+      await expect(grupo(page, 'Inglês')).toContainText('Com legenda, entendo 30% ou mais');
+
+      const { pagina, janela } = await rolagem(page);
+      expect(pagina).toBeLessThanOrEqual(janela);
+    });
+  }
+
+  // Exceção de teste: sem-estado-guardado
+  test('o passo do primeiro Envio cabe na janela mesmo depois de abrir o quiz no passo do nível, sem recarregar', async ({ page, extensao, relogioParado }) => {
+    await abrirOQuiz(page, extensao, relogioParado);
+    await expect(card(page).locator('.bv-niveis--com-quiz')).toHaveCount(1);
+
+    await itemDaLista(page, 'Enviar o primeiro cartão').click();
+    await expect(card(page).getByRole('heading', { level: 2 })).toHaveText('Enviar o primeiro cartão');
+    await expect(card(page).locator('.bv-envio')).toBeVisible();
+
+    const { pagina, janela } = await rolagem(page);
+    expect(pagina).toBeLessThanOrEqual(janela);
   });
 });

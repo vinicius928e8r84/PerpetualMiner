@@ -14,12 +14,18 @@
 }
 
 @media (max-height: 820px) {
-  .bv:is([data-tela="nivel"], [data-tela="envio"]):not(:has(.bv-niveis--com-quiz)) {
+  .bv[data-tela="envio"],
+  .bv[data-tela="nivel"]:not(:has(.bv-niveis--com-quiz)) {
     padding-bottom: 16px;
   }
 
-  .bv:is([data-tela="nivel"], [data-tela="envio"]):not(:has(.bv-niveis--com-quiz)) .bv-topo {
+  .bv[data-tela="envio"] .bv-topo,
+  .bv[data-tela="nivel"]:not(:has(.bv-niveis--com-quiz)) .bv-topo {
     margin-bottom: 20px;
+  }
+
+  .bv[data-tela="nivel"]:not(:has(.bv-niveis--com-quiz)) :is(.bv-niveis__blocos, .bv-nivel, .bv-nivel__corpo) {
+    gap: 8px;
   }
 }
 
