@@ -9,6 +9,7 @@ Repetição 0 = as fotos na ordem em que a busca devolveu (como o produto). Repe
 (sorteada com semente fixa por Cartão e repetição): mede o quanto a escolha muda só porque a ordem mudou.
 """
 import argparse
+from itertools import zip_longest
 import json
 import os
 import sys
@@ -20,10 +21,14 @@ sys.path.insert(0, PASTA)
 import nucleo  # noqa: E402
 
 EXECUCOES = os.path.join(PASTA, "execucoes.jsonl")
+SEM_JUIZ = "sem-juiz"  # fica com a primeira foto da busca, sem chamar modelo nenhum: a solução de custo zero
 CONFIG = nucleo.ler_json("candidatos.json")
 _SISTEMA_DE_HOJE = nucleo.image_judge._SYSTEM
 _ATE_O_FORMATO = _SISTEMA_DE_HOJE[:_SISTEMA_DE_HOJE.index("Return strict JSON")]
 GRAUS = ["otima", "boa", "fraca", "inutil"]
+# O teto de tokens de saída, como o produto poria: a resposta em texto livre cabe em 2.500 e a estruturada em 400.
+# Modelo que não deixa desligar o raciocínio ganha a folga de 'max_tokens_a_mais' (candidatos.json), porque raciocínio conta aqui.
+MAX_TOKENS = {"texto": 2500, "schema_min": 400, "schema_graus": 400}
 GRAUS_SERVEM = ("otima", "boa")
 _FIM_SCHEMA_MIN = """Answer with strict JSON: {"escolha": "<index of the best candidate>"}.
 Write "nenhuma" instead of an index only when, by the rules above, every candidate would score below 55
@@ -68,7 +73,7 @@ def corpo_do_pedido(juiz, formato, cartao, fotos, mostradas):
     corpo = dict(juiz["extra"], model=juiz["modelo"], provider={"data_collection": "deny", "require_parameters": formato != "texto"},
                  messages=[{"role": "system", "content": sistema(formato)}, {"role": "user", "content": conteudo}])
     corpo["response_format"] = {"type": "json_object"} if formato == "texto" else schema(formato, len(mostradas))
-    corpo["max_tokens"] = 3000 if formato == "texto" else 400
+    corpo["max_tokens"] = MAX_TOKENS[formato] + juiz.get("max_tokens_a_mais", 0)
     return corpo
 
 
@@ -118,8 +123,13 @@ def chave_da_execucao(juiz, formato, fonte, quantas, rep, cartao):
     return "%s|%s|%s|%d|%d|%s" % (juiz, formato, fonte, quantas, rep, cartao["id"])
 
 
+def recusa_do_provedor(erro):
+    """Erro que se repete igual a cada tentativa: o provedor recusou o conteúdo (não é limite por minuto nem queda)."""
+    return erro.startswith("HTTP 400") and "image" in erro or "content policy" in erro
+
+
 def julgar(rodada, nome, formato, fonte, quantas, rep, cartao):
-    juiz, k = CONFIG["modelos"][nome], chave_da_execucao(nome, formato, fonte, quantas, rep, cartao)
+    juiz, k = CONFIG["modelos"].get(nome, {}), chave_da_execucao(nome, formato, fonte, quantas, rep, cartao)
     if k in rodada.feitos:
         return
     fotos = nucleo.candidatas(cartao, fonte, quantas)
@@ -127,12 +137,21 @@ def julgar(rodada, nome, formato, fonte, quantas, rep, cartao):
     if not fotos:
         return rodada.gravar(dict(base, sem_candidata=True, escolha=None, serve=False, nota=None, usd=0.0, valido=True))
     mostradas = ordem_das_fotos(cartao, fonte, quantas, rep)
+    if nome == SEM_JUIZ:
+        return rodada.gravar(dict(base, usd=0.0, tokens={"entrada": 0, "saida": 0, "raciocinio": 0, "cache": 0}, seg=0.0, nova=False,
+                                  mostradas=mostradas, valido=True, escolha=mostradas[0], serve=True, nota=None))
     corpo = corpo_do_pedido(juiz, formato, cartao, fotos, mostradas)
-    resposta = nucleo.pedir(rodada.livro, rodada.chave, "juiz " + k, k, corpo)
+    resposta = nucleo.pedir(rodada.livro, rodada.chave, "juiz " + k, nucleo.descritor(k, corpo), corpo)
+    if resposta["erro"] and recusa_do_provedor(resposta["erro"]):
+        # o mesmo pedido sempre falha (o provedor recusa a foto): no produto o Cartão ficaria sem juiz; conta como inválida
+        return rodada.gravar(dict(base, usd=0.0, tokens={"entrada": 0, "saida": 0, "raciocinio": 0, "cache": 0}, seg=resposta["seg"],
+                                  nova=True, mostradas=mostradas, valido=False, escolha=None, serve=False, nota=None,
+                                  erro="recusado pelo provedor: " + resposta["erro"][:300]))
+    if resposta["erro"]:
+        print("  sem resposta (fica para a próxima rodada): %s: %s" % (k, resposta["erro"][:160]), file=sys.stderr)
+        return
     registro = dict(base, usd=resposta["usd"], tokens=resposta["tokens"], seg=resposta["seg"], nova=resposta["nova"], mostradas=mostradas)
     try:
-        if resposta["erro"]:
-            raise ValueError(resposta["erro"])
         indice, serve, nota = entender(formato, resposta["texto"], len(mostradas))
         registro.update(valido=True, escolha=None if indice is None else mostradas[indice], serve=serve, nota=nota)
     except (ValueError, KeyError, TypeError, json.JSONDecodeError) as erro:
@@ -141,20 +160,25 @@ def julgar(rodada, nome, formato, fonte, quantas, rep, cartao):
 
 
 def tarefas(args, todos):
+    """Intercaladas por juiz: um modelo com limite por minuto não segura a fila dos outros."""
     nomes = [n for n, j in CONFIG["modelos"].items() if not j.get("so_ensaio")] if args.juizes == "TODOS" else args.juizes.split(",")
+    por_juiz = []
     for nome in nomes:
-        for formato in args.formatos.split(","):
-            for quantas in [int(x) for x in args.fotos.split(",")]:
-                for rep in [int(x) for x in args.reps.split(",")]:
-                    for cartao in todos:
-                        yield nome, formato, args.fonte, quantas, rep, cartao
+        por_juiz.append([(nome, formato, fonte, quantas, rep, cartao)
+                         for formato in args.formatos.split(",")
+                         for fonte in args.fonte.split(",")
+                         for quantas in [int(x) for x in args.fotos.split(",")]
+                         for rep in [int(x) for x in args.reps.split(",")]
+                         for cartao in todos])
+    for grupo in zip_longest(*por_juiz):
+        yield from (t for t in grupo if t)
 
 
 def _argumentos():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--juizes", default="TODOS", help="nomes de candidatos.json separados por vírgula, ou TODOS")
     ap.add_argument("--formatos", default="texto,schema_min,schema_graus")
-    ap.add_argument("--fonte", default="openverse_hoje")
+    ap.add_argument("--fonte", default="openverse_hoje", help="uma ou mais, separadas por vírgula")
     ap.add_argument("--fotos", default="24")
     ap.add_argument("--reps", default="0")
     ap.add_argument("--so", default="", help="ids de Cartões separados por vírgula")
@@ -168,8 +192,8 @@ def _argumentos():
 def main():
     args = _argumentos()
     if args.ensaio:
-        args.juizes, args.so, args.gastar = "gemma-4-26b-gratis", "en-01,ru-01", True
-        args.formatos = "texto"
+        args.juizes, args.so, args.gastar = "gemma-4-26b-gratis,gemma-4-31b-gratis,muse-ember-gratis", "en-01,ru-01", True
+        args.formatos, args.paralelo = "texto,schema_min,schema_graus", 1
     todos = [c for c in nucleo.cartoes() if not args.so or c["id"] in args.so.split(",")]
     lista = list(tarefas(args, todos))
     feitos = _feitos()
@@ -187,6 +211,8 @@ def main():
             julgar(rodada, *t)
         except nucleo.TetoAtingido as erro:
             parou.append(str(erro))
+        except Exception as erro:  # noqa: BLE001 - um pedido que quebra não derruba a rodada; fica para a próxima
+            print("  falhou %s: %s" % (t[0], repr(erro)[:160]), file=sys.stderr)
 
     with ThreadPoolExecutor(args.paralelo) as pool:
         list(pool.map(um, novas))

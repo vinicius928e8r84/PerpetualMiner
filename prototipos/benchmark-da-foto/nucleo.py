@@ -4,6 +4,7 @@ Só a biblioteca padrão. A chave é lida do arquivo das chaves e nunca é impre
 """
 import base64
 import hashlib
+import http.client
 import json
 import os
 import random
@@ -24,9 +25,11 @@ ARQUIVO_DAS_CHAVES = os.path.expanduser("~/.config/benchmarks-pm.env")
 CACHE = os.path.join(PASTA, "cache", "pago")
 LIVRO = os.path.join(PASTA, "gastos.jsonl")
 TETO_PADRAO_USD = 4.0
+TENTATIVAS = 4
 NOTA_MINIMA = antigo.NOTA_MINIMA
 USD_DA_IMAGEM_GERADA = antigo.USD_DA_IMAGEM_GERADA
-FALHAS = (urllib.error.URLError, TimeoutError, ValueError, OSError, KeyError, IndexError, json.JSONDecodeError)
+FALHAS = (urllib.error.URLError, http.client.HTTPException, TimeoutError, ValueError, OSError, KeyError, IndexError,
+          json.JSONDecodeError)
 
 
 class TetoAtingido(Exception):
@@ -74,13 +77,24 @@ class Livro:
 
 # ---------------------------------------------------------------- as fotos
 
-def cartoes():
-    """Os 60 Cartões, só com as candidatas que baixaram (as que nem a miniatura nem a original servem saem para todos)."""
+def cartoes(com_reserva=False):
+    """Os 50 Cartões medidos do conjunto congelado v2 (os 10 de reserva, medir: false, só com com_reserva=True), só com
+    as candidatas que baixaram (as que nem a miniatura nem a original servem saem para todos).
+
+    O Termo e a Frase vêm de frases.json (v2, de research/custo-medido); as buscas de resultados.json não dependem do
+    Termo (a consulta é a de conceitos.json), então só o que o juiz lê muda."""
     dados = ler_json("resultados.json")
+    conjunto = {f["id"]: f for f in ler_json("frases.json")["frases"]}
+    lista = []
     for cartao in dados["cartoes"]:
+        if not (com_reserva or conjunto[cartao["id"]].get("medir", True)):
+            continue
+        for campo in ("idioma", "classe", "termo", "frase"):
+            cartao[campo] = conjunto[cartao["id"]][campo]
         for bloco in cartao["fontes"].values():
             bloco["candidatas"] = [c for c in bloco["candidatas"] if antigo.foto_guardada(c, "miniatura")]
-    return dados["cartoes"]
+        lista.append(cartao)
+    return lista
 
 
 def candidatas(cartao, fonte, quantas):
@@ -114,6 +128,7 @@ def _so_o_json(texto):
 
 
 def _enviar(corpo, chave):
+    corpo = dict(corpo, usage={"include": True})
     pedido = urllib.request.Request(URL, data=json.dumps(corpo).encode("utf-8"), headers={
         "Content-Type": "application/json", "Authorization": "Bearer " + chave, "X-Title": "PerpetualMiner benchmark #1043"})
     inicio = time.time()
@@ -129,6 +144,11 @@ def _enviar(corpo, chave):
     return dados
 
 
+def descritor(nome, corpo):
+    """A chave do cache: o nome da execução e o pedido inteiro, para que mudar a pergunta nunca reuse a resposta velha."""
+    return nome + "|" + hashlib.sha1(json.dumps(corpo, sort_keys=True).encode("utf-8")).hexdigest()
+
+
 def pedir(livro, chave, etiqueta, descritor, corpo):
     """Uma chamada paga, com cache pelo descritor. Devolve (texto, usd, tokens, segundos, nova, erro_do_provedor)."""
     arquivo = os.path.join(CACHE, hashlib.sha1(descritor.encode()).hexdigest() + ".json")
@@ -137,10 +157,10 @@ def pedir(livro, chave, etiqueta, descritor, corpo):
     else:
         livro.antes()
         dados = None
-        for tentativa in range(3):
+        for tentativa in range(TENTATIVAS):
             try:
                 dados = _enviar(corpo, chave)
-                if dados.get("choices") or tentativa == 2:
+                if dados.get("choices") or tentativa == TENTATIVAS - 1:
                     break
             except ValueError as erro:
                 dados = {"_erro": str(erro)[:300]}
@@ -148,7 +168,8 @@ def pedir(livro, chave, etiqueta, descritor, corpo):
                     break
             except FALHAS as erro:
                 dados = {"_erro": str(erro)[:300]}
-            time.sleep(4 * (tentativa + 1))
+            if tentativa < TENTATIVAS - 1:
+                time.sleep(5 * (tentativa + 1))
         nova = True
         uso = dados.get("usage") or {}
         usd = uso.get("cost") or 0.0
@@ -162,6 +183,7 @@ def pedir(livro, chave, etiqueta, descritor, corpo):
     if dados.get("choices"):
         texto = _so_o_json(dados["choices"][0]["message"].get("content") or "")
     tokens = {"entrada": uso.get("prompt_tokens", 0), "saida": uso.get("completion_tokens", 0),
-              "raciocinio": (uso.get("completion_tokens_details") or {}).get("reasoning_tokens", 0)}
+              "raciocinio": (uso.get("completion_tokens_details") or {}).get("reasoning_tokens", 0),
+              "cache": (uso.get("prompt_tokens_details") or {}).get("cached_tokens", 0) or 0}
     erro = None if dados.get("choices") else (dados.get("_erro") or json.dumps(dados.get("error") or dados)[:300])
     return {"texto": texto, "usd": uso.get("cost") or 0.0, "tokens": tokens, "seg": dados.get("_segundos"), "nova": nova, "erro": erro}
