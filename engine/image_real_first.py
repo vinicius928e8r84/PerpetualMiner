@@ -1,4 +1,5 @@
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Optional
@@ -11,6 +12,8 @@ else:
     import google_images
     import image_judge
     from image_queries import _card_phrase_and_context_from_text
+
+PHOTOS_AT_ONCE = 6
 
 
 @dataclass(frozen=True)
@@ -119,12 +122,10 @@ class RealFirst:
         return self._the_best_photo_is_weak(tmpdir / "generated.png")
 
     def _download(self, tmpdir: Path) -> list:
-        downloaded = []
-        for idx, meta in enumerate(self.collected):
-            tmp_path = tmpdir / f"real_{idx}.png"
-            if google_images.download_candidate(meta, tmp_path):
-                downloaded.append({"path": str(tmp_path), "meta": {**meta, "kind": "real"}})
-        return downloaded
+        paths = [tmpdir / f"real_{idx}.png" for idx in range(len(self.collected))]
+        with ThreadPoolExecutor(max_workers=PHOTOS_AT_ONCE) as pool:
+            got = list(pool.map(google_images.download_candidate, self.collected, paths))
+        return [{"path": str(path), "meta": {**meta, "kind": "real"}} for meta, path, ok in zip(self.collected, paths, got) if ok]
 
     def _ask_the_judge(self, candidates: list, mode: str) -> dict:
         card = image_judge.CardForTheJudge(self.keyword, self.phrase, self.context, self.card_text)
