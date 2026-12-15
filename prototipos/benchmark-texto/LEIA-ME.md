@@ -1,0 +1,85 @@
+# Protótipo #1045: benchmark do texto do Cartão
+
+Protótipo descartável do mapa #1035. Fica só na branch `prototype/benchmark-texto`, nunca na main.
+
+**Nenhuma API paga foi chamada e nenhuma conta foi criada.** O `dados.js` desta branch é **simulado**: os Cartões são moldes sem tradução, e os votos do juiz forte e as recusas da validação foram sorteados. De verdade, só os tokens da instrução e da mensagem, os preços do catálogo do OpenRouter e a validação do motor. A página avisa isso numa faixa no topo.
+
+## Abrir
+
+Abra `pagina.html` no navegador (ela lê `dados.js`, que já está na branch). Três abas:
+
+- **Julgar às cegas**: os pares da régua (#1041). Um lado é o Cartão de hoje, o outro é o do finalista mais barato; a ordem é sorteada e não há rótulo. Três botões (esquerdo melhor, iguais, direito melhor) e a caixa de erro grave em cada lado. São 10 pares por Idioma mais os pares de controle (o de hoje contra ele mesmo), misturados. Os votos ficam no navegador; no fim a página diz se o finalista passou em cada Idioma, mostra onde o dono e o juiz forte discordaram e baixa os votos em JSON. Se o finalista não passa, um botão traz os pares do seguinte.
+- **Custo e validação**: por Idioma, cada modelo com a instrução de hoje e com a enxuta: conta de tabela sem e com cache, custo medido, quantas vezes a validação do motor recusou, Frases sem Cartão, placar do juiz forte.
+- **Todos os Cartões**: cada Frase com o Cartão de todos os modelos, lado a lado e sem rótulo, com o botão de revelar.
+
+## Rodar de novo (simulado, US$ 0)
+
+```
+uv venv /tmp/bench && uv pip install --python /tmp/bench/bin/python tiktoken
+/tmp/bench/bin/python prototipos/benchmark-texto/benchmark.py
+```
+
+Sem o `tiktoken` o roteiro roda, mas estima os tokens por caracteres e avisa.
+
+## Ligar os modelos (o que depende do dono)
+
+Tudo vai pelo OpenRouter, com uma chave só (#1042). Quem põe a chave é o dono, direto no arquivo `~/.config/benchmarks-pm.env`:
+
+```
+OPENROUTER_API_KEY=...
+TETO_USD=30
+```
+
+Depois, em dois passos:
+
+```
+/tmp/bench/bin/python prototipos/benchmark-texto/benchmark.py --ligar --frases 2 --teto-usd 1
+/tmp/bench/bin/python prototipos/benchmark-texto/benchmark.py --ligar
+```
+
+O primeiro passo custa centavos e mostra se algum id ou parâmetro do catálogo está errado antes da rodada inteira. As respostas ficam guardadas em `cache/`, então o segundo passo não paga de novo o que o primeiro já pagou, e uma rodada interrompida continua de onde parou.
+
+A rodada inteira está prevista em **US$ 6,30** (Cartões US$ 0,99, juiz forte US$ 5,31 em 1.020 pares), a preço de tabela e sem contar o cache.
+
+O que protege o teto:
+
+- Sem `--ligar`, nada é chamado. Com `--ligar` e sem chave ou sem `TETO_USD`, o roteiro sai com a mensagem do que falta.
+- `--teto-usd` é o teto de uma execução (US$ 10 se não for dito). Ele nunca passa do que sobra de `TETO_USD` depois de descontar o que a chave já gastou no OpenRouter, porque o teto da #1042 é um só para os três benchmarks.
+- A execução para em 90% do teto e grava a página com o que tem, marcada como interrompida.
+- Chave, crédito ou orçamento recusado pelo OpenRouter para tudo. Um modelo que falha três vezes sai da rodada, e a página diz qual foi e por quê.
+- Todo pedido vai com `data_collection: deny`. A chave não é escrita em arquivo nenhum.
+
+## O que cada arquivo é
+
+| Arquivo | O que é |
+|---|---|
+| `benchmark.py` | A entrada: lê os argumentos, liga ou simula, grava `dados.js` e imprime o resumo. |
+| `bancada.py` | Junta as Frases, as instruções e o motor. O pedido e a validação são as funções do próprio motor (`engine/parser.py`, `engine/generate_cards.py`), sem cópia. |
+| `rodada.py` | Escreve os Cartões: cada Frase em cada modelo com cada instrução, com a repetição que o motor faz quando a validação recusa. Guarda o teto. |
+| `juiz.py` | O juiz forte: compara cada Cartão com o de hoje, às cegas e em lado sorteado, e fecha o placar por Idioma. |
+| `custo.py` | A conta de tabela, com e sem cache, e a previsão de gasto da rodada. |
+| `rede.py` | A chamada ao OpenRouter, a leitura da chave e do teto, e a guarda das respostas. |
+| `simulado.py` | Os moldes e os sorteios da rodada simulada. |
+| `resumo.py` | Monta o que a página lê: tabela, finalistas e os pares do dono. |
+| `modelos.json` | Os candidatos, o juiz forte, os preços do catálogo do OpenRouter e o câmbio. |
+| `frases.json` | O conjunto fixo da #1036, cópia idêntica e congelada: 60 Frases inventadas, 36 em inglês e 24 em russo. |
+| `instrucoes/` | As instruções enxutas (inglês e russo, iniciante) e a rubrica do juiz forte. |
+| `pagina.html`, `pagina.css`, `pagina-*.js` | A página. |
+| `dados.js` | Gerado pelo roteiro. Não edite. |
+
+## Escolhas que o dono pode trocar
+
+- **Juiz forte: `x-ai/grok-4.7`.** Escolha provisória do chief, a mesma nos três benchmarks. A régua pede um modelo de outra família que os candidatos; a alternativa é o melhor Mistral (`mistralai/mistral-large-4-0`). Trocar é o campo `juiz_forte` de `modelos.json`.
+- **Só o Nível iniciante: desvio da #1041.** A régua pede os três Níveis misturados, mas o conjunto fixo da #1036 não tem Nível por Frase e os outros perfis não têm instrução enxuta. Os três Níveis ficam para quando o conjunto ganhar Nível por Frase. É ponto aberto para a spec.
+- **Raciocínio desligado nos candidatos.** É como o Cartão sairia na tela. No juiz forte ele não desliga e fica no mínimo.
+
+## Um ajuste no harness, não no conjunto
+
+Doze Termos em inglês do conjunto fixo vêm com "to" (`to give up`). Em nove deles o "to" não está na Frase, e a validação do motor recusaria qualquer Cartão certo. O harness manda esses Termos sem o "to" e guarda o que mandou em `termo_enviado`; o `frases.json` não foi tocado.
+
+## O que ainda não se sabe
+
+- Nenhum id de `modelos.json` foi chamado. Vieram do catálogo público do OpenRouter; o `z-ai/glm-4.7-flashx` da pesquisa não existe lá, entrou o `z-ai/glm-4.7-flash`.
+- O cache do `qwen3.7-flash` no OpenRouter não foi conferido: a documentação pede a marca `cache_control` para o Qwen, mas não cita este modelo. A coluna "Lido do cache" da rodada de verdade responde.
+- A instrução enxuta em russo tem 599 tokens e fica abaixo do mínimo do cache em todos os modelos, menos no Haiku 5.5.
+- O Flex da BytePlus e o fora-do-pico da DeepSeek ficam de fora (#1042): é o mesmo modelo, muda só o preço.
