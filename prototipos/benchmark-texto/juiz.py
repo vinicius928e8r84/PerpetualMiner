@@ -180,9 +180,10 @@ def par_do_juiz(config, frase, tirada, textos_do_par):
 
 def pares_de_controle(bancada, aceitos, escritos):
     base, tirada = mesa.chave_da_base(bancada), mesa.TIRADA_DO_CONTROLE
+    ordem = mesa.ordem_da_amostra(bancada)
     return [
         par_do_juiz(mesa.CONTROLE, frase, tirada, (aceitos.get((base, frase["id"], tirada)), aceitos.get((base, frase["id"], 1))))
-        for frase in bancada["frases"]
+        for frase in sorted(bancada["frases"], key=lambda frase: (ordem[frase["id"]], frase["id"]))
         if (base, frase["id"], tirada) in escritos and mesa.controle_no_escopo(bancada, frase)
     ]
 
@@ -192,7 +193,9 @@ def pares_do_juiz(bancada, cartoes):
     base = mesa.chave_da_base(bancada)
     escritos = {(cartao["config"], cartao["frase"], cartao["tirada"]) for cartao in cartoes}
     frase_de = {frase["id"]: frase for frase in bancada["frases"]}
-    candidatos = sorted((config, frase, tirada) for config, frase, tirada in escritos if config != base and mesa.no_escopo(bancada, config, frase_de[frase]))
+    ordem = mesa.ordem_da_amostra(bancada)
+    no_escopo = [(config, frase, tirada) for config, frase, tirada in escritos if config != base and mesa.no_escopo(bancada, config, frase_de[frase])]
+    candidatos = sorted(no_escopo, key=lambda alvo: (ordem[alvo[1]], alvo))
     pares = [par_do_juiz(config, frase_de[frase], tirada, (aceitos.get((config, frase, tirada)), aceitos.get((base, frase, tirada)))) for config, frase, tirada in candidatos]
     return pares + pares_de_controle(bancada, aceitos, escritos)
 
@@ -200,6 +203,25 @@ def pares_do_juiz(bancada, cartoes):
 def julgar(rodada, cartoes, avisar):
     grupos = passos.em_grupos(pares_do_juiz(rodada.bancada, cartoes), lambda par: (par["config"], par["tirada"]))
     return passos.fazer_em_paralelo(rodada, grupos, julgar_um, avisar)
+
+
+def julgado_nos_dois_lados(visto):
+    return len(visto.get("lados") or []) == 2 and not visto.get("um_lado_so")
+
+
+def lado_da_tela_repetido(um, outro):
+    return um["voto"] if um["voto"] == outro["voto"] and um["voto"] in LADOS else None
+
+
+def firmeza_dos_lados(vereditos):
+    dos_dois = [visto["lados"] for visto in vereditos if julgado_nos_dois_lados(visto)]
+    repetidos = [lado_da_tela_repetido(um, outro) for um, outro in dos_dois]
+    return {
+        "pares": len(dos_dois),
+        "mesmo_resultado": len([um for um, outro in dos_dois if um["resultado"] == outro["resultado"]]),
+        "votou_no_mesmo_lado": len(dos_dois) - repetidos.count(None),
+        "no_esquerdo": repetidos.count("esquerdo"),
+    }
 
 
 def placar_vazio():

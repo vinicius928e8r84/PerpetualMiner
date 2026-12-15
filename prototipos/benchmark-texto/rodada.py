@@ -138,9 +138,14 @@ def cartao_sem_resposta(alvo, recado):
     return {**cartao_pronto(alvo, [vazia]), "pedidos": 0, "falha": "erro_da_rede", "recusada_na_primeira": False, "erro": recado}
 
 
+def cartao_ja_escrito(rodada, alvo):
+    chave = (mesa.chave_da_configuracao(alvo["modelo"], alvo["instrucao"]), alvo["frase"]["id"], alvo["tirada"])
+    return rodada.bancada["guardados"]["cartoes"].get(chave)
+
+
 def escrever_um(rodada, alvo):
     try:
-        return cartao_pronto(alvo, chamadas_do_cartao(rodada, alvo))
+        return cartao_ja_escrito(rodada, alvo) or cartao_pronto(alvo, chamadas_do_cartao(rodada, alvo))
     except rede.ErroDaRede as erro:
         return cartao_sem_resposta(alvo, str(erro))
 
@@ -159,7 +164,8 @@ def alvos_da_primeira_tirada(bancada):
 
 def alvos_do_controle(bancada):
     base = mesa.modelo_base(bancada)
-    no_controle = [frase for frase in bancada["frases"] if mesa.controle_no_escopo(bancada, frase)]
+    do_dono = mesa.frases_do_controle(bancada)
+    no_controle = [frase for frase in bancada["frases"] if mesa.controle_no_escopo(bancada, frase) or frase["id"] in do_dono]
     return [alvo(base, mesa.BASE[1], frase, tirada) for frase in no_controle for tirada in range(2, mesa.tiradas_da_base(bancada, frase["idioma"]) + 1)]
 
 

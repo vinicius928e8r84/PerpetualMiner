@@ -3,6 +3,7 @@ import json
 
 import bancada as mesa
 import custo
+import juiz
 
 FINALISTAS_COM_PARES = 3
 A_REPETIR_DO_IDIOMA = 3
@@ -34,6 +35,18 @@ def medido(cartoes):
     }
 
 
+def medido_antes(bancada, chave, idioma, cartoes):
+    anterior = (bancada["guardados"]["medido"].get(chave) or {}).get(idioma)
+    return anterior if anterior and anterior["cartoes"] == len(cartoes) else None
+
+
+def medido_no_idioma(bancada, cartoes, chave, idioma):
+    daqui = cartoes_de(cartoes, chave, idioma)
+    if daqui and all(cartao.get("da_rodada_anterior") for cartao in daqui):
+        return medido_antes(bancada, chave, idioma, daqui)
+    return medido(daqui)
+
+
 def linha_da_configuracao(bancada, config, medicoes):
     modelo, nome = config
     chave = mesa.chave_da_configuracao(modelo, nome)
@@ -46,7 +59,7 @@ def linha_da_configuracao(bancada, config, medicoes):
         "substituto": bool(modelo.get("substituto")),
         "nota": modelo["nota"],
         "projecao": custo.projecoes(bancada, medicoes["tokens"], config),
-        "medido": {idioma: medido(cartoes_de(medicoes["cartoes"], chave, idioma)) for idioma in mesa.IDIOMAS},
+        "medido": {idioma: medido_no_idioma(bancada, medicoes["cartoes"], chave, idioma) for idioma in mesa.IDIOMAS},
         "placar": {idioma: medicoes["placares"].get((chave, idioma)) for idioma in mesa.IDIOMAS},
     }
 
@@ -76,13 +89,14 @@ def indice_dos_aceitos(cartoes):
     return {(cartao["config"], cartao["frase"], cartao["tirada"]): indice for indice, cartao in enumerate(cartoes) if not cartao["falha"]}
 
 
-def par_do_dono(aceitos, origem, frase):
+def par_do_dono(cartoes, aceitos, origem, visto):
+    frase, rodada = visto
     lado = "esquerdo" if mesa.sorte("dono", origem["config"], frase["id"]) < 0.5 else "direito"
     do_candidato = aceitos[(origem["config"], frase["id"], origem["tirada"])]
     da_base = aceitos[(origem["base"], frase["id"], 1)]
     esquerdo, direito = (do_candidato, da_base) if lado == "esquerdo" else (da_base, do_candidato)
     return {
-        "id": f"{origem['tipo']}|{origem['config']}|{frase['id']}",
+        "id": f"{origem['tipo']}|{origem['config']}|{frase['id']}|{assinatura([cartoes[esquerdo]['texto'], cartoes[direito]['texto']])[:8]}",
         "tipo": origem["tipo"],
         "idioma": frase["idioma"],
         "config": origem["config"],
@@ -90,6 +104,7 @@ def par_do_dono(aceitos, origem, frase):
         "esquerdo": esquerdo,
         "direito": direito,
         "candidato": lado,
+        "rodada": rodada,
         "ordem": mesa.sorte("ordem", origem["config"], frase["id"]),
     }
 
@@ -99,26 +114,34 @@ def com_os_dois_cartoes(bancada, aceitos, origem, idioma):
     return [frase for frase in mesa.frases_de(bancada, idioma) if tem(frase, origem["config"], origem["tirada"]) and tem(frase, origem["base"], 1)]
 
 
-def pares_do_finalista(bancada, aceitos, config, idioma):
+def pares_do_finalista(bancada, cartoes, config, idioma):
+    aceitos = indice_dos_aceitos(cartoes)
     origem = {"tipo": "finalista", "config": config, "tirada": 1, "base": mesa.chave_da_base(bancada)}
     frases = mesa.sorteadas(com_os_dois_cartoes(bancada, aceitos, origem, idioma), mesa.PARES_POR_IDIOMA, ("dono", config))
-    return [par_do_dono(aceitos, origem, frase) for frase in frases]
+    return [par_do_dono(cartoes, aceitos, origem, visto) for visto in zip(frases, range(len(frases)))]
 
 
-def pares_de_controle(bancada, aceitos):
+def pares_de_controle(bancada, cartoes, idioma):
+    aceitos = indice_dos_aceitos(cartoes)
     base = mesa.chave_da_base(bancada)
     origem = {"tipo": "controle", "config": base, "tirada": mesa.TIRADA_DO_CONTROLE, "base": base}
-    sorteadas = {frase["id"] for frase in mesa.frases_do_controle(bancada)}
-    frases = [frase for idioma in mesa.IDIOMAS for frase in com_os_dois_cartoes(bancada, aceitos, origem, idioma) if frase["id"] in sorteadas]
-    return [par_do_dono(aceitos, origem, frase) for frase in frases]
+    escolhidas = mesa.frases_do_controle(bancada)
+    frases = [frase for frase in com_os_dois_cartoes(bancada, aceitos, origem, idioma) if frase["id"] in escolhidas]
+    salto = max(1, mesa.PARES_POR_IDIOMA // max(1, len(frases)))
+    return [par_do_dono(cartoes, aceitos, origem, visto) for visto in zip(frases, range(0, mesa.PARES_POR_IDIOMA, salto))]
 
 
-def pares_do_dono(bancada, cartoes, por_idioma):
-    aceitos = indice_dos_aceitos(cartoes)
-    com_pares = [(config, idioma) for idioma, configs in por_idioma.items() for config in configs[:FINALISTAS_COM_PARES]]
-    pares = pares_de_controle(bancada, aceitos)
-    for config, idioma in com_pares:
-        pares += pares_do_finalista(bancada, aceitos, config, idioma)
+def quem_o_dono_julga(bancada, por_idioma):
+    if bancada["finalistas"]:
+        return {idioma: list(bancada["finalistas"]) for idioma in mesa.IDIOMAS}
+    return {idioma: configs[:FINALISTAS_COM_PARES] for idioma, configs in por_idioma.items()}
+
+
+def pares_do_dono(bancada, cartoes, para_o_dono):
+    pares = [par for idioma in mesa.IDIOMAS for par in pares_de_controle(bancada, cartoes, idioma)]
+    for idioma, configs in para_o_dono.items():
+        for config in configs:
+            pares += pares_do_finalista(bancada, cartoes, config, idioma)
     return pares
 
 
@@ -181,7 +204,8 @@ def repetidas(bancada):
 def montar(bancada, medicoes):
     linhas = [linha_da_configuracao(bancada, config, medicoes) for config in mesa.configuracoes(bancada)]
     por_idioma = {idioma: finalistas(linhas, idioma) for idioma in mesa.IDIOMAS}
-    pares = pares_do_dono(bancada, medicoes["cartoes"], por_idioma)
+    para_o_dono = quem_o_dono_julga(bancada, por_idioma)
+    pares = pares_do_dono(bancada, medicoes["cartoes"], para_o_dono)
     return {
         "tokens": medicoes["tokens"],
         "previsao": custo.previsao_da_rodada(bancada, medicoes["tokens"]),
@@ -193,6 +217,10 @@ def montar(bancada, medicoes):
         "frases": [frase_da_pagina(frase) for frase in bancada["frases"]],
         "cartoes": [cartao_da_pagina(cartao) for cartao in medicoes["cartoes"]],
         "vereditos": medicoes["vereditos"],
+        "firmeza_dos_lados": juiz.firmeza_dos_lados(medicoes["vereditos"]),
+        "dois_lados": bancada["dois_lados"],
+        "amostra": {idioma: len([frase for frase in mesa.frases_de(bancada, idioma) if mesa.controle_no_escopo(bancada, frase)]) for idioma in mesa.IDIOMAS},
+        "para_o_dono": para_o_dono,
         "pares": pares,
         "assinatura": assinatura(pares),
     }

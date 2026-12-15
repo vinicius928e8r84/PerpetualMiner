@@ -49,6 +49,24 @@ O que protege o teto:
 - Chave, crédito ou orçamento recusado pelo OpenRouter para tudo. Um modelo que falha três vezes sai da rodada, e a página diz qual foi e por quê.
 - Todo pedido vai com `data_collection: deny`. A chave não é escrita em arquivo nenhum.
 
+## A rodada dos finalistas
+
+A rodada final só olha os finalistas que o dono escolheu, mais o gpt-4o de hoje e o controle (o gpt-4o contra ele mesmo):
+
+```
+FIN='gpt-6-luna|enxuta,qwen3.7-flash|enxuta,qwen3.7-flash|hoje,qwen3.8-flash|enxuta,qwen3.8-flash|hoje'
+/tmp/bench/bin/python prototipos/benchmark-texto/benchmark.py --ligar --finalistas "$FIN" --dois-lados --amostra 20 --teto-usd 8 --paralelo 4
+node prototipos/benchmark-texto/conferir-a-pagina.mjs
+```
+
+- `--finalistas` tira as outras combinações da rodada e da página, e põe todos os finalistas na fila de voto do dono: 10 pares de cada um em cada Idioma, mais 5 pares de controle por Idioma. Os pares do dono não dependem do juiz forte.
+- `--amostra N` manda o juiz forte olhar só as primeiras N Frases de cada Idioma, uma classe por vez. Uma amostra maior continua a menor: `--amostra 20` não paga de novo o que `--amostra 3` já pagou.
+- `--dois-lados` pergunta cada par duas vezes, com os lados trocados. Um erro grave só conta se aparece nas duas, e um voto que só segue a posição vira empate.
+- `cartoes-da-rodada-anterior.json` guarda os Cartões que a rodada das 18 combinações já pagou para o gpt-4o, o gpt-6-luna e o qwen3.7-flash. Com `--ligar`, a rodada usa esses Cartões em vez de pedir outros.
+- `conferir-a-pagina.mjs` abre a página no Chromium (Playwright de `e2e/`), vota em todos os pares, recarrega, baixa o arquivo e confere que nenhum voto se perdeu. Com um endereço como argumento, confere a página servida nele.
+
+Os votos do dono ficam no navegador, numa chave fixa, e cada par tem um nome que só muda se um dos dois Cartões mudar. Gerar o `dados.js` de novo, com mais pares do juiz forte, não apaga voto nenhum.
+
 ## O que cada arquivo é
 
 | Arquivo | O que é |
@@ -66,6 +84,8 @@ O que protege o teto:
 | `instrucoes/` | As instruções enxutas (inglês e russo, iniciante) e a rubrica do juiz forte. |
 | `pagina.html`, `pagina.css`, `pagina-*.js` | A página. |
 | `dados.js` | Gerado pelo roteiro. Não edite. |
+| `cartoes-da-rodada-anterior.json` | Os Cartões já pagos na rodada das 18 combinações, para a rodada dos finalistas não pagar de novo. Não edite. |
+| `conferir-a-pagina.mjs` | Vota em todos os pares da página, recarrega, baixa e confere os votos. |
 
 ## Escolhas que o dono pode trocar
 

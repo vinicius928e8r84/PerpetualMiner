@@ -33,6 +33,8 @@ def argumentos():
     leitor.add_argument("--juiz", default=None, help="id do juiz em modelos.json (juiz_forte ou juizes_alternativos); sem ele, o juiz_forte")
     leitor.add_argument("--dois-lados", action="store_true", help="pergunta ao juiz cada par duas vezes, com os lados trocados, e só conta o erro que ele acha nas duas")
     leitor.add_argument("--fase-1", action="store_true", help="o juiz e o controle só olham as Frases da fase 1 (por Idioma: 4 concretas, 3 abstratas e 3 expressões); os Cartões saem para todas")
+    leitor.add_argument("--amostra", type=int, default=0, help="o juiz e o controle só olham as primeiras N Frases de cada Idioma, uma classe por vez (10 é a fase 1); os Cartões saem para todas")
+    leitor.add_argument("--finalistas", default="", help="só estas configurações, mais o gpt-4o de hoje, entram na rodada, e o dono julga todas: modelo|instrução, separadas por vírgula")
     leitor.add_argument("--todas-as-frases", default="", help="com --fase-1, configurações que o juiz olha em todas as Frases: modelo|instrução@idioma, separadas por vírgula")
     leitor.add_argument("--sem-controle", action="store_true", help="não escreve a segunda tirada do gpt-4o de hoje, que o controle compara com a primeira")
     leitor.add_argument("--so-da-guarda", action="store_true", help="com --ligar, só usa o que já está em cache/ e não chama a rede (não gasta nada)")
@@ -53,7 +55,21 @@ def escopo(pedido, bancada):
     for item in filter(None, (parte.strip() for parte in pedido.todas_as_frases.split(","))):
         config, _, idioma = item.partition("@")
         todas |= {(config, um) for um in ([idioma] if idioma else mesa.IDIOMAS)}
-    return {"frases": mesa.frases_da_fase_1(bancada) if pedido.fase_1 else None, "todas": todas}
+    return {"frases": frases_do_juiz(pedido, bancada), "todas": todas}
+
+
+def frases_do_juiz(pedido, bancada):
+    if pedido.amostra:
+        return mesa.frases_da_amostra(bancada, pedido.amostra)
+    return mesa.frases_da_fase_1(bancada) if pedido.fase_1 else None
+
+
+def lista(texto):
+    return [parte.strip() for parte in texto.split(",") if parte.strip()]
+
+
+def guardados_da_rodada(pedido, bancada):
+    return bancada["guardados"] if pedido.ligar else {"cartoes": {}, "medido": {}}
 
 
 def conferir_as_repeticoes(bancada):
@@ -61,6 +77,9 @@ def conferir_as_repeticoes(bancada):
     estranhas = sorted({config for config, idioma in bancada["repetir"] if config not in conhecidas or idioma not in mesa.IDIOMAS})
     if estranhas:
         sys.exit(f"--repetir com configuração desconhecida: {', '.join(estranhas)}")
+    fora = sorted(set(bancada["finalistas"]) - conhecidas)
+    if fora:
+        sys.exit(f"--finalistas com configuração desconhecida: {', '.join(fora)}")
 
 
 def so_as_primeiras(bancada, quantas):
@@ -202,8 +221,9 @@ def imprimir(resultado):
 
 def main():
     pedido = argumentos()
-    bancada = {**so_as_primeiras(mesa.montar(pedido.juiz), pedido.frases), "repetir": repeticoes(pedido), "dois_lados": pedido.dois_lados, "controle": not pedido.sem_controle}
+    bancada = {**so_as_primeiras(mesa.montar(pedido.juiz), pedido.frases), "repetir": repeticoes(pedido), "dois_lados": pedido.dois_lados, "controle": not pedido.sem_controle, "finalistas": lista(pedido.finalistas)}
     bancada["escopo"] = escopo(pedido, bancada)
+    bancada["guardados"] = guardados_da_rodada(pedido, bancada)
     conferir_as_repeticoes(bancada)
     contar, _ = mesa.contador()
     servico, caixa, antes = ligar(bancada, pedido) if pedido.ligar else simular(contar, pedido)

@@ -37,6 +37,20 @@
       "nota": "o mais barato; o cache pede a marca cache_control, como na Anthropic (não conferido com chamada real)"
     },
     {
+      "id": "qwen3.8-flash",
+      "nome": "qwen3.8-flash",
+      "modelo_na_api": "qwen/qwen3.8-flash",
+      "entrada": 0.15,
+      "saida": 0.47,
+      "cache": 0.016,
+      "escrita": 0.2,
+      "minimo_do_cache": 1024,
+      "temperature": true,
+      "raciocinio": {"enabled": false},
+      "cache_explicito": true,
+      "nota": "sucessor do qwen3.7-flash, 5 vezes mais caro na entrada; entrou na rodada dos finalistas a pedido do dono; o raciocínio vem ligado e aqui é desligado"
+    },
+    {
       "id": "deepseek-v4-flash",
       "nome": "DeepSeek V4 Flash 0731",
       "modelo_na_api": "deepseek/deepseek-v4-flash-0731",

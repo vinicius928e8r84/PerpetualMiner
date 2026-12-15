@@ -11,10 +11,11 @@ import generate_cards as motor  # noqa: E402
 import parser as leitor  # noqa: E402
 
 NIVEL = "iniciante"
+RODADA_ANTERIOR = "cartoes-da-rodada-anterior.json"
 BASE = ("gpt-4o", "hoje")
 IDIOMAS = ("en", "ru")
 PARES_POR_IDIOMA = 10
-CONTROLES_POR_IDIOMA = 2
+CONTROLES_POR_IDIOMA = 5
 TIRADA_DO_CONTROLE = 2
 CONTROLE = "controle"
 FASE_1 = {"concreto": 4, "abstrato": 3, "expressao": 3}
@@ -95,6 +96,16 @@ def juiz_escolhido(tabela, qual):
     return achados[0]
 
 
+def cartao_guardado(cartao):
+    return {**cartao, "idioma": cartao["frase"].split("-")[0], "da_rodada_anterior": True}
+
+
+def cartoes_guardados():
+    anterior = ler(RODADA_ANTERIOR)
+    cartoes = {(cartao["config"], cartao["frase"], cartao["tirada"]): cartao_guardado(cartao) for cartao in anterior["cartoes"]}
+    return {"cartoes": cartoes, "medido": anterior["medido"]}
+
+
 def montar(juiz=None):
     tabela = ler("modelos.json")
     return {
@@ -109,11 +120,17 @@ def montar(juiz=None):
         "dois_lados": False,
         "controle": True,
         "escopo": {"frases": None, "todas": set()},
+        "finalistas": [],
+        "guardados": cartoes_guardados(),
     }
 
 
 def configuracoes(bancada):
-    return [(modelo, nome) for modelo in bancada["modelos"] for nome in ("hoje", "enxuta")]
+    todas = [(modelo, nome) for modelo in bancada["modelos"] for nome in ("hoje", "enxuta")]
+    if not bancada["finalistas"]:
+        return todas
+    ficam = {*bancada["finalistas"], chave_da_base(bancada)}
+    return [(modelo, nome) for modelo, nome in todas if chave_da_configuracao(modelo, nome) in ficam]
 
 
 def chave_da_configuracao(modelo, instrucao):
@@ -159,6 +176,26 @@ def frases_da_fase_1(bancada):
     return set(escolhidas)
 
 
+def da_classe(frases, classe):
+    return [frase for frase in frases if frase["classe"] == classe]
+
+
+def uma_classe_por_vez(frases):
+    filas = [da_classe(frases, classe) for classe in FASE_1]
+    return [frase for rodada in itertools.zip_longest(*filas) for frase in rodada if frase is not None]
+
+
+def ordem_da_amostra(bancada):
+    ordem = {}
+    for idioma in IDIOMAS:
+        ordem.update({frase["id"]: posicao for posicao, frase in enumerate(uma_classe_por_vez(frases_de(bancada, idioma)))})
+    return ordem
+
+
+def frases_da_amostra(bancada, quantas):
+    return {frase for frase, posicao in ordem_da_amostra(bancada).items() if posicao < quantas}
+
+
 def no_escopo(bancada, config, frase):
     escopo = bancada["escopo"]
     return escopo["frases"] is None or frase["id"] in escopo["frases"] or (config, frase["idioma"]) in escopo["todas"]
@@ -170,4 +207,4 @@ def controle_no_escopo(bancada, frase):
 
 
 def frases_do_controle(bancada):
-    return [frase for idioma in IDIOMAS for frase in sorteadas(frases_de(bancada, idioma), CONTROLES_POR_IDIOMA, "controle")]
+    return frases_da_amostra(bancada, CONTROLES_POR_IDIOMA)
