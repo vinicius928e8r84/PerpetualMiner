@@ -341,6 +341,7 @@
     porId('bv-sobretitulo').textContent = sobretituloDa(tela, passo);
     porId('bv-titulo').textContent = tela === ABERTURA ? textoDaVoz('ONB-01.titulo') : tituloDaTela(tela);
     for (const [nome, corpo] of telas) corpo.hidden = nome !== tela;
+    porId('boas-vindas').dataset.tela = tela;
 
     desenharLista();
     passo4.mostrar(tela === 'anki' && !porId('boas-vindas').hidden);
