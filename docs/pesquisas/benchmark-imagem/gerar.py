@@ -88,9 +88,12 @@ def pares_de_controle(rodada):
 
 def aplicar_a_regua(rodada):
     plano = rodada.plano
-    do_modelo = {m["id"]: [v for v in rodada.vereditos.values() if v["modelo"] == m["id"]] for m in plano.candidatos}
-    placares = {m: regua.placar_do_juiz(vereditos, plano.idiomas, plano.tabela["regua"]) for m, vereditos in do_modelo.items()}
-    por_idioma = {idioma: julgamento_do_idioma(rodada, idioma, placares) for idioma in plano.idiomas}
+    do_modelo = {m["id"]: [v for v in rodada.vereditos.values() if v["modelo"] == m["id"]] for m in plano.julgados}
+    da_regua, controle = plano.tabela["regua"], (plano.de_controle or {}).get("id")
+    do_controle = regua.placar_do_juiz(do_modelo.get(controle, []), plano.idiomas, da_regua)
+    cortes = {idioma: regua.corte_do_juiz(do_controle, idioma, da_regua) for idioma in plano.idiomas}
+    placares = {m: regua.placar_do_juiz(vereditos, plano.idiomas, da_regua, cortes) for m, vereditos in do_modelo.items()}
+    por_idioma = {idioma: {**julgamento_do_idioma(rodada, idioma, placares), "corte": cortes[idioma]} for idioma in plano.idiomas}
     pares = [p for julgamento in por_idioma.values() for p in julgamento.pop("pares")] + pares_de_controle(rodada)
     return {"placares": placares, "por_idioma": por_idioma, "pares": regua.em_ordem_cega(pares)}
 

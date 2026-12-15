@@ -12,11 +12,13 @@
   }
  },
  "regua": {
-  "sobre": "#1041: 10 pares de imagem gerada para o dono, passa quem empata ou ganha em 80% sem erro grave. Cada Idioma passa sozinho: 5 pares por Idioma, contra o candidato mais barato que passou no juiz forte naquele Idioma. O ticket não diz quantos dos 10 pares de controle ficam com a imagem: 2 é escolha deste protótipo.",
+  "sobre": "#1041: 10 pares de imagem gerada para o dono, passa quem empata ou ganha em 80% sem erro grave. Cada Idioma passa sozinho: 5 pares por Idioma, contra o candidato mais barato que passou no juiz forte naquele Idioma. O ticket não diz quantos dos 10 pares de controle ficam com a imagem: 2 é escolha deste protótipo. minimo_de_julgados: com a triagem em 2 Cartões por Idioma, 2 de 2 não prova nada; o finalista precisa ter sido julgado em pelo menos 8 dos 9 Cartões do Idioma (triagem + finalistas; 1 falha tolerada). corte_calibrado: a #1041 diz só que o juiz forte 'corta o que perde'; os 80% eram leitura deste protótipo. A calibração (a imagem de hoje gerada de novo e julgada contra a primeira nos 18 Cartões) tirou 56% em en e 89% em ru: com 80% fixo o juiz cortaria a própria imagem de hoje em en. Com corte_calibrado, o corte do juiz em cada Idioma é o menor entre 80% e o que o controle tirou ali. O voto do dono continua 80% sem erro grave.",
   "minimo_empata_ou_ganha": 0.8,
   "pares_do_dono": 10,
   "pares_de_controle": 2,
   "finalistas_por_idioma": 1,
+  "minimo_de_julgados": 8,
+  "corte_calibrado": true,
   "reprovados_pelo_dono": {
    "en": [],
    "ru": []
@@ -33,7 +35,7 @@
   "teto_usd": 4.0
  },
  "cartoes": {
-  "sobre": "Sorteados uma vez (random.Random('cartoes do benchmark da imagem #1044')) entre as Frases 'medir' de classe abstrato e expressao, que são as difíceis para imagem (#1041). triagem: 1 abstrato + 1 expressao por Idioma, todos os modelos. finalistas: mais 7 por Idioma, só os modelos que passaram na triagem. controle: os Cartões em que a imagem de hoje é gerada uma segunda vez (os 2 pares de controle do dono).",
+  "sobre": "Sorteados uma vez (random.Random('cartoes do benchmark da imagem #1044')) entre as Frases 'medir' de classe abstrato e expressao, que são as difíceis para imagem (#1041). triagem: 1 abstrato + 1 expressao por Idioma, todos os modelos. finalistas: mais 7 por Idioma, só os modelos que passaram na triagem. controle: os Cartões em que a imagem de hoje é gerada uma segunda vez (os 2 pares de controle do dono). calibracao: depois da triagem, a imagem de hoje sai uma segunda vez (o controle) nos 18 Cartões e o juiz compara as duas. Com regua.corte_calibrado, o juiz não exige de um candidato mais do que a própria imagem de hoje tira contra ela mesma.",
   "triagem": [
    "en-15",
    "en-22",
@@ -59,6 +61,26 @@
   "controle": [
    "en-15",
    "ru-14"
+  ],
+  "calibracao": [
+   "en-15",
+   "en-22",
+   "en-18",
+   "en-29",
+   "en-14",
+   "en-23",
+   "en-17",
+   "en-21",
+   "en-16",
+   "ru-14",
+   "ru-15",
+   "ru-09",
+   "ru-18",
+   "ru-13",
+   "ru-20",
+   "ru-12",
+   "ru-16",
+   "ru-10"
   ]
  }
 }

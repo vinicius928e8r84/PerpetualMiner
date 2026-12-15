@@ -66,8 +66,8 @@ def pares_que_faltam(rodada):
     juiz = rodada.plano.tabela["juiz"]
     if not rodada.com_juiz or not tem_como_chamar(rodada, juiz):
         return 0
-    julgaveis = [m for m in rodada.plano.candidatos if tem_como_chamar(rodada, m) or prontas_de(rodada, m)]
-    return sum(1 for c in rodada.plano.cartoes for m in julgaveis if (c["id"], m["id"]) not in rodada.vereditos)
+    julgaveis = [m for m in rodada.plano.julgados if tem_como_chamar(rodada, m) or prontas_de(rodada, m)]
+    return sum(1 for c in rodada.plano.cartoes for m in julgaveis if rodada.plano.entra(c, m) and (c["id"], m["id"]) not in rodada.vereditos)
 
 def previsto(rodada):
     """Por conta, pelo preço de tabela no pior caso conhecido: o que falta gerar e o que falta julgar."""

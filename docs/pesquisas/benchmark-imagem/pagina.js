@@ -130,10 +130,16 @@ function mostrarVeredito() {
 }
 
 function celulaDoJuiz(modelo) {
-  if (modelo.papel !== "candidato") return [modelo.papel === "controle" ? "controle" : "linha de base"];
-  const julgados = B.idiomas.filter((idioma) => modelo.juiz[idioma].julgados);
+  const julgados = modelo.juiz ? B.idiomas.filter((idioma) => modelo.juiz[idioma].julgados) : [];
+  if (modelo.papel === "linha_de_base") return ["linha de base"];
+  if (modelo.papel === "controle") {
+    const nota = (idioma) => `${nomeDoIdioma(idioma)} ${porcento(modelo.juiz[idioma].taxa)}`;
+    return ["controle: a imagem de hoje contra ela mesma", ...julgados.map(nota)];
+  }
   if (!julgados.length) return ["sem juiz"];
-  const nota = (idioma) => `${nomeDoIdioma(idioma)} ${porcento(modelo.juiz[idioma].taxa)}${modelo.juiz[idioma].passou ? "" : " (cortado)"}`;
+  const poucos = (idioma) => modelo.juiz[idioma].julgados < (B.regua.minimo_de_julgados || 1);
+  const marca = (idioma) => (!modelo.juiz[idioma].passou ? " (cortado)" : poucos(idioma) ? " (só na triagem)" : "");
+  const nota = (idioma) => `${nomeDoIdioma(idioma)} ${porcento(modelo.juiz[idioma].taxa)} de ${modelo.juiz[idioma].julgados}${marca(idioma)}`;
   return julgados.map(nota);
 }
 
@@ -182,9 +188,12 @@ const RESUMOS = {
 };
 
 function textoDoJuiz() {
-  const corte = porcento(B.regua.minimo_empata_ou_ganha);
   const fez = B.juiz.pares ? `comparou ${B.juiz.pares} pares com a imagem de hoje por ${dinheiro(B.juiz.gasto, 2)}` : "ainda não rodou";
-  return `Juiz forte: ${B.juiz.modelo}, ${fez}. Ele corta quem empata ou ganha em menos de ${corte} dos ${B.cartoes_no_conjunto} Cartões, em cada Idioma; o mais barato que sobra vira finalista e vai para o seu voto.`;
+  const corte = (idioma) => `${porcento(B.por_idioma[idioma].corte ?? B.regua.minimo_empata_ou_ganha)} em ${nomeDoIdioma(idioma)}`;
+  const calibrado = B.regua.corte_calibrado
+    ? ` O corte é o menor entre ${porcento(B.regua.minimo_empata_ou_ganha)} e o que a própria imagem de hoje, gerada de novo, tirou contra a primeira (o controle).`
+    : "";
+  return `Juiz forte: ${B.juiz.modelo}, ${fez}. Ele corta quem empata ou ganha em menos de ${B.idiomas.map(corte).join(" e ")} dos Cartões julgados.${calibrado} O mais barato que sobra vira finalista e vai para o seu voto, que continua valendo ${porcento(B.regua.minimo_empata_ou_ganha)} sem erro grave.`;
 }
 
 function mostrarResultado() {

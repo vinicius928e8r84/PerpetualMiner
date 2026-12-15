@@ -117,7 +117,9 @@ def linha_do_resumo(rodada, modelo, julgamento):
     medidas = medidas_de(rodada, modelo)
     tempo = "%.1fs" % medidas["segundos"] if medidas["imagens"] else "-"
     final = ["finalista em " + ", ".join(finalista_em(modelo, julgamento))] if finalista_em(modelo, julgamento) else []
-    situacao = [no_juiz(julgamento["placares"][modelo["id"]])] + final if papel_de(modelo) == "candidato" else [papel_de(modelo)]
+    placar = julgamento["placares"].get(modelo["id"])
+    situacao = ([] if papel_de(modelo) == "candidato" else [papel_de(modelo)]) + ([no_juiz(placar)] if placar else []) + final
+    situacao = situacao or [no_juiz({})]
     return "  %-22s %2d imagens  %d falhas  US$ %.4f  mediana %-6s %s" % (
         modelo["id"], medidas["imagens"], medidas["falhas"], medidas["gasto"], tempo, "; ".join(situacao))
 
@@ -130,9 +132,11 @@ def resumo(rodada, julgamento):
     for modelo in plano.modelos:
         print(linha_do_resumo(rodada, modelo, julgamento))
     juiz = juiz_para_a_pagina(rodada)
-    print("  juiz forte (%s): %d pares, %d falhas, US$ %.4f" % (juiz["modelo"], juiz["pares"], juiz["falhas"], juiz["gasto"]))
+    # não começa com "  juiz ": quem soma as linhas dos pares no log não leva o total junto
+    print("  TOTAL do juiz forte (%s): %d pares, %d falhas, US$ %.4f" % (juiz["modelo"], juiz["pares"], juiz["falhas"], juiz["gasto"]))
     for idioma, do_idioma in julgamento["por_idioma"].items():
-        print("  finalista em %s (%s): %s" % (idioma, do_idioma["escolhidos_por"], ", ".join(do_idioma["finalistas"]) or "nenhum"))
+        print("  finalista em %s (%s, corte %.0f%%): %s" % (idioma, do_idioma["escolhidos_por"], 100 * do_idioma.get("corte", 0),
+                                                         ", ".join(do_idioma["finalistas"]) or "nenhum"))
     print("  %d pares para o dono; gasto total: US$ %.4f" % (len(julgamento["pares"]), rodada.gasto()))
     for aviso in rodada.avisos:
         print("  AVISO: " + aviso)

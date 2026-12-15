@@ -4,7 +4,10 @@ finalista e quais pares cegos vão para o dono. Só contas; nada aqui toca a red
 - Cada Idioma passa sozinho (item 5): tudo abaixo é feito por Idioma.
 - O juiz forte corta o candidato que empata ou ganha em menos de
   `minimo_empata_ou_ganha` (80%) dos Cartões do Idioma. A régua diz "corta o que
-  perde"; o mesmo limite do dono é a leitura usada aqui.
+  perde"; o mesmo limite do dono é a leitura usada aqui. Com `corte_calibrado`, o
+  corte do Idioma desce até o que a própria imagem de hoje tirou contra ela mesma
+  (o controle julgado nos Cartões de `cartoes.calibracao`): quem empata com a de
+  hoje tanto quanto ela empata consigo não "perde".
 - Finalista de um Idioma: o mais barato que passou no juiz (item 6). Se o dono o
   reprova, ele entra em `reprovados_pelo_dono` e a vez passa ao seguinte da fila.
 - O dono julga `pares_do_dono` (10) pares, divididos por igual entre os Idiomas,
@@ -40,30 +43,44 @@ def cartoes_de_controle(cartoes, regua):
     return [c["id"] for c in revezando(cartoes)[: regua["pares_de_controle"]]]
 
 
-def contagem(vereditos, regua):
+def contagem(vereditos, regua, corte=None):
     prontos = [v for v in vereditos if v["status"] in PRONTOS]
     quantos = Counter(v["candidato"] for v in prontos)
     taxa = round((quantos["ganha"] + quantos["empata"]) / len(prontos), 4) if prontos else None
     return {"julgados": len(prontos), "ganha": quantos["ganha"], "empata": quantos["empata"], "perde": quantos["perde"],
             "erros_graves": sum(1 for v in prontos if v["erro_grave_candidato"]), "taxa": taxa,
-            "passou": taxa is not None and taxa >= regua["minimo_empata_ou_ganha"]}
+            "passou": taxa is not None and taxa >= (regua["minimo_empata_ou_ganha"] if corte is None else corte)}
 
 
-def placar_do_juiz(vereditos, idiomas, regua):
+def placar_do_juiz(vereditos, idiomas, regua, cortes=None):
     """O placar de um candidato contra a imagem de hoje, em cada Idioma."""
-    return {idioma: contagem([v for v in vereditos if v["idioma"] == idioma], regua) for idioma in idiomas}
+    return {idioma: contagem([v for v in vereditos if v["idioma"] == idioma], regua, (cortes or {}).get(idioma)) for idioma in idiomas}
+
+
+def corte_do_juiz(placar_do_controle, idioma, regua):
+    """80%, ou, com `corte_calibrado`, o que o controle tirou no Idioma, se for menos e se ele foi julgado o bastante."""
+    corte, controle = regua["minimo_empata_ou_ganha"], (placar_do_controle or {}).get(idioma)
+    if regua.get("corte_calibrado") and controle and controle["julgados"] >= regua.get("minimo_de_julgados", 1):
+        return min(corte, controle["taxa"])
+    return corte
 
 
 def finalistas_do_idioma(idioma, fila, placares, regua):
     """fila: os candidatos com imagem neste Idioma, do mais barato ao mais caro.
 
     Quem o dono já reprovou (`reprovados_pelo_dono`) sai da fila, e a vez passa ao seguinte.
+    Com duas fases, passar na triagem (2 Cartões do Idioma) não basta: o finalista precisa ter sido julgado
+    em pelo menos `minimo_de_julgados` Cartões do Idioma. Quem passou com menos fica em `so_na_triagem`.
     """
-    vagas = regua["finalistas_por_idioma"]
+    vagas, minimo = regua["finalistas_por_idioma"], regua.get("minimo_de_julgados", 1)
     fila = [m for m in fila if m not in regua["reprovados_pelo_dono"].get(idioma, [])]
     julgados = [m for m in fila if placares[m][idioma]["julgados"]]
-    passaram, por_quem = ([m for m in julgados if placares[m][idioma]["passou"]], "juiz") if julgados else (fila, "sem_juiz")
-    return {"finalistas": passaram[:vagas], "escolhidos_por": por_quem, "na_fila": passaram[vagas:]}
+    if not julgados:
+        return {"finalistas": fila[:vagas], "escolhidos_por": "sem_juiz", "na_fila": fila[vagas:], "so_na_triagem": []}
+    passaram = [m for m in julgados if placares[m][idioma]["passou"]]
+    bastante = [m for m in passaram if placares[m][idioma]["julgados"] >= minimo]
+    return {"finalistas": bastante[:vagas], "escolhidos_por": "juiz", "na_fila": bastante[vagas:],
+            "so_na_triagem": [m for m in passaram if m not in bastante]}
 
 
 def par(cartao, modelo_id, tipo):

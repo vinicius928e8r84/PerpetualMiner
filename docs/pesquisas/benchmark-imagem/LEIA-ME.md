@@ -1,93 +1,80 @@
-# Benchmark da imagem gerada: a imagem de hoje contra as baratas, em pares cegos (#1044)
+# Benchmark da imagem gerada: a imagem de hoje contra todas as outras, em pares cegos (#1044)
 
 Protótipo descartável do mapa #1035, na branch `prototype/benchmark-imagem-gerada`. Nunca vai para a main.
 
-Segue as decisões do dono: a régua de #1041, o conjunto de teste de #1036 e as contas e o teto de #1042.
+Segue a régua de #1041, o conjunto de teste congelado v2 (branch `research/custo-medido`, #1036) e as contas de #1042.
 
-**Nada foi gasto.** Nenhuma API paga foi chamada, porque o arquivo de chaves de #1042 ainda não existe. Os adaptadores estão escritos pela documentação e só rodaram contra um simulador local. O `dados.js` desta branch é **simulado**: imagens desenhadas, vereditos sorteados, custo de tabela. Ele mostra como a página funciona e não diz nada sobre modelo nenhum.
+**Rodou de verdade em 15/12/2026**, com as chaves reais: 67 linhas de catálogo (modelo e ajuste) do OpenRouter e da fal, que cobrem todos os modelos de imagem de uso geral das duas listas ao vivo, do mais caro ao mais barato, e o juiz forte Claude Opus 5.5. 62 geraram imagem; 5 endpoints da fal tinham saído do ar. O custo de cada linha é o que o provedor cobrou. Os números estão no comentário de #1044 e na tabela da página.
 
 ## Como abrir
 
-Abra `pagina.html` no navegador, direto do disco, sem servidor. Ela mostra 12 pares, um por vez: o Termo, a Frase e duas imagens. Uma é a de hoje e a outra é a do candidato; o lado e a ordem são sorteados.
+Abra `pagina.html` no navegador, direto do disco, sem servidor. Ela mostra os pares para o seu voto, um por vez: o Termo, a Frase e duas imagens. Uma é a de hoje e a outra é a do finalista (ou a de hoje gerada de novo, nos pares de controle). O lado e a ordem são sorteados, e o nome do arquivo da imagem não diz o modelo.
 
 - Vote com os botões ou com as setas: ← esquerda melhor, ↓ iguais, → direita melhor.
-- Marque "erro grave" embaixo da imagem que ensinaria errado, antes de votar.
-- Os votos ficam no navegador; dá para parar e voltar. No fim sai o resultado, e um botão baixa os votos em `.json`.
+- Marque "erro grave" embaixo da imagem que ensinaria errado (outro sentido do Termo, texto na imagem, parte absurda), antes de votar.
+- Os votos ficam no navegador; dá para parar e voltar. No fim sai o resultado, com a tabela de todos os modelos, e um botão baixa os votos em `.json`.
+
+As imagens da página são cópias de ~400 px em WebP (`imagens/`). As originais ficam só no disco de quem rodou, em `saida/`, fora do git.
 
 ## Os três jeitos de rodar
 
+Rode da pasta do benchmark, com `python3 -I`. Imagens de verdade pedem o Pillow (`uv run --with pillow python3 -I gerar.py`).
+
 | Comando | O que faz | Gasta? |
 |---|---|---|
-| `python3 gerar.py` | Monta a página com o que a rodada de verdade já gravou em `saida/`. Antes da primeira rodada, a página abre só com a tabela de preços. | Não. Não toca a rede. |
-| `python3 gerar.py --simular` | Roda tudo contra o simulador em `127.0.0.1` e refaz o `dados.js` simulado desta branch. Leva cerca de meio minuto. | Não. |
-| `python3 gerar.py --gastar --teto 15` | A rodada de verdade: gera as imagens, chama o juiz forte, monta os pares. | Sim, até o teto dado. |
+| `python3 -I gerar.py` | Monta a página com o que já está em `saida/`. | Não. Não toca a rede. |
+| `python3 -I gerar.py --simular` | Roda tudo contra o simulador em `127.0.0.1` e escreve em `simulado/`. | Não. |
+| `python3 -I gerar.py --gastar --fase triagem --teto openrouter=9 --teto fal=5` | Chama as APIs de verdade. | Sim, até o teto de cada conta. |
 
-## A rodada de verdade, quando as chaves existirem
+Uma chamada paga só sai se tudo isto valer junto: veio `--gastar` com um `--teto` para a conta (a soma não passa do `TETO_USD` de `~/.config/benchmarks-pm.env`); o modelo está com `ligado: true`; a conta tem chave; e a reserva da chamada cabe no que sobrou do teto. A reserva é o maior entre o pior caso de tabela e o maior custo já medido daquele modelo. O juiz tem um teto próprio, `juiz.teto_usd` (US$ 4).
 
-1. O dono põe `OPENROUTER_API_KEY=`, `FAL_KEY=` e `TETO_USD=30` em `~/.config/benchmarks-pm.env` (#1042). O protótipo lê o arquivo e nunca imprime nem grava uma chave.
-2. Teste barato antes: `python3 gerar.py --gastar --teto 1 --limite 2`. São 2 Cartões em cada modelo mais o juiz, cerca de US$ 0,73 no pior caso. É a primeira vez que os adaptadores encontram as APIs reais; leia as falhas no resumo.
-3. A rodada inteira: `python3 gerar.py --gastar --teto 15`.
-
-Pelo preço de tabela, a rodada inteira sai por cerca de US$ 10,90 (R$ 62): US$ 5,60 de imagens e US$ 5,28 do juiz forte. No pior caso conhecido sobe para US$ 12,50 (R$ 72): o motor de hoje não manda `quality`, e se a OpenAI escolher `high` a imagem de hoje custa US$ 0,053 em vez de US$ 0,013.
-
-Uma chamada paga só sai se tudo isto valer junto:
-
-- veio `--gastar` com `--teto`, e o `--teto` não passa do `TETO_USD` do arquivo;
-- o modelo (ou o juiz) está com `ligado: true` em `modelos.json`;
-- a conta dele tem chave;
-- o previsto da rodada cabe no teto, e depois cada chamada ainda cabe no que sobrou.
-
-O gasto conta o custo real de cada chamada (`usage.cost` no OpenRouter; unidades cobradas vezes o preço da unidade na fal). A rodada grava depois de cada chamada e continua de onde parou sem pagar de novo. Chave recusada ou crédito no fim (401, 402, 403) param a conta inteira. Todo pedido ao OpenRouter sai com `data_collection: deny`.
+Todo pedido ao OpenRouter sai com `data_collection: deny`. Chave recusada ou crédito no fim (401, 402, 403) param a conta inteira; duas falhas seguidas param o modelo.
 
 ## O que roda
 
-- **40 Cartões:** as classes `abstrato` e `expressao` do conjunto de teste (24 em inglês, 16 em russo), que é onde a foto menos serve. `--classes` muda isso.
-- **O prompt** é um molde fixo com o Termo e a Frase, igual para todos os modelos. No motor ele vem de uma chamada de texto paga; um prompt gravado do motor entra em `prompts.json` (`{"en-11": "..."}`) e passa na frente do molde.
-- **Linha de base:** a imagem de hoje, `gpt-image-2.5-flare` sem `quality`, pelo OpenRouter.
-- **11 candidatos**, todos em 1024x1024:
-
-| Conta | Candidatos |
-|---|---|
-| fal | Z-Image-Turbo, FLUX.1 schnell, Ideogram 4.6 very low |
-| OpenRouter | GPT-Image-2.5 Flare `low`, FLUX.2 klein 4B, FLUX 3 Klein, Recraft V4.1 Flash V2, e os 4 extras que o dono pediu em #1042: MiniMax H3 Image, Qwen-Image 2.1 Turbo, Seedream 5.0 Flash, Hy-Image 3.5 |
-
-Os endpoints, os parâmetros e os preços de tabela estão em `modelos.json`, lidos em 2026-12-10. Dois preços são chute até a medição, porque o OpenRouter cobra esses modelos por token: MiniMax H3 e Hy-Image 3.5.
+- **Duas fases.** A triagem põe todos os modelos em 4 Cartões (2 por Idioma, `cartoes.triagem`). Os finalistas (`--fase finalistas --modelos ...`) vão a mais 14 Cartões (`cartoes.finalistas`), para chegar a 9 por Idioma. Os 18 Cartões são das classes `abstrato` e `expressao`, as difíceis para imagem.
+- **O prompt** de cada Cartão é o que o motor de hoje escreveria (`prompts.json`, feito por `prompts_do_motor.py` com o gpt-4o e o prompt de fábrica do Nível iniciante). Em russo é uma cena; em inglês o motor responde `Image: None` e o prompt vira a primeira busca, uma palavra só (`awkward`, `fairness`). Um modelo com `"prompt": "molde"` usa o Termo e a Frase no lugar.
+- **Linha de base:** a imagem de hoje, `gpt-image-2.5-flare` sem `quality`, pelo OpenRouter. Sem `quality`, a OpenAI escolhe sozinha, e a imagem sai a US$ 0,053 ou US$ 0,094.
+- **Controle e calibração:** a imagem de hoje é gerada uma segunda vez nos 18 Cartões (`cartoes.calibracao`), e o juiz compara as duas como compara qualquer candidato.
 
 ## A régua (#1041) como está aqui
 
-1. **O juiz forte** compara a imagem de cada candidato com a de hoje nos 40 Cartões: 440 pares. Ele vê A e B sem saber qual é a de hoje e responde qual é melhor, ou iguais, e se alguma tem erro grave.
-2. **Cada Idioma passa sozinho.** Em cada Idioma, o juiz corta o candidato que empata ou ganha em menos de 80% dos Cartões. O mais barato que sobra é o finalista daquele Idioma.
-3. **O dono julga 12 pares:** 5 por Idioma, o finalista contra a de hoje, mais 2 de controle, em que os dois lados são a imagem de hoje gerada duas vezes.
-4. **Passou** o finalista que empata ou ganha em pelo menos 80% dos pares do dono (4 de 5) sem nenhum erro grave. Vale o voto do dono, não o do juiz.
-5. **Se o finalista não passa,** a página diz quem é o próximo mais barato que passou no juiz. Ponha o id do reprovado em `regua.reprovados_pelo_dono` do `modelos.json` e rode `python3 gerar.py`: os 5 pares do Idioma passam a ser do próximo, sem gastar nada. Se ninguém mais passou, continua a imagem de hoje.
+1. **O juiz forte** (`anthropic/claude-opus-5.5`, as duas imagens a 768 px) compara cada candidato com a imagem de hoje, sem saber qual é qual, e diz qual é melhor, ou iguais, e se alguma tem erro grave.
+2. **Cada Idioma passa sozinho.** O juiz corta o candidato que empata ou ganha em menos do corte do Idioma. Com `regua.corte_calibrado`, o corte é o menor entre 80% e o que a própria imagem de hoje tirou contra ela mesma no Idioma. A #1041 diz só que o juiz "corta o que perde"; com 80% fixo, o juiz cortaria a própria imagem de hoje em inglês (56%).
+3. **O finalista** de um Idioma é o mais barato que passou no juiz e foi julgado em pelo menos `regua.minimo_de_julgados` (8) Cartões do Idioma. Passar 2 de 2 na triagem não basta.
+4. **O dono julga** até 5 pares por Idioma, o finalista contra a de hoje, mais 2 de controle.
+5. **Passou** o finalista que empata ou ganha em pelo menos 80% dos pares do dono, sem nenhum erro grave. Vale o voto do dono, não o do juiz.
+6. **Se o finalista não passa,** ponha o id dele em `regua.reprovados_pelo_dono` de `ajustes.json` e rode `python3 -I gerar.py`: a vez passa ao seguinte da fila, sem gastar nada. Se ninguém mais passou no juiz, continua a imagem de hoje.
 
-Três pontos em que o ticket não fecha o número e o protótipo escolheu (todos em `modelos.json`):
+## O que a rodada mostrou sobre o próprio benchmark
 
-- **O juiz é `x-ai/grok-4.7`,** pelo OpenRouter, o mesmo nos três benchmarks. Nenhum candidato é da xAI, como a régua pede. É provisório: o dono pode trocar, mudando `juiz.modelo_na_api`, `juiz.max_tokens` e `juiz.usd_por_par`. A alternativa é o melhor Mistral com visão, `mistralai/mistral-large-4-0`, que sairia por cerca de US$ 1,85 nos 440 pares em vez de US$ 5,28.
-- **2 pares de controle** dos 10 da régua ficam com a imagem.
-- **O corte do juiz é o mesmo 80% do dono.** A régua diz só "corta o que perde".
-
-## O que nunca foi testado
-
-- **Nenhum adaptador encontrou a API real.** O formato do pedido e da resposta vem da documentação do OpenRouter (Image API, `POST /api/v1/images`) e da fal (`POST https://fal.run/<endpoint>`). O simulador foi escrito pela mesma leitura, então ele não pega um erro de leitura.
-- **O custo medido da fal** depende do cabeçalho `X-Fal-Billable-Units`. Se ele não vier, a linha grava o preço de tabela e a página diz "de tabela".
-- **O raciocínio do juiz.** O Grok 4.7 raciocina antes de responder, e o raciocínio conta no limite de saída (`juiz.max_tokens`, 1.000). Se o limite acabar antes da resposta, o par é cobrado e fica sem veredito, com a falha "o juiz não respondeu em JSON". O teste de 2 Cartões mostra isso em 22 pares; o conserto é subir `juiz.max_tokens` e `juiz.usd_por_par`.
-- **O tamanho das imagens para o juiz.** Cada par vai com as duas imagens inteiras, em base64. Uma PNG muito grande pode passar do limite do juiz; a falha fica escrita e o par fica sem veredito.
+- **O juiz varia muito com 9 Cartões.** A imagem de hoje contra ela mesma empatou ou ganhou em 5 de 9 em inglês e 8 de 9 em russo. Um Cartão a mais ou a menos muda o placar em 11 pontos.
+- **O erro grave depende do Cartão, não do modelo.** O juiz marcou erro grave na imagem de hoje em 6 dos 9 Cartões em inglês e 3 dos 9 em russo, sempre nos mesmos Cartões, quase sempre por texto escrito na imagem.
+- **O lote do OpenRouter não serve ao juiz:** ele recusa imagem em data URL. O raciocínio do Opus 5.5 é obrigatório e conta como saída: por isso `juiz.max_tokens` é 1500.
+- **Cinco endpoints da fal saíram do ar** (HTTP 410): ERNIE Image, ERNIE Image Turbo, HiDream O1, HiDream O1 Dev e MOSS Image. Estão com `ligado: false`.
+- **Uma chamada que cai por tempo pode ser cobrada.** A fal cobrou duas imagens do Wan 2.7 que não chegaram; o livro de chamadas tem as duas.
 
 ## Os arquivos
 
 | Arquivo | Papel |
 |---|---|
-| `gerar.py` | A rodada: gera, chama o juiz, aplica a régua, respeita o teto. |
-| `modelos.json` | As contas, a régua, o juiz e os modelos, com o preço de tabela. |
-| `contas.py` | As chaves, o pedido HTTP com as repetições, o caixa do teto. |
+| `gerar.py` | A rodada: monta o plano, gera, chama o juiz, aplica a régua, escreve a página. |
+| `ajustes.json` | À mão: as contas, a régua, o juiz forte e os Cartões de cada fase. |
+| `modelos-openrouter.json`, `modelos-fal.json` | Gerados por `catalogo.py` (não edite): os modelos, com endpoint, parâmetros e preço de tabela lido em 15/12. |
+| `catalogo.py` | A lista dos modelos; `python3 -I catalogo.py` refaz os dois arquivos acima. |
+| `tabela.py` | Junta os três arquivos numa tabela só. |
+| `rodada.py` | O plano, a rodada, a retomada e o livro de chamadas (`saida/chamadas.jsonl`). |
+| `teto.py` | As reservas, o previsto e a conferência do teto antes de gastar. |
+| `chamadas.py` | As chamadas pagas: imagens em paralelo e o juiz no ritmo do OpenRouter. |
+| `contas.py` | As chaves, o pedido HTTP com repetições, o caixa do teto. |
 | `adaptadores.py` | Um adaptador para o OpenRouter e um para a fal. |
 | `juiz.py` | O pedido ao juiz forte e a leitura da resposta. |
 | `regua.py` | As contas da régua: placar, corte, finalistas, pares cegos. |
+| `reduzir.py` | As cópias de 768 px para o juiz e de ~400 px para a página. |
 | `relato.py` | Escreve o `dados.js` e o resumo no terminal. |
+| `prompts_do_motor.py`, `prompts.json` | O prompt de imagem que o motor de hoje escreve para cada Cartão. |
 | `simulador.py` | O OpenRouter e a fal de mentira do `--simular`. |
 | `pagina.html`, `pagina.css`, `pagina.js` | A página dos pares cegos e do resultado. |
-| `dados.js` | Gerado. O que está nesta branch é o simulado. |
-| `../conjunto-de-teste/frases.json` | O conjunto de teste da #1036, sem mudança. |
+| `dados.js`, `imagens/` | Gerados por `gerar.py` a partir de `saida/`. |
 
-`saida/` (a rodada de verdade) e `simulado/` ficam fora do git. Depois da rodada de verdade, a página precisa das 24 imagens dos pares, que estão em `saida/`.
+`saida/` (a rodada de verdade, com as imagens originais, os vereditos e o livro de chamadas) e `simulado/` ficam fora do git.

@@ -74,8 +74,20 @@ class Plano:
     def candidatos(self):
         return [m for m in self.modelos if not m.get("linha_de_base") and not m.get("controle")]
 
+    @property
+    def calibracao(self):
+        """Cartões em que a imagem de hoje sai duas vezes e o juiz compara as duas: o teto do que o juiz dá a qualquer um."""
+        return self.tabela["cartoes"].get("calibracao", [])
+
+    @property
+    def julgados(self):
+        """Quem o juiz forte compara com a imagem de hoje: os candidatos e, se houver calibração, o controle."""
+        controle = self.de_controle
+        extra = [controle] if controle and self.calibracao and controle in self.modelos else []
+        return self.candidatos + extra
+
     def entra(self, cartao, modelo):
-        return not modelo.get("controle") or cartao["id"] in self.controle
+        return not modelo.get("controle") or cartao["id"] in self.controle or cartao["id"] in self.calibracao
 
     def pares(self):
         return [(c, m) for c in self.cartoes for m in self.modelos if self.entra(c, m)]

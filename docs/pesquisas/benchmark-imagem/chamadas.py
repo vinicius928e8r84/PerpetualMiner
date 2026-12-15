@@ -20,8 +20,12 @@ MOLDE = (
 )
 
 
-def prompt_de(cartao, gravados):
-    return gravados.get(cartao["id"]) or MOLDE.format(termo=cartao["termo"], frase=cartao["frase"])
+def prompt_de(cartao, gravados, modelo=None):
+    """O prompt que o motor escreveu; o MOLDE só quando falta, ou quando a combinação pede ("prompt": "molde")."""
+    molde = MOLDE.format(termo=cartao["termo"], frase=cartao["frase"])
+    if modelo and modelo.get("prompt") == "molde":
+        return molde
+    return gravados.get(cartao["id"]) or molde
 
 def gravar(rodada, linha, imagem):
     pasta = rodada.mundo.pasta / linha["modelo"]
@@ -32,7 +36,7 @@ def gravar(rodada, linha, imagem):
 
 def chamar_o_modelo(rodada, cartao, modelo):
     """A única função que paga por imagem. A falha fica escrita na linha e o benchmark segue."""
-    prompt = prompt_de(cartao, rodada.plano.gravados)
+    prompt = prompt_de(cartao, rodada.plano.gravados, modelo)
     linha = {"cartao": cartao["id"], "modelo": modelo["id"], "conta": modelo["conta"], "status": "falhou",
              "arquivo": None, "usd": 0.0, "prompt": prompt}
     try:
@@ -71,7 +75,7 @@ def gerar_imagens(rodada):
 
 def comparacoes(rodada):
     base = rodada.plano.base["id"]
-    todas = [(c, m["id"]) for c in rodada.plano.cartoes for m in rodada.plano.candidatos]
+    todas = [(c, m["id"]) for c in rodada.plano.cartoes for m in rodada.plano.julgados if rodada.plano.entra(c, m)]
     return [(c, m) for c, m in todas if rodada.pronta(c["id"], m) and rodada.pronta(c["id"], base)]
 
 def chamar_o_juiz(rodada, cartao, modelo_id):
