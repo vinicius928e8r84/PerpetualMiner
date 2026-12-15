@@ -26,7 +26,7 @@ Preço por entrada: imagem (US$ 0,0573 hoje, US$ 0,0050 a barata dos planos Fabl
 
 Para o custo fixo cair a 10% da meta (US$ 0,0000062 por Cartão) são necessários **49 milhões de Cartões com a imagem de hoje** (inglês; 17 milhões em russo) e **4,5 milhões com a barata** (1,6 milhão em russo). Com a imagem de hoje, o custo fixo de encher de antemão só some no volume de dezenas de milhões de Cartões; com a barata, de alguns milhões.
 
-**Mas preencher de antemão quase não compensa:** o banco frio se enche sozinho com o primeiro Cartão que pede cada sentido, e esse custo já está em "(1 − taxa de acerto) × (juiz + imagem)". O aquecido muda só **quando** se paga, e paga entradas que talvez ninguém peça (acima, o ganho com 10.000 pessoas foi 0,4 ponto, cerca de 5 mil Cartões a mais atendidos por 5.332 entradas: cerca de um Cartão por entrada). Só vale para a primeira onda de pessoas, quando a primeira impressão importa.
+**Mas preencher de antemão quase não compensa:** o banco frio se enche sozinho com o primeiro Cartão que pede cada sentido, e esse custo já está em "(1 − taxa de acerto) × (juiz + imagem)". O aquecido muda só **quando** se paga, e paga entradas que talvez ninguém peça (nas tabelas de reuso, o ganho com 10.000 pessoas foi 0,4 ponto, cerca de 5 mil Cartões a mais atendidos por 5.332 entradas: cerca de um Cartão por entrada). Só vale para a primeira onda de pessoas, quando a primeira impressão importa.
 
 O custo de todas as faltas, em 12 milhões de Cartões: ~147 mil entradas em inglês e ~157 mil em russo. Com 1/3 gerando, são US$ 2.835 e US$ 3.027 com a imagem de hoje, US$ 276 e US$ 295 com a barata, ou US$ 0,00024 e US$ 0,00025 por Cartão com a imagem de hoje, US$ 0,000023 e US$ 0,000025 com a barata.
 
