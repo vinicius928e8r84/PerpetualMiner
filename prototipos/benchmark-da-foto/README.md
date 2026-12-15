@@ -1,105 +1,65 @@
 # Protótipo: benchmark da foto (#1043)
 
-Protótipo descartável do mapa #1035. Fica só nesta branch `prototype/benchmark-da-foto`; não entra na main e não tem PR.
+Protótipo descartável do mapa #1035. Fica só na branch `prototype/benchmark-da-foto`; não entra na main e não tem PR.
 
-Segue a régua da #1041, o teto e as contas da #1042, a lista curta de juízes da #1038 e as 60 Frases de teste da #1036.
+Segue a régua da #1041 e o conjunto de teste congelado v2 (branch `research/custo-medido`, #1036).
 
-**Os juízes ainda não rodaram: não há chave.** A página está cheia com dados simulados e avisa disso numa faixa vermelha. Gasto até aqui: US$ 0.
+**A rodada paga rodou de verdade (2026-12-15), pelo OpenRouter, com o custo devolvido em cada resposta (`usage.cost`).** Gasto do benchmark, ensaios incluídos: US$ 3,64 (R$ 20,76), abaixo do ponto de parada de US$ 4. Nada no fal nem na OpenAI.
 
 ## Abrir
 
-Abra `pagina.html` no navegador, com internet: as fotos carregam direto do Openverse e do Wikimedia Commons.
+Abra `pagina.html` no navegador, com internet: as fotos carregam direto do Openverse e do Wikimedia Commons (nenhuma foto fica no repo).
 
-A página mostra um par de fotos por vez para o mesmo Cartão: a que o pipeline de hoje escolheu e a de uma combinação mais barata, em lados sorteados. Em cada par há três botões ("a esquerda é melhor", "iguais", "a direita é melhor") e uma caixa de "erro grave" em cada foto. São 20 pares mais 4 de controle. Os votos ficam guardados no navegador, então dá para parar e voltar.
+A página mostra um par de fotos por vez para o mesmo Cartão: a que o pipeline de hoje escolheu e a de uma das duas finalistas, em lados sorteados, sem rótulo. Cada par tem três botões ("a esquerda é melhor", "iguais", "a direita é melhor") e uma caixa de "erro grave" em cada foto. São 20 pares, 5 por finalista e Idioma, mais 4 de controle (a mesma foto dos dois lados). Os votos ficam no navegador; dá para parar e voltar.
 
-No fim, "Ver o resultado" mostra quem passou pela régua, quantos Cartões ficariam sem foto, o custo em dólar e em real (US$ 1 = R$ 5,71), e um texto pronto para colar no ticket.
+"Ver o resultado" mostra quem passou pela régua no seu voto, o que o juiz forte achou, o custo por 1.000 Cartões em dólar e em real (US$ 1 = R$ 5,71), os créditos das fotos e um texto para colar no ticket.
 
-`buscas.html` é a página anterior: o que cada busca grátis traz para cada Termo, antes de qualquer juiz.
+`resumo.md` tem a tabela das 55 combinações. `buscas.html` é a página anterior: o que cada busca grátis traz, antes de qualquer juiz.
 
-## O que é de verdade e o que é simulado
+## O que rodou
 
-| Parte | Estado |
-|---|---|
-| As quatro buscas grátis nas 60 Frases, e as fotos | De verdade. Rodado em 2026-12-10, gasto US$ 0. |
-| Qual foto cada juiz escolheu, a nota e os Cartões sem foto | **Simulado**: sorteado, com semente fixa. |
-| Os votos do juiz forte e quem ele corta | **Simulado**: sorteado. |
-| O custo por Cartão | **Simulado**: conta pela tabela de preço do OpenRouter e pelos tokens por foto da pesquisa #1038. |
-| O caminho pago (pedido ao OpenRouter, cache, teto) | Escrito e testado só contra um servidor de mentira, local. **Nunca rodou com chave de verdade.** |
+- **Cartões:** os 50 com `medir: true` do conjunto congelado v2 (30 en, 20 ru; 17 concretos, 17 abstratos, 16 expressões). Os 10 de reserva ficam de fora. Todas as combinações viram os mesmos 50.
+- **Juízes** (`candidatos.json`): o de hoje (`openai/gpt-4.1-mini` com a foto cheia, como `engine/image_judge.py`), o mesmo com a miniatura de 600 px, e dez modelos menores com a miniatura: `gpt-6-luna` (raciocínio mínimo e "none"), `gemini-2.5-flash-lite`, `claude-haiku-5.5`, `seed-2.0-mini`, `qwen3.8-flash`, `qwen4-35b-a3b`, `glm-5.3-flash`, `gemma-4-26b`, `gpt-4.1-nano`. Mais uma linha de base de custo zero, "sem juiz": a primeira foto da busca.
+- **Formato da resposta** (`pago.py`), a mesma instrução do motor nos três:
+  - `texto`: o de hoje, JSON livre com nota e motivo de cada foto (`json_object`);
+  - `schema_min`: saída estruturada estrita, só a escolha numa lista fechada de índices ou "nenhuma";
+  - `schema_graus`: saída estruturada, um grau fechado por foto (ótima, boa, fraca, inútil) e a escolha.
+- **Buscas:** Openverse como hoje (até 24, 8 ou 4 fotos), Openverse filtrado pelas etiquetas, Commons (P180) e Wikidata (P18), e quatro cascatas (por exemplo "Wikidata, senão Commons, senão Openverse"), montadas na análise a partir das rodadas de cada busca, com o custo somado.
+- **Repetições:** a mesma pergunta com as fotos em outra ordem (semente fixa) no juiz de hoje e nas sete combinações baratas que pareciam boas na primeira rodada. 2.556 julgamentos pagos nos 50 Cartões.
+- **Juiz forte** (`forte.py`, `x-ai/grok-4.7`, outra família): um pedido por Cartão, às cegas, com todas as fotos que alguma combinação escolheu (a de hoje sempre junto); devolve nota de 0 a 100 e erro grave por foto. 85 pedidos, 487 notas. Mais 10 Cartões julgados de novo, em outra ordem, para medir o quanto o próprio forte varia.
 
-## O que o benchmark compara
+## Como a régua (#1041) foi aplicada
 
-56 combinações de busca, juiz e quantas fotos o juiz vê:
+- **Empata ou ganha da de hoje:** pelas notas do forte no mesmo pedido; diferença de até 5 pontos é empate. A mesma foto é empate. Se a barata fica sem foto e a de hoje é usável (nota 55 ou mais, sem erro grave), a barata perde.
+- **Corte:** em cada Idioma, empata ou ganha em pelo menos 80% dos Cartões e não tem mais erros graves que a de hoje. Com repetições, vale a soma delas.
+- **Finalistas:** as duas mais baratas que a de hoje que passaram no corte, uma por modelo, preferindo as que passaram nos dois Idiomas e também na repetição. Hoje: `qwen3.8-flash` e `glm-5.3-flash`, as duas com `schema_min` no Openverse de hoje com até 24 fotos.
+- **Custo "com a geração":** o custo do juiz mais US$ 0,01317 por Cartão sem foto, que iria para a imagem gerada de hoje.
 
-- **Buscas:** as quatro da tabela mais abaixo.
-- **Juízes** (`juizes.json`): o de hoje (`gpt-4.1-mini` com a foto cheia) e os seis da lista curta da #1038 com a miniatura: `gpt-6-luna`, `gemini-2.5-flash-lite`, `claude-haiku-5.5`, `seed-2.0-mini`, `qwen3.8-flash` e `glm-4.6v`. Do GLM o OpenRouter só tem a versão cheia (#1042).
-- **Fotos por pedido:** até 24, 8 ou 4 no Openverse como hoje; até 8 ou 4 no filtro e no Commons; até 4 na imagem principal.
+## Rodar de novo
 
-A linha de base é o Openverse como hoje, com o juiz de hoje e até 24 fotos. Todos os juízes recebem a mesma instrução do motor (`engine/image_judge.py`) e a mesma nota mínima (55, de `engine/config.json`): abaixo dela o Cartão fica sem foto e iria para a imagem gerada.
-
-Depois o **juiz forte** compara, Cartão por Cartão, a foto de cada combinação com a de hoje, sem saber qual é qual. Passa no corte quem empata ou ganha em pelo menos 80% dos Cartões comparados. As duas mais baratas que passam são as finalistas que vão para a página.
-
-## Rodar de verdade
-
-Precisa do arquivo `~/.config/benchmarks-pm.env` com `OPENROUTER_API_KEY=` e `TETO_USD=` (#1042). Sem ele o roteiro para antes de qualquer pedido.
+Precisa de `~/.config/benchmarks-pm.env` com `OPENROUTER_API_KEY=`. As respostas ficam em `cache/` (chave: nome e hash do pedido inteiro) e não são pagas duas vezes; cada roteiro para sozinho no `--teto`.
 
 ```
-python3 prototipos/benchmark-da-foto/julgar.py            # só mostra o plano e a estimativa; não chama nada
-python3 prototipos/benchmark-da-foto/julgar.py --gastar   # chama os juízes com "ligado": true em juizes.json
-python3 prototipos/benchmark-da-foto/pagina.py            # monta pagina.html
+python3 baixar.py                                   # as fotos das buscas grátis, em cache/
+python3 pago.py --juizes qwen3.8-flash --formatos schema_min --fotos 24 --gastar   # sem --gastar só conta
+python3 forte.py --gastar                           # nota do forte para as fotos novas
+python3 analise.py                                  # julgamentos.json e resumo.md
+python3 pagina.py                                   # pagina.html
 ```
 
-- Todos os juízes estão com `"ligado": false`. Para rodar, troque para `true` os que entram, o juiz de hoje entre eles, e o `juiz_forte`.
-- Estimativa pela tabela de preço: cerca de US$ 2,50 (R$ 14) nos sete juízes. O juiz forte custou cerca de US$ 2,30 (R$ 13) na simulação e custa no máximo US$ 14,50 (R$ 83), se nenhuma combinação barata repetir a foto de hoje nem a de outra combinação. A conta do juiz forte é um chute: o raciocínio dele é obrigatório e cobrado como saída, e nenhuma pesquisa mediu quanto ele gasta por par.
-- O gasto do juiz forte conta dentro do teto de US$ 30 da #1042, junto com o dos outros juízes.
-- `--teto` (padrão US$ 5) para a rodada quando o gasto chega nele, e nunca passa do `TETO_USD`. O custo é o que o OpenRouter devolve em cada resposta. As respostas ficam em `cache/juiz` e não são pagas duas vezes.
-- Para cortar gasto na ordem da #1042: `"so_com_fotos": [24]` no juiz de hoje tira as rodadas dele com 8 e 4 fotos; `"ligado": false` no `juiz_forte` tira o juiz forte, e aí não há finalistas.
-- Os pedidos saem com `data_collection: deny` e só levam Frases de teste.
+## Limites
 
-Para encher a página sem gastar: `julgar.py --simular`.
-
-## O que saiu das buscas grátis (60 Frases, 2026-12-10)
-
-| Busca | Cartões sem nenhuma foto | concretos | abstratos | expressões | Fotos ao juiz, média por Cartão |
-|---|---|---|---|---|---|
-| Openverse como hoje | 2 de 60 | 0 de 20 | 1 de 20 | 1 de 20 | 13,3 |
-| Openverse + filtro pelas etiquetas | 44 de 60 | 12 de 20 | 16 de 20 | 16 de 20 | 0,9 |
-| Commons pelo conceito (P180) | 30 de 60 | 0 de 20 | 11 de 20 | 19 de 20 | 3,3 |
-| Imagem principal (P18) | 35 de 60 | 1 de 20 | 15 de 20 | 19 de 20 | 0,6 |
-
-"Sem nenhuma foto" conta só se a busca trouxe algo, e não se a foto serve.
-
-- **Openverse como hoje:** a consulta de cena e as variações que o motor faz dela (`engine/image_queries.py`), 8 fotos por consulta, até 24, sem filtro. Aqui só as 3 primeiras variações das até 8 do motor.
-- **Openverse + filtro pelas etiquetas:** só fotografia; passa quem tem a etiqueta do conceito (de máquina com confiança ≥ 0,9, ou posta por uma pessoa).
-- **Commons pelo conceito (P180):** arquivos do Wikimedia Commons marcados como "mostra este conceito" do Wikidata.
-- **Imagem principal (P18):** a foto que a comunidade escolheu para o conceito no Wikidata.
-
-O Openverse estava instável: muitos pedidos levaram mais de 10 s e 30 voltaram com erro na primeira passada. O roteiro guarda as respostas boas em `cache/`; rodei de novo até não sobrar erro.
-
-## Escolhas deste protótipo que o dono pode trocar
-
-Tudo fica em `juizes.json`.
-
-- **O juiz forte é o `x-ai/grok-4.7`.** A régua pede um modelo forte de outra família que os candidatos, e a xAI não tem candidato em nenhuma lista curta. É uma escolha provisória, a mesma nos três benchmarks; a alternativa é o melhor Mistral com visão. Vai com o raciocínio em `low`, o menor que ele aceita.
-- **Dois finalistas, 10 pares cada.** A régua dá 20 pares à foto e não diz quantos finalistas.
-- **4 pares de controle** dos 10 da régua (4 no texto, 2 na imagem gerada). No controle os dois lados mostram a mesma foto de hoje: o juiz de hoje, com temperatura 0, escolhe sempre a mesma.
-- **O dono só vê pares em que as duas fotos são diferentes.** Quando a combinação barata escolhe a mesma foto de hoje, isso aparece na tabela como "a mesma foto" e não gasta um par.
-
-## O que fica de fora
-
-- **A cascata de buscas** (tentar a imagem principal, depois o Commons, depois o Openverse): cada combinação usa uma busca só.
-- **O juiz em duas etapas da #1038**, com o filtro grátis antes: o filtro pelas etiquetas roda aqui como uma busca à parte.
-- **O texto do Cartão:** a consulta de cena, o rótulo em inglês e a dica do conceito são respostas fixas, escritas à mão em `conceitos.json`. Em 5 Termos (hindsight, complacency, совесть, надежда, справедливость) a dica não bateu com nenhuma descrição do Wikidata; 31 das 60 Frases tiveram conceito.
-- **A foto cheia do juiz de hoje** vai como o arquivo original, sem a conversão para PNG do motor; acima de 8 MB vai a miniatura.
+- O juiz forte é um modelo só. Julgando de novo os mesmos 10 Cartões, a diferença de nota por foto teve mediana 4 e média 8 pontos; o lado do corte (perde ou não perde da de hoje) saiu igual em 325 de 351 pares (93%). Taxas perto de 80% estão dentro desse ruído.
+- 30 Cartões en e 20 ru: um Cartão é 3 pontos percentuais em en e 5 em ru.
+- O juiz que compara a foto real com a imagem gerada (o segundo pedido do motor, quando nenhuma foto serve) não foi medido.
+- Os arquivos antigos da fase simulada (`julgar.py`, `juizes.py`, `juizes.json`, `simulado.py`) ficaram, mas a página não usa mais.
 
 ## Arquivos
 
-- `frases.json`: o conjunto de teste, copiado como está de `research/custo-medido` (#1036). 60 Frases inventadas, em inglês e russo.
-- `conceitos.json`: as respostas fixas.
-- `rodar.py`, `fontes.py`, `rede.py`: as buscas grátis, com cache e espaçamento. Gravam `resultados.json`.
-- `juizes.json`: os juízes, os preços, o juiz forte e os números da régua.
-- `julgar.py`: roda as combinações e o juiz forte. Grava `julgamentos.json`.
-- `juizes.py` (o pedido pago), `simulado.py` (o sorteio), `regua.py` (finalistas e pares do dono).
-- `pagina.py`, `pagina.modelo.html`, `pagina.css`, `pagina.js`: montam `pagina.html`. `buscas.py` monta `buscas.html`.
-- `resultados.json`, `julgamentos.json`, `pagina.html`, `buscas.html`: gerados.
+- `frases.json`: o conjunto congelado v2. `conceitos.json`: as respostas fixas das buscas.
+- `rodar.py`, `fontes.py`, `rede.py`, `baixar.py`: as buscas grátis e as fotos. `resultados.json`, `buscas.html`.
+- `nucleo.py` (pedido ao OpenRouter, cache, livro de gastos com teto), `pago.py` (os juízes), `forte.py` (o juiz forte), `candidatos.json`.
+- `execucoes.jsonl` (cada julgamento: escolha, tokens, US$, segundos), `forte.jsonl` (as notas do forte), `gastos.jsonl` (cada chamada paga).
+- `analise.py` → `julgamentos.json`, `resumo.md`. `regua.py` (finalistas e pares do dono), `pagina.py`, `pagina.modelo.html`, `pagina.css`, `pagina.js` → `pagina.html`.
 
 Só a biblioteca padrão do Python.
