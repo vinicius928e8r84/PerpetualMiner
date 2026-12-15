@@ -1,0 +1,25 @@
+<!doctype html>
+<!-- Descartável: o que dá vontade de mostrar, o ritmo ou uma lembrança? Painel de teste, ?variant=A ou B. -->
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frases · PerpetualMiner</title>
+<link rel="stylesheet" href="../../../veio/tokens.css">
+<link rel="stylesheet" href="../../../veio/componentes.css">
+<link rel="stylesheet" href="../../../veio/componentes-formulario.css">
+<link rel="stylesheet" href="prototipo.css">
+<header><div class="linha">
+  <div class="marca"><img class="veio-marca" width="34" src="../../../veio/icones/icone.svg" alt=""><span class="veio-nome">Perpetual<b>Miner</b><span class="veio-cursor"></span></span></div>
+  <nav id="menu"></nav>
+</div></header>
+<main></main>
+<aside id="aviso" hidden></aside>
+<footer aria-label="Protótipo descartável">
+  <button class="veio-botao veio-botao--fantasma" onclick="alternar()" aria-label="Variante anterior">←</button>
+  <b id="variante"></b>
+  <button class="veio-botao veio-botao--fantasma" onclick="alternar()" aria-label="Próxima variante">→</button>
+  <button class="veio-botao veio-botao--contorno veio-botao--compacto" onclick="notificar()">Chrome <img src="../../../veio/icones/icone.svg" width="18" alt=""><sup id="selo">1</sup></button>
+</footer>
+<script src="quadros.js"></script>
+<script src="painel.js"></script>
+</html>
