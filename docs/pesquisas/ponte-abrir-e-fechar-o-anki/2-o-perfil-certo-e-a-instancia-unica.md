@@ -22,7 +22,7 @@ Parte da pesquisa [Abrir o Anki só para gravar, sem roubar a tela, e fechá-lo 
 - **Se o Perfil do Anki marcado está na lista:** abrir com `-p "<marcado>"`.
 - **Se não está:** não abrir. O Envio já sabe dizer "o perfil sumiu" (`profile_missing`, `complemento/baralhos.py:37-42`).
 
-Isso cumpre a armadilha que o [0016 (o Perfil do Anki é guardado pela Conexão)](https://github.com/vinicius928e8r84/PerpetualMiner/blob/main/docs/adr/0016-o-perfil-do-anki-e-guardado-pela-conexao.md) já anota: *o abridor não pode receber `-p` de um perfil que não existe*.
+Isso cumpre a armadilha que o [ADR 0016: o Perfil do Anki é guardado pela Conexão](https://github.com/vinicius928e8r84/PerpetualMiner/blob/main/docs/adr/0016-o-perfil-do-anki-e-guardado-pela-conexao.md) já anota: *o abridor não pode receber `-p` de um perfil que não existe*.
 
 Se o Anki cair na tela de perfis mesmo assim, por exemplo porque o perfil sumiu entre a leitura e a abertura, a Conexão com o Anki já entra no perfil marcado. Ela faz isso quando o Envio espera com `collection_not_open`, e só se não há janela modal aberta (`complemento/envio.py:165-176`, `complemento/no_anki.py:81-111`). Entrar no perfil passa pelo mesmo `loadProfile`, que puxa a janela para a frente (parte 1); as mesmas variáveis do Mac valem para ele. Fora disso, a Ponte fecha esse Anki por dentro ([parte 5](5-fechar-do-jeito-normal.md)).
 

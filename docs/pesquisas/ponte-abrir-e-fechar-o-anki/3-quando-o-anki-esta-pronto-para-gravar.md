@@ -18,9 +18,9 @@ O `perfil` do `/health` sai de `mw.col` e `mw.pm.name`, lidos fora da linha prin
 
 ## O sinal de "pode gravar"
 
-1. **`GET /health` com `perfil` igual ao Perfil do Anki marcado.** Antes disso não há coleção. Se o `perfil` é outro, é o caso do [0016](https://github.com/vinicius928e8r84/PerpetualMiner/blob/main/docs/adr/0016-o-perfil-do-anki-e-guardado-pela-conexao.md): o Envio espera. Se é `null` por muito tempo, o Anki parou na tela de perfis ([parte 2](2-o-perfil-certo-e-a-instancia-unica.md)).
+1. **`GET /health` com `perfil` igual ao Perfil do Anki marcado.** Antes disso não há coleção. Se o `perfil` é outro, é o caso do [ADR 0016: o Perfil do Anki é guardado pela Conexão](https://github.com/vinicius928e8r84/PerpetualMiner/blob/main/docs/adr/0016-o-perfil-do-anki-e-guardado-pela-conexao.md): o Envio espera. Se é `null` por muito tempo, o Anki parou na tela de perfis ([parte 2](2-o-perfil-certo-e-a-instancia-unica.md)).
 2. **Depois disso, entregar e deixar o Envio esperar.** O que falta saber já é tratado pelo Envio de hoje. Se a sincronização ao abrir ainda corre, ele recebe `anki_syncing`. Se a linha principal está presa por mais de 10 s, recebe `anki_busy` (`LIMITE_DA_LEITURA_S`, `no_anki.py:12, 47-62`). Nos dois casos ele fica na Etapa "Esperando o Anki" (`wait_anki`) e tenta de novo a cada 2 s (`Esperas.do_anki`, `complemento/esperas.py:10`; `complemento/envio.py:145-170`). A Ponte não precisa de outro sinal.
-3. **O `POST /anki/responde`** responde `{"ok": true}` só se a linha principal está viva (`complemento/rotas_do_perfil.py:45-50`; [0019](https://github.com/vinicius928e8r84/PerpetualMiner/blob/main/docs/adr/0019-o-conserto-do-anki-fecha-so-os-donos-da-porta.md)). Ele serve para a Ponte separar "o Anki está ocupado" de "o Anki travou". Não é sinal de pronto.
+3. **O `POST /anki/responde`** responde `{"ok": true}` só se a linha principal está viva (`complemento/rotas_do_perfil.py:45-50`; [ADR 0019: o conserto fecha à força só os donos da porta](https://github.com/vinicius928e8r84/PerpetualMiner/blob/main/docs/adr/0019-o-conserto-do-anki-fecha-so-os-donos-da-porta.md)). Ele serve para a Ponte separar "o Anki está ocupado" de "o Anki travou". Não é sinal de pronto.
 
 ## Quanto tempo leva (na VPS)
 
@@ -47,5 +47,5 @@ Os números abaixo são de um Anki 26.11 sem tela, numa VPS Linux. Servem para v
 |---|---|---|
 | Tela de perfis (`-p` inválido, perfil sumiu) | `/health` com `perfil: null` | a Conexão com o Anki entra no perfil marcado se ele existe ([parte 2](2-o-perfil-certo-e-a-instancia-unica.md)); senão, fechar por dentro ([parte 5](5-fechar-do-jeito-normal.md)) e dizer "o perfil sumiu" |
 | Pergunta da sincronização (conflito, download completo) | gravar dá `anki_syncing` por muito tempo | trazer o Anki para a frente e dizer que ele espera uma resposta ([parte 4](4-a-sincronizacao-ao-abrir-e-ao-fechar.md)) |
-| Linha principal presa | `/health` responde, `/anki/responde` não | o conserto do [0019](https://github.com/vinicius928e8r84/PerpetualMiner/blob/main/docs/adr/0019-o-conserto-do-anki-fecha-so-os-donos-da-porta.md) |
+| Linha principal presa | `/health` responde, `/anki/responde` não | o conserto do [ADR 0019: o conserto fecha à força só os donos da porta](https://github.com/vinicius928e8r84/PerpetualMiner/blob/main/docs/adr/0019-o-conserto-do-anki-fecha-so-os-donos-da-porta.md) |
 | O Anki nem abriu (caminho errado, Anki desinstalado) | `/health` nunca responde | o "conferir" do abridor ([parte 7](7-o-que-o-codigo-do-repo-ja-faz.md)) |

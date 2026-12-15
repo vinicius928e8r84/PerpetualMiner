@@ -6,7 +6,7 @@ A decisão do dono é esta: a Ponte só fecha o Anki que ela mesma abriu. Esta p
 
 ## 1. Antes de abrir: já tem Anki?
 
-A Ponte só abre o Anki se **nenhum** Anki está rodando, em nenhum perfil e em nenhum estado. O sinal é o processo do programa do Anki que a Conexão anotou, o mesmo critério do conserto do [0019](https://github.com/vinicius928e8r84/PerpetualMiner/blob/main/docs/adr/0019-o-conserto-do-anki-fecha-so-os-donos-da-porta.md):
+A Ponte só abre o Anki se **nenhum** Anki está rodando, em nenhum perfil e em nenhum estado. O sinal é o processo do programa do Anki que a Conexão anotou, o mesmo critério do conserto do [ADR 0019: o conserto fecha à força só os donos da porta](https://github.com/vinicius928e8r84/PerpetualMiner/blob/main/docs/adr/0019-o-conserto-do-anki-fecha-so-os-donos-da-porta.md):
 
 - no Mac, `ps` filtrado pelo executável anotado (`anki_pids`, `complemento/conserto_do_anki.py:53-61`);
 - no Windows, `ProcessosDoAnki` (`complemento/conserto_do_anki_windows.py:62-69`).
@@ -46,7 +46,7 @@ Um Anki aberto pela Ponte **passa a ser da pessoa** no primeiro destes sinais. T
   - Enquanto o Anki ainda está abrindo (`state == "startup"`), o `"raise"` é repetido a cada 1 s até dar (l.1787-1794).
   - Tudo isso está **não provado** no Windows.
 - **No Mac:** o Anki vem para a frente pelo próprio sistema, já que o clique é no app que já roda. Se a Ponte o abriu escondido (`-j`), ainda falta provar que ele aparece com o clique no Dock. Está **não provado**.
-- **Nos dois:** a partir daí o Anki é da pessoa. A Ponte grava o que falta, se falta, pelo mesmo Anki, e **não o fecha**. Se o perfil aberto não é o marcado, o Envio espera ([0016](https://github.com/vinicius928e8r84/PerpetualMiner/blob/main/docs/adr/0016-o-perfil-do-anki-e-guardado-pela-conexao.md)).
+- **Nos dois:** a partir daí o Anki é da pessoa. A Ponte grava o que falta, se falta, pelo mesmo Anki, e **não o fecha**. Se o perfil aberto não é o marcado, o Envio espera ([ADR 0016: o Perfil do Anki é guardado pela Conexão](https://github.com/vinicius928e8r84/PerpetualMiner/blob/main/docs/adr/0016-o-perfil-do-anki-e-guardado-pela-conexao.md)).
 
 ## 4. Ao fechar
 

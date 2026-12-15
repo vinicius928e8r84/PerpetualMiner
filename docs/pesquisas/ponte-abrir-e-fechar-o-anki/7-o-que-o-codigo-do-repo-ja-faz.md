@@ -14,7 +14,7 @@ O caminho (`PercursoDoAbrir.conduzir`, `lib/abrir-o-anki.js:122-124`) é este:
 
 **Esse Anki é da pessoa:** ela pediu, e espera ver a janela. A Ponte abre por outro motivo e sem pedido. Os dois jeitos de abrir convivem, e o Anki aberto pelo botão nunca é fechado pela Ponte ([parte 6](6-saber-que-foi-a-ponte-quem-abriu.md)).
 
-## O abridor ([0052](https://github.com/vinicius928e8r84/PerpetualMiner/blob/main/docs/adr/0052-the-opener-knows-three-things-and-is-registered-where-it-was-seen-to-work.md))
+## O abridor ([ADR 0052: o abridor sabe três coisas](https://github.com/vinicius928e8r84/PerpetualMiner/blob/main/docs/adr/0052-the-opener-knows-three-things-and-is-registered-where-it-was-seen-to-work.md))
 
 O abridor é um host de Native Messaging. Ele sabe três coisas: `conferir`, `abrir` e `consertar`. A Conexão o reescreve a cada `profile_did_open` e a cada escolha de perfil, já com o perfil marcado.
 
@@ -34,7 +34,7 @@ O abridor é um host de Native Messaging. Ele sabe três coisas: `conferir`, `ab
 
 Onde esse código passa a morar é assunto do grilling [Grilling: quem é dono da porta 8766 e de cada dado, a Ponte ou o complemento](https://github.com/vinicius928e8r84/PerpetualMiner/issues/1125).
 
-## O conserto ([0019](https://github.com/vinicius928e8r84/PerpetualMiner/blob/main/docs/adr/0019-o-conserto-do-anki-fecha-so-os-donos-da-porta.md))
+## O conserto ([ADR 0019: o conserto fecha à força só os donos da porta](https://github.com/vinicius928e8r84/PerpetualMiner/blob/main/docs/adr/0019-o-conserto-do-anki-fecha-so-os-donos-da-porta.md))
 
 O conserto roda só quando a extensão pede, e só faz algo se o Anki está rodando. Ele tem dois caminhos.
 
@@ -66,7 +66,7 @@ A Ponte precisa saber se um Anki roda ([parte 6](6-saber-que-foi-a-ponte-quem-ab
 O item de login abre o Anki quando a pessoa entra no computador:
 
 - no Mac, um LaunchAgent com `open <Anki.app>` (`_como_abrir_no_mac`, l.79-81);
-- no Windows, um atalho na pasta Inicializar ([0057](https://github.com/vinicius928e8r84/PerpetualMiner/blob/main/docs/adr/0057-the-shortcut-file-of-the-login-item-is-written-byte-by-byte.md)).
+- no Windows, um atalho na pasta Inicializar ([ADR 0057: o atalho do item de login é escrito byte a byte](https://github.com/vinicius928e8r84/PerpetualMiner/blob/main/docs/adr/0057-the-shortcut-file-of-the-login-item-is-written-byte-by-byte.md)).
 
 É o oposto do que a Ponte quer: com a Ponte, o Anki só abre para gravar.
 
@@ -81,7 +81,7 @@ O que a Ponte reaproveita como está:
 - o `perfil` no `/health` (`servidor.py:31-38`), o sinal de pronto da [parte 3](3-quando-o-anki-esta-pronto-para-gravar.md);
 - `anki_syncing` e `anki_busy`, e a Etapa "Esperando o Anki", que tenta de novo a cada 2 s (`envio.py:145-170`, `esperas.py:10`);
 - entrar no perfil marcado quando o Anki está na tela de perfis, sem passar por cima de uma janela modal (`no_anki.py:81-111`);
-- `POST /anki/responde`, que separa o Anki ocupado do Anki travado ([0019](https://github.com/vinicius928e8r84/PerpetualMiner/blob/main/docs/adr/0019-o-conserto-do-anki-fecha-so-os-donos-da-porta.md)).
+- `POST /anki/responde`, que separa o Anki ocupado do Anki travado ([ADR 0019: o conserto fecha à força só os donos da porta](https://github.com/vinicius928e8r84/PerpetualMiner/blob/main/docs/adr/0019-o-conserto-do-anki-fecha-so-os-donos-da-porta.md)).
 
 O que falta, e é o que esta pesquisa pede:
 
