@@ -1,0 +1,23 @@
+{
+  "sobre": "Os modelos de visão que o benchmark paga (#1043), pelo OpenRouter. Preços em US$ por 1M de tokens (entrada, saída), lidos em openrouter.ai/api/v1/models em 2026-12-15; só servem para a estimativa, porque o custo que vale é o 'usage.cost' devolvido em cada resposta. 'foto' é o tamanho que o modelo recebe: 'original' (o arquivo da busca, como o motor de hoje) ou 'miniatura' (600 px). 'extra' vai no corpo do pedido (raciocínio desligado, temperatura 0). 'formatos' são as formas de pedir a resposta (ver pago.py).",
+  "modelos": {
+    "gpt-4.1-mini": {"modelo": "openai/gpt-4.1-mini", "preco": [0.4, 1.6], "foto": "original", "extra": {"temperature": 0}, "hoje": true},
+    "gpt-4.1-mini-miniatura": {"modelo": "openai/gpt-4.1-mini", "preco": [0.4, 1.6], "foto": "miniatura", "extra": {"temperature": 0}},
+    "gpt-4.1-nano": {"modelo": "openai/gpt-4.1-nano", "preco": [0.1, 0.4], "foto": "miniatura", "extra": {"temperature": 0}},
+    "gpt-6-luna": {"modelo": "openai/gpt-6-luna", "preco": [0.1, 0.5], "foto": "miniatura", "detalhe": "low", "extra": {"reasoning": {"effort": "none"}}},
+    "gemini-2.5-flash-lite": {"modelo": "google/gemini-2.5-flash-lite", "preco": [0.1, 0.4], "foto": "miniatura", "extra": {"temperature": 0, "reasoning": {"effort": "none"}}},
+    "claude-haiku-5.5": {"modelo": "anthropic/claude-haiku-5.5", "preco": [0.1, 0.5], "foto": "miniatura", "extra": {"reasoning": {"effort": "none"}}},
+    "seed-2.0-mini": {"modelo": "bytedance-seed/seed-2.0-mini", "preco": [0.1, 0.4], "foto": "miniatura", "detalhe": "low", "extra": {"temperature": 0, "reasoning": {"effort": "none"}}},
+    "qwen3.8-flash": {"modelo": "qwen/qwen3.8-flash", "preco": [0.15, 0.47], "foto": "miniatura", "extra": {"temperature": 0, "reasoning": {"effort": "none"}}},
+    "qwen4-35b-a3b": {"modelo": "qwen/qwen4-35b-a3b", "preco": [0.024, 0.144], "foto": "miniatura", "extra": {"temperature": 0, "reasoning": {"effort": "none"}}},
+    "glm-5.3-flash": {"modelo": "z-ai/glm-5.3-flash", "preco": [0.042, 0.184], "foto": "miniatura", "extra": {"temperature": 0, "reasoning": {"effort": "none"}}},
+    "gemma-4-26b": {"modelo": "google/gemma-4-26b-a4b-it", "preco": [0.0765, 0.2295], "foto": "miniatura", "extra": {"temperature": 0, "reasoning": {"effort": "none"}}},
+    "gemma-4-26b-gratis": {"modelo": "google/gemma-4-26b-a4b-it:free", "preco": [0, 0], "foto": "miniatura", "extra": {"temperature": 0}, "so_ensaio": true}
+  },
+  "formatos": {
+    "texto": "o de hoje: resposta em JSON livre (nota e motivo de cada foto, resumo), pedida como 'json_object'",
+    "schema_min": "saída estruturada (JSON Schema estrito): só a escolha, numa lista fechada de índices ou 'nenhuma'",
+    "schema_graus": "saída estruturada: um grau fechado (otima, boa, fraca, inutil) por foto e a escolha, sem texto livre"
+  },
+  "forte": {"modelo": "x-ai/grok-4.7", "preco": [2.0, 6.0], "extra": {"temperature": 0, "reasoning": {"effort": "low"}}}
+}
