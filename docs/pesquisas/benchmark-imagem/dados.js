@@ -1,8 +1,8 @@
 // @generated por gerar.py (DO NOT EDIT): python3 gerar.py refaz este arquivo.
 window.BENCHMARK = {
- "estado": "simulado",
+ "estado": "real",
  "decisoes": "Segue a régua de #1041, o conjunto de teste de #1036 e as contas e o teto de #1042",
- "gerado_em": "2026-12-10 22:41 UTC",
+ "gerado_em": "2026-12-15 02:44 UTC",
  "cambio_brl_por_usd": 5.71,
  "regua": {
   "sobre": "#1041: 10 pares de imagem gerada para o dono, passa quem empata ou ganha em 80% sem erro grave. Cada Idioma passa sozinho: 5 pares por Idioma, contra o candidato mais barato que passou no juiz forte naquele Idioma. O ticket não diz quantos dos 10 pares de controle ficam com a imagem: 2 é escolha deste protótipo.",
@@ -15,53 +15,38 @@ window.BENCHMARK = {
    "ru": []
   }
  },
- "cartoes_no_conjunto": 40,
+ "cartoes_no_conjunto": 1,
  "idiomas": [
-  "en",
-  "ru"
+  "en"
  ],
  "juiz": {
-  "modelo": "x-ai/grok-4.7",
-  "pares": 440,
+  "modelo": "anthropic/claude-opus-5.5",
+  "pares": 1,
   "falhas": 0,
-  "gasto": 5.28
+  "gasto": 0.012872
  },
  "por_idioma": {
   "en": {
-   "finalistas": [
-    "z-image-turbo"
-   ],
-   "escolhidos_por": "juiz",
-   "na_fila": [
-    "ideogram-46-very-low",
-    "minimax-h3"
-   ]
-  },
-  "ru": {
-   "finalistas": [
-    "z-image-turbo"
-   ],
-   "escolhidos_por": "juiz",
-   "na_fila": [
-    "minimax-h3"
-   ]
+   "finalistas": [],
+   "escolhidos_por": "sem_juiz",
+   "na_fila": []
   }
  },
- "gasto": 10.86434,
+ "gasto": 0.475701,
  "modelos": [
   {
    "id": "hoje",
    "nome": "gpt-image-2.5-flare (hoje, sem quality)",
    "conta": "openrouter",
    "usd_por_imagem": 0.01317,
-   "nota": "Estimativa de engine/precos.json (qualidade medium). O motor não manda quality; se a OpenAI escolher high, a imagem sai a US$ 0,053 (#1042), e é esse valor que o teto reserva.",
+   "nota": null,
    "ligado": true,
-   "imagens": 40,
+   "imagens": 1,
    "falhas": 0,
-   "usd_medio": 0.01317,
+   "usd_medio": 0.0937,
    "usd_medido": true,
-   "segundos": 0.0,
-   "gasto": 0.5268,
+   "segundos": 32.14,
+   "gasto": 0.0937,
    "papel": "linha_de_base",
    "finalista_em": [],
    "juiz": null
@@ -71,86 +56,419 @@ window.BENCHMARK = {
    "nome": "gpt-image-2.5-flare, segunda geração (controle)",
    "conta": "openrouter",
    "usd_por_imagem": 0.01317,
-   "nota": "Só nos Cartões de controle: o de hoje contra ele mesmo (#1041).",
+   "nota": null,
    "ligado": true,
-   "imagens": 2,
+   "imagens": 1,
    "falhas": 0,
-   "usd_medio": 0.01317,
+   "usd_medio": 0.0937,
    "usd_medido": true,
-   "segundos": 0.0,
-   "gasto": 0.02634,
+   "segundos": 35.2,
+   "gasto": 0.0937,
    "papel": "controle",
    "finalista_em": [],
    "juiz": null
   },
   {
-   "id": "openai-low",
-   "nome": "GPT-Image-2.5 Flare quality low",
+   "id": "gpt25-flare-low",
+   "nome": "gpt-image-2.5-flare quality low",
    "conta": "openrouter",
-   "usd_por_imagem": 0.00588,
+   "usd_por_imagem": 0.0059,
    "nota": null,
    "ligado": true,
-   "imagens": 40,
+   "imagens": 1,
    "falhas": 0,
-   "usd_medio": 0.00588,
+   "usd_medio": 0.00592,
    "usd_medido": true,
-   "segundos": 0.0,
-   "gasto": 0.2352,
+   "segundos": 8.87,
+   "gasto": 0.00592,
    "papel": "candidato",
    "finalista_em": [],
    "juiz": {
     "en": {
-     "julgados": 24,
+     "julgados": 0,
      "ganha": 0,
-     "empata": 16,
-     "perde": 8,
+     "empata": 0,
+     "perde": 0,
      "erros_graves": 0,
-     "taxa": 0.6667,
-     "passou": false
-    },
-    "ru": {
-     "julgados": 16,
-     "ganha": 0,
-     "empata": 7,
-     "perde": 9,
-     "erros_graves": 0,
-     "taxa": 0.4375,
+     "taxa": null,
      "passou": false
     }
    }
   },
   {
-   "id": "flux2-klein-4b",
-   "nome": "FLUX.2 [klein] 4B",
+   "id": "gpt25-sunburst",
+   "nome": "gpt-image-2.5-sunburst",
    "conta": "openrouter",
-   "usd_por_imagem": 0.014,
-   "nota": "No OpenRouter sai ao preço da BFL (#1042); na Runware a pesquisa leu US$ 0,0011.",
+   "usd_por_imagem": 0.0132,
+   "nota": null,
    "ligado": true,
-   "imagens": 40,
+   "imagens": 0,
    "falhas": 0,
-   "usd_medio": 0.014,
-   "usd_medido": true,
-   "segundos": 0.0,
-   "gasto": 0.56,
+   "usd_medio": null,
+   "usd_medido": false,
+   "segundos": null,
+   "gasto": 0,
    "papel": "candidato",
    "finalista_em": [],
    "juiz": {
     "en": {
-     "julgados": 24,
-     "ganha": 4,
-     "empata": 14,
-     "perde": 6,
+     "julgados": 0,
+     "ganha": 0,
+     "empata": 0,
+     "perde": 0,
      "erros_graves": 0,
-     "taxa": 0.75,
+     "taxa": null,
      "passou": false
-    },
-    "ru": {
-     "julgados": 16,
-     "ganha": 1,
-     "empata": 10,
-     "perde": 5,
+    }
+   }
+  },
+  {
+   "id": "gpt26-flare",
+   "nome": "gpt-image-2.6-flare",
+   "conta": "openrouter",
+   "usd_por_imagem": 0.0132,
+   "nota": null,
+   "ligado": true,
+   "imagens": 0,
+   "falhas": 0,
+   "usd_medio": null,
+   "usd_medido": false,
+   "segundos": null,
+   "gasto": 0,
+   "papel": "candidato",
+   "finalista_em": [],
+   "juiz": {
+    "en": {
+     "julgados": 0,
+     "ganha": 0,
+     "empata": 0,
+     "perde": 0,
      "erros_graves": 0,
-     "taxa": 0.6875,
+     "taxa": null,
+     "passou": false
+    }
+   }
+  },
+  {
+   "id": "gpt26-flare-low",
+   "nome": "gpt-image-2.6-flare quality low",
+   "conta": "openrouter",
+   "usd_por_imagem": 0.0059,
+   "nota": null,
+   "ligado": true,
+   "imagens": 0,
+   "falhas": 0,
+   "usd_medio": null,
+   "usd_medido": false,
+   "segundos": null,
+   "gasto": 0,
+   "papel": "candidato",
+   "finalista_em": [],
+   "juiz": {
+    "en": {
+     "julgados": 0,
+     "ganha": 0,
+     "empata": 0,
+     "perde": 0,
+     "erros_graves": 0,
+     "taxa": null,
+     "passou": false
+    }
+   }
+  },
+  {
+   "id": "gpt26-sunburst",
+   "nome": "gpt-image-2.6-sunburst",
+   "conta": "openrouter",
+   "usd_por_imagem": 0.0132,
+   "nota": null,
+   "ligado": true,
+   "imagens": 0,
+   "falhas": 0,
+   "usd_medio": null,
+   "usd_medido": false,
+   "segundos": null,
+   "gasto": 0,
+   "papel": "candidato",
+   "finalista_em": [],
+   "juiz": {
+    "en": {
+     "julgados": 0,
+     "ganha": 0,
+     "empata": 0,
+     "perde": 0,
+     "erros_graves": 0,
+     "taxa": null,
+     "passou": false
+    }
+   }
+  },
+  {
+   "id": "gpt-image-2",
+   "nome": "gpt-image-2",
+   "conta": "openrouter",
+   "usd_por_imagem": 0.0132,
+   "nota": null,
+   "ligado": true,
+   "imagens": 0,
+   "falhas": 0,
+   "usd_medio": null,
+   "usd_medido": false,
+   "segundos": null,
+   "gasto": 0,
+   "papel": "candidato",
+   "finalista_em": [],
+   "juiz": {
+    "en": {
+     "julgados": 0,
+     "ganha": 0,
+     "empata": 0,
+     "perde": 0,
+     "erros_graves": 0,
+     "taxa": null,
+     "passou": false
+    }
+   }
+  },
+  {
+   "id": "gpt54-image-2",
+   "nome": "gpt-5.4-image-2",
+   "conta": "openrouter",
+   "usd_por_imagem": 0.02,
+   "nota": null,
+   "ligado": true,
+   "imagens": 0,
+   "falhas": 0,
+   "usd_medio": null,
+   "usd_medido": false,
+   "segundos": null,
+   "gasto": 0,
+   "papel": "candidato",
+   "finalista_em": [],
+   "juiz": {
+    "en": {
+     "julgados": 0,
+     "ganha": 0,
+     "empata": 0,
+     "perde": 0,
+     "erros_graves": 0,
+     "taxa": null,
+     "passou": false
+    }
+   }
+  },
+  {
+   "id": "nano-banana-2",
+   "nome": "Nano Banana 2 (Gemini 3.1 Flash Image)",
+   "conta": "openrouter",
+   "usd_por_imagem": 0.067,
+   "nota": null,
+   "ligado": true,
+   "imagens": 0,
+   "falhas": 0,
+   "usd_medio": null,
+   "usd_medido": false,
+   "segundos": null,
+   "gasto": 0,
+   "papel": "candidato",
+   "finalista_em": [],
+   "juiz": {
+    "en": {
+     "julgados": 0,
+     "ganha": 0,
+     "empata": 0,
+     "perde": 0,
+     "erros_graves": 0,
+     "taxa": null,
+     "passou": false
+    }
+   }
+  },
+  {
+   "id": "nano-banana-3",
+   "nome": "Nano Banana 3",
+   "conta": "openrouter",
+   "usd_por_imagem": 0.04,
+   "nota": null,
+   "ligado": true,
+   "imagens": 0,
+   "falhas": 0,
+   "usd_medio": null,
+   "usd_medido": false,
+   "segundos": null,
+   "gasto": 0,
+   "papel": "candidato",
+   "finalista_em": [],
+   "juiz": {
+    "en": {
+     "julgados": 0,
+     "ganha": 0,
+     "empata": 0,
+     "perde": 0,
+     "erros_graves": 0,
+     "taxa": null,
+     "passou": false
+    }
+   }
+  },
+  {
+   "id": "nano-banana-21",
+   "nome": "Nano Banana 2.1",
+   "conta": "openrouter",
+   "usd_por_imagem": 0.04,
+   "nota": null,
+   "ligado": true,
+   "imagens": 0,
+   "falhas": 0,
+   "usd_medio": null,
+   "usd_medido": false,
+   "segundos": null,
+   "gasto": 0,
+   "papel": "candidato",
+   "finalista_em": [],
+   "juiz": {
+    "en": {
+     "julgados": 0,
+     "ganha": 0,
+     "empata": 0,
+     "perde": 0,
+     "erros_graves": 0,
+     "taxa": null,
+     "passou": false
+    }
+   }
+  },
+  {
+   "id": "nano-banana-2-lite",
+   "nome": "Nano Banana 2 Lite (Gemini 3.1 Flash Lite Image)",
+   "conta": "openrouter",
+   "usd_por_imagem": 0.039,
+   "nota": null,
+   "ligado": true,
+   "imagens": 0,
+   "falhas": 0,
+   "usd_medio": null,
+   "usd_medido": false,
+   "segundos": null,
+   "gasto": 0,
+   "papel": "candidato",
+   "finalista_em": [],
+   "juiz": {
+    "en": {
+     "julgados": 0,
+     "ganha": 0,
+     "empata": 0,
+     "perde": 0,
+     "erros_graves": 0,
+     "taxa": null,
+     "passou": false
+    }
+   }
+  },
+  {
+   "id": "nano-banana-1",
+   "nome": "Nano Banana (Gemini 2.5 Flash Image)",
+   "conta": "openrouter",
+   "usd_por_imagem": 0.039,
+   "nota": null,
+   "ligado": true,
+   "imagens": 0,
+   "falhas": 0,
+   "usd_medio": null,
+   "usd_medido": false,
+   "segundos": null,
+   "gasto": 0,
+   "papel": "candidato",
+   "finalista_em": [],
+   "juiz": {
+    "en": {
+     "julgados": 0,
+     "ganha": 0,
+     "empata": 0,
+     "perde": 0,
+     "erros_graves": 0,
+     "taxa": null,
+     "passou": false
+    }
+   }
+  },
+  {
+   "id": "flux3",
+   "nome": "FLUX 3 Image",
+   "conta": "openrouter",
+   "usd_por_imagem": 0.048,
+   "nota": null,
+   "ligado": true,
+   "imagens": 0,
+   "falhas": 0,
+   "usd_medio": null,
+   "usd_medido": false,
+   "segundos": null,
+   "gasto": 0,
+   "papel": "candidato",
+   "finalista_em": [],
+   "juiz": {
+    "en": {
+     "julgados": 0,
+     "ganha": 0,
+     "empata": 0,
+     "perde": 0,
+     "erros_graves": 0,
+     "taxa": null,
+     "passou": false
+    }
+   }
+  },
+  {
+   "id": "flux31-high",
+   "nome": "FLUX 3.1 Image high",
+   "conta": "openrouter",
+   "usd_por_imagem": 0.015,
+   "nota": null,
+   "ligado": true,
+   "imagens": 0,
+   "falhas": 0,
+   "usd_medio": null,
+   "usd_medido": false,
+   "segundos": null,
+   "gasto": 0,
+   "papel": "candidato",
+   "finalista_em": [],
+   "juiz": {
+    "en": {
+     "julgados": 0,
+     "ganha": 0,
+     "empata": 0,
+     "perde": 0,
+     "erros_graves": 0,
+     "taxa": null,
+     "passou": false
+    }
+   }
+  },
+  {
+   "id": "flux31-low",
+   "nome": "FLUX 3.1 Image low",
+   "conta": "openrouter",
+   "usd_por_imagem": 0.0075,
+   "nota": null,
+   "ligado": true,
+   "imagens": 0,
+   "falhas": 0,
+   "usd_medio": null,
+   "usd_medido": false,
+   "segundos": null,
+   "gasto": 0,
+   "papel": "candidato",
+   "finalista_em": [],
+   "juiz": {
+    "en": {
+     "julgados": 0,
+     "ganha": 0,
+     "empata": 0,
+     "perde": 0,
+     "erros_graves": 0,
+     "taxa": null,
      "passou": false
     }
    }
@@ -162,65 +480,47 @@ window.BENCHMARK = {
    "usd_por_imagem": 0.009,
    "nota": null,
    "ligado": true,
-   "imagens": 40,
+   "imagens": 0,
    "falhas": 0,
-   "usd_medio": 0.009,
-   "usd_medido": true,
-   "segundos": 0.0,
-   "gasto": 0.36,
+   "usd_medio": null,
+   "usd_medido": false,
+   "segundos": null,
+   "gasto": 0,
    "papel": "candidato",
    "finalista_em": [],
    "juiz": {
     "en": {
-     "julgados": 24,
+     "julgados": 0,
      "ganha": 0,
-     "empata": 14,
-     "perde": 10,
+     "empata": 0,
+     "perde": 0,
      "erros_graves": 0,
-     "taxa": 0.5833,
-     "passou": false
-    },
-    "ru": {
-     "julgados": 16,
-     "ganha": 0,
-     "empata": 4,
-     "perde": 12,
-     "erros_graves": 2,
-     "taxa": 0.25,
+     "taxa": null,
      "passou": false
     }
    }
   },
   {
-   "id": "recraft-v41-flash",
-   "nome": "Recraft V4.1 Flash V2",
+   "id": "flux2-klein-4b-akash",
+   "nome": "FLUX.2 [klein] 4B (OpenRouter, akashml)",
    "conta": "openrouter",
-   "usd_por_imagem": 0.007,
-   "nota": null,
+   "usd_por_imagem": 0.014,
+   "nota": "a AkashML cobra US$ 0.014 por imagem (a linha de US$ 0.001 é por megapixel de entrada); medido no ensaio: US$ 0.014",
    "ligado": true,
-   "imagens": 40,
+   "imagens": 1,
    "falhas": 0,
-   "usd_medio": 0.007,
+   "usd_medio": 0.014,
    "usd_medido": true,
-   "segundos": 0.0,
-   "gasto": 0.28,
+   "segundos": 7.41,
+   "gasto": 0.014,
    "papel": "candidato",
    "finalista_em": [],
    "juiz": {
     "en": {
-     "julgados": 24,
-     "ganha": 0,
-     "empata": 2,
-     "perde": 22,
-     "erros_graves": 1,
-     "taxa": 0.0833,
-     "passou": false
-    },
-    "ru": {
-     "julgados": 16,
+     "julgados": 1,
      "ganha": 0,
      "empata": 0,
-     "perde": 16,
+     "perde": 1,
      "erros_graves": 0,
      "taxa": 0.0,
      "passou": false
@@ -228,41 +528,623 @@ window.BENCHMARK = {
    }
   },
   {
-   "id": "z-image-turbo",
-   "nome": "Z-Image-Turbo (Alibaba Tongyi)",
-   "conta": "fal",
-   "usd_por_imagem": 0.005,
-   "nota": "US$ 0,005 por megapixel.",
+   "id": "seedream-55",
+   "nome": "Seedream 5.5",
+   "conta": "openrouter",
+   "usd_por_imagem": 0.02,
+   "nota": null,
    "ligado": true,
-   "imagens": 40,
+   "imagens": 0,
    "falhas": 0,
-   "usd_medio": 0.005,
-   "usd_medido": true,
-   "segundos": 0.0,
-   "gasto": 0.2,
+   "usd_medio": null,
+   "usd_medido": false,
+   "segundos": null,
+   "gasto": 0,
    "papel": "candidato",
-   "finalista_em": [
-    "en",
-    "ru"
-   ],
+   "finalista_em": [],
    "juiz": {
     "en": {
-     "julgados": 24,
-     "ganha": 14,
-     "empata": 10,
-     "perde": 0,
-     "erros_graves": 1,
-     "taxa": 1.0,
-     "passou": true
-    },
-    "ru": {
-     "julgados": 16,
-     "ganha": 5,
-     "empata": 11,
+     "julgados": 0,
+     "ganha": 0,
+     "empata": 0,
      "perde": 0,
      "erros_graves": 0,
-     "taxa": 1.0,
-     "passou": true
+     "taxa": null,
+     "passou": false
+    }
+   }
+  },
+  {
+   "id": "seedream-50-pro",
+   "nome": "Seedream 5.0 Pro",
+   "conta": "openrouter",
+   "usd_por_imagem": 0.045,
+   "nota": null,
+   "ligado": true,
+   "imagens": 0,
+   "falhas": 0,
+   "usd_medio": null,
+   "usd_medido": false,
+   "segundos": null,
+   "gasto": 0,
+   "papel": "candidato",
+   "finalista_em": [],
+   "juiz": {
+    "en": {
+     "julgados": 0,
+     "ganha": 0,
+     "empata": 0,
+     "perde": 0,
+     "erros_graves": 0,
+     "taxa": null,
+     "passou": false
+    }
+   }
+  },
+  {
+   "id": "seedream-50-flash",
+   "nome": "Seedream 5.0 Flash",
+   "conta": "openrouter",
+   "usd_por_imagem": 0.018,
+   "nota": null,
+   "ligado": true,
+   "imagens": 0,
+   "falhas": 0,
+   "usd_medio": null,
+   "usd_medido": false,
+   "segundos": null,
+   "gasto": 0,
+   "papel": "candidato",
+   "finalista_em": [],
+   "juiz": {
+    "en": {
+     "julgados": 0,
+     "ganha": 0,
+     "empata": 0,
+     "perde": 0,
+     "erros_graves": 0,
+     "taxa": null,
+     "passou": false
+    }
+   }
+  },
+  {
+   "id": "qwen-image-3-pro",
+   "nome": "Qwen-Image 3 Pro",
+   "conta": "openrouter",
+   "usd_por_imagem": 0.04,
+   "nota": null,
+   "ligado": true,
+   "imagens": 0,
+   "falhas": 0,
+   "usd_medio": null,
+   "usd_medido": false,
+   "segundos": null,
+   "gasto": 0,
+   "papel": "candidato",
+   "finalista_em": [],
+   "juiz": {
+    "en": {
+     "julgados": 0,
+     "ganha": 0,
+     "empata": 0,
+     "perde": 0,
+     "erros_graves": 0,
+     "taxa": null,
+     "passou": false
+    }
+   }
+  },
+  {
+   "id": "qwen-image-3",
+   "nome": "Qwen-Image 3",
+   "conta": "openrouter",
+   "usd_por_imagem": 0.03,
+   "nota": null,
+   "ligado": true,
+   "imagens": 0,
+   "falhas": 0,
+   "usd_medio": null,
+   "usd_medido": false,
+   "segundos": null,
+   "gasto": 0,
+   "papel": "candidato",
+   "finalista_em": [],
+   "juiz": {
+    "en": {
+     "julgados": 0,
+     "ganha": 0,
+     "empata": 0,
+     "perde": 0,
+     "erros_graves": 0,
+     "taxa": null,
+     "passou": false
+    }
+   }
+  },
+  {
+   "id": "qwen-image-21-turbo",
+   "nome": "Qwen-Image 2.1 Turbo",
+   "conta": "openrouter",
+   "usd_por_imagem": 0.0184,
+   "nota": null,
+   "ligado": true,
+   "imagens": 0,
+   "falhas": 0,
+   "usd_medio": null,
+   "usd_medido": false,
+   "segundos": null,
+   "gasto": 0,
+   "papel": "candidato",
+   "finalista_em": [],
+   "juiz": {
+    "en": {
+     "julgados": 0,
+     "ganha": 0,
+     "empata": 0,
+     "perde": 0,
+     "erros_graves": 0,
+     "taxa": null,
+     "passou": false
+    }
+   }
+  },
+  {
+   "id": "hy-image-35",
+   "nome": "Hy-Image 3.5 preview",
+   "conta": "openrouter",
+   "usd_por_imagem": 0.0225,
+   "nota": null,
+   "ligado": true,
+   "imagens": 0,
+   "falhas": 0,
+   "usd_medio": null,
+   "usd_medido": false,
+   "segundos": null,
+   "gasto": 0,
+   "papel": "candidato",
+   "finalista_em": [],
+   "juiz": {
+    "en": {
+     "julgados": 0,
+     "ganha": 0,
+     "empata": 0,
+     "perde": 0,
+     "erros_graves": 0,
+     "taxa": null,
+     "passou": false
+    }
+   }
+  },
+  {
+   "id": "mai-image-27",
+   "nome": "MAI-Image-2.7",
+   "conta": "openrouter",
+   "usd_por_imagem": 0.05,
+   "nota": null,
+   "ligado": true,
+   "imagens": 0,
+   "falhas": 0,
+   "usd_medio": null,
+   "usd_medido": false,
+   "segundos": null,
+   "gasto": 0,
+   "papel": "candidato",
+   "finalista_em": [],
+   "juiz": {
+    "en": {
+     "julgados": 0,
+     "ganha": 0,
+     "empata": 0,
+     "perde": 0,
+     "erros_graves": 0,
+     "taxa": null,
+     "passou": false
+    }
+   }
+  },
+  {
+   "id": "mai-image-27-flash",
+   "nome": "MAI-Image-2.7 Flash",
+   "conta": "openrouter",
+   "usd_por_imagem": 0.015,
+   "nota": null,
+   "ligado": true,
+   "imagens": 0,
+   "falhas": 0,
+   "usd_medio": null,
+   "usd_medido": false,
+   "segundos": null,
+   "gasto": 0,
+   "papel": "candidato",
+   "finalista_em": [],
+   "juiz": {
+    "en": {
+     "julgados": 0,
+     "ganha": 0,
+     "empata": 0,
+     "perde": 0,
+     "erros_graves": 0,
+     "taxa": null,
+     "passou": false
+    }
+   }
+  },
+  {
+   "id": "krea-2-medium-turbo",
+   "nome": "Krea 2 Medium Turbo",
+   "conta": "openrouter",
+   "usd_por_imagem": 0.015,
+   "nota": null,
+   "ligado": true,
+   "imagens": 0,
+   "falhas": 0,
+   "usd_medio": null,
+   "usd_medido": false,
+   "segundos": null,
+   "gasto": 0,
+   "papel": "candidato",
+   "finalista_em": [],
+   "juiz": {
+    "en": {
+     "julgados": 0,
+     "ganha": 0,
+     "empata": 0,
+     "perde": 0,
+     "erros_graves": 0,
+     "taxa": null,
+     "passou": false
+    }
+   }
+  },
+  {
+   "id": "recraft-41",
+   "nome": "Recraft V4.1",
+   "conta": "openrouter",
+   "usd_por_imagem": 0.035,
+   "nota": null,
+   "ligado": true,
+   "imagens": 0,
+   "falhas": 0,
+   "usd_medio": null,
+   "usd_medido": false,
+   "segundos": null,
+   "gasto": 0,
+   "papel": "candidato",
+   "finalista_em": [],
+   "juiz": {
+    "en": {
+     "julgados": 0,
+     "ganha": 0,
+     "empata": 0,
+     "perde": 0,
+     "erros_graves": 0,
+     "taxa": null,
+     "passou": false
+    }
+   }
+  },
+  {
+   "id": "recraft-41-flash-v2",
+   "nome": "Recraft V4.1 Flash V2",
+   "conta": "openrouter",
+   "usd_por_imagem": 0.007,
+   "nota": null,
+   "ligado": true,
+   "imagens": 0,
+   "falhas": 0,
+   "usd_medio": null,
+   "usd_medido": false,
+   "segundos": null,
+   "gasto": 0,
+   "papel": "candidato",
+   "finalista_em": [],
+   "juiz": {
+    "en": {
+     "julgados": 0,
+     "ganha": 0,
+     "empata": 0,
+     "perde": 0,
+     "erros_graves": 0,
+     "taxa": null,
+     "passou": false
+    }
+   }
+  },
+  {
+   "id": "riverflow-26-pro",
+   "nome": "Riverflow V2.6 Pro",
+   "conta": "openrouter",
+   "usd_por_imagem": 0.13,
+   "nota": null,
+   "ligado": true,
+   "imagens": 0,
+   "falhas": 0,
+   "usd_medio": null,
+   "usd_medido": false,
+   "segundos": null,
+   "gasto": 0,
+   "papel": "candidato",
+   "finalista_em": [],
+   "juiz": {
+    "en": {
+     "julgados": 0,
+     "ganha": 0,
+     "empata": 0,
+     "perde": 0,
+     "erros_graves": 0,
+     "taxa": null,
+     "passou": false
+    }
+   }
+  },
+  {
+   "id": "riverflow-25-fast",
+   "nome": "Riverflow V2.5 Fast",
+   "conta": "openrouter",
+   "usd_por_imagem": 0.019,
+   "nota": null,
+   "ligado": true,
+   "imagens": 0,
+   "falhas": 0,
+   "usd_medio": null,
+   "usd_medido": false,
+   "segundos": null,
+   "gasto": 0,
+   "papel": "candidato",
+   "finalista_em": [],
+   "juiz": {
+    "en": {
+     "julgados": 0,
+     "ganha": 0,
+     "empata": 0,
+     "perde": 0,
+     "erros_graves": 0,
+     "taxa": null,
+     "passou": false
+    }
+   }
+  },
+  {
+   "id": "nano-banana-pro",
+   "nome": "Nano Banana Pro (Gemini 3 Pro Image)",
+   "conta": "fal",
+   "usd_por_imagem": 0.15,
+   "nota": null,
+   "ligado": true,
+   "imagens": 0,
+   "falhas": 0,
+   "usd_medio": null,
+   "usd_medido": false,
+   "segundos": null,
+   "gasto": 0,
+   "papel": "candidato",
+   "finalista_em": [],
+   "juiz": {
+    "en": {
+     "julgados": 0,
+     "ganha": 0,
+     "empata": 0,
+     "perde": 0,
+     "erros_graves": 0,
+     "taxa": null,
+     "passou": false
+    }
+   }
+  },
+  {
+   "id": "nano-banana-lite",
+   "nome": "Nano Banana Lite",
+   "conta": "fal",
+   "usd_por_imagem": 0.039,
+   "nota": "a fal cobra US$ 1 por 'unit' sem dizer o que é a unit; 0.039 é o preço do mesmo modelo na OpenRouter, até o ensaio medir",
+   "ligado": true,
+   "imagens": 1,
+   "falhas": 0,
+   "usd_medio": 0.042001,
+   "usd_medido": true,
+   "segundos": 7.16,
+   "gasto": 0.042001,
+   "papel": "candidato",
+   "finalista_em": [],
+   "juiz": {
+    "en": {
+     "julgados": 0,
+     "ganha": 0,
+     "empata": 0,
+     "perde": 0,
+     "erros_graves": 0,
+     "taxa": null,
+     "passou": false
+    }
+   }
+  },
+  {
+   "id": "flux31-fast",
+   "nome": "FLUX 3.1 Image Fast",
+   "conta": "fal",
+   "usd_por_imagem": 0.015,
+   "nota": null,
+   "ligado": true,
+   "imagens": 0,
+   "falhas": 0,
+   "usd_medio": null,
+   "usd_medido": false,
+   "segundos": null,
+   "gasto": 0,
+   "papel": "candidato",
+   "finalista_em": [],
+   "juiz": {
+    "en": {
+     "julgados": 0,
+     "ganha": 0,
+     "empata": 0,
+     "perde": 0,
+     "erros_graves": 0,
+     "taxa": null,
+     "passou": false
+    }
+   }
+  },
+  {
+   "id": "flux2-max",
+   "nome": "FLUX.2 Max",
+   "conta": "fal",
+   "usd_por_imagem": 0.073,
+   "nota": null,
+   "ligado": true,
+   "imagens": 0,
+   "falhas": 0,
+   "usd_medio": null,
+   "usd_medido": false,
+   "segundos": null,
+   "gasto": 0,
+   "papel": "candidato",
+   "finalista_em": [],
+   "juiz": {
+    "en": {
+     "julgados": 0,
+     "ganha": 0,
+     "empata": 0,
+     "perde": 0,
+     "erros_graves": 0,
+     "taxa": null,
+     "passou": false
+    }
+   }
+  },
+  {
+   "id": "flux2-pro",
+   "nome": "FLUX.2 Pro",
+   "conta": "fal",
+   "usd_por_imagem": 0.031,
+   "nota": null,
+   "ligado": true,
+   "imagens": 0,
+   "falhas": 0,
+   "usd_medio": null,
+   "usd_medido": false,
+   "segundos": null,
+   "gasto": 0,
+   "papel": "candidato",
+   "finalista_em": [],
+   "juiz": {
+    "en": {
+     "julgados": 0,
+     "ganha": 0,
+     "empata": 0,
+     "perde": 0,
+     "erros_graves": 0,
+     "taxa": null,
+     "passou": false
+    }
+   }
+  },
+  {
+   "id": "flux2-turbo",
+   "nome": "FLUX.2 Turbo",
+   "conta": "fal",
+   "usd_por_imagem": 0.0084,
+   "nota": null,
+   "ligado": true,
+   "imagens": 0,
+   "falhas": 0,
+   "usd_medio": null,
+   "usd_medido": false,
+   "segundos": null,
+   "gasto": 0,
+   "papel": "candidato",
+   "finalista_em": [],
+   "juiz": {
+    "en": {
+     "julgados": 0,
+     "ganha": 0,
+     "empata": 0,
+     "perde": 0,
+     "erros_graves": 0,
+     "taxa": null,
+     "passou": false
+    }
+   }
+  },
+  {
+   "id": "flux2-flash",
+   "nome": "FLUX.2 Flash",
+   "conta": "fal",
+   "usd_por_imagem": 0.0052,
+   "nota": null,
+   "ligado": true,
+   "imagens": 0,
+   "falhas": 0,
+   "usd_medio": null,
+   "usd_medido": false,
+   "segundos": null,
+   "gasto": 0,
+   "papel": "candidato",
+   "finalista_em": [],
+   "juiz": {
+    "en": {
+     "julgados": 0,
+     "ganha": 0,
+     "empata": 0,
+     "perde": 0,
+     "erros_graves": 0,
+     "taxa": null,
+     "passou": false
+    }
+   }
+  },
+  {
+   "id": "flux2-klein-9b",
+   "nome": "FLUX.2 [klein] 9B",
+   "conta": "fal",
+   "usd_por_imagem": 0.0063,
+   "nota": null,
+   "ligado": true,
+   "imagens": 0,
+   "falhas": 0,
+   "usd_medio": null,
+   "usd_medido": false,
+   "segundos": null,
+   "gasto": 0,
+   "papel": "candidato",
+   "finalista_em": [],
+   "juiz": {
+    "en": {
+     "julgados": 0,
+     "ganha": 0,
+     "empata": 0,
+     "perde": 0,
+     "erros_graves": 0,
+     "taxa": null,
+     "passou": false
+    }
+   }
+  },
+  {
+   "id": "flux2-klein-4b",
+   "nome": "FLUX.2 [klein] 4B (fal)",
+   "conta": "fal",
+   "usd_por_imagem": 0.0052,
+   "nota": null,
+   "ligado": true,
+   "imagens": 0,
+   "falhas": 0,
+   "usd_medio": null,
+   "usd_medido": false,
+   "segundos": null,
+   "gasto": 0,
+   "papel": "candidato",
+   "finalista_em": [],
+   "juiz": {
+    "en": {
+     "julgados": 0,
+     "ganha": 0,
+     "empata": 0,
+     "perde": 0,
+     "erros_graves": 0,
+     "taxa": null,
+     "passou": false
     }
    }
   },
@@ -270,34 +1152,538 @@ window.BENCHMARK = {
    "id": "flux1-schnell",
    "nome": "FLUX.1 [schnell]",
    "conta": "fal",
-   "usd_por_imagem": 0.003,
-   "nota": "US$ 0,003 por megapixel.",
+   "usd_por_imagem": 0.0032,
+   "nota": null,
    "ligado": true,
-   "imagens": 40,
+   "imagens": 0,
    "falhas": 0,
-   "usd_medio": 0.003,
-   "usd_medido": true,
-   "segundos": 0.0,
-   "gasto": 0.12,
+   "usd_medio": null,
+   "usd_medido": false,
+   "segundos": null,
+   "gasto": 0,
    "papel": "candidato",
    "finalista_em": [],
    "juiz": {
     "en": {
-     "julgados": 24,
+     "julgados": 0,
      "ganha": 0,
-     "empata": 17,
-     "perde": 7,
+     "empata": 0,
+     "perde": 0,
      "erros_graves": 0,
-     "taxa": 0.7083,
+     "taxa": null,
      "passou": false
-    },
-    "ru": {
-     "julgados": 16,
+    }
+   }
+  },
+  {
+   "id": "z-image-turbo",
+   "nome": "Z-Image-Turbo",
+   "conta": "fal",
+   "usd_por_imagem": 0.0052,
+   "nota": null,
+   "ligado": true,
+   "imagens": 0,
+   "falhas": 0,
+   "usd_medio": null,
+   "usd_medido": false,
+   "segundos": null,
+   "gasto": 0,
+   "papel": "candidato",
+   "finalista_em": [],
+   "juiz": {
+    "en": {
+     "julgados": 0,
      "ganha": 0,
-     "empata": 8,
-     "perde": 8,
+     "empata": 0,
+     "perde": 0,
      "erros_graves": 0,
-     "taxa": 0.5,
+     "taxa": null,
+     "passou": false
+    }
+   }
+  },
+  {
+   "id": "wan27-pro",
+   "nome": "Wan 2.7 Pro",
+   "conta": "fal",
+   "usd_por_imagem": 0.075,
+   "nota": null,
+   "ligado": true,
+   "imagens": 0,
+   "falhas": 0,
+   "usd_medio": null,
+   "usd_medido": false,
+   "segundos": null,
+   "gasto": 0,
+   "papel": "candidato",
+   "finalista_em": [],
+   "juiz": {
+    "en": {
+     "julgados": 0,
+     "ganha": 0,
+     "empata": 0,
+     "perde": 0,
+     "erros_graves": 0,
+     "taxa": null,
+     "passou": false
+    }
+   }
+  },
+  {
+   "id": "wan27",
+   "nome": "Wan 2.7",
+   "conta": "fal",
+   "usd_por_imagem": 0.03,
+   "nota": null,
+   "ligado": true,
+   "imagens": 0,
+   "falhas": 0,
+   "usd_medio": null,
+   "usd_medido": false,
+   "segundos": null,
+   "gasto": 0,
+   "papel": "candidato",
+   "finalista_em": [],
+   "juiz": {
+    "en": {
+     "julgados": 0,
+     "ganha": 0,
+     "empata": 0,
+     "perde": 0,
+     "erros_graves": 0,
+     "taxa": null,
+     "passou": false
+    }
+   }
+  },
+  {
+   "id": "hunyuan-image-3",
+   "nome": "HunyuanImage 3.0",
+   "conta": "fal",
+   "usd_por_imagem": 0.105,
+   "nota": null,
+   "ligado": true,
+   "imagens": 0,
+   "falhas": 0,
+   "usd_medio": null,
+   "usd_medido": false,
+   "segundos": null,
+   "gasto": 0,
+   "papel": "candidato",
+   "finalista_em": [],
+   "juiz": {
+    "en": {
+     "julgados": 0,
+     "ganha": 0,
+     "empata": 0,
+     "perde": 0,
+     "erros_graves": 0,
+     "taxa": null,
+     "passou": false
+    }
+   }
+  },
+  {
+   "id": "minimax-h3",
+   "nome": "MiniMax H3 Image",
+   "conta": "fal",
+   "usd_por_imagem": 0.015,
+   "nota": "cobrado por token: US$ 2.30/M de texto e US$ 3.80/M de imagem",
+   "ligado": true,
+   "imagens": 1,
+   "falhas": 0,
+   "usd_medio": 0.020508,
+   "usd_medido": true,
+   "segundos": 15.04,
+   "gasto": 0.020508,
+   "papel": "candidato",
+   "finalista_em": [],
+   "juiz": {
+    "en": {
+     "julgados": 0,
+     "ganha": 0,
+     "empata": 0,
+     "perde": 0,
+     "erros_graves": 0,
+     "taxa": null,
+     "passou": false
+    }
+   }
+  },
+  {
+   "id": "minimax-h3-fast",
+   "nome": "MiniMax H3 Image Highspeed",
+   "conta": "fal",
+   "usd_por_imagem": 0.015,
+   "nota": null,
+   "ligado": true,
+   "imagens": 0,
+   "falhas": 0,
+   "usd_medio": null,
+   "usd_medido": false,
+   "segundos": null,
+   "gasto": 0,
+   "papel": "candidato",
+   "finalista_em": [],
+   "juiz": {
+    "en": {
+     "julgados": 0,
+     "ganha": 0,
+     "empata": 0,
+     "perde": 0,
+     "erros_graves": 0,
+     "taxa": null,
+     "passou": false
+    }
+   }
+  },
+  {
+   "id": "kling-v4",
+   "nome": "Kling Image V4",
+   "conta": "fal",
+   "usd_por_imagem": 0.063,
+   "nota": null,
+   "ligado": true,
+   "imagens": 1,
+   "falhas": 0,
+   "usd_medio": 0.063,
+   "usd_medido": true,
+   "segundos": 40.51,
+   "gasto": 0.063,
+   "papel": "candidato",
+   "finalista_em": [],
+   "juiz": {
+    "en": {
+     "julgados": 0,
+     "ganha": 0,
+     "empata": 0,
+     "perde": 0,
+     "erros_graves": 0,
+     "taxa": null,
+     "passou": false
+    }
+   }
+  },
+  {
+   "id": "kling-o3",
+   "nome": "Kling Image O3",
+   "conta": "fal",
+   "usd_por_imagem": 0.028,
+   "nota": null,
+   "ligado": true,
+   "imagens": 0,
+   "falhas": 0,
+   "usd_medio": null,
+   "usd_medido": false,
+   "segundos": null,
+   "gasto": 0,
+   "papel": "candidato",
+   "finalista_em": [],
+   "juiz": {
+    "en": {
+     "julgados": 0,
+     "ganha": 0,
+     "empata": 0,
+     "perde": 0,
+     "erros_graves": 0,
+     "taxa": null,
+     "passou": false
+    }
+   }
+  },
+  {
+   "id": "ernie-image",
+   "nome": "ERNIE Image",
+   "conta": "fal",
+   "usd_por_imagem": 0.031,
+   "nota": null,
+   "ligado": true,
+   "imagens": 0,
+   "falhas": 0,
+   "usd_medio": null,
+   "usd_medido": false,
+   "segundos": null,
+   "gasto": 0,
+   "papel": "candidato",
+   "finalista_em": [],
+   "juiz": {
+    "en": {
+     "julgados": 0,
+     "ganha": 0,
+     "empata": 0,
+     "perde": 0,
+     "erros_graves": 0,
+     "taxa": null,
+     "passou": false
+    }
+   }
+  },
+  {
+   "id": "ernie-image-turbo",
+   "nome": "ERNIE Image Turbo",
+   "conta": "fal",
+   "usd_por_imagem": 0.0105,
+   "nota": null,
+   "ligado": true,
+   "imagens": 0,
+   "falhas": 0,
+   "usd_medio": null,
+   "usd_medido": false,
+   "segundos": null,
+   "gasto": 0,
+   "papel": "candidato",
+   "finalista_em": [],
+   "juiz": {
+    "en": {
+     "julgados": 0,
+     "ganha": 0,
+     "empata": 0,
+     "perde": 0,
+     "erros_graves": 0,
+     "taxa": null,
+     "passou": false
+    }
+   }
+  },
+  {
+   "id": "hidream-o1",
+   "nome": "HiDream O1 Image",
+   "conta": "fal",
+   "usd_por_imagem": 0.0105,
+   "nota": null,
+   "ligado": true,
+   "imagens": 0,
+   "falhas": 0,
+   "usd_medio": null,
+   "usd_medido": false,
+   "segundos": null,
+   "gasto": 0,
+   "papel": "candidato",
+   "finalista_em": [],
+   "juiz": {
+    "en": {
+     "julgados": 0,
+     "ganha": 0,
+     "empata": 0,
+     "perde": 0,
+     "erros_graves": 0,
+     "taxa": null,
+     "passou": false
+    }
+   }
+  },
+  {
+   "id": "hidream-o1-dev",
+   "nome": "HiDream O1 Image dev",
+   "conta": "fal",
+   "usd_por_imagem": 0.0052,
+   "nota": null,
+   "ligado": true,
+   "imagens": 0,
+   "falhas": 0,
+   "usd_medio": null,
+   "usd_medido": false,
+   "segundos": null,
+   "gasto": 0,
+   "papel": "candidato",
+   "finalista_em": [],
+   "juiz": {
+    "en": {
+     "julgados": 0,
+     "ganha": 0,
+     "empata": 0,
+     "perde": 0,
+     "erros_graves": 0,
+     "taxa": null,
+     "passou": false
+    }
+   }
+  },
+  {
+   "id": "moss-image",
+   "nome": "MOSS Image",
+   "conta": "fal",
+   "usd_por_imagem": 0.052,
+   "nota": null,
+   "ligado": true,
+   "imagens": 0,
+   "falhas": 0,
+   "usd_medio": null,
+   "usd_medido": false,
+   "segundos": null,
+   "gasto": 0,
+   "papel": "candidato",
+   "finalista_em": [],
+   "juiz": {
+    "en": {
+     "julgados": 0,
+     "ganha": 0,
+     "empata": 0,
+     "perde": 0,
+     "erros_graves": 0,
+     "taxa": null,
+     "passou": false
+    }
+   }
+  },
+  {
+   "id": "grok-imagine-low",
+   "nome": "Grok Imagine Image 2.0 low",
+   "conta": "fal",
+   "usd_por_imagem": 0.04,
+   "nota": "página da fal: US$ 0.04 por imagem 1K low (a API diz US$ 0.01 por unit)",
+   "ligado": true,
+   "imagens": 1,
+   "falhas": 0,
+   "usd_medio": 0.04,
+   "usd_medido": true,
+   "segundos": 18.11,
+   "gasto": 0.04,
+   "papel": "candidato",
+   "finalista_em": [],
+   "juiz": {
+    "en": {
+     "julgados": 0,
+     "ganha": 0,
+     "empata": 0,
+     "perde": 0,
+     "erros_graves": 0,
+     "taxa": null,
+     "passou": false
+    }
+   }
+  },
+  {
+   "id": "muse-image",
+   "nome": "Meta Muse Image",
+   "conta": "fal",
+   "usd_por_imagem": 0.01,
+   "nota": null,
+   "ligado": true,
+   "imagens": 0,
+   "falhas": 0,
+   "usd_medio": null,
+   "usd_medido": false,
+   "segundos": null,
+   "gasto": 0,
+   "papel": "candidato",
+   "finalista_em": [],
+   "juiz": {
+    "en": {
+     "julgados": 0,
+     "ganha": 0,
+     "empata": 0,
+     "perde": 0,
+     "erros_graves": 0,
+     "taxa": null,
+     "passou": false
+    }
+   }
+  },
+  {
+   "id": "krea-3",
+   "nome": "Krea 3",
+   "conta": "fal",
+   "usd_por_imagem": 0.026,
+   "nota": null,
+   "ligado": true,
+   "imagens": 0,
+   "falhas": 0,
+   "usd_medio": null,
+   "usd_medido": false,
+   "segundos": null,
+   "gasto": 0,
+   "papel": "candidato",
+   "finalista_em": [],
+   "juiz": {
+    "en": {
+     "julgados": 0,
+     "ganha": 0,
+     "empata": 0,
+     "perde": 0,
+     "erros_graves": 0,
+     "taxa": null,
+     "passou": false
+    }
+   }
+  },
+  {
+   "id": "luma-uni1",
+   "nome": "Luma Uni-1",
+   "conta": "fal",
+   "usd_por_imagem": 0.042,
+   "nota": "página da fal: US$ 0.042 por imagem (a API diz US$ 0.003 por imagem)",
+   "ligado": true,
+   "imagens": 1,
+   "falhas": 0,
+   "usd_medio": 0.042,
+   "usd_medido": true,
+   "segundos": 48.6,
+   "gasto": 0.042,
+   "papel": "candidato",
+   "finalista_em": [],
+   "juiz": {
+    "en": {
+     "julgados": 0,
+     "ganha": 0,
+     "empata": 0,
+     "perde": 0,
+     "erros_graves": 0,
+     "taxa": null,
+     "passou": false
+    }
+   }
+  },
+  {
+   "id": "luma-uni1-max",
+   "nome": "Luma Uni-1 Max",
+   "conta": "fal",
+   "usd_por_imagem": 0.042,
+   "nota": "página da fal do Uni-1: US$ 0.042 por imagem; a do Max não foi lida",
+   "ligado": true,
+   "imagens": 0,
+   "falhas": 0,
+   "usd_medio": null,
+   "usd_medido": false,
+   "segundos": null,
+   "gasto": 0,
+   "papel": "candidato",
+   "finalista_em": [],
+   "juiz": {
+    "en": {
+     "julgados": 0,
+     "ganha": 0,
+     "empata": 0,
+     "perde": 0,
+     "erros_graves": 0,
+     "taxa": null,
+     "passou": false
+    }
+   }
+  },
+  {
+   "id": "ideogram-46-medium",
+   "nome": "Ideogram 4.6 medium",
+   "conta": "fal",
+   "usd_por_imagem": 0.06,
+   "nota": "página da fal: medium US$ 0.06 até 2K",
+   "ligado": true,
+   "imagens": 0,
+   "falhas": 0,
+   "usd_medio": null,
+   "usd_medido": false,
+   "segundos": null,
+   "gasto": 0,
+   "papel": "candidato",
+   "finalista_em": [],
+   "juiz": {
+    "en": {
+     "julgados": 0,
+     "ganha": 0,
+     "empata": 0,
+     "perde": 0,
+     "erros_graves": 0,
+     "taxa": null,
      "passou": false
     }
    }
@@ -307,177 +1693,78 @@ window.BENCHMARK = {
    "nome": "Ideogram 4.6 very low",
    "conta": "fal",
    "usd_por_imagem": 0.008,
-   "nota": "A fal cobra em unidades de US$ 0,001: 8 por imagem very low até 2K.",
+   "nota": null,
    "ligado": true,
-   "imagens": 40,
+   "imagens": 1,
    "falhas": 0,
    "usd_medio": 0.008,
    "usd_medido": true,
-   "segundos": 0.0,
-   "gasto": 0.32,
+   "segundos": 14.8,
+   "gasto": 0.008,
    "papel": "candidato",
    "finalista_em": [],
    "juiz": {
     "en": {
-     "julgados": 24,
-     "ganha": 4,
-     "empata": 18,
-     "perde": 2,
-     "erros_graves": 0,
-     "taxa": 0.9167,
-     "passou": true
-    },
-    "ru": {
-     "julgados": 16,
-     "ganha": 3,
-     "empata": 8,
-     "perde": 5,
-     "erros_graves": 0,
-     "taxa": 0.6875,
-     "passou": false
-    }
-   }
-  },
-  {
-   "id": "minimax-h3",
-   "nome": "MiniMax H3 Image (extra de #1042)",
-   "conta": "openrouter",
-   "usd_por_imagem": 0.015,
-   "nota": "Cobrado por token (US$ 3,8 por milhão na saída); o catálogo não diz quantos tokens tem uma imagem. 0,015 é chute até a medição.",
-   "ligado": true,
-   "imagens": 40,
-   "falhas": 0,
-   "usd_medio": 0.015,
-   "usd_medido": true,
-   "segundos": 0.0,
-   "gasto": 0.6,
-   "papel": "candidato",
-   "finalista_em": [],
-   "juiz": {
-    "en": {
-     "julgados": 24,
-     "ganha": 13,
-     "empata": 11,
+     "julgados": 0,
+     "ganha": 0,
+     "empata": 0,
      "perde": 0,
      "erros_graves": 0,
-     "taxa": 1.0,
-     "passou": true
-    },
-    "ru": {
-     "julgados": 16,
-     "ganha": 5,
-     "empata": 11,
+     "taxa": null,
+     "passou": false
+    }
+   }
+  },
+  {
+   "id": "recraft-41-pro",
+   "nome": "Recraft V4.1 Pro",
+   "conta": "fal",
+   "usd_por_imagem": 0.21,
+   "nota": null,
+   "ligado": true,
+   "imagens": 0,
+   "falhas": 0,
+   "usd_medio": null,
+   "usd_medido": false,
+   "segundos": null,
+   "gasto": 0,
+   "papel": "candidato",
+   "finalista_em": [],
+   "juiz": {
+    "en": {
+     "julgados": 0,
+     "ganha": 0,
+     "empata": 0,
      "perde": 0,
      "erros_graves": 0,
-     "taxa": 1.0,
-     "passou": true
+     "taxa": null,
+     "passou": false
     }
    }
   },
   {
-   "id": "qwen-image-21-turbo",
-   "nome": "Qwen-Image 2.1 Turbo (extra de #1042)",
-   "conta": "openrouter",
-   "usd_por_imagem": 0.0184,
+   "id": "fibo-2",
+   "nome": "Bria Fibo 2.0",
+   "conta": "fal",
+   "usd_por_imagem": 0.04,
    "nota": null,
    "ligado": true,
-   "imagens": 40,
+   "imagens": 1,
    "falhas": 0,
-   "usd_medio": 0.0184,
+   "usd_medio": 0.04,
    "usd_medido": true,
-   "segundos": 0.0,
-   "gasto": 0.736,
+   "segundos": 18.03,
+   "gasto": 0.04,
    "papel": "candidato",
    "finalista_em": [],
    "juiz": {
     "en": {
-     "julgados": 24,
+     "julgados": 0,
      "ganha": 0,
-     "empata": 5,
-     "perde": 19,
+     "empata": 0,
+     "perde": 0,
      "erros_graves": 0,
-     "taxa": 0.2083,
-     "passou": false
-    },
-    "ru": {
-     "julgados": 16,
-     "ganha": 0,
-     "empata": 1,
-     "perde": 15,
-     "erros_graves": 1,
-     "taxa": 0.0625,
-     "passou": false
-    }
-   }
-  },
-  {
-   "id": "seedream-50-flash",
-   "nome": "Seedream 5.0 Flash (extra de #1042)",
-   "conta": "openrouter",
-   "usd_por_imagem": 0.018,
-   "nota": null,
-   "ligado": true,
-   "imagens": 40,
-   "falhas": 0,
-   "usd_medio": 0.018,
-   "usd_medido": true,
-   "segundos": 0.0,
-   "gasto": 0.72,
-   "papel": "candidato",
-   "finalista_em": [],
-   "juiz": {
-    "en": {
-     "julgados": 24,
-     "ganha": 0,
-     "empata": 13,
-     "perde": 11,
-     "erros_graves": 1,
-     "taxa": 0.5417,
-     "passou": false
-    },
-    "ru": {
-     "julgados": 16,
-     "ganha": 0,
-     "empata": 5,
-     "perde": 11,
-     "erros_graves": 0,
-     "taxa": 0.3125,
-     "passou": false
-    }
-   }
-  },
-  {
-   "id": "hy-image-35",
-   "nome": "Hy-Image 3.5 preview (extra de #1042)",
-   "conta": "openrouter",
-   "usd_por_imagem": 0.0225,
-   "nota": "Cobrado por token (US$ 1,6 por milhão na saída); 0,0225 é o preço da API oficial lido na pesquisa #1039, chute até a medição.",
-   "ligado": true,
-   "imagens": 40,
-   "falhas": 0,
-   "usd_medio": 0.0225,
-   "usd_medido": true,
-   "segundos": 0.0,
-   "gasto": 0.9,
-   "papel": "candidato",
-   "finalista_em": [],
-   "juiz": {
-    "en": {
-     "julgados": 24,
-     "ganha": 0,
-     "empata": 17,
-     "perde": 7,
-     "erros_graves": 2,
-     "taxa": 0.7083,
-     "passou": false
-    },
-    "ru": {
-     "julgados": 16,
-     "ganha": 0,
-     "empata": 11,
-     "perde": 5,
-     "erros_graves": 2,
-     "taxa": 0.6875,
+     "taxa": null,
      "passou": false
     }
    }
@@ -485,198 +1772,22 @@ window.BENCHMARK = {
  ],
  "cartoes": [
   {
-   "id": "en-12",
+   "id": "en-15",
    "idioma": "en",
-   "termo": "reluctant",
-   "frase": "I was reluctant to sign anything before reading the whole contract."
-  },
-  {
-   "id": "en-18",
-   "idioma": "en",
-   "termo": "fairness",
-   "frase": "The children care more about fairness than about the size of the cake."
-  },
-  {
-   "id": "en-19",
-   "idioma": "en",
-   "termo": "willingness",
-   "frase": "What impressed us was her willingness to learn from her mistakes."
-  },
-  {
-   "id": "en-21",
-   "idioma": "en",
-   "termo": "to give up",
-   "frase": "Don't give up now, you're closer than you think."
-  },
-  {
-   "id": "en-27",
-   "idioma": "en",
-   "termo": "under the weather",
-   "frase": "I'm feeling a bit under the weather, so I'll stay home today."
-  },
-  {
-   "id": "en-36",
-   "idioma": "en",
-   "termo": "to cut corners",
-   "frase": "The builders cut corners and now the walls are cracking."
-  },
-  {
-   "id": "ru-08",
-   "idioma": "ru",
-   "termo": "тоска",
-   "frase": "Осенью на него всегда нападает тоска."
-  },
-  {
-   "id": "ru-10",
-   "idioma": "ru",
-   "termo": "надежда",
-   "frase": "Надежда умирает последней."
-  },
-  {
-   "id": "ru-13",
-   "idioma": "ru",
-   "termo": "уверенно",
-   "frase": "Она говорила спокойно и уверенно, хотя очень волновалась."
-  },
-  {
-   "id": "ru-17",
-   "idioma": "ru",
-   "termo": "как раз",
-   "frase": "Ты пришёл как раз вовремя, ужин готов."
-  },
-  {
-   "id": "ru-22",
-   "idioma": "ru",
-   "termo": "сомнение",
-   "frase": "У меня нет ни малейшего сомнения, что он прав."
-  },
-  {
-   "id": "ru-24",
-   "idioma": "ru",
-   "termo": "на всякий случай",
-   "frase": "Возьми свитер на всякий случай, вечером будет холодно."
+   "termo": "awkward",
+   "frase": "There was an awkward silence after he mentioned the divorce."
   }
  ],
  "pares": [
   {
-   "id": "ru-17|z-image-turbo",
-   "cartao": "ru-17",
-   "idioma": "ru",
-   "candidato": "z-image-turbo",
-   "tipo": "finalista",
-   "candidato_na": "esquerda",
-   "esquerda": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' data-q='94'%3E%3Cpath fill='hsl(192 45%25 62%25)' d='M0 0h10v10H0z'/%3E%3Ccircle cx='3' cy='5' r='1' fill='%23fff' opacity='.55'/%3E%3C/svg%3E",
-   "direita": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' data-q='82'%3E%3Cpath fill='hsl(232 45%25 62%25)' d='M0 0h10v10H0z'/%3E%3Ccircle cx='5' cy='2' r='2' fill='%23fff' opacity='.55'/%3E%3C/svg%3E"
-  },
-  {
-   "id": "ru-10|hoje-de-novo",
-   "cartao": "ru-10",
-   "idioma": "ru",
-   "candidato": "hoje-de-novo",
-   "tipo": "controle",
-   "candidato_na": "esquerda",
-   "esquerda": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' data-q='79'%3E%3Cpath fill='hsl(102 45%25 62%25)' d='M0 0h10v10H0z'/%3E%3Ccircle cx='4' cy='7' r='2' fill='%23fff' opacity='.55'/%3E%3C/svg%3E",
-   "direita": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' data-q='80'%3E%3Cpath fill='hsl(168 45%25 62%25)' d='M0 0h10v10H0z'/%3E%3Ccircle cx='3' cy='5' r='3' fill='%23fff' opacity='.55'/%3E%3C/svg%3E"
-  },
-  {
-   "id": "en-12|hoje-de-novo",
-   "cartao": "en-12",
+   "id": "en-15|hoje-de-novo",
+   "cartao": "en-15",
    "idioma": "en",
    "candidato": "hoje-de-novo",
    "tipo": "controle",
-   "candidato_na": "esquerda",
-   "esquerda": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' data-q='65'%3E%3Cpath fill='hsl(278 45%25 62%25)' d='M0 0h10v10H0z'/%3E%3Ccircle cx='2' cy='6' r='3' fill='%23fff' opacity='.55'/%3E%3C/svg%3E",
-   "direita": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' data-q='82'%3E%3Cpath fill='hsl(247 45%25 62%25)' d='M0 0h10v10H0z'/%3E%3Ccircle cx='5' cy='2' r='1' fill='%23fff' opacity='.55'/%3E%3C/svg%3E"
-  },
-  {
-   "id": "en-19|z-image-turbo",
-   "cartao": "en-19",
-   "idioma": "en",
-   "candidato": "z-image-turbo",
-   "tipo": "finalista",
    "candidato_na": "direita",
-   "esquerda": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' data-q='69'%3E%3Cpath fill='hsl(70 45%25 62%25)' d='M0 0h10v10H0z'/%3E%3Ccircle cx='2' cy='7' r='1' fill='%23fff' opacity='.55'/%3E%3C/svg%3E",
-   "direita": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' data-q='90'%3E%3Cpath fill='hsl(255 45%25 62%25)' d='M0 0h10v10H0z'/%3E%3Ccircle cx='4' cy='2' r='2' fill='%23fff' opacity='.55'/%3E%3C/svg%3E"
-  },
-  {
-   "id": "en-21|z-image-turbo",
-   "cartao": "en-21",
-   "idioma": "en",
-   "candidato": "z-image-turbo",
-   "tipo": "finalista",
-   "candidato_na": "esquerda",
-   "esquerda": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' data-q='86'%3E%3Cpath fill='hsl(98 45%25 62%25)' d='M0 0h10v10H0z'/%3E%3Ccircle cx='6' cy='6' r='2' fill='%23fff' opacity='.55'/%3E%3C/svg%3E",
-   "direita": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' data-q='68'%3E%3Cpath fill='hsl(341 45%25 62%25)' d='M0 0h10v10H0z'/%3E%3Ccircle cx='6' cy='6' r='3' fill='%23fff' opacity='.55'/%3E%3C/svg%3E"
-  },
-  {
-   "id": "en-18|z-image-turbo",
-   "cartao": "en-18",
-   "idioma": "en",
-   "candidato": "z-image-turbo",
-   "tipo": "finalista",
-   "candidato_na": "direita",
-   "esquerda": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' data-q='72'%3E%3Cpath fill='hsl(237 45%25 62%25)' d='M0 0h10v10H0z'/%3E%3Ccircle cx='5' cy='4' r='2' fill='%23fff' opacity='.55'/%3E%3C/svg%3E",
-   "direita": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' data-q='94'%3E%3Cpath fill='hsl(223 45%25 62%25)' d='M0 0h10v10H0z'/%3E%3Ccircle cx='6' cy='2' r='2' fill='%23fff' opacity='.55'/%3E%3C/svg%3E"
-  },
-  {
-   "id": "en-27|z-image-turbo",
-   "cartao": "en-27",
-   "idioma": "en",
-   "candidato": "z-image-turbo",
-   "tipo": "finalista",
-   "candidato_na": "esquerda",
-   "esquerda": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' data-q='90'%3E%3Cpath fill='hsl(99 45%25 62%25)' d='M0 0h10v10H0z'/%3E%3Ccircle cx='2' cy='2' r='3' fill='%23fff' opacity='.55'/%3E%3C/svg%3E",
-   "direita": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' data-q='65'%3E%3Cpath fill='hsl(125 45%25 62%25)' d='M0 0h10v10H0z'/%3E%3Ccircle cx='3' cy='6' r='3' fill='%23fff' opacity='.55'/%3E%3C/svg%3E"
-  },
-  {
-   "id": "ru-24|z-image-turbo",
-   "cartao": "ru-24",
-   "idioma": "ru",
-   "candidato": "z-image-turbo",
-   "tipo": "finalista",
-   "candidato_na": "esquerda",
-   "esquerda": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' data-q='90'%3E%3Cpath fill='hsl(85 45%25 62%25)' d='M0 0h10v10H0z'/%3E%3Ccircle cx='5' cy='3' r='1' fill='%23fff' opacity='.55'/%3E%3C/svg%3E",
-   "direita": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' data-q='65'%3E%3Cpath fill='hsl(42 45%25 62%25)' d='M0 0h10v10H0z'/%3E%3Ccircle cx='7' cy='5' r='3' fill='%23fff' opacity='.55'/%3E%3C/svg%3E"
-  },
-  {
-   "id": "ru-08|z-image-turbo",
-   "cartao": "ru-08",
-   "idioma": "ru",
-   "candidato": "z-image-turbo",
-   "tipo": "finalista",
-   "candidato_na": "direita",
-   "esquerda": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' data-q='73'%3E%3Cpath fill='hsl(282 45%25 62%25)' d='M0 0h10v10H0z'/%3E%3Ccircle cx='6' cy='3' r='2' fill='%23fff' opacity='.55'/%3E%3C/svg%3E",
-   "direita": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' data-q='74'%3E%3Cpath fill='hsl(246 45%25 62%25)' d='M0 0h10v10H0z'/%3E%3Ccircle cx='4' cy='6' r='3' fill='%23fff' opacity='.55'/%3E%3C/svg%3E"
-  },
-  {
-   "id": "en-36|z-image-turbo",
-   "cartao": "en-36",
-   "idioma": "en",
-   "candidato": "z-image-turbo",
-   "tipo": "finalista",
-   "candidato_na": "esquerda",
-   "esquerda": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' data-q='86'%3E%3Cpath fill='hsl(248 45%25 62%25)' d='M0 0h10v10H0z'/%3E%3Ccircle cx='6' cy='2' r='1' fill='%23fff' opacity='.55'/%3E%3C/svg%3E",
-   "direita": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' data-q='64'%3E%3Cpath fill='hsl(118 45%25 62%25)' d='M0 0h10v10H0z'/%3E%3Ccircle cx='4' cy='2' r='1' fill='%23fff' opacity='.55'/%3E%3C/svg%3E"
-  },
-  {
-   "id": "ru-22|z-image-turbo",
-   "cartao": "ru-22",
-   "idioma": "ru",
-   "candidato": "z-image-turbo",
-   "tipo": "finalista",
-   "candidato_na": "direita",
-   "esquerda": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' data-q='78'%3E%3Cpath fill='hsl(126 45%25 62%25)' d='M0 0h10v10H0z'/%3E%3Ccircle cx='7' cy='6' r='3' fill='%23fff' opacity='.55'/%3E%3C/svg%3E",
-   "direita": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' data-q='78'%3E%3Cpath fill='hsl(94 45%25 62%25)' d='M0 0h10v10H0z'/%3E%3Ccircle cx='4' cy='3' r='3' fill='%23fff' opacity='.55'/%3E%3C/svg%3E"
-  },
-  {
-   "id": "ru-13|z-image-turbo",
-   "cartao": "ru-13",
-   "idioma": "ru",
-   "candidato": "z-image-turbo",
-   "tipo": "finalista",
-   "candidato_na": "direita",
-   "esquerda": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' data-q='81'%3E%3Cpath fill='hsl(66 45%25 62%25)' d='M0 0h10v10H0z'/%3E%3Ccircle cx='6' cy='2' r='3' fill='%23fff' opacity='.55'/%3E%3C/svg%3E",
-   "direita": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' data-q='74'%3E%3Cpath fill='hsl(237 45%25 62%25)' d='M0 0h10v10H0z'/%3E%3Ccircle cx='4' cy='7' r='2' fill='%23fff' opacity='.55'/%3E%3C/svg%3E"
+   "esquerda": "imagens/aa8da2787027d034.webp",
+   "direita": "imagens/4130b7f594fcec71.webp"
   }
  ]
 };

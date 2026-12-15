@@ -55,7 +55,7 @@ def bate(modelo, corpo):
 
 
 def modelo_pedido(simulador, corpo):
-    """O modelo de modelos.json que faria este pedido. Dois iguais (hoje e o controle) se revezam."""
+    """O modelo da tabela que faria este pedido. Dois iguais (hoje e o controle) se revezam."""
     batem = [m for m in simulador.modelos if bate(m, corpo)]
     exatos = [m for m in batem if len(pedido_de(m)) == max(len(pedido_de(x)) for x in batem)]
     if not exatos:

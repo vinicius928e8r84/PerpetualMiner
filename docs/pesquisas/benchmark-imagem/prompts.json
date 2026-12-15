@@ -1,0 +1,128 @@
+{
+ "prompts": {
+  "en-01": {
+   "prompt": "wheelbarrow",
+   "de_onde": "primeira busca",
+   "usd": 0.0049575,
+   "texto_do_cartao": "Anki Card  \nSource Context: [Inferred - Construction Scene]\n\nFront: He pushed the *wheelbarrow* full of bricks up the muddy hill.\n\nBack: wheelbarrow – /ˈwiːlˌbær.oʊ/\n\nPronunciation: rriul-BÉ-rou\n\nLiteral: Ele empurrou o *carrinho de mão* cheio de tijolos colina acima lamacenta.\n\nNatural: Ele empurrou o carrinho de mão cheio de tijolos colina acima, que estava lamacenta.\n\nGist: Ele estava trabalhando em uma construção e precisava levar tijolos para cima de uma colina.\n\nImage: None  \nGoogle Image Search Queries:  \n1. wheelbarrow  \n2. construction site  \n3. person pushing  \n4. muddy hill  \n\nAlignment:  \n1 | He pushed | Ele empurrou  \n2 | the wheelbarrow | o carrinho de mão  \n3 | full of bricks | cheio de tijolos  \n4 | up the muddy hill | colina acima lamacenta"
+  },
+  "en-02": {
+   "prompt": "kettle",
+   "de_onde": "primeira busca",
+   "usd": 0.00477,
+   "texto_do_cartao": "Anki Card  \nSource Context: [Inferred - Casual conversation]\n\nFront: Could you put the *kettle* on while I find the biscuits?\n\nBack: kettle – /ˈkɛt.əl/\n\nPronunciation: cud iú put thê KÉ-tol ón uáil ai fáind thê BÍS-kits\n\nLiteral: poderia você colocar a chaleira ligada enquanto eu encontro os biscoitos\n\nNatural: Você pode ligar a chaleira enquanto eu procuro os biscoitos?\n\nGist: Alguém está pedindo para ligar a chaleira enquanto procura biscoitos.\n\nImage: None  \nGoogle Image Search Queries:  \n1. kettle  \n2. teapot  \n3. person making tea  \n4. kitchen scene\n\nAlignment:  \n1 | Could you | poderia você  \n2 | put the kettle on | colocar a chaleira ligada  \n3 | while I find | enquanto eu encontro  \n4 | the biscuits | os biscoitos"
+  },
+  "en-14": {
+   "prompt": "leverage",
+   "de_onde": "primeira busca",
+   "usd": 0.0073525,
+   "texto_do_cartao": "Anki Card  \nSource Context: [Podcast inventado - 12:05]\n\nFront: Without a second offer, you have no *leverage* in the negotiation.\n\nBack: leverage – /ˈlɛv.ər.ɪdʒ/\n\nPronunciation: uíTHáut â sécãnd ófêr, iú rêv nô LÉvêridj in dhâ nêgôxiêixãn\n\nLiteral: Sem uma segunda oferta, você tem nenhum *leverage* na negociação.\n\nNatural: Sem uma segunda oferta, você não tem vantagem na negociação.\n\nGist: No podcast, eles discutem como ter uma segunda oferta pode aumentar seu poder em uma negociação.\n\nImage: None  \nGoogle Image Search Queries:  \n1. leverage  \n2. balance scale  \n3. person negotiating  \n4. business meeting\n\nAlignment:  \n1 | Without a second offer | Sem uma segunda oferta  \n2 | you have no leverage | você tem nenhum leverage  \n3 | in the negotiation | na negociação"
+  },
+  "en-15": {
+   "prompt": "awkward",
+   "de_onde": "primeira busca",
+   "usd": 0.0048375,
+   "texto_do_cartao": "Anki Card  \nSource Context: [Inferred Context - Social Interaction]\n\nFront: There was an *awkward* silence after he mentioned the divorce.\n\nBack: awkward – /ˈɔː.kwəd/\n\nPronunciation: zér uóz ân Ó-kuârd sáilenç áfter rí menxônd dê divórs\n\nLiteral: houve um *awkward* silêncio depois ele mencionou o divórcio\n\nNatural: houve um silêncio constrangedor depois que ele mencionou o divórcio\n\nGist: Houve um momento constrangedor em uma conversa quando alguém mencionou o divórcio.\n\nImage: None  \nGoogle Image Search Queries:  \n1. awkward  \n2. uncomfortable silence  \n3. people looking away  \n4. tense conversation  \n\nAlignment:  \n1 | There was | houve  \n2 | an awkward silence | um *awkward* silêncio  \n3 | after he mentioned | depois ele mencionou  \n4 | the divorce | o divórcio  "
+  },
+  "en-16": {
+   "prompt": "resentment",
+   "de_onde": "primeira busca",
+   "usd": 0.0047075,
+   "texto_do_cartao": "Anki Card  \nSource Context: [None]\n\nFront: She *resents* being treated like the baby of the family.\n\nBack: Resents – /rɪˈzɛnts/\n\nPronunciation: xi ri-ZÉNTS bi-ing TRÍ-tid laik dâ BÊI-bi óv dâ FÉ-mi-li\n\nLiteral: Ela *ressente* ser tratada como o bebê da família.\n\nNatural: Ela não gosta de ser tratada como o bebê da família.\n\nGist: Ela se sente incomodada por ser tratada como a mais nova da família.\n\nImage: None  \nGoogle Image Search Queries:  \n1. resentment  \n2. angry face  \n3. person feeling upset  \n4. family gathering\n\nAlignment:  \n1 | She resents | Ela ressente  \n2 | being treated | ser tratada  \n3 | like the baby | como o bebê  \n4 | of the family | da família"
+  },
+  "en-17": {
+   "prompt": "hindsight",
+   "de_onde": "primeira busca",
+   "usd": 0.0049675,
+   "texto_do_cartao": "Anki Card  \nSource Context: [Inferred Context - Personal Reflection]\n\nFront: *In hindsight*, quitting my job in the middle of winter wasn't very smart.\n\nBack: hindsight – /ˈhaɪnd.saɪt/\n\nPronunciation: in RAIND-sait, kuíting mai job in the mídl of uínter uôznt véri smárt\n\nLiteral: *Em retrospectiva*, largar meu emprego no meio do inverno não foi muito inteligente.\n\nNatural: Pensando bem, largar meu emprego no meio do inverno não foi muito inteligente.\n\nGist: A pessoa percebeu que não foi uma boa ideia ter saído do emprego no inverno.\n\nImage: None  \nGoogle Image Search Queries:  \n1. hindsight  \n2. rearview mirror  \n3. person thinking  \n4. winter job quitting\n\nAlignment:  \n1 | In hindsight | Em retrospectiva  \n2 | quitting my job | largar meu emprego  \n3 | in the middle of winter | no meio do inverno  \n4 | wasn't very smart | não foi muito inteligente"
+  },
+  "en-18": {
+   "prompt": "fairness",
+   "de_onde": "primeira busca",
+   "usd": 0.004965,
+   "texto_do_cartao": "Anki Card  \nSource Context: [Inferred Context - Children's Priorities]\n\nFront: The children care more about *fairness* than about the size of the cake.\n\nBack: Fairness – /ˈfɛər.nəs/\n\nPronunciation: dhi tchiúldren kér mór abáut FÉR-ness dhên abáut dhi saiz óv dhi keik\n\nLiteral: As crianças se importam mais sobre *justiça* do que sobre o tamanho do bolo.\n\nNatural: As crianças se importam mais com a justiça do que com o tamanho do bolo.\n\nGist: As crianças estão mais preocupadas em dividir o bolo de forma justa do que com o tamanho dele.\n\nImage: None  \nGoogle Image Search Queries:  \n1. fairness  \n2. scales of justice  \n3. children sharing  \n4. fair distribution\n\nAlignment:  \n1 | The children care more about | As crianças se importam mais sobre  \n2 | fairness | justiça  \n3 | than about the size of the cake | do que sobre o tamanho do bolo"
+  },
+  "en-21": {
+   "prompt": "give up",
+   "de_onde": "primeira busca",
+   "usd": 0.0046975,
+   "texto_do_cartao": "Anki Card  \nSource Context: [None]\n\nFront: Don't *give up* now, you're closer than you think.\n\nBack: give up – /ɡɪv ʌp/\n\nPronunciation: Dônt guêv ÂP nau, iúr clôuzer dên i think\n\nLiteral: Não *desista* agora, você está mais perto do que pensa\n\nNatural: Não desista agora, você está mais perto do que imagina\n\nGist: Alguém está incentivando outra pessoa a continuar tentando, pois está perto de alcançar seu objetivo.\n\nImage: None  \nGoogle Image Search Queries:\n1. give up\n2. white flag\n3. determined face\n4. motivational scene\n\nAlignment:\n1 | Don't | Não\n2 | give up | desista\n3 | now | agora\n4 | you're closer | você está mais perto\n5 | than you think | do que pensa"
+  },
+  "en-22": {
+   "prompt": "anticipation",
+   "de_onde": "primeira busca",
+   "usd": 0.00483,
+   "texto_do_cartao": "Anki Card  \nSource Context: [None]\n\nFront: I'm really *looking forward to* seeing you at the weekend.\n\nBack: looking forward to – /ˈlʊkɪŋ ˈfɔːrwərd tuː/\n\nPronunciation: aim RÍ-li LÚ-kin FÓR-uard tu sí-in iú ét dê uí-ken-d\n\nLiteral: Eu estou realmente *olhando adiante para* ver você no fim de semana.\n\nNatural: Estou realmente ansioso para te ver no fim de semana.\n\nGist: A pessoa está animada para encontrar alguém no fim de semana.\n\nImage: None  \nGoogle Image Search Queries:  \n1. anticipation  \n2. calendar with marked weekend  \n3. excited person  \n4. weekend meeting\n\nAlignment:  \n1 | I'm really | Eu estou realmente  \n2 | looking forward to | olhando adiante para  \n3 | seeing you | ver você  \n4 | at the weekend | no fim de semana"
+  },
+  "en-23": {
+   "prompt": "piece of cake",
+   "de_onde": "primeira busca",
+   "usd": 0.0048075,
+   "texto_do_cartao": "Anki Card  \nSource Context: [No specific context provided]\n\nFront: Don't worry about the exam, it'll be *a piece of cake*.\n\nBack: a piece of cake – /ə piːs əv keɪk/\n\nPronunciation: don´t uóri abaut dhi igzám, ítl bi â pís âv kêik\n\nLiteral: não se preocupe sobre o exame, isso será um pedaço de bolo\n\nNatural: não se preocupe com o exame, vai ser moleza\n\nGist: Alguém está tranquilizando outra pessoa sobre a facilidade de um exame.\n\nImage: None  \nGoogle Image Search Queries:  \n1. piece of cake  \n2. easy task  \n3. relaxed person  \n4. exam success  \n\nAlignment:  \n1 | Don't worry | não se preocupe  \n2 | about the exam | sobre o exame  \n3 | it'll be | isso será  \n4 | a piece of cake | um pedaço de bolo  "
+  },
+  "en-29": {
+   "prompt": "\"the last straw\"",
+   "de_onde": "primeira busca",
+   "usd": 0.005065,
+   "texto_do_cartao": "Anki Card  \nSource Context: [Inferred Context - Relationship Frustration]\n\nFront: When he forgot her birthday again, that was *the last straw*.\n\nBack: the last straw – /ðə læst strɔː/\n\nPronunciation: uên ri fôrgót rãr bârthdêi agên, dhét uâs dhâ lést stró\n\nLiteral: quando ele esqueceu o aniversário dela de novo, isso foi *a última gota*\n\nNatural: quando ele esqueceu o aniversário dela de novo, foi a gota d'água\n\nGist: Ela ficou muito chateada porque ele esqueceu o aniversário dela mais uma vez.\n\nImage: None  \nGoogle Image Search Queries:  \n1. \"the last straw\"  \n2. \"broken camel's back\"  \n3. \"frustrated woman\"  \n4. \"relationship argument\"\n\nAlignment:  \n1 | When he forgot | quando ele esqueceu  \n2 | her birthday again | o aniversário dela de novo  \n3 | that was the last straw | isso foi a última gota"
+  },
+  "ru-13": {
+   "prompt": "A woman speaking calmly and confidently, with a subtle expression of inner nervousness.",
+   "de_onde": "linha Image",
+   "usd": 0.0041325,
+   "texto_do_cartao": "Anki Card  \nFront  \nОна говорила спокойно и уверенно, хотя очень волновалась.\n\nBack  \nPronunciation: Ana gavarila spakóina i uviérina, khotya ótchen valnaválas.\n\nLiteral: Ela falava calmamente e confiantemente, embora muito preocupava-se.\n\nNatural: Ela falava calmamente e com confiança, embora estivesse muito preocupada.\n\nGist: Ela estava tentando parecer calma e confiante, mas estava muito nervosa por dentro.\n\nGoogle Image Search Queries:  \n1. calm woman speaking  \n2. confident woman  \n3. nervous woman  \n4. woman speaking confidently\n\nImage: A woman speaking calmly and confidently, with a subtle expression of inner nervousness.\n\nAlignment:  \n1 | Она | Ela  \n2 | говорила | falava  \n3 | спокойно и уверенно | calmamente e confiantemente  \n4 | хотя | embora  \n5 | очень волновалась | muito preocupava-se  "
+  },
+  "ru-14": {
+   "prompt": "A group of children playing together, showing fairness and justice in their interactions.",
+   "de_onde": "linha Image",
+   "usd": 0.0036925,
+   "texto_do_cartao": "Anki Card  \nFront  \nДети больше всего ценят справедливость.\n\nBack  \nPronunciation: Diéti bólche vsie-vó tséniat spravedlí-vost.\n\nLiteral: Crianças mais de tudo valorizam justiça.\n\nNatural: As crianças valorizam a justiça acima de tudo.\n\nGist: As crianças têm um forte senso de justiça e valorizam-na muito.\n\nGoogle Image Search Queries:  \n1. children  \n2. justice  \n3. children playing fair  \n4. children justice\n\nImage: A group of children playing together, showing fairness and justice in their interactions.\n\nAlignment:  \n1 | Дети | Crianças  \n2 | больше всего | mais de tudo  \n3 | ценят | valorizam  \n4 | справедливость | justiça"
+  },
+  "ru-15": {
+   "prompt": "A person with a hopeful expression, looking determined and optimistic.",
+   "de_onde": "linha Image",
+   "usd": 0.0036725,
+   "texto_do_cartao": "Anki Card  \nFront  \nНе вешай нос, всё ещё получится!\n\nBack  \nPronunciation: Ni veshai nos, vsio ixiô paluchitsia!\n\nLiteral: Não pendure nariz, tudo ainda sairá!\n\nNatural: Não desanime, ainda vai dar certo!\n\nGist: Alguém está encorajando outra pessoa a não desistir, pois ainda há esperança de sucesso.\n\nGoogle Image Search Queries:  \n1. Encouragement  \n2. Positive thinking  \n3. Person smiling  \n4. Hopeful expression  \n\nImage: A person with a hopeful expression, looking determined and optimistic.\n\nAlignment:  \n1 | Не вешай нос | Não pendure nariz  \n2 | всё | tudo  \n3 | ещё получится | ainda sairá"
+  },
+  "ru-16": {
+   "prompt": "A person stopping another from procrastinating and asking for help with cleaning.",
+   "de_onde": "linha Image",
+   "usd": 0.0039775,
+   "texto_do_cartao": "Anki Card  \nFront  \nХватит бить баклуши, помоги мне с уборкой.\n\nBack  \nPronunciation: Rvá-tit bit bak-lú-shi, pa-ma-gí mnié s u-bór-kai.\n\nLiteral: Pare bater paus, ajude-me com limpeza.\n\nNatural: Pare de enrolar e me ajude com a limpeza.\n\nGist: A pessoa está pedindo ajuda para limpar, reclamando que a outra está procrastinando.\n\nGoogle Image Search Queries:  \n1. cleaning help  \n2. person procrastinating  \n3. cleaning tools  \n4. person cleaning room  \n\nImage: A person stopping another from procrastinating and asking for help with cleaning.\n\nAlignment:  \n1 | Хватит | Pare  \n2 | бить баклуши | bater paus  \n3 | помоги мне | ajude-me  \n4 | с уборкой | com limpeza"
+  },
+  "ru-18": {
+   "prompt": "A person leading another by the nose, then disappearing into thin air.",
+   "de_onde": "linha Image",
+   "usd": 0.0038775,
+   "texto_do_cartao": "Anki Card  \nFront  \nОн месяц водил нас за нос, а потом исчез.\n\nBack  \nPronunciation: On miêsiats vadil nas za nos, a potom ischês.\n\nLiteral: Ele mês conduziu nós pelo nariz, e depois desapareceu.\n\nNatural: Ele nos enganou por um mês e depois sumiu.\n\nGist: Alguém enganou o grupo por um mês e depois desapareceu.\n\nGoogle Image Search Queries:  \n1. deception  \n2. disappearing act  \n3. man leading by the nose  \n4. vanishing person\n\nImage: A person leading another by the nose, then disappearing into thin air.\n\nAlignment:  \n1 | Он | Ele  \n2 | месяц | mês  \n3 | водил нас за нос | conduziu nós pelo nariz  \n4 | а потом | e depois  \n5 | исчез | desapareceu"
+  },
+  "ru-20": {
+   "prompt": "A person standing in front of a messy closet, looking overwhelmed.",
+   "de_onde": "linha Image",
+   "usd": 0.0040325,
+   "texto_do_cartao": "Anki Card  \nFront  \nДавно хочу разобрать шкаф, но всё руки не доходят.\n\nBack  \nPronunciation: Davnó rra-zah-brát' shkaf, no vsyo rúki ni da-hó-dyat.\n\nLiteral: Há muito quero desmontar armário, mas tudo mãos não chegam.\n\nNatural: Faz tempo que quero arrumar o armário, mas nunca consigo.\n\nGist: A pessoa está falando sobre a vontade de arrumar o armário, mas sempre acaba adiando.\n\nGoogle Image Search Queries:  \n1. messy closet  \n2. procrastination  \n3. person looking at closet  \n4. organizing clothes\n\nImage: A person standing in front of a messy closet, looking overwhelmed.\n\nAlignment:  \n1 | Давно | Há muito  \n2 | хочу | quero  \n3 | разобрать шкаф | desmontar armário  \n4 | но всё руки не доходят | mas tudo mãos não chegam"
+  },
+  "ru-09": {
+   "prompt": "A person with a questioning expression, looking at another person with a guilty or uncertain expression, symbolizing a moral or conscience question.",
+   "de_onde": "linha Image",
+   "usd": 0.003645,
+   "texto_do_cartao": "Anki Card  \nFront  \nУ тебя вообще есть совесть?  \n\nBack  \nPronunciation: U tibiá vapschê iést soviést?  \n\nLiteral: Em você realmente há consciência?  \n\nNatural: Você tem alguma consciência?  \n\nGist: Alguém está questionando se a outra pessoa tem consciência ou moral.  \n\nGoogle Image Search Queries:  \n1. conscience  \n2. questioning face  \n3. moral dilemma  \n4. guilty conscience  \n\nImage: A person with a questioning expression, looking at another person with a guilty or uncertain expression, symbolizing a moral or conscience question.  \n\nAlignment:  \n1 | У тебя | Em você  \n2 | вообще | realmente  \n3 | есть | há  \n4 | совесть | consciência  "
+  },
+  "ru-10": {
+   "prompt": "A flickering candle in a dark room symbolizing hope as the last thing to fade away",
+   "de_onde": "linha Image",
+   "usd": 0.0035625,
+   "texto_do_cartao": "Anki Card  \nFront  \nНадежда умирает последней.\n\nBack  \nPronunciation: Nadêjda umiráet pasliednêi\n\nLiteral: Esperança morre última\n\nNatural: A esperança é a última que morre\n\nGist: Expressão que significa que devemos manter a esperança até o fim.\n\nGoogle Image Search Queries:  \n1. hope  \n2. last hope  \n3. dying hope  \n4. hope never dies  \n\nImage: A flickering candle in a dark room symbolizing hope as the last thing to fade away\n\nAlignment:  \n1 | Надежда | Esperança  \n2 | умирает | morre  \n3 | последней | última  "
+  },
+  "ru-12": {
+   "prompt": "A man sitting alone, looking thoughtful and sad, as if remembering something painful.",
+   "de_onde": "linha Image",
+   "usd": 0.0037575,
+   "texto_do_cartao": "Anki Card  \nFront  \nОн долго не мог забыть обиду.\n\nBack  \nPronunciation: On dolga ni mog zabyt' abídu.\n\nLiteral: Ele por muito tempo não pôde esquecer ofensa.\n\nNatural: Ele não conseguia esquecer a ofensa por muito tempo.\n\nGist: Um personagem da série estava remoendo uma ofensa passada.\n\nGoogle Image Search Queries:  \n1. man thinking  \n2. person remembering  \n3. sad man  \n4. holding a grudge\n\nImage: A man sitting alone, looking thoughtful and sad, as if remembering something painful.\n\nAlignment:  \n1 | Он | Ele  \n2 | долго | por muito tempo  \n3 | не мог | não pôde  \n4 | забыть | esquecer  \n5 | обиду | ofensa  "
+  }
+ },
+ "sobre": "O prompt de imagem que o motor de hoje escreveria para cada Frase do conjunto de teste (#1044).",
+ "modelo": "openai/gpt-4o",
+ "temperatura": 0.2,
+ "nivel": "iniciante"
+}

@@ -1,0 +1,64 @@
+{
+ "sobre": "Benchmark da imagem gerada (#1044). Linha de base: a imagem de hoje (gpt-image-2.5-flare, 1024x1024, sem quality). Candidatos: todos os modelos de imagem de fronteira que a OpenRouter e a fal oferecem em 2026-12-15 (pedido do dono de 15/12; lista e critério em catalogo.py). Contas e teto: #1042. Régua: #1041. 'usd_por_imagem' é o preço de tabela de uma imagem ~1024x1024 lido em 2026-12-15; o custo que vale é o medido de cada chamada (saida/resultados.json). Duas fases: triagem (todos os modelos, 4 Cartões) e finalistas (os que passaram, mais 14). Uma chamada paga só sai com --gastar, --teto da conta, a chave da conta e 'ligado: true'.",
+ "cambio_brl_por_usd": 5.71,
+ "contas": {
+  "openrouter": {
+   "base": "https://openrouter.ai/api/v1",
+   "chave_env": "OPENROUTER_API_KEY"
+  },
+  "fal": {
+   "base": "https://fal.run",
+   "chave_env": "FAL_KEY"
+  }
+ },
+ "regua": {
+  "sobre": "#1041: 10 pares de imagem gerada para o dono, passa quem empata ou ganha em 80% sem erro grave. Cada Idioma passa sozinho: 5 pares por Idioma, contra o candidato mais barato que passou no juiz forte naquele Idioma. O ticket não diz quantos dos 10 pares de controle ficam com a imagem: 2 é escolha deste protótipo.",
+  "minimo_empata_ou_ganha": 0.8,
+  "pares_do_dono": 10,
+  "pares_de_controle": 2,
+  "finalistas_por_idioma": 1,
+  "reprovados_pelo_dono": {
+   "en": [],
+   "ru": []
+  }
+ },
+ "juiz": {
+  "sobre": "O juiz forte de #1041: Claude Opus 5.5 (escolha do chefe em 15/12; Sonnet está vetado pelo dono nos benchmarks). A Anthropic não faz modelo de imagem, então o juiz é de outra família que todos os candidatos. As duas imagens vão reduzidas a 768 px no lado maior (JPEG). Preço: US$ 4 e 20 por milhão de tokens (lido em 2026-12-15). 'usd_por_par' é o medido no ensaio de centavos: 1.833 tokens de entrada e 277 de saída = US$ 0.0129 (o raciocínio do Opus 5.5 é obrigatório na OpenRouter e conta como saída; por isso max_tokens 1500, para o JSON não sair cortado). O lote (metade do preço) não aceita imagem em data URL. teto_usd: o juiz inteiro (todas as fases) não passa de US$ 4 sem perguntar ao chefe (resposta a P518).",
+  "conta": "openrouter",
+  "modelo_na_api": "anthropic/claude-opus-5.5",
+  "max_tokens": 1500,
+  "lado_px": 768,
+  "usd_por_par": 0.013,
+  "ligado": true,
+  "teto_usd": 4.0
+ },
+ "cartoes": {
+  "sobre": "Sorteados uma vez (random.Random('cartoes do benchmark da imagem #1044')) entre as Frases 'medir' de classe abstrato e expressao, que são as difíceis para imagem (#1041). triagem: 1 abstrato + 1 expressao por Idioma, todos os modelos. finalistas: mais 7 por Idioma, só os modelos que passaram na triagem. controle: os Cartões em que a imagem de hoje é gerada uma segunda vez (os 2 pares de controle do dono).",
+  "triagem": [
+   "en-15",
+   "en-22",
+   "ru-14",
+   "ru-15"
+  ],
+  "finalistas": [
+   "en-18",
+   "en-29",
+   "en-14",
+   "en-23",
+   "en-17",
+   "en-21",
+   "en-16",
+   "ru-09",
+   "ru-18",
+   "ru-13",
+   "ru-20",
+   "ru-12",
+   "ru-16",
+   "ru-10"
+  ],
+  "controle": [
+   "en-15",
+   "ru-14"
+  ]
+ }
+}

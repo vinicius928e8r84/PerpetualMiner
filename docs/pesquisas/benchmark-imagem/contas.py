@@ -134,16 +134,25 @@ def baixar(url, espera=180):
 
 @dataclass
 class Caixa:
-    """O teto desta rodada em dólar. Antes de cada pedido pago: cabe? Depois: quanto saiu de verdade."""
+    """O teto de uma conta em dólar. Antes de cada pedido pago: reserva o pior caso (há pedidos em
+    paralelo). Depois: solta a reserva e soma o que saiu de verdade. Quem chama segura a trava."""
     teto: float
     gasto: float = 0.0
+    reservado: float = 0.0
 
     def cabe(self, previsto):
-        return self.gasto + previsto <= self.teto + 1e-9
+        return self.gasto + self.reservado + previsto <= self.teto + 1e-9
 
-    def pagar(self, usd):
+    def reservar(self, previsto):
+        if not self.cabe(previsto):
+            return False
+        self.reservado += previsto
+        return True
+
+    def pagar(self, usd, reservado=0.0):
+        self.reservado = max(0.0, self.reservado - reservado)
         self.gasto += usd or 0.0
 
     @property
     def sobra(self):
-        return max(0.0, self.teto - self.gasto)
+        return max(0.0, self.teto - self.gasto - self.reservado)

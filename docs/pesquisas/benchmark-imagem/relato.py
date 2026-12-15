@@ -1,4 +1,5 @@
 """O que a rodada mostra: o dados.js que a pagina.html lê e o resumo no terminal."""
+import hashlib
 import json
 import statistics
 import urllib.parse
@@ -9,6 +10,7 @@ import regua
 
 AQUI = Path(__file__).resolve().parent
 DADOS = AQUI / "dados.js"
+REDUZIDAS = AQUI / "imagens"
 PRONTAS = regua.PRONTOS
 DECISOES = "Segue a régua de #1041, o conjunto de teste de #1036 e as contas e o teto de #1042"
 CABECALHO = "// @generated por gerar.py (DO NOT EDIT): python3 gerar.py refaz este arquivo.\n"
@@ -41,7 +43,7 @@ def medidas_de(rodada, modelo):
         "usd_medio": round(preco_de(rodada, modelo), 6) if feitas else None,
         "usd_medido": bool(feitas) and all(l.get("usd_medido") for l in feitas),
         "segundos": round(statistics.median(l["segundos"] for l in feitas), 2) if feitas else None,
-        "gasto": round(sum(l["usd"] for l in feitas), 6),
+        "gasto": round(sum(l["usd"] for l in rodada.livro if l["tipo"] == "imagem" and l["modelo"] == modelo["id"]), 6),
     }
 
 
@@ -55,10 +57,18 @@ def como_data_url(caminho):
     return "data:image/svg+xml," + urllib.parse.quote(caminho.read_text(encoding="utf-8"), safe=" ='/:.,()")
 
 
+def nome_cego(cartao_id, modelo_id):
+    """O nome do arquivo reduzido não diz o modelo: a página é cega até no endereço da imagem."""
+    return hashlib.sha256(("imagem cega #1044|%s|%s" % (cartao_id, modelo_id)).encode()).hexdigest()[:16] + ".webp"
+
+
 def imagem_para_a_pagina(rodada, cartao_id, modelo_id):
-    """A imagem simulada vai dentro do dados.js, para a página abrir sem rodar nada."""
-    arquivo = rodada.imagens[(cartao_id, modelo_id)]["arquivo"]
-    return como_data_url(AQUI / arquivo) if rodada.mundo.status == "simulado" else arquivo
+    """A simulada vai dentro do dados.js; a de verdade vai como cópia de ~400 px em imagens/ (a original fica em saida/)."""
+    import reduzir
+    arquivo = AQUI / rodada.imagens[(cartao_id, modelo_id)]["arquivo"]
+    if rodada.mundo.status == "simulado":
+        return como_data_url(arquivo)
+    return reduzir.para_a_pagina(arquivo, REDUZIDAS / nome_cego(cartao_id, modelo_id)).relative_to(AQUI).as_posix()
 
 
 def par_para_a_pagina(rodada, par):
@@ -79,7 +89,7 @@ def juiz_para_a_pagina(rodada):
     juiz = rodada.plano.tabela["juiz"]
     prontos = [v for v in rodada.vereditos.values() if v["status"] in PRONTAS]
     return {"modelo": juiz["modelo_na_api"], "pares": len(prontos), "falhas": len(rodada.vereditos) - len(prontos),
-            "gasto": round(sum(v["usd"] for v in prontos), 6)}
+            "gasto": round(rodada.gasto(tipo="juiz"), 6)}
 
 
 def escrever_dados(rodada, julgamento):

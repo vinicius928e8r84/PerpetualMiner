@@ -5,8 +5,7 @@ openrouter: POST {base}/images, a Image API (openrouter.ai/docs, lida em 2026-12
 fal:        POST {base}/<endpoint>, a API síncrona (fal.ai/docs, lida em 2026-12-10).
             O custo real sai do cabeçalho X-Fal-Billable-Units vezes o preço da unidade.
 
-NENHUM DOS DOIS FOI CHAMADO COM CHAVE DE VERDADE: não havia chave. Os dois rodam
-de ponta a ponta contra o simulador.py, que responde no formato da documentação.
+Os dois rodam também contra o simulador.py, que responde no formato da documentação.
 """
 import base64
 from dataclasses import dataclass
@@ -47,8 +46,12 @@ def openrouter(modelo, prompt, conta):
     corpo["provider"] = {**corpo.get("provider", {}), "data_collection": "deny"}
     resposta = pedir(conta.base + "/images", corpo, {"Authorization": "Bearer " + conta.chave})
     primeira = (resposta.corpo.get("data") or [{}])[0]
-    dados, tipo = bytes_da_openrouter(primeira)
     usage = resposta.corpo.get("usage") or {}
+    try:
+        dados, tipo = bytes_da_openrouter(primeira)
+    except Falhou as erro:
+        erro.usd = usage.get("cost")  # cobrada mesmo sem imagem
+        raise
     return Imagem(dados, extensao_de(tipo), resposta.segundos, usage.get("cost"), usage)
 
 
@@ -63,11 +66,16 @@ def custo_da_fal(modelo, cabecalhos):
 def fal(modelo, prompt, conta):
     corpo = {"prompt": prompt, **modelo.get("pedido", {})}
     resposta = pedir(conta.base + "/" + modelo["modelo_na_api"], corpo, {"Authorization": "Key " + conta.chave})
-    primeira = (resposta.corpo.get("images") or [{}])[0]
-    if not primeira.get("url"):
-        raise Falhou("a resposta veio sem imagem")
-    dados, tipo = baixar(primeira["url"])
+    # quase todos devolvem images[]; o Bria Fibo devolve só image
+    primeira = (resposta.corpo.get("images") or [resposta.corpo.get("image") or {}])[0]
     usd, usage = custo_da_fal(modelo, resposta.cabecalhos)
+    try:
+        if not primeira.get("url"):
+            raise Falhou("a resposta veio sem imagem")
+        dados, tipo = baixar(primeira["url"])
+    except Falhou as erro:
+        erro.usd = usd  # cobrada mesmo sem imagem
+        raise
     return Imagem(dados, extensao_de(primeira.get("content_type") or tipo), resposta.segundos, usd, usage)
 
 
