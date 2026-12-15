@@ -77,6 +77,7 @@ class AFotoRealQueOJuizEscolhe(unittest.TestCase):
     def test_as_fotos_vao_ao_juiz_na_ordem_das_consultas_do_cartao_mesmo_que_as_buscas_cheguem_ao_openverse_em_outra_ordem(self):
         with tempfile.TemporaryDirectory() as pasta, EnvioNoTeste(pasta) as conexao:
             conexao.openverse.fotos = {"gave up": ["foto-a"], "gave up photo": ["foto-b"], "A gave up, no text": ["foto-c"]}
+            conexao.openverse.atrasos = {"gave up": 0.3, "gave up photo": 0.15}
             enviar(conexao)
             buscas = list(conexao.openverse.buscas)
             juizes = list(conexao.openai.juizes)
