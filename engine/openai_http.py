@@ -1,3 +1,4 @@
+import http.client
 import json
 import ssl
 import time
@@ -9,6 +10,7 @@ OPENAI_BASE = "https://api.openai.com"
 TEMPO_PADRAO = 120
 TEMPO_DA_IMAGEM = 240
 REPETICOES_DA_IMAGEM = 2
+QUALIDADE_DA_IMAGEM = "high"
 ESPERA_ENTRE_TENTATIVAS = 0.5
 
 Paciencia = namedtuple("Paciencia", "tempo repeticoes")
@@ -33,6 +35,7 @@ _DO_PLANO = {
     "chatpass_v2_invalid_authorization_context": PLANO_RECUSOU,
 }
 IMAGEM_INVALIDA = "openai_invalid_image"
+RESPOSTA_CORTADA = (http.client.IncompleteRead,)
 
 
 class ErroDaOpenAI(Exception):
@@ -40,6 +43,10 @@ class ErroDaOpenAI(Exception):
         super().__init__(codigo if status is None else "%s (HTTP %s)" % (codigo, status))
         self.codigo = codigo
         self.status = status
+
+
+class RespostaCortadaDaOpenAI(ErroDaOpenAI):
+    """A OpenAI começou a responder e a resposta chegou pela metade: a chamada pode ter sido cobrada."""
 
 
 def contexto_tls():
@@ -115,6 +122,8 @@ class _Pedido:
             detalhe = _detalhe_do_erro(erro)
             erro.close()
             raise ErroDaOpenAI(_classificar(erro.code, detalhe), erro.code) from None
+        except RESPOSTA_CORTADA:
+            raise RespostaCortadaDaOpenAI(FORA_DO_AR) from None
         except (urllib.error.URLError, OSError, ValueError):
             raise ErroDaOpenAI(FORA_DO_AR) from None
 
@@ -125,7 +134,7 @@ class _Pedido:
                 return _LeituraDoStream().ate_o_fim(resposta)
         except urllib.error.HTTPError as erro:
             raise ErroDaOpenAI(_classificar_do_plano(erro.code, _detalhe_do_erro(erro)), erro.code) from None
-        except (urllib.error.URLError, OSError, ValueError):
+        except (urllib.error.URLError, OSError, ValueError) + RESPOSTA_CORTADA:
             raise ErroDaOpenAI(FORA_DO_AR) from None
 
 
@@ -172,12 +181,14 @@ def _tipo_do_evento(evento):
     return tipo if isinstance(tipo, str) else None
 
 
-def _com_repeticoes(enviar, repeticoes):
+def _com_repeticoes(enviar, repeticoes, ao_cortar=None):
     espera = ESPERA_ENTRE_TENTATIVAS
     for tentativa in range(repeticoes + 1):
         try:
             return enviar()
         except ErroDaOpenAI as recusa:
+            if ao_cortar and isinstance(recusa, RespostaCortadaDaOpenAI):
+                ao_cortar()
             if tentativa == repeticoes or not passageira(recusa.codigo, recusa.status):
                 raise
         time.sleep(espera)
@@ -243,18 +254,22 @@ def _partes_da_responses(partes):
     return convertidas
 
 
-def _uso(bruto, entrada, saida):
-    return {"entrada": bruto.get(entrada) or 0, "saida": bruto.get(saida) or 0} if bruto else {}
+def _uso(bruto, entrada, saida, detalhe):
+    if not bruto:
+        return {}
+    uso = {"entrada": bruto.get(entrada) or 0, "saida": bruto.get(saida) or 0}
+    em_cache = (bruto.get(detalhe) or {}).get("cached_tokens") or 0
+    return dict(uso, em_cache=em_cache) if em_cache else uso
 
 
 def _texto_do_plano(cred, pergunta, paciencia):
     resposta, bruto = responder(cred, pergunta, paciencia)
-    return resposta, {"entrada": bruto.get("input_tokens") or 0, "saida": bruto.get("output_tokens") or 0}
+    return resposta, _uso(bruto, "input_tokens", "output_tokens", "input_tokens_details") or {"entrada": 0, "saida": 0}
 
 
 def _texto_da_chave(cred, pergunta, paciencia):
     resposta, bruto = completar(cred, pergunta, paciencia)
-    return resposta, _uso(bruto, "prompt_tokens", "completion_tokens")
+    return resposta, _uso(bruto, "prompt_tokens", "completion_tokens", "prompt_tokens_details")
 
 
 def texto(cred, pergunta, paciencia):
@@ -270,8 +285,18 @@ def perguntar(sistema, mensagem, **opcoes):
     return PerguntaDoChat(mensagens, **campos), paciencia
 
 
-def imagem(cred, prompt, tamanho):
+def _uso_da_imagem(bruto):
+    if not isinstance(bruto, dict) or not bruto.get("output_tokens"):
+        return {}
+    entrada = bruto.get("input_tokens") or 0
+    da_imagem = (bruto.get("input_tokens_details") or {}).get("image_tokens") or 0
+    return {"entrada_de_texto": max(entrada - da_imagem, 0), "entrada_de_imagem": da_imagem, "saida": bruto.get("output_tokens") or 0}
+
+
+def imagem(cred, prompt, tamanho, ao_cortar=None):
     url, segredo = (cred.get("base") or OPENAI_BASE) + "/v1/images/generations", cred["segredo"]
-    pedido = _Pedido(url, segredo, {"model": cred["modelo"], "prompt": prompt, "n": 1, "size": tamanho}, TEMPO_DA_IMAGEM)
-    primeira = (_com_repeticoes(pedido.resposta, REPETICOES_DA_IMAGEM).get("data") or [{}])[0]
-    return primeira if isinstance(primeira, dict) else {}
+    corpo = {"model": cred["modelo"], "prompt": prompt, "n": 1, "size": tamanho, "quality": QUALIDADE_DA_IMAGEM}
+    pedido = _Pedido(url, segredo, corpo, TEMPO_DA_IMAGEM)
+    dados = _com_repeticoes(pedido.resposta, REPETICOES_DA_IMAGEM, ao_cortar)
+    primeira = (dados.get("data") or [{}])[0]
+    return (primeira if isinstance(primeira, dict) else {}), _uso_da_imagem(dados.get("usage"))

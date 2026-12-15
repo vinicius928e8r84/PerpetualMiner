@@ -1,3 +1,4 @@
+import http.client
 import io
 import json
 import ssl
@@ -16,6 +17,7 @@ MENSAGENS = [{"role": "user", "content": "oi"}]
 DA_CHAVE = {"Authorization": "Bearer " + CHAVE, "Content-type": "application/json"}
 DO_PLANO = {"Authorization": "Bearer token", "Content-type": "application/json", "Accept": "text/event-stream"}
 USO_DO_CHAT = {"prompt_tokens": 5, "completion_tokens": 2}
+USO_DA_IMAGEM = {"input_tokens": 60, "input_tokens_details": {"text_tokens": 20, "image_tokens": 40}, "output_tokens": 1756, "total_tokens": 1816}
 PARTES = [{"type": "text", "text": "Mode: real_only"}, {"type": "image_url", "image_url": {"url": "data:image/png;base64,AAAA"}}]
 
 
@@ -48,7 +50,8 @@ def falha_da_rede(resposta, url):
     tipo = resposta[0]
     if tipo == "http":
         return urllib.error.HTTPError(url, resposta[1], "recusa", {}, io.BytesIO(resposta[2].encode("utf-8")))
-    return {"rede": urllib.error.URLError("sem rede"), "tempo": TimeoutError("tempo"), "os": OSError("caiu")}[tipo]
+    cortada = http.client.IncompleteRead(b"{", 1700000)
+    return {"rede": urllib.error.URLError("sem rede"), "tempo": TimeoutError("tempo"), "os": OSError("caiu"), "cortada": cortada}[tipo]
 
 
 class RedeDeMentira:
@@ -135,6 +138,11 @@ CENARIOS = [
     ["texto", [CRED, "o sistema", "a mensagem"], {}, [CHAT]],
     ["texto", [dict(CRED, base=""), "o sistema", PARTES], {"json": True, "temperatura": 0, "max_tokens": 1, "tempo": 4, "repeticoes": 1}, [CHAT]],
     ["texto", [CRED, "o sistema", "a mensagem"], {}, [corpo({"choices": []})]],
+    ["imagem", [CRED, "um gato", "1024x1024"], {}, [["cortada"], ["cortada"], corpo({"data": [{"b64_json": "QUJD"}], "usage": USO_DA_IMAGEM})]],
+    ["imagem", [CRED, "um gato", "1024x1024"], {}, [["cortada"]] * 3],
+    ["completar", [BASE, CHAVE, "gpt-x", []], {"repeticoes": 1}, [["cortada"], CHAT]],
+    ["completar", [BASE, CHAVE, "gpt-x", []], {}, [["cortada"]]],
+    ["responder", [BASE, "token", "gpt-6", "s", "m"], {}, [["cortada"]]],
 ]
 
 ESPERADOS = [
@@ -219,18 +227,18 @@ ESPERADOS = [
         "tls": True,
     },
     {
-        "devolvido": {"b64_json": "QUJD"},
-        "pedidos": [["POST /v1/images/generations", DA_CHAVE, {"model": "gpt-x", "prompt": "um gato", "n": 1, "size": "1024x1024"}, 240, 1]],
+        "devolvido": [{"b64_json": "QUJD"}, {}],
+        "pedidos": [["POST /v1/images/generations", DA_CHAVE, {"model": "gpt-x", "prompt": "um gato", "n": 1, "size": "1024x1024", "quality": "high"}, 240, 1]],
         "esperas": [],
         "tls": True,
     },
     {
-        "devolvido": {},
+        "devolvido": [{}, {}],
         "pedidos": [
             [
                 "POST https://api.openai.com/v1/images/generations",
                 DA_CHAVE,
-                {"model": "gpt-x", "prompt": "um gato", "n": 1, "size": "512x512"},
+                {"model": "gpt-x", "prompt": "um gato", "n": 1, "size": "512x512", "quality": "high"},
                 240,
                 3,
             ],
@@ -239,20 +247,20 @@ ESPERADOS = [
         "tls": True,
     },
     {
-        "devolvido": {},
-        "pedidos": [["POST /v1/images/generations", DA_CHAVE, {"model": "gpt-x", "prompt": "um gato", "n": 1, "size": "1024x1024"}, 240, 1]],
+        "devolvido": [{}, {}],
+        "pedidos": [["POST /v1/images/generations", DA_CHAVE, {"model": "gpt-x", "prompt": "um gato", "n": 1, "size": "1024x1024", "quality": "high"}, 240, 1]],
         "esperas": [],
         "tls": True,
     },
     {
         "devolvido": ["recusa", "openai_invalid_image", 400, "openai_invalid_image (HTTP 400)"],
-        "pedidos": [["POST /v1/images/generations", DA_CHAVE, {"model": "gpt-x", "prompt": "um gato", "n": 1, "size": "1024x1024"}, 240, 1]],
+        "pedidos": [["POST /v1/images/generations", DA_CHAVE, {"model": "gpt-x", "prompt": "um gato", "n": 1, "size": "1024x1024", "quality": "high"}, 240, 1]],
         "esperas": [],
         "tls": True,
     },
     {
         "devolvido": ["recusa", "openai_unreachable", 503, "openai_unreachable (HTTP 503)"],
-        "pedidos": [["POST /v1/images/generations", DA_CHAVE, {"model": "gpt-x", "prompt": "um gato", "n": 1, "size": "1024x1024"}, 240, 3]],
+        "pedidos": [["POST /v1/images/generations", DA_CHAVE, {"model": "gpt-x", "prompt": "um gato", "n": 1, "size": "1024x1024", "quality": "high"}, 240, 3]],
         "esperas": [0.5, 1.0],
         "tls": True,
     },
@@ -301,6 +309,36 @@ ESPERADOS = [
                 1,
             ],
         ],
+        "esperas": [],
+        "tls": True,
+    },
+    {
+        "devolvido": [{"b64_json": "QUJD"}, {"entrada_de_texto": 20, "entrada_de_imagem": 40, "saida": 1756}],
+        "pedidos": [["POST /v1/images/generations", DA_CHAVE, {"model": "gpt-x", "prompt": "um gato", "n": 1, "size": "1024x1024", "quality": "high"}, 240, 3]],
+        "esperas": [0.5, 1.0],
+        "tls": True,
+    },
+    {
+        "devolvido": ["recusa", "openai_unreachable", None, "openai_unreachable"],
+        "pedidos": [["POST /v1/images/generations", DA_CHAVE, {"model": "gpt-x", "prompt": "um gato", "n": 1, "size": "1024x1024", "quality": "high"}, 240, 3]],
+        "esperas": [0.5, 1.0],
+        "tls": True,
+    },
+    {
+        "devolvido": ["oi", {"prompt_tokens": 5, "completion_tokens": 2}],
+        "pedidos": [["POST /v1/chat/completions", DA_CHAVE, {"model": "gpt-x", "messages": []}, 120, 2]],
+        "esperas": [0.5],
+        "tls": True,
+    },
+    {
+        "devolvido": ["recusa", "openai_unreachable", None, "openai_unreachable"],
+        "pedidos": [["POST /v1/chat/completions", DA_CHAVE, {"model": "gpt-x", "messages": []}, 120, 1]],
+        "esperas": [],
+        "tls": True,
+    },
+    {
+        "devolvido": ["recusa", "openai_unreachable", None, "openai_unreachable"],
+        "pedidos": [["POST /v1/responses", DO_PLANO, {"model": "gpt-6", "instructions": "s", "input": [{"role": "user", "content": "m"}], "store": False, "stream": True}, 120, 1]],
         "esperas": [],
         "tls": True,
     },

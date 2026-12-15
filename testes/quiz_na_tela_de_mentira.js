@@ -6,6 +6,7 @@ const { documento, raiz } = prepararAPagina();
 require('../lib/idioma.js');
 require('../lib/ajustes-de-envio.js');
 require('../lib/quiz-de-nivel.js');
+require('../lib/festa-do-quiz.js');
 require('../lib/pedido-ao-anki.js');
 const { textoDaVoz, QuizDeNivel: Quiz } = raiz;
 const { MOTIVO } = raiz.ConversaComOAnki;
@@ -36,11 +37,12 @@ raiz.ConversaComOAnki = {
   },
 };
 raiz.VozDoGoogle = { falar: async pedido => { pedidosAoGoogle.push(pedido); return mundo.google; } };
-raiz.SomDoQuiz = { criar: () => ({ alternar: () => false, acerto: nota => chamadas.push(['som.acerto', nota]), naoSei: () => chamadas.push(['som.naoSei']) }) };
+raiz.SomDoQuiz = { criar: () => ({ alternar: () => false, acerto: (nota, sequencia) => chamadas.push(['som.acerto', nota, sequencia]), naoSei: () => chamadas.push(['som.naoSei']) }) };
 raiz.FestaNaTela = {
   saltar: no => chamadas.push(['saltar', no.className]),
   acertou: ({ certa, sequencia }) => { chamadas.push(['festa.acertou', certa.textContent, sequencia]); return { nota: sequencia + 10, pontos: 100 + sequencia }; },
-  revelacao: ({ nivel }) => { chamadas.push(['revelacao', nivel]); return { portas: documento.createElement('div'), revelado: documento.createElement('div') }; },
+  revelacao: ({ nivel, numeros }) => { chamadas.push(['revelacao', nivel, numeros]); return { portas: documento.createElement('div'), revelado: documento.createElement('div') }; },
+  resumo: numeros => { chamadas.push(['resumo', numeros]); return [documento.createElement('dl')]; },
 };
 raiz.RankingNaTela = {
   montar: ({ lang, resultado }) => {
@@ -49,6 +51,7 @@ raiz.RankingNaTela = {
   },
 };
 raiz.EstiloDoCartao = { campo: (lang, rascunho) => { chamadas.push(['estilo.campo', lang, rascunho.nivel]); return documento.createElement('div'); } };
+require('../painel/painel-boas-vindas-placar.js');
 require('../painel/painel-boas-vindas-quiz.js');
 
 const saidas = [];
@@ -72,7 +75,8 @@ function abrir(lang) {
 }
 
 const palco = quiz => quiz.no.querySelector('.quiz__palco');
-const cabecalho = quiz => ['.quiz__progresso', '.quiz__sequencia', '.quiz__placar'].map(seletor => quiz.no.querySelector(seletor).textContent);
+const trilha = quiz => quiz.no.querySelectorAll('.quiz__cristal').map(cristal => cristal.dataset.marca).join(' ');
+const cabecalho = quiz => [...['.quiz__progresso', '.quiz__sequencia', '.quiz__placar'].map(seletor => quiz.no.querySelector(seletor).textContent), trilha(quiz), quiz.no.querySelector('.quiz__sequencia').dataset.calor || ''];
 const botoes = quiz => palco(quiz).querySelectorAll('button');
 const opcao = (quiz, indice) => palco(quiz).querySelectorAll('.quiz__opcao')[indice];
 const botaoDe = (quiz, texto) => quiz.no.querySelectorAll('button').find(b => b.textContent === texto);

@@ -4,6 +4,7 @@
   const { elemento } = raiz.Veio;
   const { textoDaVoz, IDIOMAS } = raiz;
   const PAUSA_DA_RESPOSTA_MS = 1000;
+  const SEQUENCIA_QUE_SE_DIZ = 2;
   const NOME_DO_IDIOMA = { en: IDIOMAS.INGLES, ru: IDIOMAS.RUSSO };
   const VOZ_DO_TIPO = { escuta: 'ONB-21.escuta', legenda: 'ONB-21.legenda', verso: 'ONB-21.verso' };
   const VOZ_DO_AUDIO = { falhou: 'ONB-21.semAudio' };
@@ -42,6 +43,11 @@
     if (FALA_DO_DESFECHO[desfecho].marcaAErrada) vista.alternativas[escolha].dataset.estado = 'errada';
   }
 
+  function falaDoDesfecho(desfecho, sequencia) {
+    const emSequencia = desfecho === DESFECHO_DA_RESPOSTA.ACERTOU && sequencia >= SEQUENCIA_QUE_SE_DIZ;
+    return emSequencia ? textoDaVoz('ONB-21.acertouSeguidas', { n: sequencia }) : textoDaVoz(FALA_DO_DESFECHO[desfecho].voz);
+  }
+
   function desfechoDaResposta({ acertou, naoSei }) {
     if (acertou) return DESFECHO_DA_RESPOSTA.ACERTOU;
     return naoSei ? DESFECHO_DA_RESPOSTA.PULOU : DESFECHO_DA_RESPOSTA.ERROU;
@@ -65,11 +71,6 @@
     return lidos.get(chave);
   }
 
-  function resumoDoResultado({ semAlfabeto, acertos, perguntas, melhorSequencia, escuta }) {
-    if (semAlfabeto) return textoDaVoz('ONB-22.semAlfabeto');
-    return textoDaVoz('ONB-22.resumo', { acertos, perguntas, sequencia: melhorSequencia, escutaAcertos: escuta.acertos, escutaPerguntas: escuta.perguntas });
-  }
-
   const naoDependeDaConexao = (desfecho, { MOTIVO }) => [MOTIVO.SEM_RESPOSTA, MOTIVO.ANTIGA, MOTIVO.A_PAREAR].includes(desfecho.motivo);
 
   async function falarSemAConexao(lang, sotaque, texto) {
@@ -87,17 +88,15 @@
   function montar({ lang, aoUsar, aoSair }) {
     const Quiz = raiz.QuizDeNivel;
     const idioma = NOME_DO_IDIOMA[lang].toLowerCase();
-    const estado = { pontos: [], sessao: null, pausa: null, audio: null, vez: 0, placar: 0, som: raiz.SomDoQuiz.criar() };
+    const estado = { pontos: [], sessao: null, pausa: null, audio: null, vez: 0, placar: 0, desfechos: [], rodada: null, som: raiz.SomDoQuiz.criar() };
 
-    const progresso = elemento('span', 'quiz__progresso');
-    const sequencia = elemento('span', 'quiz__sequencia');
-    const placar = elemento('span', 'quiz__placar');
+    const placar = raiz.PlacarDoQuiz.montar();
     const som = botao(textoDaVoz('ONB-21.som'), 'veio-botao--link quiz__som', () => som.setAttribute('aria-pressed', String(estado.som.alternar())));
     som.setAttribute('aria-pressed', 'true');
     const sair = botao(textoDaVoz('ONB-21.sair'), 'veio-botao--link', () => { parar(); aoSair(); });
-    const cabecalho = elemento('div', 'quiz__cabecalho', progresso, sequencia, placar, som, sair);
+    const cabecalho = elemento('div', 'quiz__cabecalho', placar.progresso, som, sair);
     const palco = elemento('div', 'quiz__palco');
-    const no = elemento('section', 'quiz', cabecalho, palco);
+    const no = elemento('section', 'quiz', cabecalho, placar.no, palco);
     no.setAttribute('aria-label', textoDaVoz('ONB-21.rotulo', { idioma }));
 
     function parar() {
@@ -117,28 +116,19 @@
       return cabeca;
     }
 
-    function escreverASequencia() {
-      const antes = sequencia.textContent;
-      sequencia.textContent = textoDaVoz('ONB-21.sequencia', { n: estado.sessao.sequencia() });
-      const trocouONumero = antes && antes !== sequencia.textContent;
-      if (trocouONumero && estado.sessao.sequencia() > 0) raiz.FestaNaTela.saltar(sequencia);
-    }
-
     function escreverOPlacar() {
-      placar.textContent = textoDaVoz('ONB-21.pontos', { n: estado.placar });
+      placar.mostrar({ ...estado.rodada, desfechos: estado.desfechos, sequencia: estado.sessao.sequencia(), pontos: estado.placar });
     }
 
     function mostrarOAlfabeto() {
-      progresso.textContent = '';
-      sequencia.textContent = '';
+      placar.esconder();
       mostrar(textoDaVoz('ONB-21.alfabeto'), elemento('div', 'quiz__opcoes',
         botao(textoDaVoz('ONB-21.jaLeio'), 'veio-botao--secundario quiz__opcao', () => mostrarOPerfil(0)),
         botao(textoDaVoz('ONB-21.aindaNao'), 'veio-botao--secundario quiz__opcao', () => mostrarOResultado({ nivel: Quiz.NIVEIS.INICIANTE, semAlfabeto: true }))));
     }
 
     function mostrarOPerfil(indice) {
-      progresso.textContent = '';
-      sequencia.textContent = '';
+      placar.esconder();
       const { pergunta, opcoes } = Quiz.PARTE_1[indice];
       mostrar(textoDaVoz(pergunta, { idioma }), elemento('div', 'quiz__opcoes', ...opcoes.map(([voz, pontos]) =>
         botao(textoDaVoz(voz, { idioma }), 'veio-botao--secundario quiz__opcao', () => {
@@ -178,11 +168,10 @@
     const COMECA_TOCANDO = new Set(['escuta']);
 
     function festejarOAcerto(vista) {
-      const ganho = raiz.FestaNaTela.acertou({ quiz: no, certa: vista.alternativas[vista.certa], sequencia: estado.sessao.sequencia() });
-      estado.som.acerto(ganho.nota);
+      const sequencia = estado.sessao.sequencia();
+      const ganho = raiz.FestaNaTela.acertou({ quiz: no, certa: vista.alternativas[vista.certa], sequencia });
+      estado.som.acerto(ganho.nota, sequencia);
       estado.placar += ganho.pontos;
-      escreverOPlacar();
-      raiz.FestaNaTela.saltar(placar);
     }
 
     const DEPOIS_DA_RESPOSTA = {
@@ -197,10 +186,12 @@
       const resposta = estado.sessao.responder(escolha);
       const desfecho = desfechoDaResposta(resposta);
       vista.certa = resposta.certa;
+      estado.desfechos.push(desfecho);
       marcarAsAlternativas(vista, escolha, desfecho);
-      vista.feedback.textContent = textoDaVoz(FALA_DO_DESFECHO[desfecho].voz);
-      escreverASequencia();
+      vista.feedback.dataset.desfecho = desfecho;
+      vista.feedback.textContent = falaDoDesfecho(desfecho, resposta.sequencia);
       DEPOIS_DA_RESPOSTA[desfecho](vista);
+      escreverOPlacar();
       estado.pausa = setTimeout(mostrarAPergunta, PAUSA_DA_RESPOSTA_MS);
     }
 
@@ -211,17 +202,17 @@
       vista.naoSei = botao(textoDaVoz('ONB-21.naoSei'), 'veio-botao--link quiz__nao-sei', () => responder(Quiz.NAO_SEI, vista));
       vista.botoes = [...vista.alternativas, vista.naoSei];
       vista.grupo = elemento('div', 'quiz__opcoes', ...vista.alternativas);
+      vista.rodape = elemento('div', 'quiz__rodape', vista.naoSei, vista.feedback);
       return vista;
     }
 
     function mostrarAPergunta() {
       const pergunta = estado.sessao.pergunta();
       if (!pergunta) return mostrarOResultado(estado.sessao.resultado());
-      progresso.textContent = textoDaVoz('ONB-21.progresso', { n: pergunta.numero, total: pergunta.total });
-      escreverASequencia();
+      estado.rodada = { numero: pergunta.numero, total: pergunta.total };
       escreverOPlacar();
       const vista = montarAVista(pergunta);
-      const titulo = mostrar(textoDaVoz(VOZ_DO_TIPO[pergunta.tipo]), ...vista.antes, vista.grupo, vista.naoSei, vista.feedback, vista.aviso);
+      const titulo = mostrar(textoDaVoz(VOZ_DO_TIPO[pergunta.tipo]), ...vista.antes, vista.grupo, vista.rodape, vista.aviso);
       vista.grupo.setAttribute('role', 'group');
       vista.grupo.setAttribute('aria-labelledby', (titulo.id = `quiz-${lang}-pergunta`));
       if (COMECA_TOCANDO.has(pergunta.tipo)) tocar(pergunta.texto, vista.aviso);
@@ -230,18 +221,17 @@
     function mostrarOResultado({ nivel, semAlfabeto = false, acertos, perguntas, melhorSequencia, escuta }) {
       parar();
       estado.ranking = semAlfabeto ? null : raiz.RankingNaTela.montar({ lang, idioma, resultado: { nivel, acertos, perguntas, melhorSequencia } });
-      progresso.textContent = '';
-      sequencia.textContent = '';
+      placar.esconder();
       const rascunho = { nivel };
-      const resumo = resumoDoResultado({ semAlfabeto, acertos, perguntas, melhorSequencia, escuta });
+      const numeros = { acertos, perguntas, melhorSequencia, escuta, pontos: estado.placar };
       const usar = botao(textoDaVoz('ONB-22.usar'), 'veio-botao--primario', async () => {
         usar.disabled = true;
         const gravou = await aoUsar(rascunho.nivel);
         if (!gravou) usar.disabled = false;
       });
-      const revelacao = semAlfabeto ? null : raiz.FestaNaTela.revelacao({ nivel, som: estado.som, quiz: no });
+      const revelacao = semAlfabeto ? null : raiz.FestaNaTela.revelacao({ nivel, som: estado.som, quiz: no, numeros });
       const corpo = [
-        elemento('p', 'quiz__resumo', resumo),
+        ...(semAlfabeto ? [elemento('p', 'quiz__resumo', textoDaVoz('ONB-22.semAlfabeto'))] : raiz.FestaNaTela.resumo(numeros)),
         ...(estado.ranking ? [estado.ranking.no] : []),
         ...(semAlfabeto ? [] : [elemento('p', 'bv-nota', textoDaVoz('ONB-22.escutaNota'))]),
         elemento('p', 'bv-texto', textoDaVoz('ONB-22.trocar')),
@@ -262,7 +252,8 @@
       parar();
       estado.pontos = [];
       estado.placar = 0;
-      placar.textContent = '';
+      estado.desfechos = [];
+      estado.rodada = null;
       estado.sessao = null;
       estado.ranking = null;
       if (lang === 'ru') mostrarOAlfabeto();

@@ -8,12 +8,18 @@ from typing import NamedTuple, Optional
 
 def _carregar_precos() -> dict:
     dados = json.loads(Path(__file__).with_name("precos.json").read_text(encoding="utf-8"))
-    precos = {modelo: {"input": p["entrada"], "output": p["saida"]} for modelo, p in dados["texto"].items()}
+    precos = {modelo: {"input": p["entrada"], "output": p["saida"], "cached": p["entrada_em_cache"]} for modelo, p in dados["texto"].items()}
     precos.update({modelo: p["usd"] for modelo, p in dados["imagem"].items()})
     return precos
 
 
+def _carregar_tarifas_da_imagem() -> dict:
+    dados = json.loads(Path(__file__).with_name("precos.json").read_text(encoding="utf-8"))
+    return {modelo: p["tarifa_por_1m_de_tokens"] for modelo, p in dados["imagem"].items() if "tarifa_por_1m_de_tokens" in p}
+
+
 PRICES = _carregar_precos()
+IMAGE_RATES = _carregar_tarifas_da_imagem()
 TOKENS_POR_PRECO = 1_000_000
 
 
@@ -25,14 +31,20 @@ class TokenUsage(NamedTuple):
     model: str
     input_tokens: int
     output_tokens: int
+    cached_tokens: int = 0
+
+    @classmethod
+    def from_usage(cls, model: str, usage: dict) -> "TokenUsage":
+        return cls(model, usage.get("entrada", 0), usage.get("saida", 0), usage.get("em_cache", 0))
 
     def priced_as(self, model: str) -> float:
         price = PRICES.get(model, PRICES["gpt-4o"])
-        return (self.input_tokens * price["input"] + self.output_tokens * price["output"]) / TOKENS_POR_PRECO
+        cached = min(self.cached_tokens, self.input_tokens)
+        return ((self.input_tokens - cached) * price["input"] + cached * price["cached"] + self.output_tokens * price["output"]) / TOKENS_POR_PRECO
 
 
 def _token_record(kind: str, usage: TokenUsage, cost: float) -> dict:
-    return {
+    record = {
         "date": date.today().isoformat(),
         "type": kind,
         "model": usage.model,
@@ -40,6 +52,9 @@ def _token_record(kind: str, usage: TokenUsage, cost: float) -> dict:
         "output_tokens": usage.output_tokens,
         "cost_usd": round(cost, 6),
     }
+    if usage.cached_tokens:
+        record["cached_tokens"] = usage.cached_tokens
+    return record
 
 
 def record_tokens(log_dir: str | Path, usage: TokenUsage, keyword: str = "") -> float:
@@ -60,6 +75,18 @@ def record_correction(log_dir: str | Path, usage: TokenUsage, paid: bool = True)
     return cost
 
 
+def image_priced_from(model: str, usage: dict) -> Optional[float]:
+    rates = IMAGE_RATES.get(model)
+    if not rates or not usage:
+        return None
+    paid = (
+        usage.get("entrada_de_texto", 0) * rates["entrada_de_texto"]
+        + usage.get("entrada_de_imagem", 0) * rates["entrada_de_imagem"]
+        + usage.get("saida", 0) * rates["saida_de_imagem"]
+    )
+    return paid / TOKENS_POR_PRECO
+
+
 def record_image(
     log_dir: str | Path,
     model: str = "dall-e-3-1024",
@@ -75,6 +102,24 @@ def record_image(
         "cost_usd": round(cost, 6),
         "keyword": keyword,
     })
+    return cost
+
+
+def record_generated_image(log_dir: str | Path, model: str, usage: dict, keyword: str = "") -> float:
+    from_usage = image_priced_from(model, usage)
+    cost = PRICES.get(model, 0.040) if from_usage is None else from_usage
+    record = {
+        "date": date.today().isoformat(),
+        "type": "image",
+        "model": model,
+        "source": "dalle",
+        "cost_usd": round(cost, 6),
+        "keyword": keyword,
+    }
+    if from_usage is not None:
+        record["input_tokens"] = usage.get("entrada_de_texto", 0) + usage.get("entrada_de_imagem", 0)
+        record["output_tokens"] = usage.get("saida", 0)
+    _append(log_dir, record)
     return cost
 
 
