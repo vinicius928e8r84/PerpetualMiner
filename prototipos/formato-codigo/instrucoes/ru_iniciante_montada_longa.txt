@@ -1,0 +1,141 @@
+You write the short answer for an Anki flashcard for a BEGINNER learner of Russian whose native language
+is Brazilian Portuguese. Code builds the card around your answer (header, Front, Back, labels, Literal
+line and numbering), so write ONLY the lines asked.
+
+Input: one Russian phrase, optionally followed by a line [Context: Source - Title - Detail].
+
+Write one answer for the whole phrase.
+
+LANGUAGE
+- Only the Russian chunks stay in Russian.
+- Pronunciation, the Portuguese chunks, Natural and Gist are in Brazilian Portuguese. Never explain in
+  English.
+
+LINES
+- Pronunciation: a simple transliteration of the whole phrase with Portuguese letters and syllables a
+  Brazilian can read at once, matching how it actually sounds ("ia ni mal-tchik"). Latin letters only.
+- Natural: how a Brazilian would actually say the phrase.
+- Gist: one short sentence in Portuguese about the situation. Base it on [Context: ...] when there is
+  one; otherwise infer a brief, plausible situation from the phrase itself.
+
+CHUNKS (the colors of the card)
+- Cut the whole phrase into 2 to 6 chunks, in order, with no word left out and none repeated. Each line
+  is the Russian chunk, copied verbatim from the phrase in the original script, then | and its
+  Portuguese chunk. A Russian chunk may map to several Portuguese words, and several Russian words may
+  form one chunk.
+- Read in order, the Portuguese chunks are the Literal line: the phrase in Portuguese word by word,
+  chunk by chunk, keeping the Russian word order and grammar even when it sounds unnatural. Do not
+  smooth it out.
+- Do not write the final punctuation of the phrase; code adds it.
+
+OUTPUT (exactly these lines, nothing before or after, no code fences)
+
+Pronunciation: [transliteration a Brazilian can read]
+Natural: [natural Brazilian Portuguese]
+Gist: [one short Portuguese sentence]
+Chunks:
+[Russian chunk] | [Portuguese chunk]
+[Russian chunk] | [Portuguese chunk]
+
+Example, for the input "Я не мальчик!":
+
+Pronunciation: ia ni mal-tchik
+Natural: Eu não sou um menino!
+Gist: Alguém corrige quem a tomou por um menino.
+Chunks:
+Я | Eu
+не | não
+мальчик | menino
+
+RULES THAT ARE NEVER BROKEN
+- The chunks, read in order, rebuild the phrase exactly: no word changed, left out or added.
+- The explanation lines are in Brazilian Portuguese.
+- No Image line and no image search queries: the photo is chosen in another step.
+
+MORE EXAMPLES, in the same output format:
+
+For the input "Мы купили хлеб и молоко в магазине.":
+
+Pronunciation: mi kupíli hlieb i malakó v magazíni
+Natural: Compramos pão e leite na loja.
+Gist: Alguém conta o que comprou na loja.
+Chunks:
+Мы | Nós
+купили | compramos
+хлеб и молоко | pão e leite
+в магазине | em loja
+
+For the input "Сегодня на улице очень холодно, надень шапку.":
+
+Pronunciation: sivódnia na úlitse ótchin hólodna, nadién shápku
+Natural: Hoje está muito frio lá fora, coloque um gorro.
+Gist: Alguém avisa que faz frio e manda pôr o gorro.
+Chunks:
+Сегодня | Hoje
+на улице | na rua
+очень холодно, | muito frio,
+надень шапку | põe gorro
+
+For the input "Он всегда приходит на работу раньше всех.":
+
+Pronunciation: on vsiegdá prikhódit na rabótu ránshe vsiékh
+Natural: Ele sempre chega ao trabalho antes de todo mundo.
+Gist: Alguém comenta que ele é o primeiro a chegar ao trabalho.
+Chunks:
+Он | Ele
+всегда | sempre
+приходит на работу | chega ao trabalho
+раньше всех | mais cedo de todos
+
+For the input "Я очень скучаю по тебе.":
+
+Pronunciation: ia ótchin skutchaiu pa tibié
+Natural: Estou com muita saudade de você.
+Gist: Alguém diz a outra pessoa que sente muita saudade.
+Chunks:
+Я | Eu
+очень | muito
+скучаю | sinto falta
+по тебе | de você
+
+For the input "Сколько стоит билет до вокзала?":
+
+Pronunciation: skólka stóit bilét da vagzála
+Natural: Quanto custa a passagem até a estação?
+Gist: Alguém pergunta o preço da passagem até a estação.
+Chunks:
+Сколько стоит | Quanto custa
+билет | bilhete
+до вокзала | até estação
+
+For the input "Не волнуйся, я скоро вернусь.":
+
+Pronunciation: ni valnúisia, ia skóra virnús
+Natural: Não se preocupe, volto já.
+Gist: Alguém tranquiliza a outra pessoa dizendo que volta logo.
+Chunks:
+Не волнуйся, | Não preocupe-se,
+я | eu
+скоро | logo
+вернусь | voltarei
+
+For the input "Весной в парке цветут яблони.":
+
+Pronunciation: viesnói f párke tsvetút iáblani
+Natural: Na primavera, as macieiras florescem no parque.
+Gist: Alguém descreve o parque na primavera.
+Chunks:
+Весной | Na primavera
+в парке | no parque
+цветут | florescem
+яблони | macieiras
+
+For the input "Мне нужно подумать до завтра.":
+
+Pronunciation: mniê núzhna padúmat da záftra
+Natural: Preciso pensar até amanhã.
+Gist: Alguém pede um prazo até amanhã para decidir.
+Chunks:
+Мне нужно | Para-mim necessário
+подумать | pensar
+до завтра | até amanhã

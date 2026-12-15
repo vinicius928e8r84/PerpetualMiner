@@ -1,0 +1,249 @@
+{
+ "_": "@generated por prototipos/formato-codigo (rodar.py, julgar.py). DO NOT EDIT: rode o roteiro de novo.",
+ "juiz": {
+  "id": "fable-5.2",
+  "nome": "Claude Fable 5.2",
+  "modelo_no_pi": "claude-bridge/claude-fable-5-2",
+  "raciocinio": "high",
+  "nota": "pela assinatura do dono, chamado pelo pi; não passa pelo OpenRouter e não gasta crédito de API"
+ },
+ "a_cada": 4,
+ "pares": 9,
+ "vereditos": [
+  {
+   "frase": "en-01",
+   "idioma": "en",
+   "valido": true,
+   "campos": {
+    "front": "iguais",
+    "back": "iguais",
+    "pronuncia": "instavel",
+    "literal": "inteira",
+    "natural": "instavel",
+    "gist": "instavel",
+    "alinhamento": "montada"
+   },
+   "erros_inteira": [],
+   "erros_montada": [],
+   "erros_numa_pergunta": {
+    "inteira": [],
+    "montada": []
+   },
+   "motivos": [
+    "O Literal esquerdo segue a frase pedaço a pedaço, enquanto o direito repete o Natural e duplica 'hill' (morro + ladeira); já o alinhamento esquerdo deixa o 'the' de fora e o direito cobre todas as palavras.",
+    "O direito tem pronúncia mais legível e Literal/Natural fiéis, sem a redundância 'morro acima pela ladeira' do esquerdo; o esquerdo ganha no gist mais curto e no alinhamento, pois o direito deixa 'the' de fora."
+   ],
+   "segundos": 48.8
+  },
+  {
+   "frase": "en-05",
+   "idioma": "en",
+   "valido": true,
+   "campos": {
+    "front": "inteira",
+    "back": "iguais",
+    "pronuncia": "iguais",
+    "literal": "inteira",
+    "natural": "iguais",
+    "gist": "iguais",
+    "alinhamento": "inteira"
+   },
+   "erros_inteira": [],
+   "erros_montada": [],
+   "erros_numa_pergunta": {
+    "inteira": [],
+    "montada": []
+   },
+   "motivos": [
+    "O esquerdo marca só o alvo \"ladder\", mantém o Literal realmente literal (\"estou quase no topo\") e alinha em blocos menores; o direito repete o Natural no Literal com \"chegando\" e junta a oração final num bloco só.",
+    "O Literal esquerdo acrescenta \"chegando\", que não está na frase, e repete o Natural; o direito mantém \"no topo\", alinha em blocos menores e marca só o alvo no Front."
+   ],
+   "segundos": 31.9
+  },
+  {
+   "frase": "en-09",
+   "idioma": "en",
+   "valido": true,
+   "campos": {
+    "front": "iguais",
+    "back": "iguais",
+    "pronuncia": "iguais",
+    "literal": "inteira",
+    "natural": "iguais",
+    "gist": "iguais",
+    "alinhamento": "iguais"
+   },
+   "erros_inteira": [
+    "pronuncia:idioma"
+   ],
+   "erros_montada": [
+    "pronuncia:idioma"
+   ],
+   "erros_numa_pergunta": {
+    "inteira": [],
+    "montada": []
+   },
+   "motivos": [
+    "O literal esquerdo preserva \"have to\" como \"tem que\", enquanto o direito só repete o natural; na pronúncia, o direito insere um \"pâ\" inexistente e o esquerdo omite o \"at\".",
+    "As duas pronúncias falham (a esquerda insere um \"pâ\" que não existe, a direita omite o \"at\"), e o literal da direita segue melhor a estrutura \"have to\" = \"tem que\", enquanto o da esquerda só repete o natural."
+   ],
+   "segundos": 38.0
+  },
+  {
+   "frase": "en-13",
+   "idioma": "en",
+   "valido": true,
+   "campos": {
+    "front": "iguais",
+    "back": "iguais",
+    "pronuncia": "instavel",
+    "literal": "inteira",
+    "natural": "iguais",
+    "gist": "iguais",
+    "alinhamento": "instavel"
+   },
+   "erros_inteira": [],
+   "erros_montada": [],
+   "erros_numa_pergunta": {
+    "inteira": [],
+    "montada": []
+   },
+   "motivos": [
+    "Sem erros graves: o direito acerta a vogal tônica de nostalgia (TÉL) e alinha em blocos menores, enquanto o esquerdo tem o literal mais fiel à ordem do inglês.",
+    "Os dois cartões estão corretos; o Literal do direito segue melhor a ordem e a gramática do inglês (\"enche a mim com\"), enquanto o do esquerdo já é quase uma tradução natural."
+   ],
+   "segundos": 37.4
+  },
+  {
+   "frase": "en-17",
+   "idioma": "en",
+   "valido": true,
+   "campos": {
+    "front": "iguais",
+    "back": "iguais",
+    "pronuncia": "iguais",
+    "literal": "inteira",
+    "natural": "iguais",
+    "gist": "iguais",
+    "alinhamento": "iguais"
+   },
+   "erros_inteira": [],
+   "erros_montada": [],
+   "erros_numa_pergunta": {
+    "inteira": [],
+    "montada": []
+   },
+   "motivos": [
+    "O Literal esquerdo segue a frase pedaço a pedaço (\"Em retrospecto\"), enquanto o direito apenas repete a tradução natural; os demais campos se equivalem.",
+    "Os dois cartões estão corretos; o literal direito segue melhor a estrutura do inglês (\"Em retrospecto\"), enquanto o esquerdo quase repete a tradução natural."
+   ],
+   "segundos": 35.2
+  },
+  {
+   "frase": "en-21",
+   "idioma": "en",
+   "valido": true,
+   "campos": {
+    "front": "iguais",
+    "back": "iguais",
+    "pronuncia": "iguais",
+    "literal": "inteira",
+    "natural": "iguais",
+    "gist": "iguais",
+    "alinhamento": "iguais"
+   },
+   "erros_inteira": [],
+   "erros_montada": [],
+   "erros_numa_pergunta": {
+    "inteira": [],
+    "montada": []
+   },
+   "motivos": [
+    "O Literal esquerdo mantém \"than you think\" palavra por palavra (\"do que você pensa\"), enquanto o direito apenas repete a versão natural; os demais campos ensinam a mesma coisa.",
+    "O Literal direito mantém 'you think' como 'você pensa', enquanto o esquerdo apenas repete a tradução natural ('do que imagina'); os demais campos ensinam o mesmo."
+   ],
+   "segundos": 83.7
+  },
+  {
+   "frase": "en-25",
+   "idioma": "en",
+   "valido": true,
+   "campos": {
+    "front": "iguais",
+    "back": "inteira",
+    "pronuncia": "instavel",
+    "literal": "inteira",
+    "natural": "iguais",
+    "gist": "iguais",
+    "alinhamento": "inteira"
+   },
+   "erros_inteira": [],
+   "erros_montada": [
+    "back:idioma"
+   ],
+   "erros_numa_pergunta": {
+    "inteira": [],
+    "montada": []
+   },
+   "motivos": [
+    "O Back do direito dá o IPA de \"ran\" (/ræn/) para \"run\"; o esquerdo tem Literal e alinhamento mais fiéis, mas o \"réd\" do direito soa melhor que \"héd\" para um brasileiro.",
+    "O cartão esquerdo dá o IPA de \"ran\" (/ræn/) para o alvo \"run\", e seu literal e alinhamento são menos fiéis palavra a palavra que os do direito."
+   ],
+   "segundos": 41.2
+  },
+  {
+   "frase": "en-29",
+   "idioma": "en",
+   "valido": true,
+   "campos": {
+    "front": "iguais",
+    "back": "iguais",
+    "pronuncia": "iguais",
+    "literal": "instavel",
+    "natural": "iguais",
+    "gist": "inteira",
+    "alinhamento": "iguais"
+   },
+   "erros_inteira": [],
+   "erros_montada": [],
+   "erros_numa_pergunta": {
+    "inteira": [],
+    "montada": [
+     "literal:sentido"
+    ]
+   },
+   "motivos": [
+    "Os cartões são equivalentes em quase tudo; o gist esquerdo é mais fiel ao \"again\", enquanto o direito exagera com \"várias vezes\", e nenhum dos dois traz o literal de fato (\"a última palha\").",
+    "O Literal do esquerdo apenas repete a tradução idiomática do Natural, sem mostrar \"last\" = \"última\", e o Gist inventa \"várias vezes\"; o direito é mais fiel nos dois campos."
+   ],
+   "segundos": 47.6
+  },
+  {
+   "frase": "en-33",
+   "idioma": "en",
+   "valido": true,
+   "campos": {
+    "front": "iguais",
+    "back": "iguais",
+    "pronuncia": "montada",
+    "literal": "iguais",
+    "natural": "iguais",
+    "gist": "iguais",
+    "alinhamento": "iguais"
+   },
+   "erros_inteira": [
+    "pronuncia:idioma"
+   ],
+   "erros_montada": [],
+   "erros_numa_pergunta": {
+    "inteira": [],
+    "montada": []
+   },
+   "motivos": [
+    "O cartão esquerdo transcreve \"led\" como \"lé-did\", com uma sílaba a mais que não existe na palavra; o direito acerta com \"LÉD\" e os demais campos se equivalem.",
+    "O cartão direito transcreve \"led\" como \"lé-did\", uma sílaba a mais que não existe na palavra; o esquerdo acerta com \"LÉD\" e os demais campos se equivalem."
+   ],
+   "segundos": 29.1
+  }
+ ]
+}

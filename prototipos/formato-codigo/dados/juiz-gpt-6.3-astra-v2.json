@@ -1,0 +1,231 @@
+{
+ "_": "@generated por prototipos/formato-codigo (rodar.py, julgar.py). DO NOT EDIT: rode o roteiro de novo.",
+ "juiz": {
+  "id": "gpt-6.3-astra",
+  "nome": "GPT 6.3 Astra",
+  "modelo_no_pi": "openai-codex/gpt-6.3-astra",
+  "raciocinio": "medium",
+  "nota": "pela assinatura do dono, chamado pelo pi; não passa pelo OpenRouter e não gasta crédito de API"
+ },
+ "a_cada": 4,
+ "pares": 9,
+ "vereditos": [
+  {
+   "frase": "en-01",
+   "idioma": "en",
+   "valido": true,
+   "campos": {
+    "front": "inteira",
+    "back": "iguais",
+    "pronuncia": "iguais",
+    "literal": "inteira",
+    "natural": "instavel",
+    "gist": "inteira",
+    "alinhamento": "montada"
+   },
+   "erros_inteira": [
+    "alinhamento:idioma"
+   ],
+   "erros_montada": [
+    "front:idioma"
+   ],
+   "erros_numa_pergunta": {
+    "inteira": [
+     "natural:sentido"
+    ],
+    "montada": [
+     "literal:sentido"
+    ]
+   },
+   "motivos": [
+    "A versão esquerda traduz melhor a estrutura, mas altera o sentido no Natural e omite “the” no alinhamento; a direita erra ao destacar “the wheelbarrow” em vez de apenas “wheelbarrow”.",
+    "O cartão esquerdo envolve o artigo junto ao alvo e altera a relação literal, enquanto o direito omite “the” no alinhamento."
+   ],
+   "segundos": 209.9
+  },
+  {
+   "frase": "en-05",
+   "idioma": "en",
+   "valido": true,
+   "campos": {
+    "front": "instavel",
+    "back": "iguais",
+    "pronuncia": "iguais",
+    "literal": "instavel",
+    "natural": "iguais",
+    "gist": "iguais",
+    "alinhamento": "iguais"
+   },
+   "erros_inteira": [],
+   "erros_montada": [],
+   "erros_numa_pergunta": {
+    "inteira": [],
+    "montada": [
+     "front:sentido",
+     "literal:sentido"
+    ]
+   },
+   "motivos": [
+    "O cartão direito destaca “the ladder” em vez de apenas o alvo e sua tradução literal acrescenta “chegando”.",
+    "As duas fichas ensinam corretamente a mesma frase, com traduções, pronúncias e alinhamentos adequados."
+   ],
+   "segundos": 119.1
+  },
+  {
+   "frase": "en-09",
+   "idioma": "en",
+   "valido": true,
+   "campos": {
+    "front": "iguais",
+    "back": "iguais",
+    "pronuncia": "instavel",
+    "literal": "instavel",
+    "natural": "iguais",
+    "gist": "iguais",
+    "alinhamento": "iguais"
+   },
+   "erros_inteira": [],
+   "erros_montada": [
+    "pronuncia:idioma"
+   ],
+   "erros_numa_pergunta": {
+    "inteira": [
+     "pronuncia:idioma"
+    ],
+    "montada": [
+     "literal:sentido"
+    ]
+   },
+   "motivos": [
+    "A pronúncia direita insere um som extra (“pâ”), e o literal usa uma tradução natural em vez de manter “have to” como “tem que”.",
+    "A pronúncia da esquerda insere um som extra, e a da direita omite “at”."
+   ],
+   "segundos": 185.6
+  },
+  {
+   "frase": "en-13",
+   "idioma": "en",
+   "valido": true,
+   "campos": {
+    "front": "iguais",
+    "back": "iguais",
+    "pronuncia": "iguais",
+    "literal": "instavel",
+    "natural": "iguais",
+    "gist": "iguais",
+    "alinhamento": "iguais"
+   },
+   "erros_inteira": [],
+   "erros_montada": [],
+   "erros_numa_pergunta": {
+    "inteira": [],
+    "montada": []
+   },
+   "motivos": [
+    "Ambos os cartões estão corretos, mas o Literal esquerdo preserva melhor a ordem e a estrutura do original.",
+    "As duas versões ensinam corretamente o sentido, a pronúncia e a estrutura da frase."
+   ],
+   "segundos": 106.0
+  },
+  {
+   "frase": "en-17",
+   "idioma": "en",
+   "valido": true,
+   "campos": {
+    "front": "iguais",
+    "back": "iguais",
+    "pronuncia": "instavel",
+    "literal": "instavel",
+    "natural": "iguais",
+    "gist": "iguais",
+    "alinhamento": "iguais"
+   },
+   "erros_inteira": [],
+   "erros_montada": [],
+   "erros_numa_pergunta": {
+    "inteira": [
+     "literal:idioma",
+     "pronuncia:idioma"
+    ],
+    "montada": [
+     "literal:sentido"
+    ]
+   },
+   "motivos": [
+    "A Literal do lado direito usa uma tradução natural e altera a estrutura e o tempo verbal, em vez de manter a correspondência literal.",
+    "O direito omite “do” em “no meio do inverno” e representa o som de “the” menos precisamente como “dâ”."
+   ],
+   "segundos": 126.1
+  },
+  {
+   "frase": "en-21",
+   "idioma": "en",
+   "valido": true,
+   "campos": {
+    "front": "iguais",
+    "back": "iguais",
+    "pronuncia": "inteira",
+    "literal": "instavel",
+    "natural": "iguais",
+    "gist": "iguais",
+    "alinhamento": "iguais"
+   },
+   "erros_inteira": [],
+   "erros_montada": [],
+   "erros_numa_pergunta": {
+    "inteira": [],
+    "montada": [
+     "literal:sentido",
+     "pronuncia:idioma"
+    ]
+   },
+   "motivos": [
+    "A tradução literal deve manter mais diretamente “than you think” como “do que você pensa”.",
+    "A pronúncia de “than” no cartão esquerdo usa uma vogal inadequada; “dân” se aproxima melhor do som real."
+   ],
+   "segundos": 174.0
+  },
+  {
+   "frase": "en-25",
+   "idioma": "en",
+   "valido": true,
+   "campos": {
+    "front": "iguais",
+    "back": "inteira",
+    "pronuncia": "inteira",
+    "literal": "instavel",
+    "natural": "iguais",
+    "gist": "iguais",
+    "alinhamento": "iguais"
+   },
+   "erros_inteira": [],
+   "erros_montada": [
+    "back:idioma",
+    "pronuncia:idioma"
+   ],
+   "erros_numa_pergunta": {
+    "inteira": [],
+    "montada": [
+     "literal:sentido"
+    ]
+   },
+   "motivos": [
+    "O direito usa a pronúncia e o IPA de ran, não de run, e troca a tradução literal de black por puro.",
+    "A pronúncia de “had” está errada no cartão esquerdo, e o IPA de “run” também usa a vogal de “ran”."
+   ],
+   "segundos": 162.1
+  },
+  {
+   "frase": "en-29",
+   "idioma": "en",
+   "valido": false,
+   "segundos": 23.8
+  },
+  {
+   "frase": "en-33",
+   "idioma": "en",
+   "valido": false,
+   "segundos": 25.3
+  }
+ ]
+}

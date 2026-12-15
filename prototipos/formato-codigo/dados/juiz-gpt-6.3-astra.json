@@ -1,0 +1,1797 @@
+{
+ "_": "@generated por prototipos/formato-codigo (rodar.py, julgar.py). DO NOT EDIT: rode o roteiro de novo.",
+ "juiz": {
+  "id": "gpt-6.3-astra",
+  "nome": "GPT 6.3 Astra",
+  "modelo_no_pi": "openai-codex/gpt-6.3-astra",
+  "raciocinio": "medium",
+  "nota": "pela assinatura do dono, chamado pelo pi; não passa pelo OpenRouter e não gasta crédito de API"
+ },
+ "a_cada": 1,
+ "pares": 60,
+ "vereditos": [
+  {
+   "frase": "en-01",
+   "idioma": "en",
+   "valido": true,
+   "campos": {
+    "front": "iguais",
+    "back": "iguais",
+    "pronuncia": "inteira",
+    "literal": "inteira",
+    "natural": "inteira",
+    "gist": "instavel",
+    "alinhamento": "iguais"
+   },
+   "erros_inteira": [],
+   "erros_montada": [
+    "gist:sentido",
+    "literal:sentido",
+    "natural:sentido"
+   ],
+   "erros_numa_pergunta": {
+    "inteira": [
+     "gist:sentido"
+    ],
+    "montada": [
+     "pronuncia:sentido"
+    ]
+   },
+   "motivos": [
+    "A carta direita reduz o Natural a um sintagma e altera “colina lamacenta” para “lama”.",
+    "A esquerda traduz a colina lamacenta como lama e não fornece uma Natural frasal; ambas as sínteses mudam o passado para o presente."
+   ],
+   "segundos": 254.5
+  },
+  {
+   "frase": "en-02",
+   "idioma": "en",
+   "valido": true,
+   "campos": {
+    "front": "iguais",
+    "back": "iguais",
+    "pronuncia": "iguais",
+    "literal": "instavel",
+    "natural": "instavel",
+    "gist": "iguais",
+    "alinhamento": "iguais"
+   },
+   "erros_inteira": [],
+   "erros_montada": [],
+   "erros_numa_pergunta": {
+    "inteira": [],
+    "montada": [
+     "literal:sentido"
+    ]
+   },
+   "motivos": [
+    "No Literal, “procuro” muda o sentido de “find”, que deve ser traduzido mais literalmente como “encontro”.",
+    "A forma do lado direito expressa de modo mais natural a ideia de ferver a água, mas ambas as cartas estão corretas."
+   ],
+   "segundos": 188.1
+  },
+  {
+   "frase": "en-03",
+   "idioma": "en",
+   "valido": true,
+   "campos": {
+    "front": "iguais",
+    "back": "iguais",
+    "pronuncia": "instavel",
+    "literal": "inteira",
+    "natural": "iguais",
+    "gist": "iguais",
+    "alinhamento": "iguais"
+   },
+   "erros_inteira": [],
+   "erros_montada": [
+    "literal:sentido"
+   ],
+   "erros_numa_pergunta": {
+    "inteira": [
+     "pronuncia:idioma"
+    ],
+    "montada": [
+     "pronuncia:sentido"
+    ]
+   },
+   "motivos": [
+    "A pronúncia direita cobre apenas a palavra-alvo, e o literal omite “mesmo” e acrescenta “por ali”.",
+    "A pronúncia da direita contém sons inadequados, enquanto a literal da esquerda acrescenta “por ali”, que não está no original."
+   ],
+   "segundos": 207.2
+  },
+  {
+   "frase": "en-04",
+   "idioma": "en",
+   "valido": true,
+   "campos": {
+    "front": "instavel",
+    "back": "iguais",
+    "pronuncia": "instavel",
+    "literal": "inteira",
+    "natural": "iguais",
+    "gist": "instavel",
+    "alinhamento": "iguais"
+   },
+   "erros_inteira": [
+    "pronuncia:idioma"
+   ],
+   "erros_montada": [
+    "gist:sentido",
+    "pronuncia:idioma"
+   ],
+   "erros_numa_pergunta": {
+    "inteira": [
+     "gist:sentido"
+    ],
+    "montada": [
+     "front:sentido"
+    ]
+   },
+   "motivos": [
+    "O direito destaca o alvo errado e pronuncia “half” incorretamente; além disso, “pegou” enfraquece o sentido de “stole”.",
+    "Ambas as pronúncias distorcem “half”, e os dois gists alteram detalhes do sentido original."
+   ],
+   "segundos": 249.1
+  },
+  {
+   "frase": "en-05",
+   "idioma": "en",
+   "valido": true,
+   "campos": {
+    "front": "iguais",
+    "back": "iguais",
+    "pronuncia": "inteira",
+    "literal": "iguais",
+    "natural": "inteira",
+    "gist": "iguais",
+    "alinhamento": "iguais"
+   },
+   "erros_inteira": [],
+   "erros_montada": [
+    "natural:sentido",
+    "pronuncia:idioma"
+   ],
+   "erros_numa_pergunta": {
+    "inteira": [],
+    "montada": []
+   },
+   "motivos": [
+    "A pronúncia da direita está incompleta e o Natural não traduz a frase, apenas repete “Escada”.",
+    "A pronúncia da esquerda está incompleta e o Natural não expressa a frase, enquanto a direita cobre todo o enunciado e mantém o sentido."
+   ],
+   "segundos": 80.6
+  },
+  {
+   "frase": "en-06",
+   "idioma": "en",
+   "valido": true,
+   "campos": {
+    "front": "iguais",
+    "back": "iguais",
+    "pronuncia": "inteira",
+    "literal": "instavel",
+    "natural": "iguais",
+    "gist": "iguais",
+    "alinhamento": "iguais"
+   },
+   "erros_inteira": [],
+   "erros_montada": [],
+   "erros_numa_pergunta": {
+    "inteira": [],
+    "montada": [
+     "pronuncia:idioma",
+     "pronuncia:sentido"
+    ]
+   },
+   "motivos": [
+    "A pronúncia da direita cobre apenas “bruise”, não a frase inteira.",
+    "A pronúncia da esquerda cobre apenas a palavra-alvo, não a frase inteira."
+   ],
+   "segundos": 149.8
+  },
+  {
+   "frase": "en-07",
+   "idioma": "en",
+   "valido": true,
+   "campos": {
+    "front": "iguais",
+    "back": "iguais",
+    "pronuncia": "iguais",
+    "literal": "inteira",
+    "natural": "iguais",
+    "gist": "montada",
+    "alinhamento": "instavel"
+   },
+   "erros_inteira": [
+    "gist:sentido",
+    "pronuncia:idioma"
+   ],
+   "erros_montada": [
+    "gist:sentido",
+    "pronuncia:idioma"
+   ],
+   "erros_numa_pergunta": {
+    "inteira": [],
+    "montada": []
+   },
+   "motivos": [
+    "As duas pronúncias usam caracteres não latinos, e os dois gists acrescentam ou alteram informações do original.",
+    "Ambas as pronúncias usam caracteres não latinos, e os dois gists distorcem ou acrescentam informações; o literal direito é mais fiel."
+   ],
+   "segundos": 162.5
+  },
+  {
+   "frase": "en-08",
+   "idioma": "en",
+   "valido": true,
+   "campos": {
+    "front": "iguais",
+    "back": "iguais",
+    "pronuncia": "instavel",
+    "literal": "instavel",
+    "natural": "iguais",
+    "gist": "instavel",
+    "alinhamento": "iguais"
+   },
+   "erros_inteira": [
+    "gist:sentido"
+   ],
+   "erros_montada": [
+    "gist:sentido"
+   ],
+   "erros_numa_pergunta": {
+    "inteira": [
+     "pronuncia:idioma"
+    ],
+    "montada": [
+     "literal:sentido"
+    ]
+   },
+   "motivos": [
+    "O esquerdo preserva melhor o tempo verbal e a literalidade, enquanto o direito usa presente no gist e não mantém a tradução literal.",
+    "Ambos inventam que são trabalhadores; o direito ainda omite que o conserto é do telhado."
+   ],
+   "segundos": 129.4
+  },
+  {
+   "frase": "en-09",
+   "idioma": "en",
+   "valido": true,
+   "campos": {
+    "front": "iguais",
+    "back": "iguais",
+    "pronuncia": "inteira",
+    "literal": "inteira",
+    "natural": "inteira",
+    "gist": "iguais",
+    "alinhamento": "iguais"
+   },
+   "erros_inteira": [],
+   "erros_montada": [
+    "natural:sentido",
+    "pronuncia:sentido"
+   ],
+   "erros_numa_pergunta": {
+    "inteira": [
+     "pronuncia:idioma"
+    ],
+    "montada": [
+     "literal:idioma"
+    ]
+   },
+   "motivos": [
+    "A pronúncia da esquerda omite “at”, mas a da direita traz apenas o alvo; além disso, “Você tem para sovar” está gramaticalmente errado e “sovar” não é uma frase natural.",
+    "A pronúncia da esquerda cobre apenas o alvo, e seu Natural não é uma frase nem expressa o sentido do contexto."
+   ],
+   "segundos": 127.3
+  },
+  {
+   "frase": "en-10",
+   "idioma": "en",
+   "valido": true,
+   "campos": {
+    "front": "iguais",
+    "back": "iguais",
+    "pronuncia": "inteira",
+    "literal": "instavel",
+    "natural": "iguais",
+    "gist": "iguais",
+    "alinhamento": "iguais"
+   },
+   "erros_inteira": [],
+   "erros_montada": [
+    "pronuncia:sentido"
+   ],
+   "erros_numa_pergunta": {
+    "inteira": [],
+    "montada": []
+   },
+   "motivos": [
+    "A pronúncia da direita cobre apenas “doorknob”, não a frase inteira.",
+    "A pronúncia da esquerda cobre apenas “doorknob”, não a frase inteira."
+   ],
+   "segundos": 193.1
+  },
+  {
+   "frase": "en-11",
+   "idioma": "en",
+   "valido": true,
+   "campos": {
+    "front": "instavel",
+    "back": "iguais",
+    "pronuncia": "inteira",
+    "literal": "inteira",
+    "natural": "iguais",
+    "gist": "iguais",
+    "alinhamento": "iguais"
+   },
+   "erros_inteira": [],
+   "erros_montada": [
+    "literal:sentido",
+    "pronuncia:sentido"
+   ],
+   "erros_numa_pergunta": {
+    "inteira": [
+     "gist:sentido"
+    ],
+    "montada": [
+     "gist:sentido"
+    ]
+   },
+   "motivos": [
+    "A pronúncia do lado direito cobre apenas uma palavra, e seu literal perde a ideia de ressentimento contínuo.",
+    "O esquerdo não pronuncia a frase completa e perde o aspecto contínuo de “has held”; ambos transformam a relação temporal em causalidade no gist."
+   ],
+   "segundos": 233.2
+  },
+  {
+   "frase": "en-12",
+   "idioma": "en",
+   "valido": true,
+   "campos": {
+    "front": "iguais",
+    "back": "iguais",
+    "pronuncia": "montada",
+    "literal": "iguais",
+    "natural": "iguais",
+    "gist": "instavel",
+    "alinhamento": "iguais"
+   },
+   "erros_inteira": [],
+   "erros_montada": [],
+   "erros_numa_pergunta": {
+    "inteira": [
+     "gist:sentido",
+     "pronuncia:idioma"
+    ],
+    "montada": []
+   },
+   "motivos": [
+    "As duas cartas ensinam corretamente a frase; a pronúncia do direito representa melhor o som de “whole”.",
+    "A pronúncia de “whole” no cartão direito usa som de /r/, e o gist troca “qualquer coisa” por “o contrato” e muda o sentido."
+   ],
+   "segundos": 150.3
+  },
+  {
+   "frase": "en-13",
+   "idioma": "en",
+   "valido": true,
+   "campos": {
+    "front": "iguais",
+    "back": "iguais",
+    "pronuncia": "iguais",
+    "literal": "instavel",
+    "natural": "iguais",
+    "gist": "iguais",
+    "alinhamento": "iguais"
+   },
+   "erros_inteira": [],
+   "erros_montada": [],
+   "erros_numa_pergunta": {
+    "inteira": [],
+    "montada": [
+     "literal:sentido"
+    ]
+   },
+   "motivos": [
+    "A linha Literal da direita usa uma construção natural em português, em vez de preservar a ordem e a estrutura do original.",
+    "As duas fichas apresentam traduções, pronúncias e alinhamentos corretos para o contexto."
+   ],
+   "segundos": 130.8
+  },
+  {
+   "frase": "en-14",
+   "idioma": "en",
+   "valido": true,
+   "campos": {
+    "front": "iguais",
+    "back": "iguais",
+    "pronuncia": "instavel",
+    "literal": "instavel",
+    "natural": "iguais",
+    "gist": "iguais",
+    "alinhamento": "iguais"
+   },
+   "erros_inteira": [],
+   "erros_montada": [],
+   "erros_numa_pergunta": {
+    "inteira": [
+     "literal:idioma"
+    ],
+    "montada": []
+   },
+   "motivos": [
+    "As duas versões estão corretas, mas a pronúncia e o literal do lado esquerdo são mais fiéis ao original.",
+    "Em português, o correto é “você não tem nenhuma influência”."
+   ],
+   "segundos": 117.9
+  },
+  {
+   "frase": "en-15",
+   "idioma": "en",
+   "valido": true,
+   "campos": {
+    "front": "iguais",
+    "back": "iguais",
+    "pronuncia": "inteira",
+    "literal": "montada",
+    "natural": "iguais",
+    "gist": "montada",
+    "alinhamento": "iguais"
+   },
+   "erros_inteira": [
+    "gist:sentido",
+    "literal:sentido"
+   ],
+   "erros_montada": [
+    "pronuncia:idioma"
+   ],
+   "erros_numa_pergunta": {
+    "inteira": [],
+    "montada": []
+   },
+   "motivos": [
+    "A esquerda não mantém a ordem literal e inventa uma conversa no gist; a direita pronuncia “he” como “ri”.",
+    "A pronúncia da esquerda erra o som de “he”, enquanto a direita altera a ordem literal e acrescenta uma conversa que não aparece na frase."
+   ],
+   "segundos": 214.9
+  },
+  {
+   "frase": "en-16",
+   "idioma": "en",
+   "valido": true,
+   "campos": {
+    "front": "iguais",
+    "back": "inteira",
+    "pronuncia": "montada",
+    "literal": "iguais",
+    "natural": "instavel",
+    "gist": "iguais",
+    "alinhamento": "iguais"
+   },
+   "erros_inteira": [
+    "pronuncia:idioma"
+   ],
+   "erros_montada": [
+    "back:idioma"
+   ],
+   "erros_numa_pergunta": {
+    "inteira": [
+     "natural:sentido"
+    ],
+    "montada": []
+   },
+   "motivos": [
+    "A pronúncia esquerda omite o /s/ final de “resents”, enquanto a direita dá a IPA da forma conjugada, não do alvo “resent”.",
+    "O cartão esquerdo traz o IPA flexionado de “resents”, enquanto o direito omite o som final /s/ na pronúncia da frase."
+   ],
+   "segundos": 182.0
+  },
+  {
+   "frase": "en-17",
+   "idioma": "en",
+   "valido": true,
+   "campos": {
+    "front": "iguais",
+    "back": "iguais",
+    "pronuncia": "inteira",
+    "literal": "instavel",
+    "natural": "iguais",
+    "gist": "iguais",
+    "alinhamento": "iguais"
+   },
+   "erros_inteira": [
+    "literal:idioma"
+   ],
+   "erros_montada": [],
+   "erros_numa_pergunta": {
+    "inteira": [],
+    "montada": [
+     "literal:sentido",
+     "pronuncia:sentido"
+    ]
+   },
+   "motivos": [
+    "O esquerdo tem uma falha gramatical no Literal, enquanto o direito usa uma tradução natural em vez de uma tradução literal.",
+    "A pronúncia da esquerda está incompleta, enquanto a literal da direita omite o artigo em “no meio de inverno”."
+   ],
+   "segundos": 159.0
+  },
+  {
+   "frase": "en-18",
+   "idioma": "en",
+   "valido": true,
+   "campos": {
+    "front": "iguais",
+    "back": "iguais",
+    "pronuncia": "iguais",
+    "literal": "iguais",
+    "natural": "iguais",
+    "gist": "inteira",
+    "alinhamento": "iguais"
+   },
+   "erros_inteira": [],
+   "erros_montada": [
+    "gist:sentido"
+   ],
+   "erros_numa_pergunta": {
+    "inteira": [],
+    "montada": []
+   },
+   "motivos": [
+    "O gist direito acrescenta que a justiça se refere à divisão do bolo, algo não dito explicitamente na frase.",
+    "O gist esquerdo acrescenta a ideia de que a justiça se refere à divisão do bolo, algo não dito na frase."
+   ],
+   "segundos": 85.3
+  },
+  {
+   "frase": "en-19",
+   "idioma": "en",
+   "valido": true,
+   "campos": {
+    "front": "iguais",
+    "back": "iguais",
+    "pronuncia": "instavel",
+    "literal": "inteira",
+    "natural": "iguais",
+    "gist": "iguais",
+    "alinhamento": "montada"
+   },
+   "erros_inteira": [
+    "alinhamento:sentido"
+   ],
+   "erros_montada": [
+    "literal:sentido"
+   ],
+   "erros_numa_pergunta": {
+    "inteira": [],
+    "montada": [
+     "alinhamento:sentido",
+     "pronuncia:sentido"
+    ]
+   },
+   "motivos": [
+    "A esquerda traduz melhor o sentido literal, mas desalinha os blocos; a direita omite o possessivo “dela” e traz apenas a pronúncia da palavra-alvo.",
+    "O esquerdo omite a posse de “her”, mas alinha os blocos melhor; o direito traduz bem, porém desalinha willingness com para."
+   ],
+   "segundos": 228.2
+  },
+  {
+   "frase": "en-20",
+   "idioma": "en",
+   "valido": true,
+   "campos": {
+    "front": "instavel",
+    "back": "iguais",
+    "pronuncia": "inteira",
+    "literal": "iguais",
+    "natural": "iguais",
+    "gist": "iguais",
+    "alinhamento": "iguais"
+   },
+   "erros_inteira": [],
+   "erros_montada": [
+    "pronuncia:idioma"
+   ],
+   "erros_numa_pergunta": {
+    "inteira": [],
+    "montada": [
+     "front:sentido"
+    ]
+   },
+   "motivos": [
+    "O cartão direito destaca o alvo errado e pronuncia incorretamente a vogal de “forecast”.",
+    "A pronúncia de “forecast” no cartão esquerdo usa uma vogal incorreta; “FÓR-kast” é mais próxima do som real."
+   ],
+   "segundos": 161.3
+  },
+  {
+   "frase": "en-21",
+   "idioma": "en",
+   "valido": true,
+   "campos": {
+    "front": "iguais",
+    "back": "iguais",
+    "pronuncia": "inteira",
+    "literal": "inteira",
+    "natural": "iguais",
+    "gist": "iguais",
+    "alinhamento": "instavel"
+   },
+   "erros_inteira": [],
+   "erros_montada": [
+    "pronuncia:idioma"
+   ],
+   "erros_numa_pergunta": {
+    "inteira": [],
+    "montada": [
+     "literal:sentido"
+    ]
+   },
+   "motivos": [
+    "A pronúncia do lado direito usa o som sonoro de “th”, mas “think” tem o som surdo.",
+    "A pronúncia esquerda omite “you” e o literal troca “think” por “imagina”."
+   ],
+   "segundos": 115.6
+  },
+  {
+   "frase": "en-22",
+   "idioma": "en",
+   "valido": true,
+   "campos": {
+    "front": "iguais",
+    "back": "iguais",
+    "pronuncia": "iguais",
+    "literal": "iguais",
+    "natural": "iguais",
+    "gist": "iguais",
+    "alinhamento": "iguais"
+   },
+   "erros_inteira": [],
+   "erros_montada": [],
+   "erros_numa_pergunta": {
+    "inteira": [],
+    "montada": []
+   },
+   "motivos": [
+    "As duas cartas ensinam corretamente o mesmo sentido, pronúncia e correspondências.",
+    "As duas cartas ensinam corretamente o mesmo sentido, com traduções, pronúncias e alinhamentos equivalentes."
+   ],
+   "segundos": 88.3
+  },
+  {
+   "frase": "en-23",
+   "idioma": "en",
+   "valido": true,
+   "campos": {
+    "front": "iguais",
+    "back": "instavel",
+    "pronuncia": "instavel",
+    "literal": "inteira",
+    "natural": "iguais",
+    "gist": "iguais",
+    "alinhamento": "iguais"
+   },
+   "erros_inteira": [],
+   "erros_montada": [
+    "literal:sentido"
+   ],
+   "erros_numa_pergunta": {
+    "inteira": [],
+    "montada": [
+     "back:idioma",
+     "pronuncia:sentido"
+    ]
+   },
+   "motivos": [
+    "A linha Literal da direita usa a tradução natural do idiomatismo, não uma tradução literal mantendo a imagem original.",
+    "A tradução apresentada como literal é uma equivalência idiomática, e a pronúncia e o IPA do lado esquerdo estão incompletos ou imprecisos."
+   ],
+   "segundos": 241.4
+  },
+  {
+   "frase": "en-24",
+   "idioma": "en",
+   "valido": true,
+   "campos": {
+    "front": "iguais",
+    "back": "iguais",
+    "pronuncia": "instavel",
+    "literal": "iguais",
+    "natural": "inteira",
+    "gist": "instavel",
+    "alinhamento": "instavel"
+   },
+   "erros_inteira": [],
+   "erros_montada": [
+    "natural:sentido"
+   ],
+   "erros_numa_pergunta": {
+    "inteira": [],
+    "montada": [
+     "gist:sentido",
+     "pronuncia:idioma"
+    ]
+   },
+   "motivos": [
+    "O cartão direito pronuncia apenas o alvo, usa uma expressão isolada como Natural e acrescenta sem base que era no início da reunião.",
+    "O Natural esquerdo traz apenas um fragmento, não uma frase que traduza o sentido completo do contexto."
+   ],
+   "segundos": 127.1
+  },
+  {
+   "frase": "en-25",
+   "idioma": "en",
+   "valido": true,
+   "campos": {
+    "front": "iguais",
+    "back": "iguais",
+    "pronuncia": "instavel",
+    "literal": "inteira",
+    "natural": "iguais",
+    "gist": "iguais",
+    "alinhamento": "instavel"
+   },
+   "erros_inteira": [],
+   "erros_montada": [
+    "literal:sentido"
+   ],
+   "erros_numa_pergunta": {
+    "inteira": [],
+    "montada": [
+     "pronuncia:idioma"
+    ]
+   },
+   "motivos": [
+    "A pronúncia direita acrescenta um som de /d/ e o literal traduz “black” pelo sentido contextual, em vez de manter “preto”.",
+    "O Literal deve traduzir “black” como “preto”, não substituir o termo pela explicação contextual “sem leite”."
+   ],
+   "segundos": 127.5
+  },
+  {
+   "frase": "en-26",
+   "idioma": "en",
+   "valido": true,
+   "campos": {
+    "front": "iguais",
+    "back": "iguais",
+    "pronuncia": "iguais",
+    "literal": "inteira",
+    "natural": "iguais",
+    "gist": "iguais",
+    "alinhamento": "iguais"
+   },
+   "erros_inteira": [
+    "pronuncia:idioma"
+   ],
+   "erros_montada": [
+    "literal:sentido",
+    "pronuncia:idioma"
+   ],
+   "erros_numa_pergunta": {
+    "inteira": [],
+    "montada": []
+   },
+   "motivos": [
+    "“Almost” começa com um som aproximado de “ól”, não “óu”, e a Literal da direita é uma tradução natural, não palavra por palavra.",
+    "“Almost” começa com um som de “ól”, e o Literal esquerdo traduz o sentido idiomático em vez de manter a estrutura literal."
+   ],
+   "segundos": 231.5
+  },
+  {
+   "frase": "en-27",
+   "idioma": "en",
+   "valido": true,
+   "campos": {
+    "front": "iguais",
+    "back": "iguais",
+    "pronuncia": "instavel",
+    "literal": "inteira",
+    "natural": "iguais",
+    "gist": "iguais",
+    "alinhamento": "iguais"
+   },
+   "erros_inteira": [],
+   "erros_montada": [
+    "literal:sentido"
+   ],
+   "erros_numa_pergunta": {
+    "inteira": [],
+    "montada": [
+     "pronuncia:idioma"
+    ]
+   },
+   "motivos": [
+    "O Literal direito traduz o sentido idiomático em vez de manter as palavras e a ordem originais.",
+    "A pronúncia “soul” pode levar a um som final de /l/, e a tradução literal esquerda traduz o idiomatismo em vez de manter seus componentes."
+   ],
+   "segundos": 100.1
+  },
+  {
+   "frase": "en-28",
+   "idioma": "en",
+   "valido": true,
+   "campos": {
+    "front": "iguais",
+    "back": "iguais",
+    "pronuncia": "instavel",
+    "literal": "inteira",
+    "natural": "iguais",
+    "gist": "inteira",
+    "alinhamento": "iguais"
+   },
+   "erros_inteira": [],
+   "erros_montada": [
+    "gist:sentido"
+   ],
+   "erros_numa_pergunta": {
+    "inteira": [
+     "pronuncia:idioma"
+    ],
+    "montada": []
+   },
+   "motivos": [
+    "O Gist do lado direito usa o presente, embora a frase esteja no passado; o lado esquerdo mantém o sentido temporal correto.",
+    "A pronúncia direita troca o som aspirado de “how” por um R, e o gist esquerdo muda o passado para o presente."
+   ],
+   "segundos": 138.2
+  },
+  {
+   "frase": "en-29",
+   "idioma": "en",
+   "valido": true,
+   "campos": {
+    "front": "iguais",
+    "back": "iguais",
+    "pronuncia": "inteira",
+    "literal": "instavel",
+    "natural": "iguais",
+    "gist": "iguais",
+    "alinhamento": "iguais"
+   },
+   "erros_inteira": [],
+   "erros_montada": [],
+   "erros_numa_pergunta": {
+    "inteira": [
+     "literal:idioma",
+     "literal:sentido"
+    ],
+    "montada": [
+     "literal:idioma",
+     "pronuncia:idioma"
+    ]
+   },
+   "motivos": [
+    "A esquerda tem a pronúncia completa; ambas deveriam traduzir literalmente “the last straw” como “a última palha”, e a direita pronuncia “the” incorretamente.",
+    "A pronúncia da direita cobre a frase inteira, enquanto “a última gota” não traduz corretamente “the last straw” nesse contexto."
+   ],
+   "segundos": 202.3
+  },
+  {
+   "frase": "en-30",
+   "idioma": "en",
+   "valido": true,
+   "campos": {
+    "front": "iguais",
+    "back": "iguais",
+    "pronuncia": "iguais",
+    "literal": "iguais",
+    "natural": "iguais",
+    "gist": "iguais",
+    "alinhamento": "iguais"
+   },
+   "erros_inteira": [],
+   "erros_montada": [],
+   "erros_numa_pergunta": {
+    "inteira": [],
+    "montada": []
+   },
+   "motivos": [
+    "As duas fichas ensinam corretamente o sentido, a pronúncia e a estrutura da frase.",
+    "As duas fichas ensinam corretamente o sentido, a pronúncia e as correspondências da frase."
+   ],
+   "segundos": 82.1
+  },
+  {
+   "frase": "en-31",
+   "idioma": "en",
+   "valido": true,
+   "campos": {
+    "front": "instavel",
+    "back": "iguais",
+    "pronuncia": "inteira",
+    "literal": "instavel",
+    "natural": "iguais",
+    "gist": "instavel",
+    "alinhamento": "iguais"
+   },
+   "erros_inteira": [],
+   "erros_montada": [
+    "pronuncia:idioma"
+   ],
+   "erros_numa_pergunta": {
+    "inteira": [],
+    "montada": [
+     "front:sentido",
+     "gist:sentido"
+    ]
+   },
+   "motivos": [
+    "O direito destaca o alvo errado, pronuncia “hot” incorretamente e acrescenta a ideia de moldar o ferro.",
+    "Antes de “blacksmith”, “the” deve ter o som reduzido /ðə/, representado por “dhâ”, não “dhi”."
+   ],
+   "segundos": 237.4
+  },
+  {
+   "frase": "en-32",
+   "idioma": "en",
+   "valido": true,
+   "campos": {
+    "front": "instavel",
+    "back": "iguais",
+    "pronuncia": "montada",
+    "literal": "inteira",
+    "natural": "iguais",
+    "gist": "iguais",
+    "alinhamento": "iguais"
+   },
+   "erros_inteira": [
+    "pronuncia:idioma"
+   ],
+   "erros_montada": [],
+   "erros_numa_pergunta": {
+    "inteira": [],
+    "montada": [
+     "front:sentido"
+    ]
+   },
+   "motivos": [
+    "A esquerda omite “rid” na pronúncia, enquanto a direita destaca um trecho que não é o alvo.",
+    "A pronúncia da direita omite “rid”, enquanto a literal da direita mantém melhor a gramática portuguesa."
+   ],
+   "segundos": 158.5
+  },
+  {
+   "frase": "en-33",
+   "idioma": "en",
+   "valido": true,
+   "campos": {
+    "front": "iguais",
+    "back": "iguais",
+    "pronuncia": "instavel",
+    "literal": "iguais",
+    "natural": "montada",
+    "gist": "iguais",
+    "alinhamento": "iguais"
+   },
+   "erros_inteira": [
+    "natural:sentido",
+    "pronuncia:idioma"
+   ],
+   "erros_montada": [],
+   "erros_numa_pergunta": {
+    "inteira": [],
+    "montada": [
+     "pronuncia:idioma"
+    ]
+   },
+   "motivos": [
+    "A versão esquerda transforma a fábrica em complacente, enquanto a direita preserva a ideia de complacência na fábrica; ambas têm problemas na pronúncia de “had led to”.",
+    "A pronúncia direita erra “had led to”, e seu Natural muda a ideia para a fábrica ser complacente."
+   ],
+   "segundos": 127.9
+  },
+  {
+   "frase": "en-34",
+   "idioma": "en",
+   "valido": true,
+   "campos": {
+    "front": "instavel",
+    "back": "instavel",
+    "pronuncia": "instavel",
+    "literal": "instavel",
+    "natural": "instavel",
+    "gist": "iguais",
+    "alinhamento": "iguais"
+   },
+   "erros_inteira": [],
+   "erros_montada": [],
+   "erros_numa_pergunta": {
+    "inteira": [
+     "back:idioma",
+     "literal:sentido",
+     "natural:sentido"
+    ],
+    "montada": [
+     "front:sentido",
+     "pronuncia:idioma"
+    ]
+   },
+   "motivos": [
+    "O cartão direito destaca “don't hesitate” em vez de destacar apenas o alvo “hesitate”.",
+    "A pronúncia esquerda omite sons, enquanto a direita usa IPA inadequado e traduz ask como perguntar, alterando o sentido contextual de pedir."
+   ],
+   "segundos": 172.6
+  },
+  {
+   "frase": "en-35",
+   "idioma": "en",
+   "valido": true,
+   "campos": {
+    "front": "iguais",
+    "back": "iguais",
+    "pronuncia": "inteira",
+    "literal": "instavel",
+    "natural": "iguais",
+    "gist": "montada",
+    "alinhamento": "instavel"
+   },
+   "erros_inteira": [
+    "gist:sentido"
+   ],
+   "erros_montada": [],
+   "erros_numa_pergunta": {
+    "inteira": [],
+    "montada": [
+     "pronuncia:idioma"
+    ]
+   },
+   "motivos": [
+    "O esquerdo inventa que a pessoa está aprendendo, enquanto o direito pronuncia “hang” como “rang”.",
+    "O resumo da direita acrescenta que a pessoa está aprendendo, informação que não aparece na frase."
+   ],
+   "segundos": 186.6
+  },
+  {
+   "frase": "en-36",
+   "idioma": "en",
+   "valido": true,
+   "campos": {
+    "front": "iguais",
+    "back": "iguais",
+    "pronuncia": "iguais",
+    "literal": "inteira",
+    "natural": "iguais",
+    "gist": "iguais",
+    "alinhamento": "iguais"
+   },
+   "erros_inteira": [],
+   "erros_montada": [
+    "literal:sentido"
+   ],
+   "erros_numa_pergunta": {
+    "inteira": [],
+    "montada": []
+   },
+   "motivos": [
+    "A linha Literal da direita traduz o sentido idiomático, em vez de manter a tradução palavra por palavra e a ordem original.",
+    "O literal do esquerdo traduz o sentido idiomático, em vez de manter os componentes e a ordem da expressão."
+   ],
+   "segundos": 107.2
+  },
+  {
+   "frase": "ru-01",
+   "idioma": "ru",
+   "valido": true,
+   "campos": {
+    "front": "iguais",
+    "pronuncia": "montada",
+    "literal": "iguais",
+    "natural": "iguais",
+    "gist": "iguais",
+    "alinhamento": "iguais"
+   },
+   "erros_inteira": [
+    "pronuncia:idioma"
+   ],
+   "erros_montada": [],
+   "erros_numa_pergunta": {
+    "inteira": [],
+    "montada": []
+   },
+   "motivos": [
+    "A pronúncia da esquerda contém caracteres árabes, não apenas letras latinas.",
+    "A pronúncia da direita contém caracteres árabes, não apenas letras latinas."
+   ],
+   "segundos": 77.6
+  },
+  {
+   "frase": "ru-02",
+   "idioma": "ru",
+   "valido": true,
+   "campos": {
+    "front": "iguais",
+    "pronuncia": "instavel",
+    "literal": "iguais",
+    "natural": "inteira",
+    "gist": "instavel",
+    "alinhamento": "iguais"
+   },
+   "erros_inteira": [],
+   "erros_montada": [],
+   "erros_numa_pergunta": {
+    "inteira": [
+     "pronuncia:idioma"
+    ],
+    "montada": []
+   },
+   "motivos": [
+    "A versão esquerda tem uma pronúncia mais clara e uma formulação natural mais idiomática para um carro preso na neve.",
+    "Em russo, я nessa posição soa como “ia”, não como o “j” do português brasileiro."
+   ],
+   "segundos": 199.9
+  },
+  {
+   "frase": "ru-03",
+   "idioma": "ru",
+   "valido": true,
+   "campos": {
+    "front": "montada",
+    "pronuncia": "instavel",
+    "literal": "inteira",
+    "natural": "instavel",
+    "gist": "iguais",
+    "alinhamento": "iguais"
+   },
+   "erros_inteira": [
+    "front:idioma",
+    "gist:sentido",
+    "pronuncia:idioma"
+   ],
+   "erros_montada": [
+    "gist:sentido",
+    "pronuncia:idioma"
+   ],
+   "erros_numa_pergunta": {
+    "inteira": [],
+    "montada": [
+     "literal:sentido"
+    ]
+   },
+   "motivos": [
+    "A esquerda omite ё no Front; ambas têm pronúncia imprecisa e inventam no Gist que alguém contou a história, enquanto a Literal direita não mantém a ordem original.",
+    "O lado direito altera ё para е no Front, e ambos inventam uma situação de relato no Gist."
+   ],
+   "segundos": 216.6
+  },
+  {
+   "frase": "ru-04",
+   "idioma": "ru",
+   "valido": true,
+   "campos": {
+    "front": "iguais",
+    "pronuncia": "montada",
+    "literal": "iguais",
+    "natural": "iguais",
+    "gist": "iguais",
+    "alinhamento": "iguais"
+   },
+   "erros_inteira": [
+    "pronuncia:idioma"
+   ],
+   "erros_montada": [],
+   "erros_numa_pergunta": {
+    "inteira": [],
+    "montada": []
+   },
+   "motivos": [
+    "A pronúncia da esquerda usa “tch” em vez do som russo “sh” de Кошка; a da direita é mais adequada.",
+    "“cóchka” sugere o som português “tch”, mas кошка começa com o som “kóshka”."
+   ],
+   "segundos": 115.3
+  },
+  {
+   "frase": "ru-05",
+   "idioma": "ru",
+   "valido": true,
+   "campos": {
+    "front": "montada",
+    "pronuncia": "inteira",
+    "literal": "iguais",
+    "natural": "montada",
+    "gist": "iguais",
+    "alinhamento": "iguais"
+   },
+   "erros_inteira": [
+    "front:idioma",
+    "gist:sentido",
+    "natural:sentido"
+   ],
+   "erros_montada": [
+    "gist:sentido",
+    "pronuncia:idioma"
+   ],
+   "erros_numa_pergunta": {
+    "inteira": [],
+    "montada": []
+   },
+   "motivos": [
+    "A frente esquerda omite ё, a pronúncia direita acrescenta o final feminino de взяла, e ambos os resumos mudam o passado para uma ideia de futuro.",
+    "A frase diz que o avô foi cavar batatas, não que vai colhê-las; além disso, a direita altera o Front e a esquerda tem “vziala”."
+   ],
+   "segundos": 185.7
+  },
+  {
+   "frase": "ru-06",
+   "idioma": "ru",
+   "valido": true,
+   "campos": {
+    "front": "montada",
+    "pronuncia": "instavel",
+    "literal": "instavel",
+    "natural": "iguais",
+    "gist": "iguais",
+    "alinhamento": "iguais"
+   },
+   "erros_inteira": [
+    "front:idioma",
+    "pronuncia:idioma"
+   ],
+   "erros_montada": [
+    "pronuncia:idioma"
+   ],
+   "erros_numa_pergunta": {
+    "inteira": [
+     "literal:sentido"
+    ],
+    "montada": [
+     "literal:sentido"
+    ]
+   },
+   "motivos": [
+    "A esquerda perde o ё na frente, enquanto a direita usa aspecto verbal inadequado no literal; ambas têm problemas de pronúncia.",
+    "A forma correta é «всё воскресенье», que significa «o domingo inteiro», não «todo domingo»."
+   ],
+   "segundos": 234.9
+  },
+  {
+   "frase": "ru-07",
+   "idioma": "ru",
+   "valido": true,
+   "campos": {
+    "front": "iguais",
+    "pronuncia": "montada",
+    "literal": "iguais",
+    "natural": "iguais",
+    "gist": "instavel",
+    "alinhamento": "instavel"
+   },
+   "erros_inteira": [
+    "pronuncia:idioma"
+   ],
+   "erros_montada": [
+    "pronuncia:idioma"
+   ],
+   "erros_numa_pergunta": {
+    "inteira": [
+     "gist:sentido"
+    ],
+    "montada": [
+     "gist:sentido"
+    ]
+   },
+   "motivos": [
+    "As duas pronúncias têm erro, e os dois gists acrescentam ou alteram parte do sentido original.",
+    "A pronúncia da esquerda é mais próxima, mas ambas pronunciam incorretamente o início de «в автобусе»; a direita também erra fortemente «автобусе»."
+   ],
+   "segundos": 167.7
+  },
+  {
+   "frase": "ru-08",
+   "idioma": "ru",
+   "valido": true,
+   "campos": {
+    "front": "iguais",
+    "pronuncia": "inteira",
+    "literal": "montada",
+    "natural": "iguais",
+    "gist": "montada",
+    "alinhamento": "iguais"
+   },
+   "erros_inteira": [
+    "gist:sentido"
+   ],
+   "erros_montada": [],
+   "erros_numa_pergunta": {
+    "inteira": [
+     "literal:sentido",
+     "pronuncia:idioma"
+    ],
+    "montada": [
+     "pronuncia:idioma"
+    ]
+   },
+   "motivos": [
+    "A pronúncia da esquerda aproxima melhor as consoantes, mas erra o acento; a direita também conserva sons inadequados, e o gist esquerdo inventa uma fala.",
+    "A tradução correta é que a tristeza o ataca, não que ele ataque a tristeza; o gist também acrescenta informações inexistentes."
+   ],
+   "segundos": 274.3
+  },
+  {
+   "frase": "ru-09",
+   "idioma": "ru",
+   "valido": true,
+   "campos": {
+    "front": "iguais",
+    "pronuncia": "montada",
+    "literal": "iguais",
+    "natural": "iguais",
+    "gist": "iguais",
+    "alinhamento": "instavel"
+   },
+   "erros_inteira": [
+    "pronuncia:idioma"
+   ],
+   "erros_montada": [],
+   "erros_numa_pergunta": {
+    "inteira": [
+     "literal:sentido"
+    ],
+    "montada": [
+     "literal:sentido"
+    ]
+   },
+   "motivos": [
+    "“Вообще” neste contexto significa “mesmo/alguma”, não “afinal”; a pronúncia da esquerda também se afasta mais do som russo.",
+    "A pronúncia da direita distorce o som de совесть, enquanto a da esquerda é mais próxima."
+   ],
+   "segundos": 176.1
+  },
+  {
+   "frase": "ru-10",
+   "idioma": "ru",
+   "valido": true,
+   "campos": {
+    "front": "iguais",
+    "pronuncia": "inteira",
+    "literal": "instavel",
+    "natural": "iguais",
+    "gist": "iguais",
+    "alinhamento": "instavel"
+   },
+   "erros_inteira": [],
+   "erros_montada": [
+    "pronuncia:idioma"
+   ],
+   "erros_numa_pergunta": {
+    "inteira": [
+     "pronuncia:idioma"
+    ],
+    "montada": []
+   },
+   "motivos": [
+    "A pronúncia da primeira palavra está inadequada nos dois cartões, mas “na” do esquerdo é mais próxima do som russo que “ni” do direito; o literal do esquerdo também traduz melhor o artigo definido.",
+    "A pronúncia do lado esquerdo começa com “ni”, mas Надежда começa aproximadamente com “na”; o alinhamento esquerdo é mais detalhado."
+   ],
+   "segundos": 182.7
+  },
+  {
+   "frase": "ru-11",
+   "idioma": "ru",
+   "valido": true,
+   "campos": {
+    "front": "iguais",
+    "pronuncia": "instavel",
+    "literal": "instavel",
+    "natural": "iguais",
+    "gist": "inteira",
+    "alinhamento": "iguais"
+   },
+   "erros_inteira": [
+    "pronuncia:idioma"
+   ],
+   "erros_montada": [
+    "gist:sentido",
+    "pronuncia:idioma"
+   ],
+   "erros_numa_pergunta": {
+    "inteira": [],
+    "montada": [
+     "literal:sentido"
+    ]
+   },
+   "motivos": [
+    "Ambas as pronúncias mantêm um d que não é pronunciado, enquanto o literal esquerdo preserva melhor a estrutura russa e o gist direito acrescenta informação não dita.",
+    "O esquerdo acrescenta que a pessoa saiu para comprar comida, mas sua pronúncia erra menos o acento de магазин; ambos mantêm o erro em идти."
+   ],
+   "segundos": 173.5
+  },
+  {
+   "frase": "ru-12",
+   "idioma": "ru",
+   "valido": true,
+   "campos": {
+    "front": "iguais",
+    "pronuncia": "iguais",
+    "literal": "montada",
+    "natural": "instavel",
+    "gist": "instavel",
+    "alinhamento": "iguais"
+   },
+   "erros_inteira": [
+    "natural:idioma"
+   ],
+   "erros_montada": [],
+   "erros_numa_pergunta": {
+    "inteira": [
+     "gist:sentido",
+     "literal:sentido"
+    ],
+    "montada": [
+     "natural:sentido"
+    ]
+   },
+   "motivos": [
+    "A versão direita traduz melhor o literal, mas sua naturalidade implica que ele acabou esquecendo; a esquerda preserva esse sentido, embora tenha formulações problemáticas.",
+    "A forma mais natural seria “por muito tempo” ou “há muito tempo”; “havia muito tempo” soa inadequado nessa frase."
+   ],
+   "segundos": 246.4
+  },
+  {
+   "frase": "ru-13",
+   "idioma": "ru",
+   "valido": true,
+   "campos": {
+    "front": "iguais",
+    "pronuncia": "inteira",
+    "literal": "inteira",
+    "natural": "iguais",
+    "gist": "montada",
+    "alinhamento": "iguais"
+   },
+   "erros_inteira": [
+    "gist:sentido"
+   ],
+   "erros_montada": [
+    "gist:sentido",
+    "pronuncia:idioma"
+   ],
+   "erros_numa_pergunta": {
+    "inteira": [],
+    "montada": []
+   },
+   "motivos": [
+    "A pronúncia da direita erra o som de уверенно, e ambos os resumos acrescentam uma tentativa não expressa na frase.",
+    "A pronúncia da esquerda erra a tonicidade e a vogal, e os dois resumos acrescentam ou alteram o sentido original."
+   ],
+   "segundos": 168.0
+  },
+  {
+   "frase": "ru-14",
+   "idioma": "ru",
+   "valido": true,
+   "campos": {
+    "front": "iguais",
+    "pronuncia": "inteira",
+    "literal": "iguais",
+    "natural": "iguais",
+    "gist": "iguais",
+    "alinhamento": "iguais"
+   },
+   "erros_inteira": [
+    "gist:sentido"
+   ],
+   "erros_montada": [
+    "gist:sentido",
+    "pronuncia:idioma"
+   ],
+   "erros_numa_pergunta": {
+    "inteira": [
+     "pronuncia:idioma"
+    ],
+    "montada": []
+   },
+   "motivos": [
+    "Ambos os gists inventam uma pessoa que explica ou destaca a informação, e a pronúncia direita erra a acentuação de várias palavras.",
+    "As duas pronúncias erram a tonicidade de справедливость, e os dois gists inventam um agente não indicado pela frase."
+   ],
+   "segundos": 206.9
+  },
+  {
+   "frase": "ru-15",
+   "idioma": "ru",
+   "valido": true,
+   "campos": {
+    "front": "montada",
+    "pronuncia": "inteira",
+    "literal": "inteira",
+    "natural": "iguais",
+    "gist": "iguais",
+    "alinhamento": "iguais"
+   },
+   "erros_inteira": [
+    "front:idioma"
+   ],
+   "erros_montada": [
+    "literal:sentido",
+    "pronuncia:idioma"
+   ],
+   "erros_numa_pergunta": {
+    "inteira": [],
+    "montada": []
+   },
+   "motivos": [
+    "A esquerda preserva melhor a pronúncia e a tradução literal, mas escreve все em vez de всё; a direita troca ш por ch e traduz вешай como “abaixe”.",
+    "O direito preserva melhor a pronúncia e a literalidade, mas altera a grafia original ao trocar ё por е."
+   ],
+   "segundos": 193.6
+  },
+  {
+   "frase": "ru-16",
+   "idioma": "ru",
+   "valido": true,
+   "campos": {
+    "front": "iguais",
+    "pronuncia": "inteira",
+    "literal": "inteira",
+    "natural": "iguais",
+    "gist": "iguais",
+    "alinhamento": "instavel"
+   },
+   "erros_inteira": [],
+   "erros_montada": [
+    "literal:sentido"
+   ],
+   "erros_numa_pergunta": {
+    "inteira": [],
+    "montada": []
+   },
+   "motivos": [
+    "O Literal direito dá o sentido idiomático em vez da tradução literal e a pronúncia esquerda indica melhor a tonicidade.",
+    "A literal do esquerdo traduz o sentido idiomático em vez de preservar a imagem e a ordem das palavras; o direito faz isso melhor."
+   ],
+   "segundos": 252.8
+  },
+  {
+   "frase": "ru-17",
+   "idioma": "ru",
+   "valido": true,
+   "campos": {
+    "front": "montada",
+    "pronuncia": "instavel",
+    "literal": "instavel",
+    "natural": "iguais",
+    "gist": "instavel",
+    "alinhamento": "iguais"
+   },
+   "erros_inteira": [
+    "front:idioma"
+   ],
+   "erros_montada": [],
+   "erros_numa_pergunta": {
+    "inteira": [
+     "literal:idioma"
+    ],
+    "montada": [
+     "literal:sentido",
+     "pronuncia:idioma"
+    ]
+   },
+   "motivos": [
+    "A esquerda preserva melhor a pronúncia e a literalidade, mas omite o ё; a direita usa v no final de готов e traduz literalmente de forma menos fiel.",
+    "O cartão direito altera пришёл para пришел e omite está na tradução literal, além de usar uma concordância inadequada em Tu chegou."
+   ],
+   "segundos": 146.3
+  },
+  {
+   "frase": "ru-18",
+   "idioma": "ru",
+   "valido": true,
+   "campos": {
+    "front": "iguais",
+    "pronuncia": "inteira",
+    "literal": "inteira",
+    "natural": "iguais",
+    "gist": "instavel",
+    "alinhamento": "inteira"
+   },
+   "erros_inteira": [
+    "gist:sentido",
+    "pronuncia:idioma"
+   ],
+   "erros_montada": [
+    "literal:sentido",
+    "pronuncia:idioma"
+   ],
+   "erros_numa_pergunta": {
+    "inteira": [],
+    "montada": [
+     "alinhamento:sentido",
+     "gist:sentido"
+    ]
+   },
+   "motivos": [
+    "A esquerda é mais fiel na literal e no alinhamento, mas ambas têm pronúncia inadequada e acrescentam informação no gist.",
+    "O direito preserva melhor a literalidade e o alinhamento, mas sua pronúncia final está incorreta e o gist acrescenta que alguém percebeu isso."
+   ],
+   "segundos": 223.7
+  },
+  {
+   "frase": "ru-19",
+   "idioma": "ru",
+   "valido": true,
+   "campos": {
+    "front": "iguais",
+    "pronuncia": "montada",
+    "literal": "inteira",
+    "natural": "iguais",
+    "gist": "instavel",
+    "alinhamento": "iguais"
+   },
+   "erros_inteira": [
+    "pronuncia:idioma"
+   ],
+   "erros_montada": [],
+   "erros_numa_pergunta": {
+    "inteira": [
+     "gist:sentido"
+    ],
+    "montada": [
+     "gist:sentido",
+     "literal:sentido"
+    ]
+   },
+   "motivos": [
+    "“Гостиница” significa “hotel”, não apenas “hospedagem”, e a pronúncia esquerda representa mal “двух”.",
+    "A direita tem pronúncia menos fiel e acrescenta uma informação não presente no original."
+   ],
+   "segundos": 319.5
+  },
+  {
+   "frase": "ru-20",
+   "idioma": "ru",
+   "valido": true,
+   "campos": {
+    "front": "montada",
+    "pronuncia": "instavel",
+    "literal": "inteira",
+    "natural": "iguais",
+    "gist": "iguais",
+    "alinhamento": "iguais"
+   },
+   "erros_inteira": [
+    "front:idioma",
+    "pronuncia:idioma"
+   ],
+   "erros_montada": [
+    "literal:sentido",
+    "pronuncia:idioma"
+   ],
+   "erros_numa_pergunta": {
+    "inteira": [],
+    "montada": []
+   },
+   "motivos": [
+    "O direito preserva o front original e tem pronúncia mais próxima, mas seu Literal é uma tradução natural, não palavra por palavra.",
+    "O cartão direito altera всё para все, enquanto o esquerdo traduz o idiomatismo de forma natural no campo Literal e ambos têm problemas de pronúncia."
+   ],
+   "segundos": 239.8
+  },
+  {
+   "frase": "ru-21",
+   "idioma": "ru",
+   "valido": true,
+   "campos": {
+    "front": "montada",
+    "pronuncia": "iguais",
+    "literal": "iguais",
+    "natural": "instavel",
+    "gist": "iguais",
+    "alinhamento": "iguais"
+   },
+   "erros_inteira": [
+    "front:idioma",
+    "gist:sentido"
+   ],
+   "erros_montada": [
+    "gist:sentido"
+   ],
+   "erros_numa_pergunta": {
+    "inteira": [
+     "natural:sentido",
+     "pronuncia:idioma"
+    ],
+    "montada": [
+     "pronuncia:idioma"
+    ]
+   },
+   "motivos": [
+    "A esquerda altera o ё do Front; ambas pronunciam мы como «mi» e inventam um sujeito específico no Gist.",
+    "O cartão direito altera a grafia original e interpreta из самовара como chá preparado no samovar, enquanto ambos acrescentam informação não presente no contexto."
+   ],
+   "segundos": 225.9
+  },
+  {
+   "frase": "ru-22",
+   "idioma": "ru",
+   "valido": true,
+   "campos": {
+    "front": "iguais",
+    "pronuncia": "montada",
+    "literal": "inteira",
+    "natural": "iguais",
+    "gist": "iguais",
+    "alinhamento": "instavel"
+   },
+   "erros_inteira": [
+    "pronuncia:idioma"
+   ],
+   "erros_montada": [
+    "pronuncia:idioma"
+   ],
+   "erros_numa_pergunta": {
+    "inteira": [],
+    "montada": [
+     "literal:sentido"
+    ]
+   },
+   "motivos": [
+    "O direito é menos literal, e as duas pronúncias têm erros, embora a do direito seja mais próxima.",
+    "A pronúncia da esquerda é menos distante, e a direita preserva melhor os componentes literais e o alinhamento."
+   ],
+   "segundos": 216.1
+  },
+  {
+   "frase": "ru-23",
+   "idioma": "ru",
+   "valido": true,
+   "campos": {
+    "front": "iguais",
+    "pronuncia": "inteira",
+    "literal": "instavel",
+    "natural": "iguais",
+    "gist": "iguais",
+    "alinhamento": "iguais"
+   },
+   "erros_inteira": [
+    "gist:sentido"
+   ],
+   "erros_montada": [
+    "gist:sentido",
+    "pronuncia:idioma"
+   ],
+   "erros_numa_pergunta": {
+    "inteira": [
+     "pronuncia:idioma"
+    ],
+    "montada": []
+   },
+   "motivos": [
+    "O gist usa o presente, embora a frase esteja no passado, e a pronúncia da direita distorce vários sons russos.",
+    "Ambas as pronúncias acentuam “голову” na sílaba errada, e ambos os gists mudam o passado para o presente."
+   ],
+   "segundos": 203.0
+  },
+  {
+   "frase": "ru-24",
+   "idioma": "ru",
+   "valido": true,
+   "campos": {
+    "front": "iguais",
+    "pronuncia": "inteira",
+    "literal": "instavel",
+    "natural": "iguais",
+    "gist": "inteira",
+    "alinhamento": "iguais"
+   },
+   "erros_inteira": [],
+   "erros_montada": [
+    "gist:sentido",
+    "pronuncia:idioma"
+   ],
+   "erros_numa_pergunta": {
+    "inteira": [
+     "pronuncia:idioma"
+    ],
+    "montada": []
+   },
+   "motivos": [
+    "A pronúncia da direita representa pior всякий, e seu gist transforma uma previsão certa em possibilidade.",
+    "O esquerdo transforma uma afirmação em possibilidade, e ambas as pronúncias têm problemas de acento, embora a direita seja mais próxima no conjunto."
+   ],
+   "segundos": 231.1
+  }
+ ]
+}

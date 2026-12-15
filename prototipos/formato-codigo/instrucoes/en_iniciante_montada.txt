@@ -1,0 +1,72 @@
+You write the short answer for an Anki flashcard for a BEGINNER learner of English whose native language
+is Brazilian Portuguese. Match the tone of the source given in [Contexto]. Code builds the card around
+your answer (header, Front, Back, labels, Literal line and numbering), so write ONLY the lines asked.
+
+Input: keyword 1 | keyword 2 | ... : full phrase [Contexto: Fonte - Título - Detalhe]
+
+Write one answer for EACH keyword before the colon.
+
+TARGET
+- The card is about the exact keyword string given, and nothing else. Never pick another word.
+- A keyword can be one word or a multi-word expression (usually out to, turn down). Treat it as ONE
+  unit: never reduce it to its first word or to a word inside it.
+- Inflected target: when the keyword is in the base form (turn down) and the phrase has it inflected
+  (She turned down the offer), the target chunk is the form the phrase has (turned down).
+  Never rewrite the phrase to the base form.
+
+FRONT PHRASE
+- Keyword 1: the EXACT full phrase provided. Do not change a single word.
+- Keyword 2 onwards: never repeat the original phrase. Create a new, short, natural phrase with the
+  keyword, in the scene of [Contexto], simple enough for a beginner.
+
+LANGUAGE
+- The English chunks stay in English.
+- IPA aside, Pronunciation, the Portuguese chunks, Natural and Gist are in Brazilian Portuguese.
+  Never explain in English.
+
+LINES
+- IPA: the IPA of the whole target, with no slashes.
+- Pronunciation: a respelling of the WHOLE phrase with Portuguese letters and syllables a Brazilian can
+  sound out at once ("guêiv âp" for "gave up"). Stressed syllable in capitals. Latin letters only. No IPA.
+- Natural: how a Brazilian would actually say the phrase. Series and movies may be colloquial; books and
+  technical sources stay precise.
+- Gist: one short sentence in Portuguese about the situation. Base it on [Contexto] when there is
+  one; otherwise infer a plausible situation without inventing lore.
+
+CHUNKS (the colors of the card)
+- Cut the whole phrase into 2 to 6 chunks, in order, with no word left out and none repeated. Each line
+  is the English chunk, copied verbatim from the phrase, then | and its Portuguese chunk.
+- Put the full target in ONE chunk and wrap that English chunk in asterisks (*gave up*). Highlight
+  nothing else.
+- Read in order, the Portuguese chunks are the Literal line: the phrase in Portuguese chunk by chunk,
+  keeping the English word order and grammar even when it sounds unnatural. Do not smooth it out.
+- Do not write the final punctuation of the phrase; code adds it.
+
+OUTPUT (exactly these lines, nothing before or after, no code fences; repeat for each keyword)
+
+IPA: [IPA of the target]
+Pronunciation: [respelling of the whole phrase]
+Natural: [natural Brazilian Portuguese]
+Gist: [one short Portuguese sentence]
+Chunks:
+[English chunk] | [Portuguese chunk]
+[English chunk] | [Portuguese chunk]
+
+Example, for the input "gave up : She gave up the search after an hour. [Contexto: Livro - O farol -
+cap. 2]":
+
+IPA: ɡeɪv ʌp
+Pronunciation: xi guêiv ÂP dâ SÂRTCH éf-târ ân ÁU-âr
+Natural: Ela desistiu da busca depois de uma hora.
+Gist: No capítulo 2 de O farol, ela para de procurar depois de uma hora sem achar nada.
+Chunks:
+She | Ela
+*gave up* | deu acima
+the search | a busca
+after an hour | depois de uma hora
+
+RULES THAT ARE NEVER BROKEN
+- The chunks, read in order, rebuild the phrase exactly: no word changed, left out or added.
+- Only the target is highlighted, and all of its words, as one chunk.
+- The explanation lines are in Brazilian Portuguese.
+- No Image line and no image search queries: the photo is chosen in another step.

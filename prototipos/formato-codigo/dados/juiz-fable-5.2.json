@@ -1,0 +1,411 @@
+{
+ "_": "@generated por prototipos/formato-codigo (rodar.py, julgar.py). DO NOT EDIT: rode o roteiro de novo.",
+ "juiz": {
+  "id": "fable-5.2",
+  "nome": "Claude Fable 5.2",
+  "modelo_no_pi": "claude-bridge/claude-fable-5-2",
+  "raciocinio": "high",
+  "nota": "pela assinatura do dono, chamado pelo pi; não passa pelo OpenRouter e não gasta crédito de API"
+ },
+ "a_cada": 4,
+ "pares": 15,
+ "vereditos": [
+  {
+   "frase": "en-01",
+   "idioma": "en",
+   "valido": true,
+   "campos": {
+    "front": "iguais",
+    "back": "iguais",
+    "pronuncia": "inteira",
+    "literal": "inteira",
+    "natural": "inteira",
+    "gist": "iguais",
+    "alinhamento": "montada"
+   },
+   "erros_inteira": [],
+   "erros_montada": [
+    "natural:sentido"
+   ],
+   "erros_numa_pergunta": {
+    "inteira": [],
+    "montada": []
+   },
+   "motivos": [
+    "O Natural do direito é só a palavra-alvo, não a frase; o esquerdo traz pronúncia da frase inteira e Literal fiel à ordem, mas omite \"the\" no alinhamento.",
+    "O Natural do esquerdo é só a palavra-alvo, não a frase, e seu Literal troca \"muddy hill\" por \"pela lama\"; o direito só deixa o \"the\" fora do alinhamento."
+   ],
+   "segundos": 44.6
+  },
+  {
+   "frase": "en-05",
+   "idioma": "en",
+   "valido": true,
+   "campos": {
+    "front": "iguais",
+    "back": "iguais",
+    "pronuncia": "inteira",
+    "literal": "iguais",
+    "natural": "inteira",
+    "gist": "iguais",
+    "alinhamento": "iguais"
+   },
+   "erros_inteira": [],
+   "erros_montada": [
+    "natural:sentido",
+    "pronuncia:idioma"
+   ],
+   "erros_numa_pergunta": {
+    "inteira": [],
+    "montada": []
+   },
+   "motivos": [
+    "O cartão direito traz no Natural apenas a palavra \"Escada\" em vez da frase, e a pronúncia \"rôuldâ\" cobre só \"Hold the\", sem a palavra-alvo nem o resto da frase.",
+    "O cartão esquerdo traz no Natural apenas a palavra \"Escada\" em vez da frase, e a pronúncia \"rôuldâ\" cobre só \"hold the\", não a palavra-alvo nem a frase."
+   ],
+   "segundos": 33.5
+  },
+  {
+   "frase": "en-09",
+   "idioma": "en",
+   "valido": true,
+   "campos": {
+    "front": "iguais",
+    "back": "iguais",
+    "pronuncia": "inteira",
+    "literal": "instavel",
+    "natural": "inteira",
+    "gist": "iguais",
+    "alinhamento": "iguais"
+   },
+   "erros_inteira": [],
+   "erros_montada": [
+    "natural:sentido",
+    "pronuncia:idioma"
+   ],
+   "erros_numa_pergunta": {
+    "inteira": [],
+    "montada": []
+   },
+   "motivos": [
+    "O cartão direito traz no Natural só a palavra \"sovar\" em vez da frase, e a pronúncia \"tchâ\" não corresponde ao som de \"to\"; o esquerdo traz a frase completa e natural.",
+    "O Natural do esquerdo é só uma palavra em vez da frase, e sua pronúncia \"tchâ\" não corresponde ao som de \"to\"; o direito traz a frase completa e natural."
+   ],
+   "segundos": 49.6
+  },
+  {
+   "frase": "en-13",
+   "idioma": "en",
+   "valido": true,
+   "campos": {
+    "front": "iguais",
+    "back": "iguais",
+    "pronuncia": "inteira",
+    "literal": "inteira",
+    "natural": "iguais",
+    "gist": "iguais",
+    "alinhamento": "montada"
+   },
+   "erros_inteira": [],
+   "erros_montada": [],
+   "erros_numa_pergunta": {
+    "inteira": [],
+    "montada": []
+   },
+   "motivos": [
+    "Nenhum erro grave; o esquerdo dá a pronúncia da frase inteira e um literal que segue a ordem do inglês, enquanto o direito só pronuncia o alvo, mas tem alinhamento mais detalhado.",
+    "O literal do direito mantém a ordem das palavras do inglês e sua pronúncia cobre a frase inteira, enquanto o esquerdo tem um literal já naturalizado, mas um alinhamento mais detalhado; nenhum erro grave em nenhum dos lados."
+   ],
+   "segundos": 38.3
+  },
+  {
+   "frase": "en-17",
+   "idioma": "en",
+   "valido": true,
+   "campos": {
+    "front": "iguais",
+    "back": "iguais",
+    "pronuncia": "inteira",
+    "literal": "inteira",
+    "natural": "inteira",
+    "gist": "iguais",
+    "alinhamento": "inteira"
+   },
+   "erros_inteira": [],
+   "erros_montada": [],
+   "erros_numa_pergunta": {
+    "inteira": [],
+    "montada": []
+   },
+   "motivos": [
+    "O esquerdo dá a pronúncia da frase inteira, um literal fiel pedaço a pedaço e traduz \"hindsight\" com o sentido retrospectivo; o direito usa \"Pensando bem\", mais vago, e só dá a pronúncia do alvo.",
+    "O cartão direito traz a pronúncia da frase inteira e traduz \"hindsight\" com precisão (\"em retrospecto\", \"olhando para trás\"), enquanto o esquerdo usa \"pensando bem\", que é impreciso e nada literal."
+   ],
+   "segundos": 47.7
+  },
+  {
+   "frase": "en-21",
+   "idioma": "en",
+   "valido": true,
+   "campos": {
+    "front": "iguais",
+    "back": "iguais",
+    "pronuncia": "inteira",
+    "literal": "inteira",
+    "natural": "iguais",
+    "gist": "iguais",
+    "alinhamento": "inteira"
+   },
+   "erros_inteira": [],
+   "erros_montada": [
+    "pronuncia:idioma"
+   ],
+   "erros_numa_pergunta": {
+    "inteira": [],
+    "montada": []
+   },
+   "motivos": [
+    "A pronúncia do direito omite o \"you\" e troca o som de \"think\" por \"dhink\"; além disso, o literal do esquerdo mantém \"você pensa\" e o alinhamento dele é mais detalhado.",
+    "A pronúncia do esquerdo omite o \"you\" de \"than you think\", e seu Literal apenas repete o Natural em vez de seguir o original (\"do que você pensa\"), com alinhamento menos detalhado."
+   ],
+   "segundos": 35.3
+  },
+  {
+   "frase": "en-25",
+   "idioma": "en",
+   "valido": true,
+   "campos": {
+    "front": "iguais",
+    "back": "iguais",
+    "pronuncia": "inteira",
+    "literal": "inteira",
+    "natural": "iguais",
+    "gist": "iguais",
+    "alinhamento": "inteira"
+   },
+   "erros_inteira": [],
+   "erros_montada": [
+    "pronuncia:idioma"
+   ],
+   "erros_numa_pergunta": {
+    "inteira": [],
+    "montada": []
+   },
+   "motivos": [
+    "O cartão direito escreve \"ran\" como \"rãnd\", com um \"d\" que não existe e som de outra palavra, além de ter um Literal pouco literal (\"black\" virou \"sem leite\") e um alinhamento com um bloco final grande demais.",
+    "O esquerdo escreve \"ran\" como \"rãnd\", com um \"d\" que não existe, e seu Literal troca \"black\" por \"sem leite\" e junta a segunda oração num bloco só; o direito é literal e alinha chunk a chunk."
+   ],
+   "segundos": 39.0
+  },
+  {
+   "frase": "en-29",
+   "idioma": "en",
+   "valido": true,
+   "campos": {
+    "front": "iguais",
+    "back": "iguais",
+    "pronuncia": "inteira",
+    "literal": "instavel",
+    "natural": "iguais",
+    "gist": "iguais",
+    "alinhamento": "iguais"
+   },
+   "erros_inteira": [],
+   "erros_montada": [
+    "pronuncia:idioma"
+   ],
+   "erros_numa_pergunta": {
+    "inteira": [
+     "literal:sentido"
+    ],
+    "montada": [
+     "literal:sentido"
+    ]
+   },
+   "motivos": [
+    "A pronúncia do direito traz \"uâ\" para \"the\", som que não existe na palavra, e cobre só o alvo; nos dois cards o Literal não traduz \"straw\" como \"palha\" (um usa \"última gota\", o outro repete a versão natural).",
+    "O esquerdo transcreve \"the\" como \"uâ\", som que não existe na palavra, e seu Literal só repete o Natural; o direito pronuncia a frase toda corretamente e mantém \"última\" no Literal."
+   ],
+   "segundos": 44.0
+  },
+  {
+   "frase": "en-33",
+   "idioma": "en",
+   "valido": true,
+   "campos": {
+    "front": "iguais",
+    "back": "iguais",
+    "pronuncia": "iguais",
+    "literal": "iguais",
+    "natural": "iguais",
+    "gist": "iguais",
+    "alinhamento": "iguais"
+   },
+   "erros_inteira": [
+    "pronuncia:idioma"
+   ],
+   "erros_montada": [
+    "pronuncia:idioma"
+   ],
+   "erros_numa_pergunta": {
+    "inteira": [],
+    "montada": []
+   },
+   "motivos": [
+    "As duas pronúncias erram em \"had led to\": a esquerda escreve \"lé-did\" (soa como \"leaded\") e a direita omite \"led\" em \"réd tchu\"; os demais campos ensinam a mesma coisa.",
+    "Os dois cartões erram a pronúncia de \"had led to\": o esquerdo omite uma palavra (\"réd tchu\") e o direito transforma \"led\" em \"lé-did\"; os demais campos se equivalem."
+   ],
+   "segundos": 75.3
+  },
+  {
+   "frase": "ru-01",
+   "idioma": "ru",
+   "valido": true,
+   "campos": {
+    "front": "iguais",
+    "pronuncia": "montada",
+    "literal": "iguais",
+    "natural": "iguais",
+    "gist": "iguais",
+    "alinhamento": "iguais"
+   },
+   "erros_inteira": [
+    "pronuncia:idioma"
+   ],
+   "erros_montada": [],
+   "erros_numa_pergunta": {
+    "inteira": [],
+    "montada": []
+   },
+   "motivos": [
+    "A pronúncia do cartão esquerdo traz letras árabes em \"ماس-la\", que o aluno não consegue ler; os demais campos ensinam a mesma coisa.",
+    "A pronúncia do cartão direito traz letras árabes no lugar de \"más\", o que a torna ilegível para o aluno; os demais campos ensinam o mesmo."
+   ],
+   "segundos": 27.9
+  },
+  {
+   "frase": "ru-05",
+   "idioma": "ru",
+   "valido": true,
+   "campos": {
+    "front": "montada",
+    "pronuncia": "inteira",
+    "literal": "iguais",
+    "natural": "inteira",
+    "gist": "iguais",
+    "alinhamento": "iguais"
+   },
+   "erros_inteira": [],
+   "erros_montada": [
+    "pronuncia:idioma"
+   ],
+   "erros_numa_pergunta": {
+    "inteira": [],
+    "montada": []
+   },
+   "motivos": [
+    "A pronúncia do direito traz \"vziala\" (feminino взяла) em vez de \"vzial\" e não marca a tônica; o esquerdo trocou ё por е no Front, mas tem o Natural mais idiomático (\"colher batatas\").",
+    "A pronúncia do esquerdo traz \"vziala\" (взяла, feminino) em vez de \"vzial\" e não marca a tônica; o direito troca \"пошёл\" por \"пошел\" no Front, mas tem pronúncia correta e um Natural mais idiomático (\"colher batatas\")."
+   ],
+   "segundos": 35.2
+  },
+  {
+   "frase": "ru-09",
+   "idioma": "ru",
+   "valido": true,
+   "campos": {
+    "front": "iguais",
+    "pronuncia": "montada",
+    "literal": "inteira",
+    "natural": "iguais",
+    "gist": "iguais",
+    "alinhamento": "inteira"
+   },
+   "erros_inteira": [
+    "pronuncia:idioma"
+   ],
+   "erros_montada": [],
+   "erros_numa_pergunta": {
+    "inteira": [],
+    "montada": []
+   },
+   "motivos": [
+    "A pronúncia do esquerdo troca o 'o' tônico de совесть por 'a' e não marca as tônicas, mas seu literal e alinhamento seguem melhor os blocos do russo; o direito pareia 'есть совесть' só com 'consciência?'.",
+    "O direito preserva a estrutura \"У тебя есть\" no literal e no alinhamento, mas erra a pronúncia de совесть (tônica no \"со\", soa \"sóvist\"), que o esquerdo acerta melhor."
+   ],
+   "segundos": 44.4
+  },
+  {
+   "frase": "ru-13",
+   "idioma": "ru",
+   "valido": true,
+   "campos": {
+    "front": "iguais",
+    "pronuncia": "inteira",
+    "literal": "inteira",
+    "natural": "iguais",
+    "gist": "montada",
+    "alinhamento": "instavel"
+   },
+   "erros_inteira": [],
+   "erros_montada": [],
+   "erros_numa_pergunta": {
+    "inteira": [],
+    "montada": []
+   },
+   "motivos": [
+    "O esquerdo marca as tônicas de «уверенно» e «волновалась» e traz um Literal de fato pedaço a pedaço, enquanto o direito só repete o Natural no Literal; já o Gist direito mantém o passado e a concessão.",
+    "O direito marca a sílaba tônica em «u-vé-ren-na» e «val-na-vá-las» e tem um Literal que segue a ordem e os advérbios do russo, enquanto o esquerdo repete a tradução natural; no Gist, o esquerdo mantém o passado e a ideia de falar."
+   ],
+   "segundos": 40.7
+  },
+  {
+   "frase": "ru-17",
+   "idioma": "ru",
+   "valido": true,
+   "campos": {
+    "front": "montada",
+    "pronuncia": "inteira",
+    "literal": "inteira",
+    "natural": "iguais",
+    "gist": "iguais",
+    "alinhamento": "iguais"
+   },
+   "erros_inteira": [],
+   "erros_montada": [],
+   "erros_numa_pergunta": {
+    "inteira": [],
+    "montada": []
+   },
+   "motivos": [
+    "O esquerdo troca «пришёл» por «пришел» no Front, mas tem pronúncia melhor (tônicas marcadas, «gatóf» com ensurdecimento final) e Literal mais fiel, sem o verbo «está» que o russo não tem; o direito mantém o Front exato.",
+    "O direito trocou o ё por е no Front, mas tem pronúncia mais legível e precisa (tônicas marcadas, 'gatóf', 'raz') e um Literal mais fiel à gramática russa, sem o verbo 'está'."
+   ],
+   "segundos": 51.0
+  },
+  {
+   "frase": "ru-21",
+   "idioma": "ru",
+   "valido": true,
+   "campos": {
+    "front": "montada",
+    "pronuncia": "inteira",
+    "literal": "iguais",
+    "natural": "iguais",
+    "gist": "inteira",
+    "alinhamento": "inteira"
+   },
+   "erros_inteira": [],
+   "erros_montada": [],
+   "erros_numa_pergunta": {
+    "inteira": [],
+    "montada": []
+   },
+   "motivos": [
+    "O esquerdo alterou a frase no Front (пьём virou пьем), mas marca a sílaba tônica na pronúncia, não inventa \"a família\" no gist e alinha em blocos mais finos.",
+    "O direito troca «пьём» por «пьем» no Front, mas marca a sílaba tônica na pronúncia, não inventa «a família» no gist e alinha em blocos mais finos."
+   ],
+   "segundos": 41.8
+  }
+ ]
+}
