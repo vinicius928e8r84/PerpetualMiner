@@ -1,0 +1,171 @@
+.anki-passos {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.anki-passo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--veio-muted);
+  font-size: var(--veio-tam-corpo);
+  transition: color var(--veio-transicao);
+}
+
+.anki-passo__marca {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--veio-border-strong);
+  border-radius: 50%;
+  color: transparent;
+  transition: background var(--veio-transicao), color var(--veio-transicao), border-color var(--veio-transicao);
+}
+
+.anki-passo__marca svg {
+  width: 12px;
+  height: 12px;
+}
+
+.anki-passo--feito {
+  color: var(--veio-text);
+}
+
+.anki-passo--feito .anki-passo__marca {
+  border-color: var(--veio-success);
+  background: var(--veio-success-soft);
+  color: var(--veio-success);
+}
+
+.anki-janela {
+  display: grid;
+  align-content: start;
+  width: 290px;
+  min-height: 250px;
+  overflow: hidden;
+  border: 1px solid var(--veio-border-strong);
+  border-radius: var(--veio-raio-card);
+  background: var(--veio-surface);
+}
+
+.anki-janela__titulo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 12px;
+  background: var(--veio-surface-2);
+  color: var(--veio-muted);
+  font-size: var(--veio-tam-legenda);
+  font-weight: var(--veio-peso-titulo);
+}
+
+.anki-janela__luzes {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--veio-border-strong);
+  box-shadow: 13px 0 0 var(--veio-border-strong), 26px 0 0 var(--veio-border-strong);
+  margin-right: 26px;
+}
+
+.anki-janela__baralho {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--veio-border);
+  font-size: var(--veio-tam-apoio);
+  font-weight: var(--veio-peso-rotulo);
+}
+
+.anki-janela__conta {
+  color: var(--veio-success);
+}
+
+.anki-vazio {
+  align-self: center;
+  padding: 40px 12px;
+  color: var(--veio-muted);
+  font-size: var(--veio-tam-apoio);
+  text-align: center;
+}
+
+.revisao {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+  padding: 14px;
+  animation: fala-entra var(--veio-mov-porta) var(--veio-curva-saida);
+}
+
+.anki-janela .revisao {
+  zoom: .76;
+}
+
+.celular .revisao {
+  zoom: .4;
+}
+
+.revisao .cartao {
+  box-shadow: none;
+}
+
+.revisao__barra,
+.revisao__notas {
+  display: flex;
+  gap: 8px;
+}
+
+.revisao--frente .cartao__campos,
+.revisao--frente .revisao__notas,
+.revisao:not(.revisao--frente) .revisao__mostrar,
+.revisao--feita .cartao,
+.revisao--feita .revisao__barra,
+.revisao:not(.revisao--feita) .revisao__em-dia {
+  display: none;
+}
+
+.revisao__em-dia {
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+  padding: 60px 0;
+}
+
+.revisao__parabens {
+  color: var(--veio-success);
+  font-size: var(--veio-tam-destaque);
+  font-weight: var(--veio-peso-titulo);
+}
+
+.celular {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  justify-items: center;
+  gap: 6px;
+  width: 164px;
+  height: 300px;
+  padding: 8px 6px 6px;
+  border: 2px solid var(--veio-border-strong);
+  border-radius: var(--veio-raio-selecao);
+  background: var(--veio-surface);
+}
+
+.celular__camera {
+  width: 40px;
+  height: 5px;
+  border-radius: var(--veio-raio-pilula);
+  background: var(--veio-border-strong);
+}
+
+.celular__tela {
+  display: grid;
+  align-content: start;
+  justify-self: stretch;
+  overflow: hidden;
+  border-radius: var(--veio-raio-card);
+  background: var(--veio-bg);
+}
