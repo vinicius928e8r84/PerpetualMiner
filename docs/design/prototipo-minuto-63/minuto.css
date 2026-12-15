@@ -1,0 +1,77 @@
+* { box-sizing:border-box }
+body { margin:0; background:var(--veio-bg); color:var(--veio-text); font:var(--veio-tam-card)/1.55 var(--veio-fonte-ui) }
+main { width:min(1160px,91%); margin:auto; padding-bottom:92px }
+header,.brand,.line,nav,.choices { display:flex; align-items:center; gap:10px }
+header,.line { justify-content:space-between }
+header { height:80px; border-bottom:1px solid var(--veio-border) }
+.brand img { width:32px }
+.brand { font-size:var(--veio-tam-modal) }
+small,footer,p { color:var(--veio-muted) }
+small,footer { font-size:var(--veio-tam-apoio) }
+footer { margin-top:20px; text-align:center }
+section { display:grid; align-items:center; gap:5%; min-height:calc(100svh - 172px) }
+.spread { grid-template-columns:37% 58% }
+h1,h2 { margin:14px 0 24px; line-height:1.18; letter-spacing:var(--veio-tracking-display) }
+h1 { font-size:clamp(var(--veio-tam-display),3.7vw,calc(var(--veio-tam-hero)*2)); margin-bottom:36px }
+h2 { font-size:var(--veio-tam-hero) }
+em,.agent { font-style:normal; color:var(--veio-accent-text) }
+.agent { font-weight:800; margin-bottom:18px }
+.eyebrow { font:var(--veio-tam-legenda) var(--veio-fonte-mono); letter-spacing:var(--veio-tracking-legenda); text-transform:uppercase; color:var(--veio-muted) }
+.veio-botao--primario { padding:14px 23px; font-size:var(--veio-tam-card) }
+button + small { display:block; margin-top:16px }
+figure { margin:0; position:relative; border-radius:var(--veio-raio-painel); overflow:hidden; box-shadow:var(--veio-sombra) }
+figure img { width:100%; display:block }
+figcaption { position:absolute; bottom:11%; left:50%; transform:translateX(-50%); white-space:nowrap; padding:2px 10px; background:var(--veio-scrim); color:var(--veio-text); font-size:clamp(var(--veio-tam-destaque),2vw,var(--veio-tam-hero)); font-weight:700 }
+figure button { position:absolute; top:14px; right:14px; background:var(--veio-scrim) !important }
+.panel { grid-template-columns:58% 37% }
+aside,.card,dialog { padding:28px; border:1px solid var(--veio-border); border-radius:var(--veio-raio-painel); background:var(--veio-surface); color:var(--veio-text) }
+aside { border-top:3px solid var(--veio-accent); margin:24px 0 }
+aside footer { text-align:left; border-top:1px solid var(--veio-border); padding-top:16px }
+aside .card { background:var(--veio-bg); padding:16px }
+.B .panel:has(.card) { grid-template-columns:52% 43% }
+.ticket { grid-template-columns:1fr 1fr; gap:0; width:min(940px,100%); margin:auto; filter:drop-shadow(var(--veio-sombra-ilha)) }
+.ticket > div { background:var(--veio-surface); padding:44px; align-self:center; min-height:390px; display:flex; flex-direction:column; align-items:flex-start; justify-content:center; border-radius:var(--veio-raio-painel) }
+.ticket h1 { font-size:var(--veio-tam-display) }
+.ticket .stub { background:linear-gradient(transparent,var(--veio-scrim)),url(trem.svg) center/cover; border-right:2px dashed var(--veio-muted) }
+.stub h2 { color:var(--veio-text); background:var(--veio-scrim); padding:6px 12px; font-size:var(--veio-tam-display); max-width:14ch; margin-top:90px; text-shadow:var(--veio-sombra-ilha) }
+.stub button { background:var(--veio-scrim) }
+.ticket > div { align-self:stretch }
+.ticket { align-content:center }
+.terms { display:flex; flex-wrap:wrap; gap:8px; margin:24px 0 }
+.stub .eyebrow { color:var(--veio-text) }
+.phone { width:min(380px,100%); margin:auto; border:8px solid var(--veio-text); padding:16px 8px; text-align:center; border-radius:var(--veio-tam-display); box-shadow:var(--veio-sombra-ilha) }
+.phone .card { padding:14px; margin-top:12px }
+.card { text-align:center; box-shadow:var(--veio-sombra-ilha) }
+.card h2 { margin:50px 0; font-size:var(--veio-tam-display) }
+.back h2 { font-size:var(--veio-tam-hero); margin:14px 0 }
+.still { width:100%; height:130px; object-fit:cover; margin-top:12px; border-radius:var(--veio-raio-input) }
+.translation { color:var(--veio-text); font-weight:700 }
+.grades { display:grid; grid-template-columns:repeat(4,1fr); gap:5px }
+.grades button { padding:10px 0; flex-direction:column; border-radius:var(--veio-raio-icone) }
+.grades button:first-child { color:var(--veio-danger) }
+.grades button:nth-child(3) { color:var(--veio-success) }
+progress { width:100%; accent-color:var(--veio-accent); height:8px }
+hr { border:none; border-top:1px solid var(--veio-border); margin:26px 0 }
+dialog { width:min(490px,94%); box-shadow:var(--veio-sombra) }
+dialog::backdrop { background:var(--veio-scrim) }
+blockquote { margin:0; font-weight:700 }
+nav { position:fixed; bottom:14px; left:50%; transform:translateX(-50%); border:1px solid var(--veio-border-strong); border-radius:var(--veio-raio-pilula); background:var(--veio-surface-2); color:var(--veio-text); box-shadow:var(--veio-sombra); gap:2px; padding:3px }
+nav b { font-family:var(--veio-fonte-mono); color:var(--veio-accent) }
+nav button:last-child { border-left:1px solid var(--veio-border-strong); border-radius:0 var(--veio-raio-pilula) var(--veio-raio-pilula) 0 }
+@media (prefers-reduced-motion:no-preference) {
+  .front { animation:ready var(--veio-mov-brilho) var(--veio-curva-saida) }
+  @keyframes ready { from { transform:scale(.97); box-shadow:var(--veio-brilho-da-linha); border-color:var(--veio-accent) } }
+}
+@media(max-width:900px) {
+  main { width:min(94%,560px) }
+  header { height:62px }
+  section,.B .panel:has(.card),.ticket,.spread,.panel { grid-template-columns:100%; align-content:center; gap:22px; padding-top:20px }
+  .ticket { gap:0 }
+  .ticket > div { padding:24px; min-height:260px }
+  .stub h2 { margin-top:40px }
+  aside,.card { margin:0; padding:16px }
+  .panel:has(.card)>div:first-child { display:none }
+  header small { max-width:100px; text-align:right }
+  .choices,.line { flex-wrap:wrap }
+  .grades small { font-size:var(--veio-tam-tecla) }
+}
