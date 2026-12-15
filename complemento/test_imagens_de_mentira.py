@@ -1,6 +1,7 @@
 import json
 import struct
 import threading
+import time
 import zlib
 from hashlib import sha1
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -23,6 +24,7 @@ class OpenverseDeMentira:
     def __init__(self, fotos=None):
         self.fotos = dict(fotos or {})
         self.fora_do_ar = None
+        self.atrasos = {}
         self.buscas = []
         self.baixados = []
         self.cabecalhos = []
@@ -40,6 +42,7 @@ class OpenverseDeMentira:
                 if partes.path == "/v1/images/":
                     consulta = parse_qs(partes.query)["q"][0]
                     dono.buscas.append(consulta)
+                    time.sleep(dono.atrasos.get(consulta, 0))
                     achados = [{"url": "%s/foto/%s" % (dono.base, rotulo), "thumbnail": "%s/foto/%s" % (dono.base, rotulo), "title": rotulo,
                                "creator": "ninguém", "width": 4, "height": 4, "license": "by"} for rotulo in dono.fotos.get(consulta, [])]
                     return self._responder(200, "application/json", json.dumps({"results": achados}).encode("utf-8"))

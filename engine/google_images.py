@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import threading
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -22,6 +23,8 @@ _HEADERS = {
 OPENVERSE_BASE = "https://api.openverse.org"
 TEMPO_DO_PEDIDO = 20
 LIMITE_DA_FOTO = 25 * 1024 * 1024
+PHOTO_READS_AT_ONCE = 8
+_PHOTO_READS = threading.BoundedSemaphore(PHOTO_READS_AT_ONCE)
 DADO_QUE_FALTA = {"title": "", "creator": "", "width": 0, "height": 0, "license": ""}
 
 
@@ -79,7 +82,8 @@ def download_candidate(candidate: dict[str, Any], dest: Path) -> bool:
 
 def _gravou_a_foto(url: str, dest: Path) -> bool:
     try:
-        conteudo = _ler(url, LIMITE_DA_FOTO)
+        with _PHOTO_READS:
+            conteudo = _ler(url, LIMITE_DA_FOTO)
         if conteudo is None or len(conteudo) < 32:
             return False
         dest.write_bytes(normalize_image_bytes(conteudo, target_format="PNG")[0])
