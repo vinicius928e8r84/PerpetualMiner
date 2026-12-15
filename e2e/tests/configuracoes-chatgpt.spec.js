@@ -174,6 +174,7 @@ test('o login que acabou: recusar no ChatGPT ao entrar de novo deixa o login aca
 test('o login que acabou: Usar a chave tira o login acabado da Conexão sem dizer que a pessoa saiu, e o modelo passa a dizer Pago pela sua chave', async ({ page, extensao, fakes }) => {
   fakes.anki.chatgpt.definir('acabou');
   fakes.anki.guardarChaveNaConexao('9f3a');
+  fakes.anki.modelo.definir('gpt-4.1-mini escolhido, sem data de saída');
   await extensao.gravarStorage({ pm_chave_openai: { ultimos4: '9f3a' } });
   await abrirIA(page, extensao);
   await expect(faixa(page)).toContainText(ACABOU);
