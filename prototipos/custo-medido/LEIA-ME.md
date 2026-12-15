@@ -1,6 +1,6 @@
 # Custo medido (#1036)
 
-O roteiro da medição planejada em `docs/pesquisas/custo-medido.md`: 50 Cartões do conjunto de teste (`docs/pesquisas/conjunto-de-teste/`) pelo Envio de verdade, com o `usage` real de cada chamada. Descartável; nunca vai para a main.
+O roteiro da medição planejada em `docs/pesquisas/custo-medido.md`: 50 Cartões do conjunto de teste (`docs/pesquisas/conjunto-de-teste/`) pelo Envio de verdade, com o `usage` real de cada chamada. Descartável; fica na branch `prototype/custo-medido` e nunca vai para a main.
 
 ## Rodar
 
@@ -26,7 +26,13 @@ Cada etapa também roda sozinha: `medir.sh gratis | centavos | rodada | resumo |
 
 ## A trava
 
-Antes de cada chamada paga (texto, juiz, imagem, voz de reserva) o medidor soma o gasto de todas as rodadas pagas (`saida/paga/gasto.json`). Em US$ 2,70 ou mais a chamada não sai: o Envio recebe `openai_no_credit` e o roteiro não manda mais Frases. O que passa do limite é no máximo uma chamada já autorizada (a mais cara é uma imagem `high`, cerca de US$ 0,25), então o total fica abaixo do teto de US$ 3. O teto do mês da Conexão também fica em US$ 3, como segunda trava (pela tabela do motor). Rodar de novo depois de uma queda continua de onde parou, sem zerar a soma.
+Antes de cada chamada paga (texto, juiz, imagem, voz de reserva) o medidor soma o gasto de todas as rodadas pagas (`saida/paga/gasto.json`). Em US$ 4 ou mais a chamada não sai: o Envio recebe `openai_no_credit` e o roteiro não manda mais Frases. O que passa do limite é no máximo uma chamada já autorizada, então o total fica abaixo do crédito da conta. O teto do mês da Conexão fica em US$ 4,50, como segunda trava (pela tabela do motor). Rodar de novo depois de uma queda continua de onde parou, sem zerar a soma.
+
+## Os arquivos
+
+- `medir.py`: os modos da linha de comando; `ensaios.py`: o ensaio grátis, o de centavos e a rodada dos 50; `rodada.py`: um Envio por Frase pela Conexão.
+- `medidor.py`: troca, só durante a rodada, as funções do motor que chamam a OpenAI, a voz e a rede, grava cada chamada e trava o gasto; `precos.py` e `etapas.py`: o preço pelo `usage` e a etapa de cada chamada.
+- `resumo.py`: escreve o `resumo.md`; `chave.py`: lê e confere a chave sem gravá-la.
 
 ## O que sai (`saida/`, fora do git)
 
