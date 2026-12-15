@@ -1,0 +1,275 @@
+.cena {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  background: var(--veio-surface-2);
+}
+
+.cena svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.cena__camera {
+  transition: transform var(--veio-mov-porta) var(--veio-curva-saida);
+}
+
+.cena[data-plano="1"] .cena__camera {
+  transform: translate(-50px, -158px) scale(1.7);
+}
+
+.cena[data-plano="2"] .cena__camera {
+  transform: translate(-411px, -150px) scale(1.7);
+}
+
+.cena[data-plano="3"] .cena__camera {
+  transform: translate(-320px, -300px) scale(2);
+}
+
+.video {
+  min-height: 100%;
+}
+
+.video__site {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 12px 24px;
+  color: var(--veio-danger);
+}
+
+.video__site svg {
+  width: 30px;
+  height: 30px;
+}
+
+.video__busca {
+  width: 420px;
+  height: 34px;
+  margin-inline: auto;
+  border: 1px solid var(--veio-border);
+  border-radius: var(--veio-raio-pilula);
+}
+
+.video__corpo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: 24px;
+  max-width: 1240px;
+  margin-inline: auto;
+  padding: 4px 24px 0;
+}
+
+.video__tela {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--veio-raio-card);
+  background: var(--veio-bg);
+}
+
+.video__tela .cena svg {
+  animation: video-respira var(--veio-ciclo-dos-quadros) ease-in-out infinite alternate;
+}
+
+.video__tela--pausado .cena svg {
+  animation-play-state: paused;
+}
+
+@keyframes video-respira {
+  to {
+    transform: scale(1.03);
+  }
+}
+
+.video__legenda {
+  position: absolute;
+  left: 50%;
+  bottom: 58px;
+  max-width: 86%;
+  padding: 4px 14px;
+  border-radius: var(--veio-raio-checkbox);
+  background: var(--veio-scrim);
+  color: var(--veio-text);
+  font-family: var(--veio-fonte-frase);
+  font-size: var(--veio-tam-hero);
+  font-weight: var(--veio-peso-rotulo);
+  text-align: center;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.video__legenda--minerada {
+  animation: video-minerada var(--veio-destaque) var(--veio-curva-saida);
+}
+
+@keyframes video-minerada {
+  0%,
+  45% {
+    background: var(--veio-accent);
+    color: var(--veio-accent-ink);
+    box-shadow: var(--veio-brilho-da-linha);
+  }
+}
+
+.video__controles {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  background: linear-gradient(transparent, var(--veio-scrim));
+}
+
+.video__tocar {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--veio-text);
+  font-size: var(--veio-tam-card);
+  cursor: pointer;
+}
+
+.video__trilho {
+  flex: 1;
+  height: 4px;
+  border-radius: var(--veio-raio-pilula);
+  background: var(--veio-border-strong);
+}
+
+.video__avanco {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--veio-danger);
+  transition: width var(--veio-mov-porta);
+}
+
+.video__tempo {
+  font-family: var(--veio-fonte-mono);
+  font-size: var(--veio-tam-tecla);
+}
+
+.video__minerar {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  box-shadow: var(--veio-sombra-ilha);
+}
+
+.video__minerar svg {
+  width: 16px;
+  height: 16px;
+}
+
+.video__pilula {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.pilula {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px 8px 14px;
+  border: 1px solid var(--veio-border-strong);
+  border-radius: var(--veio-raio-pilula);
+  background: var(--veio-surface);
+  box-shadow: var(--veio-sombra-ilha);
+  font-weight: var(--veio-peso-rotulo);
+  white-space: nowrap;
+  animation: fala-entra var(--veio-mov-pulo) var(--veio-curva-mola);
+}
+
+.pilula__texto {
+  padding-right: 6px;
+}
+
+.pilula > svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+.pilula--ok > svg {
+  color: var(--veio-success);
+}
+
+.pilula--aviso > svg {
+  color: var(--veio-accent-text);
+}
+
+.pilula__anel {
+  animation: pilula-gira var(--veio-mov-ponto) linear infinite;
+}
+
+@keyframes pilula-gira {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.video__sobre:not(:empty) {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--veio-scrim);
+  backdrop-filter: blur(6px);
+  animation: fala-entra var(--veio-mov-pulo) var(--veio-curva-saida);
+}
+
+.video__tela:has(.video__sobre:not(:empty)) .video__legenda,
+.video__tela:has(.video__sobre:not(:empty)) .video__minerar {
+  visibility: hidden;
+}
+
+.video__titulo {
+  margin-top: 14px;
+  font-size: var(--veio-tam-modal);
+  font-weight: var(--veio-peso-titulo);
+}
+
+.video__canal {
+  color: var(--veio-muted);
+}
+
+.video__lado {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.video__vizinho {
+  display: grid;
+  grid-template-columns: 124px 1fr;
+  gap: 8px 10px;
+  align-content: start;
+}
+
+.video__miniatura {
+  grid-row: span 3;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--veio-raio-checkbox);
+  background: var(--veio-surface-2);
+}
+
+.video__risco {
+  height: 10px;
+  margin-top: 4px;
+  border-radius: var(--veio-raio-pilula);
+  background: var(--veio-surface-2);
+}
+
+.video__risco--curto {
+  width: 60%;
+  margin-top: 0;
+  background: var(--veio-surface);
+}
