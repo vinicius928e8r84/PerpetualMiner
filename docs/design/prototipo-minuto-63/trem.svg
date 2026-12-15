@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#152039"/><stop offset=".34" stop-color="#635878"/><stop offset=".61" stop-color="#ef8f71"/><stop offset=".78" stop-color="#ffd593"/><stop offset="1" stop-color="#332835"/></linearGradient>
+ <linearGradient id="metal" x2="0" y2="1"><stop stop-color="#ffdbaa"/><stop offset=".08" stop-color="#a56d62"/><stop offset=".4" stop-color="#412f43"/><stop offset="1" stop-color="#181728"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#fff5a9"/><stop offset="1" stop-color="#ff9354" stop-opacity="0"/></radialGradient>
+ <pattern id="stars" width="269" height="173" patternUnits="userSpaceOnUse"><path stroke="#ffffeb" opacity=".77" d="M17 37h1m123 4h2m90 32h1m-181 73h1m24-47h2m67 45h1m-106-92h1m157 44h1m-6-88h1"/></pattern>
+ <pattern id="windows" width="40" height="60" patternUnits="userSpaceOnUse"><rect x="3" y="7" width="33" height="22" rx="3" fill="#ffbf69"/><path fill="#fff0ad" d="M5 8h29v11H5z"/><path stroke="#825455" stroke-width="2" d="M21 7v22"/><path fill="#513440" d="M7 29q3-9 10-5l1 5"/></pattern>
+ <g id="car"><rect width="229" height="52" rx="6" fill="url(#metal)"/><path stroke="#da5d44" stroke-width="6" d="M1 38h226"/><path fill="url(#windows)" d="M2 5h196v26H2z"/><rect x="203" y="6" width="17" height="40" fill="#211e30"/><rect x="206" y="10" width="11" height="19" fill="#ffcd82"/></g>
+ <pattern id="bridge" width="155" height="134" patternUnits="userSpaceOnUse"><path fill="#131524" d="M0 0h155v134h-13Q145 21 78 21T13 134H0z"/></pattern>
+ <path id="pine" d="M0 0l-9 35 5-2-12 30 9-4-16 34 14-7-22 40 27-9v30h8v-30l27 9L9 86l14 7L7 59l9 4L4 33l5 2z"/>
+ <filter id="grain"><feTurbulence baseFrequency=".65" numOctaves="3" stitchTiles="stitch"/></filter>
+</defs>
+<path fill="url(#sky)" d="M0 0h960v540H0z"/><path fill="url(#stars)" d="M0 0h960v247H0z"/>
+<circle cx="679" cy="183" r="181" fill="url(#glow)" opacity=".54"/><circle cx="679" cy="183" r="58" fill="#fff1c8"/>
+<path fill="#fcb197" opacity=".42" d="M0 100l420 86-190-27 46 16L0 140zM960 149l-353 62 146-17-55 16 262-28zM340 228l230 21-141-5z"/>
+<path fill="#865569" d="M0 178l182 56 113-23 125 46 94-36 33 11 49-20 99 59 100-53 40 9 125-63v300H0z"/>
+<path fill="#493853" d="M0 130l109 57 43 2 86 55 60 3 165 61 74-23 55 8 200-53 168-91v298H0z"/>
+<path fill="#27233b" d="M0 210q210 40 313 141l262 48 198-76 187-87v304H0z"/>
+<g transform="translate(0 60) rotate(-4 480 270)">
+<path fill="url(#bridge)" d="M0 270h980v134H0z"/><path stroke="#101221" stroke-width="12" d="M0 269h980"/>
+<g transform="translate(-100 210)"><use href="#car"/><use href="#car" x="232"/><use href="#car" x="464"/><use href="#car" x="696"/><path fill="url(#metal)" d="M914 0q28 0 55 44l-9 8h-46z"/><path fill="#231c2e" d="M922 6l12 1 19 21h-24z"/><circle fill="#ffffbd" cx="961" cy="38" r="5"/><circle cx="961" cy="38" r="39" fill="url(#glow)"/></g>
+<path stroke="#161727" fill="none" stroke-width="2" d="M0 200h973M0 194Q60 190 135 155q160 74 329 0 156 74 329 0 90 44 185 40"/>
+<path stroke="#161727" fill="none" stroke-width="6" d="M135 268V142m-20 13h63m286 113V142m-20 13h63m286 113V142m-20 13h63"/>
+</g>
+<g fill="#111320"><use href="#pine" transform="translate(30 94) scale(2.8)"/><use href="#pine" transform="translate(116 236) scale(1.7)"/><use href="#pine" x="173" y="340"/><use href="#pine" transform="translate(921 180) scale(2.5)"/><use href="#pine" x="844" y="319"/><path d="M0 300q400 321 960 5v235H0z"/></g>
+<path filter="url(#grain)" opacity=".1" d="M0 0h960v540H0z"/>
+</svg>
