@@ -1,5 +1,5 @@
 /* PROTÓTIPO DESCARTÁVEL (#1051). A IA ligando o Anki: as etapas que andam sozinhas, as janelas do
-   Chrome, do Mac e do Anki (desenhos) e o quadro do que dá para automatizar. */
+   Chrome, do Mac e do Anki (desenhos) e o quadro do que dá para automatizar, que fica nas notas. */
 .etapas { display: grid; gap: 4px; width: 100%; max-width: 520px; margin: 0; padding: 0 0 0 30px; list-style: none; }
 .painel__ia .etapas { padding-left: 0; }
 .etapa {
@@ -83,24 +83,24 @@
 .sistema__lista li { padding: 4px 8px; border-radius: var(--veio-raio-checkbox); }
 .sistema__lista li[aria-selected] { background: var(--veio-accent-soft); font-weight: 700; }
 
-/* ── o quadro do protótipo ──────────────────────────────────────── */
-.proto-quadro {
-  max-width: 1112px; margin: 0 auto 12px; padding: 14px 16px;
-  border: 1px dashed var(--veio-border-strong);
-  border-radius: var(--veio-raio-card);
-  font-size: var(--veio-tam-apoio); line-height: 1.5;
-}
-.proto-quadro h2 { margin: 0 0 6px; font-size: var(--veio-tam-destaque); }
-.proto-quadro p { margin: 6px 0; color: var(--veio-muted); }
-.proto-quadro .quadro__resumo { color: var(--veio-text); font-size: var(--veio-tam-card); }
-.quadro__gestos { display: flex; flex-wrap: wrap; gap: 4px 22px; margin: 0; padding-left: 20px; font-weight: 600; }
+/* ── o quadro do protótipo, dentro das notas ────────────────────── */
+.proto-quadro { margin-top: 14px; padding-top: 4px; border-top: 1px dashed var(--veio-border-strong); }
+.proto-quadro .quadro__resumo { color: var(--veio-text); }
+.quadro__gestos { margin: 4px 0; padding-left: 20px; color: var(--veio-text); font-weight: 600; }
 .quadro__rola { margin: 10px 0; overflow-x: auto; }
-.proto-quadro table { width: 100%; min-width: 860px; border-collapse: collapse; }
+.proto-quadro table { width: 100%; min-width: 820px; border-collapse: collapse; }
 .proto-quadro :is(th, td) { padding: 8px 10px; border-top: 1px solid var(--veio-border); text-align: left; vertical-align: top; }
 .proto-quadro thead th { border-top: 0; color: var(--veio-muted); font-size: var(--veio-tam-legenda); white-space: nowrap; }
-.proto-quadro tbody th { width: 17%; }
-.proto-quadro td { color: var(--veio-muted); }
+.proto-quadro tbody th { width: 17%; color: var(--veio-text); }
 .proto-quadro .quadro__atual { background: var(--veio-accent-soft); color: var(--veio-text); }
 .quadro__quem { display: inline-block; padding: 1px 9px; border-radius: var(--veio-raio-pilula); background: var(--veio-success-soft); color: var(--veio-success); font-weight: 700; white-space: nowrap; }
 .quadro__linha--pessoa .quadro__quem { background: var(--veio-accent-soft); color: var(--veio-accent-text); }
 .quadro__linha--decisao .quadro__quem { background: var(--veio-danger-soft); color: var(--veio-danger); white-space: normal; }
+
+/* ── telas estreitas (o celular): a janela do sistema fica presa à tela, sempre à vista ── */
+@media (max-width: 860px) {
+  .etapas { padding-left: 0; }
+  .sistema { position: fixed; z-index: 15; align-items: flex-start; justify-content: center; padding: 12px; }
+  [data-variante="A"] .sistema:not(.sistema--meio) { align-items: flex-end; padding-bottom: 84px; }
+  .sistema--meio { align-items: center; }
+}

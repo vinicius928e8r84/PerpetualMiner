@@ -1,5 +1,5 @@
-// PROTÓTIPO DESCARTÁVEL (#1051). A IA ligando o Anki sozinha: a conversa, as janelas do sistema (desenhos)
-// e o quadro do que dá para automatizar no Mac e no Windows.
+// PROTÓTIPO DESCARTÁVEL (#1051). A IA ligando o Anki sozinha: a conversa (variantes B e C), as peças que o palco
+// da variante A reaproveita, as janelas do sistema (desenhos) e o quadro do que dá para automatizar.
 (function (raiz) {
   'use strict';
 
@@ -41,12 +41,12 @@
     </li>`;
   }
 
-  function oQueFacoSozinha() {
-    if (!chegouEm('instalando')) return '';
+  function listaDasEtapas() {
     const etapas = [...etapasComHora('instalando'), ...etapasComHora('ligando')];
-    return `${daIA(FALAS.instalando)}
-      <ol class="etapas" aria-label="O que o PerpetualMiner está fazendo sozinho">${etapas.map(linhaDaEtapa).join('')}</ol>`;
+    return `<ol class="etapas" aria-label="O que o PerpetualMiner faz sozinho">${etapas.map(linhaDaEtapa).join('')}</ol>`;
   }
+
+  const oQueFacoSozinha = () => (chegouEm('instalando') ? daIA(FALAS.instalando) + listaDasEtapas() : '');
 
   // ── a conversa ───────────────────────────────────────────────────
   const FALA_DO_GESTO = {
@@ -57,7 +57,8 @@
     idioma: () => FALAS.idioma,
     confirma: () => FALAS.idioma,
   };
-  const falaDoGesto = () => (FALA_DO_GESTO[estado.fase] ? daIA(FALA_DO_GESTO[estado.fase]()) : '');
+  const textoDoGesto = () => (FALA_DO_GESTO[estado.fase] || (() => ''))();
+  const falaDoGesto = () => (FALA_DO_GESTO[estado.fase] ? daIA(textoDoGesto()) : '');
 
   const BOTAO_DE_LIGAR = '<div class="acoes"><button type="button" class="veio-botao veio-botao--primario botao-grande" data-ligar-o-anki>Ligar o Anki</button></div>';
   const apresentacao = () => daIA(FALAS.abertura[estado.anki]) + daIA(FALAS.papel);
@@ -128,7 +129,7 @@
 
   function quadro() {
     const gestos = gestosDesteCaminho();
-    return `<h2>O que o PerpetualMiner faz sozinho e o mínimo que sobra para a pessoa</h2>
+    return `<h3>O que o PerpetualMiner faz sozinho e o mínimo que sobra para a pessoa</h3>
       <p class="quadro__resumo"><b>${SISTEMAS[estado.so].nome}, ${TEM_ANKI[estado.temAnki]}: sobram ${gestos.length} gestos para a pessoa.</b></p>
       <ol class="quadro__gestos">${gestos.map((gesto) => `<li>${gesto}</li>`).join('')}</ol>
       <p>Tudo o mais é sozinho. ${ANTES_ERA}</p>
@@ -139,5 +140,7 @@
       <p>${O_QUE_FALTA_EXISTIR}</p>`;
   }
 
-  PM.TelaDoAnki = { fioDoAnki, conviteDoAnki, janelaDoSistema, quadro, proximaFase, duracaoDaFase };
+  PM.TelaDoAnki = {
+    fioDoAnki, conviteDoAnki, janelaDoSistema, quadro, proximaFase, duracaoDaFase, listaDasEtapas, textoDoGesto, BOTAO_DE_LIGAR,
+  };
 })(globalThis);

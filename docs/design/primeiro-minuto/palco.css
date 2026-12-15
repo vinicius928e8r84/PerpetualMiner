@@ -1,0 +1,82 @@
+/* PROTÓTIPO DESCARTÁVEL (#1051). Variante A: o palco. Uma coluna só, no meio da aba que abre ao instalar:
+   a trilha da frase até o Anki, a fala da vez, o objeto e, quando há o que decidir, o pedido. */
+.palco {
+  display: flex; flex-direction: column; align-items: center; gap: 16px;
+  height: 100%;
+  padding: 20px 20px 28px;
+  overflow-y: auto;
+}
+.palco > * { flex: none; width: 100%; max-width: 600px; }
+.palco__topo { display: flex; align-items: center; gap: 10px; font-size: var(--veio-tam-destaque); }
+.palco__topo .veio-marca { width: 30px; height: 30px; }
+
+/* ── a trilha: Frase do vídeo, Cartão, Anki ─────────────────────── */
+.trilha { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0; padding: 0; list-style: none; }
+.trilha__parada { display: flex; align-items: center; gap: 8px; color: var(--veio-muted); font-weight: 700; }
+.trilha__parada + .trilha__parada::before { content: ""; width: 36px; height: 2px; border-radius: var(--veio-raio-linha); background: var(--veio-border-strong); }
+.trilha__parada i {
+  flex: none;
+  width: 26px; height: 26px;
+  border: 1px solid var(--veio-border-strong);
+  border-radius: var(--veio-raio-pilula);
+  font-family: var(--veio-fonte-mono); font-style: normal; font-size: var(--veio-tam-legenda); line-height: 24px; text-align: center;
+}
+.trilha__parada--agora { color: var(--veio-text); }
+.trilha__parada--agora i { border-color: var(--veio-accent); background: var(--veio-accent); color: var(--veio-accent-ink); }
+.trilha__parada--feita i { border-color: transparent; background: var(--veio-success-soft); color: var(--veio-success); }
+.trilha__parada--feita + .trilha__parada::before { background: var(--veio-success); }
+
+/* ── a fala da vez ──────────────────────────────────────────────── */
+.palco__fala { display: grid; gap: 6px; justify-items: start; }
+.palco__fala:empty { display: none; }
+.palco__linha { display: flex; align-items: flex-start; gap: 10px; margin: 0; font-size: var(--veio-tam-destaque); font-weight: 600; line-height: 1.45; }
+.palco__linha .veio-marca { margin-top: 1px; }
+.palco__linha > span { min-width: 0; }
+
+/* ── o objeto: a abertura, o Cartão, a lista do Anki ou o resumo ── */
+.palco__objeto { display: grid; gap: 12px; }
+.palco .cartao { max-width: 600px; margin: 0; }
+.palco__abertura { display: grid; gap: 16px; justify-items: start; padding-top: 28px; }
+.palco__abertura h1 { margin: 0; font-size: var(--veio-tam-display); font-weight: var(--veio-peso-display); letter-spacing: var(--veio-tracking-display); line-height: 1.15; }
+.palco__abertura p { margin: 0; color: var(--veio-muted); font-size: var(--veio-tam-destaque); line-height: 1.6; }
+.palco__abertura .aceite { padding-left: 0; }
+
+.palco__comigo { display: grid; gap: 8px; }
+.palco :is(.palco__comigo, .palco__resumo) h2 {
+  margin: 0;
+  color: var(--veio-muted);
+  font-family: var(--veio-fonte-mono); font-size: var(--veio-tam-legenda); font-weight: 700;
+  letter-spacing: .08em; text-transform: uppercase;
+}
+.palco .etapas { max-width: none; padding-left: 0; }
+
+.palco__resumo { display: grid; gap: 10px; justify-items: start; padding: 16px; border: 1px solid var(--veio-border); border-radius: var(--veio-raio-card); background: var(--veio-surface); }
+.palco__resumo ul { display: grid; gap: 8px; width: 100%; margin: 0; padding: 0; list-style: none; }
+.palco__resumo li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; padding-bottom: 8px; border-bottom: 1px solid var(--veio-border); font-size: var(--veio-tam-card); }
+.palco__resumo li span { color: var(--veio-muted); font-size: var(--veio-tam-apoio); }
+.palco__resto { margin: 0; color: var(--veio-muted); line-height: 1.55; }
+
+/* ── o pedido: a única coisa a decidir agora ────────────────────── */
+.palco__pedido {
+  display: grid; gap: 10px; justify-items: start;
+  padding: 14px 16px;
+  border: 1px solid var(--veio-border-strong);
+  border-radius: var(--veio-raio-card);
+  background: var(--veio-surface);
+  animation: aparecer var(--veio-mov-porta) var(--veio-curva-saida) both;
+}
+.palco__pedido p { margin: 0; font-size: var(--veio-tam-card); line-height: 1.5; }
+.palco__pedido .palco__papel { color: var(--veio-muted); }
+.palco__pedido .acoes { padding-left: 0; }
+.palco__pedido .pedidos { margin-top: 0; }
+
+/* ── telas estreitas (o celular) ────────────────────────────────── */
+@media (max-width: 860px) {
+  .palco { height: auto; gap: 14px; padding: 14px 12px 20px; overflow: visible; }
+  .trilha { gap: 4px 6px; }
+  .trilha__parada { gap: 6px; font-size: var(--veio-tam-apoio); }
+  .trilha__parada + .trilha__parada::before { width: 12px; }
+  .trilha__parada i { width: 22px; height: 22px; line-height: 20px; }
+  .palco__abertura { padding-top: 12px; }
+  .palco__abertura h1 { font-size: var(--veio-tam-hero); }
+}

@@ -1,13 +1,14 @@
-// PROTÓTIPO DESCARTÁVEL (#1051). Andar pelas telas e trocar as opções das 3 perguntas.
+// PROTÓTIPO DESCARTÁVEL (#1051). Andar pelas telas, trocar de variante e fazer o Cartão funcionar.
 // Nada aqui chama IA, rede ou chrome.*: o que aparece vem de simulado.js.
 (function (raiz) {
   'use strict';
 
   const PM = raiz.PrimeiroMinuto;
-  const { CARTAO, MONTAGEM, ANDAMENTO, PASSOS, OPCOES, CONSERTO_DO_CONFLITO, REVISAO, NOTA_QUE_TRAZ_DE_VOLTA } = PM.Simulado;
+  const { CARTAO, MONTAGEM, ANDAMENTO, PASSOS, VARIANTES, REVISAO, NOTA_QUE_TRAZ_DE_VOLTA } = PM.Simulado;
   const { estado, segundos } = PM.Pecas;
   const { TELAS } = PM.Telas;
   const { proximaFase, duracaoDaFase } = PM.TelaDoAnki;
+  const { Moldura } = PM;
 
   const palco = document.getElementById('palco');
   const PASSO_DO_ANKI = 'anki';
@@ -19,30 +20,54 @@
     relogios.push(setTimeout(fazer, segundos(s) * 1000));
   }
 
-  function rolarOFio(comportamento) {
+  // ── manter à vista o que acabou de mudar (no celular a página rola; na janela larga, a conversa) ──
+  function trazerParaAVista() {
+    const alvo = palco.querySelector('[data-foco]') || palco.querySelector('[data-fio] > :last-child');
+    if (alvo?.scrollIntoView) alvo.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+
+  function rolarOFio() {
     const fio = palco.querySelector('[data-fio]');
-    if (fio) fio.scrollTo({ top: fio.scrollHeight, behavior: comportamento });
+    if (fio) fio.scrollTop = fio.scrollHeight;
   }
 
-  function trazerOCartaoParaCima(linha) {
-    const fio = linha.closest('[data-fio]');
-    fio.scrollTo({ top: linha.offsetTop - fio.offsetTop, behavior: 'smooth' });
+  let telaDeAntes = '';
+  const temConversa = () => Boolean(palco.querySelector('[data-fio]'));
+
+  // Tela nova começa do alto; se ela é uma conversa, a última fala fica à vista (no celular ela pode estar lá embaixo).
+  function acompanhar() {
+    const tela = `${estado.variante}-${estado.passo}`;
+    const mudouDeTela = tela !== telaDeAntes;
+    telaDeAntes = tela;
+    if (mudouDeTela) raiz.scrollTo({ top: 0 });
+    rolarOFio();
+    if (!mudouDeTela || temConversa()) trazerParaAVista();
   }
 
-  function darPorPronto(linha) {
-    linha.querySelector('span').textContent = ANDAMENTO[estado.uau].fim;
-    linha.classList.add('andamento--pronto');
+  // ── a espera do Cartão: a linha que narra e o momento em que ele fica pronto ──
+  function darPorPronto() {
     estado.cartaoPronto = true;
-  }
-
-  function narrarAEspera() {
     const linha = palco.querySelector('[data-andamento]');
     if (!linha) return;
-    if (!estado.animar) return darPorPronto(linha);
-    const texto = linha.querySelector('span');
+    linha.querySelector('span').textContent = ANDAMENTO[estado.uau].fim;
+    linha.classList.add('andamento--pronto');
+  }
+
+  function narrar() {
+    const texto = palco.querySelector('[data-andamento] span');
+    if (!texto) return;
     ANDAMENTO[estado.uau].falas.forEach(([s, fala]) => depoisDe(s, () => { texto.textContent = fala; }));
-    depoisDe(MONTAGEM.pronto, () => darPorPronto(linha));
-    depoisDe(MONTAGEM.pronto + 0.4, () => trazerOCartaoParaCima(linha));
+  }
+
+  function esperarOCartao() {
+    if (estado.passo !== PASSO_DO_CARTAO) return;
+    if (!estado.animar) {
+      darPorPronto();
+      return;
+    }
+    narrar();
+    depoisDe(MONTAGEM.pronto, darPorPronto);
+    depoisDe(MONTAGEM.pronto + 0.5, trazerParaAVista);
   }
 
   // ── o Anki sendo ligado: as etapas que andam sozinhas ────────────
@@ -57,7 +82,18 @@
     if (espera) depoisDe(espera, avancarOAnki);
   }
 
-  const SEMPRE_NO_FIM = { anki: true };
+  // ── cada tela tem endereço: #a-cartao (variante e passo) ─────────
+  const endereco = () => `${estado.variante.toLowerCase()}-${estado.passo}`;
+  let enderecoRecusado = false;
+
+  function gravarOEndereco() {
+    if (enderecoRecusado) return;
+    try {
+      history.replaceState(null, '', `#${endereco()}`);
+    } catch {
+      enderecoRecusado = true;
+    }
+  }
 
   // ── andar pelas telas ────────────────────────────────────────────
   function mostrar({ animar = true } = {}) {
@@ -66,11 +102,12 @@
     estado.animar = animar;
     palco.innerHTML = TELAS[estado.passo]();
     palco.classList.toggle('sem-animar', !animar);
-    narrarAEspera();
+    palco.dataset.variante = estado.variante;
+    esperarOCartao();
     deixarOAnkiAndar();
-    if (!animar || SEMPRE_NO_FIM[estado.passo]) rolarOFio('instant');
-
-    history.replaceState(null, '', `#${[estado.anki, estado.lugar, estado.uau, estado.passo].join('.')}`);
+    acompanhar();
+    Moldura.atualizar();
+    gravarOEndereco();
   }
 
   const CARTAO_NOVO = { lado: 'frente', nota: null, erros: 0, resposta: null, cartaoPronto: false };
@@ -81,13 +118,33 @@
     mostrar();
   }
 
-  function recomecar() {
-    Object.assign(estado, { passo: 'ia' }, AO_ENTRAR.cartao, AO_ENTRAR.anki);
-    mostrar();
+  function irPeloMenu(passo) {
+    Moldura.fechar();
+    Object.assign(estado, AO_ENTRAR.cartao, AO_ENTRAR.anki);
+    ir(passo);
   }
+
+  const recomecar = () => irPeloMenu('ia');
 
   function ligarOAnki() {
     Object.assign(estado, { passo: PASSO_DO_ANKI, fase: 'permissao' });
+    mostrar();
+  }
+
+  // Mudar o que é simulado (a espera, o computador, ter ou não o Anki) recomeça a tela em que se está.
+  function ajustar(mudanca) {
+    Object.assign(estado, mudanca, AO_ENTRAR[estado.passo]);
+    mostrar();
+  }
+
+  // ── as variantes: A, B e C, na mesma tela, para comparar ─────────
+  function usarAVariante(id) {
+    Object.assign(estado, { variante: id }, VARIANTES[id], AO_ENTRAR.cartao, AO_ENTRAR.anki);
+  }
+
+  function trocarAVariante(delta) {
+    const ids = Object.keys(VARIANTES);
+    usarAVariante(ids[(ids.indexOf(estado.variante) + delta + ids.length) % ids.length]);
     mostrar();
   }
 
@@ -123,12 +180,6 @@
     mostrar({ animar: false });
   }
 
-  function trocarORitmo() {
-    estado.rapido = !estado.rapido;
-    Object.assign(estado, AO_ENTRAR[estado.passo]);
-    mostrar();
-  }
-
   function avisar(texto) {
     document.querySelector('.aviso-proto')?.remove();
     const aviso = document.createElement('div');
@@ -139,38 +190,32 @@
     setTimeout(() => aviso.remove(), 7000);
   }
 
-  // O Cartão já no Anki (pergunta 3) só existe com o Anki pronto (pergunta 1): uma escolha arrasta a outra.
-  const emConflito = () => estado.uau === 'noanki' && estado.anki === 'antes';
-
-  function desfazerOConflito(pergunta) {
-    if (!emConflito()) return '';
-    const { muda, aviso } = CONSERTO_DO_CONFLITO[pergunta];
-    Object.assign(estado, muda);
-    return aviso;
-  }
-
-  function escolher({ escolha, opcao }) {
-    estado[escolha] = opcao;
-    const aviso = desfazerOConflito(escolha);
-    Object.assign(estado, AO_ENTRAR[estado.passo]);
-    mostrar();
-    if (aviso) avisar(aviso);
-  }
-
+  // A voz é a do próprio navegador. Onde ele não deixa (a página emoldurada, por exemplo), fica o aviso.
   const O_QUE_SE_OUVE = { frase: CARTAO.frase.join(''), termo: CARTAO.termo };
 
-  function ouvir(oQue) {
-    if (!('speechSynthesis' in window)) return avisar('Aqui tocaria a voz do cartão.');
-    const fala = new SpeechSynthesisUtterance(O_QUE_SE_OUVE[oQue]);
+  function falar(texto) {
+    const fala = new raiz.SpeechSynthesisUtterance(texto);
     fala.lang = 'en-US';
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(fala);
+    raiz.speechSynthesis.cancel();
+    raiz.speechSynthesis.speak(fala);
+  }
+
+  function ouvir(oQue) {
+    try {
+      falar(O_QUE_SE_OUVE[oQue]);
+    } catch {
+      avisar('Aqui tocaria a voz do cartão.');
+    }
   }
 
   const ACOES = {
-    escolha: (d) => escolher(d),
+    delta: (d) => trocarAVariante(Number(d.delta)),
+    menu: () => Moldura.abrirOuFechar(),
     recomecar: () => recomecar(),
-    ritmo: () => trocarORitmo(),
+    passo: (d) => irPeloMenu(d.passo),
+    ritmo: (d) => ajustar({ rapido: d.ritmo === 'rapido' }),
+    so: (d) => ajustar({ so: d.so }),
+    temAnki: (d) => ajustar({ temAnki: d.temAnki }),
     ir: (d) => ir(d.ir),
     ouvir: (d) => ouvir(d.ouvir),
     virar: () => virar(),
@@ -190,60 +235,75 @@
     if (nome) ACOES[nome](alvo.dataset);
   });
 
+  // ── as teclas: Alt + S no vídeo, Espaço e 1 a 4 no Cartão, as setas trocam de variante ──
   const ehOAtalhoDeFabrica = (evento) => evento.altKey && evento.code === 'KeyS';
 
-  const TECLAS_DO_CARTAO = { ' ': { vale: esperaVirar, faz: virar } };
+  const TECLAS = {
+    ' ': { vale: esperaVirar, faz: virar },
+    ArrowRight: { vale: () => true, faz: () => trocarAVariante(1) },
+    ArrowLeft: { vale: () => true, faz: () => trocarAVariante(-1) },
+    Escape: { vale: () => true, faz: () => Moldura.fechar() },
+  };
   Object.keys(REVISAO).forEach((qual) => {
-    TECLAS_DO_CARTAO[REVISAO[qual].tecla] = { vale: esperaNota, faz: () => darNota(qual) };
+    TECLAS[REVISAO[qual].tecla] = { vale: esperaNota, faz: () => darNota(qual) };
   });
   const TECLA_SEM_EFEITO = { vale: () => false };
 
-  function teclaDoCartao(evento) {
-    const tecla = TECLAS_DO_CARTAO[evento.key] || TECLA_SEM_EFEITO;
+  function teclaDoPrototipo(evento) {
+    const tecla = TECLAS[evento.key] || TECLA_SEM_EFEITO;
     if (!tecla.vale()) return;
     evento.preventDefault();
     tecla.faz();
   }
 
   function atalhoNoVideo(evento) {
-    if (estado.passo !== PASSO_DO_VIDEO) return;
-    if (!ehOAtalhoDeFabrica(evento)) return;
+    if (estado.passo !== PASSO_DO_VIDEO) return false;
+    if (!ehOAtalhoDeFabrica(evento)) return false;
     evento.preventDefault();
     ir(PASSO_DO_CARTAO);
+    return true;
   }
 
   document.addEventListener('keydown', (evento) => {
-    atalhoNoVideo(evento);
-    teclaDoCartao(evento);
+    if (evento.target.closest('input, textarea, [contenteditable]')) return;
+    if (!atalhoNoVideo(evento)) teclaDoPrototipo(evento);
   });
 
-  // ── cada tela tem endereço: #antes.aba.monta.cartao ──────────────
-  const VALIDOS = { anki: Object.keys(OPCOES.anki), lugar: Object.keys(OPCOES.lugar), uau: Object.keys(OPCOES.uau), passo: Object.keys(PASSOS) };
+  // ── ler o endereço: #a-cartao, ?variant=B e os endereços da versão de 11/12 (#antes.aba.monta.cartao) ──
+  const opcoesDa = (id) => Object.values(VARIANTES[id]).join('.');
+
+  function pedidoAntigo(endereco) {
+    const partes = endereco.split('.');
+    const passo = partes.pop();
+    return { variante: Object.keys(VARIANTES).find((id) => opcoesDa(id) === partes.join('.')), passo };
+  }
+
+  function pedidoNovo(endereco) {
+    const [letra, passo] = endereco.split('-');
+    return { variante: letra.toUpperCase(), passo };
+  }
 
   function lerOEndereco() {
-    const [anki, lugar, uau, passo] = location.hash.slice(1).split('.');
-    const pedido = { anki, lugar, uau, passo };
-    const valido = Object.keys(VALIDOS).every((chave) => VALIDOS[chave].includes(pedido[chave]));
-    if (valido) Object.assign(estado, pedido);
-    desfazerOConflito('uau');
+    const escrito = location.hash.slice(1);
+    const { variante, passo } = escrito.includes('.') ? pedidoAntigo(escrito) : pedidoNovo(escrito);
+    if (!Object.hasOwn(VARIANTES, variante || '')) return false;
+    if (!Object.hasOwn(PASSOS, passo || '')) return false;
+    usarAVariante(variante);
+    estado.passo = passo;
+    return true;
   }
 
-  const variantes = { A: ['antes','aba','monta'], B: ['antes','painel','pronto'], C: ['depois','dois','noanki'] };
-  const id = new URLSearchParams(location.search).get('variant');
-  const atual = Object.hasOwn(variantes, id) ? id : 'A';
-  const [anki, lugar, uau] = variantes[atual];
-  Object.assign(estado, { anki, lugar, uau, passo: 'cartao', rapido: true });
-  if (location.hash.startsWith('#' + [anki,lugar,uau,''].join('.'))) lerOEndereco();
-  document.querySelector('output').textContent = atual;
-  function trocar(delta) {
-    const ids = Object.keys(variantes);
-    location.href = '?variant=' + ids[(ids.indexOf(atual) + delta + ids.length) % ids.length];
+  function lerAVarianteDoEndereco() {
+    const id = (new URLSearchParams(location.search).get('variant') || '').toUpperCase();
+    if (Object.hasOwn(VARIANTES, id)) usarAVariante(id);
   }
-  document.querySelectorAll('[data-delta]').forEach(b => b.onclick = () => trocar(Number(b.dataset.delta)));
-  document.addEventListener('keydown', e => {
-    if (e.target.closest('input,textarea,[contenteditable]')) return;
-    if (e.key === 'ArrowRight') trocar(1);
-    if (e.key === 'ArrowLeft') trocar(-1);
+
+  raiz.addEventListener('hashchange', () => {
+    if (location.hash.slice(1) === endereco()) return;
+    if (lerOEndereco()) mostrar();
   });
+
+  lerAVarianteDoEndereco();
+  lerOEndereco();
   mostrar();
 })(globalThis);

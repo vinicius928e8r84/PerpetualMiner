@@ -59,48 +59,58 @@
     antes: ['loja', 'ia', 'video', 'cartao', 'anki', 'depois'],
     depois: ['loja', 'ia', 'anki', 'video', 'cartao', 'depois'],
   };
-  // Relógio inventado, só para a ordem de grandeza. Ele fica no trilho do protótipo, nunca na tela da pessoa.
-  const PASSOS = {
-    loja: { rotulo: { antes: 'Instalar', depois: 'Instalar' }, relogio: { antes: '0:00', depois: 'antes do minuto' } },
-    ia: { rotulo: { antes: 'A IA começa', depois: 'A IA começa' }, relogio: { antes: '0:05', depois: 'antes do minuto' } },
-    video: { rotulo: { antes: 'O vídeo', depois: 'O vídeo' }, relogio: { antes: '0:15', depois: '0:10' } },
-    cartao: { rotulo: { antes: 'O primeiro Cartão', depois: 'O primeiro Cartão' }, relogio: { antes: '0:20 + a espera', depois: '0:15 + a espera' } },
-    anki: { rotulo: { antes: 'A IA liga o Anki', depois: 'A IA liga o Anki' }, relogio: { antes: 'fora do minuto', depois: 'antes do minuto' } },
-    depois: { rotulo: { antes: 'Depois', depois: 'Depois' }, relogio: { antes: 'fora do minuto', depois: 'fora do minuto' } },
+  const PASSOS = { loja: 'Loja', ia: 'Início', video: 'Vídeo', cartao: 'Cartão', anki: 'Anki', depois: 'Depois' };
+
+  // As três variantes: cada uma junta uma opção de cada pergunta em aberto, e cada opção aparece numa delas.
+  // Os nomes ficam neutros (A, B, C) para a barra não entregar a resposta antes do teste dos 3 segundos.
+  const VARIANTES = {
+    A: { anki: 'antes', lugar: 'aba', uau: 'monta' },
+    B: { anki: 'antes', lugar: 'painel', uau: 'pronto' },
+    C: { anki: 'depois', lugar: 'dois', uau: 'noanki' },
+  };
+  const PERGUNTAS = {
+    anki: 'O primeiro Cartão vem antes ou depois do Anki?',
+    lugar: 'Onde a IA fala?',
+    uau: 'Como o primeiro Cartão aparece?',
   };
 
   const OPCOES = {
     anki: {
-      antes: 'O Cartão é feito no nosso serviço e aparece no navegador. Sem o Anki só sai 1 Cartão, então a IA liga o Anki logo depois dele.',
-      depois: 'A IA liga o Anki antes de tudo. O minuto só começa a contar com o Anki e a Conexão com o Anki prontos.',
+      antes: 'Antes. O Cartão é feito no nosso serviço e aparece no navegador. Sem o Anki só sai 1 Cartão, então a IA liga o Anki logo depois dele.',
+      depois: 'Depois. A IA liga o Anki antes de tudo, e o minuto só começa a contar com o Anki e a Conexão com o Anki prontos.',
     },
     lugar: {
-      aba: 'A conversa é a página inteira da aba que abre ao instalar (onde hoje abre a Boas-vindas).',
-      painel: 'A conversa é uma coluna do Painel, ao lado das Frases.',
-      dois: 'A conversa começa na aba da instalação e continua no Painel: a diferença aparece no passo “Depois”.',
+      aba: 'Na aba que abre ao instalar (onde hoje abre a Boas-vindas). Aqui ela é um palco: uma fala por vez, sem histórico de conversa.',
+      painel: 'No Painel, numa coluna de conversa ao lado das Frases. A aba que abre ao instalar já é o Painel.',
+      dois: 'Nos dois: a conversa começa na aba da instalação e continua no Painel, depois do primeiro Cartão.',
     },
     uau: {
-      monta: 'Com o vídeo pausado, a frente do Cartão é montada à vista (a frase, o Termo marcado, a voz) e o verso fica pronto por trás, até a pessoa virar.',
-      pronto: 'Uma linha de espera, e o Cartão aparece inteiro de uma vez, pela frente.',
-      noanki: 'O Cartão aparece já dentro do Anki, no computador e no celular. Só existe com o Anki pronto: a pergunta 1 fica em “Depois do Anki”.',
+      monta: 'Montado à vista: com o vídeo pausado, a frente do Cartão é montada na frente da pessoa (a frase, o Termo marcado, a voz) e o verso fica pronto por trás, até ela virar.',
+      pronto: 'Pronto de uma vez: uma linha de espera, e o Cartão aparece inteiro, pela frente.',
+      noanki: 'Já no Anki: o Anki vem para a frente do navegador com o Cartão dentro, e a primeira revisão acontece lá. Só existe com o Anki ligado antes.',
     },
   };
 
-  const CONSERTO_DO_CONFLITO = {
-    uau: { muda: { anki: 'depois' }, aviso: 'O Cartão já no Anki só existe com o Anki pronto: a pergunta 1 passou para “Depois do Anki”.' },
-    anki: { muda: { uau: 'monta' }, aviso: 'Antes do Anki o Cartão não tem como aparecer no Anki: a pergunta 3 voltou para “Monta na frente”.' },
-  };
+  const JA_DECIDIDO = [
+    'A IA começa sozinha e conversa por botões: a pessoa não digita nada.',
+    'Ela supõe o Idioma (pela legenda), a tradução (pelo navegador) e o Baralho (criado ao mandar ao Anki).',
+    'O atalho de fábrica, Alt + S, aparece na tela.',
+    'Nenhuma pergunta antes do primeiro Cartão. O Nível começa em Intermediário e é a única pergunta de ajuste, depois do Cartão.',
+    'O aceite dos dados é 1 toque, junto do primeiro gesto.',
+    'A Boas-vindas de 9 passos saiu. Sem o Anki só sai 1 Cartão. O relógio do primeiro minuto nunca aparece para a pessoa.',
+  ];
+  const O_QUE_E_SIMULADO = 'Tudo aqui é simulado: a resposta da IA é um Cartão fixo, a frase é de teste, a espera é inventada (10 segundos; o menu encurta para 3), a foto e o vídeo são desenhos, e as janelas do Chrome, do Mac e do Anki também.';
 
   const NOTA_DO_LUGAR = {
     ia: {
-      aba: 'Pergunta 2: a IA fala na aba que abre ao instalar, e a página é só a conversa.',
+      aba: 'Pergunta 2: a IA fala na aba que abre ao instalar. A página é um palco, com uma fala por vez e a trilha da frase até o Anki sempre à vista.',
       painel: 'Pergunta 2: a IA fala numa coluna do Painel, e a pessoa já vê o resto do Painel em volta.',
-      dois: 'Pergunta 2: a IA fala na aba da instalação; a mesma conversa aparece no Painel no passo “Depois”.',
+      dois: 'Pergunta 2: a IA fala na aba da instalação, e a conversa continua no Painel depois do primeiro Cartão.',
     },
     cartao: {
       aba: 'Pergunta 2: ao apertar o atalho, o vídeo pausa e a aba da IA vem para a frente. É o preço de a IA não falar em cima do vídeo.',
       painel: 'Pergunta 2: ao apertar o atalho, o vídeo pausa e o Painel vem para a frente. É o preço de a IA não falar em cima do vídeo.',
-      dois: 'Pergunta 2: ao apertar o atalho, o vídeo pausa e a aba da IA vem para a frente. É o preço de a IA não falar em cima do vídeo.',
+      dois: 'Pergunta 2: ao apertar o atalho, o vídeo pausa e quem vem para a frente é o Anki, com um aviso do PerpetualMiner. A conversa só volta no Painel.',
     },
     depois: {
       aba: 'Pergunta 2: nesta opção a conversa mora só na aba da instalação. O Painel continua como é hoje, sem a IA.',
@@ -119,9 +129,9 @@
     },
   };
   const NOTA_DO_UAU = {
-    monta: 'Pergunta 3: o que se monta à vista é a frente. O verso fica pronto por trás (as etiquetas “No verso”), senão a pessoa veria a resposta antes de tentar. A espera é simulada (botão “Espera simulada”).',
+    monta: 'Pergunta 3: o que se monta à vista é a frente. O verso fica pronto por trás (as etiquetas “No verso”), senão a pessoa veria a resposta antes de tentar. A espera é simulada (o menu do protótipo encurta).',
     pronto: 'Pergunta 3: a pessoa espera olhando uma linha, e o Cartão chega inteiro, pela frente. A espera é simulada.',
-    noanki: 'Pergunta 3: o Anki é outro programa, e aqui ele é um desenho dentro da conversa: a revisão acontece no desenho do computador. No celular o Cartão só chega depois de o Anki sincronizar, o que este protótipo não conferiu.',
+    noanki: 'Pergunta 3: o Anki é outro programa, e aqui ele é um desenho que vem para a frente do navegador: a revisão acontece nesse desenho, e a conversa continua depois, no Painel. No celular o Cartão só chega depois de o Anki sincronizar, o que este protótipo não conferiu.',
   };
   const NOTAS_DA_REVISAO = [
     'Retorno do dono: o Cartão funciona de verdade. Tem frente, virar, verso e as quatro respostas do Anki, com os prazos de fábrica dele. “Errei” traz o cartão de volta na hora, como no Anki. Teclas: Espaço vira, 1 a 4 respondem.',
@@ -129,13 +139,13 @@
     'A pergunta do Nível (já decidida no #1050) vem depois da resposta e passou a falar da explicação, para não repetir as palavras dos botões do Anki. Não tirei o Nível da própria resposta: errar uma palavra nova não diz que a explicação está difícil.',
   ];
   const NOTAS_DO_ANKI_SOZINHO = [
-    'Retorno do dono: o PerpetualMiner liga o Anki sozinho, mesmo para quem não tem o Anki. O que sobra para a pessoa e o que foi conferido estão no quadro abaixo da tela, para Mac e Windows.',
+    'Retorno do dono: o PerpetualMiner liga o Anki sozinho, mesmo para quem não tem o Anki. O que sobra para a pessoa e o que foi conferido estão no quadro, mais abaixo nestas notas, para Mac e Windows.',
     'O arquivo “Ligar o Anki” ainda não existe: é a proposta deste protótipo (o ADR 0008 já previa um instalador). As janelas do sistema são desenhos.',
   ];
   const NOTAS = {
-    loja: () => ['Igual em todas as opções.'],
+    loja: () => ['Igual nas três variantes.'],
     ia: (e) => [NOTA_DO_ANKI.ia[e.anki], NOTA_DO_LUGAR.ia[e.lugar], 'Já decidido: a IA fala primeiro, e o aceite dos dados é 1 toque junto do primeiro gesto.'],
-    video: () => ['Igual em todas as opções. Já decidido: o atalho de fábrica aparece na tela. Clique no balão ou aperte Alt + S.'],
+    video: () => ['Igual nas três variantes. Já decidido: o atalho de fábrica aparece na tela. Toque no balão ou aperte Alt + S.'],
     cartao: (e) => [...NOTAS_DA_REVISAO, NOTA_DO_UAU[e.uau], NOTA_DO_LUGAR.cartao[e.lugar]],
     anki: (e) => [NOTA_DO_ANKI.anki[e.anki], ...NOTAS_DO_ANKI_SOZINHO],
     depois: (e) => [NOTA_DO_LUGAR.depois[e.lugar], 'Já decidido: a Boas-vindas de 9 passos saiu; a Conta só é pedida ao querer sync, e as telas continuam em Configurações.'],
@@ -144,7 +154,7 @@
   raiz.PrimeiroMinuto = {
     Simulado: {
       CARTAO, NIVEL_DA_RESPOSTA, ROTULO_DA_RESPOSTA, REACAO_AO_NIVEL, REVISAO, NOTA_QUE_TRAZ_DE_VOLTA, ONDE_A_RESPOSTA_FICA,
-      MONTAGEM, RITMO_RAPIDO, ANDAMENTO, CAMINHO, PASSOS, OPCOES, CONSERTO_DO_CONFLITO, NOTAS,
+      MONTAGEM, RITMO_RAPIDO, ANDAMENTO, CAMINHO, PASSOS, VARIANTES, PERGUNTAS, OPCOES, JA_DECIDIDO, O_QUE_E_SIMULADO, NOTAS,
     },
   };
 })(globalThis);

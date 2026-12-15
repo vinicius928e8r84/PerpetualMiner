@@ -11,19 +11,29 @@
 <link rel="stylesheet" href="telas.css">
 <link rel="stylesheet" href="tela-cartao.css">
 <link rel="stylesheet" href="tela-anki.css">
+<link rel="stylesheet" href="palco.css">
+<link rel="stylesheet" href="cena-anki.css">
 </head>
 <body>
 <main id="palco" class="proto-palco"></main>
-<nav aria-label="Variantes do protótipo" style="position:fixed;bottom:12px;left:50%;transform:translateX(-50%);background:#262a31;padding:6px;border-radius:20px;display:flex;align-items:center;gap:8px;z-index:10">
-<button class="veio-botao veio-botao--compacto" data-delta="-1" aria-label="Anterior">←</button><output>A</output><button class="veio-botao veio-botao--compacto" data-delta="1" aria-label="Próxima">→</button>
-<button class="veio-botao veio-botao--compacto" data-recomecar>Do início</button></nav>
+<div id="proto-menu" class="proto-menu" hidden></div>
+<nav class="proto-barra" aria-label="Variantes do protótipo">
+<button type="button" data-delta="-1" aria-label="Variante anterior">←</button>
+<output id="proto-variante" aria-live="polite">Variante A</output>
+<button type="button" data-delta="1" aria-label="Próxima variante">→</button>
+<button type="button" data-recomecar aria-label="Do início" title="Do início">↺</button>
+<button type="button" data-menu aria-expanded="false" aria-controls="proto-menu">Menu</button>
+</nav>
 <script src="simulado.js"></script>
 <script src="simulado-anki.js"></script>
 <script src="desenhos.js"></script>
 <script src="pecas.js"></script>
 <script src="tela-cartao.js"></script>
 <script src="tela-anki.js"></script>
+<script src="palco.js"></script>
+<script src="cena-anki.js"></script>
 <script src="telas.js"></script>
+<script src="moldura.js"></script>
 <script src="prototipo.js"></script>
 </body>
 </html>

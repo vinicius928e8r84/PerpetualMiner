@@ -1,14 +1,15 @@
-// PROTÓTIPO DESCARTÁVEL (#1051). O estado do protótipo e as peças da conversa que as telas repartem.
+// PROTÓTIPO DESCARTÁVEL (#1051). O estado do protótipo e as peças que as três variantes repartem.
 (function (raiz) {
   'use strict';
 
   const PM = raiz.PrimeiroMinuto;
-  const { RITMO_RAPIDO, CAMINHO } = PM.Simulado;
+  const { RITMO_RAPIDO, CAMINHO, NIVEL_DA_RESPOSTA } = PM.Simulado;
 
   const SISTEMA_DESTE_NAVEGADOR = /Win/i.test(raiz.navigator?.platform || '') ? 'windows' : 'mac';
 
+  // `variante` escolhe o desenho da tela; `anki`, `lugar` e `uau` são as opções que ela junta (ver VARIANTES).
   const estado = {
-    anki: 'antes', lugar: 'aba', uau: 'monta', passo: 'loja', rapido: false, animar: true,
+    variante: 'A', anki: 'antes', lugar: 'aba', uau: 'monta', passo: 'ia', rapido: false, animar: true,
     lado: 'frente', nota: null, erros: 0, cartaoPronto: false, virando: false, resposta: null,
     so: SISTEMA_DESTE_NAVEGADOR, temAnki: 'nao', fase: 'convite',
   };
@@ -32,5 +33,18 @@
   const suposicoes = (lista) => `<span class="suposicoes">${lista.map(suposicao).join('')}</span>`;
   const doPrototipo = (html) => `<span class="do-prototipo">${html}</span>`;
 
-  PM.Pecas = { estado, MARCA, ATALHO, jaPassouPor, oAnkiEstaLigado, lugarDeAgora, segundos, quando, daIA, daPessoa, botaoDeSeguir, suposicoes, doPrototipo };
+  // O que a IA supôs sem perguntar, para a pessoa conferir no fim.
+  const oQueSupus = () => [
+    ['Idioma do cartão: inglês', 'pela legenda'],
+    ['Tradução: português', 'pelo seu navegador'],
+    ['Baralho: Inglês', 'criado ao mandar ao Anki'],
+    [`Atalho: ${ATALHO}`, 'o de fábrica'],
+    [`Nível: ${NIVEL_DA_RESPOSTA[estado.resposta || 'bom']}`, estado.resposta ? 'pela sua resposta' : 'para começar'],
+  ];
+  const MUDAR_EM_CONFIGURACOES = '<button type="button" class="veio-botao veio-botao--link" data-fora="Fora deste protótipo: aqui abre Configurações.">Mudar em Configurações</button>';
+
+  PM.Pecas = {
+    estado, MARCA, ATALHO, jaPassouPor, oAnkiEstaLigado, lugarDeAgora, segundos, quando,
+    daIA, daPessoa, botaoDeSeguir, suposicoes, doPrototipo, oQueSupus, MUDAR_EM_CONFIGURACOES,
+  };
 })(globalThis);
