@@ -10,6 +10,7 @@ const { compararVersoes, ultimaEnviada, PREFIXO_DA_TAG } = require('./loja-decis
 const { ARQUIVO_DAS_REGRAS, impressaoDoTexto } = require('./regras-do-firestore.js');
 const { TITULO_DA_ISSUE, ROTULO_DA_ISSUE, emDia, pendente, desconhecido, avaliarTodos, textoDoResumo, corpoDaIssue, resumirExecucoes } = require('./publicacao-decisao.js');
 const { enderecoDoWorker } = require('./publicar-o-relato.js');
+const { camposQueDiferemNaPagina, ARQUIVO_DOS_CAMPOS, ARQUIVO_DA_DESCRICAO } = require('./ankiweb-pagina.js');
 
 const RAIZ = path.resolve(__dirname, '..', '..');
 const NOMES = { ankiweb: 'Conexão com o Anki no AnkiWeb', relato: 'Servidor de relatos', loja: 'Extensão na Chrome Web Store', landing: 'Landing perpetualminer.com', firestore: 'Regras do Firestore' };
@@ -55,6 +56,21 @@ function aPartirDeQuando(ambiente, publicada) {
   return menor(adiante.map(commit => commit.quando));
 }
 
+async function coletarTextoDoAnkiWeb(ambiente, versao) {
+  const nome = NOMES.ankiweb;
+  let diferentes;
+  try {
+    diferentes = await ambiente.camposDiferentesNoAnkiWeb();
+  } catch (erro) {
+    return desconhecido(nome, `não li o texto da página pública do AnkiWeb: ${erro.message}`, 'confira a conexão com o AnkiWeb e rode este check de novo');
+  }
+  if (!diferentes.length) return emDia(nome, `a main e o AnkiWeb estão na versão ${versao}, com o mesmo texto de página (${ARQUIVO_DA_DESCRICAO}, ${ARQUIVO_DOS_CAMPOS})`);
+  const mudou = ambiente.git('log', '-1', '--first-parent', '-m', '--format=%ct', '--', ARQUIVO_DA_DESCRICAO, ARQUIVO_DOS_CAMPOS);
+  const aFazer = 'rode o workflow "Publicar no AnkiWeb" (gh workflow run publicar-no-ankiweb.yml --ref main): com a mesma versão e o texto diferente ele reenvia o arquivo e escreve o texto do repositório na página';
+  if (!mudou) return desconhecido(nome, `o texto da página difere do repositório (${diferentes.join(', ')}), e não achei na história da main quando ele mudou`, aFazer);
+  return pendente(nome, `a página pública do AnkiWeb tem texto diferente do repositório: ${diferentes.join(', ')}`, emMilissegundos(mudou), aFazer);
+}
+
 async function coletarAnkiWeb(ambiente) {
   const nome = NOMES.ankiweb;
   const naMain = LINHA_DA_VERSAO.exec(ambiente.git('show', 'HEAD:complemento/configuracao.py'))[1];
@@ -64,7 +80,7 @@ async function coletarAnkiWeb(ambiente) {
   } catch (erro) {
     return desconhecido(nome, `não li a versão que o AnkiWeb serve: ${erro.message}`, 'confira a conexão com o AnkiWeb e rode este check de novo');
   }
-  if (compararVersoes(publicada, naMain) >= 0) return emDia(nome, `a main e o AnkiWeb estão na versão ${publicada}`);
+  if (compararVersoes(publicada, naMain) >= 0) return coletarTextoDoAnkiWeb(ambiente, publicada);
   let desde;
   try {
     desde = aPartirDeQuando(ambiente, publicada);
@@ -238,6 +254,7 @@ if (require.main === module) {
     git,
     gitOk: (...args) => spawnSync('git', ['-C', RAIZ, ...args]).status === 0,
     versaoNoAnkiWeb: async () => lerPelaPython([]),
+    camposDiferentesNoAnkiWeb: () => camposQueDiferemNaPagina({ lerArquivo: caminho => git('show', `HEAD:${caminho}`) }),
     versaoDoRelato: () => versaoDoRelato(endereco),
     enderecoDoRelato: endereco,
     versaoDaLanding: () => versaoDaLanding(ENDERECO_DA_LANDING),

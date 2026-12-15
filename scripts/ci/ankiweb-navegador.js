@@ -2,6 +2,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { camposDoRepositorio } = require('./ankiweb-pagina.js');
 
 const ANKIWEB = 'https://ankiweb.net';
 const CODIGO_DO_COMPLEMENTO = '1108882947';
@@ -13,12 +14,14 @@ const PAGINA_DOS_COMPLEMENTOS = `${ANKIWEB}/shared/addons/`;
 const ESPERA_EM_MS = 45000;
 const RAIZ = path.resolve(__dirname, '..', '..');
 
+const lerDoRepositorio = caminho => fs.readFileSync(path.join(RAIZ, caminho), 'utf8');
+
 const CAMPOS_DA_PAGINA = [
-  { nome: 'título', rotulo: /^title/i, valor: 'PerpetualMiner · Cartões de frases com IA' },
-  { nome: 'descrição', rotulo: /^description/i, valor: () => fs.readFileSync(path.join(RAIZ, 'docs', 'ankiweb', 'pagina.html'), 'utf8') },
-  { nome: 'página de suporte', rotulo: /support/i, valor: 'https://github.com/vinicius928e8r84/PerpetualMiner/issues' },
-  { nome: 'tags', rotulo: /^tags/i, valor: 'english russian mining' },
-  { nome: 'licença', rotulo: /^licen[cs]e/i, valor: 'AGPL-3.0' },
+  { nome: 'título', rotulo: /^title/i, valor: () => camposDoRepositorio(lerDoRepositorio).titulo },
+  { nome: 'descrição', rotulo: /^description/i, obrigatorio: true, localizar: pagina => pagina.getByLabel(/^description/i).or(pagina.locator('form textarea')), valor: () => camposDoRepositorio(lerDoRepositorio).descricao },
+  { nome: 'página de suporte', rotulo: /support/i, valor: () => camposDoRepositorio(lerDoRepositorio).suporte },
+  { nome: 'tags', rotulo: /^tags/i, valor: () => camposDoRepositorio(lerDoRepositorio).tags },
+  { nome: 'licença', rotulo: /^licen[cs]e/i, valor: () => camposDoRepositorio(lerDoRepositorio).licenca },
 ];
 
 function esconder(texto, segredos) {
@@ -48,20 +51,18 @@ async function abrirOEnvio(pagina) {
   return arquivo;
 }
 
-async function conferirOsCampos(pagina) {
-  const mantidos = [];
+async function escreverOsCampos(pagina) {
   const preenchidos = [];
   for (const campo of CAMPOS_DA_PAGINA) {
-    const achado = pagina.getByLabel(campo.rotulo).first();
-    if (!(await achado.count())) continue;
-    if ((await achado.inputValue()).trim()) {
-      mantidos.push(campo.nome);
+    const achado = (campo.localizar ? campo.localizar(pagina) : pagina.getByLabel(campo.rotulo)).first();
+    if (!(await achado.count())) {
+      if (campo.obrigatorio) throw new Error(`o formulário de envio não tem o campo ${campo.nome} (o formulário de ${PAGINA_DOS_COMPLEMENTOS} mudou?); nada foi enviado`);
       continue;
     }
-    await achado.fill(typeof campo.valor === 'function' ? campo.valor() : campo.valor);
+    await achado.fill(campo.valor());
     preenchidos.push(campo.nome);
   }
-  return { mantidos, preenchidos };
+  return { preenchidos };
 }
 
 async function guardarATela(pagina, destino) {
@@ -123,8 +124,8 @@ async function enviarAoAnkiWeb({ arquivo, ensaio, usuario, senha, destinoDaTela,
     await entrar(pagina, { usuario, senha });
     const campoDoArquivo = await abrirOEnvio(pagina);
     await campoDoArquivo.setInputFiles(arquivo);
-    const campos = await conferirOsCampos(pagina);
-    avisar(`campos que a página já tinha: ${campos.mantidos.join(', ') || 'nenhum'}; preenchidos por nós: ${campos.preenchidos.join(', ') || 'nenhum'}`);
+    const campos = await escreverOsCampos(pagina);
+    avisar(`campos escritos com o texto do repositório: ${campos.preenchidos.join(', ') || 'nenhum'}`);
     await guardarATela(pagina, destinoDaTela);
     if (ensaio) return { enviado: false, campos };
     await enviar(pagina, telaDepoisDoSave(destinoDaTela), avisar);
