@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protótipo #1045: benchmark do texto do Cartão</title>
+<link rel="stylesheet" href="pagina.css">
+<body>
+<div id="aviso" class="aviso" hidden></div>
+<main>
+  <nav id="abas">
+    <button data-aba="julgar" class="ativa">Julgar às cegas</button>
+    <button data-aba="custo">Custo e validação</button>
+    <button data-aba="cartoes">Todos os Cartões</button>
+  </nav>
+  <p class="desvio">Só o Nível iniciante: é um desvio da régua da #1041, que pede os três Níveis misturados. O conjunto fixo da #1036 não tem Nível por Frase. O juiz forte (x-ai/grok-4.7) é escolha provisória; o dono pode trocar.</p>
+  <section id="julgar"></section>
+  <section id="custo" hidden></section>
+  <section id="cartoes" hidden></section>
+</main>
+<script src="dados.js"></script>
+<script src="pagina-base.js"></script>
+<script src="pagina-julgar.js"></script>
+<script src="pagina-custo.js"></script>
+<script src="pagina-cartoes.js"></script>
+</body>
+</html>
