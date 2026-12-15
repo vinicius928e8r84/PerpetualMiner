@@ -12,6 +12,7 @@ from complemento.motor import openai_http
 from complemento.motor_do_cartao import MotorDoCartao
 
 from etapas import classificar
+from geradas import guardar_a_gerada
 from precos import Precos
 
 DETALHES_DA_IMAGEM_GERADA = {"qualidade": "quality", "tamanho": "size", "formato": "output_format", "fundo": "background"}
@@ -37,7 +38,8 @@ class Medidor:
         self.parou = False
         self.bloqueadas = 0
         self._tranca = threading.Lock()
-        self._textos_da_frase = {}
+        self._contagem_da_frase = {}
+        self.pasta_das_geradas = os.path.join(saida, "geradas")
         os.makedirs(saida, exist_ok=True)
         self._arquivos = {nome: open(os.path.join(saida, nome + ".jsonl"), "a", encoding="utf-8") for nome in ("chamadas", "rede", "etapas")}
 
@@ -78,11 +80,18 @@ class Medidor:
         self.livro.anotar(self.modo, total)
         return round(total, 6)
 
-    def tentativa_do_texto(self):
+    def contar(self, etapa):
         with self._tranca:
-            chave = self._id()
-            self._textos_da_frase[chave] = self._textos_da_frase.get(chave, 0) + 1
-            return self._textos_da_frase[chave]
+            chave = (etapa, self._id())
+            self._contagem_da_frase[chave] = self._contagem_da_frase.get(chave, 0) + 1
+            return self._contagem_da_frase[chave]
+
+    def tentativa_do_texto(self):
+        return self.contar("texto")
+
+    def _guardar_a_gerada(self, dados):
+        nome = "%s-%s-%d" % (self.modo, self._id(), self.contar("imagem_gerada"))
+        return guardar_a_gerada(self.pasta_das_geradas, nome, dados)
 
     def _preco(self, etapa, modelo, dados):
         uso = dados.get("usage") or {}
@@ -100,12 +109,14 @@ class Medidor:
         comeco = time.monotonic()
         try:
             dados = original(pedido)
-        except openai_http.ErroDaOpenAI as erro:
-            self.gravar("chamadas", dict(registro, segundos=_segundos_desde(comeco), erro=erro.codigo, status=erro.status, usd=0.0))
+        except Exception as erro:
+            self.gravar("chamadas", dict(registro, segundos=_segundos_desde(comeco), usd=0.0, **_o_erro(erro)))
             raise
         segundos = _segundos_desde(comeco)
         (usd, tokens, medido), uso = self._preco(etapa, registro["modelo"], dados)
         registro.update(_detalhes_da_resposta(etapa, dados), segundos=segundos, tokens=tokens, usage=uso, usd=round(usd, 6), medido=medido)
+        if etapa == "imagem_gerada":
+            registro["arquivo"] = self._guardar_a_gerada(dados)
         self.gravar("chamadas", dict(registro, gasto_total_usd=self.anotar_o_gasto(usd)))
         return dados
 
@@ -179,6 +190,10 @@ class Medidor:
             (AudioDoCartao, "vozes", self.etapa("voz", AudioDoCartao.vozes)),
             (urllib.request, "urlopen", self.rede(urllib.request.urlopen)),
         )
+
+
+def _o_erro(erro):
+    return {"erro": getattr(erro, "codigo", type(erro).__name__), "status": getattr(erro, "status", None), "detalhe": str(erro)[:200]}
 
 
 def _pedido_de_rede(pedido):

@@ -36,7 +36,7 @@ def _etapa_do_chat(mensagens):
 def classificar(url, corpo):
     caminho = _caminho(url)
     if caminho.endswith("images/generations"):
-        return "imagem_gerada", {"tamanho_pedido": corpo.get("size"), "qualidade_pedida": corpo.get("quality")}
+        return "imagem_gerada", {"tamanho_pedido": corpo.get("size"), "qualidade_pedida": corpo.get("quality"), "prompt": corpo.get("prompt")}
     if caminho.endswith("chat/completions"):
         return _etapa_do_chat(corpo["messages"])
     return "outra", {"caminho": "/" + caminho}
