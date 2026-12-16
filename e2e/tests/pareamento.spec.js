@@ -60,15 +60,21 @@ test('na Boas-vindas, o passo 5 sem pareamento diz para conectar este navegador;
   await estadoFinal(extensao, { pm_chave_openai: { ultimos4: 'AbCd' } });
 });
 
-test('na Boas-vindas, o passo 4 pede o pareamento dentro dele e só fica feito depois de conectar', async ({ page, extensao, fakes, conexaoDoTeste }) => {
+test('na Boas-vindas, o passo 4 pede o código dentro dele, sem o clique em Conectar, e segue sozinho para o passo 5 depois de conectar (#1161)', async ({ page, extensao, fakes, conexaoDoTeste }) => {
   await page.goto(extensao.url('painel.html#boas-vindas/anki'));
   const itemDoPasso = page.getByRole('navigation', { name: 'Passos da configuração' }).getByRole('button', { name: /^Ligar a Conexão com o Anki/ });
-  await expect(page.locator('#boas-vindas .bv-card #painel-pareamento')).toContainText('Conecte este navegador ao Anki');
+  await expect(page.locator('#boas-vindas .bv-card #painel-pareamento')).toContainText('Digite o código que apareceu no Anki');
+  await expect(page.locator('#painel-pareamento')).toContainText('O código tem 6 letras e números');
+  await expect(conectar(page)).toHaveCount(0);
+  await expect(campo(page)).toBeFocused();
   await expect(page.locator('#boas-vindas > #painel-pareamento')).toHaveCount(0);
   await expect(itemDoPasso).not.toHaveAccessibleName(/feito$/);
+  await estadoFinalEm('os navegadores que a Conexão tem pareados', () => quantosPareados(fakes, conexaoDoTeste), 0);
 
-  await parearPelaTela(page, fakes, conexaoDoTeste);
+  await campo(page).fill((await codigoNoAnki(fakes, conexaoDoTeste)).toLowerCase());
+  await confirmar(page).click();
 
+  await expect(page).toHaveURL(/#boas-vindas\/ia$/);
   await expect(itemDoPasso).toHaveAccessibleName(/feito$/);
   await estadoFinalEm('os navegadores que a Conexão tem pareados', () => quantosPareados(fakes, conexaoDoTeste), 1);
 });

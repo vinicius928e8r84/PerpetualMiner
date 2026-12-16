@@ -8,11 +8,12 @@ const vm = require('vm');
 const lerDaLib = arquivo => fs.readFileSync(path.join(__dirname, '..', 'lib', arquivo), 'utf8');
 const comoValor = valor => JSON.parse(JSON.stringify(valor));
 
-function carregarAConexao(responder) {
+function carregarAConexao(responder, relogio = {}) {
   const pedidos = [];
   const aoMudarOStorage = [];
   const contexto = vm.createContext({
     AbortSignal,
+    ...relogio,
     chrome: {
       storage: {
         local: { get: async padroes => ({ ...padroes }), set: async () => {} },
@@ -101,9 +102,38 @@ async function oJaConectouSegueOStorage() {
   }
 }
 
+async function aPressaAcertaOIntervaloDasConferencias() {
+  const relogios = [];
+  const limpos = [];
+  const relogio = {
+    setInterval: (funcao, ms) => { relogios.push(ms); return relogios.length; },
+    clearInterval: id => limpos.push(id),
+  };
+  const { ConexaoAnki, pedidos } = carregarAConexao(() => ({ ok: true, dados: {} }), relogio);
+  await ConexaoAnki.iniciar({ aCada: ConexaoAnki.INTERVALO });
+  assert.deepStrictEqual(relogios, [15000], 'sem pressa, a conferência é a cada 15 s');
+
+  const antes = pedidos.length;
+  ConexaoAnki.apressar('passo 4', true);
+  assert.deepStrictEqual(relogios, [15000, 2000], 'com pressa, a cada 2 s');
+  assert.ok(pedidos.length > antes, 'com pressa, confere na hora');
+
+  ConexaoAnki.apressar('passo 4', true);
+  ConexaoAnki.apressar('outra tela', true);
+  assert.strictEqual(relogios.length, 2, 'quem já está com pressa não reinicia o relógio');
+
+  ConexaoAnki.apressar('passo 4', false);
+  assert.strictEqual(relogios.length, 2, 'enquanto alguém ainda tem pressa, o relógio fica em 2 s');
+
+  ConexaoAnki.apressar('outra tela', false);
+  assert.deepStrictEqual(relogios, [15000, 2000, 15000], 'sem ninguém com pressa, volta a cada 15 s');
+  assert.strictEqual(limpos.length, 3, 'cada troca limpa o relógio anterior');
+}
+
 async function main() {
   await aSaudeSaiDaRespostaDoHealth();
   await oJaConectouSegueOStorage();
+  await aPressaAcertaOIntervaloDasConferencias();
   console.log('conexao-anki tests passed');
 }
 

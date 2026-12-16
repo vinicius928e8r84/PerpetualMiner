@@ -96,7 +96,7 @@
     return doDownloadDoAnki;
   }
 
-  function montarOAnki(id, destaque) {
+  function montarOAnki(id, destaque, aoPorAConexao) {
     const resposta = (rotulo, parte) => botao('veio-botao veio-botao--contorno veio-botao--compacto', id(parte), textoDaVoz(rotulo));
     const jaTenho = resposta('ONB-18.jaTenho', 'anki-ja-tenho');
     const naoTenho = resposta('ONB-18.naoTenho', 'anki-nao-tenho');
@@ -104,9 +104,12 @@
     const resultado = elemento('p', 'pc-anki__resultado');
     resultado.id = id('anki-resultado');
     resultado.setAttribute('aria-live', 'polite');
+    const semAConexao = botao('veio-botao veio-botao--contorno veio-botao--compacto', id('anki-sem-conexao'), textoDaVoz('ONB-18.semAConexao'));
+    semAConexao.addEventListener('click', aoPorAConexao);
+    semAConexao.hidden = true;
     const bloco = elemento('div', 'pc-anki', elemento('p', 'pc-anki__pergunta', textoDaVoz('ONB-18.pergunta')),
-      elemento('div', 'pc-anki__respostas', jaTenho, naoTenho), doDownload, resultado);
-    return { bloco, jaTenho, naoTenho, doDownload, resultado };
+      elemento('div', 'pc-anki__respostas', jaTenho, naoTenho), doDownload, resultado, semAConexao);
+    return { bloco, jaTenho, naoTenho, doDownload, resultado, semAConexao };
   }
 
   function montarAConexao(id, destaque, aoTentar) {
