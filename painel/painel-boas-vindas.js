@@ -46,7 +46,7 @@
       valor: () => textoDaVoz('ONB-13.enviado'),
       montar: () => {
         passoDoEnvio = PassoDoPrimeiroEnvio.montar({
-          linhaDaFrase: frase => { keywords[frase.id] ??= frase.keywords; return linhaParaOAnki(frase); },
+          linhaDaFrase: frase => TxtDeFrases.escreverParaOAnki(frase, frase.keywords),
           aoTrocarAChave: () => irPara('ia'),
           aoConcluir: () => irPara(PRONTO),
         });
