@@ -39,8 +39,6 @@ const MOVIDOS = Object.fromEntries([
   'painel-envio-anki-fechado.js',
   'painel-envio-cartao.js',
   'painel-envio-estado.js',
-  'painel-envio-limite.js',
-  'painel-envio-parado.js',
   'painel-envio.js',
   'painel-ia-chatgpt.js',
   'painel-ia-modelo.css',

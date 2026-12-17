@@ -156,7 +156,7 @@ const quieto = async () => { for (let i = 0; i < 4; i++) await new Promise(r => 
 const ENVIO_E1 = { id: 'e1', jobId: 'e1', lang: 'en', ids: [1] };
 const ENVIO_E2 = { id: 'e2', jobId: 'e2', lang: 'en', ids: [2] };
 
-const aba = (nome, acoes) => ({ nome, marca: acoes.some(a => a.tipo === 'apagarTudo'), acoes, arquivos: ['lib/idioma.js', 'lib/envio-gravado.js', 'painel/painel-envio-estado.js', 'painel/painel-remessa.js'] });
+const aba = (nome, acoes) => ({ nome, marca: acoes.some(a => a.tipo === 'apagarTudo'), acoes, arquivos: ['lib/idioma.js', 'lib/envio-gravado.js', 'painel/painel-envio-estado.js', 'painel/painel-remessa-espera.js', 'painel/painel-remessa.js'] });
 const worker = (nome, acoes) => ({ nome, marca: false, acoes, arquivos: ['lib/envio-gravado.js', 'lib/apagar-frases-pendente.js'] });
 const acompanhar = envios => ({ tipo: 'acompanhar', envios });
 const esquecer = { tipo: 'esquecer' };

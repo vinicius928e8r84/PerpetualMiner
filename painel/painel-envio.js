@@ -41,7 +41,7 @@
     doPainel,
     aoCriar: criou => LogRecenteDoContexto.acao('ENVIAR_AO_ANKI', criou ? 'ok' : 'falhou'),
   });
-  const { montarCartao } = CartaoDoEnvio.criar({ remessa, redesenhar: () => desenharProgresso(remessa.foto()) });
+  const { montarCartao } = CartaoDoEnvio.criar({ remessa });
   const resumoDoEnvio = ResumoDoEnvio.criar({ remessa, doPainel, fecharOProgresso: () => progresso?.fechar() });
 
   async function usar(operacoes) {

@@ -32,7 +32,7 @@
     return Boolean(envio.jobId) && (falhouAoRetomar || SituacaoDoEnvio.foraDoResumo(situacao));
   }
 
-  function itemDe(envio, { situacaoDe, estadoDoJob, falhaAoRetomar }) {
+  function itemDe(envio, { situacaoDe, estadoDoJob, falhaAoRetomar, esperaDe }) {
     const situacao = situacaoDe(envio);
     const estado = estadoDoJob(envio);
     const falha = falhaAoRetomar(envio.jobId);
@@ -42,6 +42,7 @@
       estado,
       desfecho: DesfechoDoEnvio.de(envio, estado),
       falhaAoRetomar: falha,
+      espera: esperaDe(envio.jobId),
       terminou: SituacaoDoEnvio.terminou(situacao),
       foraDoResumo: SituacaoDoEnvio.foraDoResumo(situacao),
       pendente: pendenteDe(envio, situacao, Boolean(falha)),
@@ -66,7 +67,7 @@
     });
   }
 
-  function criarOLeitor({ conversa, conexao, relogio, falhasAoRetomar }) {
+  function criarOLeitor({ conversa, conexao, relogio, falhasAoRetomar, espera }) {
     const acompanhados = new Map();
 
     function acompanhadoDe({ jobId }) {
@@ -102,6 +103,7 @@
       largarTodos,
       estadoDoJob: envio => lidoDe(envio).estado,
       falhaAoRetomar: jobId => falhasAoRetomar.get(jobId),
+      esperaDe: jobId => espera.de(jobId),
       foraDoResumo: envio => SituacaoDoEnvio.foraDoResumo(situacaoDe(envio)),
       terminouSemRetomada: envio => terminou(envio) && !SituacaoDoEnvio.retomavel(situacaoDe(envio)),
     };
@@ -125,16 +127,14 @@
 
   const criouOEnvio = desfecho => desfecho.ok && Boolean(desfecho.dados.jobId);
 
-  function criar({ conversa, armazenamento, relogio, ajustes, conexao, doPainel, aoCriar = () => {}, novoId = () => globalThis.crypto.randomUUID() }) {
+  function criar({ conversa, armazenamento, relogio, ajustes, conexao, doPainel, abridor = raiz.AbrirOAnki, aoCriar = () => {}, novoId = () => globalThis.crypto.randomUUID() }) {
     const gravado = EnvioGravado.criar(armazenamento);
     const apagarAsFrases = criarOApagar({ gravado, conversa });
     const ouvintes = new Set();
-    const falhasAoRetomar = new Map();
-    const retomando = new Set();
+    const [falhasAoRetomar, retomando] = [new Map(), new Set()];
     let lote = null;
     let fase = FASE.PARADA;
-    let progressoAberto = false;
-    let desistiuDasPendencias = false;
+    let [progressoAberto, desistiuDasPendencias] = [false, false];
     let semNoticia = false;
     let aguardandoOAbridor = null;
     let pararDeLer = null;
@@ -148,7 +148,8 @@
       for (const ouvinte of [...ouvintes]) ouvinte(retrato, mudanca);
     }
 
-    const leitor = criarOLeitor({ conversa: conversaDosEnvios, conexao, relogio, falhasAoRetomar });
+    const espera = raiz.EsperaDaRemessa.criar({ conversa, abridor, avisar: () => avisar(), usarAChaveDe: envio => acompanhadoDe(envio).usarAChave() });
+    const leitor = criarOLeitor({ conversa: conversaDosEnvios, conexao, relogio, falhasAoRetomar, espera });
     const { acompanhadoDe, estadoDoJob, situacaoDe, terminou, foraDoResumo, terminouSemRetomada } = leitor;
     const foto = () => retratar({ fase, lote, semNoticia, progressoAberto, desistiuDasPendencias }, leitor);
     const pendente = envio => itemDe(envio, leitor).pendente;
@@ -174,6 +175,7 @@
       desistiuDasPendencias = false;
       falhasAoRetomar.clear();
       leitor.largarTodos();
+      espera.soltarTodas();
       pararDeAcompanhar();
     }
 
@@ -207,7 +209,10 @@
       semNoticia = !desfecho.ok;
       if (semNoticia) return;
       const porJob = new Map((desfecho.dados.jobs || []).map(job => [job.jobId, job]));
-      for (const envio of (lote?.envios || []).filter(e => e.jobId)) acompanhadoDe(envio).receber(porJob.get(envio.jobId));
+      for (const envio of (lote?.envios || []).filter(e => e.jobId)) {
+        acompanhadoDe(envio).receber(porJob.get(envio.jobId));
+        espera.aoLer(envio, estadoDoJob(envio));
+      }
     }
 
     async function conferirEnvios() {
@@ -404,9 +409,6 @@
       return envio.jobId ? continuarOEnvio(envio) : criarDeNovoOEnvio(envio);
     }
 
-    function usarAChave(envio) {
-      return acompanhadoDe(envio).usarAChave();
-    }
 
     async function recriarOQueNaoEntrou(envio) {
       const resto = DesfechoDoEnvio.de(envio, estadoDoJob(envio)).frases.naoEntraram;
@@ -464,6 +466,7 @@
       if (!lote) return;
       lote.envios = lote.envios.filter(e => e !== envio);
       leitor.largar(envio);
+      espera.soltar(envio.jobId);
       if (lote.envios.length) {
         await gravar();
         avisar();
@@ -476,7 +479,8 @@
     const mostrarOProgresso = () => avisar(MUDANCA.ABRIR);
 
     return Object.freeze({
-      retomar, enviar, aoLigarOAnki, tentarDeNovo, usarAChave, esquecerOEnvio, esquecer, apagarTudo, apagarAsFrases, foto, aoMudar, aoMudarOArmazenamento,
+      retomar, enviar, aoLigarOAnki, tentarDeNovo, esquecerOEnvio, esquecer, apagarTudo, apagarAsFrases, foto, aoMudar, aoMudarOArmazenamento,
+      usarAChave: espera.usarAChave, abrirOAnki: espera.abrirOAnki, abrirOPerfil: espera.abrirOPerfil,
       progressoAbriu, progressoFechou, mostrarOProgresso, resumir, fecharOResumo,
     });
   }
