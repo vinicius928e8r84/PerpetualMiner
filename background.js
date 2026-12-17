@@ -130,9 +130,7 @@ function atenderCandidataDaMineracaoAutomatica(request, remetente, responder) {
 }
 
 const relatoGravado = PerpetualMiner.RelatoGravado.criar({ get: chromeGet, set: chromeSet });
-const RESULTADO_DO_RELATO = PerpetualMiner.RelatoEnvio.RESULTADO;
 const relatoEnvio = PerpetualMiner.RelatoEnvio.criar();
-const RELATADO_PELO_VIDEO = [RESULTADO_DO_RELATO.ENVIADO, RESULTADO_DO_RELATO.EM_REVISAO, PerpetualMiner.RelatoFila.GUARDADO];
 
 async function montarORelatoDoVideo({ descricao, anexos, por, codigo, cliqueEm, ambiente, video }, captura) {
   const { RelatoMontagem } = PerpetualMiner;
@@ -140,13 +138,7 @@ async function montarORelatoDoVideo({ descricao, anexos, por, codigo, cliqueEm, 
     instalacao: await relatoGravado.instalacao(),
     descricao: typeof descricao === 'string' ? descricao : '',
     origem: { tela: 'overlay', por, codigo },
-    ambiente: {
-      versao: chrome.runtime.getManifest().version,
-      agente: navigator.userAgent,
-      idioma: navigator.language,
-      janela: ambiente?.janela,
-      tema: 'escuro',
-    },
+    ambiente: RelatoMontagem.ambienteDoContexto({ janela: ambiente?.janela, tema: 'escuro' }),
     fontes: { armazenamento: await chromeGet(RelatoMontagem.CHAVES_DO_ARMAZENAMENTO), ia: { planoDoChatGPT: null }, log: await LogRecenteDoContexto.ler() },
     video,
     anexos,
@@ -164,8 +156,8 @@ function relatarDoVideo(request, remetente, responder) {
   gavetaDaCaptura.retirar(remetente.tab.id).catch(() => null)
     .then(captura => montarORelatoDoVideo(request, captura))
     .then(corpo => relatoFila.enfileirarOuEnviar(corpo, relatoEnvio.enviar))
-    .catch(() => ({ resultado: RESULTADO_DO_RELATO.INDISPONIVEL }))
-    .then(({ resultado, url = null, esperarAte = null }) => responder({ ok: RELATADO_PELO_VIDEO.includes(resultado), guardado: resultado === PerpetualMiner.RelatoFila.GUARDADO, esperarAte, url }));
+    .catch(() => ({ resultado: PerpetualMiner.RelatoEnvio.RESULTADO.INDISPONIVEL }))
+    .then(desfecho => responder({ ok: true, desfecho }));
   return true;
 }
 
