@@ -58,8 +58,8 @@
   <script src="painel-conta.js">
   <script src="painel-relato.js">
   <script src="painel-atalhos.js">
-  <script src="painel-conexao-arraste.js">
   <script src="painel-anki-primeira-conexao-estado.js">
+  <script src="painel-conversa-com-o-abridor.js">
   <script src="painel-conexao-passos-estado.js">
   <script src="painel-conexao-passos-pecas.js">
   <script src="painel-conexao-passos.js">

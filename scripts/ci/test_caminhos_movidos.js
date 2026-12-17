@@ -31,7 +31,6 @@ const MOVIDOS = Object.fromEntries([
   'painel-boas-vindas.js',
   'painel-chave.js',
   'painel-conexao-arraste.css',
-  'painel-conexao-arraste.js',
   'painel-conexao-passos.js',
   'painel-conexao-versao-estado.js',
   'painel-conexao-versao.js',

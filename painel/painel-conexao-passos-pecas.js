@@ -15,6 +15,27 @@
   const { elemento } = Veio;
   const { PASSOS } = RetratoDosPassos;
 
+  function itemDoArraste(desenho, nome) {
+    const no = elemento('span', 'pc-arraste__item', desenho);
+    if (nome) no.append(elemento('span', 'pc-arraste__nome', textoDaVoz(nome)));
+    return no;
+  }
+
+  function quadroDoArraste(solto) {
+    const icone = elemento('span', `pc-arraste__icone${solto ? ' pc-arraste__icone--vago' : ''}`);
+    const pasta = elemento('span', 'pc-arraste__pasta');
+    if (solto) pasta.append(elemento('span', 'pc-arraste__miniatura'));
+    const janela = elemento('div', 'pc-arraste__janela',
+      itemDoArraste(icone, solto ? null : 'ONB-25.anki'), elemento('span', 'pc-arraste__seta'), itemDoArraste(pasta, 'ONB-25.aplicativos'));
+    const no = elemento('div', `pc-arraste__quadro${solto ? ' pc-arraste__quadro--solto' : ''}`, janela);
+    no.setAttribute('aria-hidden', 'true');
+    return no;
+  }
+
+  function montarOArraste() {
+    return elemento('figure', 'pc-arraste', elemento('div', 'pc-arraste__quadros', quadroDoArraste(false), quadroDoArraste(true)));
+  }
+
   function depoisDoDownloadDestaPessoa() {
     const plataforma = navigator.userAgentData?.platform ?? navigator.userAgent;
     if (/mac/i.test(plataforma)) return DEPOIS_DO_DOWNLOAD.mac;
@@ -91,7 +112,7 @@
     baixarOAnki.rel = 'noopener';
     const depoisDoDownload = elemento('p', 'pc-anki__depois', textoDaVoz(depoisDoDownloadDestaPessoa()));
     const doDownloadDoAnki = elemento('div', 'pc-anki__download', baixarOAnki, depoisDoDownload);
-    if (depoisDoDownloadDestaPessoa() === DEPOIS_DO_DOWNLOAD.mac) depoisDoDownload.before(raiz.DesenhoDoArraste.montar());
+    if (depoisDoDownloadDestaPessoa() === DEPOIS_DO_DOWNLOAD.mac) depoisDoDownload.before(montarOArraste());
     doDownloadDoAnki.hidden = true;
     return doDownloadDoAnki;
   }
