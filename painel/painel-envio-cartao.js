@@ -165,9 +165,9 @@
     ];
   }
 
-  function causaDoCartao(envio, estado, falhaAoContinuar, atualizadoEm, causaDaAbertura) {
+  function causaDoCartao(envio, estado, atualizadoEm, falhas) {
     if (envio.falhaAoCriar) return envio.falhaAoCriar.causa;
-    return [...linhasDaCausa(envio, estado, atualizadoEm), falhaAoContinuar || '', causaDaAbertura].filter(Boolean).join('\n');
+    return [...linhasDaCausa(envio, estado, atualizadoEm), ...falhas].filter(Boolean).join('\n');
   }
 
   function montarMotivoEAcoes(pedido) {
@@ -219,7 +219,7 @@
       cartao.append(...montarMotivoEAcoes(pedido));
       const meta = montarLinhaDeBaixo(pedido, retrato, atualizadoEm);
       cartao.append(meta);
-      const causa = causaDoCartao(envio, estado, falhaAoRetomar, atualizadoEm, espera.naoAbriu?.causa || '');
+      const causa = causaDoCartao(envio, estado, atualizadoEm, [falhaAoRetomar, espera.naoAbriu?.causa]);
       if (causa) cartao.append(Veio.montarDetalhes(causa));
       cartao.dataset.assinatura = assinaturaDoCartao(retrato, pedido, meta, causa);
       return cartao;

@@ -30,8 +30,10 @@ test('Usar a minha chave: a foto diz pedindo, depois escolheu; a segunda ordem e
   await adiante();
   assert.strictEqual(esperaDe(mundo).pedindoAChave, true);
   assert.strictEqual(await mundo.remessa.usarAChave(envio), undefined);
+  mundo.mudancas.length = 0;
   soltar();
   assert.deepStrictEqual(await primeira, { ok: true });
+  assert.ok(mundo.mudancas.length >= 1, 'a resposta da chave redesenha o cartão');
   assert.deepStrictEqual([esperaDe(mundo).pedindoAChave, esperaDe(mundo).escolheuAChave, mundo.anki.pedidos('/jobs/usar-a-chave')], [false, true, 1]);
 
   const semChave = await comEnvios(1);
@@ -103,4 +105,12 @@ test('abrir o perfil marcado: a foto diz se falhou, e a próxima tentativa que r
   mundo.anki.responderSempre('/anki/profile/open', () => json(200, {}));
   await mundo.remessa.abrirOPerfil(envio);
   assert.strictEqual(esperaDe(mundo).falhouOPerfil, false);
+});
+
+test('abrir o perfil marcado duas vezes ao mesmo tempo pede à Conexão uma vez só', async () => {
+  const mundo = await comEnvios(1);
+  const envio = primeiroEnvio(mundo);
+  mundo.anki.responderSempre('/anki/profile/open', () => json(200, {}));
+  await Promise.all([mundo.remessa.abrirOPerfil(envio), mundo.remessa.abrirOPerfil(envio)]);
+  assert.strictEqual(mundo.anki.pedidos('/anki/profile/open'), 1);
 });
