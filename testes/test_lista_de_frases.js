@@ -52,6 +52,7 @@ test('apagar tira a frase, a Palavra e a marca da seleção, grava no Histórico
   assert.strictEqual(lista.selecionada(3), false);
   assert.strictEqual(lista.selecionada(4), true);
   igual(avisos, ['apagando']);
+  igual(lista.visiveis().map(f => f.id), [5, 4, 3, 2, 1]);
   await pronta;
   igual(chamadas, [['apagar', [[3]]]]);
   igual(avisos, ['apagando', 'apagou']);
