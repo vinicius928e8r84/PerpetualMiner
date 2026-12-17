@@ -183,3 +183,55 @@ test('receber do armazenamento: sem conta recarrega tudo; com conta só acrescen
   igual(ids(lista), [10, 9]);
   igual(avisos, ['carregou', 'carregou']);
 });
+
+test('com parte da página marcada, Selecionar página marca a página inteira', () => {
+  const { lista } = abrir(FRASES);
+  lista.marcar(5, true);
+  lista.alternarPagina();
+  igual(lista.idsSelecionados().sort(), [4, 5]);
+});
+
+test('com Ocultar enviadas ligado, a frase marcada como enviada sai da lista visível', async () => {
+  const { lista } = abrir(FRASES);
+  lista.mudarCriterio({ esconderEnviadas: true });
+  await lista.marcarEnviadas([5]);
+  igual(lista.visiveis().map(f => f.id), [4, 3, 2, 1]);
+});
+
+test('com uma busca, mudar o texto refaz a lista visível', () => {
+  const { lista } = abrir(FRASES);
+  lista.mudarCriterio({ busca: 'frase' });
+  lista.mudarTexto(5, 'outra coisa', 'Inglês', []);
+  igual(lista.visiveis().map(f => f.id), [4, 3, 2, 1]);
+});
+
+test('apagar a única frase da última página volta para a página que ainda existe', async () => {
+  const { lista } = abrir(FRASES);
+  lista.irPara(3);
+  await lista.apagar([1]);
+  assert.strictEqual(lista.pagina(), 2);
+});
+
+test('mudar o contexto de modo que a fonte filtrada some volta o filtro a Todas', async () => {
+  const { lista } = abrir(FRASES);
+  lista.mudarCriterio({ fonte: 'web' });
+  await lista.mudarContextoDeVarias([2, 4], { fonte: 'youtube', titulo: '', detalhe: '' }).pronta;
+  assert.strictEqual(lista.criterio().fonte, 'all');
+});
+
+test('carregar de novo esquece as Palavras que a frase não tem mais', () => {
+  const { lista } = abrir([{ id: 1, texto: 'a b', keywords: ['b@1'] }]);
+  lista.carregou([{ id: 1, texto: 'a b' }]);
+  igual(lista.palavras(1), []);
+});
+
+test('frasesPorId acha a frase mesmo com o id em texto', () => {
+  const { lista } = abrir(FRASES);
+  igual(lista.frasesPorId(['2']).map(f => f.id), [2]);
+});
+
+test('o contexto de várias sem fonte guarda a fonte gravada', async () => {
+  const { lista } = abrir(FRASES.map(f => ({ ...f, streaming: 'web' })));
+  lista.mudarContextoDeVarias([2], { fonte: '', titulo: 'T', detalhe: '' });
+  assert.strictEqual(lista.frase(2).streaming, 'web');
+});
