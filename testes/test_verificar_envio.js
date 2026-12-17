@@ -48,7 +48,7 @@ function compilador(trocas) {
 }
 
 const ator = new AsyncLocalStorage();
-const ehDoCodigoAlvo = arquivo => arquivo.startsWith('lib/') || arquivo === 'painel/painel-envio-apagar.js';
+const ehDoCodigoAlvo = arquivo => arquivo.startsWith('lib/') || arquivo === 'painel-remessa.js';
 
 function chamador() {
   for (const linha of new Error().stack.split('\n').slice(2)) {
@@ -147,6 +147,7 @@ function contexto(mundo, locks, arquivos) {
   };
   vm.createContext(ctx);
   for (const a of arquivos) mundo.fonte(a).script.runInContext(ctx);
+  ctx.remessa = () => ctx.PerpetualMiner.Remessa.criar({ conversa: ctx.PerpetualMiner.ConversaComOAnki, armazenamento: ctx.chrome.storage.local });
   return ctx;
 }
 
@@ -155,7 +156,7 @@ const quieto = async () => { for (let i = 0; i < 4; i++) await new Promise(r => 
 const ENVIO_E1 = { id: 'e1', jobId: 'e1', lang: 'en', ids: [1] };
 const ENVIO_E2 = { id: 'e2', jobId: 'e2', lang: 'en', ids: [2] };
 
-const aba = (nome, acoes) => ({ nome, marca: acoes.some(a => a.tipo === 'apagarTudo'), acoes, arquivos: ['lib/envio-gravado.js', 'painel/painel-envio-apagar.js'] });
+const aba = (nome, acoes) => ({ nome, marca: acoes.some(a => a.tipo === 'apagarTudo'), acoes, arquivos: ['lib/idioma.js', 'lib/envio-gravado.js', 'painel/painel-envio-estado.js', 'painel/painel-remessa.js'] });
 const worker = (nome, acoes) => ({ nome, marca: false, acoes, arquivos: ['lib/envio-gravado.js', 'lib/apagar-frases-pendente.js'] });
 const acompanhar = envios => ({ tipo: 'acompanhar', envios });
 const esquecer = { tipo: 'esquecer' };
@@ -172,7 +173,7 @@ const FAZER = {
   acompanhar: (ctx, a) => mudarOGravado(ctx, 'ACOMPANHAR', { envios: a.envios, seAinda: () => true }),
   esquecer: ctx => mudarOGravado(ctx, 'ESQUECER'),
   apagarTudo: ctx => mudarOGravado(ctx, 'APAGAR_TUDO'),
-  pedir: ctx => ctx.PerpetualMiner.EnvioApagarFrases.pedir(),
+  pedir: ctx => ctx.remessa().apagarAsFrases(),
   alarme: ctx => ctx.PerpetualMiner.ApagarFrasesPendente
     .criar({ chrome: ctx.chrome, conversa: ctx.PerpetualMiner.ConversaComOAnki }).conferir(),
 };
@@ -302,10 +303,6 @@ function ligacoesDoPainelContinuamAsMesmas() {
       'gravado.mudar(EnvioGravado.EVENTO.ACOMPANHAR, { envios: paraGravar(esteLote.envios), seAinda: () => lote === esteLote })',
       'await gravado.mudar(EnvioGravado.EVENTO.APAGAR_TUDO);',
       'return gravado.mudar(EnvioGravado.EVENTO.ESQUECER);',
-    ],
-    'painel/painel-envio.js': [
-      'await remessa.esquecer();\n    return EnvioApagarFrases.pedir();',
-      'if (situacao !== CONEXAO.DESLIGADA) EnvioApagarFrases.pedir();',
     ],
   };
   for (const [arquivo, trechos] of Object.entries(ligacoes)) {

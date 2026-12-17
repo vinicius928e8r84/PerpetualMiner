@@ -107,10 +107,27 @@
     };
   }
 
+  function criarOApagar({ gravado, conversa }) {
+    let apagando = null;
+
+    async function seOEnvioPediu() {
+      if (!(await gravado.ler())?.apagarFrases) return true;
+      if (!(await conversa.pedir(PedidoAoAnki.apagarFrasesDosEnvios())).ok) return false;
+      await gravado.mudar(EnvioGravado.EVENTO.CONFIRMOU);
+      return true;
+    }
+
+    return () => {
+      if (!apagando) apagando = seOEnvioPediu().finally(() => { apagando = null; });
+      return apagando;
+    };
+  }
+
   const criouOEnvio = desfecho => desfecho.ok && Boolean(desfecho.dados.jobId);
 
   function criar({ conversa, armazenamento, relogio, ajustes, conexao, doPainel, aoCriar = () => {}, novoId = () => globalThis.crypto.randomUUID() }) {
     const gravado = EnvioGravado.criar(armazenamento);
+    const apagarAsFrases = criarOApagar({ gravado, conversa });
     const ouvintes = new Set();
     const falhasAoRetomar = new Map();
     const retomando = new Set();
@@ -174,6 +191,11 @@
     async function esquecer() {
       encerrar();
       await gravado.mudar(EnvioGravado.EVENTO.APAGAR_TUDO);
+    }
+
+    async function apagarTudo() {
+      await esquecer();
+      return apagarAsFrases();
     }
 
     function aoMudarOArmazenamento(mudancas, area) {
@@ -454,7 +476,7 @@
     const mostrarOProgresso = () => avisar(MUDANCA.ABRIR);
 
     return Object.freeze({
-      retomar, enviar, aoLigarOAnki, tentarDeNovo, usarAChave, esquecerOEnvio, esquecer, foto, aoMudar, aoMudarOArmazenamento,
+      retomar, enviar, aoLigarOAnki, tentarDeNovo, usarAChave, esquecerOEnvio, esquecer, apagarTudo, apagarAsFrases, foto, aoMudar, aoMudarOArmazenamento,
       progressoAbriu, progressoFechou, mostrarOProgresso, resumir, fecharOResumo,
     });
   }

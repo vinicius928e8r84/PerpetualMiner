@@ -91,7 +91,6 @@
   <script src="painel-envio-anki-fechado.js">
   <script src="painel-envio-parado.js">
   <script src="painel-envio-limite.js">
-  <script src="painel-envio-apagar.js">
   <script src="painel-remessa.js">
   <script src="painel-envio-resumo.js">
   <script src="painel-envio.js">

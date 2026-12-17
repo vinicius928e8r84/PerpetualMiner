@@ -1,7 +1,7 @@
 'use strict';
 
 (function (raiz) {
-  const { textoDaVoz, Veio, Shell, ConexaoAnki, ConversaComOAnki, EnvioApagarFrases, AjustesDeEnvio, CartaoDoEnvio, SituacaoDoEnvio, EnvioComOAnkiFechado, FaseDaRemessa, ResumoDoEnvio, Remessa, LogRecenteDoContexto } = raiz;
+  const { textoDaVoz, Veio, Shell, ConexaoAnki, ConversaComOAnki, AjustesDeEnvio, CartaoDoEnvio, SituacaoDoEnvio, EnvioComOAnkiFechado, FaseDaRemessa, ResumoDoEnvio, Remessa, LogRecenteDoContexto } = raiz;
   const { nomeDoIdioma, nomeDaEtapa } = CartaoDoEnvio;
   const { MUDANCA } = Remessa;
   const { AREAS_DO_PAINEL } = Shell;
@@ -53,7 +53,7 @@
     remessa.aoMudar(aoMudarARemessa);
     ConexaoAnki.acompanhar(situacao => {
       mostrarConexao(situacao);
-      if (situacao !== CONEXAO.DESLIGADA) EnvioApagarFrases.pedir();
+      if (situacao !== CONEXAO.DESLIGADA) remessa.apagarAsFrases();
     });
     ankiFechado = EnvioComOAnkiFechado.criar({ aoLigar: ids => remessa.aoLigarOAnki(ids) });
     for (const area of AREAS_DO_PAINEL) Shell.aoEntrarNaArea(area, resumoDoEnvio.tentarAbrir);
@@ -77,11 +77,6 @@
     if (mudanca === MUDANCA.ABRIR) return abrirProgresso(foto);
     desenharProgresso(foto);
     resumoDoEnvio.tentarAbrir();
-  }
-
-  async function apagarTudo() {
-    await remessa.esquecer();
-    return EnvioApagarFrases.pedir();
   }
 
   function abrirProgresso(foto) {
@@ -158,5 +153,5 @@
     return foto.ativa ? SituacaoDoEnvio.paraORelato(foto.envios) : null;
   }
 
-  raiz.Envio = { usar, nomeDaEtapa, apagarTudo, paraORelato };
+  raiz.Envio = { usar, nomeDaEtapa, apagarTudo: () => remessa.apagarTudo(), paraORelato };
 })(globalThis.PerpetualMiner = globalThis.PerpetualMiner || {});
