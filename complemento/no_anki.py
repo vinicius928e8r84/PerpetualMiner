@@ -4,7 +4,6 @@ import time
 from dataclasses import dataclass, replace
 
 from . import cartoes_do_anki, criacao_na_revisao, inicio, janela, outras_copias, registro
-from .criacao_no_anki import CriacaoNoAnki
 from .baralhos import ColecaoIndisponivel, PerfilIlegivel, TipoDeNotaAusente
 from .atualizacao_do_anki import AnkiWebDoAnki
 from .configuracao import VERSAO
@@ -28,7 +27,7 @@ def _na_tela_de_perfis_sem_colecao(mw):
     return getattr(mw, "col", None) is None and getattr(mw, "state", None) == "profileManager"
 
 
-class ColecaoDoAnki(CriacaoNoAnki):
+class ColecaoDoAnki:
     def __init__(self, mw, limite_s=LIMITE_DA_LEITURA_S, espera_da_entrada_s=ESPERA_DA_ENTRADA_S):
         self._mw = mw
         self._limite_s = limite_s
@@ -194,6 +193,15 @@ class ColecaoDoAnki(CriacaoNoAnki):
 
     def gravar_cartao(self, nota, frente):
         return self._gravando(lambda colecao: _gravar_cartao(colecao, nota, frente))
+
+    def gravar_frase_escrita(self, guid, texto):
+        return self._se_pode_gravar(lambda colecao: cartoes_do_anki.gravar_frase_escrita(colecao, guid, texto))(self._colecao())
+
+    def frases_a_corrigir(self, lang, limite):
+        return self._gravando(lambda colecao: cartoes_do_anki.frases_a_corrigir(colecao, lang, limite))
+
+    def gravar_correcao(self, guid, escrita, correcao):
+        return self._gravando(lambda colecao: cartoes_do_anki.gravar_correcao(colecao, guid, escrita, correcao))
 
 
 def _tipo_de_nota_da_nota(colecao, nota):

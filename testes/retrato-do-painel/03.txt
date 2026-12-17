@@ -27,6 +27,7 @@
   <script src="/lib/relato-envio.js">
   <script src="/lib/relato-fila.js">
   <script src="/lib/relato-guardado.js">
+  <script src="/lib/relato-aviso.js">
   <script src="/lib/relato-captura.js">
   <script src="/lib/mineracao-automatica.js">
   <script src="/lib/contexto.js">
@@ -56,6 +57,7 @@
   <script src="esqueleto-frases.js">
   <script src="painel-shell.js">
   <script src="painel-conta.js">
+  <script src="/lib/relato-reportar.js">
   <script src="painel-relato.js">
   <script src="painel-atalhos.js">
   <script src="painel-conexao-arraste.js">
