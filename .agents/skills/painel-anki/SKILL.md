@@ -56,7 +56,7 @@ The area follows the Conexão state `ConexaoAnki` reports (`acompanhar`):
   inside the Boas-vindas the card has only outlines and the host's Continuar is the primary. The status is a `role="status"` region that
   stays in the DOM (the 1 s clock only redraws the checklist).
   The Conferência line (“Confere sozinho a cada 15 s · última vez há N s”, “Conferindo agora…” while a check is out) follows the
-  shared checks. The card's phase and step 4 are the machines of `painel-anki-primeira-conexao-estado.js` (`testes/test_primeira_conexao.js`). The **Pronto** moment and the Conexão dropping in step 4 are states of the same machines.
+  shared checks. Card phase: `painel-anki-primeira-conexao-estado.js`; step 4 is `painel-conversa-com-o-abridor.js` (`test_primeira_conexao.js`, `test_conversa_com_o_abridor.js`). **Pronto** and a dropped Conexão are its states.
   Tests: `painel-anki-primeira-conexao.spec.js` (behaviour, download, checklist), `ter-o-anki.spec.js` (first step), `abrir-o-anki-sozinho.spec.js` (the opener step), `boas-vindas.spec.js` (step 4),
   `complemento/test_pacote.py` and `testes/test_empacotar.js`.
 - **Desligada** after it answered once: the F1, and Custos shows the last reading (`pm_anki_custos`) with the BRG-12

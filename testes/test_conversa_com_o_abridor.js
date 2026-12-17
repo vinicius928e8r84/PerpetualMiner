@@ -19,6 +19,7 @@ function montarConversa(opcoes) {
     ...mundo.Abridor,
     guardarAgoraNao: async sim => { guardados.push(sim); },
     lerAgoraNao: async () => opcoes.agoraNao === true,
+    ...opcoes.trocar,
   };
   const raiz = {};
   vm.runInNewContext(CODIGO, { globalThis: { PerpetualMiner: raiz } });
@@ -111,6 +112,36 @@ async function conferirLimpaOAgoraNaoGuardado() {
   assert.strictEqual(t.conversa.estado().agoraNao, false);
 }
 
+async function permissaoQueNaoSeLeVoltaAPedir() {
+  const t = montarConversa({ trocar: { temPermissao: async () => { throw new Error('sem resposta'); } } });
+  t.conversa.ligou();
+  await esperar();
+  assert.strictEqual(t.conversa.estado().fase, 'pedir');
+}
+
+async function conferirSemPermissaoMantemOAgoraNaoGuardado() {
+  const t = montarConversa({ trocar: { conferirOAnki: async () => ({ resultado: 'sem_permissao', detalhe: '' }) } });
+  t.conversa.despachar('agoraNao', { valor: true });
+  t.conversa.ligou();
+  await esperar();
+  assert.deepStrictEqual(t.guardados, []);
+  assert.strictEqual(t.conversa.estado().fase, 'pedir');
+  assert.strictEqual(t.conversa.estado().agoraNao, true);
+}
+
+async function mudarOAgoraNaoProcurandoNaoConfereDeNovo() {
+  let conferencias = 0;
+  const t = montarConversa({ trocar: { conferirOAnki: () => { conferencias++; return new Promise(() => {}); } } });
+  t.conversa.iniciar();
+  t.conversa.ligou();
+  await esperar();
+  assert.strictEqual(t.conversa.estado().fase, 'procurando');
+  t.ouvintesDoArmazenamento[0]({ pm_abridor: { newValue: { agoraNao: true } } }, 'local');
+  await esperar();
+  assert.strictEqual(t.conversa.estado().agoraNao, true);
+  assert.strictEqual(conferencias, 1);
+}
+
 (async () => {
   await achaOAnkiNoLugarEIniciaUmaVezSo();
   await pedeAPermissaoNoCliqueEDepoisConfere();
@@ -119,5 +150,8 @@ async function conferirLimpaOAgoraNaoGuardado() {
   await tentarDeNovoProcuraOutraVez();
   await mudancaNoArmazenamentoAtualizaAgoraNao();
   await conferirLimpaOAgoraNaoGuardado();
+  await permissaoQueNaoSeLeVoltaAPedir();
+  await conferirSemPermissaoMantemOAgoraNaoGuardado();
+  await mudarOAgoraNaoProcurandoNaoConfereDeNovo();
   console.log('test_conversa_com_o_abridor.js: ok');
 })().catch(erro => { console.error(erro); process.exit(1); });
