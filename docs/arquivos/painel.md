@@ -48,10 +48,9 @@ A regra `indice-de-arquivos` exige uma linha, aqui ou nas outras tabelas de `doc
 | `painel/painel-remessa.js` | The Remessa: the batch of Envios of one Enviar ao Anki. No screen; it owns `pm_envio`, the phase, the one `/jobs/list` read every 2 s shared by its `EnvioAcompanhado`, and hands the modal, the summary and the cards a photo. |
 | `painel/painel-envio-anki-fechado.js` | Enviar ao Anki with the Anki closed. |
 | `painel/painel-envio-cartao.js` | An Envio's card in the modal. |
-| `painel/painel-envio-apagar.js` | The Apagar tudo request to the Conexão. |
 | `painel/painel-envio-resumo.js` | The Envio's summary: when to open it, how it is written and what each answer does. |
-| `painel/painel-envio-parado.js` | The Envio stopped by a closed Anki, and Continuar envio. |
-| `painel/painel-envio-limite.js` | The Envio waiting for the ChatGPT plan's limit. |
+| `painel/painel-envio-pedido.js` | What a card asks of the person, as a function of one Envio of the photo: Continuar envio (the Anki closed), the plan's limit, the monthly cap, the profile, Tentar de novo. |
+| `painel/painel-remessa-espera.js` | What the Remessa remembers per Envio about what it asked: the key chosen, the Anki being opened and why it did not open, the profile being opened. Part of the Remessa's photo. |
 | `painel/painel-teto.js`, `painel/painel-teto.css` | The monthly cap: the warning, the Custos card and the Envio band. |
 | `painel/painel-conexao-versao.js`, `painel/painel-conexao-versao-estado.js` | The notices at the top of the Painel: the Conexão version and the Pareamento. |
 | `painel/painel-lembrete.js` | The "Configuração pela metade" strip at the top of Frases (skill `boas-vindas`). |
