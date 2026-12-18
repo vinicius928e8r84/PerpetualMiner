@@ -56,7 +56,7 @@ The area follows the Conexão state `ConexaoAnki` reports (`acompanhar`):
   inside the Boas-vindas the card has only outlines and the host's Continuar is the primary. The status is a `role="status"` region that
   stays in the DOM (the 1 s clock only redraws the checklist).
   The Conferência line (“Confere sozinho a cada 15 s · última vez há N s”, “Conferindo agora…” while a check is out) follows the
-  shared checks. The card's phase and step 4 are the machines of `painel-anki-primeira-conexao-estado.js` (`testes/test_primeira_conexao.js`). The **Pronto** moment and the Conexão dropping in step 4 are states of the same machines.
+  shared checks. Card phase: `painel-anki-primeira-conexao-estado.js`; step 4 is `painel-conversa-com-o-abridor.js` (`test_primeira_conexao.js`, `test_conversa_com_o_abridor.js`). **Pronto** and a dropped Conexão are its states.
   Tests: `painel-anki-primeira-conexao.spec.js` (behaviour, download, checklist), `ter-o-anki.spec.js` (first step), `abrir-o-anki-sozinho.spec.js` (the opener step), `boas-vindas.spec.js` (step 4),
   `complemento/test_pacote.py` and `testes/test_empacotar.js`.
 - **Desligada** after it answered once: the F1, and Custos shows the last reading (`pm_anki_custos`) with the BRG-12
@@ -174,7 +174,7 @@ tombstones, no toast) and `marcarComoEnviadas(ids)` (`status: 'exported'`, no to
 (the done ones full, the current one filling by its `done/total`; all in the outcome's color at the end), “etapa 4 de 7 ·
 atualizado há 1 min” (ENV-08) and a collapsed Detalhes with jobId, raw stage, ISO
 time (`updatedAt`, or creation) and `lastError`. A card that needs the person has no error box: its stage and segments turn muted; the reason is one short
-sentence and the action a gold link (`pedidoDoCartao`). One that ended partial or failed gets **Tentar de novo →** (`POST /jobs/retry`, toast ENV-14). The card's states, the reasons (`lastError`), the remessa's phases and `pm_envio`: `envio-estados.md`. Anki closed mid-Envio or the plan waiting (#158): `envio-parado.md`. On the fixed profile (`state.waiting`, #149) it is ENV-17: “Abrir <perfil>” or “Escolher perfil”. Phrases go to the Envio of their language by `ehRussa` (`lib/idioma.js`): the stored `idioma`, or the text. A `POST /jobs` that fails does not hide the Envio: its card says “Não começou”
+sentence and the action a gold link (`PedidoDoEnvio.de`). One that ended partial or failed gets **Tentar de novo →** (`POST /jobs/retry`, toast ENV-14). Its states, the reasons (`lastError`), the remessa's phases and `pm_envio`: `envio-estados.md`. Anki closed mid-Envio or the plan waiting (#158): `envio-parado.md`. On the fixed profile (`state.waiting`, #149) it is ENV-17: “Abrir <perfil>” or “Escolher perfil”. Phrases go to the Envio of their language by `ehRussa` (`lib/idioma.js`): the stored `idioma`, or the text. A `POST /jobs` that fails does not hide the Envio: its card says “Não começou”
 with the ENV-03 reason (`motivoSemResposta` when the request never got an answer), its cause in Detalhes and
 **Tentar de novo →** (re-creates only that language). While such an error is on a card (or a Continuar envio that failed, ENV-14), the summary waits: the progress modal comes back and the summary opens once it is closed, counting those phrases as failed. The Envio's request body is built once, with
 `jobId` = the Envio's `id` (`crypto.randomUUID()`), and saved in `pm_envio` (`corpo`) **before** the first `POST /jobs`; the ENV-03

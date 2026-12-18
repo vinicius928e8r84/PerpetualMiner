@@ -60,8 +60,8 @@
   <script src="/lib/relato-reportar.js">
   <script src="painel-relato.js">
   <script src="painel-atalhos.js">
-  <script src="painel-conexao-arraste.js">
   <script src="painel-anki-primeira-conexao-estado.js">
+  <script src="painel-conversa-com-o-abridor.js">
   <script src="painel-conexao-passos-estado.js">
   <script src="painel-conexao-passos-pecas.js">
   <script src="painel-conexao-passos.js">
@@ -89,11 +89,10 @@
   <script src="painel-teto.js">
   <script src="painel-conexao-versao-estado.js">
   <script src="painel-conexao-versao.js">
+  <script src="painel-envio-pedido.js">
   <script src="painel-envio-cartao.js">
   <script src="painel-envio-anki-fechado.js">
-  <script src="painel-envio-parado.js">
-  <script src="painel-envio-limite.js">
-  <script src="painel-envio-apagar.js">
+  <script src="painel-remessa-espera.js">
   <script src="painel-remessa.js">
   <script src="painel-envio-resumo.js">
   <script src="painel-envio.js">
@@ -109,6 +108,7 @@
   <script src="painel-anki-estilo.js">
   <script src="painel-ajustes.js">
   <script src="painel-minerar-frases.js">
+  <script src="painel-frases-lista.js">
   <script src="painel-frases-cartao.js">
   <script src="painel-frases-acoes.js">
   <script src="painel-frases-nuvem.js">

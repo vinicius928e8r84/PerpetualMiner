@@ -4,6 +4,7 @@ const assert = require('assert');
 
 globalThis.PerpetualMiner = {};
 require('../painel/painel-anki-primeira-conexao-estado.js');
+require('../painel/painel-conversa-com-o-abridor.js');
 const { FaseDaPrimeiraConexao, ConversaComOAbridor } = globalThis.PerpetualMiner;
 
 {
