@@ -1,9 +1,9 @@
 'use strict';
 
 (function (raiz) {
-  const { textoDaVoz, Veio, Contexto, IDIOMAS, SituacaoDoEnvio } = raiz;
+  const { textoDaVoz, Veio, Contexto, IDIOMAS, SituacaoDoEnvio, PedidoDoEnvio, AbrirOAnki } = raiz;
   const { elemento } = Veio;
-  const { ESTADO, ESPERA, AJUDA } = SituacaoDoEnvio;
+  const { ESTADO } = SituacaoDoEnvio;
 
   const ETAPAS = [
     ['queued', 'naFila'],
@@ -20,7 +20,6 @@
     [ESTADO.APAGADO]: ['ENV-07.falhou', 'erro'],
   };
   const NAO_ANDOU = [ESTADO.CRIANDO, ESTADO.NAO_COMECOU, ESTADO.DESCONHECIDO];
-  const MOTIVO_DE_NAO_COMECAR = { semResposta: 'ENV-03.motivoSemResposta', erro: 'ENV-03.motivo', ajustes: 'ENV-03.motivoAjustes' };
   const IDIOMA_DO_LANG = { en: 'INGLES', ru: 'RUSSO' };
 
   function nomeDoIdioma(lang) {
@@ -29,34 +28,20 @@
 
   const nomeDaEtapa = stage => ETAPAS.find(([etapa]) => etapa === stage)?.[1] || null;
 
-  const abrindoOPerfil = new Set();
-  const falhasAoAbrirOPerfil = new Set();
-
-  async function abrirOPerfil(envio) {
-    if (abrindoOPerfil.has(envio.jobId)) return;
-    abrindoOPerfil.add(envio.jobId);
-    const desfecho = await raiz.ConversaComOAnki.pedir(raiz.PedidoAoAnki.abrirOPerfilMarcado());
-    falhasAoAbrirOPerfil[desfecho.ok ? 'delete' : 'add'](envio.jobId);
-    abrindoOPerfil.delete(envio.jobId);
-  }
-
-  function escolherOutroPerfil() {
-    document.getElementById('modal-envio-fechar')?.click();
-    location.hash = '#configuracoes/anki';
-  }
-
   const GERENCIAR_USO = 'https://chatgpt.com/settings/usage';
 
-  function doMotivo(codigo) {
-    const { noPainel, ajuda } = SituacaoDoEnvio.doCodigo(codigo);
-    return noPainel ? { motivo: textoDaVoz(noPainel), ajuda } : null;
-  }
-  const ROTULO_DA_CHAVE = { [AJUDA.TROCAR_A_CHAVE]: 'ONB-23.trocarAChave', [AJUDA.USAR_A_CHAVE]: 'CFG-35.erroChatgptUsarChave', [AJUDA.ESCOLHER_QUEM_PAGA]: 'CFG-46.abrir' };
-  const gerenciarUso = ajuda => (ajuda === AJUDA.GERENCIAR_USO ? textoDaVoz('CFG-35.chatgptGerenciar') : null);
-
-  function usarAChave() {
-    document.querySelectorAll('.veio-scrim:not([hidden]) .veio-modal__fechar').forEach(fechar => fechar.click());
+  function irAoCardDaIA() {
+    document.getElementById('modal-envio-fechar')?.click();
     location.hash = '#configuracoes/ia';
+  }
+
+  function escrever(paragrafo, partes) {
+    if (typeof partes === 'string') return void (paragrafo.textContent = partes);
+    paragrafo.replaceChildren(...partes.flatMap((parte, i) => {
+      const frase = document.createElement('span');
+      frase.textContent = parte.texto ?? parte;
+      return [...(i ? [' '] : []), frase, ...(parte.acao ? [' ', AbrirOAnki.botaoDaFala(parte.acao)] : [])];
+    }));
   }
 
   function ligacaoDeUso(rotulo, classe) {
@@ -66,12 +51,13 @@
   }
 
   function linhasDoMotivo(codigo) {
-    const dito = doMotivo(codigo);
+    const dito = PedidoDoEnvio.doMotivo(codigo);
     if (!dito) return [];
     const linha = elemento('p', 'envio-resumo__linha', dito.motivo);
-    if (gerenciarUso(dito.ajuda)) linha.append(' ', ligacaoDeUso(gerenciarUso(dito.ajuda), 'veio-botao veio-botao--link'));
-    const daChave = ROTULO_DA_CHAVE[dito.ajuda];
-    return daChave ? [linha, botao(textoDaVoz(daChave), 'usar-chave', usarAChave)] : [linha];
+    const uso = PedidoDoEnvio.gerenciarUso(dito.ajuda);
+    if (uso) linha.append(' ', ligacaoDeUso(uso, 'veio-botao veio-botao--link'));
+    const daChave = PedidoDoEnvio.ROTULO_DA_CHAVE[dito.ajuda];
+    return daChave ? [linha, botao(textoDaVoz(daChave), 'usar-chave', PedidoDoEnvio.irAoCardDaChave)] : [linha];
   }
 
   function etapaDeSete({ indice }) {
@@ -142,7 +128,7 @@
 
   function montarMotivo(texto) {
     const motivo = elemento('p', 'envio-cartao__motivo');
-    raiz.EnvioParado.escrever(motivo, texto);
+    escrever(motivo, texto);
     return motivo;
   }
 
@@ -179,9 +165,9 @@
     ];
   }
 
-  function causaDoCartao(envio, estado, falhaAoContinuar, atualizadoEm) {
+  function causaDoCartao(envio, estado, atualizadoEm, falhas) {
     if (envio.falhaAoCriar) return envio.falhaAoCriar.causa;
-    return [...linhasDaCausa(envio, estado, atualizadoEm), falhaAoContinuar || '', raiz.EnvioParado.causa(envio)].filter(Boolean).join('\n');
+    return [...linhasDaCausa(envio, estado, atualizadoEm), ...falhas].filter(Boolean).join('\n');
   }
 
   function montarMotivoEAcoes(pedido) {
@@ -192,12 +178,21 @@
     return [retrato.etapa, retrato.pct, retrato.tom, pedido?.motivo || '', pedido?.acoes?.map(a => a.rotulo + a.emAndamento) || '', meta.textContent, causa].join('|');
   }
 
-  function criar({ remessa, redesenhar }) {
+  function criar({ remessa }) {
     async function tentarDeNovo(envio) {
       if (await remessa.tentarDeNovo(envio)) Veio.mostrarToastDeSucesso(textoDaVoz('ENV-14.sucesso'));
     }
 
-    const acoes = { esquecerOEnvio: envio => remessa.esquecerOEnvio(envio), tentarDeNovo };
+    async function usarAChave(envio) {
+      if ((await remessa.usarAChave(envio))?.semChave) irAoCardDaIA();
+    }
+
+    async function abrirOAnki(envio) {
+      const sucesso = await remessa.abrirOAnki(envio);
+      if (sucesso) Veio.mostrarToastDeSucesso(sucesso);
+    }
+
+    const acoes = { esquecerOEnvio: envio => remessa.esquecerOEnvio(envio), tentarDeNovo, usarAChave, abrirOAnki, abrirOPerfil: envio => remessa.abrirOPerfil(envio) };
 
     function retratoDe(situacao) {
       const fora = FORA_DAS_ETAPAS[situacao.estado];
@@ -210,11 +205,11 @@
       return { etapa: `ENV-07.${ETAPAS[indice][1]}`, indice, fracao, pct: Math.round(((indice + fracao) / ETAPAS.length) * 100), tom: '' };
     }
 
-    function montarCartao({ envio, situacao, estado: doJob, falhaAoRetomar }) {
+    function montarCartao({ envio, situacao, estado: doJob, falhaAoRetomar, espera }) {
       const estado = envio.jobId && situacao.estado !== ESTADO.DESCONHECIDO ? doJob || { status: 'queued', stage: 'queued' } : undefined;
       const atualizadoEm = atualizadoEmDe(estado, envio);
       const retrato = retratoDe(situacao);
-      const pedido = pedidoDoCartao({ envio, situacao, estado, falhaAoRetomar });
+      const pedido = PedidoDoEnvio.de({ envio, situacao, estado, falhou: Boolean(falhaAoRetomar), espera }, acoes);
       if (pedido) retrato.tom = 'calmo';
       const titulo = montarTitulo(envio);
       const cartao = elemento('section', 'envio-cartao');
@@ -224,82 +219,14 @@
       cartao.append(...montarMotivoEAcoes(pedido));
       const meta = montarLinhaDeBaixo(pedido, retrato, atualizadoEm);
       cartao.append(meta);
-      const causa = causaDoCartao(envio, estado, falhaAoRetomar, atualizadoEm);
+      const causa = causaDoCartao(envio, estado, atualizadoEm, [falhaAoRetomar, espera.naoAbriu?.causa]);
       if (causa) cartao.append(Veio.montarDetalhes(causa));
       cartao.dataset.assinatura = assinaturaDoCartao(retrato, pedido, meta, causa);
       return cartao;
     }
 
-    function pedidoDoCartao({ envio, situacao, estado, falhaAoRetomar }) {
-      const falhou = Boolean(falhaAoRetomar);
-      const fatos = {
-        envio, situacao, estado, falhou,
-        noLimite: estado ? raiz.EnvioNoLimite.pedido(envio, estado, { tentarDeNovo: () => tentarDeNovo(envio), usarAChave: () => remessa.usarAChave(envio), falhou, redesenhar }) : null,
-        acoes,
-      };
-      const doEstado = Object.hasOwn(PEDIDO_DO_ESTADO, situacao.estado) ? PEDIDO_DO_ESTADO[situacao.estado] : () => SEM_PEDIDO_DO_ESTADO;
-      const pedido = doEstado(fatos);
-      return pedido === SEM_PEDIDO_DO_ESTADO ? pedidoDaFalhaAoRetomar(fatos) : pedido;
-    }
-
-    return { montarCartao, pedidoDoCartao };
+    return { montarCartao, acoes };
   }
-
-  const SEM_PEDIDO_DO_ESTADO = Object.freeze({});
-
-  const pedidoParaContinuar = ({ envio, acoes }) => ({ rotulo: textoDaVoz('ENV-03.tentarDeNovo'), foco: 'continuar', aoUsar: () => acoes.tentarDeNovo(envio) });
-
-  const pedidoParaEsquecer = (motivo, { envio, acoes }) => ({ motivo, rotulo: textoDaVoz('ENV-23.esquecer'), foco: 'esquecer', aoUsar: () => acoes.esquecerOEnvio(envio) });
-
-  const pedidoDaFalhaAoRetomar = fatos => (fatos.falhou ? { motivo: textoDaVoz('ENV-14.falha'), ...pedidoParaContinuar(fatos) } : null);
-
-  function pedidoParaTentarCriarDeNovo({ envio, situacao, acoes }) {
-    return { motivo: textoDaVoz(MOTIVO_DE_NAO_COMECAR[situacao.causa]), rotulo: textoDaVoz('ENV-03.tentarDeNovo'), foco: 'tentar', aoUsar: () => acoes.tentarDeNovo(envio) };
-  }
-
-  function pedidoDoQueTerminouSemChegar(fatos) {
-    if (fatos.falhou) return SEM_PEDIDO_DO_ESTADO;
-    if (!SituacaoDoEnvio.retomavel(fatos.situacao)) return null;
-    const dito = doMotivo(fatos.situacao.motivo);
-    if (!dito) return pedidoParaContinuar(fatos);
-    if (ROTULO_DA_CHAVE[dito.ajuda]) return { motivo: dito.motivo, rotulo: textoDaVoz(ROTULO_DA_CHAVE[dito.ajuda]), foco: 'usar-chave', aoUsar: usarAChave };
-    return { motivo: dito.motivo, ligacao: gerenciarUso(dito.ajuda), ...pedidoParaContinuar(fatos) };
-  }
-
-  const pedidoDeAbrirOPerfil = ({ envio, estado }) => {
-    const { profile: aberto, marked: perfil } = estado.waiting || {};
-    return {
-      motivo: textoDaVoz(falhasAoAbrirOPerfil.has(envio.jobId) ? 'ENV-17.falha' : 'ENV-17.espera', { aberto }),
-      rotulo: textoDaVoz('ENV-17.abrir', { perfil }), foco: 'abrir-perfil', aoUsar: () => abrirOPerfil(envio),
-    };
-  };
-
-  const pedidoDeEscolherOutroPerfil = ({ estado }) => ({
-    motivo: textoDaVoz('ENV-17.sumiu', { perfil: (estado.waiting || {}).marked }), rotulo: textoDaVoz('ENV-17.escolher'), foco: 'escolher-perfil', aoUsar: escolherOutroPerfil,
-  });
-
-  const PEDIDO_DA_ESPERA = {
-    [ESPERA.PLANO]: ({ noLimite }) => noLimite,
-    [ESPERA.TETO]: ({ envio, estado }) => raiz.EnvioNoTeto.pedido(envio, estado),
-    [ESPERA.OUTRO_PERFIL]: pedidoDeAbrirOPerfil,
-    [ESPERA.PERFIL_SUMIU]: pedidoDeEscolherOutroPerfil,
-    [ESPERA.ANKI]: () => ({ motivo: textoDaVoz('ENV-22.demora') }),
-  };
-
-  function pedidoDeQuemEspera(fatos) {
-    const doQueEspera = Object.hasOwn(PEDIDO_DA_ESPERA, fatos.situacao.espera) ? PEDIDO_DA_ESPERA[fatos.situacao.espera] : PEDIDO_DA_ESPERA[ESPERA.ANKI];
-    return doQueEspera(fatos) || SEM_PEDIDO_DO_ESTADO;
-  }
-
-  const PEDIDO_DO_ESTADO = {
-    [ESTADO.NAO_COMECOU]: pedidoParaTentarCriarDeNovo,
-    [ESTADO.DESCONHECIDO]: fatos => pedidoParaEsquecer(textoDaVoz('ENV-23.motivo'), fatos),
-    [ESTADO.APAGADO]: fatos => pedidoParaEsquecer(textoDaVoz('ENV-24.apagado'), fatos),
-    [ESTADO.PARADO]: ({ envio, estado }) => raiz.EnvioParado.pedido(envio, estado),
-    [ESTADO.ESPERANDO]: pedidoDeQuemEspera,
-    [ESTADO.EM_PARTE]: pedidoDoQueTerminouSemChegar,
-    [ESTADO.NAO_CONCLUIDO]: pedidoDoQueTerminouSemChegar,
-  };
 
   function nomeDoBaralho({ lang, baralho }) {
     return raiz.AjustesDeEnvio.nomeDoBaralho(baralho || raiz.AjustesDeEnvio.atual()[lang].deckName);

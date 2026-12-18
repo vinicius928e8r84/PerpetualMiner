@@ -3,45 +3,36 @@
 const assert = require('assert');
 const test = require('node:test');
 
-const falasDeUmPedido = [];
 const chamadas = [];
-const bancada = {
-  limite: (envio, estado, ajudas) => { falasDeUmPedido.push(['limite', envio.id, estado.status, Object.keys(ajudas).sort()]); return { do: 'limite' }; },
-  teto: (envio, estado) => ({ do: 'teto', envio: envio.id, estado: estado.status }),
-  parado: (envio, estado) => ({ do: 'parado', envio: envio.id, estado: estado.status }),
-  abrirOPerfilRespondeu: true,
-};
 
 globalThis.PerpetualMiner = {
   textoDaVoz: (id, params) => (params ? `${id}${JSON.stringify(params)}` : id),
+  ColunaDoChatGPT: { GERENCIAR_USO: 'https://chatgpt.com/settings/usage' },
   Veio: { elemento: () => ({}), mostrarToastDeSucesso: texto => chamadas.push(['toast', texto]) },
   Contexto: {},
   IDIOMAS: { INGLES: 'Inglês', RUSSO: 'Russo' },
-  EnvioNoLimite: { pedido: (...argumentos) => bancada.limite(...argumentos) },
-  EnvioNoTeto: { pedido: (...argumentos) => bancada.teto(...argumentos) },
-  EnvioParado: { pedido: (...argumentos) => bancada.parado(...argumentos) },
-  ConversaComOAnki: { pedir: async () => ({ ok: bancada.abrirOPerfilRespondeu }) },
-  PedidoAoAnki: { abrirOPerfilMarcado: () => ({}) },
+  AbrirOAnki: {},
 };
 require('../painel/painel-envio-estado.js');
+require('../painel/painel-envio-pedido.js');
 require('../painel/painel-envio-cartao.js');
-const { CartaoDoEnvio, SituacaoDoEnvio } = globalThis.PerpetualMiner;
+const { CartaoDoEnvio, PedidoDoEnvio, DesfechoDoEnvio, SituacaoDoEnvio } = globalThis.PerpetualMiner;
 const { ESTADO, ESPERA } = SituacaoDoEnvio;
 
 const envio = { id: 'e1', jobId: 'job-1', lang: 'en', ids: [1, 2] };
 const estadoDoJob = { status: 'running', stage: 'generate_cards' };
+const ESPERA_VAZIA = { escolheuAChave: false, naoDeuAChave: false, pedindoAChave: false, abrindoOAnki: false, naoAbriu: null, abrindoOPerfil: false, falhouOPerfil: false };
 
-function criarOCartao({ deuCerto = false } = {}) {
-  const remessa = {
-    esquecerOEnvio: e => chamadas.push(['esquecer', e.id]),
-    tentarDeNovo: async e => { chamadas.push(['tentarDeNovo', e.id]); return deuCerto; },
-    usarAChave: e => chamadas.push(['pedirAChave', e.id]),
-  };
-  return CartaoDoEnvio.criar({ remessa, redesenhar: () => chamadas.push(['redesenhar']) }).pedidoDoCartao;
-}
+const acoes = (deuCerto = false) => ({
+  esquecerOEnvio: e => chamadas.push(['esquecer', e.id]),
+  tentarDeNovo: async e => { chamadas.push(['tentarDeNovo', e.id]); return deuCerto; },
+  usarAChave: e => chamadas.push(['pedirAChave', e.id]),
+  abrirOAnki: e => chamadas.push(['abrirOAnki', e.id]),
+  abrirOPerfil: e => chamadas.push(['abrirOPerfil', e.id]),
+});
 
 const aVer = pedido => JSON.parse(JSON.stringify(pedido, (_, valor) => (typeof valor === 'function' ? 'ƒ' : valor)));
-const pedirPara = (situacao, { falhou = false, estado = estadoDoJob, daEnvio = envio } = {}) => criarOCartao()({ envio: daEnvio, situacao, estado, falhaAoRetomar: falhou ? 'falhou' : undefined });
+const pedirPara = (situacao, { falhou = false, estado = estadoDoJob, daEnvio = envio, espera = {}, deuCerto = false } = {}) => PedidoDoEnvio.de({ envio: daEnvio, situacao, estado, falhou, espera: { ...ESPERA_VAZIA, ...espera } }, acoes(deuCerto));
 
 const FALHA_AO_CONTINUAR = { motivo: 'ENV-14.falha', rotulo: 'ENV-03.tentarDeNovo', foco: 'continuar', aoUsar: 'ƒ' };
 
@@ -63,47 +54,77 @@ test('o Envio que a Conexão não conhece e o que teve as Frases apagadas só pe
   assert.deepStrictEqual(chamadas, [['esquecer', 'e1']]);
 });
 
-test('o Envio parado pede o que o Anki fechado pede', () => {
-  assert.deepStrictEqual(pedirPara({ estado: ESTADO.PARADO }), { do: 'parado', envio: 'e1', estado: 'running' });
-});
+const PARADO = { estado: ESTADO.PARADO };
+const ABRIR_O_ANKI = { rotulo: 'ENV-13.continuar', foco: 'continuar', emAndamento: false, aoUsar: 'ƒ' };
 
-test('esperando o teto do mês, o pedido é o do teto', () => {
-  assert.deepStrictEqual(pedirPara({ estado: ESTADO.ESPERANDO, espera: ESPERA.TETO }), { do: 'teto', envio: 'e1', estado: 'running' });
-});
-
-test('esperando o plano do ChatGPT, o pedido é o do limite, com o que ele usa; sem estado do job não há pedido', () => {
-  falasDeUmPedido.length = 0;
-  assert.deepStrictEqual(pedirPara({ estado: ESTADO.ESPERANDO, espera: ESPERA.PLANO }), { do: 'limite' });
-  assert.deepStrictEqual(falasDeUmPedido, [['limite', 'e1', 'running', ['falhou', 'redesenhar', 'tentarDeNovo', 'usarAChave']]]);
-  assert.strictEqual(pedirPara({ estado: ESTADO.ESPERANDO, espera: ESPERA.PLANO }, { estado: null }), null);
-  assert.deepStrictEqual(aVer(pedirPara({ estado: ESTADO.ESPERANDO, espera: ESPERA.PLANO }, { estado: null, falhou: true })), FALHA_AO_CONTINUAR);
-});
-
-test('o limite recebe as ações do Envio: tentar de novo continua o Envio, usar a chave pede a chave, e a falha ao continuar vai junto', () => {
-  const recebidas = [];
-  bancada.limite = (_envio, _estado, ajudas) => { recebidas.push(ajudas); return { do: 'limite' }; };
+test('o Envio parado pede Continuar envio, com a contagem e a frase do Anki fechado, e o clique manda a Remessa abrir o Anki', () => {
+  const sem = pedirPara(PARADO);
+  assert.deepStrictEqual(aVer(sem), { motivo: ['ENV-18.continua'], ...ABRIR_O_ANKI });
+  const estado = { ...estadoDoJob, cards: { '1-1': { status: 'added' }, '1-2': { status: 'pending' } } };
+  const dos = DesfechoDoEnvio.de(envio, estado).cartoes;
+  assert.deepStrictEqual(aVer(pedirPara(PARADO, { estado }).motivo), dos.total ? [`ENV-18.contagem${JSON.stringify({ n: dos.prontos, total: dos.total })}`, 'ENV-18.continua'] : ['ENV-18.continua']);
   chamadas.length = 0;
-  pedirPara({ estado: ESTADO.ESPERANDO, espera: ESPERA.PLANO }, { falhou: true });
-  recebidas[0].tentarDeNovo();
-  recebidas[0].usarAChave();
-  recebidas[0].redesenhar();
-  assert.deepStrictEqual([recebidas[0].falhou, chamadas], [true, [['tentarDeNovo', 'e1'], ['pedirAChave', 'e1'], ['redesenhar']]]);
+  sem.aoUsar();
+  assert.deepStrictEqual(chamadas, [['abrirOAnki', 'e1']]);
 });
 
-test('esperando o perfil marcado do Anki, o pedido é abrir o perfil; se abrir falhou, o motivo diz a falha', async () => {
+test('o Envio parado que terminou, ou que ainda não tem job, não pede nada', () => {
+  assert.strictEqual(pedirPara(PARADO, { estado: { status: 'completed', stage: 'send_to_anki' } }), null);
+  assert.strictEqual(pedirPara(PARADO, { daEnvio: { ...envio, jobId: null } }), null);
+});
+
+test('enquanto o Anki abre, o pedido diz Abrindo e fica em andamento; se não abriu, diz a fala da falha ou a frase padrão', () => {
+  const abrindo = pedirPara(PARADO, { espera: { abrindoOAnki: true, naoAbriu: { causa: 'x' } } });
+  assert.deepStrictEqual([abrindo.motivo, abrindo.emAndamento], [['ENV-16.abrindo'], true]);
+  assert.deepStrictEqual(pedirPara(PARADO, { espera: { naoAbriu: { causa: 'x' } } }).motivo, ['ENV-18.continua', 'BRG-38.naoAbriu']);
+  const fala = { texto: 'fala', toString: () => 'fala' };
+  assert.deepStrictEqual(pedirPara(PARADO, { espera: { naoAbriu: { causa: 'x', fala } } }).motivo, ['ENV-18.continua', fala]);
+});
+
+test('esperando o teto do mês, o pedido diz o teto e leva a Custos; terminado, não pede', () => {
+  const noTeto = { ...estadoDoJob, waiting: { reason: 'monthly_cap' } };
+  const pedido = pedirPara({ estado: ESTADO.ESPERANDO, espera: ESPERA.TETO }, { estado: noTeto });
+  assert.deepStrictEqual(aVer(pedido), { motivo: ['ENV-21.pausado', 'ENV-21.continua'], acoes: [{ rotulo: 'ENV-21.custos', foco: 'ver-custos', aoUsar: 'ƒ' }] });
+  assert.strictEqual(pedirPara({ estado: ESTADO.ESPERANDO, espera: ESPERA.TETO }, { estado: { ...noTeto, status: 'completed' } }), null);
+});
+
+const NO_PLANO = { ...estadoDoJob, waiting: { reason: 'plan_limit' } };
+const PLANO = { estado: ESTADO.ESPERANDO, espera: ESPERA.PLANO };
+
+test('esperando o plano do ChatGPT, o pedido tem as três ações; sem estado do job não há pedido, só a falha ao retomar', () => {
+  const pedido = pedirPara(PLANO, { estado: NO_PLANO });
+  assert.deepStrictEqual(aVer(pedido.motivo), [`ENV-19.limite${JSON.stringify({ n: 0 })}`, 'ENV-19.continua']);
+  assert.deepStrictEqual(pedido.acoes.map(a => [a.foco, a.href || null, a.emAndamento ?? null]), [
+    ['gerenciar', 'https://chatgpt.com/settings/usage', null], ['usar-a-chave', null, false], ['tentar', null, null],
+  ]);
+  assert.strictEqual(pedirPara(PLANO, { estado: null }), null);
+  assert.deepStrictEqual(aVer(pedirPara(PLANO, { estado: null, falhou: true })), FALHA_AO_CONTINUAR);
+  assert.strictEqual(pedirPara(PLANO, { estado: { ...NO_PLANO, status: 'completed' } }), null);
+});
+
+test('as ações do limite: tentar de novo continua o Envio, usar a chave pede a chave; a falha ao continuar ou a chave que não deu mudam a frase', () => {
+  const pedido = pedirPara(PLANO, { estado: NO_PLANO, falhou: true });
+  chamadas.length = 0;
+  pedido.acoes[2].aoUsar();
+  pedido.acoes[1].aoUsar();
+  assert.deepStrictEqual([pedido.motivo[1], chamadas], ['ENV-14.falha', [['tentarDeNovo', 'e1'], ['pedirAChave', 'e1']]]);
+  assert.strictEqual(pedirPara(PLANO, { estado: NO_PLANO, espera: { naoDeuAChave: true } }).motivo[1], 'ENV-14.falha');
+});
+
+test('quem pediu a chave fica em andamento, e depois que a Conexão aceitou o limite some do cartão', () => {
+  assert.strictEqual(pedirPara(PLANO, { estado: NO_PLANO, espera: { pedindoAChave: true } }).acoes[1].emAndamento, true);
+  assert.strictEqual(pedirPara(PLANO, { estado: NO_PLANO, espera: { escolheuAChave: true } }), null);
+});
+
+test('esperando o perfil marcado do Anki, o pedido é abrir o perfil; se abrir falhou, o motivo diz a falha', () => {
   const situacao = { estado: ESTADO.ESPERANDO, espera: ESPERA.OUTRO_PERFIL };
   const estado = { ...estadoDoJob, waiting: { profile: 'Beto', marked: 'Ana' } };
-  const naFalha = { ...envio, jobId: 'job-que-falha' };
-  assert.deepStrictEqual(aVer(pedirPara(situacao, { estado })), {
-    motivo: 'ENV-17.espera{"aberto":"Beto"}', rotulo: 'ENV-17.abrir{"perfil":"Ana"}', foco: 'abrir-perfil', aoUsar: 'ƒ',
-  });
-  bancada.abrirOPerfilRespondeu = false;
-  await pedirPara(situacao, { estado, daEnvio: naFalha }).aoUsar();
-  assert.strictEqual(pedirPara(situacao, { estado, daEnvio: naFalha }).motivo, 'ENV-17.falha{"aberto":"Beto"}');
-  assert.strictEqual(pedirPara(situacao, { estado }).motivo, 'ENV-17.espera{"aberto":"Beto"}');
-  bancada.abrirOPerfilRespondeu = true;
-  await pedirPara(situacao, { estado, daEnvio: naFalha }).aoUsar();
-  assert.strictEqual(pedirPara(situacao, { estado, daEnvio: naFalha }).motivo, 'ENV-17.espera{"aberto":"Beto"}');
+  const pedido = pedirPara(situacao, { estado });
+  assert.deepStrictEqual(aVer(pedido), { motivo: 'ENV-17.espera{"aberto":"Beto"}', rotulo: 'ENV-17.abrir{"perfil":"Ana"}', foco: 'abrir-perfil', aoUsar: 'ƒ' });
+  assert.strictEqual(pedirPara(situacao, { estado, espera: { falhouOPerfil: true } }).motivo, 'ENV-17.falha{"aberto":"Beto"}');
+  chamadas.length = 0;
+  pedido.aoUsar();
+  assert.deepStrictEqual(chamadas, [['abrirOPerfil', 'e1']]);
 });
 
 test('esperando um perfil que sumiu, o pedido é escolher outro perfil', () => {
@@ -142,14 +163,18 @@ test('o Envio concluído em parte ou não concluído que já foi retomado e falh
   }
 });
 
-test('a ação de tentar de novo do concluído em parte pede a Remessa, e só o que deu certo avisa com o toast', async () => {
+test('o cartão avisa com o toast só o que deu certo: tentar de novo que a Remessa aceitou e o Anki que abriu', async () => {
+  const resposta = { tentar: false, abrir: null, chave: { ok: true } };
+  const remessa = { tentarDeNovo: async () => resposta.tentar, abrirOAnki: async () => resposta.abrir, usarAChave: async () => resposta.chave };
+  const { acoes } = CartaoDoEnvio.criar({ remessa });
   chamadas.length = 0;
-  await pedirPara({ estado: ESTADO.EM_PARTE, motivo: null }).aoUsar();
-  assert.deepStrictEqual(chamadas, [['tentarDeNovo', 'e1']]);
-  chamadas.length = 0;
-  const deuCerto = criarOCartao({ deuCerto: true })({ envio, situacao: { estado: ESTADO.EM_PARTE, motivo: null }, estado: estadoDoJob });
-  await deuCerto.aoUsar();
-  assert.deepStrictEqual(chamadas, [['tentarDeNovo', 'e1'], ['toast', 'ENV-14.sucesso']]);
+  await acoes.tentarDeNovo(envio);
+  await acoes.abrirOAnki(envio);
+  assert.deepStrictEqual(chamadas, []);
+  Object.assign(resposta, { tentar: true, abrir: 'Anki aberto' });
+  await acoes.tentarDeNovo(envio);
+  await acoes.abrirOAnki(envio);
+  assert.deepStrictEqual(chamadas, [['toast', 'ENV-14.sucesso'], ['toast', 'Anki aberto']]);
 });
 
 test('o nome da etapa traduz a etapa conhecida e devolve nulo para a que não conhece', () => {

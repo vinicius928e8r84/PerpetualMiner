@@ -274,3 +274,43 @@ test('o Resumo respondido sem tentar de novo esquece a Remessa', async () => {
   await mundo.remessa.fecharOResumo();
   assert.deepStrictEqual([mundo.remessa.foto().fase, mundo.remessa.foto().ativa, mundo.armazenamento.guardado()], ['parada', false, undefined]);
 });
+
+const APAGAR = '/jobs/apagar-frases';
+
+test('Apagar tudo esquece a Remessa antes de pedir à Conexão que apague, e a marca sai só quando a Conexão confirma', async () => {
+  const mundo = await comEnvios(1);
+  const visto = [];
+  mundo.anki.responderSempre(APAGAR, async () => {
+    visto.push([mundo.remessa.foto().ativa, gravadoDe(mundo)]);
+    return json(200, {});
+  });
+  assert.strictEqual(await mundo.remessa.apagarTudo(), true);
+  assert.deepStrictEqual(visto, [[false, { envios: [], apagarFrases: true }]]);
+  assert.strictEqual(mundo.anki.pedidos(APAGAR), 1);
+  assert.strictEqual(gravadoDe(mundo), undefined);
+});
+
+test('Apagar tudo com a Conexão sem resposta devolve falso e deixa a marca para a próxima vez', async () => {
+  const mundo = await comEnvios(1);
+  mundo.anki.responderSempre(APAGAR, SEM_RESPOSTA);
+  assert.strictEqual(await mundo.remessa.apagarTudo(), false);
+  assert.deepStrictEqual(gravadoDe(mundo), { envios: [], apagarFrases: true });
+  mundo.anki.voltar(APAGAR);
+  mundo.anki.responderSempre(APAGAR, () => json(200, {}));
+  assert.strictEqual(await mundo.remessa.apagarAsFrases(), true);
+  assert.strictEqual(gravadoDe(mundo), undefined);
+  assert.strictEqual(mundo.anki.pedidos(APAGAR), 2);
+});
+
+test('sem marca de apagar nada sai para a Conexão, e pedidos ao mesmo tempo viram um só', async () => {
+  const semMarca = await comEnvios(1);
+  assert.strictEqual(await semMarca.remessa.apagarAsFrases(), true);
+  assert.strictEqual(semMarca.anki.pedidos(APAGAR), 0);
+
+  const mundo = await comEnvios(1);
+  await mundo.remessa.esquecer();
+  mundo.anki.responderSempre(APAGAR, () => json(200, {}));
+  const resultados = await Promise.all([mundo.remessa.apagarAsFrases(), mundo.remessa.apagarAsFrases()]);
+  assert.deepStrictEqual(resultados, [true, true]);
+  assert.strictEqual(mundo.anki.pedidos(APAGAR), 1);
+});
