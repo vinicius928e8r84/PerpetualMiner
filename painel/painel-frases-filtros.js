@@ -2,29 +2,22 @@
 
 (function (raiz) {
   const { IDIOMAS, textoDaVoz } = raiz;
-  const { fonteDaFrase, nomeDaFonte } = raiz.Contexto;
+  const { nomeDaFonte } = raiz.Contexto;
 
-  const criterio = { fonte: 'all', idioma: 'all', esconderEnviadas: false, busca: '', ordem: 'novas' };
-
-  let painel = null;
+  let lista = null;
 
   function iniciar(ligacao) {
-    painel = ligacao;
+    lista = ligacao.lista;
     configurar();
-  }
-
-  function fontesDoHistorico() {
-    return [...new Set(painel.frases().map(fonteDaFrase).filter(Boolean))];
   }
 
   function construirFiltroDeFonte() {
     const select = document.getElementById('filtro-fonte');
-    const fontes = fontesDoHistorico();
-    if (criterio.fonte !== 'all' && !fontes.includes(criterio.fonte)) criterio.fonte = 'all';
+    const fontes = lista.fontesConferidas();
     select.replaceChildren(
       new Option(textoDaVoz('PAI-10.todasAsFontes'), 'all'),
       ...fontes.map(fonte => new Option(nomeDaFonte(fonte), fonte)));
-    select.value = criterio.fonte;
+    select.value = lista.criterio().fonte;
   }
 
   function configurar() {
@@ -40,47 +33,40 @@
     construirFiltroDeFonte();
     busca.placeholder = textoDaVoz('PAI-23');
 
-    const aoMudar = (aplicar, { limpaSelecao = true } = {}) => () => {
-      aplicar();
-      if (limpaSelecao) painel.selecionadas.clear();
-      painel.voltarAPrimeiraPagina();
-    };
-    fonte.addEventListener('change',   aoMudar(() => { criterio.fonte = fonte.value; }));
-    idioma.addEventListener('change',  aoMudar(() => { criterio.idioma = idioma.value; }));
-    ordem.addEventListener('change',   aoMudar(() => { criterio.ordem = ordem.value; }, { limpaSelecao: false }));
-    ocultar.addEventListener('change', aoMudar(() => { criterio.esconderEnviadas = ocultar.checked; }));
-    busca.addEventListener('input',    aoMudar(() => { criterio.busca = busca.value; mostrarLimparBusca(); }));
+    fonte.addEventListener('change',   () => lista.mudarCriterio({ fonte: fonte.value }));
+    idioma.addEventListener('change',  () => lista.mudarCriterio({ idioma: idioma.value }));
+    ordem.addEventListener('change',   () => lista.mudarCriterio({ ordem: ordem.value }, { limpaSelecao: false }));
+    ocultar.addEventListener('change', () => lista.mudarCriterio({ esconderEnviadas: ocultar.checked }));
+    busca.addEventListener('input',    () => {
+      mostrarLimparBusca(busca.value);
+      lista.mudarCriterio({ busca: busca.value });
+    });
     document.getElementById('btn-limpar-busca').addEventListener('click', limparBusca);
   }
 
-  function mostrarLimparBusca() {
-    document.getElementById('btn-limpar-busca').hidden = !criterio.busca;
+  function mostrarLimparBusca(busca) {
+    document.getElementById('btn-limpar-busca').hidden = !busca;
   }
 
   function ligados() {
-    return criterio.fonte !== 'all' || criterio.idioma !== 'all' || criterio.esconderEnviadas;
+    const { fonte, idioma, esconderEnviadas } = lista.criterio();
+    return fonte !== 'all' || idioma !== 'all' || esconderEnviadas;
   }
 
   function limpar() {
-    criterio.fonte = 'all';
-    criterio.idioma = 'all';
-    criterio.esconderEnviadas = false;
     document.getElementById('filtro-fonte').value = 'all';
     document.getElementById('filtro-idioma').value = 'all';
     document.getElementById('filtro-ocultar').checked = false;
-    painel.selecionadas.clear();
-    painel.voltarAPrimeiraPagina();
+    lista.mudarCriterio({ fonte: 'all', idioma: 'all', esconderEnviadas: false });
   }
 
   function limparBusca() {
-    criterio.busca = '';
     const busca = document.getElementById('busca-frases');
     busca.value = '';
-    mostrarLimparBusca();
-    painel.selecionadas.clear();
-    painel.voltarAPrimeiraPagina();
+    mostrarLimparBusca('');
+    lista.mudarCriterio({ busca: '' });
     busca.focus();
   }
 
-  raiz.FrasesFiltros = { iniciar, criterio, construirFiltroDeFonte, ligados, limpar, limparBusca };
+  raiz.FrasesFiltros = { iniciar, construirFiltroDeFonte, ligados, limpar, limparBusca };
 })(globalThis.PerpetualMiner = globalThis.PerpetualMiner || {});

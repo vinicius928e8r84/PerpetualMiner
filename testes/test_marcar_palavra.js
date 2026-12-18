@@ -29,31 +29,27 @@ function oCartaoDeMentira(frases) {
       textoDaVoz: id => id,
       ehRussa: () => false,
       detectarIdioma: () => 'Inglês',
-      Contexto: {},
       Veio: {},
-      FiltroDasFrases: {},
     },
   });
-  vm.runInContext(fs.readFileSync('lib/mineracao.js', 'utf8'), contexto);
+  contexto.globalThis = contexto;
+  for (const arquivo of ['lib/idioma.js', 'lib/contexto.js', 'lib/filtro-das-frases.js', 'lib/mineracao.js', 'painel/painel-frases-lista.js']) {
+    vm.runInContext(fs.readFileSync(arquivo, 'utf8'), contexto);
+  }
+  const raiz = contexto.PerpetualMiner;
   vm.runInContext(fs.readFileSync('painel/painel-frases-cartao.js', 'utf8'), contexto);
-  const keywords = {};
-  contexto.PerpetualMiner.FrasesCartao.iniciar({
-    frases: () => frases,
-    keywords,
-    selecionadas: new Set(),
-    editarFrase: () => Promise.resolve(),
-    salvarNaNuvem() {},
-    aplicarFiltro() {},
-  });
-  return { cartao: contexto.PerpetualMiner.FrasesCartao, keywords };
+  const historico = { editar: () => Promise.resolve() };
+  const lista = raiz.ListaDeFrases.criar({ historico, filtrar: raiz.FiltroDasFrases.filtrarFrases });
+  lista.carregou(frases);
+  raiz.FrasesCartao.iniciar({ lista, salvarNaNuvem() {} });
+  return { cartao: raiz.FrasesCartao, lista };
 }
 
 function aPalavraMarcada({ antes, clica: [palavra, posicao] }) {
-  const { cartao, keywords } = oCartaoDeMentira([{ id: 1, texto: TEXTO }]);
-  if (antes) keywords[1] = [...antes];
+  const { cartao, lista } = oCartaoDeMentira([{ id: 1, texto: TEXTO, ...(antes ? { keywords: [...antes] } : {}) }]);
   cartao.escolherPalavra({ dataset: { id: '1', idx: String(posicao), word: palavra ?? undefined } });
-  const marcadas = keywords[1];
-  return marcadas && [...marcadas];
+  const marcadas = lista.palavras(1);
+  return marcadas.length ? [...marcadas] : undefined;
 }
 
 for (const caso of CASOS) {

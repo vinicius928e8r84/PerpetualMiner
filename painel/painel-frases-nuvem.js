@@ -6,7 +6,7 @@
   const { SITUACOES } = Conta;
   const { mostrarToastDeSucesso } = raiz.Veio;
 
-  let painel = null;
+  let lista = null;
   let sessao = null;
   let nuvem = null;
   let sincronizacao = novaSincronizacao();
@@ -15,7 +15,7 @@
   let estadoDasFrases = { situacao: SITUACOES.SINCRONIZADO, dados: {} };
 
   function iniciar(ligacao) {
-    painel = ligacao;
+    lista = ligacao.lista;
     ChaveDaOpenAI.aoMudar(() => { if (nuvem) carregarDaNuvem(); });
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') sincronizarAChave();
@@ -132,8 +132,7 @@
 
   function carregarLocal() {
     chrome.storage.local.get({ frases: [] }, (data) => {
-      painel.trocarFrases(data.frases || []);
-      painel.carregou();
+      lista.carregou(data.frases || []);
     });
   }
 
@@ -142,15 +141,14 @@
     mostrarEstadoDasFrases(SITUACOES.SINCRONIZANDO);
     await sincronizarAChave();
     try {
-      const { frases, desteComputador, falhaNasOrfas } = await sincronizacao.carregar({ atuais: painel.frases });
-      painel.trocarFrases(frases);
+      const { frases, desteComputador, falhaNasOrfas } = await sincronizacao.carregar({ atuais: lista.frases });
       if (falhaNasOrfas) {
         console.error('[Firestore] orphans com falha:', falhaNasOrfas.quantas, falhaNasOrfas.causas[0]?.message);
         mostrarSyncIncompleto(falhaNasOrfas, desteComputador, semSincronizar);
       } else {
         mostrarSincronizado();
       }
-      painel.carregou();
+      lista.carregou(frases);
     } catch (err) {
       console.error('[Firestore] carregar:', err);
       mostrarFalhaNaNuvem(err, semSincronizar);
