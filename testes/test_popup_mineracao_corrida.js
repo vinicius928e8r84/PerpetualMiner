@@ -209,10 +209,24 @@ async function provarARespostaDaGravacaoQueChegaDepoisDoEstadoNovo() {
   assert.strictEqual(contadorDe(popup, 'en'), '7', 'a resposta da gravação, mais velha, não pode voltar a contagem');
 }
 
+async function provarARespostaDaGravacaoSemPublicacaoNoMeio() {
+  const { pedidos, mineracao } = mineracaoPedida();
+  const popup = new PopupDeTeste({ mineracao }).abrir();
+  pedidos[0].ok(estado({ en: [false, 20], ru: [true, 10] }, { en: 5 }));
+  await deixarAndar();
+  const caixa = popup.azulejo('en').querySelector('input[type="checkbox"]');
+  caixa.checked = true;
+  caixa.disparar('change');
+  pedidos[1].ok(estado({ en: [true, 20], ru: [true, 10] }, { en: 8 }));
+  await deixarAndar();
+  assert.strictEqual(contadorDe(popup, 'en'), '8', 'sem estado publicado no meio, a resposta da gravação aparece');
+}
+
 async function main() {
   await provarALeituraVelha();
   await provarARevertidaDaGravacao();
   await provarARespostaDaGravacaoQueChegaDepoisDoEstadoNovo();
+  await provarARespostaDaGravacaoSemPublicacaoNoMeio();
   console.log('corrida da mineração automática passed');
 }
 
