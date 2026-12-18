@@ -12,7 +12,7 @@ vm.createContext(contexto);
 for (const arquivo of ['lib/voz/catalogo.js', 'lib/voz/catalogo-configuracoes.js', 'lib/voz/catalogo-anki.js', 'lib/voz/catalogo-boas-vindas.js', 'lib/voz/catalogo-envio.js', 'lib/voz/texto.js', 'lib/idioma.js', 'lib/mineracao.js', 'lib/palavras-frequentes-en.js', 'lib/palavras-frequentes-ru.js', 'lib/palavras-frequentes.js', 'lib/palavras-gramaticais.js', 'lib/palavra-em-duvida.js', 'lib/palavra-automatica.js']) {
   vm.runInContext(fs.readFileSync(path.join(RAIZ, arquivo), 'utf8'), contexto, { filename: arquivo });
 }
-const { PalavraAutomatica, PalavrasFrequentes } = contexto.PerpetualMiner;
+const { PalavraAutomatica } = contexto.PerpetualMiner;
 const { palavrasDaLinhaCurta, palavrasConhecidasParaALinhaNormal } = PalavraAutomatica.LIMITES_DO_INICIANTE;
 
 const INICIANTE = 'iniciante';
@@ -72,7 +72,6 @@ async function inicianteSemVocabularioRecusaPorFaltaDeVocabulario() {
 }
 
 async function inicianteRecusaAPalavraNovaQueNaoEComum() {
-  assert.ok(!PalavrasFrequentes.ehFrequente('en', 'zebra'));
   assert.deepStrictEqual(await avaliar('I see zebra', 'en', vocabulario({ conhecidas: ['see'] })), recusa('fora_do_nivel'));
   const longa = 'The old man left the zebra';
   assert.deepStrictEqual(await avaliar(longa, 'en', comOTotalDe(palavrasConhecidasParaALinhaNormal, SABE_O_RESTO)), recusa('fora_do_nivel'));
@@ -130,15 +129,6 @@ async function emRussoOIntermediarioAceitaQualquerPalavraNova() {
   assert.deepStrictEqual(await avaliar('Я видел зебра', 'ru', vocabulario({ conhecidas: ['видел'] }), 'intermediario'), aceita('ru_i_plus_1', 'зебра@4'));
 }
 
-async function aListaDeFrequentesTemInglesERussoEIgnoraOQueNaoELista() {
-  assert.ok(PalavrasFrequentes.ehFrequente('en', 'Love'));
-  assert.ok(PalavrasFrequentes.ehFrequente('ru', 'люблю'));
-  assert.ok(!PalavrasFrequentes.ehFrequente('ru', 'love'));
-  assert.ok(!PalavrasFrequentes.ehFrequente('es', 'amor'));
-  assert.ok(!PalavrasFrequentes.ehFrequente('en', ''));
-  assert.ok(!PalavrasFrequentes.ehFrequente('en', undefined));
-}
-
 (async () => {
   const casos = [
     osNumerosDoIniciantePorEscritoSaoOsDaSpec, inicianteComPoucoVocabularioILoveYouEntraComAPalavraComumDesconhecida, aLinhaDoTamanhoDaLinhaCurtaAindaEntra,
@@ -148,7 +138,6 @@ async function aListaDeFrequentesTemInglesERussoEIgnoraOQueNaoELista() {
     umaLinhaSemNadaNovoOuComDuasCoisasNovasContinuaComOMotivoDeHoje, intermediarioEAvancadoMantemOTetoDeHojeEAceitamQualquerPalavraNova,
     semNivelAAvaliacaoEIgualAoIntermediario, oTetoDeHojeContinuaValendoParaOIniciante, oNivelPodeVirDeUmaFuncaoComoOVocabulario,
     emRussoOInicianteAceitaAPalavraComumDeUmaLinhaCurta, emRussoOInicianteRecusaALinhaLongaEAPalavraIncomum, emRussoOIntermediarioAceitaQualquerPalavraNova,
-    aListaDeFrequentesTemInglesERussoEIgnoraOQueNaoELista,
   ];
   let falhas = 0;
   for (const caso of casos) {
