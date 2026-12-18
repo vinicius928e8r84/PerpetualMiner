@@ -5,6 +5,7 @@ const crypto = require('crypto');
 
 globalThis.PerpetualMiner = {};
 require('../painel/painel-anki-primeira-conexao-estado.js');
+require('../painel/painel-conversa-com-o-abridor.js');
 const { FaseDaPrimeiraConexao, ConversaComOAbridor } = globalThis.PerpetualMiner;
 
 const RETRATO_DA_FASE = 'e884f2d55e373a7467c428692c39c21a807da738427289081cc0d1a3e3dfdc42';

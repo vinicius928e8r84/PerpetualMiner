@@ -8,6 +8,7 @@ require('../lib/pedido-ao-anki.js');
 require('../lib/conexao-anki.js');
 require('../lib/configuracao.js');
 require('../painel/painel-anki-primeira-conexao-estado.js');
+require('../painel/painel-conversa-com-o-abridor.js');
 require('../painel/painel-conexao-passos-estado.js');
 delete globalThis.chrome;
 const { RetratoDosPassos, ConexaoAnki, Configuracao, ConversaComOAbridor } = globalThis.PerpetualMiner;
