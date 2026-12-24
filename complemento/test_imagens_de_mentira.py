@@ -41,22 +41,7 @@ class OpenverseDeMentira:
                 dono.cabecalhos.append(dict(self.headers))
                 if dono.fora_do_ar:
                     return self._responder(dono.fora_do_ar, "application/json", b"{}")
-                if partes.path == "/v1/images/":
-                    consulta = parse_qs(partes.query)["q"][0]
-                    dono.buscas.append(consulta)
-                    if dono.buscas_aceitas is not None and len(dono.buscas) > dono.buscas_aceitas:
-                        return self._responder(429, "application/json", b"{}", {"Retry-After": str(dono.volta_em)})
-                    time.sleep(dono.atrasos.get(consulta, 0))
-                    achados = [{"url": "%s/foto/%s" % (dono.base, rotulo), "thumbnail": "%s/foto/%s" % (dono.base, rotulo), "title": rotulo,
-                               "creator": "ninguém", "width": 4, "height": 4, "license": "by", "license_version": "2.0",
-                                "license_url": "https://creativecommons.org/licenses/by/2.0/", "foreign_landing_url": "https://fotos.exemplo/" + rotulo} for rotulo in dono.fotos.get(consulta, [])]
-                    return self._responder(200, "application/json", json.dumps({"results": achados}).encode("utf-8"))
-                if partes.path.startswith("/foto/"):
-                    rotulo = unquote(partes.path[len("/foto/"):])
-                    dono.baixados.append(rotulo)
-                    return self._responder(200, "image/jpeg" if rotulo.endswith(".jpg") else "image/png",
-                                           JPEG_DE_MENTIRA + rotulo.encode("utf-8") if rotulo.endswith(".jpg") else png_de(rotulo))
-                self._responder(404, "application/json", b"{}")
+                self._responder(*dono._resposta(partes))
 
             def _responder(self, status, tipo, dados, extras=()):
                 self.send_response(status)
@@ -71,6 +56,33 @@ class OpenverseDeMentira:
         self._servidor.daemon_threads = True
         self.base = "http://127.0.0.1:%d" % self._servidor.server_address[1]
         self._thread = threading.Thread(target=lambda: self._servidor.serve_forever(poll_interval=0.005), daemon=True)
+
+    def _resposta(self, partes):
+        if partes.path == "/v1/images/":
+            return self._da_busca(parse_qs(partes.query)["q"][0])
+        if partes.path.startswith("/foto/"):
+            return self._da_foto(unquote(partes.path[len("/foto/"):]))
+        return 404, "application/json", b"{}"
+
+    def _da_busca(self, consulta):
+        self.buscas.append(consulta)
+        if self.buscas_aceitas is not None and len(self.buscas) > self.buscas_aceitas:
+            return 429, "application/json", b"{}", {"Retry-After": str(self.volta_em)}
+        time.sleep(self.atrasos.get(consulta, 0))
+        achados = [self._achado(rotulo) for rotulo in self.fotos.get(consulta, [])]
+        return 200, "application/json", json.dumps({"results": achados}).encode("utf-8")
+
+    def _achado(self, rotulo):
+        endereco = "%s/foto/%s" % (self.base, rotulo)
+        return {"url": endereco, "thumbnail": endereco, "title": rotulo, "creator": "ninguém", "width": 4, "height": 4,
+                "license": "by", "license_version": "2.0", "license_url": "https://creativecommons.org/licenses/by/2.0/",
+                "foreign_landing_url": "https://fotos.exemplo/" + rotulo}
+
+    def _da_foto(self, rotulo):
+        self.baixados.append(rotulo)
+        if rotulo.endswith(".jpg"):
+            return 200, "image/jpeg", JPEG_DE_MENTIRA + rotulo.encode("utf-8")
+        return 200, "image/png", png_de(rotulo)
 
     def __enter__(self):
         self._thread.start()

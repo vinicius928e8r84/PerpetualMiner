@@ -15,6 +15,7 @@ const trocas = { total: 0 };
 const envios = [];
 const CORPO = { jobId: 'guardado', lang: 'en', deckName: 'D', teste: true, entries: [] };
 
+raiz.ConversaComOAnki = { MOTIVO: {} };
 raiz.EnvioAcompanhado = {
   acompanhar: () => {
     const envio = { aoNaoLer: () => {}, aoMudar: funcao => { envio.quandoMuda = funcao; }, criar: async () => ({ ok: true }), largar: () => {} };
