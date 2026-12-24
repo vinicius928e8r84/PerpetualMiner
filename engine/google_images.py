@@ -123,7 +123,14 @@ def credito_da_foto(foto: dict[str, Any]) -> CreditoDaFoto:
 
 
 def download_candidate(candidate: dict[str, Any], dest: Path) -> bool:
-    return any(_gravou_a_foto(url, dest) for url in map(candidate.get, ("url", "thumbnail")) if url)
+    original, miniatura = candidate.get("url"), candidate.get("thumbnail")
+    try:
+        if original and _gravou_a_foto(original, dest):
+            return True
+    except CotaEsgotada:
+        if miniatura == original:
+            return False
+    return bool(miniatura) and _gravou_a_foto(miniatura, dest)
 
 
 def _gravou_a_foto(url: str, dest: Path) -> bool:
@@ -134,6 +141,8 @@ def _gravou_a_foto(url: str, dest: Path) -> bool:
             return False
         dest.write_bytes(normalize_image_bytes(conteudo, target_format="PNG")[0])
         return True
+    except CotaEsgotada:
+        raise
     except Exception:
         return False
 

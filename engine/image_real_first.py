@@ -78,7 +78,7 @@ class RealFirst:
             return self._leave_without_image(Outcome("skipped", "skipped_no_real_queries", False), {"best_real_score": 0})
         self._search()
         if not self.collected:
-            return self._without_real("photo_quota_reached" if self.search_refused else "no_real_candidates")
+            return self._without_photos_because("no_real_candidates")
         with tempfile.TemporaryDirectory(prefix="anki_imgjudge_") as tmpdir:
             return self._choose_among_downloads(Path(tmpdir))
 
@@ -112,6 +112,17 @@ class RealFirst:
             cota.esgotar(recusa.segundos)
             return None
 
+    def _download_one(self, meta: dict, path: Path) -> bool:
+        try:
+            return google_images.download_candidate(meta, path)
+        except CotaEsgotada as recusa:
+            self.pipeline.cota_das_fotos.esgotar(recusa.segundos)
+            self.search_refused = True
+            return False
+
+    def _without_photos_because(self, reason: str) -> bool:
+        return self._without_real("photo_quota_reached" if self.search_refused else reason)
+
     def _generate(self, dest: Path) -> bool:
         if self.search_refused and not self.pipeline.paga_sem_busca:
             raise CotaEsgotada(self.pipeline.cota_das_fotos.falta())
@@ -139,7 +150,7 @@ class RealFirst:
     def _choose_among_downloads(self, tmpdir: Path) -> bool:
         self.real_candidates = self._download(tmpdir)
         if not self.real_candidates:
-            return self._without_real("real_download_failed")
+            return self._without_photos_because("real_download_failed")
         if not self.pipeline.judge_enabled:
             return self._keep_real(Outcome("real", "judge_disabled", False))
         self._rank_the_photos()
@@ -155,7 +166,7 @@ class RealFirst:
     def _download(self, tmpdir: Path) -> list:
         paths = [tmpdir / f"real_{idx}.png" for idx in range(len(self.collected))]
         with ThreadPoolExecutor(max_workers=PHOTOS_AT_ONCE) as pool:
-            got = list(pool.map(google_images.download_candidate, self.collected, paths))
+            got = list(pool.map(self._download_one, self.collected, paths))
         return [{"path": str(path), "meta": {**meta, "kind": "real"}} for meta, path, ok in zip(self.collected, paths, got) if ok]
 
     def _ask_the_judge(self, candidates: list, mode: str) -> dict:

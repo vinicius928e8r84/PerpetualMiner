@@ -59,7 +59,14 @@ class ARecusaDoOpenverse(unittest.TestCase):
 
     def test_o_limite_ao_baixar_a_foto_so_deixa_aquela_foto_de_fora(self):
         with ServidorDeMentira({"/a.jpg": (429, {})}) as fotos:
-            self.assertFalse(google_images.download_candidate({"url": fotos.base + "/a.jpg"}, None))
+            foto = {"url": fotos.base + "/a.jpg", "thumbnail": fotos.base + "/a.jpg"}
+            self.assertFalse(google_images.download_candidate(foto, None))
+
+    def test_a_miniatura_recusada_por_limite_e_do_openverse_e_diz_que_a_cota_acabou(self):
+        with ServidorDeMentira({"/thumb": (429, {}, {"Retry-After": "120"})}) as fotos:
+            with self.assertRaises(CotaEsgotada) as recusa:
+                google_images.download_candidate({"url": fotos.base + "/fora.jpg", "thumbnail": fotos.base + "/thumb"}, None)
+        self.assertEqual(recusa.exception.segundos, 120)
 
 
 class QuandoACotaVolta(unittest.TestCase):
@@ -74,6 +81,49 @@ class QuandoACotaVolta(unittest.TestCase):
         quase = cota.acabou()
         relogio.agora += 1
         self.assertEqual((antes, faltam, quase, cota.acabou(), cota.falta()), (False, 110, True, False, 0))
+
+
+    def test_a_volta_e_guardada_e_quem_reabre_continua_esperando_ate_ela(self):
+        relogio, guardadas = Relogio(), []
+        CotaDasFotos(folga=10, relogio=relogio, guardar=guardadas.append).esgotar(100)
+        reaberta = CotaDasFotos(folga=10, relogio=relogio, volta=guardadas[-1])
+        self.assertEqual((guardadas, reaberta.falta()), ([1110], 110))
+
+    def test_a_volta_guardada_nunca_prende_por_mais_de_um_dia(self):
+        faltam = [CotaDasFotos(folga=10, relogio=Relogio(), volta=volta).falta() for volta in (10 ** 12, float("inf"), 5)]
+        self.assertEqual(faltam, [UM_DIA + 10, UM_DIA + 10, 0])
+
+
+@dataclass
+class CenarioDaMiniatura(CenarioDaCota):
+    baixam: tuple = ()
+
+    def download_candidate(self, meta, dest):
+        if meta["url"] in self.baixam:
+            return super().download_candidate(meta, dest)
+        raise CotaEsgotada(3600)
+
+
+class AMiniaturaRecusada(unittest.TestCase):
+    choose = desfechos.RealFirstOutcomes.choose
+
+    def cenario(self, **mudancas):
+        return CenarioDaMiniatura(cota=CotaDasFotos(), judge_cfg={"real_candidate_limit": 24}, **mudancas)
+
+    def test_sem_nenhuma_foto_baixada_nao_paga_a_imagem_sem_aviso_e_a_cota_fica_esgotada(self):
+        cenario = self.cenario()
+        with self.assertRaises(CotaEsgotada):
+            self.choose(cenario)
+        self.assertTrue(cenario.cota.acabou())
+
+    def test_com_a_escolha_de_pagar_o_registro_diz_que_foi_a_cota(self):
+        _, fontes, _, (registro,) = self.choose(self.cenario(paga_sem_busca=True))
+        self.assertEqual((fontes, registro["result"]), ({"bone": "gerada"}, "photo_quota_reached"))
+
+    def test_a_foto_boa_que_baixou_serve_e_nada_espera(self):
+        boa = desfechos._photos("dinosaur bone")[0]["url"]
+        _, fontes, _, _ = self.choose(self.cenario(baixam=(boa,), judge=desfechos._judge(95)))
+        self.assertEqual(fontes, {"bone": "real"})
 
 
 class ACotaNoMeioDoCartao(unittest.TestCase):

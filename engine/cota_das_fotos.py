@@ -22,14 +22,15 @@ def segundos_ate_a_volta(retry_after: Optional[str]) -> int:
 
 
 class CotaDasFotos:
-    def __init__(self, folga: float = FOLGA, relogio=time.time):
-        self._folga, self._relogio = folga, relogio
-        self._volta = 0.0
+    def __init__(self, folga: float = FOLGA, relogio=time.time, volta: float = 0.0, guardar=lambda volta: None):
+        self._folga, self._relogio, self._guardar = folga, relogio, guardar
+        self._volta = min(volta, relogio() + UM_DIA + folga)
         self._tranca = threading.Lock()
 
     def esgotar(self, segundos: float) -> None:
         with self._tranca:
             self._volta = max(self._volta, self._relogio() + segundos + self._folga)
+            self._guardar(self._volta)
 
     def falta(self) -> float:
         with self._tranca:

@@ -7,7 +7,8 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from complemento.test_envio import ID, EnvioNoTeste, pedido
+from complemento.test_colecao_em_memoria import ColecaoEmMemoria
+from complemento.test_envio import ID, INGLES, EnvioNoTeste, pedido
 from complemento.test_envio_imagem import FOTOS, FRASE, imagens, juiz_que_prefere, so_a_imagem
 from complemento.test_envio_retomada import esperar_ate
 from complemento.test_imagens_de_mentira import png_de
@@ -36,6 +37,16 @@ class EnvioSemFotos(EnvioNoTeste):
 
     def notas(self):
         return self.conexao.colecao.gravadas
+
+
+class ColecaoQueAnota(ColecaoEmMemoria):
+    def __init__(self, conteudo):
+        super().__init__(conteudo)
+        self.ao_gravar, self.anotados = lambda: None, []
+
+    def gravar_cartao(self, nota, frente):
+        self.anotados.append(self.ao_gravar())
+        return super().gravar_cartao(nota, frente)
 
 
 class ACotaDasFotosAcabou(unittest.TestCase):
@@ -68,6 +79,43 @@ class ACotaDasFotosAcabou(unittest.TestCase):
             notas, geradas = conexao.notas(), len(conexao.openai.imagens)
         self.assertEqual((fim["status"], "waiting" in fim, geradas), ("completed", False, 0))
         self.assertEqual(list(so_a_imagem(notas[0]["midia"]).values()), [png_de("foto-b")])
+
+    def test_o_aviso_sai_assim_que_a_espera_acaba_antes_de_o_cartao_ser_gravado(self):
+        colecao = ColecaoQueAnota(INGLES)
+        with tempfile.TemporaryDirectory() as pasta, EnvioSemFotos(pasta, espera_das_fotos=300, colecao=colecao) as conexao:
+            colecao.ao_gravar = lambda: conexao.estado(ID).get("waiting")
+            conexao.parar_na_cota()
+            conexao.pagar_as_imagens()
+            conexao.esperar(ID)
+        self.assertEqual(colecao.anotados, [None])
+
+    def test_a_miniatura_recusada_por_limite_tambem_e_a_cota_e_o_envio_espera_sem_pagar(self):
+        with tempfile.TemporaryDirectory() as pasta, EnvioSemFotos(pasta, aceitas=None, espera_das_fotos=300) as conexao:
+            conexao.openverse.fotos, conexao.openverse.so_a_miniatura_e_recusada = FOTOS, True
+            conexao.criar(pedido(ID, FRASE))
+            parou = conexao.esperar(ID, lambda estado: em_espera(estado) or estado["status"] == "completed")
+            geradas, notas = len(conexao.openai.imagens), len(conexao.notas())
+        self.assertEqual((parou.get("waiting"), geradas, notas), (SEM_FOTOS, 0, 0))
+
+    def test_reabrir_o_anki_antes_da_hora_dada_nao_busca_de_novo(self):
+        with tempfile.TemporaryDirectory() as pasta:
+            with EnvioSemFotos(pasta, espera_das_fotos=300) as conexao:
+                conexao.parar_na_cota()
+            with EnvioSemFotos(pasta, espera_das_fotos=300) as conexao:
+                conexao.esperar(ID, em_espera)
+                buscas, geradas = list(conexao.openverse.buscas), len(conexao.openai.imagens)
+        self.assertEqual((buscas, geradas), ([], 0))
+
+    def test_reabrir_o_anki_com_a_hora_guardada_ilegivel_busca_como_na_primeira_vez(self):
+        for guardado in ("{", "[]", '{"volta": "amanha"}', '{"volta": NaN}'):
+            with self.subTest(guardado=guardado), tempfile.TemporaryDirectory() as pasta:
+                with open(os.path.join(pasta, "cota-das-fotos.json"), "w", encoding="utf-8") as arquivo:
+                    arquivo.write(guardado)
+                with EnvioSemFotos(pasta, aceitas=None) as conexao:
+                    conexao.openverse.fotos, conexao.openai.juiz = FOTOS, juiz_que_prefere(1)
+                    conexao.criar(pedido(ID, FRASE))
+                    fim, notas = conexao.esperar(ID), conexao.notas()
+                self.assertEqual((fim["status"], list(so_a_imagem(notas[0]["midia"]).values())), ("completed", [png_de("foto-b")]))
 
     def test_sem_chave_da_openai_nada_seria_pago_e_o_cartao_sai_sem_foto_sem_esperar(self):
         with tempfile.TemporaryDirectory() as pasta, EnvioSemFotos(pasta, chave=None, chatgpt="conectada") as conexao:
@@ -114,6 +162,21 @@ class GerarImagensPagas(unittest.TestCase):
             esperando = conexao.esperar(outro, em_espera)
             geradas = len(conexao.openai.imagens)
         self.assertEqual((esperando["status"], geradas), ("running", 1))
+
+    def test_tentar_de_novo_depois_do_fim_pede_outro_clique_antes_de_pagar(self):
+        with tempfile.TemporaryDirectory() as pasta, EnvioSemFotos(pasta, espera_das_fotos=300) as conexao:
+            conexao.openai.recusar_o_chat_de("keep running", 429, "rate_limit_exceeded")
+            conexao.parar_na_cota(*DUAS_FRASES)
+            conexao.pagar_as_imagens()
+            em_parte = conexao.esperar(ID)
+            conexao.openai.recusar_o_chat_de("keep running", None, None)
+            conexao.pedir("POST", "/jobs/retry", corpo={"jobId": ID})
+            parou = conexao.esperar(ID, lambda estado: em_espera(estado) or estado["status"] == "completed")
+            antes = len(conexao.openai.imagens)
+            conexao.pagar_as_imagens()
+            fim, depois = conexao.esperar(ID), len(conexao.openai.imagens)
+        self.assertEqual((em_parte["status"], parou.get("waiting"), antes), ("partial", SEM_FOTOS, 1))
+        self.assertEqual((fim["status"], depois), ("completed", 2))
 
     def test_a_escolha_e_recusada_quando_o_envio_ja_terminou(self):
         with tempfile.TemporaryDirectory() as pasta, EnvioNoTeste(pasta) as conexao:

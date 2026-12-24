@@ -54,8 +54,8 @@ Tests: `e2e/tests/painel-envio-limite.spec.js` (the card, the three actions, the
 Tests: `complemento/test_cota_das_fotos.py`, `engine/test_cota_das_fotos.py`, `e2e/tests/painel-envio-sem-fotos.spec.js`; examples in `complemento/contrato/exemplos-das-fotos-gratis.json`.
 
 - **What the Conexão does.** Openverse answered 429 and the Card would only have a paid image: the Envio stays `running` with `waiting: { reason: "photo_quota" }`, searches nothing and pays nothing until the quota is back, then goes on by itself.
-  Without an OpenAI key nothing would be paid, so the Card goes without a photo and nothing waits. A good photo found before the 429 is used.
-- **Gerar imagens (pago)** (`POST /jobs/gerar-imagens`) marks the Envio `payingImages`, for that Envio only and until it ends (`409 openai_key_missing` without a key; `409 job_finished` once it ended).
+  Without an OpenAI key nothing would be paid, so the Card goes without a photo and nothing waits. A good photo found before the 429 is used. The time the quota comes back survives closing Anki (`user_files/cota-das-fotos.json`), and a 429 on an Openverse thumbnail counts too.
+- **Gerar imagens (pago)** (`POST /jobs/gerar-imagens`) marks the Envio `payingImages`, for that Envio only and until it ends; Tentar de novo (`/jobs/retry`) drops the mark, so a new click is needed (`409 openai_key_missing` without a key; `409 job_finished` once it ended).
 - **What the person sees.** ENV-25 on the Envio card and on the welcome step (`data-estado="sem-fotos"`).
 - **Where the choice lives.** Only `EsperaDoEnvio.paga_as_imagens()` in `complemento/limite_do_plano.py`: `True` there turns the pause off everywhere. It is provisional until #1218 (ADR 0068).
 

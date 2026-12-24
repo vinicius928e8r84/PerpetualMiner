@@ -40,7 +40,7 @@ class AsEsperas(unittest.TestCase):
 
 class OMotorDoCartaoMontado(unittest.TestCase):
     def test_as_esperas_das_tentativas_e_a_parada_do_motor_sao_as_das_esperas(self):
-        fila = SimpleNamespace(motor=SimpleNamespace(cota_das_fotos=cota_das_fotos), logger=None, tranca=object())
+        fila = SimpleNamespace(motor=SimpleNamespace(cota_das_fotos=cota_das_fotos), logger=None, tranca=object(), dados=SimpleNamespace(raiz=os.devnull))
         esperas = Esperas(da_openai=(0, 1))
         motor = motor_do_cartao(fila, ServicosDeFora(), esperas)
         self.assertEqual((motor.esperas.parar is esperas.parar, motor.esperas.segundos), (True, (0, 1)))

@@ -26,6 +26,7 @@ class OpenverseDeMentira:
         self.fora_do_ar = None
         self.buscas_aceitas = None
         self.volta_em = 3600
+        self.so_a_miniatura_e_recusada = False
         self.atrasos = {}
         self.buscas = []
         self.baixados = []
@@ -62,19 +63,27 @@ class OpenverseDeMentira:
             return self._da_busca(parse_qs(partes.query)["q"][0])
         if partes.path.startswith("/foto/"):
             return self._da_foto(unquote(partes.path[len("/foto/"):]))
+        if partes.path.startswith("/miniatura/"):
+            return self._recusa_por_limite()
         return 404, "application/json", b"{}"
+
+    def _recusa_por_limite(self):
+        return 429, "application/json", b"{}", {"Retry-After": str(self.volta_em)}
 
     def _da_busca(self, consulta):
         self.buscas.append(consulta)
         if self.buscas_aceitas is not None and len(self.buscas) > self.buscas_aceitas:
-            return 429, "application/json", b"{}", {"Retry-After": str(self.volta_em)}
+            return self._recusa_por_limite()
         time.sleep(self.atrasos.get(consulta, 0))
         achados = [self._achado(rotulo) for rotulo in self.fotos.get(consulta, [])]
         return 200, "application/json", json.dumps({"results": achados}).encode("utf-8")
 
     def _achado(self, rotulo):
         endereco = "%s/foto/%s" % (self.base, rotulo)
-        return {"url": endereco, "thumbnail": endereco, "title": rotulo, "creator": "ninguém", "width": 4, "height": 4,
+        miniatura = endereco
+        if self.so_a_miniatura_e_recusada:
+            endereco, miniatura = "%s/fora-do-ar/%s" % (self.base, rotulo), "%s/miniatura/%s" % (self.base, rotulo)
+        return {"url": endereco, "thumbnail": miniatura, "title": rotulo, "creator": "ninguém", "width": 4, "height": 4,
                 "license": "by", "license_version": "2.0", "license_url": "https://creativecommons.org/licenses/by/2.0/",
                 "foreign_landing_url": "https://fotos.exemplo/" + rotulo}
 
