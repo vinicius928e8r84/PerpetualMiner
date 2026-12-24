@@ -14,7 +14,7 @@ const { abrirOChromium, abrirABolhaComoOCliqueNoIcone, ate } = require('./981-bo
 
 const LEGENDA = 'The quiet harbor woke before the gulls did.';
 const SEGREDO = 'token-secreto-da-ana';
-const NOME_DO_CIRCULO = 'Sem suporte · Minere a seleção ou peça o site';
+const NOME_DO_CIRCULO = 'Sem suporte · Pedir este site';
 const INICIO_DA_DESCRICAO = 'Site sem suporte. ';
 const YOUTUBE = `https://www.youtube.com/watch?v=prova983&t=42s&sessao=${SEGREDO}`;
 const UM_MINUTO_E_POUCO = 66_000;
@@ -244,7 +244,7 @@ async function caixinhaDoCirculo(a, paginas, worker) {
   await a.caixinha.waitFor();
   const campo = a.caixinha.getByRole('textbox', { name: 'O que aconteceu?' });
   assert.strictEqual(await campo.inputValue(), INICIO_DA_DESCRICAO, 'a descrição já começa com "Site sem suporte"');
-  await a.foto('7-caixinha-enviar-como-bug.png');
+  await a.foto('7-caixinha-pedir-este-site.png');
   await a.page.keyboard.type('Curso da faculdade, player próprio.');
   await a.caixinha.getByRole('button', { name: 'Enviar', exact: true }).click();
   const corpo = await receber(worker, 2);

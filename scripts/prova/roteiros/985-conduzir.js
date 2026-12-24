@@ -178,7 +178,7 @@ async function oSiteSemSuporte(context, paginas, worker) {
   await page.getByRole('status').filter({ hasText: 'Nenhuma legenda na tela' }).waitFor();
   await page.keyboard.press('Escape');
   const antes = worker.relatos().length;
-  await page.getByRole('button', { name: 'Sem suporte · Minere a seleção ou peça o site', exact: true }).click();
+  await page.getByRole('button', { name: 'Sem suporte · Pedir este site', exact: true }).click();
   await caixinhaDe(page, 'Pedir este site').waitFor();
   await page.screenshot({ path: evidencia('3-site-sem-suporte-com-a-caixinha.png') });
   await enviar(page, 'Pedir este site');

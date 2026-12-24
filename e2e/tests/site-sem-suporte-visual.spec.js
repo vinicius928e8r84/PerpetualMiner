@@ -5,7 +5,7 @@ const { test, expect } = require('../fixtures');
 const AGUARDA_O_DONO = 'a referência visual espera a aprovação do dono';
 const AGORA = new Date('2026-09-18T12:00:00');
 const JANELA = { width: 1166, height: 678 };
-const NOME_DO_CIRCULO = 'Sem suporte · Minere a seleção ou peça o site';
+const NOME_DO_CIRCULO = 'Sem suporte · Pedir este site';
 
 const fotoFixa = { animations: 'disabled' };
 const player = page => page.locator('.player');
@@ -51,7 +51,7 @@ test('o círculo com o ponto âmbar no lugar do botão de minerar', async ({ pag
   await expect(player(page)).toHaveScreenshot('site-sem-suporte-circulo.png', fotoFixa);
 });
 
-test('o círculo com o mouse: o nome "Sem suporte · Minere a seleção ou peça o site"', async ({ page, paginas }) => {
+test('o círculo com o mouse: o nome "Sem suporte · Pedir este site"', async ({ page, paginas }) => {
   test.fixme(true, AGUARDA_O_DONO);
   await abrirSemSuporte(page, paginas);
   await circulo(page).hover();

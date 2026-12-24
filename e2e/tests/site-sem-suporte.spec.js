@@ -6,7 +6,7 @@ const { pararOTempoDaAba } = require('../relogio-parado');
 
 const SEM_LEGENDA = 'player-sem-legenda.html';
 const POPUP = 'popup/popup.html';
-const NOME_DO_CIRCULO = 'Sem suporte · Minere a seleção ou peça o site';
+const NOME_DO_CIRCULO = 'Sem suporte · Pedir este site';
 const UM_MINUTO_E_POUCO = 63_000;
 const MEIO_MINUTO = 30_000;
 
@@ -53,11 +53,20 @@ async function ficouSemSuporte(page) {
   await expect(botaoDeMinerar(page)).toBeHidden();
 }
 
+function sobraDeAltura(el) {
+  const { fontWeight, fontSize, fontFamily } = getComputedStyle(el);
+  const tela = document.createElement('canvas').getContext('2d');
+  tela.font = `${fontWeight} ${fontSize} ${fontFamily}`;
+  const { fontBoundingBoxAscent, fontBoundingBoxDescent } = tela.measureText(el.textContent);
+  return el.clientHeight - fontBoundingBoxAscent - fontBoundingBoxDescent;
+}
+
 async function oMouseMostraONomeInteiro(page) {
   await circulo(page).hover();
   await expect(nomeDoCirculo(page)).toBeVisible();
   await expect(nomeDoCirculo(page)).toHaveText(NOME_DO_CIRCULO);
   await expect.poll(() => nomeDoCirculo(page).evaluate(el => el.scrollWidth - el.clientWidth)).toBe(0);
+  expect(await nomeDoCirculo(page).evaluate(sobraDeAltura)).toBeGreaterThanOrEqual(0);
 }
 
 async function abrirOPopupAtrasDa(page, context, extensao) {
@@ -189,7 +198,7 @@ test.describe('Site sem suporte', () => {
     const popup = await abrirOPopupAtrasDa(page, context, extensao);
     const avisoDoPopup = popup.getByRole('status').filter({ hasText: 'Este site ainda não tem suporte.' });
     await expect(avisoDoPopup).toBeVisible();
-    await expect(avisoDoPopup).toContainText('Para minerar um texto da página, selecione e clique com o botão direito. Para ter a legenda do vídeo, peça este site.');
+    await expect(avisoDoPopup).toContainText('Se o vídeo tem legenda, ligue-a. Se ela não for lida, peça este site. Para minerar um texto da página, selecione e use o botão direito › Minerar com PerpetualMiner.');
     await expect(avisoDoPopup.getByRole('button')).toHaveCount(1);
     await expect(popup.getByRole('banner').getByRole('button', { name: 'Reportar' })).toBeHidden();
     const [doAviso, doCorpo] = [await avisoDoPopup.boundingBox(), await popup.locator('.popup-corpo').boundingBox()];
