@@ -19,20 +19,31 @@ function dadosDaPagina(html) {
   }
 }
 
-function fichaDaPaginaPublica(html, id = ID_DA_EXTENSAO) {
-  const dados = dadosDaPagina(html);
+function itemDaPagina(dados, id) {
   const item = dados?.[0];
   if (!Array.isArray(item) || item[0] !== id) throw new Error(`a página pública da loja não é a do item ${id}`);
-  if (typeof dados[6] !== 'string' || typeof item[6] !== 'string') throw new Error('a página pública da loja não traz a descrição ou o resumo do item');
-  return {
-    descricao: dados[6],
-    resumo: item[6],
-    politica: textoOuNada(dados[33]),
-    capturas: (Array.isArray(dados[5]) ? dados[5] : []).filter(captura => linkOuNada(captura?.[1])).length,
-    icone: Boolean(linkOuNada(item[1])),
-    promoPequena: Boolean(linkOuNada(item[5])),
-    promoGrande: Boolean(linkOuNada(item[16])),
-  };
+  return item;
+}
+
+function textosDaPagina(dados, item) {
+  const [descricao, resumo] = [dados[6], item[6]];
+  if ([descricao, resumo].some(texto => typeof texto !== 'string')) throw new Error('a página pública da loja não traz a descrição ou o resumo do item');
+  return { descricao, resumo, politica: textoOuNada(dados[33]) };
+}
+
+const contarCapturas = capturas => (Array.isArray(capturas) ? capturas.filter(captura => linkOuNada(captura?.[1])).length : 0);
+
+const imagensDaPagina = (dados, item) => ({
+  capturas: contarCapturas(dados[5]),
+  icone: Boolean(linkOuNada(item[1])),
+  promoPequena: Boolean(linkOuNada(item[5])),
+  promoGrande: Boolean(linkOuNada(item[16])),
+});
+
+function fichaDaPaginaPublica(html, id = ID_DA_EXTENSAO) {
+  const dados = dadosDaPagina(html);
+  const item = itemDaPagina(dados, id);
+  return { ...textosDaPagina(dados, item), ...imagensDaPagina(dados, item) };
 }
 
 async function lerFichaPublica({ buscar = (...args) => fetch(...args), agora = () => Date.now(), id = ID_DA_EXTENSAO } = {}) {
@@ -41,15 +52,17 @@ async function lerFichaPublica({ buscar = (...args) => fetch(...args), agora = (
   return fichaDaPaginaPublica(await resposta.text(), id);
 }
 
-function diferencasDaFichaPublica(ficha, publica) {
-  const diferentes = [];
-  if (colapsar(ficha.descricao) !== colapsar(publica.descricao)) diferentes.push('descricao');
-  if (colapsar(ficha.resumo) !== colapsar(publica.resumo)) diferentes.push('resumo');
-  if (colapsar(ficha.politica) !== colapsar(publica.politica)) diferentes.push('politica');
-  if (ficha.imagens.capturas.length !== publica.capturas) diferentes.push('capturas');
-  for (const grupo of ['icone', 'promoPequena', 'promoGrande']) if (!publica[grupo]) diferentes.push(grupo);
-  return diferentes;
-}
+const DIFERE = {
+  descricao: (ficha, publica) => colapsar(ficha.descricao) !== colapsar(publica.descricao),
+  resumo: (ficha, publica) => colapsar(ficha.resumo) !== colapsar(publica.resumo),
+  politica: (ficha, publica) => colapsar(ficha.politica) !== colapsar(publica.politica),
+  capturas: (ficha, publica) => ficha.imagens.capturas.length !== publica.capturas,
+  icone: (ficha, publica) => !publica.icone,
+  promoPequena: (ficha, publica) => !publica.promoPequena,
+  promoGrande: (ficha, publica) => !publica.promoGrande,
+};
+
+const diferencasDaFichaPublica = (ficha, publica) => Object.keys(DIFERE).filter(campo => DIFERE[campo](ficha, publica));
 
 const nomesDasDiferencas = chaves => chaves.map(chave => NOMES[chave]);
 
