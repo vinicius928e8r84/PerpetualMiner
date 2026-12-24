@@ -1,6 +1,6 @@
 # Site sem suporte
 
-On a page with a video where the search for a caption ends with no source, the mine button gives way to a small circle with an amber dot; with the mouse (or the keyboard focus) on it, it widens to **Site sem suporte · Enviar como bug**. The search ends after a mining attempt that finds no caption (MIN-04) or after 60 s of the video playing with no caption read; until then the normal button stays. Any caption found brings the normal button back for good, and a `<track>` that is showing counts as found even between two lines. The players table never decides: YouTube or Netflix with the captions off also becomes Site sem suporte. The popup on that tab starts with **Este site ainda não tem suporte.** and a single **Enviar como bug**, with no Reportar in the header.
+On a page with a video where the search for a caption ends with no source, the mine button gives way to a small circle with an amber dot; with the mouse (or the keyboard focus) on it, it widens to **Sem suporte · Minere a seleção ou peça o site**. The search ends after a mining attempt that finds no caption (MIN-04) or after 60 s of the video playing with no caption read; until then the normal button stays. Any caption found brings the normal button back for good, and a `<track>` that is showing counts as found even between two lines. The players table never decides: YouTube or Netflix with the captions off also becomes Site sem suporte. The popup on that tab starts with **Este site ainda não tem suporte.** and a single **Pedir este site**, with no Reportar in the header.
 
 ## Sub-features
 
@@ -8,7 +8,7 @@ On a page with a video where the search for a caption ends with no source, the m
 - `sem-suporte-60s` 60 s of the video playing with no caption ends the search; a paused video does not count.
 - `sem-suporte-volta` a caption that shows up later brings the normal button back, and it stays.
 - `sem-suporte-track` a page with a showing `<track>` keeps the button, also with no line on screen.
-- `sem-suporte-circulo` the circle opens the box **Enviar como bug** with “Site sem suporte.” already in the field; the relato says `por: site-sem-suporte`, `leitor: nenhum`, `tentado` (table, track, visual candidates) and keeps the clean address in the private part.
+- `sem-suporte-circulo` the circle opens the box **Pedir este site** with “Site sem suporte.” already in the field; the relato says `por: site-sem-suporte`, `leitor: nenhum`, `tentado` (table, track, visual candidates) and keeps the clean address in the private part.
 - `sem-suporte-popup` the popup on that tab starts with the notice, one button, no header Reportar; the relato says `tela: popup` with the same video data. On a tab that mines there is no notice.
 
 ## How to get to it (user POV)
