@@ -48,7 +48,7 @@ test('aberto, o card mostra a descrição e as duas linhas com o padrão: Alt+S 
 
   await expect(cardDeAtalhos(page).locator('.cfg-descricao')).toHaveText(
     'Vale para qualquer página aberta no Chrome. Grave uma combinação de teclas ou um botão extra do mouse.');
-  await expect(linha(page, 'Minerar')).toContainText('Com texto selecionado, minera a seleção. Sem seleção, minera a legenda do vídeo.');
+  await expect(linha(page, 'Minerar')).toContainText('Minera a legenda do vídeo ou o texto que você selecionou. Se houver os dois, ganha a legenda com o vídeo tocando e a seleção com ele pausado.');
   await expect(linha(page, 'Minerar').getByText('continua valendo')).toBeHidden();
   await expect(tecla(page, 'Minerar')).toHaveText('Alt+S');
   await expect(tecla(page, 'Reportar')).toHaveText('Alt+R');

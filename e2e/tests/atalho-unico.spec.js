@@ -1,6 +1,6 @@
 'use strict';
 
-const { test, expect, botaoFlutuante } = require('../fixtures');
+const { test, expect, botaoFlutuante, tocarVideo } = require('../fixtures');
 const { estadoFinal } = require('../estado-final');
 
 const LEGENDA = 'The quiet harbor woke before the gulls did.';
@@ -14,8 +14,8 @@ const CTRL_SHIFT_K = { type: 'keyboard', button: null, code: 'KeyK', altKey: fal
 const textos = async extensao => (await extensao.frases()).map(frase => frase.texto);
 const linha = page => page.locator('#cfg-atalhos').getByRole('group', { name: 'Minerar', exact: true });
 
-async function abrirPlayerComTexto(page, paginas) {
-  await page.goto(paginas.url('player.html'));
+async function abrirPlayerComTexto(page, paginas, pagina = 'player.html') {
+  await page.goto(paginas.url(pagina));
   await expect(botaoFlutuante(page)).toBeVisible();
   await page.evaluate(texto => {
     document.body.append(Object.assign(document.createElement('p'), { id: 'ao-lado', textContent: texto }));
@@ -55,15 +55,67 @@ test('sem nada gravado, Alt+S numa página sem vídeo minera o texto selecionado
   await expect.poll(() => textos(extensao)).toEqual([TRECHO]);
 });
 
-test('no vídeo, Alt+S minera a seleção quando há uma; sem ela, a legenda', async ({ page, paginas, extensao }) => {
+test('com o vídeo tocando e legenda na tela, Alt+S minera a legenda, mesmo com texto selecionado', async ({ page, paginas, extensao }) => {
   await abrirPlayerComTexto(page, paginas);
+  await tocarVideo(page);
   await selecionarAoLado(page);
   await page.keyboard.press('Alt+KeyS');
-  await minerouSo(page, extensao, TITULO_DO_LADO);
 
-  await page.evaluate(() => getSelection().removeAllRanges());
+  await minerouSo(page, extensao, LEGENDA);
+  expect(await extensao.frases()).toHaveLength(1);
+});
+
+test('com o vídeo pausado, Alt+S minera o texto selecionado', async ({ page, paginas, extensao }) => {
+  await abrirPlayerComTexto(page, paginas);
+  await tocarVideo(page);
+  await page.evaluate(() => document.querySelector('video').pause());
+  await selecionarAoLado(page);
   await page.keyboard.press('Alt+KeyS');
-  await expect.poll(async () => (await textos(extensao)).sort()).toEqual([TITULO_DO_LADO, LEGENDA].sort());
+
+  await minerouSo(page, extensao, TITULO_DO_LADO);
+  expect(await extensao.frases()).toHaveLength(1);
+});
+
+test('com o vídeo tocando sem legenda, Alt+S minera o texto selecionado', async ({ page, paginas, extensao }) => {
+  await abrirPlayerComTexto(page, paginas, 'player-sem-legenda.html');
+  await tocarVideo(page);
+  await selecionarAoLado(page);
+  await page.keyboard.press('Alt+KeyS');
+
+  await minerouSo(page, extensao, TITULO_DO_LADO);
+  expect(await extensao.frases()).toHaveLength(1);
+});
+
+for (const estado of ['tocando', 'pausado']) {
+  test(`sem nada selecionado, com o vídeo ${estado}, Alt+S minera a legenda`, async ({ page, paginas, extensao }) => {
+    await abrirPlayerComTexto(page, paginas);
+    if (estado === 'tocando') await tocarVideo(page);
+    await page.keyboard.press('Alt+KeyS');
+
+    await minerouSo(page, extensao, LEGENDA);
+    expect(await extensao.frases()).toHaveLength(1);
+  });
+}
+
+test('com o Minerar no botão do mouse e o vídeo tocando, a legenda também ganha do texto selecionado', async ({ page, paginas, extensao }) => {
+  await extensao.gravarStorage({ pm_atalho_legenda: VOLTAR });
+  await abrirPlayerComTexto(page, paginas);
+  await tocarVideo(page);
+  await selecionarAoLado(page);
+  await apertarOVoltar(page);
+
+  await minerouSo(page, extensao, LEGENDA);
+});
+
+test('com o vídeo tocando, o atalho antigo de seleção continua minerando o texto selecionado', async ({ page, paginas, extensao }) => {
+  await extensao.gravarStorage({ pm_atalho: ALT_E });
+  await abrirPlayerComTexto(page, paginas);
+  await tocarVideo(page);
+  await selecionarAoLado(page);
+  await page.keyboard.press('Alt+KeyE');
+
+  await minerouSo(page, extensao, TITULO_DO_LADO);
+  expect(await extensao.frases()).toHaveLength(1);
 });
 
 test('com o vídeo em tela cheia, uma seleção que ficou por baixo não conta: Alt+S minera a legenda', async ({ page, paginas, extensao }) => {
@@ -141,7 +193,7 @@ test('Configurações mostra um atalho só; o antigo de seleção aparece dito n
   await page.goto(extensao.url('painel.html#configuracoes/atalhos'));
 
   await expect(page.locator('#cfg-atalhos').getByRole('group')).toHaveCount(2);
-  await expect(linha(page)).toContainText('Com texto selecionado, minera a seleção. Sem seleção, minera a legenda do vídeo.');
+  await expect(linha(page)).toContainText('Minera a legenda do vídeo ou o texto que você selecionou. Se houver os dois, ganha a legenda com o vídeo tocando e a seleção com ele pausado.');
   await expect(linha(page)).toContainText('Seu atalho antigo de seleção, Alt+E, continua valendo.');
 
   await linha(page).getByRole('button', { name: 'Gravar atalho' }).click();
