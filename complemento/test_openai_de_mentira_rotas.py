@@ -5,6 +5,7 @@ import urllib.error
 import urllib.request
 
 from complemento import test_openai_de_mentira as mentira
+from complemento.test_fala_de_mentira import audio_da_openai
 from complemento.test_imagens_de_mentira import png_de
 
 CHAVE = "Bearer sk-de-mentira"
@@ -170,14 +171,19 @@ class OpenAIDeMentiraPorRota(unittest.TestCase):
         servidor.recusa_do_juiz_do_plano = (400, "image_unsupported")
         self.assertEqual(em_json(pedir(servidor, "/v1/responses", juiz, autorizacao=PLANO))[0], 400)
 
-    def test_a_fala_volta_o_mp3_da_voz_pedida_ou_a_recusa(self):
+    def test_a_fala_sai_do_chat_com_audio_em_base64_ou_a_recusa_e_a_rota_antiga_da_fala_nao_existe(self):
         servidor = self.servidor()
-        status, tipo, corpo = pedir(servidor, "/v1/audio/speech", {"voice": "nova", "input": "give up"})
-        self.assertEqual((status, tipo, corpo), (200, "audio/mpeg", mentira.audio_da_openai("nova", "give up")))
+        corpo = {"model": "m", "modalities": ["text", "audio"], "audio": {"voice": "nova", "format": "mp3"},
+                 "messages": [{"role": "user", "content": 'Read:\n"""\ngive up\n"""'}]}
+        status, resposta = em_json(pedir(servidor, "/v1/chat/completions", corpo))
+        audio = resposta["choices"][0]["message"]["audio"]
+        self.assertEqual((status, base64.b64decode(audio["data"]), audio["transcript"]), (200, audio_da_openai("nova", "give up"), "give up"))
+        self.assertEqual(em_json(pedir(servidor, "/v1/chat/completions", dict(corpo, modalities=["text"])))[0], 400)
         servidor.recusa_da_fala = (429, "rate_limit_exceeded")
-        status, erro = em_json(pedir(servidor, "/v1/audio/speech", {"voice": "nova", "input": "x"}))
+        status, erro = em_json(pedir(servidor, "/v1/chat/completions", corpo))
         self.assertEqual((status, erro["error"]["code"]), (429, "rate_limit_exceeded"))
-        self.assertEqual([corpo["input"] for _, corpo in servidor.falas], ["give up", "x"])
+        self.assertEqual([fala["input"] for _, fala in servidor.falas], ["give up"] * 3)
+        self.assertEqual(pedir(servidor, "/v1/audio/speech", {"voice": "nova", "input": "x"})[0], 404)
 
     def test_a_imagem_gerada_volta_em_base64_ou_a_recusa(self):
         servidor = self.servidor()

@@ -10,8 +10,9 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from complemento.test_colecao_em_memoria import ColecaoEmMemoria
 from complemento.test_envio import CHAVE, ID, INGLES, EnvioNoTeste, pedido
+from complemento.test_fala_de_mentira import audio_da_openai
 from complemento.test_imagens_de_mentira import JPEG_DE_MENTIRA, png_de
-from complemento.test_openai_de_mentira import audio_da_openai, veredito_do_juiz
+from complemento.test_openai_de_mentira import veredito_do_juiz
 
 FRASE = "gave up : She gave up smoking [Context: Série - The Office - S01E01]"
 FOTOS = {"gave up": ["foto-a", "foto-b"]}
