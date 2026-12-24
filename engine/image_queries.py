@@ -1,6 +1,11 @@
 import re
 from dataclasses import dataclass
 
+if __package__:
+    from .extract_prompts import NO_WRITTEN_TEXT, image_scene
+else:
+    from extract_prompts import NO_WRITTEN_TEXT, image_scene
+
 
 _IMAGE_QUERY_STOPWORDS = {
     "a", "an", "the", "and", "or", "but", "with", "without", "for", "from",
@@ -49,7 +54,6 @@ _SEARCH_FIELDS = (
     r"\*{0,2}Google Image Search:\*{0,2}\s*(.+)",
     r"\*{0,2}Image Search Query:\*{0,2}\s*(.+)",
 )
-_IMAGE_FIELD = r"\*{0,2}Image:\*{0,2}\s*(.+)"
 _MEANING_FIELDS = (
     r"Translation:\s*([^\n]+)",
     r"Literal:\s*([^\n]+)",
@@ -170,7 +174,7 @@ def _build_card_google_queries(card: CardToSearch, lang: str = "en", max_queries
     queries = _extract_multiline_image_queries(card.text) + _search_field_queries(card.text)
     if len(queries) < max_queries:
         queries += _queries_from_the_meaning(card.text, is_ru) + _queries_from_the_words(card.text, card.stem, is_ru)
-        queries += _english_query_variants_from_text(card.prompt)
+        queries += _queries_from_the_image_request(card)
     return _unique_ignoring_case([_normalize_image_query(query.strip(" -*\t\r\n")) for query in queries])[:max_queries]
 
 
@@ -179,12 +183,22 @@ def _search_field_queries(card_text: str) -> list[str]:
     return [value for value in values if _is_a_query(value)]
 
 
+def _has_its_own_queries(card_text: str) -> bool:
+    return bool(_extract_multiline_image_queries(card_text))
+
+
+def _queries_from_a_scene(scene: str) -> list[str]:
+    return _english_query_variants_from_text(scene.replace(NO_WRITTEN_TEXT, ""))
+
+
+def _queries_from_the_image_request(card: CardToSearch) -> list[str]:
+    return [] if _has_its_own_queries(card.text) else _queries_from_a_scene(card.prompt)
+
+
 def _queries_from_the_image_scene(card_text: str, is_ru: bool) -> list[str]:
-    has_its_own_queries = bool(_extract_multiline_image_queries(card_text))
-    if has_its_own_queries and not is_ru:
+    if _has_its_own_queries(card_text) and not is_ru:
         return []
-    image_prompt = _image_field_value(card_text, _IMAGE_FIELD)
-    return _english_query_variants_from_text(image_prompt) if _is_a_query(image_prompt) else []
+    return _queries_from_a_scene(image_scene(card_text) or "")
 
 
 def _queries_from_the_meaning(card_text: str, is_ru: bool) -> list[str]:

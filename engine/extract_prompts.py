@@ -22,16 +22,23 @@ _SINGLE_QUERY_LINE_RE = re.compile(
     r"\*{0,2}(?:Google Image Search|Image Search Query):\*{0,2}\s*(.+)",
     re.IGNORECASE,
 )
-_NO_VALUE = ("none", "n/a")
-_WRAPPING = " \"'[]()."
-_NO_WRITTEN_TEXT = "Simple clear picture, no written text, no letters, no captions."
+_WRAPPING = " \"'[]().*`“”‘’!,;:-–—"
+_NO_VALUE_RE = re.compile(r"$|(?:none|n/a|null|not applicable)(?: needed)?(?:$|\s*[,;:.!(\[–—]|\s+-)", re.IGNORECASE)
+_SECTION_TITLE_RE = re.compile(r"(?:google )?image search\b|[A-Za-z][A-Za-z ]*:$", re.IGNORECASE)
+NO_WRITTEN_TEXT = "Simple clear picture, no written text, no letters, no captions."
+
+
+def _says_there_is_no_value(value: str) -> bool:
+    return bool(_NO_VALUE_RE.match(value.strip(_WRAPPING)))
+
+
+def _is_a_section_title(value: str) -> bool:
+    return bool(_SECTION_TITLE_RE.match(value.strip("*#_ ")))
 
 
 def _usable_value(raw: str) -> Optional[str]:
     value = raw.strip().rstrip("*").strip()
-    if not value or value.strip(_WRAPPING).lower() in _NO_VALUE:
-        return None
-    return value
+    return None if _says_there_is_no_value(value) or _is_a_section_title(value) else value
 
 
 def _value_of_line(pattern: re.Pattern, content: str) -> Optional[str]:
@@ -59,10 +66,10 @@ def _first_query_after_heading(content: str) -> Optional[str]:
     if heading is None:
         return None
     block = takewhile(_continues_query_block, (line.strip() for line in lines[heading + 1 :]))
-    return next((query for query in map(_query_of_list_line, block) if query), None)
+    return next((query for query in map(_query_of_list_line, block) if _usable_value(query)), None)
 
 
-def _extract_image_prompt(content: str) -> Optional[str]:
+def image_scene(content: str) -> Optional[str]:
     return _value_of_line(_IMAGE_LINE_RE, content)
 
 
@@ -72,11 +79,11 @@ def _extract_first_search_query(content: str) -> Optional[str]:
 
 def _prompt_from_the_first_search_query(content: str) -> str:
     query = _extract_first_search_query(content)
-    return f"{query.rstrip(' .')}. {_NO_WRITTEN_TEXT}" if query else ""
+    return f"{query.rstrip(' .')}. {NO_WRITTEN_TEXT}" if query else ""
 
 
 def card_prompt(content: str) -> str:
-    return _extract_image_prompt(content) or _prompt_from_the_first_search_query(content)
+    return image_scene(content) or _prompt_from_the_first_search_query(content)
 
 
 def _expected_stems(entries) -> set:
