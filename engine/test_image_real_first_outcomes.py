@@ -207,7 +207,7 @@ class RealFirstOutcomes(unittest.TestCase):
         _, _, _, (record,) = self.choose(Scenario(search=search, judge=_judge(95), judge_cfg={"real_total_candidate_limit": 4}))
         self.assertEqual(
             (record["openverse_candidate_count"], [(stats["query"], stats["raw_candidates"], stats["unique_candidates"]) for stats in record["query_stats"]]),
-            (4, [("dinosaur bone", 3, 2), ("fossil", 3, 1), ("A huge dinosaur bone in a museum, no text", 3, 1)]),
+            (4, [("dinosaur bone", 3, 2), ("fossil", 3, 1), ("bone", 3, 1)]),
         )
 
     def test_the_card_queries_are_searched_in_order_up_to_the_maximum(self):
@@ -218,7 +218,7 @@ class RealFirstOutcomes(unittest.TestCase):
             return []
 
         self.choose(Scenario(search=search, judge_cfg={"max_queries": 3, "real_candidate_limit": 5}))
-        self.assertEqual(searched, [("dinosaur bone", 5), ("fossil", 5), ("A huge dinosaur bone in a museum, no text", 5)])
+        self.assertEqual(searched, [("dinosaur bone", 5), ("fossil", 5), ("bone", 5)])
 
     def test_the_judge_sees_the_card_and_the_judge_errors_are_recorded(self):
         seen = []
@@ -231,7 +231,7 @@ class RealFirstOutcomes(unittest.TestCase):
         _, _, _, (record,) = self.choose(Scenario(judge=rank_candidates))
         self.assertEqual(
             (seen, record["judge_error"], record["compare_judge_error"], record["best_real_query"], record["generated_score"]),
-            ([("real_only", "dinosaur bone", "The bone is huge.", "Friends - Ross - dinosaur talk", "mock-judge", 16),
+            ([("real_only", "dinosaur bone", "The bone is huge.", "Friends - Ross - dinosaur talk", "mock-judge", 10),
               ("real_vs_generated", "dinosaur bone", "The bone is huge.", "Friends - Ross - dinosaur talk", "mock-judge", 2)],
              "invalid_image_format", "timeout", "dinosaur bone", 90),
         )

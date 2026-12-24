@@ -179,9 +179,16 @@ def _search_field_queries(card_text: str) -> list[str]:
     return [value for value in values if _is_a_query(value)]
 
 
-def _queries_from_the_meaning(card_text: str, is_ru: bool) -> list[str]:
+def _queries_from_the_image_scene(card_text: str, is_ru: bool) -> list[str]:
+    has_its_own_queries = bool(_extract_multiline_image_queries(card_text))
+    if has_its_own_queries and not is_ru:
+        return []
     image_prompt = _image_field_value(card_text, _IMAGE_FIELD)
-    queries = _english_query_variants_from_text(image_prompt) if _is_a_query(image_prompt) else []
+    return _english_query_variants_from_text(image_prompt) if _is_a_query(image_prompt) else []
+
+
+def _queries_from_the_meaning(card_text: str, is_ru: bool) -> list[str]:
+    queries = _queries_from_the_image_scene(card_text, is_ru)
     for pattern in _MEANING_FIELDS:
         queries += _english_query_variants_from_text(_image_field_value(card_text, pattern))
     back_value = _image_field_value(card_text, _BACK_FIELD)

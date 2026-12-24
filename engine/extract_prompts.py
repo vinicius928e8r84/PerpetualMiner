@@ -22,12 +22,14 @@ _SINGLE_QUERY_LINE_RE = re.compile(
     r"\*{0,2}(?:Google Image Search|Image Search Query):\*{0,2}\s*(.+)",
     re.IGNORECASE,
 )
-_NO_VALUE = ("none", "none.", "n/a")
+_NO_VALUE = ("none", "n/a")
+_WRAPPING = " \"'[]()."
+_NO_WRITTEN_TEXT = "Simple clear picture, no written text, no letters, no captions."
 
 
 def _usable_value(raw: str) -> Optional[str]:
     value = raw.strip().rstrip("*").strip()
-    if not value or value.lower() in _NO_VALUE:
+    if not value or value.strip(_WRAPPING).lower() in _NO_VALUE:
         return None
     return value
 
@@ -68,8 +70,13 @@ def _extract_first_search_query(content: str) -> Optional[str]:
     return _first_query_after_heading(content) or _value_of_line(_SINGLE_QUERY_LINE_RE, content)
 
 
+def _prompt_from_the_first_search_query(content: str) -> str:
+    query = _extract_first_search_query(content)
+    return f"{query.rstrip(' .')}. {_NO_WRITTEN_TEXT}" if query else ""
+
+
 def card_prompt(content: str) -> str:
-    return _extract_image_prompt(content) or _extract_first_search_query(content) or ""
+    return _extract_image_prompt(content) or _prompt_from_the_first_search_query(content)
 
 
 def _expected_stems(entries) -> set:
