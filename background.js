@@ -116,9 +116,11 @@ function responderEstadoDaMineracaoAutomatica(request, remetente, responder) {
 }
 
 function guardarAjustesDaMineracaoAutomatica(request, remetente, responder) {
-  diaDaMineracao.ajustar(request.settings || {})
+  const ajustado = diaDaMineracao.ajustar(request.settings || {});
+  ajustado
     .then(state => responder({ ok: true, state }))
     .catch(err => responder({ ok: false, error: err?.message || 'auto_miner_settings_failed' }));
+  ajustado.then(lerOQueFaltaNoDia).catch(() => {});
   return true;
 }
 
@@ -129,9 +131,11 @@ function atenderCandidataDaMineracaoAutomatica(request, remetente, responder) {
   return true;
 }
 
+const lerOQueFaltaNoDia = state => VocabularioDaMineracao.lerOQueFalta(MineracaoDoDia.idiomasLigados(state));
+
 function lerOVocabularioQueFalta(request, remetente, responder) {
   diaDaMineracao.ler()
-    .then(state => VocabularioDaMineracao.lerOQueFalta(MineracaoDoDia.idiomasLigados(state)))
+    .then(lerOQueFaltaNoDia)
     .then(() => responder({ ok: true }), () => responder({ ok: false }));
   return true;
 }
@@ -355,6 +359,7 @@ chrome.runtime.onStartup.addListener(() => {});
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== 'local') return;
   if (MINERACAO_AUTOMATICA_SETTINGS_KEY in changes || MINERACAO_AUTOMATICA_DAILY_KEY in changes) atualizarBadgeDaToolbar();
+  if (VocabularioDaMineracao.gravouLeitura(changes)) diaDaMineracao.ler().then(lerOQueFaltaNoDia).catch(() => {});
 });
 
 agendarViradaDoDia();
