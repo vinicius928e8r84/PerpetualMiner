@@ -12,8 +12,6 @@
 
   const conversa = ConversaComOAbridor.criar({ abridor: Abridor, storage: chrome.storage });
   const abridorResolvido = conversa.resolvido;
-  const dizerAgoraNao = conversa.agoraNao;
-  const pedirAPermissao = conversa.permitir;
 
   function textoDeAchei() {
     const { perfil, versao } = ConexaoAnki.saude() ?? {};
@@ -84,13 +82,14 @@
   }
 
   function desenharOAnki(tela, { passo, pronto }) {
-    const { bloco, jaTenho, naoTenho, doDownload, resultado } = tela.anki;
+    const { bloco, jaTenho, naoTenho, doDownload, resultado, semAConexao } = tela.anki;
     bloco.hidden = pronto || passo.id !== PASSO.ANKI;
     if (bloco.hidden) return;
     const { escolha, doAbridor } = tela.resposta;
     jaTenho.setAttribute('aria-pressed', String(escolha === RESPOSTA.JA_TENHO));
     naoTenho.setAttribute('aria-pressed', String(escolha === RESPOSTA.NAO_TENHO));
     doDownload.hidden = escolha !== RESPOSTA.NAO_TENHO;
+    semAConexao.hidden = escolha !== RESPOSTA.JA_TENHO;
     falar(resultado, doAbridor && textoDaVoz(doAbridor));
   }
 
@@ -176,6 +175,28 @@
     responder(tela, RESPOSTA.JA_TENHO, abriu ? 'ONB-18.abrindo' : 'ONB-18.manual');
   }
 
+  function apressarAConexao(tela) {
+    if (!tela.opcoes.apressar) return;
+    ConexaoAnki.apressar(tela.estado.visivel && ConexaoAnki.situacao() !== CONEXAO.LIGADA);
+  }
+
+  function lembrarDeSeguir({ estado }) {
+    if (!estado.visivel) estado.vaiSeguir = false;
+    else if (![CONEXAO.LIGADA, CONEXAO.CONECTANDO].includes(ConexaoAnki.apresentada())) estado.vaiSeguir = true;
+  }
+
+  function seguirSeRespondeu({ opcoes, estado }) {
+    if (!estado.visivel || !estado.vaiSeguir) return;
+    if (ConexaoAnki.apresentada() !== CONEXAO.LIGADA || !conversa.respondida()) return;
+    estado.vaiSeguir = false;
+    opcoes.aoSeguir?.();
+  }
+
+  function responderAoAbridor(tela, resposta) {
+    tela.estado.vaiSeguir = true;
+    resposta();
+  }
+
   function aoMudarAConexao(tela, situacao) {
     const { estado } = tela;
     if (situacao === CONEXAO.LIGADA && estado.ultimaSituacao !== CONEXAO.LIGADA) {
@@ -185,6 +206,9 @@
       conversa.ligou();
     }
     estado.ultimaSituacao = situacao;
+    apressarAConexao(tela);
+    lembrarDeSeguir(tela);
+    seguirSeRespondeu(tela);
     desenhar(tela);
   }
 
@@ -193,12 +217,13 @@
     const resolvido = abridorResolvido();
     if (resolvido && !tela.estado.resolvido) tela.opcoes.aoResolverOAbridor?.();
     tela.estado.resolvido = resolvido;
+    seguirSeRespondeu(tela);
   }
 
   function estadoInicial() {
     return {
       ultimaSituacao: null, ligou: false, resolvido: abridorResolvido(), escolha: null, pronto: false,
-      visivel: false, conferindo: ConexaoAnki.conferindo(), esperandoDesde: null, semResposta: false,
+      visivel: false, conferindo: ConexaoAnki.conferindo(), esperandoDesde: null, semResposta: false, vaiSeguir: false,
     };
   }
 
@@ -206,23 +231,26 @@
     const { id, estado } = tela;
     Object.assign(tela, PecasDosPassos.montarALista(passoId => abrirPasso(tela, passoId)));
     tela.cabecalho = PecasDosPassos.montarOTitulo(id);
-    tela.anki = PecasDosPassos.montarOAnki(id, destaque);
+    tela.anki = PecasDosPassos.montarOAnki(id, destaque, () => abrirPasso(tela, PASSO.ARQUIVO));
     tela.doArquivo = PecasDosPassos.montarOArquivo(destaque, () => { if (estado.esperandoDesde === null) estado.esperandoDesde = Date.now(); });
     tela.conexao = PecasDosPassos.montarAConexao(id, destaque, () => {
       estado.escolha = PASSO.TENTAR;
       ConexaoAnki.tentarDeNovo();
     });
     tela.doAnkiFechado = PecasDosPassos.montarOAnkiFechado();
-    tela.abridor = PecasDosPassos.montarOAbridor(id, destaque, { aoPermitir: pedirAPermissao, aoDizerAgoraNao: dizerAgoraNao });
+    tela.abridor = PecasDosPassos.montarOAbridor(id, destaque, {
+      aoPermitir: () => responderAoAbridor(tela, conversa.permitir),
+      aoDizerAgoraNao: () => responderAoAbridor(tela, conversa.agoraNao),
+    });
     tela.semResposta = PecasDosPassos.montarSemResposta();
     tela.navegacao = PecasDosPassos.montarANavegacao(id, passos => abrirPasso(tela, PASSOS[indiceAberto(tela) + passos].id));
   }
 
-  function montar(lugar, { prefixo, navegacao = true, empilhado = false, aoSairOBotao = null, aoResolverOAbridor = null }) {
+  function montar(lugar, { prefixo, navegacao = true, empilhado = false, apressar = false, aoSeguir = null, aoSairOBotao = null, aoResolverOAbridor = null }) {
     conversa.iniciar();
     const tela = {
       id: parte => `${prefixo}-${parte}`,
-      opcoes: { navegacao, aoSairOBotao, aoResolverOAbridor },
+      opcoes: { navegacao, apressar, aoSeguir, aoSairOBotao, aoResolverOAbridor },
       estado: estadoInicial(),
       resposta: { escolha: null, doAbridor: null, conversando: false },
     };
@@ -239,8 +267,8 @@
     ConexaoAnki.acompanhar(situacao => aoMudarAConexao(tela, situacao));
     conversa.ouvir(() => aoMudarOAbridor(tela));
     ConexaoAnki.aoConferir(conferindo => {
-      tela.estado.conferindo = conferindo;
-      if (conferindo) desenhar(tela);
+      tela.estado.conferindo = conferindo && !apressar;
+      if (tela.estado.conferindo) desenhar(tela);
     });
     setInterval(() => { if (tela.estado.visivel) desenharAEspera(tela); }, INTERVALO_DO_TIQUE);
 
@@ -248,6 +276,7 @@
       desenhar: opcoes => desenhar(tela, opcoes),
       mostrar(visivel) {
         tela.estado.visivel = visivel;
+        apressarAConexao(tela);
         if (visivel) desenharAEspera(tela);
       },
       focarTitulo: () => titulo.focus(),

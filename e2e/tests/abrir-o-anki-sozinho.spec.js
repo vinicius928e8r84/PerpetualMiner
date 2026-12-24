@@ -291,7 +291,8 @@ test.describe('com a permissão que o Chrome guardou depois de Permitir', () => 
 const cardDaBoasVindas = page => page.locator('.bv-card');
 const passosDaBoasVindas = page => cardDaBoasVindas(page).getByRole('navigation', { name: 'Como ligar' });
 
-test('no passo 4 da Boas-vindas, o mesmo passo: ligada, Abrir o Anki sozinho, e Agora não fica guardado', async ({ page, extensao, fakes }) => {
+test('no passo 4 da Boas-vindas, o mesmo passo: ligada, Abrir o Anki sozinho, e Agora não fica guardado', async ({ page, extensao, fakes, relogioParado }) => {
+  await relogioParado({ em: AGORA });
   fakes.anki.desligar();
   await page.goto(extensao.url('painel.html#boas-vindas/anki'));
   await expect(passosDaBoasVindas(page).getByRole('button')).toHaveText(PASSOS);
@@ -317,7 +318,8 @@ test('no passo 4 da Boas-vindas, o mesmo passo: ligada, Abrir o Anki sozinho, e 
 test.describe('na Boas-vindas, com a permissão dada', () => {
   test.use({ permissaoDoAbridor: true });
 
-  test('o passo 4 confere o abridor e marca Abrir o Anki sozinho como feito', async ({ page, extensao, fakes }) => {
+  test('o passo 4 confere o abridor e marca Abrir o Anki sozinho como feito', async ({ page, extensao, fakes, relogioParado }) => {
+    await relogioParado({ em: AGORA });
     fakes.anki.desligar();
     await page.goto(extensao.url('painel.html#boas-vindas/anki'));
     fakes.anki.ligar();

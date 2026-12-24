@@ -24,7 +24,7 @@ test.describe('com a permissão que o Chrome guardou depois de Permitir', () => 
 
     await jaTenho(page).click();
 
-    await expect(resultadoDoAnki(page)).toHaveText('Abra o Anki para continuar.');
+    await expect(resultadoDoAnki(page)).toHaveText('Abra o Anki. Assim que ele responder, a tela segue sozinha.');
     await expect(jaTenho(page)).toBeEnabled();
     expect(fakes.abridor.pedidos()).toEqual([]);
     await estadoFinalEm('a permissão nativeMessaging no Chrome', () => extensao.permissaoDoAbridor(), true);

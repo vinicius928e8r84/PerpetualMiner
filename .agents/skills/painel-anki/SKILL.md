@@ -26,7 +26,7 @@ The area follows the Conexão state `ConexaoAnki` reports (`acompanhar`):
      fixed installer address: one file per processor, with the version in its name) and says what to do after it by the
      person's system (`navigator.userAgentData?.platform`, else the user agent): the Mac's, Windows' or the general sentence. **Já tenho** asks the Conexão's opener (#147) to open the Anki when the `nativeMessaging`
      permission is already granted (`Abridor.abrirOAnki`: only `{ achou: true, abriu: true }` is `ABRIU`; “O Anki está abrindo…” waits for the Conexão, which the 15 s check finds); without the
-     permission, without the opener, or when it does not open, the manual path (“Abra o Anki para continuar.”). Before the Conexão
+     permission, without the opener, or when it does not open, the manual path (ONB-18 `manual`). Before the Conexão
      the step never says “não encontrado”: not installed, closed and open without it give the same silence.
   2. **Pôr a Conexão no Anki**: baixar › abrir › Sim › reiniciar. **Baixar a Conexão com o Anki** is an `<a download>` of
      `conexao/perpetualminer.ankiaddon` (the add-on file inside the extension package, no permission); above it, the
