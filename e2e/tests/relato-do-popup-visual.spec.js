@@ -27,7 +27,6 @@ async function abrirPopup(page, extensao, guardado = {}) {
 }
 
 test('o selo com 2 relatos guardados e a linha "2 relatos guardados · Tentar agora"', async ({ page, extensao }) => {
-  test.fixme(true, AGUARDA_O_DONO);
   await abrirPopup(page, extensao, DOIS_GUARDADOS);
   await expect(reportar(page).locator('.relato-selo')).toHaveText('2');
 
@@ -35,7 +34,6 @@ test('o selo com 2 relatos guardados e a linha "2 relatos guardados · Tentar ag
 });
 
 test('o selo e a linha no tema claro', async ({ page, extensao }) => {
-  test.fixme(true, AGUARDA_O_DONO);
   await abrirPopup(page, extensao, { ...DOIS_GUARDADOS, pm_tema: 'claro' });
   await expect(reportar(page).locator('.relato-selo')).toHaveText('2');
 
@@ -43,7 +41,6 @@ test('o selo e a linha no tema claro', async ({ page, extensao }) => {
 });
 
 test('a caixinha dentro do popup na primeira vez, com o consentimento', async ({ page, extensao }) => {
-  test.fixme(true, AGUARDA_O_DONO);
   await abrirPopup(page, extensao);
   await reportar(page).click();
   await expect(caixinha(page)).toBeVisible();
@@ -52,7 +49,6 @@ test('a caixinha dentro do popup na primeira vez, com o consentimento', async ({
 });
 
 test('a caixinha escrita dentro do popup', async ({ page, extensao }) => {
-  test.fixme(true, AGUARDA_O_DONO);
   await abrirPopup(page, extensao, { pm_relato_consentido: true });
   await reportar(page).click();
   await caixinha(page).getByRole('textbox').fill('O limite do inglês não muda quando eu digito.');
