@@ -5,7 +5,8 @@ const { ARQUIVO_DA_DESCRICAO, ARQUIVO_DA_FICHA } = require('../ficha-da-loja/fic
 const { diferencasDaFichaPublica, nomesDasDiferencas } = require('../ficha-da-loja/ficha-publica.js');
 
 const NOME = 'Ficha da Chrome Web Store';
-const REFAZER = 'ela é sincronizada por um timer da VPS, sem workflow: entre na VPS e rode `systemctl --user start ficha-da-loja.service` (docs/loja/ficha-automatica.md)';
+const COMANDO = 'git pull --ff-only && node --env-file="$HOME/.config/pm-ficha-loja.env" scripts/ficha-da-loja/sincronizar.js';
+const REFAZER = `ela só é sincronizada sob demanda, sem workflow: na VPS, na pasta do clone da main, rode \`${COMANDO}\`; se ele disser que a ficha não mudou, a mudança já foi enviada e está em revisão ou foi recusada pela loja (docs/loja/ficha-automatica.md)`;
 const QUEM_MUDA = {
   descricao: { caminhos: [ARQUIVO_DA_DESCRICAO] },
   politica: { caminhos: [ARQUIVO_DA_FICHA] },
@@ -15,7 +16,7 @@ const QUEM_MUDA = {
   promoPequena: { caminhos: ['docs/loja'] },
   promoGrande: { caminhos: ['docs/loja'] },
 };
-const SO_COM_PACOTE = ' O resumo vem do manifest.json do pacote: só muda quando uma versão nova da extensão é publicada e aprovada (docs/loja/publicacao.md).';
+const SO_COM_PACOTE = ' O resumo não sai por esse comando, vem do manifest.json do pacote: só muda quando uma versão nova da extensão é publicada e aprovada (docs/loja/publicacao.md).';
 const IMAGENS_DA_PASTA = ':(glob)docs/loja/*.png';
 
 const emMilissegundos = segundos => Number(segundos) * 1000;

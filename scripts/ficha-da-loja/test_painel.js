@@ -4,9 +4,9 @@ const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { fichaDoRepositorio, hashesDasImagens } = require('./ficha.js');
+const { fichaDoRepositorio, hashesDasImagens, impressaoDaFicha } = require('./ficha.js');
 const { abrirPainel, lancarComOPerfil, PerfilSemLogin } = require('./painel.js');
-const { sincronizar, lerEstado, guardarEstado, principal } = require('./sincronizar.js');
+const { sincronizar, jaSincronizada, lerEstado, guardarEstado, principal } = require('./sincronizar.js');
 const { iniciar, textosDaFicha } = require('./painel-falso.js');
 
 const RAIZ = path.resolve(__dirname, '..', '..');
@@ -63,14 +63,17 @@ async function lePeloRotuloDeCadaAba(ficha) {
 
 async function oPainelIgualAoRepositorioNaoSalvaNemEnvia(ficha) {
   const { linhas, registrar } = registros();
+  const guardados = [];
   const resultado = await comOPainelFalso({ loja: { texto: textosDaFicha(ficha) } }, async ({ abrir, falso, pasta }) => {
     const estado = { imagens: hashesDasImagens(ficha.imagens), pendenteDeEnvio: false };
-    const feito = await sincronizar({ ficha, painel: await abrir(), estado, guardarOEstado: () => assert.fail('nada mudou: o estado não é regravado'), ensaio: false, pastaDasEvidencias: path.join(pasta, 'ev'), registrar });
+    const feito = await sincronizar({ ficha, painel: await abrir(), estado, guardarOEstado: novo => guardados.push(novo), ensaio: false, pastaDasEvidencias: path.join(pasta, 'ev'), registrar });
     assert.deepStrictEqual(falso.estado.salvos, [], 'nenhum rascunho salvo');
     assert.strictEqual(falso.estado.envios, 0, 'nada enviado para revisão');
     return feito;
   });
   assert.deepStrictEqual(resultado, { mudou: false, enviou: false });
+  assert.strictEqual(guardados.length, 1);
+  assert(jaSincronizada(ficha, guardados[0]), 'o painel igual fica registrado como sincronizado');
   assert.match(linhas.join('\n'), /já é a do repositório/);
 }
 
@@ -92,11 +95,11 @@ async function oQueDifereEPreenchidoSalvoEEnviadoUmaVez(ficha) {
     assert.deepStrictEqual(salvo.imagens.icone, [ficha.imagens.icone[0].nome]);
     assert.deepStrictEqual(salvo.imagens.promoGrande, [ficha.imagens.promoGrande[0].nome]);
     assert.strictEqual(falso.estado.envios, 1, 'enviado para revisão uma vez');
-    assert.deepStrictEqual(lerEstado(arquivoDoEstado), { imagens: hashesDasImagens(ficha.imagens), pendenteDeEnvio: false }, 'o estado guarda as imagens enviadas e que não há envio pendente');
+    assert.deepStrictEqual(lerEstado(arquivoDoEstado), { imagens: hashesDasImagens(ficha.imagens), pendenteDeEnvio: false, sincronizado: impressaoDaFicha(ficha) }, 'o estado guarda o que foi enviado e que não há envio pendente');
     assert.strictEqual(falso.estado.pedidos.filter(pedido => pedido === 'POST /salvar').length, 1);
 
-    const segunda = await sincronizar({ ficha, painel: await abrir(), estado: lerEstado(arquivoDoEstado), guardarOEstado: () => assert.fail('nada mudou'), ensaio: false, pastaDasEvidencias: path.join(pasta, 'ev'), registrar });
-    assert.deepStrictEqual(segunda, { mudou: false, enviou: false }, 'a execução seguinte não acha o que fazer');
+    const segunda = await sincronizar({ ficha, painel: await abrir(), estado: lerEstado(arquivoDoEstado), guardarOEstado: () => {}, ensaio: false, pastaDasEvidencias: path.join(pasta, 'ev'), registrar });
+    assert.deepStrictEqual(segunda, { mudou: false, enviou: false }, 'outra entrada não acharia o que fazer');
     assert.strictEqual(falso.estado.salvos.length, 1);
     assert.strictEqual(falso.estado.envios, 1);
   });

@@ -68,7 +68,7 @@
       "precisa": "cd e2e && npm ci && npm run setup"
     },
     "ficha-da-loja": {
-      "descricao": "A ficha da Chrome Web Store que o timer da VPS sincroniza (scripts/ficha-da-loja/): o script contra um painel falso no Chromium e os mutantes das decisões (cada um estraga uma decisão e algum teste tem de reclamar)",
+      "descricao": "A ficha da Chrome Web Store que um comando sincroniza sob demanda (scripts/ficha-da-loja/): o script contra um painel falso no Chromium e os mutantes das decisões (cada um estraga uma decisão e algum teste tem de reclamar)",
       "executor": "node",
       "pesado": true,
       "precisa": "cd e2e && npm ci && npm run setup",

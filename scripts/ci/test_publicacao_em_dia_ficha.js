@@ -39,8 +39,8 @@ async function umaDiferencaRecenteAindaNaoAtrasa() {
   repo.commitar({ 'docs/loja/ficha.json': '{"politica": "x"}' }, 2, 'política nova');
   const ficha = await daFicha(repo, { ...FICHA_PUBLICA, politica: 'https://velha.test/' });
   assert.strictEqual(ficha.estado, 'pendente');
-  assert(!ficha.atrasado, 'o timer roda a cada hora: 2 h de diferença está no prazo');
-  assert.match(ficha.aFazer, /systemctl --user start ficha-da-loja\.service/);
+  assert(!ficha.atrasado, '2 h de diferença está no prazo');
+  for (const texto of [ficha.aFazer, ficha.refazer]) assert.match(texto, /git pull --ff-only && node --env-file=\S+ scripts\/ficha-da-loja\/sincronizar\.js/, 'o check diz o comando a rodar');
 }
 
 async function oResumoDizQueSoMudaComOPacote() {

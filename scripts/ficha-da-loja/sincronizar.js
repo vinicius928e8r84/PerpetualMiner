@@ -3,12 +3,12 @@
 
 const fs = require('fs');
 const path = require('path');
-const { ID_DA_EXTENSAO, NOMES, fichaDoRepositorio, camposQueDiferem, hashesDasImagens, imagensQueMudaram } = require('./ficha.js');
+const { ID_DA_EXTENSAO, NOMES, fichaDoRepositorio, camposQueDiferem, hashesDasImagens, imagensQueMudaram, impressaoDaFicha } = require('./ficha.js');
 const { abrirPainel, lancarComOPerfil, ENDERECO_DO_PAINEL } = require('./painel.js');
 
 const RAIZ = path.resolve(__dirname, '..', '..');
 const NOMES_DAS_IMAGENS = { icone: 'ícone', capturas: 'capturas de tela', promoPequena: 'imagem promocional pequena', promoGrande: 'imagem promocional grande' };
-const ESTADO_VAZIO = { imagens: {}, pendenteDeEnvio: false };
+const ESTADO_VAZIO = { imagens: {}, pendenteDeEnvio: false, sincronizado: null };
 
 function lerEstado(arquivo) {
   try {
@@ -22,6 +22,10 @@ function guardarEstado(arquivo, estado) {
   fs.mkdirSync(path.dirname(arquivo), { recursive: true });
   fs.writeFileSync(arquivo, `${JSON.stringify(estado, null, 2)}\n`);
 }
+
+const estadoSincronizado = ficha => ({ imagens: hashesDasImagens(ficha.imagens), pendenteDeEnvio: false, sincronizado: impressaoDaFicha(ficha) });
+
+const jaSincronizada = (ficha, estado) => !estado.pendenteDeEnvio && estado.sincronizado === impressaoDaFicha(ficha);
 
 function oQueMudou({ ficha, lido, estado }) {
   const { textos, permissoes } = camposQueDiferem(ficha, lido);
@@ -58,14 +62,14 @@ async function salvarRascunho({ ficha, painel, mudanca, estado, guardarOEstado, 
   registrar('rascunho salvo no painel');
 }
 
-async function enviarRascunho({ ficha, painel, mudanca, estado, guardarOEstado, registrar }) {
+async function enviarRascunho({ ficha, painel, mudanca, guardarOEstado, registrar }) {
   const resultado = { mudou: mudanca.haMudanca, nomes: descreverMudanca(mudanca) };
   const envio = await painel.enviarParaRevisao();
   if (!envio.enviado) {
-    registrar(`o rascunho ficou salvo e não foi enviado para revisão: ${envio.motivo}; a próxima execução tenta de novo`);
+    registrar(`o rascunho ficou salvo e não foi enviado para revisão: ${envio.motivo}; nada é tentado de novo sozinho: rode o comando outra vez quando o painel deixar enviar`);
     return { ...resultado, enviou: false };
   }
-  guardarOEstado({ ...estado, imagens: hashesDasImagens(ficha.imagens), pendenteDeEnvio: false });
+  guardarOEstado(estadoSincronizado(ficha));
   registrar('enviado para revisão');
   return { ...resultado, enviou: true };
 }
@@ -74,6 +78,7 @@ async function sincronizar({ ficha, painel, estado, guardarOEstado, ensaio, past
   const mudanca = oQueMudou({ ficha, lido: await painel.ler(ficha), estado });
   const aEnviar = estado.pendenteDeEnvio && !mudanca.haMudanca;
   if (!mudanca.haMudanca && !aEnviar) {
+    if (!ensaio) guardarOEstado(estadoSincronizado(ficha));
     registrar('a ficha da loja já é a do repositório; nada a fazer');
     return { mudou: false, enviou: false };
   }
@@ -115,7 +120,7 @@ async function comOPainel(configuracao, agir) {
   }
 }
 
-async function principal(argv, env, registrar = console.log) {
+async function principal(argv, env, registrar = console.log, abrirOPainel = comOPainel) {
   const configuracao = configuracaoDoAmbiente(env);
   if (argv.includes('--entrar')) return entrar(configuracao, registrar);
   const ficha = fichaDoRepositorio(RAIZ);
@@ -125,10 +130,14 @@ async function principal(argv, env, registrar = console.log) {
     return null;
   }
   if (argv.includes('--inspecionar')) {
-    return comOPainel(configuracao, async painel => registrar(JSON.stringify(await painel.inspecionar(), null, 2)));
+    return abrirOPainel(configuracao, async painel => registrar(JSON.stringify(await painel.inspecionar(), null, 2)));
   }
   const estado = lerEstado(configuracao.estado);
-  return comOPainel(configuracao, painel => sincronizar({
+  if (jaSincronizada(ficha, estado)) {
+    registrar(`a ficha não mudou desde a última sincronização (${configuracao.estado}): não abri o painel. Se a página pública ainda difere, veja no painel da loja se a mudança está em revisão ou foi recusada`);
+    return { mudou: false, enviou: false };
+  }
+  return abrirOPainel(configuracao, painel => sincronizar({
     ficha,
     painel,
     estado,
@@ -139,7 +148,7 @@ async function principal(argv, env, registrar = console.log) {
   }));
 }
 
-module.exports = { lerEstado, guardarEstado, oQueMudou, descreverMudanca, sincronizar, configuracaoDoAmbiente, principal };
+module.exports = { lerEstado, guardarEstado, jaSincronizada, oQueMudou, descreverMudanca, sincronizar, configuracaoDoAmbiente, principal };
 
 if (require.main === module) {
   principal(process.argv.slice(2), process.env).catch(erro => {

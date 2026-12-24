@@ -37,7 +37,7 @@ const BOTOES = {
   emRevisao: /in review|pending review|em revisão|revisão pendente/i,
 };
 
-const MENSAGEM_SEM_LOGIN = 'o perfil do navegador não está logado na conta do Google dono da loja: refaça o login com --entrar (docs/loja/ficha-automatica.md)';
+const MENSAGEM_SEM_LOGIN = 'o perfil do navegador não está logado na conta do Google dono da loja; parei sem salvar nada. Faça o login com --entrar (docs/loja/ficha-automatica.md)';
 
 class PerfilSemLogin extends Error {}
 

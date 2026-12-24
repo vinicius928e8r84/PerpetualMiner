@@ -4,7 +4,7 @@ const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { fichaDoRepositorio, camposQueDiferem, imagensQueMudaram, hashesDasImagens, justificativasDasPermissoes, hostPermission, colapsar } = require('./ficha.js');
+const { fichaDoRepositorio, camposQueDiferem, imagensQueMudaram, hashesDasImagens, impressaoDaFicha, justificativasDasPermissoes, hostPermission, colapsar } = require('./ficha.js');
 
 const RAIZ = path.resolve(__dirname, '..', '..');
 
@@ -74,6 +74,19 @@ function aImagemQueMudouSaiPeloConteudo() {
   assert.deepStrictEqual(imagensQueMudaram(ficha.imagens, { ...registradas, capturas: registradas.capturas.slice(1) }), ['capturas'], 'uma captura a menos conta');
 }
 
+function aImpressaoDaFichaSegueSoOQueOComandoEscreve() {
+  const ficha = fichaDoRepositorioReal();
+  const antes = impressaoDaFicha(ficha);
+  assert.match(antes, /^[0-9a-f]{64}$/);
+  assert.strictEqual(impressaoDaFicha({ ...ficha, descricao: ` ${ficha.descricao}\r\n` }), antes, 'espaço e quebra de linha não contam');
+  assert.strictEqual(impressaoDaFicha({ ...ficha, resumo: 'outro' }), antes, 'o resumo vem do pacote: o comando não o escreve');
+  for (const campo of ['descricao', 'finalidadeUnica', 'hostPermission', 'politica']) {
+    assert.notStrictEqual(impressaoDaFicha({ ...ficha, [campo]: 'outro' }), antes, `${campo} conta`);
+  }
+  assert.notStrictEqual(impressaoDaFicha({ ...ficha, justificativas: { ...ficha.justificativas, tabs: 'outra' } }), antes, 'justificativa conta');
+  assert.notStrictEqual(impressaoDaFicha({ ...ficha, imagens: { ...ficha.imagens, icone: [{ ...ficha.imagens.icone[0], sha256: '0' }] } }), antes, 'imagem conta');
+}
+
 function aImpressaoSegueOConteudoDoArquivo() {
   const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'pm-ficha-'));
   try {
@@ -96,5 +109,6 @@ permissoesDoMarkdown();
 oQueSoMudaNoEspacoNaoDifere();
 cadaCampoQueDifereApareceComOSeuNome();
 aImagemQueMudouSaiPeloConteudo();
+aImpressaoDaFichaSegueSoOQueOComandoEscreve();
 aImpressaoSegueOConteudoDoArquivo();
 console.log('ok test_ficha');

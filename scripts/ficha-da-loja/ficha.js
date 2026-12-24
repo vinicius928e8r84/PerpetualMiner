@@ -79,4 +79,10 @@ function imagensQueMudaram(imagens, registradas) {
   return Object.keys(hashes).filter(grupo => JSON.stringify(hashes[grupo]) !== JSON.stringify(registradas?.[grupo]));
 }
 
-module.exports = { ID_DA_EXTENSAO, ARQUIVO_DA_DESCRICAO, ARQUIVO_DA_FICHA, ARQUIVO_DAS_PERMISSOES, NOMES, colapsar, justificativasDasPermissoes, hostPermission, fichaDoRepositorio, camposQueDiferem, hashesDasImagens, imagensQueMudaram };
+function impressaoDaFicha(ficha) {
+  const textos = CAMPOS_DE_TEXTO.map(campo => [campo, colapsar(ficha[campo])]);
+  const justificativas = Object.entries(ficha.justificativas).map(([nome, texto]) => [nome, colapsar(texto)]);
+  return sha256(JSON.stringify({ textos, justificativas, imagens: hashesDasImagens(ficha.imagens) }));
+}
+
+module.exports = { ID_DA_EXTENSAO, ARQUIVO_DA_DESCRICAO, ARQUIVO_DA_FICHA, ARQUIVO_DAS_PERMISSOES, NOMES, colapsar, justificativasDasPermissoes, hostPermission, fichaDoRepositorio, camposQueDiferem, hashesDasImagens, imagensQueMudaram, impressaoDaFicha };
