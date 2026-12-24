@@ -114,19 +114,15 @@ async function aPressaAcertaOIntervaloDasConferencias() {
   assert.deepStrictEqual(relogios, [15000], 'sem pressa, a conferência é a cada 15 s');
 
   const antes = pedidos.length;
-  ConexaoAnki.apressar('passo 4', true);
+  ConexaoAnki.apressar(true);
   assert.deepStrictEqual(relogios, [15000, 2000], 'com pressa, a cada 2 s');
   assert.ok(pedidos.length > antes, 'com pressa, confere na hora');
 
-  ConexaoAnki.apressar('passo 4', true);
-  ConexaoAnki.apressar('outra tela', true);
+  ConexaoAnki.apressar(true);
   assert.strictEqual(relogios.length, 2, 'quem já está com pressa não reinicia o relógio');
 
-  ConexaoAnki.apressar('passo 4', false);
-  assert.strictEqual(relogios.length, 2, 'enquanto alguém ainda tem pressa, o relógio fica em 2 s');
-
-  ConexaoAnki.apressar('outra tela', false);
-  assert.deepStrictEqual(relogios, [15000, 2000, 15000], 'sem ninguém com pressa, volta a cada 15 s');
+  ConexaoAnki.apressar(false);
+  assert.deepStrictEqual(relogios, [15000, 2000, 15000], 'sem pressa, volta a cada 15 s');
   assert.strictEqual(limpos.length, 3, 'cada troca limpa o relógio anterior');
 }
 

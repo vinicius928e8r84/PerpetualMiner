@@ -179,7 +179,7 @@
 
   function apressarAConexao(tela) {
     if (!tela.opcoes.apressar) return;
-    ConexaoAnki.apressar(tela, tela.estado.visivel && ConexaoAnki.situacao() !== CONEXAO.LIGADA);
+    ConexaoAnki.apressar(tela.estado.visivel && ConexaoAnki.situacao() !== CONEXAO.LIGADA);
   }
 
   function avisarQueLigou(tela) {
@@ -262,7 +262,7 @@
     ConexaoAnki.acompanhar(situacao => aoMudarAConexao(tela, situacao));
     conversa.ouvir(() => aoMudarOAbridor(tela));
     ConexaoAnki.aoConferir(conferindo => {
-      tela.estado.conferindo = conferindo && ConexaoAnki.situacao() === CONEXAO.CONECTANDO;
+      tela.estado.conferindo = conferindo && !apressar;
       if (tela.estado.conferindo) desenhar(tela);
     });
     setInterval(() => { if (tela.estado.visivel) desenharAEspera(tela); }, INTERVALO_DO_TIQUE);

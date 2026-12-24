@@ -33,7 +33,7 @@ test.describe('com a permissão do abridor já dada', () => {
     await expect(resultadoDoAnki(page)).toHaveText('O Anki está abrindo…');
 
     await relogio.avancar(6_000);
-    await expect(resultadoDoAnki(page)).toHaveText('Abra o Anki. Assim que ele responder, eu sigo sozinho.');
+    await expect(resultadoDoAnki(page)).toHaveText('Abra o Anki. Assim que ele responder, a tela segue sozinha.');
     await expect(itemDaLista(page, /^Ter o Anki/)).not.toHaveAccessibleName(/feito$|agora não$/);
     await estadoFinalEm('a permissão nativeMessaging no Chrome', () => extensao.permissaoDoAbridor(), true);
   });

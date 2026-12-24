@@ -64,7 +64,7 @@ test('na Boas-vindas, o passo 4 pede o código dentro dele, sem o clique em Cone
   await page.goto(extensao.url('painel.html#boas-vindas/anki'));
   const itemDoPasso = page.getByRole('navigation', { name: 'Passos da configuração' }).getByRole('button', { name: /^Ligar a Conexão com o Anki/ });
   await expect(page.locator('#boas-vindas .bv-card #painel-pareamento')).toContainText('Digite o código que apareceu no Anki');
-  await expect(page.locator('#painel-pareamento')).toContainText('O código tem 6 letras e números');
+  await expect(page.locator('#painel-pareamento')).toContainText('O código tem 6 letras e números e aparece numa janela do Anki. Se não achar a janela, clique no ícone do Anki');
   await expect(conectar(page)).toHaveCount(0);
   await expect(campo(page)).toBeFocused();
   await expect(page.locator('#boas-vindas > #painel-pareamento')).toHaveCount(0);

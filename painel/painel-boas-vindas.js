@@ -85,7 +85,7 @@
   let passoDeMinerar = null;
   let rodapeDesenhadoPara = null;
   let passo4 = null;
-  let seguiuSozinhoDoPasso4 = false;
+  let esperaDoPasso4 = null;
   let passo6 = null;
   let ondeConseguirAChave = null;
   let passoDoNivel = null;
@@ -206,9 +206,8 @@
   }
 
   function seguirSozinhoDoPasso4() {
-    if (seguiuSozinhoDoPasso4 || estado.tela !== 'anki') return;
-    seguiuSozinhoDoPasso4 = true;
-    setTimeout(() => { if (estado.tela === 'anki') irPara(TELAS[TELAS.indexOf('anki') + 1]); }, ESPERA_DO_PASSO4_MS);
+    clearTimeout(esperaDoPasso4);
+    esperaDoPasso4 = setTimeout(() => { if (estado.tela === 'anki') irPara(TELAS[TELAS.indexOf('anki') + 1]); }, ESPERA_DO_PASSO4_MS);
   }
 
   function montarPasso4() {

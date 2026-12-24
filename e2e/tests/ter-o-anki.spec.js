@@ -113,7 +113,7 @@ test('“Já tenho” sem a permissão do abridor: o caminho manual de sempre, s
 
   await jaTenho(page).click();
 
-  await expect(resultadoDoAnki(page)).toHaveText('Abra o Anki. Assim que ele responder, eu sigo sozinho.');
+  await expect(resultadoDoAnki(page)).toHaveText('Abra o Anki. Assim que ele responder, a tela segue sozinha.');
   await expect(resultadoDoAnki(page)).toHaveAttribute('aria-live', 'polite');
   await expect(resultadoDoAnki(page)).not.toHaveAttribute('hidden', /.*/);
   expect(fakes.abridor.pedidos()).toEqual([]);
@@ -177,7 +177,7 @@ test.describe('com a permissão que o Chrome guardou depois de Permitir', () => 
 
     await jaTenho(page).click();
 
-    await expect(resultadoDoAnki(page)).toHaveText('Abra o Anki. Assim que ele responder, eu sigo sozinho.');
+    await expect(resultadoDoAnki(page)).toHaveText('Abra o Anki. Assim que ele responder, a tela segue sozinha.');
     expect(fakes.abridor.pedidos()).toEqual([]);
     await estadoFinalEm('a permissão nativeMessaging no Chrome', () => extensao.permissaoDoAbridor(), true);
   });
@@ -200,7 +200,7 @@ test.describe('com a permissão que o Chrome guardou depois de Permitir', () => 
 
       await jaTenho(page).click();
 
-      await expect(resultadoDoAnki(page)).toHaveText('Abra o Anki. Assim que ele responder, eu sigo sozinho.');
+      await expect(resultadoDoAnki(page)).toHaveText('Abra o Anki. Assim que ele responder, a tela segue sozinha.');
       await expect(card(page)).not.toContainText('O Anki está abrindo…');
       expect(fakes.abridor.pedidos()).toEqual([ABRIR]);
       await expect(itemDaLista(page, /^Ter o Anki/)).not.toHaveAccessibleName(/feito$|agora não$/);

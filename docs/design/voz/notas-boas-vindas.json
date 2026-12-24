@@ -109,7 +109,7 @@
     "categoria": "vazio",
     "hoje": "(não existe)",
     "marca": "novo",
-    "nota": "No lugar das abas na primeira vez, com os passos da [F1]. “Extensões” é o menu do Anki; o código do AnkiWeb só existe depois do primeiro upload (#176): antes, o Detalhes diz que vem em breve. Desenho B (#74, #145, #146): passos pelo estado real; sem resposta em 2 minutos, o checklist e “Baixar de novo”. Quem já conectou antes e agora não tem resposta (Anki fechado) vê, no passo de reiniciar, “A Conexão com o Anki só funciona com o Anki aberto.” e o botão Abrir o Anki (BRG-38), que espera a Conexão responder (#1089, #1091, #1095, #1101). O passo de pôr o arquivo avisa que o navegador pode estranhar o download (#1157) e que o Anki só carrega a Conexão depois de fechado e aberto de novo (#1159, #1160)."
+    "nota": "No lugar das abas na primeira vez, com os passos da [F1]. “Extensões” é o menu do Anki; o código do AnkiWeb só existe depois do primeiro upload (#176): antes, o Detalhes diz que vem em breve. Desenho B (#74, #145, #146): passos pelo estado real; sem resposta em 2 minutos, o checklist e “Baixar de novo”. Quem já conectou antes e agora não tem resposta (Anki fechado) vê, no passo de reiniciar, “A Conexão com o Anki só funciona com o Anki aberto.” e o botão Abrir o Anki (BRG-38), que espera a Conexão responder (#1089, #1091, #1095, #1101). O passo de pôr o arquivo avisa que o navegador pode estranhar o download (#1157) e que falta reiniciar o Anki, que só então carrega a Conexão (#1159, #1160); como reiniciar fica no passo seguinte."
   },
   "ONB-17": {
     "estado": "Passo Abrir o Anki sozinho, nos passos da F1",
@@ -123,7 +123,7 @@
     "categoria": "status",
     "hoje": "(não existe)",
     "marca": "novo",
-    "nota": "O primeiro passo da [F1] (#146), no mesmo componente do passo 4 da Boas-vindas. A escolha fica só na tela; o que marca o passo é a Conexão respondendo (antes dela, tudo é o mesmo silêncio: nunca “não encontrado”). “Não tenho” leva ao download do Anki, em aba nova. “Já tenho” usa o abridor (#147) quando a permissão já está dada; senão, o manual (“Abra o Anki. Assim que ele responder, eu sigo sozinho.”). Quem escolheu “Já tenho” também vê “Ainda não pus a Conexão no Anki”, que leva direto ao passo de baixar o arquivo (#1156). No passo 4 da Boas-vindas, enquanto ele está na tela, a Conexão é conferida a cada 2 s e ao voltar para a janela (na área do Painel segue a cada 15 s), e a tela segue sozinha para o passo seguinte quando o Anki responde (#1155, #1156, #1158)."
+    "nota": "O primeiro passo da [F1] (#146), no mesmo componente do passo 4 da Boas-vindas. A escolha fica só na tela; o que marca o passo é a Conexão respondendo (antes dela, tudo é o mesmo silêncio: nunca “não encontrado”). “Não tenho” leva ao download do Anki, em aba nova. “Já tenho” usa o abridor (#147) quando a permissão já está dada; senão, o manual (“Abra o Anki. Assim que ele responder, a tela segue sozinha.”). Quem escolheu “Já tenho” também vê “Ainda não pus a Conexão no Anki”, que leva direto ao passo de baixar o arquivo (#1156). No passo 4 da Boas-vindas, enquanto ele está na tela, a Conexão é conferida a cada 2 s e ao voltar para a janela (na área do Painel segue a cada 15 s), e a tela segue sozinha para o passo seguinte quando o Anki responde (#1155, #1156, #1158)."
   },
   "ONB-19": {
     "estado": "A animação do aviso do Anki, no passo de baixar o arquivo",
