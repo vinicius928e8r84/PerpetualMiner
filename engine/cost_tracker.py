@@ -8,7 +8,10 @@ from typing import NamedTuple, Optional
 
 def _carregar_precos() -> dict:
     dados = json.loads(Path(__file__).with_name("precos.json").read_text(encoding="utf-8"))
-    precos = {modelo: {"input": p["entrada"], "output": p["saida"], "cached": p["entrada_em_cache"]} for modelo, p in dados["texto"].items()}
+    precos = {
+        modelo: {"input": p["entrada"], "output": p["saida"], "cached": p["entrada_em_cache"], "written": p.get("escrita_no_cache", p["entrada"])}
+        for modelo, p in dados["texto"].items()
+    }
     precos.update({modelo: p["usd"] for modelo, p in dados["imagem"].items()})
     return precos
 
@@ -32,15 +35,18 @@ class TokenUsage(NamedTuple):
     input_tokens: int
     output_tokens: int
     cached_tokens: int = 0
+    written_tokens: int = 0
 
     @classmethod
     def from_usage(cls, model: str, usage: dict) -> "TokenUsage":
-        return cls(model, usage.get("entrada", 0), usage.get("saida", 0), usage.get("em_cache", 0))
+        return cls(model, usage.get("entrada", 0), usage.get("saida", 0), usage.get("em_cache", 0), usage.get("escrito_no_cache", 0))
 
     def priced_as(self, model: str) -> float:
         price = PRICES.get(model, PRICES["gpt-4o"])
         cached = min(self.cached_tokens, self.input_tokens)
-        return ((self.input_tokens - cached) * price["input"] + cached * price["cached"] + self.output_tokens * price["output"]) / TOKENS_POR_PRECO
+        written = min(self.written_tokens, self.input_tokens - cached)
+        of_input = (self.input_tokens - cached - written) * price["input"] + cached * price["cached"] + written * price["written"]
+        return (of_input + self.output_tokens * price["output"]) / TOKENS_POR_PRECO
 
 
 def _token_record(kind: str, usage: TokenUsage, cost: float) -> dict:
@@ -54,6 +60,8 @@ def _token_record(kind: str, usage: TokenUsage, cost: float) -> dict:
     }
     if usage.cached_tokens:
         record["cached_tokens"] = usage.cached_tokens
+    if usage.written_tokens:
+        record["cache_write_tokens"] = usage.written_tokens
     return record
 
 

@@ -1,7 +1,8 @@
 {
-  "unidade_do_texto": "US$ por 1M de tokens, tarifa Standard; entrada_em_cache é a tarifa dos tokens de entrada que vieram do cache",
+  "unidade_do_texto": "US$ por 1M de tokens, tarifa Standard; entrada_em_cache é a tarifa dos tokens de entrada que vieram do cache, e escrita_no_cache, a dos que foram escritos nele (sem o campo, o modelo não cobra a escrita)",
   "unidade_da_imagem": "US$ por imagem gerada",
   "texto": {
+    "gpt-6-luna": {"entrada": 0.1, "saida": 0.5, "entrada_em_cache": 0.01, "escrita_no_cache": 0.125, "data": "2026-12-24", "fonte": "https://developers.openai.com/api/docs/pricing"},
     "gpt-4o": {"entrada": 2.5, "saida": 10.0, "entrada_em_cache": 1.25, "data": "2026-12-15", "fonte": "https://developers.openai.com/api/docs/pricing"},
     "gpt-4o-mini": {"entrada": 0.15, "saida": 0.6, "entrada_em_cache": 0.075, "data": "2026-12-15", "fonte": "https://developers.openai.com/api/docs/pricing"},
     "gpt-4.1": {"entrada": 2.0, "saida": 8.0, "entrada_em_cache": 0.5, "data": "2026-12-15", "fonte": "https://developers.openai.com/api/docs/pricing"},
