@@ -79,7 +79,6 @@ test('passo 4 com a Conexão desligada: Ter o Anki, com a pergunta e as duas res
 });
 
 test('passo 4, pôr a Conexão no Anki: a animação do aviso, o arquivo e o Detalhes', async ({ page, extensao }) => {
-  test.fixme(true, 'o texto do passo ganhou a frase sobre o aviso do navegador (#1157) e a referência espera nova aprovação do dono');
   await abrir(page, extensao, 'anki');
   await page.locator('.bv-card').getByRole('button', { name: 'Pôr a Conexão no Anki' }).click();
   await foto(page, 'passo-4-desligada.png');
@@ -148,7 +147,6 @@ test('passo 6 com a Conexão desligada: os switches, o limite e a nota ONB-10', 
 });
 
 test('passo 7 sem chave: o campo e onde conseguir a chave', async ({ page, extensao }) => {
-  test.fixme(true, 'o quadro de onde conseguir a chave ganhou o botão que abre o Google AI Studio (#1169) e a referência espera nova aprovação do dono');
   await abrir(page, extensao, 'chave');
   await foto(page, 'passo-7.png');
 });
