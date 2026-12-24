@@ -70,6 +70,34 @@ test.describe('com a permissão do abridor', () => {
     await estadoFinal(extensao, { pm_anki_ja_conectou: true, pm_boas_vindas: { primeiroEnvio: { chegou: true, corpo: { jobId: envio.jobId } } } });
   });
 
+  test('Abrir no Anki com o Anki já fechado (#1170): diz que a Conexão não respondeu, oferece Abrir o Anki e, com o perfil aberto, mostra a nota sozinho', async ({ page, extensao, fakes }) => {
+    await abrirOEnvio(page, extensao, { pm_anki_ja_conectou: true });
+    const [envio] = await enviosCriados(fakes, 1);
+    chegarAoAnki(fakes, envio);
+    await expect(botao(page, 'Abrir no Anki')).toBeVisible();
+    fakes.anki.desligar();
+
+    await botao(page, 'Abrir no Anki').click();
+
+    await expect(passo(page).getByRole('alert')).toContainText('A Conexão com o Anki não respondeu. Ela só funciona com o Anki aberto.');
+    await expect(passo(page).getByRole('alert')).not.toContainText('Tente de novo');
+    let pedidosSemPerfil = 0;
+    fakes.anki.responder('POST', '/anki/browse', () => {
+      pedidosSemPerfil += 1;
+      fakes.anki.pararDeResponder('POST', '/anki/browse');
+      return { status: 503, json: { error: 'anki_browse_unavailable', detail: 'collection_not_open' } };
+    });
+    await abrirOAnki(page).click();
+    await expect.poll(() => aberturas(fakes).length).toBe(1);
+    fakes.anki.ligar();
+
+    const { guid } = (await extensao.lerStorage('pm_boas_vindas')).pm_boas_vindas.primeiroEnvio;
+    await expect.poll(() => pedidosSemPerfil).toBe(1);
+    await expect.poll(() => fakes.anki.abertosNoAnki()).toEqual([guid]);
+    await expect(passo(page).locator('.bv-falha')).toBeHidden();
+    await estadoFinal(extensao, { pm_anki_ja_conectou: true, pm_boas_vindas: { primeiroEnvio: { chegou: true, guid } } });
+  });
+
   test('a falha que não é da Conexão não oferece Abrir o Anki', async ({ page, extensao, fakes }) => {
     fakes.anki.responder('POST', '/jobs', () => ({ status: 400, json: { error: 'invalid_request' } }));
     await abrirOEnvio(page, extensao, { pm_anki_ja_conectou: true });

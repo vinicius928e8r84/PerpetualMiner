@@ -4,7 +4,7 @@ const path = require('path');
 const { test, expect } = require('../fixtures');
 
 const UMA_FRASE = [{ id: 1, texto: 'Old news', data: '01/09/2026', streaming: 'web', idioma: 'Inglês' }];
-const SELECAO_EM_ALT_Q = { type: 'keyboard', code: 'KeyQ', button: null, altKey: true, ctrlKey: false, shiftKey: false, label: 'Alt+Q' };
+const MINERAR_EM_ALT_Q = { type: 'keyboard', code: 'KeyQ', button: null, altKey: true, ctrlKey: false, shiftKey: false, label: 'Alt+Q' };
 
 test.beforeEach(({ fakes }) => fakes.anki.desligar());
 
@@ -53,9 +53,9 @@ test('passo 1 com a mineração rápida que falhou (POP-06)', async ({ page, ext
   await foto(page, 'passo-1-falhou.png');
 });
 
-test('passo 2, gravando Minerar seleção', async ({ page, extensao }) => {
+test('passo 2, gravando Minerar', async ({ page, extensao }) => {
   await abrir(page, extensao, 'atalho');
-  await page.locator('.bv-card').getByRole('group', { name: 'Minerar seleção' })
+  await page.locator('.bv-card').getByRole('group', { name: 'Minerar' })
     .getByRole('button', { name: 'Gravar atalho' }).click();
   await foto(page, 'passo-2-gravando.png');
 });
@@ -162,7 +162,7 @@ test('passo 7 com a chave salva', async ({ page, extensao }) => {
 test('Tudo pronto com feito, agora não e falta', async ({ page, extensao }) => {
   await extensao.gravarStorage({
     frases: UMA_FRASE,
-    pm_atalho: SELECAO_EM_ALT_Q,
+    pm_atalho_legenda: MINERAR_EM_ALT_Q,
     pm_boas_vindas: { agoraNao: ['conta'], concluida: false },
   });
   await abrir(page, extensao, 'pronto');

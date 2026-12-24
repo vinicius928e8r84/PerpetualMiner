@@ -24,7 +24,7 @@ Com o vídeo aberto, aperte `Alt+S` ou clique no botão que a extensão põe sob
 
 A extensão tem leitura própria para YouTube, Netflix, Prime Video, Max e Kinopoisk. Em outro player ela procura a legenda pelos seletores comuns, e pode não achar.
 
-Fora do vídeo, selecione um texto em qualquer página ou PDF, clique com o botão direito e escolha Minerar com PerpetualMiner. Em Configurações › Atalhos você grava uma tecla ou um botão do mouse para isso.
+Fora do vídeo, selecione um texto em qualquer página e aperte o mesmo atalho. Se houver um vídeo tocando com legenda, ele minera a legenda; com o vídeo pausado, o texto selecionado. Num PDF, clique com o botão direito e escolha Minerar com PerpetualMiner. Em Configurações › Atalhos você troca o atalho por outra tecla ou por um botão do mouse.
 
 ### Minera sozinho enquanto o vídeo roda
 

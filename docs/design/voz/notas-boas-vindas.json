@@ -18,7 +18,7 @@
     "categoria": "status",
     "hoje": "(não existe)",
     "marca": "novo",
-    "nota": "Num passo opcional, o sobretítulo é um texto só. A lista usa: Boas-vindas · Minerar a primeira frase · Escolher o atalho de Minerar seleção · Entrar com Google · Ligar a Conexão com o Anki · Configurar a IA dos cartões · Ligar a mineração automática · Escolher o nível do cartão · Adicionar a chave do Gemini · Enviar o primeiro cartão · Tudo pronto (para o leitor de tela: “Passos da configuração”). No pé da lista, embaixo de Reportar bug: “Travou num passo? Conte aqui.”, que abre a caixinha de relato (#978)."
+    "nota": "Num passo opcional, o sobretítulo é um texto só. A lista usa: Boas-vindas · Minerar a primeira frase · Escolher o atalho de Minerar · Entrar com Google · Ligar a Conexão com o Anki · Configurar a IA dos cartões · Ligar a mineração automática · Escolher o nível do cartão · Adicionar a chave do Gemini · Enviar o primeiro cartão · Tudo pronto (para o leitor de tela: “Passos da configuração”). No pé da lista, embaixo de Reportar bug: “Travou num passo? Conte aqui.”, que abre a caixinha de relato (#978)."
   },
   "ONB-04": {
     "estado": "Botões do passo",
@@ -32,14 +32,14 @@
     "categoria": "status",
     "hoje": "(não existe)",
     "marca": "novo",
-    "nota": "Mostra o atalho “Minerar legenda” gravado; sem atalho gravado: GLB-02. A ilustração estática da legenda marcada usa a frase de exemplo “I never take it for granted.” com a Palavra “take it for granted”. Ao minerar pelo campo, a Boas-vindas não tem a lista das últimas do popup, então a frase minerada é dita aqui mesmo (ONB-05.minerada, #1088): a linha some quando a pessoa volta a escrever."
+    "nota": "Mostra o atalho de Minerar gravado; sem atalho gravado: GLB-02. O leitor de PDF do Chrome não deixa a extensão ouvir teclas, por isso o PDF segue pelo botão direito. A ilustração estática da legenda marcada usa a frase de exemplo “I never take it for granted.” com a Palavra “take it for granted”. Ao minerar pelo campo, a Boas-vindas não tem a lista das últimas do popup, então a frase minerada é dita aqui mesmo (ONB-05.minerada, #1088): a linha some quando a pessoa volta a escrever."
   },
   "ONB-06": {
     "estado": "Passo 2",
     "categoria": "status",
     "hoje": "(não existe)",
     "marca": "novo",
-    "nota": "Mostra o atalho de legenda que estiver gravado (não Alt+S fixo), com os mesmos controles de Configurações › Atalhos."
+    "nota": "Mostra o atalho de Minerar que estiver gravado (não Alt+S fixo), com os mesmos controles de Configurações › Atalhos."
   },
   "ONB-07": {
     "estado": "Passo 3",

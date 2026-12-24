@@ -16,7 +16,7 @@
       montar: () => { passoDeMinerar = PassoDeMinerar.montar({ aoDefinirAtalho: () => irPara('atalho') }); return passoDeMinerar.no; },
     },
     atalho: {
-      valor: e => Atalhos.rotuloDoAtalho(e.atalhoDeSelecao),
+      valor: e => Atalhos.rotuloDoAtalho(e.atalhoDeMinerar),
       montar: montarPasso2,
     },
     conta: {
