@@ -10,8 +10,9 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from complemento.test_colecao_em_memoria import ColecaoEmMemoria
 from complemento.test_envio import CHAVE, ID, INGLES, EnvioNoTeste, pedido
+from complemento.test_fala_de_mentira import audio_da_openai
 from complemento.test_imagens_de_mentira import JPEG_DE_MENTIRA, png_de
-from complemento.test_openai_de_mentira import audio_da_openai, veredito_do_juiz
+from complemento.test_openai_de_mentira import veredito_do_juiz
 
 FRASE = "gave up : She gave up smoking [Context: Série - The Office - S01E01]"
 FOTOS = {"gave up": ["foto-a", "foto-b"]}
@@ -76,12 +77,12 @@ class AFotoRealQueOJuizEscolhe(unittest.TestCase):
 
     def test_as_fotos_vao_ao_juiz_na_ordem_das_consultas_do_cartao_mesmo_que_as_buscas_cheguem_ao_openverse_em_outra_ordem(self):
         with tempfile.TemporaryDirectory() as pasta, EnvioNoTeste(pasta) as conexao:
-            conexao.openverse.fotos = {"gave up": ["foto-a"], "gave up photo": ["foto-b"], "A gave up, no text": ["foto-c"]}
+            conexao.openverse.fotos = {"gave up": ["foto-a"], "gave up photo": ["foto-b"], "literal de mentira": ["foto-c"]}
             conexao.openverse.atrasos = {"gave up": 0.3, "gave up photo": 0.15}
             enviar(conexao)
             buscas = list(conexao.openverse.buscas)
             juizes = list(conexao.openai.juizes)
-        self.assertEqual(set(buscas[:3]), {"gave up", "gave up photo", "A gave up, no text"})
+        self.assertEqual(set(buscas[:3]), {"gave up", "gave up photo", "literal de mentira"})
         self.assertEqual([c["imagem"] for c in juizes[0][2]], [png_de("foto-a"), png_de("foto-b"), png_de("foto-c")])
 
     def test_a_foto_em_jpeg_passa_pelo_adaptador_de_imagem_e_o_cartao_guarda_o_png_que_ele_fez(self):
