@@ -61,7 +61,7 @@ for (const [chave, quantas] of [['duracoes', NUMERO_DE_FATIAS], ['duracoesNoturn
   const maiorFatia = Math.max(...fatiasDe(arquivo[chave], specs, quantas).map(segundos));
   assert(maiorFatia <= Math.max(maiorSpec, (total / quantas) * 1.1), `${chave}: fatia mais lenta ${maiorFatia}s, média ${(total / quantas).toFixed(0)}s, maior spec ${maiorSpec}s`);
 }
-assert.strictEqual(NUMERO_DE_FATIAS_DA_NOTURNA, 10, 'a Noturna (1 worker) tem 10 fatias: com 8 a média passava de 6 minutos e o ruído do runner chegava a 6,9');
+assert.strictEqual(NUMERO_DE_FATIAS_DA_NOTURNA, 12, 'a Noturna (1 worker) tem 12 fatias: com 10 a média chegou a 5,7 minutos e um runner até 27% mais lento passava do teto de 7');
 
 const configuracao = fs.readFileSync(path.join(RAIZ, 'e2e', 'playwright.config.js'), 'utf8');
 assert(/testMatch:\s*'\*\*\/\*\.spec\.js'/.test(configuracao), "e2e/playwright.config.js precisa de testMatch: '**/*.spec.js'");
@@ -120,7 +120,7 @@ const foraDoIntervalo = rodar(String(NUMERO_DE_FATIAS + 1));
 assert.deepStrictEqual([foraDoIntervalo.status, foraDoIntervalo.stdout, foraDoIntervalo.stderr], [2, '', `fatia ${NUMERO_DE_FATIAS + 1} não existe: são ${NUMERO_DE_FATIAS}\n`], 'uma fatia que não existe sai com 2 e diz quantas são');
 assert.strictEqual(rodar('0').status, 2, 'a fatia 0 não existe');
 const foraDaNoturna = rodar('--noturna', String(NUMERO_DE_FATIAS_DA_NOTURNA + 1));
-assert.deepStrictEqual([foraDaNoturna.status, foraDaNoturna.stdout, foraDaNoturna.stderr], [2, '', `fatia ${NUMERO_DE_FATIAS_DA_NOTURNA + 1} não existe: são ${NUMERO_DE_FATIAS_DA_NOTURNA}\n`], 'a Noturna tem 10 fatias');
+assert.deepStrictEqual([foraDaNoturna.status, foraDaNoturna.stdout, foraDaNoturna.stderr], [2, '', `fatia ${NUMERO_DE_FATIAS_DA_NOTURNA + 1} não existe: são ${NUMERO_DE_FATIAS_DA_NOTURNA}\n`], 'a Noturna tem 12 fatias');
 for (const sobrado of [[], ['--medir'], ['--medir-noturna'], ['--noturna'], ['--noturna', 'x'], ['qualquer']]) {
   const uso = rodar(...sobrado);
   assert.deepStrictEqual([uso.status, uso.stdout, uso.stderr], [2, '', 'uso: node scripts/ci/fatias-e2e.js [--noturna] <N> | --medir <log>... | --medir-noturna <log>...\n'], `pedido inválido (${sobrado.join(' ') || 'nenhum'}) mostra o uso`);
