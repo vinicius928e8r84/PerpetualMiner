@@ -76,12 +76,12 @@ class AFotoRealQueOJuizEscolhe(unittest.TestCase):
 
     def test_as_fotos_vao_ao_juiz_na_ordem_das_consultas_do_cartao_mesmo_que_as_buscas_cheguem_ao_openverse_em_outra_ordem(self):
         with tempfile.TemporaryDirectory() as pasta, EnvioNoTeste(pasta) as conexao:
-            conexao.openverse.fotos = {"gave up": ["foto-a"], "gave up photo": ["foto-b"], "A gave up, no text": ["foto-c"]}
+            conexao.openverse.fotos = {"gave up": ["foto-a"], "gave up photo": ["foto-b"], "literal de mentira": ["foto-c"]}
             conexao.openverse.atrasos = {"gave up": 0.3, "gave up photo": 0.15}
             enviar(conexao)
             buscas = list(conexao.openverse.buscas)
             juizes = list(conexao.openai.juizes)
-        self.assertEqual(set(buscas[:3]), {"gave up", "gave up photo", "A gave up, no text"})
+        self.assertEqual(set(buscas[:3]), {"gave up", "gave up photo", "literal de mentira"})
         self.assertEqual([c["imagem"] for c in juizes[0][2]], [png_de("foto-a"), png_de("foto-b"), png_de("foto-c")])
 
     def test_a_foto_em_jpeg_passa_pelo_adaptador_de_imagem_e_o_cartao_guarda_o_png_que_ele_fez(self):
