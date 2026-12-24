@@ -79,6 +79,29 @@ class PhotosDownloadTogether(unittest.TestCase):
             self.download_all(1, download)
 
 
+CLOSES_IN_THE_MIDDLE_OF_THE_DECODES = """
+import os, sys, threading, time
+from pathlib import Path
+sys.path.insert(0, sys.argv[1])
+import google_images
+from image_real_first import RealFirst
+decoding = threading.Barrier(google_images.PHOTO_DECODES_AT_ONCE + 1)
+def decode(data, target_format):
+    os.write(1, b"started\\n")
+    decoding.wait(10)
+    time.sleep(float(sys.argv[3]))
+    os.write(1, b"finished\\n")
+    return data, "image/png"
+google_images._ler = lambda url, limit: b"x" * 32
+google_images.normalize_image_bytes = decode
+google_images.LONGEST_WAIT_FOR_THE_DECODES = float(sys.argv[4])
+real = RealFirst.__new__(RealFirst)
+real.collected = [{"url": f"mock://photo/{i}"} for i in range(24)]
+threading.Thread(target=real._download, args=(Path(sys.argv[2]),), daemon=True).start()
+decoding.wait(10)
+"""
+
+
 class ClosingAnki(unittest.TestCase):
     def test_a_download_that_hangs_does_not_hold_the_program_open(self):
         program = """
@@ -92,20 +115,41 @@ def download(meta, dest):
 threading.Thread(target=download_all, args=(tempfile.gettempdir(), 6, download), daemon=True).start()
 sys.exit(0 if hanging.wait(10) else 3)
 """
+        self.assertEqual(self.run_until_it_closes(program).returncode, 0)
+
+    def test_the_photos_being_decoded_finish_before_the_program_ends_and_no_other_one_starts(self):
+        closed = self.close_in_the_middle_of_decodes_that_take(1, longest_wait=30)
+        at_once = google_images.PHOTO_DECODES_AT_ONCE
+        self.assertEqual((closed.returncode, closed.stdout.split()), (0, at_once * ["started"] + at_once * ["finished"]))
+
+    def test_a_decode_that_never_ends_does_not_hold_the_program_open_forever(self):
+        closed = self.close_in_the_middle_of_decodes_that_take(3600, longest_wait=0.1)
+        self.assertEqual((closed.returncode, closed.stdout.split()), (0, google_images.PHOTO_DECODES_AT_ONCE * ["started"]))
+
+    def close_in_the_middle_of_decodes_that_take(self, seconds, longest_wait):
+        with tempfile.TemporaryDirectory() as tmp:
+            return self.run_until_it_closes(CLOSES_IN_THE_MIDDLE_OF_THE_DECODES, tmp, str(seconds), str(longest_wait))
+
+    def run_until_it_closes(self, program, *arguments):
         here = str(Path(__file__).parent)
-        self.assertEqual(subprocess.run([sys.executable, "-c", program, here], timeout=60).returncode, 0)
+        return subprocess.run([sys.executable, "-c", program, here, *arguments], timeout=60, stdout=subprocess.PIPE, text=True)
 
 
 class PhotosAreCappedForTheWholeProcess(unittest.TestCase):
     def save_all(self, count, all_started=None):
         with tempfile.TemporaryDirectory() as tmp:
-            threads = [threading.Thread(target=google_images._gravou_a_foto, args=(f"http://x/{i}", Path(tmp, str(i)))) for i in range(count)]
+            saved = []
+            threads = [
+                threading.Thread(target=lambda i=i: saved.append(google_images._gravou_a_foto(f"http://x/{i}", Path(tmp, str(i)))))
+                for i in range(count)
+            ]
             for thread in threads:
                 thread.start()
             if all_started:
                 all_started.set()
             for thread in threads:
                 thread.join()
+            return saved
 
     def test_cards_downloading_together_never_open_more_reads_than_the_cap(self):
         room, all_started = Room(google_images.PHOTO_READS_AT_ONCE), threading.Event()
@@ -129,8 +173,8 @@ class PhotosAreCappedForTheWholeProcess(unittest.TestCase):
             return data, "image/png"
 
         with mock.patch.object(google_images, "_ler", read), mock.patch.object(google_images, "normalize_image_bytes", decode):
-            self.save_all(photos)
-        self.assertTrue(all_read.is_set())
+            saved = self.save_all(photos)
+        self.assertEqual(saved, photos * [True])
         self.assertEqual(room.peak, google_images.PHOTO_DECODES_AT_ONCE)
         self.assertLess(google_images.PHOTO_DECODES_AT_ONCE, google_images.PHOTO_READS_AT_ONCE)
 
