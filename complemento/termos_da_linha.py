@@ -8,7 +8,7 @@ from .modelo_dos_cartoes import PARADO, PLANO
 IDIOMAS = {"en": "English", "ru": "Russian"}
 TIPOS = ("palavra", "phrasal_verb", "expressao", "giria", "nome")
 LIMITE_DA_LINHA = 500
-MODELO_DA_CHAVE = "gpt-4o-mini"
+MODELO_DA_CHAVE = "gpt-6-luna"
 RESPOSTA_INVALIDA = "ai_invalid_response"
 PALAVRA = re.compile(r"[^\W_]+(?:['-][^\W_]+)*")
 

@@ -140,7 +140,7 @@ class OCustoDaCorrecaoFicaAParte(unittest.TestCase):
             enviar(conexao)
             custos = custos_do_envio(conexao)
             registros = conexao.arquivos()[os.path.join("custos", ID, "costs.jsonl")].decode("utf-8")
-        self.assertEqual((custos["cardUsd"], custos["correctionUsd"]), (0.0045, 0.00115))
+        self.assertEqual((custos["cardUsd"], custos["correctionUsd"]), (0.0002, 0.00005))
         self.assertEqual(custos["totalUsd"], round(sum(valor for chave, valor in custos.items() if chave != "totalUsd"), 6))
         self.assertNotIn("gave up", registros)
         self.assertNotIn(ESCRITA, registros)

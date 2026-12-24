@@ -205,7 +205,7 @@ def _candidate_parts(idx: int, meta: dict[str, Any], data_url: str) -> list[dict
         },
         {
             "type": "image_url",
-            "image_url": {"url": data_url},
+            "image_url": {"url": data_url, "detail": "low"},
         },
     ]
 

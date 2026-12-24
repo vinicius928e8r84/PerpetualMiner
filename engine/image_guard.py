@@ -45,6 +45,8 @@ def _matches_an_abstract_pattern(kw: str) -> bool:
     return any(re.search(pat, kw, re.IGNORECASE) for pat in _ABSTRACT_PATTERNS)
 
 
+_MODEL = "gpt-6-luna"
+
 _SYSTEM = (
     "You are a classifier. Given a word or phrase, reply with exactly one letter:\n"
     "C — if it refers to something concrete and visually depictable in a photo "
@@ -67,11 +69,11 @@ def should_generate_image(
 
     try:
         verdict, usage = pela_chave.texto(
-            "gpt-4o-mini",
+            _MODEL,
             _SYSTEM,
             keyword,
             temperatura=0,
-            max_tokens=1,
+            max_tokens=16,
             repeticoes=provedores.REPETICOES_DA_IMAGEM,
         )
 
@@ -86,6 +88,6 @@ def _record_the_check(log_dir: str, usage: dict, label: str) -> None:
     if usage:
         cost_tracker.record_tokens(
             log_dir,
-            cost_tracker.TokenUsage.from_usage("gpt-4o-mini", usage),
+            cost_tracker.TokenUsage.from_usage(_MODEL, usage),
             keyword=f"[image_guard] {label}",
         )

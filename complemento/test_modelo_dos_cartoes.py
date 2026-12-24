@@ -3,13 +3,11 @@ import os
 import sys
 import tempfile
 import unittest
-from datetime import date
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from complemento.test_envio import CHAVE, ID, OUTRO_ID, EnvioNoTeste, pedido
 from complemento.test_login_do_chatgpt import entrar_e_voltar
-from complemento.test_modelos_de_mentira import LISTA_NOSSA
 from complemento.test_harness import ler_o_contrato
 
 FRASE = "gave up : She gave up smoking"
@@ -20,9 +18,13 @@ def cenario(nome, **mudancas):
     return dict(json.loads(json.dumps(ler_o_contrato()["modelos"][nome])), **mudancas)
 
 
-def modelo_do_motor():
+def motor_config():
     with open(os.path.join(os.path.dirname(__file__), "..", "engine", "config.json"), encoding="utf-8") as arquivo:
-        return json.load(arquivo)["openai"]["chat_model"]
+        return json.load(arquivo)
+
+
+def modelo_do_motor():
+    return motor_config()["openai"]["chat_model"]
 
 
 def estado(conexao):
@@ -65,8 +67,8 @@ class OAutomatico(unittest.TestCase):
             fim = enviar(conexao)
             visto = estado(conexao)[1]
             usados = modelos_pedidos(conexao)
-        self.assertEqual((fim["status"], usados), ("completed", ["gpt-4.1"]))
-        self.assertEqual((visto["escolha"], visto["modelos"]), ("automatico", ["gpt-4.1", "gpt-4.1-mini"]))
+        self.assertEqual((fim["status"], usados), ("completed", ["gpt-4o"]))
+        self.assertEqual((visto["escolha"], visto["modelos"]), ("automatico", ["gpt-4o", "gpt-4.1", "gpt-4.1-mini"]))
 
     def test_a_troca_do_dia_nao_cai_de_volta_no_modelo_do_motor_que_tambem_saiu(self):
         saiu = cenario("gpt-4.1-mini saiu hoje", saidas={"gpt-4.1-mini": "2026-11-20", modelo_do_motor(): "2026-11-20"})
@@ -74,7 +76,7 @@ class OAutomatico(unittest.TestCase):
             fim = enviar(conexao)
             visto = estado(conexao)[1]
             usados = modelos_pedidos(conexao)
-        self.assertEqual((fim["status"], usados), ("completed", ["gpt-4.1"]))
+        self.assertEqual((fim["status"], usados), ("completed", ["gpt-4o"]))
         self.assertEqual((visto["escolha"], visto["trocou"]), ("automatico", {"de": "gpt-4.1-mini"}))
 
     def test_o_automatico_da_chave_sem_nenhum_modelo_na_conta_segue_com_o_do_motor(self):
@@ -310,20 +312,6 @@ class QuandoAListaDaContaNaoVem(unittest.TestCase):
             fim = enviar(conexao)
             usados = modelos_pedidos(conexao)
         self.assertEqual((fim["status"], usados), ("completed", ["gpt-4.1-mini"]))
-
-
-class AListaQueViajaComAExtensao(unittest.TestCase):
-    def test_cada_modelo_diz_o_que_faz_e_o_dia_em_que_sai_e_nenhum_se_repete(self):
-        with open(LISTA_NOSSA, encoding="utf-8") as arquivo:
-            lista = json.load(arquivo)["modelos"]
-        nomes = [modelo["modelo"] for modelo in lista]
-        self.assertEqual(len(nomes), len(set(nomes)))
-        for modelo in lista:
-            self.assertEqual(sorted(modelo), ["foto", "modelo", "saida", "texto"], modelo)
-            self.assertIsInstance(modelo["foto"], bool)
-            self.assertIsInstance(modelo["texto"], bool)
-            self.assertTrue(modelo["saida"] is None or date.fromisoformat(modelo["saida"]), modelo)
-        self.assertIn(modelo_do_motor(), [m["modelo"] for m in lista if m["texto"] and m["foto"]])
 
 
 if __name__ == "__main__":

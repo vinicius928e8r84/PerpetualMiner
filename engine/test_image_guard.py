@@ -23,8 +23,12 @@ class ImageGuardTests(unittest.TestCase):
         decisao, pedidos, custos = self.decidir("bicycle", resposta("C"))
         self.assertTrue(decisao)
         corpo = pedidos[0]["corpo"]
-        self.assertEqual((corpo["model"], corpo["max_tokens"], corpo["temperature"], corpo["messages"][1]), ("gpt-4o-mini", 1, 0, {"role": "user", "content": "bicycle"}))
-        self.assertEqual([(c["type"], c["model"], c["keyword"]) for c in custos], [("tokens", "gpt-4o-mini", "[image_guard] bicycle")])
+        self.assertEqual(
+            (corpo["model"], corpo["max_completion_tokens"], corpo["reasoning_effort"], corpo["messages"][1]),
+            ("gpt-6-luna", 16, "none", {"role": "user", "content": "bicycle"}),
+        )
+        self.assertNotIn("temperature", corpo)
+        self.assertEqual([(c["type"], c["model"], c["keyword"]) for c in custos], [("tokens", "gpt-6-luna", "[image_guard] bicycle")])
 
     def test_an_abstract_answer_skips_the_image(self):
         self.assertFalse(self.decidir("bicycle", resposta("A"))[0])
