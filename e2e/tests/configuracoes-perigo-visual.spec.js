@@ -3,8 +3,6 @@
 const { test, expect } = require('../fixtures');
 const { semearComoNoPrototipo, abrirConfiguracoes } = require('../apoio-das-configuracoes');
 
-const AGUARDA_O_DONO = 'a referência visual espera a aprovação do dono';
-
 async function recusarOApagarTudo({ page, extensao, fakes }, { largura, altura }) {
   await semearComoNoPrototipo(extensao, fakes);
   fakes.anki.desligar();
@@ -15,7 +13,6 @@ async function recusarOApagarTudo({ page, extensao, fakes }, { largura, altura }
 }
 
 test('Apagar tudo recusado: a Conexão não responde', async ({ page, extensao, fakes }) => {
-  test.fixme(true, AGUARDA_O_DONO);
   await recusarOApagarTudo({ page, extensao, fakes }, { largura: 1280, altura: 800 });
 
   await expect(page).toHaveScreenshot('apagar-tudo-recusado-conexao-fora.png', { animations: 'disabled' });

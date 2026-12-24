@@ -41,6 +41,17 @@ function conferirRecusaDeManifestRuim(raiz) {
   assert(!fs.existsSync(path.join(raiz, 'dist')), 'a recusa vem antes de escrever o pacote');
 }
 
+const LIMITE_DO_CAMPO_DE_HOSTS = 1000;
+
+function conferirTamanhoDoBloco(citacao, guia) {
+  const tamanho = citacao.slice(2).replaceAll('`', '').length;
+  const declarado = Number(guia.match(/sem as crases, o que dá (\d+)/)?.[1]);
+  assert(tamanho <= LIMITE_DO_CAMPO_DE_HOSTS,
+    `o bloco "Host permission use" tem ${tamanho} caracteres sem as crases; o campo do painel aceita ${LIMITE_DO_CAMPO_DE_HOSTS}`);
+  assert.strictEqual(tamanho, declarado,
+    `docs/loja/permissoes.md diz ${declarado} caracteres, e o bloco "Host permission use" tem ${tamanho} sem as crases`);
+}
+
 const saida = fs.mkdtempSync(path.join(os.tmpdir(), 'pm-pacote-'));
 const versao = JSON.parse(fs.readFileSync('manifest.json', 'utf8')).version;
 const texto = execFileSync('node', ['scripts/empacotar-extensao.mjs', '--saida', saida], { encoding: 'utf8', env: { ...process.env, PM_COMMIT_VERDE: 'ignorar' } });
@@ -137,6 +148,7 @@ assert(lerBytesDoZip(arquivoDaConexao, '__init__.py').length > 0, 'o .ankiaddon 
 const guiaDaLoja = fs.readFileSync('docs/loja/permissoes.md', 'utf8');
 const bloco = guiaDaLoja.match(/\*\*Campo "Host permission use"\*\*[^\n]*\n\n(> [^\n]*)/);
 assert(bloco, 'falta o bloco "Host permission use" em docs/loja/permissoes.md');
+conferirTamanhoDoBloco(bloco[1], guiaDaLoja);
 const hostsDoBloco = [
   ...[...bloco[1].matchAll(/`(https?:\/\/[^`]+)`/g)].map(m => m[1]),
   ...(/`<all_urls>` em `host_permissions`/.test(bloco[1]) ? ['<all_urls>'] : []),

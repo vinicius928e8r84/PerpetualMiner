@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import atexit
 import json
 import threading
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -25,7 +27,21 @@ TEMPO_DO_PEDIDO = 20
 LIMITE_DA_FOTO = 25 * 1024 * 1024
 PHOTO_READS_AT_ONCE = 8
 _PHOTO_READS = threading.BoundedSemaphore(PHOTO_READS_AT_ONCE)
+PHOTO_DECODES_AT_ONCE = 4
+_PHOTO_DECODES = threading.BoundedSemaphore(PHOTO_DECODES_AT_ONCE)
+LONGEST_WAIT_FOR_THE_DECODES = 10
+_CLOSING = threading.Event()
 DADO_QUE_FALTA = {"title": "", "creator": "", "width": 0, "height": 0, "license": ""}
+
+
+def _finish_the_decodes_before_the_program_ends() -> None:
+    _CLOSING.set()
+    deadline = time.monotonic() + LONGEST_WAIT_FOR_THE_DECODES
+    for _ in range(PHOTO_DECODES_AT_ONCE):
+        _PHOTO_DECODES.acquire(timeout=max(0, deadline - time.monotonic()))
+
+
+atexit.register(_finish_the_decodes_before_the_program_ends)
 
 
 def _ler(url: str, limite: int) -> bytes | None:
@@ -86,7 +102,11 @@ def _gravou_a_foto(url: str, dest: Path) -> bool:
             conteudo = _ler(url, LIMITE_DA_FOTO)
         if conteudo is None or len(conteudo) < 32:
             return False
-        dest.write_bytes(normalize_image_bytes(conteudo, target_format="PNG")[0])
+        with _PHOTO_DECODES:
+            if _CLOSING.is_set():
+                return False
+            foto = normalize_image_bytes(conteudo, target_format="PNG")[0]
+        dest.write_bytes(foto)
         return True
     except Exception:
         return False

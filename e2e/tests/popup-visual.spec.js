@@ -4,8 +4,6 @@ const { test, expect } = require('../fixtures');
 const DEN = 'PerpetualMiner::Inglês';
 const { leituraDoVocabulario: leitura } = require('../leitura-do-vocabulario');
 
-const AGUARDA_O_DONO = 'a referência visual espera a aprovação do dono';
-
 const AGORA = new Date('2026-09-18T12:00:00');
 
 const FRASES = [
@@ -136,7 +134,6 @@ test.describe('configuração pela metade (ONB-14)', () => {
   test.use({ lembreteDaConfiguracao: true });
 
   test('o cartão com o anel, acima de Abrir painel', async ({ page, extensao }) => {
-    test.fixme(true, AGUARDA_O_DONO);
     await extensao.gravarStorage({ frases: FRASES, ...DIA_NORMAL });
     await abrirPopup(page, extensao);
     await expect(page.getByRole('button', { name: /Configuração pela metade · 4 de 9/ })).toBeVisible();
@@ -145,7 +142,6 @@ test.describe('configuração pela metade (ONB-14)', () => {
   });
 
   test('o cartão no tema claro', async ({ page, extensao }) => {
-    test.fixme(true, AGUARDA_O_DONO);
     await extensao.gravarStorage({ frases: FRASES, ...DIA_NORMAL });
     await abrirPopup(page, extensao, { tema: 'claro' });
     await expect(page.getByRole('button', { name: /Configuração pela metade · 4 de 9/ })).toBeVisible();
