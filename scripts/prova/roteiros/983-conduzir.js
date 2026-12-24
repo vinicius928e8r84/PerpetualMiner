@@ -14,7 +14,7 @@ const { abrirOChromium, abrirABolhaComoOCliqueNoIcone, ate } = require('./981-bo
 
 const LEGENDA = 'The quiet harbor woke before the gulls did.';
 const SEGREDO = 'token-secreto-da-ana';
-const NOME_DO_CIRCULO = 'Site sem suporte · Enviar como bug';
+const NOME_DO_CIRCULO = 'Sem suporte · Pedir este site';
 const INICIO_DA_DESCRICAO = 'Site sem suporte. ';
 const YOUTUBE = `https://www.youtube.com/watch?v=prova983&t=42s&sessao=${SEGREDO}`;
 const UM_MINUTO_E_POUCO = 66_000;
@@ -65,7 +65,7 @@ function aba(page) {
     circulo: page.getByRole('button', { name: NOME_DO_CIRCULO, exact: true }),
     nome: overlay.locator('.pm-sem-suporte__nome'),
     aviso: overlay.getByRole('status'),
-    caixinha: page.getByRole('dialog', { name: 'Enviar como bug' }),
+    caixinha: page.getByRole('dialog', { name: 'Pedir este site' }),
     async foto(nome) {
       await page.bringToFront();
       await page.waitForTimeout(300);
@@ -244,14 +244,14 @@ async function caixinhaDoCirculo(a, paginas, worker) {
   await a.caixinha.waitFor();
   const campo = a.caixinha.getByRole('textbox', { name: 'O que aconteceu?' });
   assert.strictEqual(await campo.inputValue(), INICIO_DA_DESCRICAO, 'a descrição já começa com "Site sem suporte"');
-  await a.foto('7-caixinha-enviar-como-bug.png');
+  await a.foto('7-caixinha-pedir-este-site.png');
   await a.page.keyboard.type('Curso da faculdade, player próprio.');
   await a.caixinha.getByRole('button', { name: 'Enviar', exact: true }).click();
   const corpo = await receber(worker, 2);
   guardar('relato-do-circulo.json', corpo);
   doSiteSemSuporte(corpo, { tela: 'overlay', tabela: false, endereco: paginas.url('/sem-legenda.html').replace(/\?.*$/, '') });
   assert.strictEqual(corpo.descricao, `${INICIO_DA_DESCRICAO}Curso da faculdade, player próprio.`);
-  passo('o clique no círculo abre "Enviar como bug" com "Site sem suporte." no início; o relato chega com site-sem-suporte, leitor nenhum, tentado e o endereço só no privado');
+  passo('o clique no círculo abre "Pedir este site" com "Site sem suporte." no início; o relato chega com site-sem-suporte, leitor nenhum, tentado e o endereço só no privado');
 }
 
 async function popupDoSiteSemSuporte(navegador, a, paginas, worker) {
@@ -270,18 +270,18 @@ async function popupDoSiteSemSuporte(navegador, a, paginas, worker) {
   })()`);
   assert.ok(vista.primeiro, 'o popup começa pelo aviso');
   assert.ok(vista.texto.startsWith('Este site ainda não tem suporte.'), vista.texto);
-  assert.deepStrictEqual(vista.botoes, ['Enviar como bug'], 'um botão só');
+  assert.deepStrictEqual(vista.botoes, ['Pedir este site'], 'um botão só');
   assert.strictEqual(vista.reportarDoCabecalho, 'none', 'o Reportar do cabeçalho some nessa tela');
   await bolha.foto(path.join(process.env.EVIDENCIAS, '8-popup-este-site-ainda-nao-tem-suporte.png'));
-  passo("o popup (a bolha de verdade, pelo ícone) nessa aba começa por \"Este site ainda não tem suporte.\" com um botão só, \"Enviar como bug\", e sem o Reportar do cabeçalho");
+  passo("o popup (a bolha de verdade, pelo ícone) nessa aba começa por \"Este site ainda não tem suporte.\" com um botão só, \"Pedir este site\", e sem o Reportar do cabeçalho");
   await bolha.clicar('#sem-suporte button');
-  await bolha.ate(`document.querySelector('${CAIXINHA} #relato-titulo')?.textContent === 'Enviar como bug'`, 'a caixinha "Enviar como bug" na bolha');
+  await bolha.ate(`document.querySelector('${CAIXINHA} #relato-titulo')?.textContent === 'Pedir este site'`, 'a caixinha "Pedir este site" na bolha');
   assert.strictEqual(await bolha.avaliar(`document.querySelector('${CAIXINHA} textarea').value`), INICIO_DA_DESCRICAO);
   await bolha.clicar(`${CAIXINHA} .relato__enviar`);
   const corpo = await receber(worker, 3);
   guardar('relato-do-popup.json', corpo);
   doSiteSemSuporte(corpo, { tela: 'popup', tabela: false, endereco: paginas.url('/sem-legenda.html').replace(/\?.*$/, '') });
-  passo('o "Enviar como bug" do popup manda o relato com tela popup, site-sem-suporte, leitor nenhum e o que foi tentado');
+  passo('o "Pedir este site" do popup manda o relato com tela popup, site-sem-suporte, leitor nenhum e o que foi tentado');
   await bolha.fechar();
 }
 

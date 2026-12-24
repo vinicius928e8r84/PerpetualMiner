@@ -10,7 +10,7 @@
   "POP-08": "Limite de hoje atingido",
   "POP-09": "Abrir painel",
   "POP-10": "Mineração automática",
-  "POP-11.atalho": "{atalho} minera a legenda do vídeo",
+  "POP-11.atalho": "{atalho} minera a legenda ou a seleção",
   "POP-11.mudar": "Mudar atalho",
   "POP-13.titulo": "Últimas mineradas",
   "POP-13.verTodas": "Ver todas",
@@ -1032,10 +1032,11 @@
   "REL-07.tipo": "Só imagens PNG, JPEG ou WebP.",
   "REL-07.tamanho": "Imagem acima de 5 MB não entra.",
   "REL-07.quantos": "Até 3 imagens por relato.",
-  "REL-08.nome": "Site sem suporte · Enviar como bug",
-  "REL-08.titulo": "Enviar como bug",
+  "REL-08.nome": "Sem suporte · Pedir este site",
+  "REL-08.titulo": "Pedir este site",
   "REL-08.inicioDaDescricao": "Site sem suporte. ",
+  "REL-08.apoio": "Se o vídeo tem legenda, ligue-a. Para minerar um texto da página, selecione e aperte {atalho}.",
+  "REL-08.apoioSemAtalho": "Se o vídeo tem legenda, ligue-a. Para minerar um texto da página, selecione e use o botão direito.",
   "REL-08.aviso": "Este site ainda não tem suporte.",
-  "REL-08.apoio": "Mande como bug e a gente olha.",
-  "REL-08.enviar": "Enviar como bug"
+  "REL-08.enviar": "Pedir este site"
 }

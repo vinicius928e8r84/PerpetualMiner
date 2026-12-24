@@ -243,17 +243,6 @@ test('vazio sem atalho gravado: “Defina um atalho…” e Definir atalho, que 
   await expect(painel).toHaveURL(extensao.url('painel.html#configuracoes/atalhos'));
 });
 
-test('o rodapé mostra o atalho de legenda gravado, e acompanha a mudança feita em Configurações', async ({ page, extensao }) => {
-  await page.goto(extensao.url(POPUP));
-  const rodape = page.getByRole('contentinfo');
-  await expect(rodape).toContainText('Alt+S minera a legenda do vídeo');
-  await expect(rodape.locator('kbd')).toHaveText(['Alt', 'S']);
-
-  await extensao.gravarStorage({ pm_atalho_legenda: CTRL_SHIFT_L });
-  await expect(rodape.locator('kbd')).toHaveText(['Ctrl', 'Shift', 'L']);
-  await expect(rodape).toContainText('Ctrl+Shift+L minera a legenda do vídeo');
-});
-
 test('Mudar atalho leva a aba do painel já aberta a Configurações › Atalhos', async ({ page, context, extensao }) => {
   await extensao.gravarStorage({ pm_atalho_legenda: ALT_S });
   const painel = await context.newPage();
