@@ -14,7 +14,7 @@ Mining saves a phrase (with its Fonte, Título and detected language) into the h
 ## How to get to it (user POV)
 
 - On a streaming/video page: press **Alt+S** (default), or click the floating **Minerar legenda** button.
-- On any page or PDF: select text and press the Minerar shortcut (Configurações › Atalhos), or right-click › **Minerar com PerpetualMiner**.
+- On any page: select text and press the Minerar shortcut (Configurações › Atalhos), or right-click › **Minerar com PerpetualMiner**. In Chrome's PDF viewer only the right-click works: it does not hand keys to the extension.
 - Click the toolbar icon (popup) › type in the quick field › **Minerar** or Enter (Shift+Enter breaks the line).
 
 ## Driving it with the Playwright e2e harness

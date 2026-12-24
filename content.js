@@ -49,9 +49,16 @@ const mineraASelecao = evento => ehOAtalhoDeMinerar(evento) || Atalhos.correspon
 
 const textoSelecionado = () => window.getSelection()?.toString().trim();
 
+const focoNumCampo = () => Atalhos.digitandoNumCampo({ target: document.activeElement });
+
+function textoParaOBotaoDoMouse(evento) {
+  const vemDoAntigo = Atalhos.correspondeAoAtalho(_atalhos.selecao, evento);
+  return vemDoAntigo || !focoNumCampo() ? textoSelecionado() : '';
+}
+
 document.addEventListener('mousedown', (e) => {
   if (!mineraASelecao(e)) return;
-  const texto = textoSelecionado();
+  const texto = textoParaOBotaoDoMouse(e);
   if (texto) {
     _tomarOBotao(e);
     _ativarCaptura(texto, e);

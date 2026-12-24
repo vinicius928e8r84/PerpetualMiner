@@ -6,6 +6,7 @@ const { estadoFinal } = require('../estado-final');
 const LEGENDA = 'The quiet harbor woke before the gulls did.';
 const TRECHO = 'Every lantern along the pier flickered in the salt wind.';
 const TITULO_DO_LADO = 'Notes on the harbor scene.';
+const TEXTO_DO_CAMPO = 'A half-written comment.';
 const VOLTAR = { type: 'mouse', button: 3, code: null, altKey: true, ctrlKey: false, shiftKey: false };
 const ALT_E = { type: 'keyboard', button: null, code: 'KeyE', altKey: true, ctrlKey: false, shiftKey: false, label: 'Alt+E' };
 const CTRL_SHIFT_K = { type: 'keyboard', button: null, code: 'KeyK', altKey: false, ctrlKey: true, shiftKey: true, label: 'Ctrl+Shift+K' };
@@ -22,6 +23,21 @@ async function abrirPlayerComTexto(page, paginas) {
 }
 
 const selecionarAoLado = page => page.locator('#ao-lado').selectText();
+
+async function selecionarNumCampo(page) {
+  await page.evaluate(texto => {
+    document.body.append(Object.assign(document.createElement('textarea'), { id: 'campo', value: texto }));
+  }, TEXTO_DO_CAMPO);
+  await page.locator('#campo').selectText();
+  await expect(page.locator('#campo')).toBeFocused();
+  expect(await page.evaluate(() => getSelection().toString())).toBe(TEXTO_DO_CAMPO);
+}
+
+async function minerouSo(page, extensao, esperado) {
+  await expect.poll(() => textos(extensao)).toEqual([esperado]);
+  await page.waitForTimeout(800);
+  expect(await textos(extensao)).toEqual([esperado]);
+}
 
 async function apertarOVoltar(page) {
   const cdp = await page.context().newCDPSession(page);
@@ -43,7 +59,7 @@ test('no vídeo, Alt+S minera a seleção quando há uma; sem ela, a legenda', a
   await abrirPlayerComTexto(page, paginas);
   await selecionarAoLado(page);
   await page.keyboard.press('Alt+KeyS');
-  await expect.poll(() => textos(extensao)).toEqual([TITULO_DO_LADO]);
+  await minerouSo(page, extensao, TITULO_DO_LADO);
 
   await page.evaluate(() => getSelection().removeAllRanges());
   await page.keyboard.press('Alt+KeyS');
@@ -90,6 +106,34 @@ test('o atalho antigo de seleção continua minerando só a seleção, ao lado d
   await selecionarAoLado(page);
   await page.keyboard.press('Alt+KeyE');
   await expect.poll(() => textos(extensao)).toEqual([TITULO_DO_LADO]);
+});
+
+test('com a mesma tecla no Minerar e no atalho antigo de seleção, um aperto minera uma frase só', async ({ page, paginas, extensao }) => {
+  await extensao.gravarStorage({ pm_atalho: ALT_E, pm_atalho_legenda: ALT_E });
+  await abrirPlayerComTexto(page, paginas);
+  await selecionarAoLado(page);
+  await page.keyboard.press('Alt+KeyE');
+
+  await minerouSo(page, extensao, TITULO_DO_LADO);
+  expect(await extensao.frases()).toHaveLength(1);
+});
+
+test('com o Minerar no botão do mouse, o texto selecionado num campo não conta: minera a legenda', async ({ page, paginas, extensao }) => {
+  await extensao.gravarStorage({ pm_atalho_legenda: VOLTAR });
+  await abrirPlayerComTexto(page, paginas);
+  await selecionarNumCampo(page);
+  await apertarOVoltar(page);
+
+  await minerouSo(page, extensao, LEGENDA);
+});
+
+test('o atalho antigo de seleção no botão do mouse continua minerando o texto selecionado num campo', async ({ page, paginas, extensao }) => {
+  await extensao.gravarStorage({ pm_atalho: VOLTAR });
+  await abrirPlayerComTexto(page, paginas);
+  await selecionarNumCampo(page);
+  await apertarOVoltar(page);
+
+  await minerouSo(page, extensao, TEXTO_DO_CAMPO);
 });
 
 test('Configurações mostra um atalho só; o antigo de seleção aparece dito na linha e fica depois de gravar outro', async ({ page, extensao }) => {
