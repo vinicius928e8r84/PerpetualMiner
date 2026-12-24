@@ -74,12 +74,15 @@ class AFotoRealQueOJuizEscolhe(unittest.TestCase):
         autorizacao, modo, candidatas = juizes[0]
         self.assertEqual((autorizacao, modo, [c["imagem"] for c in candidatas]), ("Bearer " + CHAVE, "real_only", [png_de("foto-a"), png_de("foto-b")]))
 
-    def test_a_busca_pede_as_consultas_do_cartao_ao_openverse_na_ordem_dele_e_para_nas_que_acharam_foto(self):
+    def test_as_fotos_vao_ao_juiz_na_ordem_das_consultas_do_cartao_mesmo_que_as_buscas_cheguem_ao_openverse_em_outra_ordem(self):
         with tempfile.TemporaryDirectory() as pasta, EnvioNoTeste(pasta) as conexao:
-            conexao.openverse.fotos = FOTOS
+            conexao.openverse.fotos = {"gave up": ["foto-a"], "gave up photo": ["foto-b"], "A gave up, no text": ["foto-c"]}
+            conexao.openverse.atrasos = {"gave up": 0.3, "gave up photo": 0.15}
             enviar(conexao)
             buscas = list(conexao.openverse.buscas)
-        self.assertEqual(buscas[:2], ["gave up", "gave up photo"])
+            juizes = list(conexao.openai.juizes)
+        self.assertEqual(set(buscas[:3]), {"gave up", "gave up photo", "A gave up, no text"})
+        self.assertEqual([c["imagem"] for c in juizes[0][2]], [png_de("foto-a"), png_de("foto-b"), png_de("foto-c")])
 
     def test_a_foto_em_jpeg_passa_pelo_adaptador_de_imagem_e_o_cartao_guarda_o_png_que_ele_fez(self):
         class Adaptador:

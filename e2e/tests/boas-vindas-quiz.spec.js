@@ -4,7 +4,7 @@ const { test, expect } = require('../fixtures');
 const { estadoFinal } = require('../estado-final');
 const {
   CHAVE, OS_DOIS, LEGENDA, VERSO, ESCUTA,
-  grupo, quiz, pergunta, dizeres, abrirOQuiz, percorrer, usarOEstilo, naParte2, partidaDoQuiz,
+  grupo, quiz, pergunta, dizeres, abrirOQuiz, percorrer, usarOEstilo, naParte2, partidaDoQuiz, numerosDoResultado,
 } = require('../apoio-do-quiz');
 
 const CAMINHOS_ATE_O_NIVEL = [
@@ -45,7 +45,7 @@ test.describe('a regra dos dois portões, em cada caminho', () => {
 
     expect(tipos).toEqual([LEGENDA, ESCUTA, LEGENDA, VERSO, ESCUTA, VERSO]);
     await expect(quiz(page, 'Inglês').getByRole('radio', { name: 'Avançado' })).toBeChecked();
-    await expect(quiz(page, 'Inglês').locator('.quiz__resumo')).toHaveText('4 de 6 certas · melhor sequência: 2 · escuta: 0 de 2');
+    await expect(numerosDoResultado(page)).toHaveText(['Certas4 de 6', 'Melhor sequência2', 'Escuta0 de 2', 'Pontos50']);
     await expect(quiz(page, 'Inglês')).toContainText('A escuta aparece aqui, mas não muda o nível.');
     await usarOEstilo(page, 'Inglês');
     await estadoFinal(extensao, { [CHAVE]: { en: { nivel: 'avancado', versao: 1 } } });

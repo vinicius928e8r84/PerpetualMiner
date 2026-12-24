@@ -11,6 +11,6 @@ um token.
 
 `"<url de autorização>"` na resposta é a URL do login (o `state` muda a cada tentativa).
 
-O retorno `GET /auth/callback` é do navegador, fora dos exemplos (`servidor.PAGINAS`; `test_login_do_chatgpt.py`).
+O retorno `GET /auth/callback` é do navegador, fora dos exemplos (`servidor.PAGINAS`; `test_login_do_chatgpt.py`). Responde sempre a mesma página (`pagina_do_retorno.html`, só com o estilo dentro dela: a CSP é `default-src 'none'; style-src 'unsafe-inline'`, sem script), qualquer que seja o desfecho: ela nunca diz se o login deu certo, quem diz é o Painel.
 
 Voltar ao [contrato da Conexão](LEIA-ME.md).

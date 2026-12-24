@@ -51,16 +51,17 @@
     return { aberto, passo: PASSOS[aberto] };
   }
 
-  function marcaDoPasso(passo, { conectou, conversa }) {
-    if (passo.id !== PASSO.ABRIDOR) return conectou ? SITUACAO.FEITO : '';
+  function marcaDoPasso(passo, { conectou, jaConectou, conversa }) {
+    if (passo.id === PASSO.TENTAR) return conectou ? SITUACAO.FEITO : '';
+    if (passo.id !== PASSO.ABRIDOR) return conectou || jaConectou ? SITUACAO.FEITO : '';
     if (conversa.fase === FASE.ACHOU) return SITUACAO.FEITO;
     return conversa.agoraNao ? SITUACAO.AGORA_NAO : '';
   }
 
-  function marcasDosPassos({ aberto, pronto, situacao, conversa }) {
+  function marcasDosPassos({ aberto, pronto, situacao, jaConectou, conversa }) {
     const conectou = pronto || situacao === CONEXAO.LIGADA;
     return PASSOS.map((passo, i) => {
-      const situacaoDaMarca = marcaDoPasso(passo, { conectou, conversa });
+      const situacaoDaMarca = marcaDoPasso(passo, { conectou, jaConectou: jaConectou === true, conversa });
       return { situacao: situacaoDaMarca, atual: i === aberto, leitor: LEITOR_DA_MARCA[situacaoDaMarca] ?? null };
     });
   }
@@ -90,6 +91,10 @@
       mostrada: situacaoMostrada(retrato, exibida),
       tentarSai: tentarDeNovoSai(retrato),
     };
+  }
+
+  function abrirOAnkiNoCard({ passo, pronto, situacao, jaConectou }) {
+    return !pronto && jaConectou === true && passo.id === PASSO.TENTAR && situacao === CONEXAO.DESLIGADA;
   }
 
   function abridorEscondido({ fase }, { passo, pronto, situacao }) {
@@ -142,6 +147,6 @@
   }
 
   raiz.RetratoDosPassos = Object.freeze({
-    PASSO, PASSOS, SEM_RESPOSTA_MS, cartaoAberto, marcasDosPassos, statusDaConexao, abridorNoCard, espera,
+    PASSO, PASSOS, SEM_RESPOSTA_MS, cartaoAberto, marcasDosPassos, statusDaConexao, abrirOAnkiNoCard, abridorNoCard, espera,
   });
 })(globalThis.PerpetualMiner = globalThis.PerpetualMiner || {});

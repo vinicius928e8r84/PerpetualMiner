@@ -18,16 +18,24 @@ const normalizar = texto => `${String(texto).split('\n').map(linha => linha.trim
 const impressaoDoTexto = texto => crypto.createHash('sha256').update(normalizar(texto)).digest('hex');
 const emBase64Url = dados => Buffer.from(dados).toString('base64url');
 
-function lerConta(json) {
-  let conta;
+const CAMPOS_DA_CONTA = ['client_email', 'private_key', 'project_id'];
+const campoQueFalta = conta => CAMPOS_DA_CONTA.find(campo => typeof conta[campo] !== 'string' || !conta[campo]);
+const tokenForaDoGoogle = conta => conta.token_uri && conta.token_uri !== ENDERECO_DO_OAUTH;
+
+function jsonDaConta(json) {
   try {
-    conta = JSON.parse(json);
+    return JSON.parse(json);
   } catch {
     throw new Error('o segredo FIREBASE_SERVICE_ACCOUNT não é um JSON');
   }
-  for (const campo of ['client_email', 'private_key', 'project_id']) if (typeof conta[campo] !== 'string' || !conta[campo]) throw new Error(`o segredo FIREBASE_SERVICE_ACCOUNT não tem ${campo}`);
+}
+
+function lerConta(json) {
+  const conta = jsonDaConta(json);
+  const falta = campoQueFalta(conta);
+  if (falta) throw new Error(`o segredo FIREBASE_SERVICE_ACCOUNT não tem ${falta}`);
   if (conta.project_id !== PROJETO) throw new Error(`a conta de serviço é do projeto "${conta.project_id}", e as regras desta main são do "${PROJETO}"`);
-  if (conta.token_uri && conta.token_uri !== ENDERECO_DO_OAUTH) throw new Error(`a conta de serviço aponta o token para ${conta.token_uri}`);
+  if (tokenForaDoGoogle(conta)) throw new Error(`a conta de serviço aponta o token para ${conta.token_uri}`);
   return conta;
 }
 

@@ -126,6 +126,10 @@
   --veio-mov-porta: 480ms;
   --veio-mov-entre-portas: 650ms;
   --veio-mov-brilho: 900ms;
+  --veio-mov-entrada: 300ms;
+  --veio-mov-cascata: 45ms;
+  --veio-mov-tremor: 340ms;
+  --veio-mov-pulsar: 1.6s;
   --veio-curva-mola: cubic-bezier(.34, 1.56, .64, 1);
   --veio-curva-saida: cubic-bezier(.16, 1, .3, 1);
 }

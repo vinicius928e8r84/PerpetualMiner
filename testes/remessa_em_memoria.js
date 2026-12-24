@@ -5,6 +5,7 @@ require('../lib/idioma.js');
 require('../lib/pedido-ao-anki.js');
 require('../lib/envio-gravado.js');
 require('../painel/painel-envio-estado.js');
+require('../painel/painel-remessa-espera.js');
 require('../painel/painel-remessa.js');
 const { ConversaComOAnki, Remessa, EnvioGravado, DesfechoDoEnvio } = globalThis.PerpetualMiner;
 
@@ -128,6 +129,20 @@ function conexaoDoPainel({ desligada = false, jaConectou = true } = {}) {
   return { estado, porta };
 }
 
+function abridorDeMemoria() {
+  const pendentes = [];
+  const chamadas = [];
+  return {
+    DESFECHO: { ABERTO: 'aberto', RESPONDEU: 'respondeu', NAO_ABRIU: 'nao_abriu', SEM_RESPOSTA: 'sem_resposta' },
+    abrirEEsperar: () => { chamadas.push(1); return new Promise((resolve, reject) => pendentes.push({ resolve, reject })); },
+    falaDoDesfecho: resposta => resposta.fala || null,
+    causaDoAbridor: resposta => `causa ${resposta.motivo}`,
+    responder: resposta => pendentes.shift().resolve(resposta),
+    estourar: erro => pendentes.shift().reject(erro),
+    chamadas: () => chamadas.length,
+  };
+}
+
 function ajustesDeMemoria(ajustes) {
   return {
     ler: async () => { if (ajustes instanceof Error) throw ajustes; return ajustes; },
@@ -147,15 +162,16 @@ async function montar({ ajustes = AJUSTES, guardado, conta = '', conexaoLigada =
     conta: () => conta,
     atualizarOTeto: () => { mundo.tetoAtualizado += 1; },
   };
+  const abridor = abridorDeMemoria();
   const remessa = Remessa.criar({
-    conversa: anki.conversa, armazenamento, relogio, ajustes: ajustesDeMemoria(ajustes), conexao: painel.porta, doPainel, novoId: () => `u${++ids}`,
+    abridor, conversa: anki.conversa, armazenamento, relogio, ajustes: ajustesDeMemoria(ajustes), conexao: painel.porta, doPainel, novoId: () => `u${++ids}`,
   });
   const mudancas = [];
   remessa.aoMudar((foto, mudanca) => {
     mudancas.push([mudanca, foto.envios.map(item => `${item.envio.id}:${item.situacao.estado}`).join(',')]);
     if (mudanca === Remessa.MUDANCA.ABRIR && !foto.progressoAberto) remessa.progressoAbriu();
   });
-  const mundo = { anki, armazenamento, relogio, painel: painel.estado, remessa, mudancas, tetoAtualizado: 0, doPainel };
+  const mundo = { abridor, anki, armazenamento, relogio, painel: painel.estado, remessa, mudancas, tetoAtualizado: 0, doPainel };
   if (retomar) {
     await remessa.retomar();
     await adiante();

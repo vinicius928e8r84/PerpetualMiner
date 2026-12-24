@@ -57,6 +57,16 @@
     ligar.type = 'button';
     ligar.addEventListener('click', aoLigar);
     const semIdioma = elemento('div', 'bv-controle', elemento('p', 'bv-texto', textoDaVoz('ONB-20.semIdioma')), ligar);
+    const blocos = elemento('div', 'bv-niveis__blocos');
+    const previa = raiz.PreviaDoCartao.montar({ prefixo: 'bv-nivel', lang: 'en', idiomaNoTitulo: true });
+    const vista = { lang: null, nivel: null };
+    const previaCompartilhada = {
+      mostrar(lang, nivel) {
+        if (vista.lang === lang && vista.nivel === nivel) return;
+        Object.assign(vista, { lang, nivel });
+        previa.mostrar(nivel, null, lang);
+      },
+    };
     const campos = elemento('div', 'bv-controle bv-niveis');
     const falha = elemento('p', 'bv-falha');
     falha.setAttribute('role', 'alert');
@@ -65,12 +75,14 @@
     const no = elemento('div', null, elemento('p', 'bv-texto', textoDaVoz('ONB-20.corpo')), semIdioma, campos, falha, raiz.EstiloDoCartao.maisEstilosEmAjustes());
 
     function mostrarOCampo(chave, bloco) {
-      const campo = raiz.EstiloDoCartao.campo(chave, bloco.rascunho, { prefixo: 'bv', aoEscolher: nivel => guardarONivel(passo, chave, nivel), aoConfirmar: nivel => guardarONivel(passo, chave, nivel, { soSeNaoSalvo: true }) });
+      const campo = raiz.EstiloDoCartao.campo(chave, bloco.rascunho, { prefixo: 'bv', aoEscolher: nivel => guardarONivel(passo, chave, nivel), aoConfirmar: nivel => guardarONivel(passo, chave, nivel, { soSeNaoSalvo: true }), previaCompartilhada: { mostrar: nivel => previaCompartilhada.mostrar(chave, nivel) } });
       const descobrir = elemento('button', 'veio-botao veio-botao--secundario bv-nivel__descobrir', textoDaVoz('ONB-21.descobrir'));
       descobrir.type = 'button';
       descobrir.addEventListener('click', () => abrirOQuiz(chave, bloco));
       bloco.corpo.replaceChildren(campo, descobrir);
     }
+
+    const marcarSeHaQuiz = () => campos.classList.toggle('bv-niveis--com-quiz', [...passo.blocos.values()].some(bloco => bloco.quiz));
 
     function abrirOQuiz(chave, bloco) {
       bloco.quiz = raiz.QuizNaTela.montar({
@@ -80,18 +92,21 @@
           await guardarONivel(passo, chave, nivel);
           if (!passo.falha.hidden) return false;
           bloco.rascunho.nivel = nivel;
+          previaCompartilhada.mostrar(chave, nivel);
           fecharOQuiz(chave, bloco);
           return true;
         },
       });
       bloco.corpo.replaceChildren(bloco.quiz.no);
       bloco.quiz.iniciar();
+      marcarSeHaQuiz();
     }
 
     function fecharOQuiz(chave, bloco) {
       bloco.quiz?.parar();
       bloco.quiz = null;
       mostrarOCampo(chave, bloco);
+      marcarSeHaQuiz();
     }
 
     function grupoDoIdioma(chave, idioma) {
@@ -107,11 +122,21 @@
       return bloco.grupo;
     }
 
+    function mostrarAPreviaDoQueEstaVista(ligados) {
+      if (!ligados.length) return;
+      const { chave } = ligados.find(({ chave: lang }) => lang === vista.lang) || ligados[0];
+      previaCompartilhada.mostrar(chave, passo.blocos.get(chave).rascunho.nivel);
+    }
+
     function desenhar(estado) {
       const ligados = IDIOMAS_DO_PASSO.filter(({ chave }) => estado?.automatica[chave]);
       semIdioma.hidden = !estado || ligados.length > 0;
       const grupos = ligados.map(({ chave, idioma }) => grupoDoIdioma(chave, idioma));
-      if (listaMudou(grupos, campos)) campos.replaceChildren(...grupos);
+      if (listaMudou(grupos, blocos)) blocos.replaceChildren(...grupos);
+      const filhos = grupos.length ? [blocos, previa.no] : [];
+      if (filhos.length !== campos.children.length) campos.replaceChildren(...filhos);
+      mostrarAPreviaDoQueEstaVista(ligados);
+      marcarSeHaQuiz();
     }
 
     return { no, desenhar };

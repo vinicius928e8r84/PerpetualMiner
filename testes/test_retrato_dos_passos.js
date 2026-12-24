@@ -8,10 +8,11 @@ require('../lib/pedido-ao-anki.js');
 require('../lib/conexao-anki.js');
 require('../lib/configuracao.js');
 require('../painel/painel-anki-primeira-conexao-estado.js');
+require('../painel/painel-conversa-com-o-abridor.js');
 require('../painel/painel-conexao-passos-estado.js');
 delete globalThis.chrome;
 const { RetratoDosPassos, ConexaoAnki, Configuracao, ConversaComOAbridor } = globalThis.PerpetualMiner;
-const { PASSO, PASSOS, SEM_RESPOSTA_MS, cartaoAberto, marcasDosPassos, statusDaConexao, abridorNoCard, espera } = RetratoDosPassos;
+const { PASSO, PASSOS, SEM_RESPOSTA_MS, cartaoAberto, marcasDosPassos, statusDaConexao, abrirOAnkiNoCard, abridorNoCard, espera } = RetratoDosPassos;
 const { LIGADA, CONECTANDO, DESLIGADA } = ConexaoAnki.SITUACAO;
 const { FEITO, AGORA_NAO } = Configuracao.SITUACAO;
 const { FASE } = ConversaComOAbridor;
@@ -46,6 +47,9 @@ const VAZIA = ['', false, null];
 conferirCasos([
   ['sem conexão nada está feito e o primeiro é o atual', marcas({}), [['', true, null], VAZIA, VAZIA, VAZIA]],
   ['ligada marca os três primeiros', marcas({ aberto: 3, situacao: LIGADA }), [FEITA, FEITA, FEITA, ['', true, null]]],
+  ['a Conexão que já respondeu e agora caiu mantém Ter o Anki e Pôr a Conexão, e Reiniciar o Anki volta a pendente (#1062)', marcas({ aberto: 2, jaConectou: true }), [FEITA, FEITA, ['', true, null], VAZIA]],
+  ['a que caiu mantém o Abrir o Anki sozinho já achado', marcas({ aberto: 2, jaConectou: true, conversa: conversa(FASE.ACHOU) })[3], FEITA],
+  ['conectando, quem já conectou segue com os dois primeiros', marcas({ aberto: 2, jaConectou: true, situacao: CONECTANDO }).map(([situacao]) => situacao), [FEITO, FEITO, '', '']],
   ['pronto com o abridor achado marca todos', marcas({ aberto: -1, pronto: true, conversa: conversa(FASE.ACHOU) }), [FEITA, FEITA, FEITA, FEITA]],
   ['o agora não do abridor', marcas({ conversa: conversa(FASE.PEDIR, { agoraNao: true }) })[3], [AGORA_NAO, false, 'ONB-13.agoraNao']],
   ['achou vale mais que o agora não', marcas({ conversa: conversa(FASE.ACHOU, { agoraNao: true }) })[3], FEITA],
@@ -65,6 +69,16 @@ conferirCasos([
   ['pronto, o tentar de novo sai', status(PASSO.TENTAR, { pronto: true }).tentarSai, true],
   ['pronto mostra ligada', status(PASSO.ABRIDOR, { pronto: true }), { ...STATUS_DESLIGADA, mostrada: LIGADA, tentarSai: true }],
   ['pronto mas conectando mostra conectando', status(PASSO.ABRIDOR, { pronto: true, situacao: CONECTANDO }).mostrada, CONECTANDO],
+]);
+
+const comAnkiFechado = (id, mais = {}) => abrirOAnkiNoCard({ passo: passo(id), pronto: false, situacao: DESLIGADA, jaConectou: true, ...mais });
+conferirCasos([
+  ['quem já conectou e agora não tem resposta vê o Abrir o Anki no tentar de novo', comAnkiFechado(PASSO.TENTAR), true],
+  ['quem nunca conectou não vê (o abridor só existe depois de conectar)', comAnkiFechado(PASSO.TENTAR, { jaConectou: false }), false],
+  ['com a conexão ligada, não vê', comAnkiFechado(PASSO.TENTAR, { situacao: LIGADA }), false],
+  ['conectando, não vê (a conferência está rodando)', comAnkiFechado(PASSO.TENTAR, { situacao: CONECTANDO }), false],
+  ['pronto, não vê', comAnkiFechado(PASSO.TENTAR, { pronto: true }), false],
+  ['em outro passo, não vê', [PASSO.ANKI, PASSO.ARQUIVO, PASSO.ABRIDOR].map(id => comAnkiFechado(id)), [false, false, false]],
 ]);
 
 const noCard = (fase, mais = {}, tela = {}) => abridorNoCard(conversa(fase, mais), { passo: passo(PASSO.ABRIDOR), pronto: false, situacao: LIGADA, ...tela });

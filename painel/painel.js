@@ -15,27 +15,20 @@ const FrasesSelecao = PerpetualMiner.FrasesSelecao;
 const FrasesFiltros = PerpetualMiner.FrasesFiltros;
 const { Sincronizacao, EntradaComGoogle, Historico, RelatoDoPainel } = PerpetualMiner;
 const { mostrarToastDeSucesso, abrirModal, montarAviso, criar } = PerpetualMiner.Veio;
-const { filtrarFrases, foiEnviadaAoAnki, STATUS_ENVIADA_AO_ANKI } = PerpetualMiner.FiltroDasFrases;
+const { filtrarFrases } = PerpetualMiner.FiltroDasFrases;
+const { POR_PAGINA } = PerpetualMiner.ListaDeFrases;
 
-const POR_PAGINA = 10;
+const lista = PerpetualMiner.ListaDeFrases.criar({ historico: Historico, filtrar: filtrarFrases });
 
 let atalhoDeLegenda = Atalhos.ATALHOS_PADRAO.legenda;
 
-let todasFrases        = [];
-let frasesVisiveis     = [];
-let paginaAtual        = 1;
-let listaCarregada     = false;
-
 let usuarioLogado = null;
-
-const keywords    = {};
-const selecionadas = new Set();
 
 let modalAberto        = null;
 
 const ACOES_DA_LISTA = [
   { seletor: '[data-action="copy"]', fazer: alvo => copiarFrase(alvo.dataset.id) },
-  { seletor: '[data-action="report"]', fazer: alvo => RelatoDoPainel.abrir({ frase: todasFrases.find(f => String(f.id) === alvo.dataset.id) }) },
+  { seletor: '[data-action="report"]', fazer: alvo => RelatoDoPainel.abrir({ frase: lista.frases().find(f => String(f.id) === alvo.dataset.id) }) },
   { seletor: '[data-action="delete"]', fazer: alvo => FrasesAcoes.pedirParaApagar([Number(alvo.dataset.id)]) },
   { seletor: '[data-action="edit"]', fazer: alvo => FrasesAcoes.abrirEditarContexto([Number(alvo.dataset.id)]) },
   { seletor: '[data-action="salvar-texto"], [data-action="cancelar-texto"]', fazer: alvo => FrasesCartao.terminarEdicaoDeTexto(alvo.dataset.action === 'salvar-texto') },
@@ -54,7 +47,7 @@ document.addEventListener('DOMContentLoaded', () => {
   setupStorageSyncListener();
   Atalhos.acompanharAtalhos(({ legenda }) => {
     atalhoDeLegenda = legenda;
-    if (todasFrases.length === 0) renderizar();
+    if (lista.frases().length === 0) renderizar();
   });
   inicializarAuth();
 });
@@ -122,58 +115,49 @@ function atualizarUIAuth(user) {
   Perigo.mostrarConta(Boolean(user));
 }
 
-function finalizarCarregamento() {
-  Object.keys(keywords).forEach(k => delete keywords[k]);
-  todasFrases.forEach(f => { if (f.keywords?.length) keywords[f.id] = f.keywords; });
-  atualizarTotal();
-  FrasesFiltros.construirFiltroDeFonte();
-  listaCarregada = true;
-  aplicarFiltro();
-  comecarEnvio();
+function aoMudarALista(tipo) {
+  if (tipo === 'carregou') {
+    atualizarTotal();
+    FrasesFiltros.construirFiltroDeFonte();
+    renderizar();
+    comecarEnvio();
+  } else if (tipo === 'apagou') {
+    atualizarTotal();
+    renderizar();
+  } else if (tipo === 'contexto') {
+    FrasesFiltros.construirFiltroDeFonte();
+    renderizar();
+  } else if (tipo === 'mudou') {
+    renderizar();
+  }
 }
 
 function atualizarTotal() {
-  Shell.mostrarTotalDeFrases(todasFrases.length);
-  Perigo.mostrarFrases(todasFrases);
+  Shell.mostrarTotalDeFrases(lista.frases().length);
+  Perigo.mostrarFrases(lista.frases());
 }
 
 function setupStorageSyncListener() {
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== 'local' || !changes.frases) return;
-    const novasLocais = changes.frases.newValue || [];
-    if (!usuarioLogado) {
-      todasFrases = novasLocais;
-      finalizarCarregamento();
-      return;
-    }
-
-    const existentes = new Set(todasFrases.map(f => String(f.id)));
-    const adicionadas = novasLocais.filter(f => !existentes.has(String(f.id)));
-    if (!adicionadas.length) return;
-    todasFrases = [...adicionadas, ...todasFrases];
-    finalizarCarregamento();
+    lista.receberDoArmazenamento(changes.frases.newValue || [], { comConta: Boolean(usuarioLogado) });
   });
-}
-
-function idsPaginaAtual() {
-  const inicio = (paginaAtual - 1) * POR_PAGINA;
-  return frasesVisiveis.slice(inicio, inicio + POR_PAGINA).map(f => f.id);
 }
 
 function setupListeners() {
   Perigo.aoApagarTudo(FrasesAcoes.apagarTudo);
   ligarOsModulosDeFrases();
   configurarModaisDeFrases();
-  document.getElementById('btn-first').addEventListener('click', () => irPagina(1));
-  document.getElementById('btn-prev').addEventListener('click',  () => irPagina(paginaAtual - 1));
-  document.getElementById('btn-next').addEventListener('click',  () => irPagina(paginaAtual + 1));
-  document.getElementById('btn-last').addEventListener('click',  () => irPagina(totalPaginas()));
+  document.getElementById('btn-first').addEventListener('click', () => lista.irPara(1));
+  document.getElementById('btn-prev').addEventListener('click',  () => lista.irPara(lista.pagina() - 1));
+  document.getElementById('btn-next').addEventListener('click',  () => lista.irPara(lista.pagina() + 1));
+  document.getElementById('btn-last').addEventListener('click',  () => lista.irPara(lista.totalPaginas()));
 
-  const lista = document.getElementById('frases-lista');
-  lista.addEventListener('click', aoClicarNaLista);
-  lista.addEventListener('keydown', FrasesCartao.aoTeclarNaFrase);
-  lista.addEventListener('keydown', FrasesCartao.aoTeclarNaEdicaoDeTexto);
-  lista.addEventListener('input', FrasesCartao.aoDigitarNaEdicao);
+  const area = document.getElementById('frases-lista');
+  area.addEventListener('click', aoClicarNaLista);
+  area.addEventListener('keydown', FrasesCartao.aoTeclarNaFrase);
+  area.addEventListener('keydown', FrasesCartao.aoTeclarNaEdicaoDeTexto);
+  area.addEventListener('input', FrasesCartao.aoDigitarNaEdicao);
 }
 
 function aoClicarNaLista(e) {
@@ -187,45 +171,18 @@ function aoClicarNaLista(e) {
 }
 
 function ligarOsModulosDeFrases() {
-  FrasesNuvem.iniciar({
-    frases: () => todasFrases,
-    trocarFrases: novas => { todasFrases = novas; },
-    carregou: finalizarCarregamento,
-  });
-  FrasesCartao.iniciar({
-    frases: () => todasFrases,
-    keywords,
-    selecionadas,
-    editarFrase,
-    salvarNaNuvem: FrasesNuvem.salvarNaNuvem,
-    aplicarFiltro,
-  });
+  FrasesNuvem.iniciar({ lista });
+  FrasesCartao.iniciar({ lista, salvarNaNuvem: FrasesNuvem.salvarNaNuvem });
   FrasesAcoes.iniciar({
-    frases: () => todasFrases,
-    trocarFrases: novas => { todasFrases = novas; },
-    keywords,
-    selecionadas,
+    lista,
     usuarioLogado: () => usuarioLogado,
-    nuvem: FrasesNuvem.nuvem,
-    sincronizacao: FrasesNuvem.sincronizacao,
-    erroDaChave: FrasesNuvem.erroDaChave,
     abrirModal: abrirModalDeFrases,
     fecharModal: () => modalAberto.fechar(),
     avisar: mostrarAvisoNaArea,
     tirarAviso: tirarAvisoDaArea,
-    falhaNaNuvem: FrasesNuvem.mostrarFalha,
-    sincronizado: FrasesNuvem.mostrarSincronizado,
-    sincronizarAChave: FrasesNuvem.sincronizarAChave,
-    atualizarTotal,
-    aplicarFiltro,
-    atualizarContadorSelecao: FrasesSelecao.atualizarContador,
-    construirFiltroDeFonte: FrasesFiltros.construirFiltroDeFonte,
-    voltarAPrimeiraPagina,
-    editarFrase,
-    salvarNaNuvem: FrasesNuvem.salvarNaNuvem,
   });
   MinerarFrases.iniciar({
-    frases: () => todasFrases,
+    frases: lista.frases,
     sincronizacao: FrasesNuvem.sincronizacao,
     abrirModal: abrirModalDeFrases,
     avisar: mostrarAvisoNaArea,
@@ -233,55 +190,26 @@ function ligarOsModulosDeFrases() {
     falhaNaNuvem: FrasesNuvem.mostrarFalha,
     sincronizado: FrasesNuvem.mostrarSincronizado,
   });
-  FrasesSelecao.iniciar({
-    frases: () => todasFrases,
-    frasesVisiveis: () => frasesVisiveis,
-    idsDaPagina: idsPaginaAtual,
-    listaCarregada: () => listaCarregada,
-    selecionadas,
-  });
-  FrasesFiltros.iniciar({
-    frases: () => todasFrases,
-    selecionadas,
-    voltarAPrimeiraPagina,
-  });
-}
-
-function voltarAPrimeiraPagina() {
-  paginaAtual = 1;
-  aplicarFiltro();
-}
-
-function aplicarFiltro() {
-  frasesVisiveis = filtrarFrases(todasFrases, FrasesFiltros.criterio);
-  renderizar();
-}
-
-function totalPaginas() {
-  return Math.max(1, Math.ceil(frasesVisiveis.length / POR_PAGINA));
-}
-
-function irPagina(p) {
-  paginaAtual = Math.max(1, Math.min(p, totalPaginas()));
-  renderizar();
+  FrasesSelecao.iniciar({ lista });
+  FrasesFiltros.iniciar({ lista });
+  lista.assinar(aoMudarALista);
 }
 
 function renderizar() {
-  if (!listaCarregada) return;
-  const lista  = document.getElementById('frases-lista');
-  const totPag = totalPaginas();
-  if (paginaAtual > totPag) paginaAtual = totPag;
+  if (!lista.carregada()) return;
+  const area   = document.getElementById('frases-lista');
+  const totPag = lista.totalPaginas();
 
-  const total  = frasesVisiveis.length;
-  const inicio = (paginaAtual - 1) * POR_PAGINA;
+  const total  = lista.visiveis().length;
+  const inicio = (lista.pagina() - 1) * POR_PAGINA;
   const fim    = Math.min(inicio + POR_PAGINA, total);
-  const pagina = frasesVisiveis.slice(inicio, fim);
+  const pagina = lista.visiveis().slice(inicio, fim);
 
-  lista.removeAttribute('aria-busy');
+  area.removeAttribute('aria-busy');
   renderizarPaginacao(inicio, fim, total, totPag);
 
   if (total === 0) {
-    lista.replaceChildren(montarVazio());
+    area.replaceChildren(montarVazio());
     FrasesSelecao.atualizarContador();
     return;
   }
@@ -295,7 +223,7 @@ function renderizar() {
     diaAnterior = dia;
     nos.push(FrasesCartao.montarCartao(f));
   }
-  lista.replaceChildren(...nos);
+  area.replaceChildren(...nos);
   FrasesCartao.restaurarFoco(foco);
   FrasesSelecao.atualizarContador();
 }
@@ -306,26 +234,27 @@ function renderizarPaginacao(inicio, fim, total, totPag) {
   document.getElementById('paginas-intervalo').textContent =
     textoDaVoz('PAI-07', { inicio: inicio + 1, fim, total });
   document.getElementById('paginas-atual').textContent =
-    textoDaVoz('PAI-26.pagina', { atual: paginaAtual, total: totPag });
-  document.getElementById('btn-first').disabled = paginaAtual === 1;
-  document.getElementById('btn-prev').disabled  = paginaAtual === 1;
-  document.getElementById('btn-next').disabled  = paginaAtual >= totPag;
-  document.getElementById('btn-last').disabled  = paginaAtual >= totPag;
+    textoDaVoz('PAI-26.pagina', { atual: lista.pagina(), total: totPag });
+  const atual = lista.pagina();
+  document.getElementById('btn-first').disabled = atual === 1;
+  document.getElementById('btn-prev').disabled  = atual === 1;
+  document.getElementById('btn-next').disabled  = atual >= totPag;
+  document.getElementById('btn-last').disabled  = atual >= totPag;
 }
 
 function montarVazio() {
   const vazio = criar('div', 'veio-vazio');
   const acoes = criar('div', 'frases-vazio__acoes');
 
-  if (todasFrases.length === 0) {
+  if (lista.frases().length === 0) {
     const texto = criar('p', 'veio-vazio__texto');
     const MARCA = '\u0000';
     const [antes, depois] = textoDaVoz('PAI-02.texto', { atalho: MARCA }).split(MARCA);
     texto.append(antes, ...atalhoDoVazio(), depois);
     acoes.append(botaoDoVazio(textoDaVoz('PAI-02.acao'), () => MinerarFrases.abrir('colar'), 'veio-botao--primario'));
     vazio.append(criar('p', 'veio-vazio__titulo', textoDaVoz('PAI-02.titulo')), texto);
-  } else if (FrasesFiltros.criterio.busca.trim()) {
-    vazio.append(criar('p', 'veio-vazio__titulo', textoDaVoz('PAI-04.texto', { termo: FrasesFiltros.criterio.busca.trim() })));
+  } else if (lista.criterio().busca.trim()) {
+    vazio.append(criar('p', 'veio-vazio__titulo', textoDaVoz('PAI-04.texto', { termo: lista.criterio().busca.trim() })));
     acoes.append(botaoDoVazio(textoDaVoz('PAI-04.acao'), FrasesFiltros.limparBusca));
     if (FrasesFiltros.ligados()) acoes.append(botaoDoVazio(textoDaVoz('PAI-03.acao'), FrasesFiltros.limpar));
   } else {
@@ -352,13 +281,8 @@ function botaoDoVazio(rotulo, aoClicar, variante = 'veio-botao--contorno') {
   return botao;
 }
 
-function editarFrase(idx, campos) {
-  todasFrases[idx] = { ...todasFrases[idx], ...campos };
-  return Historico.editar(todasFrases[idx].id, campos);
-}
-
 async function copiarFrase(id) {
-  const frase = todasFrases.find(f => String(f.id) === String(id));
+  const frase = lista.frases().find(f => String(f.id) === String(id));
   if (!frase) return;
   try {
     await navigator.clipboard.writeText(frase.texto);
@@ -385,11 +309,8 @@ function tirarAvisoDaArea(chave) {
 
 function comecarEnvio() {
   Envio.usar({
-    selecionadas: () => todasFrases.filter(f => selecionadas.has(f.id)),
-    frasesPorId: ids => {
-      const pedidas = new Set(ids.map(Number));
-      return todasFrases.filter(f => pedidas.has(Number(f.id)));
-    },
+    selecionadas: () => lista.frases().filter(f => lista.selecionada(f.id)),
+    frasesPorId: lista.frasesPorId,
     linha: linhaParaOAnki,
     conta: () => usuarioLogado?.uid || '',
     apagar: ids => FrasesAcoes.apagarFrases(ids, { toast: false }),
@@ -398,18 +319,9 @@ function comecarEnvio() {
 }
 
 async function marcarComoEnviadas(ids) {
-  const marcar = new Set(ids.map(Number));
-  const marcadas = [];
-  todasFrases = todasFrases.map(frase => {
-    if (!marcar.has(Number(frase.id)) || foiEnviadaAoAnki(frase)) return frase;
-    const atualizada = { ...frase, status: STATUS_ENVIADA_AO_ANKI };
-    marcadas.push(atualizada);
-    return atualizada;
-  });
+  const marcadas = await lista.marcarEnviadas(ids);
   if (marcadas.length === 0) return;
-  await Historico.marcarEnviadas(marcadas.map(f => f.id));
   FrasesNuvem.nuvem()?.gravarFrases(marcadas).catch(err => FrasesNuvem.mostrarFalha(err));
-  aplicarFiltro();
 }
 
 function configurarModaisDeFrases() {
@@ -426,7 +338,7 @@ function abrirModalDeFrases(id, aoFechar) {
 }
 
 function linhaParaOAnki(frase) {
-  return TxtDeFrases.escreverParaOAnki(frase, keywords[frase.id]);
+  return TxtDeFrases.escreverParaOAnki(frase, lista.palavras(frase.id));
 }
 
 function chromeGet(defaults) {

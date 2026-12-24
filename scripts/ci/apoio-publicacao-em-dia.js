@@ -37,33 +37,39 @@ const FICHA_DO_REPOSITORIO = {
 };
 const FICHA_PUBLICA = { descricao: 'Descrição da loja.', resumo: 'Resumo da loja.', politica: 'https://exemplo.test/privacidade/', capturas: 2, icone: true, promoPequena: true, promoGrande: true };
 
-function ambienteDe(repo, { versaoNoAnkiWeb = '0.4.58', publicadoNoRelato = { commit: null }, publicadoNaLanding, regrasNoAr, textoDoAnkiWeb = [], fichaPublica = FICHA_PUBLICA, execucoes = SEM_EXECUCOES, issue = {} } = {}) {
+const leitorDe = (valor, resposta = () => valor) => async () => {
+  if (valor instanceof Error) throw valor;
+  return resposta();
+};
+
+function leitoresDoAnkiWeb({ versaoNoAnkiWeb = '0.4.58', textoDoAnkiWeb = [] }) {
+  return {
+    versaoNoAnkiWeb: leitorDe(versaoNoAnkiWeb, () => ({ versao: versaoNoAnkiWeb })),
+    camposDiferentesNoAnkiWeb: leitorDe(textoDoAnkiWeb),
+  };
+}
+
+function leitoresDoRelatoEDaLanding(repo, { publicadoNoRelato = { commit: null }, publicadoNaLanding }) {
+  return {
+    versaoDoRelato: leitorDe(publicadoNoRelato),
+    enderecoDoRelato: 'https://relato.exemplo',
+    versaoDaLanding: leitorDe(publicadoNaLanding, () => publicadoNaLanding ?? { commit: repo.git('rev-parse', 'HEAD') }),
+    enderecoDaLanding: 'https://landing.exemplo',
+  };
+}
+
+function leitoresDaFichaDaLoja({ fichaPublica = FICHA_PUBLICA }) {
+  return { fichaPublica: leitorDe(fichaPublica), fichaDoRepositorio: () => FICHA_DO_REPOSITORIO };
+}
+
+function ambienteDe(repo, opcoes = {}) {
+  const { regrasNoAr, execucoes = SEM_EXECUCOES, issue = {} } = opcoes;
   return {
     git: (...args) => repo.git(...args),
     gitOk: (...args) => spawnSync('git', ['-C', repo.pasta, ...args]).status === 0,
-    versaoNoAnkiWeb: async () => {
-      if (versaoNoAnkiWeb instanceof Error) throw versaoNoAnkiWeb;
-      return { versao: versaoNoAnkiWeb };
-    },
-    camposDiferentesNoAnkiWeb: async () => {
-      if (textoDoAnkiWeb instanceof Error) throw textoDoAnkiWeb;
-      return textoDoAnkiWeb;
-    },
-    versaoDoRelato: async () => {
-      if (publicadoNoRelato instanceof Error) throw publicadoNoRelato;
-      return publicadoNoRelato;
-    },
-    enderecoDoRelato: 'https://relato.exemplo',
-    versaoDaLanding: async () => {
-      if (publicadoNaLanding instanceof Error) throw publicadoNaLanding;
-      return publicadoNaLanding ?? { commit: repo.git('rev-parse', 'HEAD') };
-    },
-    enderecoDaLanding: 'https://landing.exemplo',
-    fichaPublica: async () => {
-      if (fichaPublica instanceof Error) throw fichaPublica;
-      return fichaPublica;
-    },
-    fichaDoRepositorio: () => FICHA_DO_REPOSITORIO,
+    ...leitoresDoAnkiWeb(opcoes),
+    ...leitoresDoRelatoEDaLanding(repo, opcoes),
+    ...leitoresDaFichaDaLoja(opcoes),
     regrasNoAr: regrasNoAr ?? impressaoDoTexto(repo.git('show', 'HEAD:docs/seguranca/firestore.rules')),
     execucoes: async workflow => execucoes(workflow),
     repositorio: 'dono/repo',

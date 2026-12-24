@@ -15,7 +15,7 @@ Date.now = () => AGORA;
 Object.defineProperty(globalThis, 'crypto', { value: { randomUUID: () => 'uuid-1' }, configurable: true });
 
 const registro = { guardado: [], envios: [], previas: [], pedidos: [], trocouAChave: 0, concluiu: 0, linhas: [] };
-const mundo = { frases: [], desfechoDoCriar: { ok: true }, abrirNoAnki: { ok: true }, mostrada: { previa: { deck: 'Inglês::Frases::Nível 2' } }, ajustesFalham: false, conta: '', contaFalha: false };
+const mundo = { frases: [], desfechoDoCriar: { ok: true }, abrirNoAnki: { ok: true }, mostrada: { previa: { deck: 'Inglês::Frases::Nível 2' } }, ajustesFalham: false, conta: '', contaFalha: false, jaConectou: false, desfechoDoAbrir: { desfecho: 'aberto' } };
 const AJUSTES = {
   en: { deckName: 'Inglês::Frases', imageSource: 'openverse', nivel: 'intermediario' },
   ru: { deckName: 'Русский::Фразы', imageSource: 'nenhuma', nivel: 'iniciante' },
@@ -29,6 +29,16 @@ raiz.AjustesDeEnvio = {
 raiz.ChaveDaOpenAI = { contaAtual: async () => { if (mundo.contaFalha) throw new Error('session_changed'); return mundo.conta; } };
 raiz.Configuracao = { guardarPrimeiroEnvio: async troca => { registro.guardado.push(troca()); } };
 raiz.ConversaComOAnki = { pedir: async pedido => { registro.pedidos.push(pedido); return mundo.abrirNoAnki; } };
+raiz.AbrirOAnki = {
+  conexaoRespondeu: ({ desfecho }) => desfecho === 'aberto',
+  montarSeJaConectou: (lugar, classe, aoTerminar) => {
+    if (!mundo.jaConectou) return;
+    const abrir = documento.createElement('button');
+    Object.assign(abrir, { textContent: textoDaVoz('BRG-38.abrir'), className: classe });
+    abrir.addEventListener('click', () => aoTerminar(mundo.desfechoDoAbrir));
+    lugar.append(abrir);
+  },
+};
 raiz.PedidoAoAnki = { abrirNoAnki: guid => `abrir:${guid}` };
 raiz.PreviaDoCartao = {
   montar: opcoes => {
@@ -79,9 +89,9 @@ async function oPrimeiroEnvioDeTesteComecaEMostraEnviando() {
   assert.strictEqual(passo.lugar.getAttribute('aria-live'), 'polite');
   passo.desenhar(null, true);
   assert.strictEqual(registro.envios.length, 0, 'sem retrato, nada começa');
-  passo.desenhar(retratoComAutomatica(EM), true);
   assert.strictEqual(passo.lugar.dataset.estado, 'enviando');
-  assert.strictEqual(passo.lugar.textContent, textoDaVoz('ONB-23.enviando'));
+  passo.desenhar(retratoComAutomatica(EM), true);
+  assert.strictEqual(passo.lugar.textContent, textoDaVoz('ONB-23.enviando') + textoDaVoz('ONB-23.enviandoAjuda'));
   await assentar();
   assert.deepStrictEqual(registro.guardado.splice(0), [{ corpo: registro.envios[0].corpo }]);
   assert.deepStrictEqual(registro.envios[0].corpo, {
@@ -101,8 +111,8 @@ async function aConclusaoMostraOCartaoEnviado(passo) {
   assert.deepStrictEqual(registro.guardado.splice(0), [{ chegou: true, guid: 'g-1' }]);
   assert.strictEqual(passo.lugar.dataset.estado, 'enviado');
   assert.deepStrictEqual(botoes(passo.lugar), [textoDaVoz('ONB-23.abrirNoAnki'), textoDaVoz('ONB-23.concluir')]);
-  assert.strictEqual(passo.lugar.children[1].textContent, textoDaVoz('ONB-23.teste'));
-  assert.strictEqual(passo.lugar.children[0].querySelector('.bv-envio__baralho').textContent, 'Inglês › Frases › Nível 2');
+  assert.strictEqual(passo.lugar.querySelector('.bv-nota').textContent, textoDaVoz('ONB-23.teste'));
+  assert.strictEqual(passo.lugar.querySelector('.bv-envio__baralho').textContent, 'Inglês › Frases › Nível 2');
   assert.deepStrictEqual(registro.previas.splice(0), [['nota', 'g-1']]);
   assert.deepStrictEqual(registro.montadas.splice(0), [{ prefixo: 'bv-envio', lang: 'en' }]);
 
@@ -129,7 +139,7 @@ async function oTesteDepoisDeMinerarSemPalavraDizOutraNota() {
   await assentar();
   assert.strictEqual(registro.envios.length, antes, 'quando o primeiro envio já chegou, não cria outro');
   assert.strictEqual(passo.lugar.dataset.estado, 'enviado');
-  assert.strictEqual(passo.lugar.children[1].textContent, textoDaVoz('ONB-23.testeSemPalavra'));
+  assert.strictEqual(passo.lugar.querySelector('.bv-nota').textContent, textoDaVoz('ONB-23.testeSemPalavra'));
   assert.deepStrictEqual(botoes(passo.lugar), [textoDaVoz('ONB-23.concluir')]);
   assert.strictEqual(passo.lugar.querySelector('.bv-envio__baralho').textContent, 'Inglês › Frases › Nível 2');
   assert.deepStrictEqual(registro.previas.splice(0), [['mostrar', 'ru', 'iniciante']]);
@@ -215,6 +225,52 @@ async function quandoAConexaoNaoLeOEnvioFalhaESePodeTentarDeNovo() {
   assert.strictEqual(passo.lugar.dataset.estado, 'enviando', 'o aviso de um envio antigo não vale mais');
   await registro.envios[total - 1].quandoMuda({ estado: ESTADO.DESCONHECIDO }, {});
   assert.strictEqual(passo.lugar.dataset.estado, 'enviando');
+}
+
+const ABRIR = textoDaVoz('BRG-38.abrir');
+
+async function semAConexaoAPessoaPodeAbrirOAnkiEOEnvioRecomecaQuandoElaResponde() {
+  mundo.jaConectou = true;
+  const { passo, envio } = await comecar();
+  envio.quandoNaoLe();
+  assert.deepStrictEqual(falhaDe(passo.lugar), faladaDe('ONB-23.motivoConexao', TENTAR, ABRIR));
+  const total = registro.envios.length;
+  mundo.desfechoDoAbrir = { desfecho: 'nao_abriu' };
+  clicar(passo.lugar, ABRIR);
+  await assentar();
+  assert.strictEqual(registro.envios.length, total, 'sem Anki aberto não tenta de novo');
+  mundo.desfechoDoAbrir = { desfecho: 'aberto' };
+  clicar(passo.lugar, ABRIR);
+  await assentar();
+  assert.strictEqual(registro.envios.length, total + 1, 'respondendo, o Envio recomeça');
+
+  const outro = await comecar();
+  outro.envio.quandoNaoLe();
+  const antes = registro.envios.length;
+  outro.passo.desenhar(retratoComAutomatica(EM), false);
+  clicar(outro.passo.lugar, ABRIR);
+  await assentar();
+  assert.strictEqual(registro.envios.length, antes, 'fora do passo não começa Envio');
+  mundo.jaConectou = false;
+}
+
+async function soAFalhaDaConexaoOfereceAbrirOAnki() {
+  mundo.jaConectou = true;
+  const casos = [
+    [{ estado: ESTADO.NAO_CONCLUIDO }, { lastError: 'openai_key_missing' }, faladaDe('ONB-23.motivoSemChave', TENTAR, TROCAR)],
+    [{ estado: ESTADO.DESCONHECIDO }, {}, faladaDe('ONB-23.motivoConexao', TENTAR, ABRIR)],
+  ];
+  for (const [situacao, lido, esperado] of casos) {
+    const { passo, envio } = await comecar();
+    await envio.quandoMuda(situacao, lido);
+    assert.deepStrictEqual(falhaDe(passo.lugar), esperado);
+  }
+  for (const [status, esperado] of [[503, ['ONB-23.motivoConexao', TENTAR, ABRIR]], [400, ['ONB-23.motivoOutro', TENTAR, TROCAR]]]) {
+    mundo.desfechoDoCriar = { ok: false, status };
+    assert.deepStrictEqual(falhaDe((await comecar()).passo.lugar), faladaDe(...esperado));
+  }
+  mundo.desfechoDoCriar = { ok: true };
+  mundo.jaConectou = false;
 }
 
 async function cadaFimSemSucessoTemOSeuMotivo() {
@@ -326,6 +382,8 @@ async function sairDeVistaLargaOEnvioEVoltarRecomeca() {
   await semFraseOIdiomaVemDaMineracaoAutomatica();
   await oEnvioJaGuardadoNaoMontaOCorpoDeNovo();
   await quandoAConexaoNaoLeOEnvioFalhaESePodeTentarDeNovo();
+  await semAConexaoAPessoaPodeAbrirOAnkiEOEnvioRecomecaQuandoElaResponde();
+  await soAFalhaDaConexaoOfereceAbrirOAnki();
   await cadaFimSemSucessoTemOSeuMotivo();
   await oPrimeiroEnvioSemMotivoNoCartaoEsqueceOCorpo();
   await trocarAChaveAvisaOPasso();

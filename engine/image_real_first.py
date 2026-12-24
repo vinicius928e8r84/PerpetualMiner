@@ -1,4 +1,5 @@
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Optional
@@ -11,6 +12,8 @@ else:
     import google_images
     import image_judge
     from image_queries import _card_phrase_and_context_from_text
+
+PHOTOS_AT_ONCE = 6
 
 
 @dataclass(frozen=True)
@@ -77,14 +80,24 @@ class RealFirst:
             return self._choose_among_downloads(Path(tmpdir))
 
     def _search(self) -> None:
-        for query in self.queries:
-            raw_candidates = google_images.search_candidates(
-                query, limit=self.pipeline.real_candidate_limit, **self.pipeline.openverse_hosts,
-            )
-            unique_for_query = self._collect(raw_candidates)
-            self.query_stats.append({"query": query, "raw_candidates": len(raw_candidates), "unique_candidates": unique_for_query})
-            if self._search_is_full():
-                break
+        pending = list(self.queries)
+        while pending and not self._search_is_full():
+            size = self._searches_a_full_page_each_would_still_need()
+            wave, pending = pending[:size], pending[size:]
+            with ThreadPoolExecutor(max_workers=len(wave)) as pool:
+                found = list(pool.map(self._search_one, wave))
+            for query, raw_candidates in zip(wave, found):
+                if self._search_is_full():
+                    return
+                unique_for_query = self._collect(raw_candidates)
+                self.query_stats.append({"query": query, "raw_candidates": len(raw_candidates), "unique_candidates": unique_for_query})
+
+    def _searches_a_full_page_each_would_still_need(self) -> int:
+        missing = self.pipeline.real_total_candidate_limit - len(self.collected)
+        return max(1, -(-missing // max(1, self.pipeline.real_candidate_limit)))
+
+    def _search_one(self, query: str) -> list:
+        return google_images.search_candidates(query, limit=self.pipeline.real_candidate_limit, **self.pipeline.openverse_hosts)
 
     def _search_is_full(self) -> bool:
         return len(self.collected) >= self.pipeline.real_total_candidate_limit
@@ -119,12 +132,10 @@ class RealFirst:
         return self._the_best_photo_is_weak(tmpdir / "generated.png")
 
     def _download(self, tmpdir: Path) -> list:
-        downloaded = []
-        for idx, meta in enumerate(self.collected):
-            tmp_path = tmpdir / f"real_{idx}.png"
-            if google_images.download_candidate(meta, tmp_path):
-                downloaded.append({"path": str(tmp_path), "meta": {**meta, "kind": "real"}})
-        return downloaded
+        paths = [tmpdir / f"real_{idx}.png" for idx in range(len(self.collected))]
+        with ThreadPoolExecutor(max_workers=PHOTOS_AT_ONCE) as pool:
+            got = list(pool.map(google_images.download_candidate, self.collected, paths))
+        return [{"path": str(path), "meta": {**meta, "kind": "real"}} for meta, path, ok in zip(self.collected, paths, got) if ok]
 
     def _ask_the_judge(self, candidates: list, mode: str) -> dict:
         card = image_judge.CardForTheJudge(self.keyword, self.phrase, self.context, self.card_text)

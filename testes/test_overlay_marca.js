@@ -24,7 +24,7 @@ class OverlayDeTeste {
       ...GLOBAIS_DO_DOM,
       document: this.documento,
       window: { innerWidth: LARGURA_DA_JANELA },
-      chrome: { runtime: { getURL: caminho => `chrome-extension://pm/${caminho}` } },
+      chrome: { runtime: { id: 'pm', getURL: caminho => `chrome-extension://pm/${caminho}` } },
       fetch: () => new Promise(() => {}),
       requestAnimationFrame: quadro => this.quadros.push(quadro),
       cancelAnimationFrame() {},

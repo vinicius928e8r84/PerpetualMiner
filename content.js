@@ -1,4 +1,4 @@
-const { detectarIdioma, Atalhos, Overlay, textoDaVoz, IDIOMAS, Mineracao, ContextoDoSite, LegendaDaPagina, LegendaDaAmazon, MineracaoAutomaticaNaPagina, CaixinhaDeRelato, RelatoGravado, RelatoGuardado, RelatoDoVideo, RelatoCaptura, LogRecenteDoContexto, ProcuraDaLegenda } = PerpetualMiner;
+const { detectarIdioma, Atalhos, Overlay, textoDaVoz, IDIOMAS, Mineracao, ContextoDoSite, LegendaDaPagina, LegendaDaAmazon, MineracaoAutomaticaNaPagina, CaixinhaDeRelato, RelatoGravado, RelatoAviso, RelatoDoVideo, RelatoCaptura, LogRecenteDoContexto, ProcuraDaLegenda } = PerpetualMiner;
 const { lugarDaLegenda, normalizarTexto, obterVideoAtivo, videoVisivel } = LegendaDaPagina;
 const POR_SITE_SEM_SUPORTE = 'site-sem-suporte';
 
@@ -304,10 +304,8 @@ async function relatarPelaCaixinha(descricao, anexos, { por, codigo, dados, cliq
 }
 
 function avisoDoRelato(resposta) {
-    if (!resposta?.ok) return { tipo: 'erro', icone: 'alerta', titulo: textoDaVoz('REL-04.naoDeu') };
-    if (resposta.guardado) return { tipo: 'sucesso', icone: 'relato', titulo: RelatoGuardado.textoDoGuardado(resposta, textoDaVoz) };
-    const ligacao = resposta.url ? { rotulo: textoDaVoz('REL-04.ver'), href: resposta.url } : null;
-    return { tipo: 'sucesso', icone: 'relato', titulo: textoDaVoz('REL-04.enviado'), ligacao };
+    const { falhou, titulo, ligacao } = RelatoAviso.daResposta(resposta, textoDaVoz);
+    return falhou ? { tipo: 'erro', icone: 'alerta', titulo } : { tipo: 'sucesso', icone: 'relato', titulo, ligacao };
 }
 
 function dadosDoVideoParaORelato({ por, tocando }) {

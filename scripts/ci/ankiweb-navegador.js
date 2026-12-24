@@ -8,15 +8,18 @@ const ANKIWEB = 'https://ankiweb.net';
 const CODIGO_DO_COMPLEMENTO = '1108882947';
 const PAGINA_DE_LOGIN = `${ANKIWEB}/account/login`;
 const PAGINA_DE_ENVIO = `${ANKIWEB}/shared/upload?id=${CODIGO_DO_COMPLEMENTO}`;
+const ENDERECO_DO_ENVIO = `${ANKIWEB}/svc/shared/upload-addon`;
+const PAGINA_DE_INFORMACOES = `/shared/info/${CODIGO_DO_COMPLEMENTO}`;
 const PAGINA_DOS_COMPLEMENTOS = `${ANKIWEB}/shared/addons/`;
 const ESPERA_EM_MS = 45000;
+const ESPERA_DO_CORPO_EM_MS = 3000;
 const RAIZ = path.resolve(__dirname, '..', '..');
 
 const lerDoRepositorio = caminho => fs.readFileSync(path.join(RAIZ, caminho), 'utf8');
 
 const CAMPOS_DA_PAGINA = [
   { nome: 'título', rotulo: /^title/i, valor: () => camposDoRepositorio(lerDoRepositorio).titulo },
-  { nome: 'descrição', rotulo: /^description/i, valor: () => camposDoRepositorio(lerDoRepositorio).descricao },
+  { nome: 'descrição', rotulo: /^description/i, obrigatorio: true, localizar: pagina => pagina.getByLabel(/^description/i).or(pagina.locator('form textarea')), valor: () => camposDoRepositorio(lerDoRepositorio).descricao },
   { nome: 'página de suporte', rotulo: /support/i, valor: () => camposDoRepositorio(lerDoRepositorio).suporte },
   { nome: 'tags', rotulo: /^tags/i, valor: () => camposDoRepositorio(lerDoRepositorio).tags },
   { nome: 'licença', rotulo: /^licen[cs]e/i, valor: () => camposDoRepositorio(lerDoRepositorio).licenca },
@@ -52,8 +55,11 @@ async function abrirOEnvio(pagina) {
 async function escreverOsCampos(pagina) {
   const preenchidos = [];
   for (const campo of CAMPOS_DA_PAGINA) {
-    const achado = pagina.getByLabel(campo.rotulo).first();
-    if (!(await achado.count())) continue;
+    const achado = (campo.localizar ? campo.localizar(pagina) : pagina.getByLabel(campo.rotulo)).first();
+    if (!(await achado.count())) {
+      if (campo.obrigatorio) throw new Error(`o formulário de envio não tem o campo ${campo.nome} (o formulário de ${PAGINA_DOS_COMPLEMENTOS} mudou?); nada foi enviado`);
+      continue;
+    }
     await achado.fill(campo.valor());
     preenchidos.push(campo.nome);
   }
@@ -66,11 +72,54 @@ async function guardarATela(pagina, destino) {
   await formulario.screenshot({ path: destino, mask: [pagina.locator('input[type=password]')] });
 }
 
-async function enviar(pagina) {
-  await pagina.getByRole('button', { name: /upload|submit|update|save/i }).last().click();
-  await pagina.waitForLoadState('networkidle', { timeout: ESPERA_EM_MS });
-  const erro = pagina.locator('.alert-danger, [role=alert]').first();
-  if (await erro.count()) throw new Error(`o AnkiWeb recusou o envio: ${(await erro.innerText()).trim().slice(0, 300)}`);
+function telaDepoisDoSave(destinoDaTela) {
+  const { dir, name, ext } = path.parse(destinoDaTela);
+  return path.join(dir, `${name}-depois${ext}`);
+}
+async function guardarATelaDepoisDoSave(pagina, destino, avisar) {
+  try {
+    fs.mkdirSync(path.dirname(destino), { recursive: true });
+    await pagina.screenshot({ path: destino, mask: [pagina.locator('input[type=password]'), pagina.locator('nav, header')] });
+  } catch (erro) {
+    avisar(`não deu para guardar o print depois do Save: ${erro.message}`);
+  }
+}
+async function motivoDaRecusa(resposta) {
+  let relogio;
+  const semCorpo = new Promise(resolver => { relogio = setTimeout(() => resolver(''), ESPERA_DO_CORPO_EM_MS); });
+  try {
+    return await Promise.race([resposta.text().catch(() => ''), semCorpo]);
+  } finally {
+    clearTimeout(relogio);
+  }
+}
+
+async function esperarOSave(pagina) {
+  const resposta = pagina.waitForResponse(
+    r => r.url().startsWith(ENDERECO_DO_ENVIO) && r.request().method() === 'POST',
+    { timeout: ESPERA_EM_MS },
+  ).catch(() => {
+    throw new Error(`o AnkiWeb não respondeu ao Save (POST ${ENDERECO_DO_ENVIO}) em ${ESPERA_EM_MS / 1000} s; não dá para dizer se o arquivo subiu`);
+  });
+  const [resultado] = await Promise.all([resposta, pagina.getByRole('button', { name: 'Save', exact: true }).click()]);
+  if (resultado.status() !== 200) {
+    const motivo = (await motivoDaRecusa(resultado)).trim().slice(0, 300);
+    const detalhe = motivo ? `: ${motivo}` : '';
+    throw new Error(`o AnkiWeb recusou o envio (HTTP ${resultado.status()})${detalhe}`);
+  }
+  try {
+    await pagina.waitForURL(endereco => new URL(endereco).pathname === PAGINA_DE_INFORMACOES, { timeout: ESPERA_EM_MS });
+  } catch {
+    throw new Error(`o AnkiWeb respondeu 200 ao Save, mas a página não foi para ${PAGINA_DE_INFORMACOES}; confira a página do complemento antes de tentar de novo`);
+  }
+}
+
+async function enviar(pagina, destinoDaTelaDepois, avisar) {
+  try {
+    await esperarOSave(pagina);
+  } finally {
+    await guardarATelaDepoisDoSave(pagina, destinoDaTelaDepois, avisar);
+  }
 }
 
 async function lancarPlaywright() {
@@ -90,7 +139,7 @@ async function enviarAoAnkiWeb({ arquivo, ensaio, usuario, senha, destinoDaTela,
     avisar(`campos escritos com o texto do repositório: ${campos.preenchidos.join(', ') || 'nenhum'}`);
     await guardarATela(pagina, destinoDaTela);
     if (ensaio) return { enviado: false, campos };
-    await enviar(pagina);
+    await enviar(pagina, telaDepoisDoSave(destinoDaTela), avisar);
     return { enviado: true, campos };
   } catch (erro) {
     throw new Error(esconder(erro.message, [usuario, senha]));

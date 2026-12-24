@@ -127,6 +127,8 @@ async function recusasDoGoogleFalhamSemPublicarMeio() {
   await recusa(sincronizar(ambienteDe(firebaseDeMentira({ falha: { 'POST /token': [401, { error: 'invalid_grant', error_description: 'Invalid JWT Signature.' }] } }))), /recusou a conta de serviço \(401: Invalid JWT Signature\.\)/);
   await recusa(sincronizar(ambienteDe(firebaseDeMentira({ falha: { [chave('GET', 'releases/cloud.firestore')]: [403, { error: { message: 'permissão negada' } }] } }))), /não li o release das regras \(403: permissão negada\)/);
   await recusa(sincronizar(ambienteDe(firebaseDeMentira({ falha: { [chave('POST', 'rulesets')]: [400, { error: { message: 'erro de sintaxe na linha 3' } }] } }))), /recusou o ruleset \(400: erro de sintaxe na linha 3\)/);
+  await recusa(sincronizar(ambienteDe(firebaseDeMentira({ falha: { [chave('GET', 'rulesets/N')]: [500, { error: { message: 'erro do Google' } }] } }))), /não li o ruleset projects\/.*\/rulesets\/1 \(500: erro do Google\)/);
+  await recusa(sincronizar(ambienteDe(firebaseDeMentira({ release: false, falha: { [chave('POST', 'releases')]: [403, { error: { message: 'sem permissão para criar o release' } }] } }))), /recusou publicar o ruleset .*\(403: sem permissão para criar o release\)/);
   const semTrocar = firebaseDeMentira({ falha: { [chave('PATCH', 'releases/cloud.firestore')]: [403, { error: { message: 'sem permissão de release' } }] } });
   await recusa(sincronizar(ambienteDe(semTrocar)), /recusou publicar o ruleset .*\(403: sem permissão de release\)/);
   assert.strictEqual(semTrocar.estado.noAr, REGRAS_ANTIGAS, 'recusado o release, o que estava no ar continua no ar');
@@ -143,6 +145,7 @@ async function recusasDoGoogleFalhamSemPublicarMeio() {
 function contasQueNaoValem() {
   assert.throws(() => lerConta('isto não é json {'), /não é um JSON/);
   assert.throws(() => lerConta(JSON.stringify({ project_id: PROJETO, client_email: EMAIL })), /não tem private_key/);
+  assert.throws(() => lerConta(contaEmJson({ client_email: '' })), /não tem client_email/, 'campo vazio vale como campo que falta');
   assert.throws(() => lerConta(contaEmJson({ project_id: 'outro-projeto' })), /é do projeto "outro-projeto"/);
   assert.throws(() => lerConta(contaEmJson({ token_uri: 'https://exemplo.invalido/token' })), /aponta o token para/);
   assert.strictEqual(lerConta(contaEmJson()).client_email, EMAIL);

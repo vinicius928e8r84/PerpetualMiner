@@ -34,6 +34,17 @@ async function umaRegraAntigaContaDoPrimeiroCommitQueFalta() {
   assert(Math.abs(metade.horas - 50) < 0.1, 'com a b no ar só a c falta, e o relógio dela é de 50 h');
 }
 
+async function commitDeBranchLateralNaoContaComoMudancaDaMain() {
+  const repo = repositorio();
+  repo.commitar(BASE, 400, 'base, com a regra a');
+  repo.git('checkout', '-q', '-b', 'lado');
+  repo.commitar({ 'docs/seguranca/firestore.rules': 'regra lado\n' }, 300, 'regra do lado');
+  repo.git('checkout', '-q', 'main');
+  repo.git('merge', '-q', '--no-ff', '-m', 'junta o lado', 'lado');
+  const { regras } = await noFirebase(repo, impressaoDoTexto('regra a\n'));
+  assert.match(regras.detalhe, /1 mudança\(s\)/, 'a main mudou a regra uma vez, no merge; o commit do branch lateral não é uma segunda mudança');
+}
+
 async function regraQueNaoEDeNenhumCommitContaDaUltimaMudanca() {
   const repo = repositorioComRegras();
   const mexidaNoConsole = (await noFirebase(repo, impressaoDoTexto('allow read, write: if true;\n'))).regras;
@@ -63,6 +74,7 @@ async function aIssueDizOComandoParaRefazer() {
 (async () => {
   await iguaisAMainEstaoEmDia();
   await umaRegraAntigaContaDoPrimeiroCommitQueFalta();
+  await commitDeBranchLateralNaoContaComoMudancaDaMain();
   await regraQueNaoEDeNenhumCommitContaDaUltimaMudanca();
   await semLerAsRegrasNaoDeuParaConferir();
   await aIssueDizOComandoParaRefazer();

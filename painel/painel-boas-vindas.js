@@ -46,7 +46,7 @@
       valor: () => textoDaVoz('ONB-13.enviado'),
       montar: () => {
         passoDoEnvio = PassoDoPrimeiroEnvio.montar({
-          linhaDaFrase: frase => { keywords[frase.id] ??= frase.keywords; return linhaParaOAnki(frase); },
+          linhaDaFrase: frase => raiz.TxtDeFrases.escreverParaOAnki(frase, frase.keywords),
           aoTrocarAChave: () => irPara('ia'),
           aoConcluir: () => irPara(PRONTO),
         });
@@ -341,6 +341,7 @@
     porId('bv-sobretitulo').textContent = sobretituloDa(tela, passo);
     porId('bv-titulo').textContent = tela === ABERTURA ? textoDaVoz('ONB-01.titulo') : tituloDaTela(tela);
     for (const [nome, corpo] of telas) corpo.hidden = nome !== tela;
+    porId('boas-vindas').dataset.tela = tela;
 
     desenharLista();
     passo4.mostrar(tela === 'anki' && !porId('boas-vindas').hidden);
