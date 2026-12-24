@@ -91,6 +91,16 @@ function Medir {
     foreach ($p in Processos-Da-Prova) { 'janela aberta pelo processo {0}: {1}' -f $p.Id, $(if ($p.MainWindowHandle -ne 0) { 'SIM' } else { 'nenhuma' }) }
 }
 
+function Soltar-A-Porta-Se-For-Por-SSH([int]$sessao) {
+    # Por SSH a Ponte nasce na sessão 0, sem tela, e não sai quando o dono sai da sessão dele: ela seguraria
+    # a porta, e a que o atalho sobe na entrada sairia logo. Para aqui; quem sobe na entrada é só o atalho.
+    if ($sessao -ne 0) { return }
+    Processos-Da-Prova | Stop-Process -Force
+    for ($i = 0; $i -lt 25 -and (Porta-Ocupada); $i++) { Start-Sleep -Milliseconds 200 }
+    if (Porta-Ocupada) { throw 'a Ponte da sessão sem tela não soltou a porta' }
+    'instalada por SSH (sessão 0): a Ponte foi parada, e só volta quando o dono entrar na sessão'
+}
+
 function Instalar {
     if ((Test-Path -LiteralPath $raiz) -or (Test-Path -LiteralPath $atalho)) { throw 'Já há uma prova instalada. Rode desfazer antes.' }
     if (Porta-Ocupada) { throw "A porta $porta já está em uso por outro programa. Nada foi feito." }
@@ -103,8 +113,9 @@ function Instalar {
     $completa = $false
     try {
         Montar; Registrar; Medir; Mostrar-Bloqueios
+        Soltar-A-Porta-Se-For-Por-SSH ([Diagnostics.Process]::GetCurrentProcess().SessionId)
         $completa = $true
-        'INSTALADA. Ela fica de pé até o desfazer.'
+        'INSTALADA. O atalho fica na pasta Inicializar até o desfazer.'
     } catch {
         "ERRO: $($_.Exception.Message)"
     } finally {

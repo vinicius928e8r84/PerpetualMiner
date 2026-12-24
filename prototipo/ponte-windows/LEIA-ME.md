@@ -32,6 +32,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\roteiro.ps1 desfazer
 | 5 | chief | `desfazer`, **sempre**, mesmo se algo falhar | tem de terminar em `SAIU TUDO` |
 | 6 | chief | olhar de novo a lista do passo 2 e apagar a pasta copiada | se a linha da prova sumiu |
 
+Se o `instalar` rodar por SSH, ele mede a subida, para a Ponte e deixa só o atalho: ela volta quando o dono entrar na sessão. Nesse caso, a linha "janela aberta" não vale, porque a sessão do SSH não tem tela. Rodar por SSH ainda não foi testado no PC.
+
 Cole a saída dos três comandos no ticket. O Windows não religa a Ponte se ela cair: a pasta Inicializar só age na entrada da sessão.
 
 ## O que o resultado decide
