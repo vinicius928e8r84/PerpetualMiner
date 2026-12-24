@@ -1,6 +1,6 @@
 # Site sem suporte pela procura de legenda, nunca pela tabela de players
 
-Uma página com vídeo onde a extensão não acha legenda ganha o círculo com o ponto âmbar no lugar do botão de minerar ("Sem suporte · Minere a seleção ou peça o site") e o aviso no topo do popup ("Este site ainda não tem suporte."), como pede a spec #970.
+Uma página com vídeo onde a extensão não acha legenda ganha o círculo com o ponto âmbar no lugar do botão de minerar ("Sem suporte · Pedir este site") e o aviso no topo do popup ("Este site ainda não tem suporte."), como pede a spec #970.
 
 **A regra.** Quem decide é a procura (`lib/procura-da-legenda.js`), nunca a tabela de players de `lib/legenda-da-pagina.js`. A procura usa os mesmos três leitores da mineração (a tabela, a faixa nativa, a leitura visual) e termina sem fonte de um de dois jeitos: uma tentativa de minerar que não acha legenda, ou 60 s de vídeo tocando (o vídeo parado não conta) com a leitura a cada 3 s sem achar nada. Até lá o botão normal fica. Uma `<track>` em modo `showing` conta como fonte achada, mesmo entre duas falas. Qualquer legenda achada, a qualquer momento, volta o botão normal, e a página não fica mais sem suporte. O Alt+S continua tentando minerar e dizendo MIN-04.
 

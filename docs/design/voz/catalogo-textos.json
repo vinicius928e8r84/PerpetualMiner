@@ -1030,10 +1030,10 @@
   "REL-07.tipo": "Só imagens PNG, JPEG ou WebP.",
   "REL-07.tamanho": "Imagem acima de 5 MB não entra.",
   "REL-07.quantos": "Até 3 imagens por relato.",
-  "REL-08.nome": "Sem suporte · Minere a seleção ou peça o site",
+  "REL-08.nome": "Sem suporte · Pedir este site",
   "REL-08.titulo": "Pedir este site",
   "REL-08.inicioDaDescricao": "Site sem suporte. ",
   "REL-08.aviso": "Este site ainda não tem suporte.",
-  "REL-08.apoio": "Para minerar um texto da página, selecione e clique com o botão direito. Para ter a legenda do vídeo, peça este site.",
+  "REL-08.apoio": "Se o vídeo tem legenda, ligue-a. Se ela não for lida, peça este site. Para minerar um texto da página, selecione e use o botão direito › Minerar com PerpetualMiner.",
   "REL-08.enviar": "Pedir este site"
 }
