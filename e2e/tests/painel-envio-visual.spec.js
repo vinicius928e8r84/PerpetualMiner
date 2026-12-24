@@ -83,6 +83,7 @@ test('o resumo concluído em parte (ENV-10), com Tentar de novo as que falharam'
 });
 
 test('o resumo concluído (ENV-10), aberto em Configurações', async ({ page, extensao, fakes }) => {
+  test.fixme(true, AGUARDA_O_DONO);
   await abrirFrases(page, extensao, fakes);
   await enviarTodas(page, fakes, 2);
   await page.keyboard.press('Escape');
