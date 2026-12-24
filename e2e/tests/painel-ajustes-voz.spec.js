@@ -59,7 +59,7 @@ test('a voz de reserva padrão é a OpenAI pela chave, e a lista não tem a voz 
 
   await expect(reserva(page).locator('option:checked')).toHaveText('OpenAI, pela chave');
   await expect(reserva(page).locator('option')).toHaveText(['OpenAI, pela chave', 'Sem reserva']);
-  await expect(avancado(page)).toContainText('Fala quando o Google falha. Usa a chave da OpenAI: cerca de US$ 0,001 por cartão.');
+  await expect(avancado(page)).toContainText('Fala quando o Google falha. Usa a chave da OpenAI: cerca de US$ 0,01 por cartão.');
 });
 
 test('Ouvir o sotaque da palavra toca a voz do Google no sotaque que está na tela, sem gravar nada', async ({ page, extensao, fakes }) => {
