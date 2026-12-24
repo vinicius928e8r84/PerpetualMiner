@@ -99,9 +99,9 @@ function medidasDoAviso(aviso) {
   };
 }
 
-test.describe('Site sem suporte', () => {
+test.describe('O aviso do popup num site sem suporte', () => {
   for (const { nome, guardado, saida } of AVISOS_DO_POPUP) {
-    test(`o aviso do popup ${nome}: o texto na largura toda, em até 4 linhas, e o botão embaixo`, async ({ page, context, paginas, extensao }) => {
+    test(`${nome}: o texto na largura toda, em até 4 linhas, e o botão embaixo`, async ({ page, context, paginas, extensao }) => {
       await abrir(page, paginas, extensao);
       await tentarMinerarSemLegenda(page);
       await ficouSemSuporte(page);
@@ -118,7 +118,9 @@ test.describe('Site sem suporte', () => {
       expect(await extensao.frases()).toEqual([]);
     });
   }
+});
 
+test.describe('Site sem suporte', () => {
   test('uma tentativa de minerar sem legenda troca o botão pelo círculo com o ponto âmbar, com o nome no mouse; o Alt+S segue dizendo MIN-04', async ({ page, paginas, extensao }) => {
     await abrir(page, paginas, extensao);
     await expect(circulo(page)).toHaveCount(0);
