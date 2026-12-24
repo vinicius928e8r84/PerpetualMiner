@@ -390,6 +390,7 @@ textarea {
 }
 
 .popup-rodape .popup-atalhos {
+  margin-right: -8px;
   margin-left: auto;
   padding: 3px 8px;
   color: var(--veio-accent-text);
