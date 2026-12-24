@@ -168,7 +168,8 @@ class CardToSearch:
 def _build_card_google_queries(card: CardToSearch, lang: str = "en", max_queries: int = 8) -> list[str]:
     is_ru = lang == "ru"
     queries = _extract_multiline_image_queries(card.text) + _search_field_queries(card.text)
-    if len(queries) < max_queries:
+    only_its_own_queries = is_ru and bool(queries)
+    if len(queries) < max_queries and not only_its_own_queries:
         queries += _queries_from_the_meaning(card.text, is_ru) + _queries_from_the_words(card.text, card.stem, is_ru)
         queries += _english_query_variants_from_text(card.prompt)
     return _unique_ignoring_case([_normalize_image_query(query.strip(" -*\t\r\n")) for query in queries])[:max_queries]

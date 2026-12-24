@@ -58,11 +58,11 @@ class EnglishPromptGistContractTests(unittest.TestCase):
 
                 self.assertIn("Strong free-image strategy:", prompt)
                 self.assertIn(
-                    "For abstract, emotional, idiomatic, or hard-to-photograph targets, use a concrete universal symbol first",
+                    "For abstract, emotional, idiomatic, or hard-to-photograph targets, use a concrete universal symbol",
                     normalized_prompt,
                 )
                 self.assertIn(
-                    "Good queries are usually 1 to 4 words.",
+                    "Each query has 1 to 3 words.",
                     normalized_prompt,
                 )
                 self.assertIn(
@@ -186,7 +186,7 @@ class PromptsPorNivelTests(unittest.TestCase):
         iniciante = _prompt_do_nivel("ru")
         for regra in (
             "Keep the Russian phrase in Front exactly as provided",
-            "Generate exactly four English Google image search queries",
+            "Generate exactly six English Google image search queries",
             "Do not waste queries on generic settings",
             "Maximum-impact hunger or poverty queries are allowed",
             "Alignment is the single source of truth for card colors",
@@ -208,7 +208,7 @@ class PromptsPorNivelTests(unittest.TestCase):
                     "For a multi-word target, the Front field MUST highlight the full exact target expression as one span",
                     "Never make the card about a subword inside the target expression",
                     "Back: [Target Keyword] \u2013 /[IPA Transcription]/",
-                    "ALWAYS output exactly four English image search queries",
+                    "ALWAYS output exactly six English image search queries",
                 ):
                     self.assertIn(regra, prompt)
 
@@ -275,8 +275,8 @@ class PromptsPorNivelTests(unittest.TestCase):
                     "Other example: [One new short Russian sentence using the Word]",
                     "Keep the Russian phrase in Front exactly as provided",
                     "Never put stress marks, colours or any other markup in Front",
-                    "Generate exactly four English Google image search queries",
-                    "ALWAYS write exactly four English image search queries",
+                    "Generate exactly six English Google image search queries",
+                    "ALWAYS write exactly six English image search queries",
                     "The card therefore does not repeat the phrase on the back.",
                 ):
                     self.assertIn(regra, prompt)

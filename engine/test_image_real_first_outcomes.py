@@ -30,6 +30,10 @@ def _photos(query, limit=8, **hosts):
     return [{"url": f"mock://{query}/{i}", "query": query} for i in range(2)]
 
 
+def _a_full_page(query, limit=8, **hosts):
+    return [{"url": f"mock://{query}/{i}", "query": query} for i in range(limit)]
+
+
 def _judge(real_score, compare=None, real_error=None):
     def rank_candidates(**kwargs):
         if kwargs["mode"] == "real_only":
@@ -47,6 +51,7 @@ class Scenario:
     prompt: str = "a dinosaur bone"
     policy: str = "normal"
     card: bool = True
+    card_text: str = CARD_TEXT
     search: Callable = _photos
     downloads: bool = True
     judge: Callable = field(default_factory=lambda: _judge(0))
@@ -94,7 +99,7 @@ class RealFirstOutcomes(unittest.TestCase):
             output_dir.mkdir()
             log_dir.mkdir()
             if scenario.card:
-                (output_dir / "bone.txt").write_text(CARD_TEXT, encoding="utf-8")
+                (output_dir / "bone.txt").write_text(scenario.card_text, encoding="utf-8")
             dest = output_dir / "bone.png"
             with _borders(scenario):
                 pipeline = image_pipeline.build(scenario.config(log_dir), output_dir, "1", "test", str(log_dir))
@@ -220,6 +225,21 @@ class RealFirstOutcomes(unittest.TestCase):
         self.choose(Scenario(search=search, judge_cfg={"max_queries": 3, "real_candidate_limit": 5}))
         self.assertEqual(searched, [("dinosaur bone", 5), ("fossil", 5), ("A huge dinosaur bone in a museum, no text", 5)])
 
+    def test_with_the_limits_the_engine_ships_each_of_the_six_queries_brings_four_photos_to_the_judge(self):
+        shipped = json.loads((Path(__file__).parent / "config.json").read_text(encoding="utf-8"))["image_judge"]
+        queries = ["easy exam", "simple task", "thumbs up", "confident smile", "classroom desk", "slice of cake"]
+        card_text = "Google Image Search Queries:\n" + "\n".join(f"{n}. {query}" for n, query in enumerate(queries, 1))
+        for judge_cfg in (shipped, {}):
+            with self.subTest(judge_cfg=judge_cfg):
+                seen = []
+
+                def rank_candidates(**kwargs):
+                    seen.extend(candidate["meta"]["url"] for candidate in kwargs["candidates"])
+                    return _judge(95)(**kwargs)
+
+                self.choose(Scenario(card_text=card_text, search=_a_full_page, judge=rank_candidates, judge_cfg=judge_cfg))
+                self.assertEqual(seen, [f"mock://{query}/{i}" for query in queries for i in range(4)])
+
     def test_the_judge_sees_the_card_and_the_judge_errors_are_recorded(self):
         seen = []
 
@@ -231,7 +251,7 @@ class RealFirstOutcomes(unittest.TestCase):
         _, _, _, (record,) = self.choose(Scenario(judge=rank_candidates))
         self.assertEqual(
             (seen, record["judge_error"], record["compare_judge_error"], record["best_real_query"], record["generated_score"]),
-            ([("real_only", "dinosaur bone", "The bone is huge.", "Friends - Ross - dinosaur talk", "mock-judge", 16),
+            ([("real_only", "dinosaur bone", "The bone is huge.", "Friends - Ross - dinosaur talk", "mock-judge", 12),
               ("real_vs_generated", "dinosaur bone", "The bone is huge.", "Friends - Ross - dinosaur talk", "mock-judge", 2)],
              "invalid_image_format", "timeout", "dinosaur bone", 90),
         )
