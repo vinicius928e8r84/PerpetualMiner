@@ -15,7 +15,7 @@ const campoDeArquivo = (opcoes, id, rotulo, multiplo) => `<label for="${id}">${r
 
 const cabecalho = conta => `<header style="height:64px"><button aria-label="Google Account: Fulano (${conta})">${conta}</button></header>
 <p style="font-family:monospace">Contato: ${conta}</p>
-<button>Avisar ${conta}</button>`;
+<button style="font-family:monospace">Avisar ${conta}</button>`;
 
 const situacaoDoItem = situacao => `<p id="situacao">Status: ${situacao === 'emRevisao' ? 'Pending review' : 'Published - public'}</p>`;
 
