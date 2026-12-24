@@ -31,7 +31,7 @@ def _amostra_da_openai(conexao, lang):
     chave = conexao.ia.para_a_fala()
     if not chave:
         return 409, {"error": "openai_key_missing"}
-    return _com_o_audio(voz_da_openai.pedir_o_audio(conexao.openai_base, chave, AMOSTRAS[lang]))
+    return _com_o_audio(voz_da_openai.pedir_a_amostra(conexao.openai_base, chave, AMOSTRAS[lang]))
 
 
 def ouvir_a_voz(conexao, corpo):

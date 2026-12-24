@@ -33,6 +33,10 @@ class VozDeReserva:
     def __init__(self, base, tranca, logger):
         self.base, self.tranca, self.logger = base, tranca, logger
 
+    def _anotar(self, cartao, texto, dolares):
+        with self.tranca:
+            custos.anotar_a_voz(cartao.config["paths"]["log_dir"], voz_da_openai.MODELO, len(texto), dolares)
+
     def audio(self, nome, texto, cartao, ia):
         if nome != "openai":
             return None
@@ -40,12 +44,13 @@ class VozDeReserva:
         if not chave:
             return None
         try:
-            fala = voz_da_openai.pedir_a_fala(self.base, chave, texto)
+            fala = voz_da_openai.pedir_a_fala(self.base, chave, texto, voz_da_openai.TEMPO_DA_FALA_DO_CARTAO)
         except voz.ErroDaVoz as erro:
+            if isinstance(erro, voz_da_openai.FalaForaDoPrazo):
+                self._anotar(cartao, texto, erro.dolares)
             self.logger.warning("Envio %s: a voz de reserva (%s) do Cartão %s falhou (%s)", cartao.job_id, nome, cartao.id, erro.codigo)
             return None
-        with self.tranca:
-            custos.anotar_a_voz(cartao.config["paths"]["log_dir"], voz_da_openai.MODELO, len(texto), fala.dolares)
+        self._anotar(cartao, texto, fala.dolares)
         if fala.audio is None:
             self.logger.warning("Envio %s: a voz de reserva (%s) do Cartão %s não disse o texto pedido", cartao.job_id, nome, cartao.id)
             return None
