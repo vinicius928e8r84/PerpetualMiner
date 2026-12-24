@@ -1,5 +1,7 @@
+import queue
 import tempfile
-from concurrent.futures import ThreadPoolExecutor
+import threading
+from concurrent.futures import Future, wait
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Optional
@@ -14,6 +16,29 @@ else:
     from image_queries import _card_phrase_and_context_from_text
 
 PHOTOS_AT_ONCE = 6
+
+
+def _in_daemon_threads(at_once, work, *arguments) -> list:
+    waiting, answers = queue.SimpleQueue(), []
+    for these in zip(*arguments):
+        answers.append(Future())
+        waiting.put((answers[-1], these))
+
+    def work_until_empty():
+        while True:
+            try:
+                answer, these = waiting.get_nowait()
+            except queue.Empty:
+                return
+            try:
+                answer.set_result(work(*these))
+            except BaseException as error:
+                answer.set_exception(error)
+
+    for _ in range(min(at_once, len(answers))):
+        threading.Thread(target=work_until_empty, name="perpetualminer-photos", daemon=True).start()
+    wait(answers)
+    return [answer.result() for answer in answers]
 
 
 @dataclass(frozen=True)
@@ -84,8 +109,7 @@ class RealFirst:
         while pending and not self._search_is_full():
             size = self._searches_a_full_page_each_would_still_need()
             wave, pending = pending[:size], pending[size:]
-            with ThreadPoolExecutor(max_workers=len(wave)) as pool:
-                found = list(pool.map(self._search_one, wave))
+            found = _in_daemon_threads(len(wave), self._search_one, wave)
             for query, raw_candidates in zip(wave, found):
                 if self._search_is_full():
                     return
@@ -133,8 +157,7 @@ class RealFirst:
 
     def _download(self, tmpdir: Path) -> list:
         paths = [tmpdir / f"real_{idx}.png" for idx in range(len(self.collected))]
-        with ThreadPoolExecutor(max_workers=PHOTOS_AT_ONCE) as pool:
-            got = list(pool.map(google_images.download_candidate, self.collected, paths))
+        got = _in_daemon_threads(PHOTOS_AT_ONCE, google_images.download_candidate, self.collected, paths)
         return [{"path": str(path), "meta": {**meta, "kind": "real"}} for meta, path, ok in zip(self.collected, paths, got) if ok]
 
     def _ask_the_judge(self, candidates: list, mode: str) -> dict:
