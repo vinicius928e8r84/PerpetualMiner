@@ -1,8 +1,9 @@
 'use strict';
 
 (function (raiz) {
-  const { textoDaVoz, Envio, Historico, ChaveDaOpenAI } = raiz;
+  const { textoDaVoz, Envio, ChaveDaOpenAI } = raiz;
   const { mostrarToastDeSucesso, montarAviso } = raiz.Veio;
+  const { fonteGravada } = raiz.ListaDeFrases;
 
   const ERROS_DA_CHAVE = new Map([
     ['outdated_connection', { texto: 'CFG-35.erroConexaoAntiga', rotulo: 'CFG-35.erroAtualizar', usar: () => raiz.CartaoDaIA.baixarConexao() }],
@@ -11,8 +12,7 @@
   const ERRO_DA_CHAVE_SEM_CODIGO = { texto: 'CFG-17.chaveNaoApagada', rotulo: 'CFG-35.erroTentarDeNovo', usar: () => apagarChaveNoApagarTudo() };
 
   let painel = null;
-  let keywords = null;
-  let selecionadas = null;
+  let lista = null;
   let pedidoDeApagar = null;
   let edicaoDeContexto = null;
   let avisoDaChaveNoApagarTudo = null;
@@ -20,8 +20,7 @@
 
   function iniciar(ligacao) {
     painel = ligacao;
-    keywords = ligacao.keywords;
-    selecionadas = ligacao.selecionadas;
+    lista = ligacao.lista;
     document.getElementById('btn-apagar-confirmar').addEventListener('click', confirmarApagar);
     document.getElementById('form-contexto').addEventListener('submit', (e) => {
       e.preventDefault();
@@ -51,23 +50,17 @@
   }
 
   async function apagarFrases(ids, { toast = ids.length > 1 } = {}) {
-    const apagadas = new Set(ids);
-    painel.trocarFrases(painel.frases().filter(f => !apagadas.has(f.id)));
-    ids.forEach(id => { delete keywords[id]; selecionadas.delete(id); });
-    raiz.FrasesCartao.esquecerEdicaoDe(apagadas);
-    await Historico.apagar(ids);
-    painel.atualizarTotal();
-    painel.aplicarFiltro();
+    await lista.apagar(ids);
     if (toast) mostrarToastDeSucesso(textoDaVoz('PAI-14', { n: ids.length }));
     await apagarDaNuvem(ids);
   }
 
   async function apagarDaNuvem(ids) {
-    const erro = await painel.sincronizacao().apagar(ids);
+    const erro = await raiz.FrasesNuvem.sincronizacao().apagar(ids);
     if (!erro) return;
     ids.forEach(id => idsAindaNaNuvem.add(id));
     mostrarAvisoAindaNaNuvem(erro);
-    painel.falhaNaNuvem(erro);
+    raiz.FrasesNuvem.mostrarFalha(erro);
   }
 
   function mostrarAvisoAindaNaNuvem(erro) {
@@ -81,15 +74,15 @@
 
   async function tentarApagarDaNuvemDeNovo() {
     const ids = [...idsAindaNaNuvem];
-    const erro = await painel.sincronizacao().apagar(ids);
+    const erro = await raiz.FrasesNuvem.sincronizacao().apagar(ids);
     if (erro) {
       mostrarAvisoAindaNaNuvem(erro);
-      painel.falhaNaNuvem(erro);
+      raiz.FrasesNuvem.mostrarFalha(erro);
       return;
     }
     idsAindaNaNuvem.clear();
     painel.tirarAviso('ainda-na-nuvem');
-    painel.sincronizado();
+    raiz.FrasesNuvem.mostrarSincronizado();
   }
 
   function avisoDoErroDaChave(erro) {
@@ -104,10 +97,10 @@
   async function apagarChaveNoApagarTudo() {
     try {
       await ChaveDaOpenAI.apagar();
-      await painel.sincronizarAChave();
+      await raiz.FrasesNuvem.sincronizarAChave();
       avisoDaChaveNoApagarTudo?.remove();
       avisoDaChaveNoApagarTudo = null;
-      return !painel.erroDaChave();
+      return !raiz.FrasesNuvem.erroDaChave();
     } catch (erro) {
       avisoDaChaveNoApagarTudo?.remove();
       avisoDaChaveNoApagarTudo = avisoDoErroDaChave(erro);
@@ -117,22 +110,17 @@
   }
 
   function apagarTudo({ ids, em }) {
-    painel.trocarFrases(painel.frases().filter(f => !ids.includes(f.id)));
-    ids.forEach(id => delete keywords[id]);
-    selecionadas.clear();
-    painel.atualizarContadorSelecao();
+    const retirada = lista.apagarTudo(ids);
     const chaveApagada = apagarChaveNoApagarTudo();
     Envio.apagarTudo();
-    const naNuvem = painel.sincronizacao().apagarTudo(ids, em).then(({ ok, erro }) => {
+    const naNuvem = raiz.FrasesNuvem.sincronizacao().apagarTudo(ids, em).then(({ ok, erro }) => {
       if (!ok) {
         console.error('[Firestore] apagar tudo falhou:', erro);
-        painel.falhaNaNuvem(erro);
+        raiz.FrasesNuvem.mostrarFalha(erro);
       }
       return ok;
     });
-    Historico.apagar(ids).then(async () => {
-      painel.atualizarTotal();
-      painel.voltarAPrimeiraPagina();
+    retirada.then(async () => {
       const [frasesApagadas, apagouChave] = await Promise.all([naNuvem, chaveApagada]);
       if (frasesApagadas && apagouChave) mostrarToastDeSucesso(textoDaVoz('CFG-18'));
     });
@@ -142,8 +130,6 @@
     if (!umaFrase) return { titulo: textoDaVoz('PAI-20.variasFrases', { n: ids.length }), subtitulo: textoDaVoz('PAI-20.ajuda') };
     return { titulo: textoDaVoz('PAI-20.umaFrase'), subtitulo: umaFrase.texto };
   }
-
-  const fonteGravada = frase => frase.contexto?.fonte || frase.streaming || '';
 
   function camposDoContextoDe(umaFrase) {
     if (!umaFrase) return { fonte: '', titulo: '', detalhe: '' };
@@ -162,7 +148,7 @@
 
   function abrirEditarContexto(ids) {
     if (ids.length === 0) return;
-    preencherOModalDeContexto(ids, ids.length === 1 ? painel.frases().find(f => f.id === ids[0]) : null);
+    preencherOModalDeContexto(ids, ids.length === 1 ? lista.frase(ids[0]) : null);
     painel.abrirModal('modal-contexto', () => { edicaoDeContexto = null; });
     edicaoDeContexto = { ids };
     document.getElementById('modal-fonte').focus();
@@ -181,43 +167,24 @@
     else                  salvarContextoDeVarias(ids, contexto);
   }
 
-  function salvarContextoDeVarias(ids, { fonte, titulo, detalhe }) {
-    const alvo = new Set(ids);
-    const preenchidos = Object.fromEntries(Object.entries({ fonte, titulo, detalhe }).filter(([, v]) => v));
-    const edicoes = new Map();
-    painel.trocarFrases(painel.frases().map(f => {
-      if (!alvo.has(f.id)) return f;
-      const contexto = { ...(f.contexto || { fonte: f.streaming || '', titulo: '', detalhe: '' }), ...preenchidos };
-      edicoes.set(f.id, { ...(fonte ? { streaming: fonte } : {}), contexto });
-      return { ...f, ...edicoes.get(f.id) };
-    }));
-    const editadas = painel.frases().filter(f => edicoes.has(f.id));
-    Historico.editarVarias(edicoes).then(() => {
-      painel.construirFiltroDeFonte();
-      painel.aplicarFiltro();
-      mostrarToastDeSucesso(textoDaVoz('PAI-22', { n: editadas.length }));
-    });
+  function salvarContextoDeVarias(ids, contexto) {
+    const { editadas, pronta } = lista.mudarContextoDeVarias(ids, contexto);
+    pronta.then(() => mostrarToastDeSucesso(textoDaVoz('PAI-22', { n: editadas.length })));
     subirContextoParaANuvem(editadas);
   }
 
   function subirContextoParaANuvem(editadas) {
-    if (!painel.nuvem() || editadas.length === 0) return;
-    Promise.allSettled(editadas.map(f => painel.nuvem().gravarFrase(f))).then(resultados => {
+    const nuvem = raiz.FrasesNuvem.nuvem();
+    if (!nuvem || editadas.length === 0) return;
+    Promise.allSettled(editadas.map(f => nuvem.gravarFrase(f))).then(resultados => {
       const falhas = resultados.filter(r => r.status === 'rejected');
-      if (falhas.length > 0) painel.falhaNaNuvem(falhas[0].reason);
+      if (falhas.length > 0) raiz.FrasesNuvem.mostrarFalha(falhas[0].reason);
     });
   }
 
-  function salvarContextoDeUmaFrase(id, { fonte, titulo, detalhe }) {
-    const idx = painel.frases().findIndex(f => f.id === id);
-    if (idx < 0) return;
-    const f = painel.frases()[idx];
-    const novaFonte = fonte || fonteGravada(f);
-    painel.editarFrase(idx, { streaming: novaFonte, contexto: { fonte: novaFonte, titulo, detalhe } }).then(() => {
-      painel.construirFiltroDeFonte();
-      painel.aplicarFiltro();
-    });
-    painel.salvarNaNuvem(painel.frases()[idx]);
+  function salvarContextoDeUmaFrase(id, contexto) {
+    const alterada = lista.mudarContextoDeUma(id, contexto);
+    if (alterada) raiz.FrasesNuvem.salvarNaNuvem(alterada.frase);
   }
 
   raiz.FrasesAcoes = { iniciar, pedirParaApagar, apagarFrases, apagarTudo, abrirEditarContexto };

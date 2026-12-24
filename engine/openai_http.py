@@ -1,3 +1,4 @@
+import functools
 import http.client
 import json
 import ssl
@@ -49,6 +50,7 @@ class RespostaCortadaDaOpenAI(ErroDaOpenAI):
     """A OpenAI começou a responder e a resposta chegou pela metade: a chamada pode ter sido cobrada."""
 
 
+@functools.lru_cache(maxsize=None)
 def contexto_tls():
     try:
         import certifi

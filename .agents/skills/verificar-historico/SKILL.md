@@ -1,6 +1,6 @@
 ---
 name: verificar-historico
-description: Use when a change touches how `frases` is read or written (lib/historico.js, minerar or handleMineracaoAutomaticaCandidate in background.js, carregar/juntarMarcas in lib/sincronizacao.js, the Historico calls in painel/painel.js) or the Web Lock `pm-historico`. Runs an exhaustive interleaving explorer over the real code and checks that every Histórico operation behaves as if it ran whole and alone (no lost Frase, edit or deletion; no duplicate; unique ids).
+description: Use when a change touches how `frases` is read or written (lib/historico.js, minerar or handleMineracaoAutomaticaCandidate in background.js, carregar/juntarMarcas in lib/sincronizacao.js, the Historico calls in painel/painel-frases-lista.js) or the Web Lock `pm-historico`. Runs an exhaustive interleaving explorer over the real code and checks that every Histórico operation behaves as if it ran whole and alone (no lost Frase, edit or deletion; no duplicate; unique ids).
 ---
 
 # Verificar o Histórico
@@ -78,15 +78,15 @@ Bug real ou erro do modelo? Erro do modelo quando: um ator falha com `TypeError`
 | `lib/mineracao-automatica-decisao.js` `candidata`, e `background.js` `handleMineracaoAutomaticaCandidate` e `minerar` (`soSe`) | `SW legenda`; `getAutoKeywordVocabulary` é trocado por um que devolve o Vocabulário com `barely`; a duplicata é conferida em `Historico.acrescentarSe`, sob a tranca |
 | `background.js` `chromeGet`/`chromeSet` | rodado como está |
 | `lib/sincronizacao.js` `carregar`, `juntarMarcas` | `Sync carregar`, com uma nuvem falsa imediata |
-| `painel.js`: as chamadas a `Historico.editar`, `Historico.apagar` e `Historico.marcarEnviadas` | os atores do Painel chamam a mesma biblioteca; o `painel.js` não é carregado |
+| `painel-frases-lista.js`: as chamadas a `historico.editar`, `historico.editarVarias`, `historico.apagar` e `historico.marcarEnviadas` (o `Historico` que o `painel.js` lhe entrega) | os atores do Painel chamam a mesma biblioteca; o `painel-frases-lista.js` não é carregado |
 
-Fora: o `painel.js` em si (a lista da tela, `todasFrases`), as outras chamadas do Painel (1080, 1112, 1212: as mesmas operações), a nuvem (Firestore) e os tombstones dela, `apagarTudo`, o contador do dia da Mineração automática e qualquer chave que não seja `frases`, a ordem do array (a comparação é por conjunto), o valor que cada operação devolve.
+Fora: o `painel-frases-lista.js` em si (a lista da tela que ele guarda), as outras chamadas do Painel (1080, 1112, 1212: as mesmas operações), a nuvem (Firestore) e os tombstones dela, `apagarTudo`, o contador do dia da Mineração automática e qualquer chave que não seja `frases`, a ordem do array (a comparação é por conjunto), o valor que cada operação devolve.
 
 Limites: 2 a 4 atores por cenário, uma operação cada (o carregar faz duas), 1 ou 2 Frases no início. A garantia vale para essas combinações; mais atores entram como cenário novo.
 
 ## Manter em dia
 
-1. `git diff -M cc8e121724ae8de50ca9a727820548c847597c65 -- lib/historico.js background.js lib/sincronizacao.js ':(glob)**/painel.js'` e compare com a tabela.
+1. `git diff -M cc8e121724ae8de50ca9a727820548c847597c65 -- lib/historico.js background.js lib/sincronizacao.js painel/painel-frases-lista.js ':(glob)**/painel.js'` e compare com a tabela.
 2. Operação nova em `OPERACOES` ou nome novo no `Historico`: acrescente o caso em `OPS` (o que ela promete, inteira) e um ator que a use num cenário.
 3. Um lugar novo que lê `frases` e grava com base nisso (como a duplicata em `Historico.acrescentarSe`): um cenário com ele e outro ator.
 4. Mudou um número de linha da tabela: atualize-o.

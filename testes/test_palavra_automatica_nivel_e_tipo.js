@@ -12,7 +12,7 @@ vm.createContext(contexto);
 for (const arquivo of ['lib/voz/catalogo.js', 'lib/voz/catalogo-configuracoes.js', 'lib/voz/catalogo-anki.js', 'lib/voz/catalogo-boas-vindas.js', 'lib/voz/catalogo-envio.js', 'lib/voz/texto.js', 'lib/idioma.js', 'lib/mineracao.js', 'lib/palavras-frequentes-en.js', 'lib/palavras-frequentes-ru.js', 'lib/palavras-frequentes.js', 'lib/palavras-gramaticais.js', 'lib/palavra-em-duvida.js', 'lib/palavra-automatica.js']) {
   vm.runInContext(fs.readFileSync(path.join(RAIZ, arquivo), 'utf8'), contexto, { filename: arquivo });
 }
-const { PalavraAutomatica, PalavraEmDuvida, PalavrasFrequentes } = contexto.PerpetualMiner;
+const { PalavraAutomatica } = contexto.PerpetualMiner;
 
 const INICIANTE = 'iniciante';
 const INTERMEDIARIO = 'intermediario';
@@ -77,7 +77,6 @@ const caso = (nome, funcao) => CASOS.push({ nome, funcao });
 function casoDaPalavraSolta(lang, comum, nivel) {
   caso(`${lang}: palavra ${comum ? 'comum' : 'incomum'} no ${nivel}`, async () => {
     const { texto, conhecidas, keywords } = PALAVRAS_SOLTAS[lang][comum];
-    assert.strictEqual(PalavrasFrequentes.ehFrequente(lang, keywords[0].split('@')[0]), comum, 'a palavra do caso mudou de lista');
     const { resultado, perguntas } = await avaliar({ texto, lang, conhecidas, nivel, termos: [] });
     assert.deepStrictEqual(resultado, esperadoDaCelula(TABELA_DA_SPEC.palavra[comum][nivel], lang, keywords, false));
     assert.strictEqual(perguntas, 0, 'a palavra solta nunca pergunta à IA');
@@ -114,29 +113,14 @@ function casosDoIdioma(lang) {
 
 IDIOMAS.forEach(casosDoIdioma);
 
-const ACEITOS_PELO_CODIGO = {
-  iniciante: { palavra: [true] },
-  intermediario: { palavra: [true, false], phrasal_verb: [true], expressao: [true] },
-  avancado: { palavra: [true, false], phrasal_verb: [true, false], expressao: [true, false], giria: [true, false] },
-};
-
-function casoDaTabelaDoCodigo(nivel, tipo, comum) {
-  caso(`a tabela do código: ${nivel} ${tipo} comum=${comum}`, () => {
-    const esperado = (ACEITOS_PELO_CODIGO[nivel][tipo] || []).includes(comum);
-    assert.strictEqual(PalavraEmDuvida.nivelAceita(nivel, tipo, comum), esperado);
-  });
-}
-
-for (const nivel of NIVEIS) {
-  for (const tipo of ['palavra', 'phrasal_verb', 'expressao', 'giria', 'nome']) {
-    COMUNS.forEach(comum => casoDaTabelaDoCodigo(nivel, tipo, comum));
-  }
-}
-
-caso('sem Nível, ou com um Nível que não existe, vale o Intermediário', () => {
+caso('sem Nível, ou com um Nível que não existe, vale o Intermediário', async () => {
   for (const nivel of [undefined, null, 'mestre']) {
-    assert.strictEqual(PalavraEmDuvida.nivelAceita(nivel, 'phrasal_verb', true), true);
-    assert.strictEqual(PalavraEmDuvida.nivelAceita(nivel, 'giria', true), false);
+    const entra = LINHAS.en.phrasal_verb;
+    const comum = await avaliar({ texto: entra.texto, lang: 'en', conhecidas: entra.conhecidas, nivel, termos: [{ posicoes: entra.posicoes, tipo: 'phrasal_verb', comum: true }] });
+    assert.deepStrictEqual(comum, { resultado: esperadoDaCelula(ENTRA, 'en', entra.keywords, true), perguntas: 1 }, String(nivel));
+    const fora = LINHAS.en.giria;
+    const giria = await avaliar({ texto: fora.texto, lang: 'en', conhecidas: fora.conhecidas, nivel, termos: [{ posicoes: fora.posicoes, tipo: 'giria', comum: true }] });
+    assert.deepStrictEqual(giria, { resultado: esperadoDaCelula(FORA, 'en', fora.keywords, true), perguntas: 1 }, String(nivel));
   }
 });
 

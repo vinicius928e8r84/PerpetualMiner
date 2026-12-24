@@ -14,15 +14,17 @@
     web: 'web', selecao: 'web', pdf: 'pdf', livro: 'livro', manual: 'manual', importado: 'manual',
   };
 
-  let painel = null;
-  let keywords = null;
-  let selecionadas = null;
+  let lista = null;
+  let salvarNaNuvem = null;
   let edicaoDeTexto = null;
 
   function iniciar(ligacao) {
-    painel = ligacao;
-    keywords = ligacao.keywords;
-    selecionadas = ligacao.selecionadas;
+    lista = ligacao.lista;
+    salvarNaNuvem = ligacao.salvarNaNuvem;
+    lista.assinar((tipo, detalhe) => {
+      if (tipo === 'apagando') esquecerEdicaoDe(detalhe);
+      else if (tipo === 'palavras') atualizarCartao(detalhe);
+    });
   }
 
   function aoDigitarNaEdicao(e) {
@@ -36,12 +38,12 @@
   function montarCartao(f) {
     const cartao = criar('article', 'veio-frase veio-frase--na-ilha');
     cartao.dataset.id = f.id;
-    cartao.classList.toggle('veio-frase--selecionada', selecionadas.has(f.id));
+    cartao.classList.toggle('veio-frase--selecionada', lista.selecionada(f.id));
 
     const marcar = criar('input', 'veio-checkbox frase-check');
     marcar.type = 'checkbox';
     marcar.dataset.id = f.id;
-    marcar.checked = selecionadas.has(f.id);
+    marcar.checked = lista.selecionada(f.id);
     marcar.setAttribute('aria-label', textoDaVoz('PAI-28'));
 
     const texto = criar('div', 'veio-frase__texto');
@@ -61,7 +63,7 @@
   }
 
   function escreverPalavras(no, f) {
-    const ativas = new Set((keywords[f.id] || []).filter(w => w !== '|'));
+    const ativas = new Set(lista.palavras(f.id).filter(w => w !== '|'));
     escreverFraseClicavel(no, Mineracao.tokenizar(f.texto || '').map((tok, idx) => tok.isWord
       ? {
         texto: tok.text,
@@ -73,7 +75,7 @@
   }
 
   function montarLinhaDoChip(f) {
-    const kws = keywords[f.id] || [];
+    const kws = lista.palavras(f.id);
     if (!kws.length) return null;
 
     const texto = kws.map(w => w === '|' ? '|' : w.replace(/@\d+$/, '')).join(' ');
@@ -140,13 +142,13 @@
   function refletirSelecao(id) {
     const cartao = cartaoNaLista(id);
     if (!cartao) return;
-    cartao.classList.toggle('veio-frase--selecionada', selecionadas.has(id));
-    cartao.querySelector('.frase-check').checked = selecionadas.has(id);
+    cartao.classList.toggle('veio-frase--selecionada', lista.selecionada(id));
+    cartao.querySelector('.frase-check').checked = lista.selecionada(id);
   }
 
   function atualizarCartao(id) {
     const antigo = cartaoNaLista(id);
-    const frase = painel.frases().find(f => f.id === id);
+    const frase = lista.frase(id);
     if (!antigo || !frase) return;
     const foco = chaveDoFoco(document.activeElement);
     antigo.replaceWith(montarCartao(frase));
@@ -183,43 +185,32 @@
     }
   }
 
-  function gravarPalavras(id) {
-    const idxFrase = painel.frases().findIndex(f => f.id === id);
-    if (idxFrase < 0) return;
-    painel.editarFrase(idxFrase, { keywords: keywords[id] || [], autoKeyword: false });
-    painel.salvarNaNuvem(painel.frases()[idxFrase], ['keywords', 'autoKeyword']);
-    atualizarCartao(id);
+  function gravarPalavras(id, palavras) {
+    const frase = lista.definirPalavras(id, palavras);
+    if (frase) salvarNaNuvem(frase, ['keywords', 'autoKeyword']);
   }
 
   function marcarPalavra(id, indice, palavra) {
     if (palavra == null) return;
-    const frase = painel.frases().find(f => f.id === id);
+    const frase = lista.frase(id);
     if (!frase) return;
-    guardarPalavras(id, Mineracao.palavrasAposMarcar(keywords[id] || [], `${palavra}@${indice}`, frase.texto));
-  }
-
-  function guardarPalavras(id, palavras) {
-    if (palavras.length === 0) delete keywords[id];
-    else                       keywords[id] = palavras;
-    gravarPalavras(id);
+    gravarPalavras(id, Mineracao.palavrasAposMarcar(lista.palavras(id), `${palavra}@${indice}`, frase.texto));
   }
 
   function clearKeywords(id) {
-    delete keywords[id];
-    gravarPalavras(id);
+    gravarPalavras(id, null);
   }
 
-  const podeAbrirOutroGrupo = palavras => Boolean(palavras?.length) && palavras.at(-1) !== '|';
+  const podeAbrirOutroGrupo = palavras => palavras.length > 0 && palavras.at(-1) !== '|';
 
   function addSeparator(id) {
-    const all = keywords[id];
-    if (!podeAbrirOutroGrupo(all)) return;
-    keywords[id] = [...all, '|'];
-    gravarPalavras(id);
+    const todas = lista.palavras(id);
+    if (!podeAbrirOutroGrupo(todas)) return;
+    gravarPalavras(id, [...todas, '|']);
   }
 
   function editarTextoFrase(id) {
-    const frase = painel.frases().find(f => f.id === id);
+    const frase = lista.frase(id);
     if (!frase) return;
     edicaoDeTexto = { id, rascunho: frase.texto };
     atualizarCartao(id);
@@ -277,7 +268,7 @@
     if (!edicaoDeTexto) return;
     const { id, rascunho } = edicaoDeTexto;
     edicaoDeTexto = null;
-    const frase = painel.frases().find(f => f.id === id);
+    const frase = lista.frase(id);
     const novoTexto = salvar ? textoParaSalvar(frase, rascunho) : null;
     if (novoTexto) salvarTextoFrase(id, novoTexto);
     else atualizarCartao(id);
@@ -285,14 +276,9 @@
   }
 
   function salvarTextoFrase(id, novoTexto) {
-    const idx = painel.frases().findIndex(f => f.id === id);
-    if (idx < 0) return;
-    const palavras = Mineracao.palavrasQueFicam(keywords[id], novoTexto);
-    if (palavras.length) keywords[id] = palavras;
-    else delete keywords[id];
-    painel.editarFrase(idx, { texto: novoTexto, idioma: detectarIdioma(novoTexto), keywords: palavras });
-    painel.salvarNaNuvem(painel.frases()[idx]);
-    painel.aplicarFiltro();
+    const palavras = Mineracao.palavrasQueFicam(lista.palavras(id), novoTexto);
+    const frase = lista.mudarTexto(id, novoTexto, detectarIdioma(novoTexto), palavras);
+    if (frase) salvarNaNuvem(frase);
   }
 
   raiz.FrasesCartao = {

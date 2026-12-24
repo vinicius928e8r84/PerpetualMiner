@@ -19,6 +19,7 @@ let idsJaMostrados = null;
 const idsChegando = new Set();
 let atalhoDeLegenda = Atalhos.ATALHOS_PADRAO.legenda;
 let mineracaoAutomatica = null;
+let publicacoesVistas = 0;
 let leiturasDoVocabulario = null;
 let configuracao = null;
 let minerando = false;
@@ -66,7 +67,10 @@ function refletirOQueMudouGuardado(mudancas, area) {
     desenharUltimas();
   }
   const publicado = mudancas[MineracaoDoDia.CHAVES.estadoPublicado]?.newValue;
-  if (publicado) mostrarMineracaoAutomatica(publicado);
+  if (publicado) {
+    publicacoesVistas++;
+    mostrarMineracaoAutomatica(publicado);
+  }
   if (mudouOQueOSeloLe(mudancas)) lerAIdadeDoVocabulario();
 }
 
@@ -265,7 +269,10 @@ function montarLimite(chave, idiomaNaFrase, limite) {
 }
 
 function salvarMineracaoAutomatica(mudanca) {
-  return MineracaoAutomatica.salvarAjustes(mudanca).then(mostrarMineracaoAutomatica, () => {
+  const vistasAoPedir = publicacoesVistas;
+  return MineracaoAutomatica.salvarAjustes(mudanca).then(estado => {
+    if (publicacoesVistas === vistasAoPedir) mostrarMineracaoAutomatica(estado);
+  }, () => {
     mostrarMineracaoAutomatica(mineracaoAutomatica);
     mostrarFalhaDaAutomatica('POP-16.gravacao');
   });

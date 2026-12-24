@@ -10,49 +10,10 @@
   const { SITUACAO } = Configuracao;
   const { PASSO, PASSOS } = RetratoDosPassos;
 
-  const { FASE, EVENTO } = ConversaComOAbridor;
-  let abridor = ConversaComOAbridor.inicial();
-  const ouvintesDoAbridor = new Set();
-  let abridorIniciado = false;
-
-  function despacharAoAbridor(tipo, dados = {}) {
-    const antes = abridor;
-    abridor = ConversaComOAbridor.proxima(abridor, { tipo, ...dados });
-    if (abridor === antes) return;
-    ouvintesDoAbridor.forEach(ouvinte => ouvinte());
-    if (abridor.fase === antes.fase) return;
-    if (abridor.fase === FASE.LENDO) {
-      Abridor.temPermissao().catch(() => false).then(tem => despacharAoAbridor(EVENTO.PERMISSAO, { tem }));
-    } else if (abridor.fase === FASE.PROCURANDO) {
-      Abridor.conferirOAnki().then(async ({ resultado, detalhe }) => {
-        if (resultado !== Abridor.RESULTADO.SEM_PERMISSAO && abridor.agoraNao) await Abridor.guardarAgoraNao(false);
-        despacharAoAbridor(EVENTO.CONFERIU, { resultado, detalhe });
-      });
-    }
-  }
-
-  const abridorResolvido = () => ConversaComOAbridor.resolvido(abridor);
-
-  function iniciarOAbridor() {
-    if (abridorIniciado) return;
-    abridorIniciado = true;
-    Abridor.lerAgoraNao().then(valor => despacharAoAbridor(EVENTO.AGORA_NAO, { valor }), () => {});
-    chrome.storage.onChanged.addListener((mudancas, area) => {
-      if (area === 'local' && 'pm_abridor' in mudancas) despacharAoAbridor(EVENTO.AGORA_NAO, { valor: mudancas.pm_abridor.newValue?.agoraNao === true });
-    });
-  }
-
-  function pedirAPermissao() {
-    if (abridor.fase !== FASE.PEDIR) return;
-    const pedido = Abridor.pedirPermissao();
-    despacharAoAbridor(EVENTO.PERMITIR);
-    pedido.then(dada => despacharAoAbridor(EVENTO.RESPONDEU, { dada }));
-  }
-
-  function dizerAgoraNao() {
-    despacharAoAbridor(EVENTO.AGORA_NAO, { valor: true });
-    Abridor.guardarAgoraNao(true);
-  }
+  const conversa = ConversaComOAbridor.criar({ abridor: Abridor, storage: chrome.storage });
+  const abridorResolvido = conversa.resolvido;
+  const dizerAgoraNao = conversa.agoraNao;
+  const pedirAPermissao = conversa.permitir;
 
   function textoDeAchei() {
     const { perfil, versao } = ConexaoAnki.saude() ?? {};
@@ -143,7 +104,7 @@
     if (!causa) return;
     doAbridor.aviso = Veio.montarAviso({
       texto: textoDaVoz(texto), detalhes: causa, fechavel: false,
-      acao: { rotulo: textoDaVoz('ENV-01.tentarDeNovo'), aoUsar: () => despacharAoAbridor(EVENTO.TENTAR) },
+      acao: { rotulo: textoDaVoz('ENV-01.tentarDeNovo'), aoUsar: conversa.tentar },
     });
     doAbridor.aviso.dataset.causa = causa;
     doAbridor.tentar = doAbridor.aviso.querySelector('button');
@@ -153,7 +114,7 @@
 
   function desenharOAbridor(tela, retrato) {
     const { bloco, status, ponto, texto, permitir, agoraNao, acoes, tentar } = tela.abridor;
-    const noCard = RetratoDosPassos.abridorNoCard(abridor, retrato);
+    const noCard = RetratoDosPassos.abridorNoCard(conversa.estado(), retrato);
     bloco.hidden = noCard.escondido;
     falar(status, noCard.falado && textoDaVoz(noCard.falado), texto);
     ponto.dataset.estado = noCard.ponto;
@@ -173,7 +134,7 @@
   function desenhar(tela, { pronto = tela.estado.pronto } = {}) {
     tela.estado.pronto = pronto;
     const conexao = comoEstaAConexao(tela);
-    const retrato = { ...conexao, ...RetratoDosPassos.cartaoAberto(conexao), conversa: abridor };
+    const retrato = { ...conexao, ...RetratoDosPassos.cartaoAberto(conexao), conversa: conversa.estado() };
     desenharAsMarcas(tela, retrato);
     desenharOTitulo(tela, retrato);
     tela.doArquivo.hidden = pronto || retrato.passo.id !== PASSO.ARQUIVO;
@@ -242,7 +203,7 @@
       estado.ligou = true;
       if (!abridorResolvido()) estado.escolha = null;
       Object.assign(tela.resposta, { escolha: null, doAbridor: null });
-      despacharAoAbridor(EVENTO.LIGOU);
+      conversa.ligou();
     }
     estado.ultimaSituacao = situacao;
     apressarAConexao(tela);
@@ -281,7 +242,7 @@
   }
 
   function montar(lugar, { prefixo, navegacao = true, empilhado = false, apressar = false, aoLigar = null, aoSairOBotao = null, aoResolverOAbridor = null }) {
-    iniciarOAbridor();
+    conversa.iniciar();
     const tela = {
       id: parte => `${prefixo}-${parte}`,
       opcoes: { navegacao, apressar, aoLigar, aoSairOBotao, aoResolverOAbridor },
@@ -299,7 +260,7 @@
     lugar.append(elemento('div', empilhado ? 'pc pc--empilhado' : 'pc', tela.lista, card));
 
     ConexaoAnki.acompanhar(situacao => aoMudarAConexao(tela, situacao));
-    ouvintesDoAbridor.add(() => aoMudarOAbridor(tela));
+    conversa.ouvir(() => aoMudarOAbridor(tela));
     ConexaoAnki.aoConferir(conferindo => {
       tela.estado.conferindo = conferindo && ConexaoAnki.situacao() === CONEXAO.CONECTANDO;
       if (tela.estado.conferindo) desenhar(tela);

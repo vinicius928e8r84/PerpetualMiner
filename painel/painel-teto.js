@@ -113,21 +113,4 @@
 
   raiz.TetoDoMes = Object.freeze({ atualizar: ler });
   document.addEventListener('DOMContentLoaded', iniciar);
-
-  const noTeto = (envio, estado) => estado?.waiting?.reason === 'monthly_cap' && !raiz.DesfechoDoEnvio.de(envio, estado).terminou;
-
-  function verCustos() {
-    document.querySelectorAll('.veio-scrim:not([hidden]) .veio-modal__fechar').forEach(fechar => fechar.click());
-    location.hash = '#anki/custos';
-  }
-
-  function pedido(envio, estado) {
-    if (!noTeto(envio, estado)) return null;
-    return {
-      motivo: [textoDaVoz('ENV-21.pausado'), textoDaVoz('ENV-21.continua')],
-      acoes: [{ rotulo: textoDaVoz('ENV-21.custos'), foco: 'ver-custos', aoUsar: verCustos }],
-    };
-  }
-
-  raiz.EnvioNoTeto = Object.freeze({ pedido });
 })(globalThis.PerpetualMiner = globalThis.PerpetualMiner || {});

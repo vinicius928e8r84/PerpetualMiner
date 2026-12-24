@@ -336,5 +336,10 @@ class ResponderPeloPlano(unittest.TestCase):
         self.assertNotIn(TOKEN_DO_PLANO, gravado)
 
 
+class ContextoTls(unittest.TestCase):
+    def test_o_contexto_tls_e_montado_uma_vez_e_reaproveitado_pelos_pedidos(self):
+        self.assertIs(openai_http.contexto_tls(), openai_http.contexto_tls())
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -5,46 +5,26 @@ const fs = require('fs');
 const test = require('node:test');
 const vm = require('vm');
 
-const ESTADO_DA_PAGINA = [
-  'fonte', 'idioma', 'esconderEnviadas', 'busca', 'ordem',
-];
-
-function aberto() {
-  return new Proxy(function () {}, {
-    get: (_, chave) => (chave === Symbol.toPrimitive ? () => '' : aberto()),
-    apply: () => aberto(),
-    construct: () => aberto(),
-  });
-}
-
-function abrirAPaginaDeFrases() {
-  const contexto = vm.createContext({ document: aberto(), chrome: aberto(), console });
+function abrirAListaDeFrases(frases, filtros = {}) {
+  const contexto = vm.createContext({ console });
   contexto.globalThis = contexto;
   contexto.PerpetualMiner = {};
-  for (const arquivo of ['lib/idioma.js', 'lib/contexto.js', 'lib/filtro-das-frases.js']) vm.runInContext(fs.readFileSync(arquivo, 'utf8'), contexto);
-  const raiz = contexto.PerpetualMiner;
-  for (const nome of ['Atalhos', 'AjustesDeEnvio', 'Mineracao', 'Veio', 'Shell', 'Conta', 'Perigo', 'Envio', 'Sincronizacao', 'ChaveDaOpenAI', 'Historico', 'FrasesNuvem', 'FrasesSelecao']) raiz[nome] = aberto();
-  raiz.textoDaVoz = aberto();
-  vm.runInContext(fs.readFileSync('painel/painel-frases-filtros.js', 'utf8'), contexto);
-  vm.runInContext(fs.readFileSync('painel/painel.js', 'utf8'), contexto);
-  return contexto;
+  for (const arquivo of ['lib/idioma.js', 'lib/contexto.js', 'lib/filtro-das-frases.js', 'painel/painel-frases-lista.js']) vm.runInContext(fs.readFileSync(arquivo, 'utf8'), contexto);
+  const { ListaDeFrases, FiltroDasFrases } = contexto.PerpetualMiner;
+  const lista = ListaDeFrases.criar({ historico: {}, filtrar: FiltroDasFrases.filtrarFrases });
+  lista.carregou(frases);
+  lista.mudarCriterio({
+    fonte: filtros.fonte ?? 'all',
+    idioma: filtros.idioma ?? 'all',
+    esconderEnviadas: filtros.esconder ?? false,
+    busca: filtros.busca ?? '',
+    ordem: filtros.ordem ?? 'novas',
+  });
+  return lista;
 }
 
 function idsVisiveis({ frases, filtros }) {
-  const pagina = abrirAPaginaDeFrases();
-  pagina.entrada = { frases, filtros };
-  vm.runInContext(`
-    todasFrases = entrada.frases;
-    Object.assign(FrasesFiltros.criterio, {
-      fonte: entrada.filtros.fonte ?? 'all',
-      idioma: entrada.filtros.idioma ?? 'all',
-      esconderEnviadas: entrada.filtros.esconder ?? false,
-      busca: entrada.filtros.busca ?? '',
-      ordem: entrada.filtros.ordem ?? 'novas',
-    });
-    aplicarFiltro();
-  `, pagina);
-  return JSON.parse(vm.runInContext('JSON.stringify(frasesVisiveis.map(f => f.id))', pagina));
+  return abrirAListaDeFrases(frases, filtros).visiveis().map(f => f.id ?? null);
 }
 
 const FRASES = [
@@ -93,28 +73,20 @@ test('frases sem id ficam por último na ordem das mais novas e primeiro na das 
 
 test('frases com o mesmo id mantêm a ordem em que vieram, nas duas ordens', () => {
   const frases = [{ id: 1, texto: 'x1' }, { id: 1, texto: 'x2' }, { id: 2, texto: 'y' }];
-  const textos = filtros => {
-    const pagina = abrirAPaginaDeFrases();
-    pagina.entrada = { frases, filtros };
-    vm.runInContext(`todasFrases = entrada.frases; FrasesFiltros.criterio.ordem = entrada.filtros.ordem; aplicarFiltro();`, pagina);
-    return JSON.parse(vm.runInContext('JSON.stringify(frasesVisiveis.map(f => f.texto))', pagina));
-  };
+  const textos = filtros => abrirAListaDeFrases(frases, filtros).visiveis().map(f => f.texto);
   assert.deepStrictEqual(textos({ ordem: 'novas' }), ['y', 'x1', 'x2']);
   assert.deepStrictEqual(textos({ ordem: 'antigas' }), ['x1', 'x2', 'y']);
 });
 
 test('filtrar não muda a lista de todas as frases', () => {
-  const pagina = abrirAPaginaDeFrases();
-  pagina.entrada = FRASES.map(frase => ({ ...frase }));
-  vm.runInContext(`todasFrases = entrada; FrasesFiltros.criterio.ordem = 'antigas'; aplicarFiltro();`, pagina);
-  assert.deepStrictEqual(JSON.parse(vm.runInContext('JSON.stringify(todasFrases.map(f => f.id))', pagina)), [1, 2, 3, 4, 5, 6]);
+  const lista = abrirAListaDeFrases(FRASES.map(frase => ({ ...frase })), { ordem: 'antigas' });
+  assert.deepStrictEqual(lista.frases().map(f => f.id), [1, 2, 3, 4, 5, 6]);
 });
 
-test('o estado da página que o teste escreve existe com o valor de partida', () => {
-  const pagina = abrirAPaginaDeFrases();
+test('o critério da lista começa com o valor de partida', () => {
   assert.deepStrictEqual(
-    JSON.parse(vm.runInContext(`JSON.stringify([${ESTADO_DA_PAGINA.map(campo => `FrasesFiltros.criterio.${campo}`).join(', ')}])`, pagina)),
-    ['all', 'all', false, '', 'novas'],
+    { ...abrirAListaDeFrases([]).criterio() },
+    { fonte: 'all', idioma: 'all', esconderEnviadas: false, busca: '', ordem: 'novas' },
   );
 });
 
