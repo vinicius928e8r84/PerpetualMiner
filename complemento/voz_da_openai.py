@@ -16,7 +16,7 @@ DOLARES_POR_TOKEN_DE_AUDIO = 64 / 1_000_000
 DOLARES_POR_LETRA_SEM_O_USO = 0.1 / 1000
 LIMITE_DA_RESPOSTA = 16 * 1024 * 1024
 TEMPO_DA_AMOSTRA = 15
-TEMPO_DA_FALA_DO_CARTAO = 60
+TEMPO_DA_FALA_DO_CARTAO = 30
 
 INSTRUCAO = (
     "You are a text-to-speech voice. Read the text between the triple quotes aloud, word for word, in the language it is written in, "
