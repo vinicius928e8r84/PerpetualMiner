@@ -33,7 +33,13 @@ raiz.AbrirOAnki = {
     if (!mundo.jaConectou) return;
     const abrir = documento.createElement('button');
     Object.assign(abrir, { textContent: textoDaVoz('BRG-38.abrir'), className: classe });
-    abrir.addEventListener('click', () => aoTerminar(mundo.desfechoDoAbrir));
+    abrir.addEventListener('click', async () => {
+      abrir.setAttribute('aria-disabled', 'true');
+      abrir.textContent = textoDaVoz('BRG-38.abrindo');
+      await aoTerminar(mundo.desfechoDoAbrir);
+      abrir.removeAttribute('aria-disabled');
+      abrir.textContent = textoDaVoz('BRG-38.abrir');
+    });
     lugar.append(abrir);
   },
 };

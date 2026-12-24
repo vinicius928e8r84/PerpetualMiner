@@ -5,7 +5,7 @@
   const { elemento } = Veio;
   const ESPERA_DA_LEITURA_MS = 1000;
   const ESPERA_DO_PERFIL_MS = 1000;
-  const PEDIDOS_COM_O_PERFIL_ABRINDO = 60;
+  const LIMITE_DA_ESPERA_DO_PERFIL_MS = 60 * 1000;
   const CONTEXTO_DA_FRASE_DE_TESTE = '[Contexto: Teste - Boas-vindas - Primeiro cartão]';
   const FRASES_DE_TESTE = {
     en: `give up : She gave up smoking last year. ${CONTEXTO_DA_FRASE_DE_TESTE}`,
@@ -89,29 +89,54 @@
   const pedirANota = guid => ConversaComOAnki.pedir(PedidoAoAnki.abrirNoAnki(guid));
 
   async function pedirANotaComOPerfilAbrindo(guid, vale) {
+    const fim = Date.now() + LIMITE_DA_ESPERA_DO_PERFIL_MS;
     let resposta = await pedirANota(guid);
-    for (let vez = 1; vez < PEDIDOS_COM_O_PERFIL_ABRINDO && resposta.motivo === MOTIVO.ANKI_OCUPADO && vale(); vez++) {
+    while (resposta.motivo === MOTIVO.ANKI_OCUPADO) {
       await new Promise(resolver => setTimeout(resolver, ESPERA_DO_PERFIL_MS));
-      if (vale()) resposta = await pedirANota(guid);
+      if (!vale() || Date.now() >= fim) return resposta;
+      resposta = await pedirANota(guid);
     }
     return resposta;
   }
 
-  function mostrarQueNaoAbriu({ motivo }, { guid, erro, vale }) {
+  const aindaVale = ({ vale, pedidos }) => {
+    const { feitos } = pedidos;
+    return () => vale() && feitos === pedidos.feitos;
+  };
+
+  function esconderOErro({ erro }) {
+    erro.hidden = true;
+    erro.replaceChildren();
+  }
+
+  function mostrarQueNaoAbriu({ motivo }, alvo) {
+    const { erro } = alvo;
     const semResposta = motivo === MOTIVO.SEM_RESPOSTA;
     erro.replaceChildren(Veio.iconeVeio('alerta'), textoDaVoz(semResposta ? DA_CONEXAO.fala : 'ONB-23.naoAbriu'));
     erro.hidden = false;
     Veio.reportarNoFimDaFrase?.(erro);
     if (!semResposta) return;
-    raiz.AbrirOAnki.montarSeJaConectou(erro, 'veio-botao veio-botao--secundario', desfecho => {
-      if (raiz.AbrirOAnki.conexaoRespondeu(desfecho) && vale()) abrirNoAnki({ guid, erro, vale }, pedirANotaComOPerfilAbrindo);
-    });
+    const vale = aindaVale(alvo);
+    raiz.AbrirOAnki.montarSeJaConectou(erro, 'veio-botao veio-botao--secundario', desfecho => (
+      raiz.AbrirOAnki.conexaoRespondeu(desfecho) && vale() ? abrirNoAnki(alvo, pedirANotaComOPerfilAbrindo) : undefined));
   }
 
   async function abrirNoAnki(alvo, pedir = pedirANota) {
-    alvo.erro.hidden = true;
-    const resposta = await pedir(alvo.guid, alvo.vale);
-    if (!resposta.ok) mostrarQueNaoAbriu(resposta, alvo);
+    alvo.pedidos.feitos += 1;
+    const vale = aindaVale(alvo);
+    const resposta = await pedir(alvo.guid, vale);
+    if (resposta.ok) {
+      alvo.pedidos.feitos += 1;
+      esconderOErro(alvo);
+    } else if (vale()) mostrarQueNaoAbriu(resposta, alvo);
+  }
+
+  const estaAbrindoOAnki = ({ erro }) => Boolean(erro.querySelector('[aria-disabled="true"]'));
+
+  function aoClicarEmAbrirNoAnki(alvo) {
+    if (estaAbrindoOAnki(alvo)) return;
+    esconderOErro(alvo);
+    abrirNoAnki(alvo);
   }
 
   function noDoErroAoAbrir() {
@@ -123,7 +148,8 @@
 
   function acoesDoPronto({ guid, erroAoAbrir, aoConcluir, vale }) {
     const acoes = elemento('div', 'bv-envio__acoes');
-    if (guid) acoes.append(botao('secundario', 'ONB-23.abrirNoAnki', () => abrirNoAnki({ guid, erro: erroAoAbrir, vale })));
+    const alvo = { guid, erro: erroAoAbrir, vale, pedidos: { feitos: 0 } };
+    if (guid) acoes.append(botao('secundario', 'ONB-23.abrirNoAnki', () => aoClicarEmAbrirNoAnki(alvo)));
     acoes.append(botao('primario', 'ONB-23.concluir', aoConcluir));
     return acoes;
   }
