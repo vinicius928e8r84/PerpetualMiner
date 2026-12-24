@@ -96,6 +96,10 @@ MATRIZ = {
         "corpo": {"jobId": "00000000-0000-4000-8000-000000000000"}, "status": 404, "muda": True, **SEM_LEITURA,
         "recusas": [({}, 400, "invalid_job_id")],
     },
+    ("POST", "/jobs/gerar-imagens"): {
+        "corpo": {"jobId": "00000000-0000-4000-8000-000000000000"}, "status": 404, "muda": True, **SEM_LEITURA,
+        "recusas": [({}, 400, "invalid_job_id")],
+    },
     ("POST", "/jobs/apagar-frases"): {"corpo": {}, "muda": True, **SEM_LEITURA, "recusas": []},
     ("POST", "/jobs/debug-bundle"): {
         "corpo": {"jobId": "00000000-0000-4000-8000-000000000000"}, "status": 404, **SEM_LEITURA,

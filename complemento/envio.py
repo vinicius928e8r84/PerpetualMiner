@@ -119,7 +119,7 @@ class Trabalho:
         self.fila, self.ia = pecas.fila, pecas.ia
         self.logger = self.fila.logger
         self.correcao = CorrecaoDaCriacao(self.fila, pecas.colecao, self.fila.motor, self.logger)
-        self.da_porta = EsperasDaPorta(esperas.teto, do_teto=esperas.do_teto, do_plano=esperas.do_plano)
+        self.da_porta = EsperasDaPorta(esperas.teto, do_teto=esperas.do_teto, do_plano=esperas.do_plano, das_fotos=esperas.das_fotos)
         self.motor = self.fila.motor
         self.colecao = pecas.colecao
         self.parar = esperas.parar

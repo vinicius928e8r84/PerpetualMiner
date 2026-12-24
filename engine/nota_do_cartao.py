@@ -5,10 +5,12 @@ from typing import Dict, List, Optional, Tuple
 
 if __package__:
     from . import estilos
+    from .google_images import CreditoDaFoto
     from .send_to_anki import (
         _BACK_RE, _apply_chunk_colors, _build_front, _extract_alignments, _extract_tags_from_card, _md_to_html, normalize_front)
 else:
     import estilos
+    from google_images import CreditoDaFoto
     from send_to_anki import (
         _BACK_RE, _apply_chunk_colors, _build_front, _extract_alignments, _extract_tags_from_card, _md_to_html, normalize_front)
 
@@ -152,6 +154,7 @@ class AlemDoTexto:
     audio_da_frase: Optional[str] = None
     audio_da_palavra: Optional[str] = None
     imagem: Optional[str] = None
+    credito: Optional[CreditoDaFoto] = None
 
 
 SO_O_TEXTO = AlemDoTexto()
@@ -161,7 +164,7 @@ def campos_da_nota(content: str, lang: str, *, nivel: Optional[str] = None, alem
     idioma, estilo = estilos.idioma(lang), estilos.estilo(lang, nivel)
     nomes = idioma["campos"]
     cartao = _TextoDoCartao(content.replace("## Anki Card", "").strip(), lang, estilo)
-    valores = cartao.valores(alem_do_texto.palavra, alem_do_texto.imagem)
+    valores = cartao.valores(alem_do_texto.palavra, _imagem(alem_do_texto))
     valores["audio_da_frase"] = _som(alem_do_texto.audio_da_frase)
     valores["audio_da_palavra"] = _som(alem_do_texto.audio_da_palavra)
 
@@ -179,6 +182,23 @@ def _som(arquivo: Optional[str]) -> str:
     return "[sound:%s]" % arquivo if arquivo else ""
 
 
+def _imagem(alem_do_texto: AlemDoTexto) -> str:
+    if not alem_do_texto.imagem:
+        return ""
+    return '<img src="%s">' % alem_do_texto.imagem + (_credito(alem_do_texto.credito) if alem_do_texto.credito else "")
+
+
+def _credito(credito: CreditoDaFoto) -> str:
+    foto = _link(credito.pagina, credito.autor or "autor não informado", credito.titulo)
+    licenca = _link(credito.pagina_da_licenca, credito.licenca) if credito.pagina_da_licenca else html.escape(credito.licenca)
+    return '<div style="font-size: 12px; opacity: .75;">Foto: %s · %s</div>' % (foto, licenca)
+
+
+def _link(endereco: str, texto: str, titulo: str = "") -> str:
+    dica = ' title="%s"' % html.escape(titulo) if titulo else ""
+    return '<a href="%s" style="color: inherit;"%s>%s</a>' % (html.escape(endereco), dica, html.escape(texto))
+
+
 _PARTES_DA_MORFOLOGIA = ("morfologia", "explicacao_das_cores")
 _PARTES_DESTACADAS = ("frase", "outro_exemplo")
 
@@ -190,7 +210,7 @@ class _TextoDoCartao:
         self.frase = _build_front(content, None, lang=lang, cores=estilo["cores"])
         self.palavras = morfologia_do_texto(content) if estilo.get("morfologia") else []
 
-    def valores(self, palavra: Optional[str], imagem: Optional[str]) -> Dict[str, str]:
+    def valores(self, palavra: Optional[str], imagem: str) -> Dict[str, str]:
         valores = {"frase": self.frase}
         valores.update(self._morfologia())
         palavra_chave = self._palavra_chave(palavra)
@@ -218,8 +238,8 @@ class _TextoDoCartao:
     def _palavra_do_verso(self) -> str:
         return _palavra_do_verso(self.content) if self.estilo["entrada"] == "palavras" else ""
 
-    def _verso(self, palavra_chave: str, imagem: Optional[str]) -> Dict[str, str]:
-        proprias = {"palavra": palavra_chave, "imagem": '<img src="%s">' % imagem if imagem else ""}
+    def _verso(self, palavra_chave: str, imagem: str) -> Dict[str, str]:
+        proprias = {"palavra": palavra_chave, "imagem": imagem}
         verso: Dict[str, str] = {}
         for parte in self.estilo["verso"] + self.estilo.get("guarda", []):
             if parte in proprias:

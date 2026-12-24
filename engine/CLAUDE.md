@@ -25,6 +25,7 @@ mining line
 ├─ extract_prompts.py   → the Image: field
 ├─ generate_audio.py    → what the card says and with which accent (`voices()`); the add-on fetches the MP3 (`complemento/voz.py`)
 ├─ image_guard.py       → skip/real/generate decision (heuristics + GPT-4o-mini)
+├─ cota_das_fotos.py    → Openverse quota: refused until when
 ├─ google_images.py     → Openverse candidates (free, no key)
 ├─ image_judge.py       → GPT-vision rank candidates vs card context
 ├─ generate_images.py   → the picture (`openai.image_model` if needed)
@@ -44,7 +45,8 @@ mining line
 | `corrigir_frase.py` | `corrigir()`: the correction of a sentence the person wrote in the Criação front (#169), one request per sentence, asked through the `pedir` the add-on gives (its IA dos cartões pays it with the key or the plan and writes `cost_tracker.record_correction`, apart from the cards', never the word or the sentences). Prompt: `prompts/correcao_da_criacao.txt` |
 | `prompt_loader.py` | System prompts from `prompts/` (keys: `en_card`, `ru_card`) |
 | `image_guard.py` | Classify keyword (concrete/abstract) before image API; skip abstract, ambiguous → GPT-4o-mini (~$0.0001) |
-| `google_images.py` | `search_candidates()` / `download_candidate()` from Openverse API (free), urllib |
+| `google_images.py` | `search_candidates()` / `download_candidate()` from Openverse API (free), urllib. Only `LICENCAS_COMERCIAIS` (CC0, CC BY, CC BY-SA) become candidates; `credito_da_foto()` is the title, author, license and links that `nota_do_cartao.py` writes under the photo, in the field Imagem. A search answered 429 raises `CotaEsgotada`, never “no photo” |
+| `cota_das_fotos.py` | `CotaDasFotos`: after a 429 nobody searches until `Retry-After` (one hour without it, one day at most). `config["paga_sem_busca"] = False` makes `RealFirst` raise `CotaEsgotada` instead of paying for an image because the search was refused (ADR 0068) |
 | `image_judge.py` | `rank_candidates()` — GPT-vision score real photos; keep if `real_min_score` hit, else generate |
 | `image_pipeline.py` | `build()`: the choice of a card's picture (real photo first, judge, generated fallback, or generated only); `image_real_first.py` is its "real photo first" half, `image_queries.py` the pure query helpers |
 | `image_utils.py` | Image format sniffing; converting to PNG goes through an adapter (`usar_adaptador`): Pillow by default, the add-on installs Anki's Qt (`complemento/imagem_qt.py`) |

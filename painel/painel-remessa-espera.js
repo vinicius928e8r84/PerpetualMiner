@@ -2,12 +2,37 @@
 
 (function (raiz) {
   const SEM_FALHA = null;
-  const noLimiteDoPlano = (envio, estado) => estado?.waiting?.reason === 'plan_limit' && !raiz.DesfechoDoEnvio.de(envio, estado).terminou;
+  const esperaPor = (motivo, envio, estado) => estado?.waiting?.reason === motivo && !raiz.DesfechoDoEnvio.de(envio, estado).terminou;
 
-  function criar({ conversa, abridor, avisar, usarAChaveDe }) {
+  function criarAEscolhaPaga({ motivo, pedirDe, avisar }) {
     const escolheram = new Set();
     const naoDeu = new Set();
-    const pedindoAChave = new Set();
+    const pedindo = new Set();
+    const conjuntos = [escolheram, naoDeu, pedindo];
+
+    async function escolher(envio) {
+      const { jobId } = envio;
+      if (pedindo.has(jobId)) return undefined;
+      pedindo.add(jobId);
+      naoDeu.delete(jobId);
+      const desfecho = await pedirDe(envio);
+      if (desfecho.ok) escolheram.add(jobId);
+      else if (!desfecho.semChave) naoDeu.add(jobId);
+      pedindo.delete(jobId);
+      avisar();
+      return desfecho;
+    }
+
+    return {
+      conjuntos, escolher,
+      de: jobId => ({ escolheu: escolheram.has(jobId), naoDeu: naoDeu.has(jobId), pedindo: pedindo.has(jobId) }),
+      aoLer(envio, estado) { if (!esperaPor(motivo, envio, estado)) escolheram.delete(envio.jobId); },
+    };
+  }
+
+  function criar({ conversa, abridor, avisar, usarAChaveDe, gerarImagensDe }) {
+    const aChave = criarAEscolhaPaga({ motivo: 'plan_limit', pedirDe: usarAChaveDe, avisar });
+    const asImagens = criarAEscolhaPaga({ motivo: 'photo_quota', pedirDe: gerarImagensDe, avisar });
     const abrindo = new Set();
     const naoAbriu = new Map();
     const abrindoOPerfil = new Set();
@@ -28,10 +53,12 @@
     }
 
     function de(jobId) {
+      const chave = aChave.de(jobId);
       return Object.freeze({
-        escolheuAChave: escolheram.has(jobId),
-        naoDeuAChave: naoDeu.has(jobId),
-        pedindoAChave: pedindoAChave.has(jobId),
+        escolheuAChave: chave.escolheu,
+        naoDeuAChave: chave.naoDeu,
+        pedindoAChave: chave.pedindo,
+        asImagens: Object.freeze(asImagens.de(jobId)),
         abrindoOAnki: abrindo.has(jobId),
         naoAbriu: naoAbriu.get(jobId) || null,
         abrindoOPerfil: abrindoOPerfil.has(jobId),
@@ -40,30 +67,20 @@
     }
 
     function aoLer(envio, estado) {
-      if (!noLimiteDoPlano(envio, estado)) escolheram.delete(envio.jobId);
+      aChave.aoLer(envio, estado);
+      asImagens.aoLer(envio, estado);
     }
 
+    const conjuntos = [...aChave.conjuntos, ...asImagens.conjuntos, abrindo, abrindoOPerfil, falhasDoPerfil];
+
     function soltar(jobId) {
-      for (const conjunto of [escolheram, naoDeu, pedindoAChave, abrindo, abrindoOPerfil, falhasDoPerfil]) conjunto.delete(jobId);
+      for (const conjunto of conjuntos) conjunto.delete(jobId);
       naoAbriu.delete(jobId);
     }
 
     function soltarTodas() {
-      for (const conjunto of [escolheram, naoDeu, pedindoAChave, abrindo, abrindoOPerfil, falhasDoPerfil]) conjunto.clear();
+      for (const conjunto of conjuntos) conjunto.clear();
       naoAbriu.clear();
-    }
-
-    async function usarAChave(envio) {
-      const { jobId } = envio;
-      if (pedindoAChave.has(jobId)) return undefined;
-      pedindoAChave.add(jobId);
-      naoDeu.delete(jobId);
-      const desfecho = await usarAChaveDe(envio);
-      if (desfecho.ok) escolheram.add(jobId);
-      else if (!desfecho.semChave) naoDeu.add(jobId);
-      pedindoAChave.delete(jobId);
-      avisar();
-      return desfecho;
     }
 
     async function abrirOAnki(envio) {
@@ -100,7 +117,7 @@
       abrindoOPerfil.delete(jobId);
     }
 
-    return Object.freeze({ de, aoLer, soltar, soltarTodas, usarAChave, abrirOAnki, abrirOPerfil });
+    return Object.freeze({ de, aoLer, soltar, soltarTodas, usarAChave: aChave.escolher, gerarImagens: asImagens.escolher, abrirOAnki, abrirOPerfil });
   }
 
   raiz.EsperaDaRemessa = Object.freeze({ criar });

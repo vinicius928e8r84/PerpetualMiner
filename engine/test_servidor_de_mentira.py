@@ -24,7 +24,7 @@ class ServidorDeMentira:
                 pedido = {"metodo": self.command, "caminho": self.path, "cabecalhos": dict(self.headers), "corpo": corpo}
                 dono.pedidos.append(pedido)
                 resposta = dono.rotas.get(urlsplit(self.path).path, (404, {"error": {"message": "sem rota"}}))
-                status, conteudo = resposta(pedido) if callable(resposta) else resposta
+                status, conteudo, *extras = resposta(pedido) if callable(resposta) else resposta
                 tipo = "application/json"
                 if isinstance(conteudo, tuple):
                     tipo, conteudo = conteudo
@@ -32,6 +32,8 @@ class ServidorDeMentira:
                 self.send_response(status)
                 self.send_header("Content-Type", tipo)
                 self.send_header("Content-Length", str(len(dados)))
+                for nome, valor in (extras[0] if extras else {}).items():
+                    self.send_header(nome, valor)
                 self.end_headers()
                 self.wfile.write(dados)
 

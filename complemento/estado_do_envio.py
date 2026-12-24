@@ -93,6 +93,7 @@ def devolver_a_fila(estado):
 
 
 def repetir(estado):
+    estado.pop("payingImages", None)
     estado.update(status=QUEUED, stage=QUEUED, lastError=None, progress={})
 
 

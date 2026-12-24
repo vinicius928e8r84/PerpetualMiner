@@ -1,8 +1,16 @@
 'use strict';
 
 (function (raiz) {
-  const { saude, comecarOPareamento, concluirOPareamento, conferirOPareamento, baralhos, estatisticas, vocabulario, previaDoCartao, tiposDeNota, previaDaNota, abrirNoAnki, estadoDoItemDeLogin, abrirComOComputador, perfisDoAnki, escolherOPerfil, abrirOPerfilMarcado, chaveDaOpenAI, estadoDaIA, apagarChaveDaOpenAI, sincronizarChaveDaOpenAI, vincularLegadoDaOpenAI, estadoDoChatGPT, entrarComOChatGPT, sairDoChatGPT, estadoDoModelo, escolherOModelo, trocarAFrente, criarEnvio, ouvirAVoz, falarAFrase, termosDaLinha, listarEnvios, verEnvio, tentarEnvioDeNovo, usarAChaveNoEnvio, pacoteDeDiagnostico, apagarFrasesDosEnvios, custosDosEnvios, tetoDoMes, definirOTeto, atualizarAConexao, reiniciarOAnki, LEITURAS_DOS_NUMEROS } = raiz.PedidoAoAnki;
+  const { saude, comecarOPareamento, concluirOPareamento, conferirOPareamento, baralhos, estatisticas, vocabulario, previaDoCartao, tiposDeNota, previaDaNota, abrirNoAnki, estadoDoItemDeLogin, abrirComOComputador, perfisDoAnki, escolherOPerfil, abrirOPerfilMarcado, chaveDaOpenAI, estadoDaIA, apagarChaveDaOpenAI, sincronizarChaveDaOpenAI, vincularLegadoDaOpenAI, estadoDoChatGPT, entrarComOChatGPT, sairDoChatGPT, estadoDoModelo, escolherOModelo, trocarAFrente, criarEnvio, ouvirAVoz, falarAFrase, termosDaLinha, listarEnvios, verEnvio, tentarEnvioDeNovo, usarAChaveNoEnvio, gerarImagensNoEnvio, pacoteDeDiagnostico, apagarFrasesDosEnvios, custosDosEnvios, tetoDoMes, definirOTeto, atualizarAConexao, reiniciarOAnki, LEITURAS_DOS_NUMEROS } = raiz.PedidoAoAnki;
   const TIPO_PROPRIO_DE_EXEMPLO = Object.freeze({ nome: 'Meu Inglês', mapa: Object.freeze({ frase: 'Pergunta', audio_da_frase: 'Som', resposta: 'Resposta' }) });
+
+  const variantesDeUmEnvio = jobId => [
+    { nome: 'Envio: ver', pedido: verEnvio(jobId) },
+    { nome: 'Envio: tentar de novo', pedido: tentarEnvioDeNovo(jobId) },
+    { nome: 'Envio: usar a minha chave', pedido: usarAChaveNoEnvio(jobId) },
+    { nome: 'Envio: gerar as imagens pagas', pedido: gerarImagensNoEnvio(jobId) },
+    { nome: 'Envio: pacote de diagnóstico', pedido: pacoteDeDiagnostico(jobId) },
+  ];
 
   function variantes(baralhosPedidos, chaveDeExemplo, envioDeExemplo) {
     return [
@@ -60,10 +68,7 @@
       { nome: 'Termos da linha: uma gíria de duas palavras', pedido: termosDaLinha('en', 'She threw shade at him') },
       { nome: 'Termos da linha: uma expressão incomum', pedido: termosDaLinha('en', 'He had a bee in his bonnet') },
       { nome: 'Envio: listar', pedido: listarEnvios() },
-      { nome: 'Envio: ver', pedido: verEnvio(envioDeExemplo.jobId) },
-      { nome: 'Envio: tentar de novo', pedido: tentarEnvioDeNovo(envioDeExemplo.jobId) },
-      { nome: 'Envio: usar a minha chave', pedido: usarAChaveNoEnvio(envioDeExemplo.jobId) },
-      { nome: 'Envio: pacote de diagnóstico', pedido: pacoteDeDiagnostico(envioDeExemplo.jobId) },
+      ...variantesDeUmEnvio(envioDeExemplo.jobId),
       { nome: 'Envio: apagar as Frases', pedido: apagarFrasesDosEnvios() },
       { nome: 'Custos: um período', pedido: custosDosEnvios({ de: '2026-10-12', ate: '2026-10-12' }) },
       { nome: 'Custos: todo o período', pedido: custosDosEnvios() },
