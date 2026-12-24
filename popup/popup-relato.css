@@ -57,6 +57,11 @@
   margin: 0 6px;
 }
 
+.popup-sem-suporte {
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 10px;
+}
+
 .veio-scrim.relato-scrim {
   padding: 10px;
   align-items: start;
