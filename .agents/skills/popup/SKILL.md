@@ -27,6 +27,6 @@ with the alert icon and keeps the text; the **last 5**, read-only (POP-13), each
 `keywords` group) highlighted and the Contexto line “Fonte · Título · Detalhe · dia”; skeleton while loading (POP-01) and
 the POP-02 empty state: the pickaxe, “Nenhuma frase ainda” in bold and the text below with the recorded shortcut, one key
 per `kbd` (`Veio.montarTeclas`); with no shortcut, `POP-02.semAtalho` and Definir atalho. The footer shows the recorded
-Minerar legenda shortcut (POP-11, one key per `kbd`) with Mudar atalho, or “Sem atalho” and Definir atalho (GLB-02);
+Minerar shortcut (POP-11, “minera a legenda ou a seleção”, one key per `kbd`) with Mudar atalho, or “Sem atalho” and Definir atalho (GLB-02);
 both, and Definir atalho in the empty state, take the panel tab to `#configuracoes/atalhos`, and “Ver todas” to `#frases`.
 The popup does not delete, select or record anything.
