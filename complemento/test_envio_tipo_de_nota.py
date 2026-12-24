@@ -86,7 +86,7 @@ class OCartaoNovoSaiNoIniciante(unittest.TestCase):
 
     def test_a_imagem_do_cartao_vai_no_campo_proprio_e_a_foto_fica_na_midia_da_nota(self):
         _, notas = enviar(ColecaoEmMemoria(SO_O_DEFAULT), pedido(ID, FRASE))
-        nome = re.fullmatch(r'<img src="([^"]+)">', notas[0]["campos"]["Imagem"]).group(1)
+        nome = re.match(r'<img src="([^"]+)">', notas[0]["campos"]["Imagem"]).group(1)
         self.assertIn(nome, notas[0]["midia"])
 
 
@@ -134,7 +134,7 @@ class OIntermediarioEOAvancadoDoIngles(unittest.TestCase):
                 campos = enviar_no_nivel(nivel)[1]
                 self.assertRegex(campos["Áudio da frase"], r"^\[sound:pm[0-9a-f]+_phrase\.mp3\]$")
                 self.assertRegex(campos["Áudio da palavra"], r"^\[sound:pm[0-9a-f]+_word\.mp3\]$")
-                self.assertRegex(campos["Imagem"], r'^<img src="[^"]+">$')
+                self.assertRegex(campos["Imagem"], r'^<img src="[^"]+">')
 
     def test_envios_de_niveis_diferentes_convivem_no_mesmo_tipo_de_nota_do_idioma(self):
         colecao = ColecaoEmMemoria(SO_O_DEFAULT)

@@ -197,8 +197,8 @@ class RealFirst:
         self._record(Outcome("gerada", reason, True))
         return True
 
-    def _photo_to_keep(self) -> str:
-        return (self.best_real or self.real_candidates[0])["path"]
+    def _photo_to_keep(self) -> dict:
+        return self.best_real or self.real_candidates[0]
 
     def _keep_real(self, outcome: Outcome, scores: Optional[dict] = None) -> bool:
         self.pipeline.save_real(self._photo_to_keep(), self.card)

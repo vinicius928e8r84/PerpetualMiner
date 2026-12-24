@@ -5,6 +5,7 @@ from unittest import mock
 
 import estilos
 import nota_do_cartao
+from google_images import CreditoDaFoto
 
 INGLES = """## Anki Card
 
@@ -204,6 +205,19 @@ class OCartaoIniciante(unittest.TestCase):
             (campos["Áudio da frase"], campos["Áudio da palavra"], campos["Imagem"]),
             ("[sound:a_phrase.mp3]", "[sound:a_word.mp3]", '<img src="a.png">'),
         )
+
+    def test_o_credito_da_foto_vai_logo_abaixo_dela_no_campo_da_imagem_com_o_texto_de_fora_escapado(self):
+        credito = CreditoDaFoto('A "red" <b>', "Ana & <i>Bia</i>", "CC BY 2.0", 'https://flickr/1?a=1&b="2"', "https://creativecommons.org/licenses/by/2.0/")
+        campos = nota(INGLES, "en", imagem="a.png", credito=credito)["campos"]
+        self.assertEqual(
+            campos["Imagem"],
+            '<img src="a.png"><div style="font-size: 12px; color: #6b7280;">Foto: '
+            '<a href="https://flickr/1?a=1&amp;b=&quot;2&quot;" title="A &quot;red&quot; &lt;b&gt;">Ana &amp; &lt;i&gt;Bia&lt;/i&gt;</a> · '
+            '<a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a></div>')
+
+    def test_a_foto_sem_autor_diz_que_ele_nao_foi_informado_e_a_licenca_sem_endereco_vai_sem_link(self):
+        campos = nota(INGLES, "en", imagem="a.png", credito=CreditoDaFoto("", "", "CC0 1.0", "https://flickr/1", ""))["campos"]
+        self.assertIn('<a href="https://flickr/1">autor não informado</a> · CC0 1.0</div>', campos["Imagem"])
 
     def test_sem_audio_e_sem_imagem_esses_campos_nem_aparecem(self):
         campos = nota(INGLES, "en")["campos"]

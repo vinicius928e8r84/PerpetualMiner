@@ -74,6 +74,15 @@ class AFotoRealQueOJuizEscolhe(unittest.TestCase):
         autorizacao, modo, candidatas = juizes[0]
         self.assertEqual((autorizacao, modo, [c["imagem"] for c in candidatas]), ("Bearer " + CHAVE, "real_only", [png_de("foto-a"), png_de("foto-b")]))
 
+    def test_o_campo_imagem_guarda_o_autor_a_licenca_e_o_link_da_foto_que_o_juiz_escolheu(self):
+        with tempfile.TemporaryDirectory() as pasta, EnvioNoTeste(pasta) as conexao:
+            conexao.openverse.fotos = FOTOS
+            conexao.openai.juiz = juiz_que_prefere(1)
+            _, notas = enviar(conexao)
+        self.assertEqual(
+            re.findall(r'<a href="([^"]+)"[^>]*>([^<]+)</a>', notas[0]["campos"]["Imagem"]),
+            [("https://fotos.exemplo/foto-b", "ninguém"), ("https://creativecommons.org/licenses/by/2.0/", "CC BY 2.0")])
+
     def test_as_fotos_vao_ao_juiz_na_ordem_das_consultas_do_cartao_mesmo_que_as_buscas_cheguem_ao_openverse_em_outra_ordem(self):
         with tempfile.TemporaryDirectory() as pasta, EnvioNoTeste(pasta) as conexao:
             conexao.openverse.fotos = {"gave up": ["foto-a"], "gave up photo": ["foto-b"], "A gave up, no text": ["foto-c"]}
@@ -121,6 +130,7 @@ class AImagemGeradaPelaChave(unittest.TestCase):
             geradas, juizes = list(conexao.openai.imagens), [modo for _, modo, _ in conexao.openai.juizes]
         arquivo, = imagens(notas[0]["campos"])
         self.assertEqual((estado["status"], so_a_imagem(notas[0]["midia"])), ("completed", {arquivo: png_de("gerada")}))
+        self.assertEqual(notas[0]["campos"]["Imagem"], '<img src="%s">' % arquivo)
         self.assertEqual(juizes, ["real_only", "real_vs_generated"])
         autorizacao, corpo = geradas[0]
         self.assertEqual((autorizacao, corpo["model"], corpo["n"], corpo["size"]), ("Bearer " + CHAVE, "gpt-image-2.5-flare", 1, "1024x1024"))

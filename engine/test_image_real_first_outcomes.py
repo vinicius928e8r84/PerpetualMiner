@@ -26,8 +26,12 @@ GENERATED_COST = 0.04
 CARD_FIELDS = ("strategy", "result", "final_source", "generated_attempted", "actual_cost_usd", "cost_saved_vs_generated_usd")
 
 
+def _photo(**data):
+    return dict({"title": "", "creator": "", "license": "by", "license_version": "2.0", "license_url": "", "page": ""}, **data)
+
+
 def _photos(query, limit=8, **hosts):
-    return [{"url": f"mock://{query}/{i}", "query": query} for i in range(2)]
+    return [_photo(url=f"mock://{query}/{i}", query=query, creator=f"author {i}") for i in range(2)]
 
 
 def _judge(real_score, compare=None, real_error=None):
@@ -99,6 +103,7 @@ class RealFirstOutcomes(unittest.TestCase):
             with _borders(scenario):
                 pipeline = image_pipeline.build(scenario.config(log_dir), output_dir, "1", "test", str(log_dir))
                 returned = pipeline.real_first("bone", scenario.prompt, dest, generation_policy=scenario.policy)
+            self.credits = pipeline.photo_credits
             saved = dest.read_bytes() if dest.exists() else None
             lines = (log_dir / "costs.jsonl").read_text(encoding="utf-8").splitlines()
             records = [json.loads(line) for line in lines if json.loads(line)["type"] == "image_pipeline"]
@@ -120,6 +125,12 @@ class RealFirstOutcomes(unittest.TestCase):
             self.outcome(Scenario(judge=_judge(60))),
             (True, {"bone": "real"}, b"mock://dinosaur bone/1", "aggressive_real_first", "real_accepted_before_generation", "real", False, 0.0, GENERATED_COST),
         )
+
+    def test_the_credit_kept_is_the_one_of_the_photo_on_the_card_and_a_generated_image_has_none(self):
+        self.outcome(Scenario(judge=_judge(90)))
+        with_photo = self.credits
+        self.outcome(Scenario(judge=_judge(30, _compare(1, 50, 80))))
+        self.assertEqual((with_photo["bone"].autor, with_photo["bone"].pagina, self.credits), ("author 1", "mock://dinosaur bone/1", {}))
 
     def test_with_the_judge_off_the_first_downloaded_photo_is_kept(self):
         self.assertEqual(
@@ -202,7 +213,7 @@ class RealFirstOutcomes(unittest.TestCase):
 
     def test_the_search_stops_at_the_total_candidate_limit_and_skips_repeated_photos(self):
         def search(query, limit=8):
-            return [{"url": "mock://same"}, {"thumbnail": f"mock://{query}"}, {"url": ""}]
+            return [_photo(url="mock://same"), _photo(url="", thumbnail=f"mock://{query}"), _photo(url="")]
 
         _, _, _, (record,) = self.choose(Scenario(search=search, judge=_judge(95), judge_cfg={"real_total_candidate_limit": 4}))
         self.assertEqual(

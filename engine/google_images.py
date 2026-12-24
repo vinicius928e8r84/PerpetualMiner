@@ -6,7 +6,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
-from typing import Any
+from typing import Any, NamedTuple
 
 if __package__:
     from . import openai_http
@@ -25,11 +25,20 @@ TEMPO_DO_PEDIDO = 20
 LIMITE_DA_FOTO = 25 * 1024 * 1024
 PHOTO_READS_AT_ONCE = 8
 _PHOTO_READS = threading.BoundedSemaphore(PHOTO_READS_AT_ONCE)
-DADO_QUE_FALTA = {"title": "", "creator": "", "width": 0, "height": 0, "license": ""}
+DADO_QUE_FALTA = {"title": "", "creator": "", "width": 0, "height": 0, "license_version": "", "license_url": "", "foreign_landing_url": ""}
+LICENCAS_COMERCIAIS = ("cc0", "by", "by-sa")
+
+
+class CreditoDaFoto(NamedTuple):
+    titulo: str
+    autor: str
+    licenca: str
+    pagina: str
+    pagina_da_licenca: str
 
 
 def _ler(url: str, limite: int) -> bytes | None:
-    if urllib.parse.urlsplit(url).scheme not in ("http", "https"):
+    if not _e_da_web(url):
         return None
     pedido = urllib.request.Request(url, headers=_HEADERS)
     try:
@@ -45,7 +54,7 @@ def _ler(url: str, limite: int) -> bytes | None:
 
 def search_candidates(query: str, limit: int = 8, openverse_base: str = OPENVERSE_BASE) -> list[dict[str, Any]]:
     try:
-        busca = urllib.parse.urlencode({"q": query, "page_size": limit, "license_type": "all", "mature": "false"})
+        busca = urllib.parse.urlencode({"q": query, "page_size": limit, "license": ",".join(LICENCAS_COMERCIAIS), "mature": "false"})
         corpo = _ler(openverse_base + "/v1/images/?" + busca, 5 * 1024 * 1024)
         if corpo is None:
             return []
@@ -57,7 +66,8 @@ def search_candidates(query: str, limit: int = 8, openverse_base: str = OPENVERS
 
 def _candidata(item: dict[str, Any], query: str) -> dict[str, Any] | None:
     url = item.get("url") or item.get("thumbnail")
-    if not url:
+    licenca = str(item.get("license") or "").lower()
+    if not url or licenca not in LICENCAS_COMERCIAIS:
         return None
     return {
         "url": url,
@@ -68,12 +78,34 @@ def _candidata(item: dict[str, Any], query: str) -> dict[str, Any] | None:
         "query": query,
         "width": _dado(item, "width"),
         "height": _dado(item, "height"),
-        "license": _dado(item, "license"),
+        "license": licenca,
+        "license_version": _dado(item, "license_version"),
+        "license_url": _dado(item, "license_url"),
+        "page": _dado(item, "foreign_landing_url"),
     }
 
 
 def _dado(item: dict[str, Any], campo: str) -> Any:
     return item.get(campo) or DADO_QUE_FALTA[campo]
+
+
+def _e_da_web(endereco: str) -> bool:
+    return urllib.parse.urlsplit(endereco).scheme in ("http", "https")
+
+
+def _nome_da_licenca(foto: dict[str, Any]) -> str:
+    nome = "CC0" if foto["license"] == "cc0" else "CC " + foto["license"].upper()
+    return (nome + " " + foto["license_version"]).strip()
+
+
+def credito_da_foto(foto: dict[str, Any]) -> CreditoDaFoto:
+    return CreditoDaFoto(
+        titulo=foto["title"],
+        autor=foto["creator"],
+        licenca=_nome_da_licenca(foto),
+        pagina=foto["page"] if _e_da_web(foto["page"]) else foto["url"],
+        pagina_da_licenca=foto["license_url"] if _e_da_web(foto["license_url"]) else "",
+    )
 
 
 def download_candidate(candidate: dict[str, Any], dest: Path) -> bool:

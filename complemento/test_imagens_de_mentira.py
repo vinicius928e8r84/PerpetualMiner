@@ -44,7 +44,8 @@ class OpenverseDeMentira:
                     dono.buscas.append(consulta)
                     time.sleep(dono.atrasos.get(consulta, 0))
                     achados = [{"url": "%s/foto/%s" % (dono.base, rotulo), "thumbnail": "%s/foto/%s" % (dono.base, rotulo), "title": rotulo,
-                               "creator": "ninguém", "width": 4, "height": 4, "license": "by"} for rotulo in dono.fotos.get(consulta, [])]
+                               "creator": "ninguém", "width": 4, "height": 4, "license": "by", "license_version": "2.0",
+                                "license_url": "https://creativecommons.org/licenses/by/2.0/", "foreign_landing_url": "https://fotos.exemplo/" + rotulo} for rotulo in dono.fotos.get(consulta, [])]
                     return self._responder(200, "application/json", json.dumps({"results": achados}).encode("utf-8"))
                 if partes.path.startswith("/foto/"):
                     rotulo = unquote(partes.path[len("/foto/"):])
