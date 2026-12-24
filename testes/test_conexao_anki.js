@@ -8,12 +8,14 @@ const vm = require('vm');
 const lerDaLib = arquivo => fs.readFileSync(path.join(__dirname, '..', 'lib', arquivo), 'utf8');
 const comoValor = valor => JSON.parse(JSON.stringify(valor));
 
-function carregarAConexao(responder) {
+function carregarAConexao(responder, pareamento = null) {
   const pedidos = [];
+  const mensagens = [];
   const aoMudarOStorage = [];
   const contexto = vm.createContext({
     AbortSignal,
     chrome: {
+      runtime: { sendMessage: async mensagem => { mensagens.push(comoValor(mensagem)); } },
       storage: {
         local: { get: async padroes => ({ ...padroes }), set: async () => {} },
         onChanged: { addListener: ouvinte => aoMudarOStorage.push(ouvinte) },
@@ -30,11 +32,12 @@ function carregarAConexao(responder) {
       return responder();
     },
   };
+  if (pareamento) raiz.PareamentoComOAnki = { aoMudar() {}, provar: async () => ({ estado: pareamento }) };
   vm.runInContext(lerDaLib('conexao-anki.js'), contexto);
   const avisar = (mudancas, area = 'local') => {
     for (const ouvinte of aoMudarOStorage) ouvinte(mudancas, area);
   };
-  return { ConexaoAnki: raiz.ConexaoAnki, MOTIVO: raiz.ConversaComOAnki.MOTIVO, pedidos, avisar };
+  return { ConexaoAnki: raiz.ConexaoAnki, MOTIVO: raiz.ConversaComOAnki.MOTIVO, pedidos, mensagens, avisar };
 }
 
 const { MOTIVO } = carregarAConexao(() => ({ ok: true, dados: {} }));
@@ -101,9 +104,26 @@ async function oJaConectouSegueOStorage() {
   }
 }
 
+const LER_O_QUE_FALTA = [{ type: 'VOCABULARIO_LER_O_QUE_FALTA' }];
+const PEDIDOS_DO_VOCABULARIO = [
+  ['ligada e pareada', { ok: true, dados: {} }, 'pareada', LER_O_QUE_FALTA],
+  ['ligada e ainda a parear', { ok: true, dados: {} }, 'a_parear', []],
+  ['desligada', { ok: false, motivo: MOTIVO.SEM_RESPOSTA }, 'pareada', []],
+];
+
+async function soAConexaoLigadaPedeOVocabularioQueFalta() {
+  for (const [nome, resposta, pareamento, esperadas] of PEDIDOS_DO_VOCABULARIO) {
+    const { ConexaoAnki, mensagens } = carregarAConexao(() => resposta, pareamento);
+    await ConexaoAnki.conferir();
+    await new Promise(resolver => setImmediate(resolver));
+    assert.deepStrictEqual(mensagens, esperadas, `o pedido do Vocabulário: ${nome}`);
+  }
+}
+
 async function main() {
   await aSaudeSaiDaRespostaDoHealth();
   await oJaConectouSegueOStorage();
+  await soAConexaoLigadaPedeOVocabularioQueFalta();
   console.log('conexao-anki tests passed');
 }
 

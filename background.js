@@ -129,6 +129,13 @@ function atenderCandidataDaMineracaoAutomatica(request, remetente, responder) {
   return true;
 }
 
+function lerOVocabularioQueFalta(request, remetente, responder) {
+  diaDaMineracao.ler()
+    .then(state => VocabularioDaMineracao.lerOQueFalta(MineracaoDoDia.idiomasLigados(state)))
+    .then(() => responder({ ok: true }), () => responder({ ok: false }));
+  return true;
+}
+
 const relatoGravado = PerpetualMiner.RelatoGravado.criar({ get: chromeGet, set: chromeSet });
 const relatoEnvio = PerpetualMiner.RelatoEnvio.criar();
 
@@ -177,6 +184,7 @@ const ATENDENTES_DE_MENSAGEM = Object.freeze({
   MINERACAO_AUTOMATICA_GET_STATE: { atender: responderEstadoDaMineracaoAutomatica },
   MINERACAO_AUTOMATICA_SET_SETTINGS: { atender: guardarAjustesDaMineracaoAutomatica },
   MINERACAO_AUTOMATICA_CANDIDATE: { atender: atenderCandidataDaMineracaoAutomatica },
+  [VocabularioDaMineracao.MENSAGEM_LER_O_QUE_FALTA]: { atender: lerOVocabularioQueFalta },
   RELATAR_DO_VIDEO: { atender: relatarDoVideo },
   [PerpetualMiner.RelatoCaptura.MENSAGEM]: { soDeUmaAba: true, atender: PerpetualMiner.RelatoCaptura.criarOAtendente({ gaveta: gavetaDaCaptura }) },
 });
