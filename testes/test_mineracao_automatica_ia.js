@@ -113,6 +113,7 @@ async function oNivelEscolheOTipoDoTermoENaProximaLinhaOQueMudouJaValeu() {
   const decisao = MineracaoAutomatica.criar(p);
   const recusada = await decisao.candidata({ ...pedido, texto });
   assert.deepStrictEqual([recusada.action, recusada.reason, recusada.evaluation.iaPerguntada], ['skip', 'fora_do_nivel', true]);
+  assert.strictEqual(eventos(p.chamadas).at(-1).nivel, 'intermediario');
   assert.ok(!p.chamadas.some(([nome]) => nome === 'salvarSeNova' || nome === 'contarMais'));
   nivel = 'avancado';
   const aceita = await decisao.candidata({ ...pedido, texto: `${texto}.` });

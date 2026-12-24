@@ -110,6 +110,13 @@
     "marca": "novo",
     "nota": "Uma linha sob os azulejos do popup, só com o Anki fechado (a Conexão desligada, ou ligada com o Anki confirmado fechado) e com leitura guardada: a mais antiga entre os idiomas ligados. O dia vem de PAI-11 e a hora é a da leitura. Com o botão BRG-38. Sem leitura, o azulejo diz BRG-37."
   },
+  "POP-18": {
+    "estado": "Última legenda recusada pelo nível Iniciante",
+    "categoria": "status",
+    "hoje": "(não existe)",
+    "marca": "novo",
+    "nota": "Uma linha sob os azulejos do popup, só com o idioma da legenda ligado e no nível Iniciante, nenhuma frase automática hoje e a última legenda recusada porque a palavra nova não é comum. Nos outros níveis não aparece: lá a recusa é de gíria, expressão ou phrasal verb, não de palavra rara."
+  },
   "MIN-01": {
     "estado": "Alt+S / botão: minerou e copiou",
     "categoria": "sucesso",
