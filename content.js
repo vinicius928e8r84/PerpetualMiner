@@ -47,6 +47,9 @@ setInterval(lerSemMinerar, ProcuraDaLegenda.LEITURA_A_CADA_MS);
 const ehOAtalhoDeMinerar = evento => Atalhos.correspondeAoAtalho(_atalhos.legenda, evento);
 const mineraASelecao = evento => ehOAtalhoDeMinerar(evento) || Atalhos.correspondeAoAtalho(_atalhos.selecao, evento);
 
+const legendaTocando = () => estaTocando(obterVideoAtivo()) && temTextoParaMinerar(lerLegenda());
+const legendaVemPrimeiro = evento => ehOAtalhoDeMinerar(evento) && legendaTocando();
+
 const textoSelecionado = () => window.getSelection()?.toString().trim();
 
 const focoNumCampo = () => Atalhos.digitandoNumCampo({ target: document.activeElement });
@@ -58,7 +61,7 @@ function textoParaOBotaoDoMouse(evento) {
 
 document.addEventListener('mousedown', (e) => {
   if (!mineraASelecao(e)) return;
-  const texto = textoParaOBotaoDoMouse(e);
+  const texto = legendaVemPrimeiro(e) ? '' : textoParaOBotaoDoMouse(e);
   if (texto) {
     _tomarOBotao(e);
     _ativarCaptura(texto, e);
@@ -77,7 +80,7 @@ function _tomarOBotao(e) {
 
 document.addEventListener('keydown', (e) => {
   if (!mineraASelecao(e) || Atalhos.digitandoNumCampo(e)) return;
-  const texto = textoSelecionado();
+  const texto = legendaVemPrimeiro(e) ? '' : textoSelecionado();
   if (texto) {
     e.preventDefault();
     _ativarCaptura(texto, e);

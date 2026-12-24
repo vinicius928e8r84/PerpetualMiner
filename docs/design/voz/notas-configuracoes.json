@@ -218,7 +218,7 @@
     "categoria": "status",
     "hoje": "(não existe)",
     "marca": "novo",
-    "nota": "Sob o nome de cada linha (CFG-11) do card Atalhos. Minerar é um atalho só (#1187): `minerarAntigo` aparece embaixo para quem tinha gravado um atalho separado de seleção, que segue minerando só a seleção."
+    "nota": "Sob o nome de cada linha (CFG-11) do card Atalhos. Minerar é um atalho só (#1187). Com vídeo tocando e legenda na tela, ganha a legenda; pausado, sem legenda ou sem vídeo, a seleção. `minerarAntigo` aparece embaixo para quem tinha gravado um atalho separado de seleção, que segue minerando só a seleção."
   },
   "CFG-35": {
     "estado": "IA dos cartões: o card",

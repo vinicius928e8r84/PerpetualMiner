@@ -107,9 +107,9 @@ both screens is `fixme` in `perfil-fixo-visual.spec.js` until the owner approves
 ### Shortcuts (`painel-atalhos.js`, `lib/atalhos.js`)
 
 Two rows in the Configurações › Atalhos card: **Minerar** (`pm_atalho_legenda`, default Alt+S) and **Reportar**
-(`pm_atalho_reportar`, Alt+R). Minerar mines the selection when there is one, else the caption. An old selection
-shortcut (`pm_atalho`, #1187) still mines only the selection: the row says so (CFG-34 `minerarAntigo`), and recording its
-key in Minerar joins the two (`pm_atalho` becomes `null`). A shortcut is a
+(`pm_atalho_reportar`, Alt+R). Minerar: with both, the caption while the video plays, else the selection. An old selection
+shortcut (`pm_atalho`, #1187) still mines only the selection: the row says so (`minerarAntigo`), and recording its
+key in Minerar joins them (`pm_atalho` is `null`). A shortcut is a
 key with at least one of Ctrl/Alt/Shift (a bare key would take that letter from every text field) or an extra mouse
 button (middle, back, forward, others as “Botão N do mouse”), also with modifiers. Meta is never recorded nor
 matched. While recording (CFG-13) the row's key becomes a pulsing gold pill and its button Cancelar; the other

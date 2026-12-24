@@ -1,6 +1,6 @@
 # Atalhos
 
-Configurações › Atalhos is where a person records the key combination (or an extra mouse button) for **Minerar** (default Alt+S: the selected text when there is one, the video's caption otherwise) and **Reportar** (default Alt+R, opens the report box of the current screen). They apply to every page open in Chrome without reloading it; the popup footer follows them.
+Configurações › Atalhos is where a person records the key combination (or an extra mouse button) for **Minerar** (default Alt+S: the caption while a video plays with one on screen; otherwise the selected text, or the caption when nothing is selected) and **Reportar** (default Alt+R, opens the report box of the current screen). They apply to every page open in Chrome without reloading it; the popup footer follows them.
 
 ## Sub-features
 
@@ -11,7 +11,7 @@ Configurações › Atalhos is where a person records the key combination (or an
 - `atalhos-reportar` the Reportar row (`pm_atalho_reportar`) applies at once in the Painel and in an open player; `Alt+R` is written nowhere else (not in the Boas-vindas, the popup, the overlay or Minerar de uma foto), and the Boas-vindas shortcut step records only Minerar.
 - `atalhos-reportar-tomado` when Minerar or the old selection shortcut already holds the Reportar key (recorded before Reportar existed), the mining shortcut keeps it: the key mines and no box opens, in the video or in the Painel; the Reportar row says `Esse atalho também é do Minerar, que fica com ele. Grave outro.` (CFG-47, danger colour) until another key is recorded for it.
 - `atalhos-effect` a new combination mines in an already open player without reloading; the old default stops mining; with no Minerar shortcut, Alt+S does not mine.
-- `atalhos-unico` Minerar mines the selection on any page and the caption when nothing is selected (a selection hidden under the full screen player does not count). A selection shortcut recorded before #1187 (`pm_atalho`) still mines only the selection: the Minerar row says `Seu atalho antigo de seleção, Alt+E, continua valendo.` until the same key is recorded in Minerar, which joins the two.
+- `atalhos-unico` with the video playing and a caption on screen, Minerar mines the caption even with text selected; with the video paused, no caption or no video, it mines the selection; with nothing selected, the caption. A selection shortcut recorded before #1187 (`pm_atalho`) still mines only the selection: the Minerar row says `Seu atalho antigo de seleção, Alt+E, continua valendo.` until the same key is recorded in Minerar, which joins the two.
 
 ## How to get to it (user POV)
 
@@ -23,7 +23,7 @@ Configurações › Atalhos is where a person records the key combination (or an
 Preconditions: `doctor.sh` green. Recording is driven by real key presses (`page.keyboard.press`); the stored result is read with `extensao.lerStorage`.
 
 - **Card and recording.** `drive.sh atalhos configuracoes-atalhos.spec`. `-g "aberto, o card mostra"`: `Alt+S` and `Alt+R`, no Restaurar. `-g "gravar Ctrl\+Shift\+K"`: after recording, the row says `Ctrl+Shift+K`, `pm_atalho_legenda` matches `{ type: 'keyboard', code: 'KeyK', ctrlKey: true, shiftKey: true, altKey: false }`, and in an open player Alt+S mines nothing while Ctrl+Shift+K saves the caption.
-- **One shortcut for both.** `drive.sh atalhos atalho-unico.spec`: selection and caption with Alt+S, full screen, a recorded key and mouse button, the old selection shortcut and joining it.
+- **One shortcut for both.** `drive.sh atalhos atalho-unico.spec`: selection and caption with Alt+S (video playing, paused, without a caption, no video), full screen, a recorded key and mouse button, the old selection shortcut and joining it.
 - **Refused and restore.** `-g "um atalho repetido é recusado"` (stored shortcuts stay `{}` until `Alt+D`), `-g "Restaurar atalhos padrão só aparece"` (`pm_atalho` null, `pm_atalho_legenda` Alt+S, zero `confirm()` calls).
 - **Reportar.** `drive.sh atalhos relato-atalho.spec` (`-g "Configurações > Atalhos"`: the row, recording `Ctrl+Shift+B`, the conflict both ways, restore; `-g "fica com a tecla"`: a mining shortcut already on Alt+R; `-g "só aparece escrito"`: the text search across the screens).
 - **Edges.** `-g "Esc sem modificador"`, `-g "uma tecla sem Ctrl"`, `-g "sair do card cancela"`, `-g "clique esquerdo e direito"`, `-g "botão voltar"`, `-g "pelo teclado"`, `-g "o leitor de tela ouve"`, and the reduced-motion pairs (`-g "movimento reduzido"`).
