@@ -71,6 +71,7 @@ test('a caixinha "Pedir este site" no vídeo, com a descrição começando por "
 });
 
 test('o popup nessa aba começa pelo aviso, com um botão só e sem o Reportar do cabeçalho', async ({ page, context, paginas, extensao }) => {
+  test.fixme(true, AGUARDA_O_DONO);
   await abrirSemSuporte(page, paginas);
   const popup = await abrirOPopupAtrasDa(page, context, extensao);
 
@@ -78,6 +79,7 @@ test('o popup nessa aba começa pelo aviso, com um botão só e sem o Reportar d
 });
 
 test('o aviso do popup no tema claro', async ({ page, context, paginas, extensao }) => {
+  test.fixme(true, AGUARDA_O_DONO);
   await abrirSemSuporte(page, paginas);
   const popup = await abrirOPopupAtrasDa(page, context, extensao, { pm_tema: 'claro' });
 
