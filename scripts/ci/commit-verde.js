@@ -8,6 +8,7 @@ const path = require('path');
 const PREFIXO = 'verde/';
 const SO_DE_PR = ['Registro da PR'];
 const FALHAS = ['failure', 'timed_out', 'cancelled', 'action_required', 'startup_failure', 'stale'];
+const NAO_PROVAM = ['skipped', 'neutral'];
 const RAIZ = path.resolve(__dirname, '..', '..');
 
 function nomeDaTag(sha, quando) {
@@ -19,10 +20,12 @@ function esperados(raiz = RAIZ) {
   return lista.filter(nome => !SO_DE_PR.includes(nome));
 }
 
-const foiPulado = run => run.conclusion === 'skipped';
+const naoProva = run => NAO_PROVAM.includes(run.conclusion);
+const inicio = run => (run.started_at ? Date.parse(run.started_at) : Infinity);
 
 function valeNoLugarDe(run, outro) {
-  if (foiPulado(run) !== foiPulado(outro)) return foiPulado(outro);
+  if (naoProva(run) !== naoProva(outro)) return naoProva(outro);
+  if (inicio(run) !== inicio(outro)) return inicio(run) > inicio(outro);
   return run.id > outro.id;
 }
 
@@ -37,13 +40,13 @@ function maisRecentes(checkRuns) {
 }
 
 function avaliar(checkRuns, { esperados: nomes, ignorar = [] }) {
-  const runs = maisRecentes(checkRuns.filter(run => !ignorar.includes(run.name)));
-  const falhou = runs.filter(run => run.status === 'completed' && FALHAS.includes(run.conclusion)).map(run => run.name);
+  const runs = checkRuns.filter(run => !ignorar.includes(run.name));
+  const falhou = maisRecentes(runs).filter(run => run.status === 'completed' && FALHAS.includes(run.conclusion)).map(run => run.name);
   if (falhou.length) return { estado: 'vermelho', motivo: `check vermelho: ${falhou.join(', ')}` };
   const presentes = new Set(runs.map(run => run.name));
   const faltam = nomes.filter(nome => !presentes.has(nome));
   if (faltam.length) return { estado: 'pendente', motivo: `check que ainda não apareceu: ${faltam.join(', ')}` };
-  const abertos = runs.filter(run => run.status !== 'completed').map(run => run.name);
+  const abertos = [...new Set(runs.filter(run => run.status !== 'completed').map(run => run.name))];
   if (abertos.length) return { estado: 'pendente', motivo: `check ainda rodando: ${abertos.join(', ')}` };
   return { estado: 'verde', motivo: 'todos os checks passaram' };
 }
@@ -82,7 +85,7 @@ function modoDoAmbiente(env = process.env) {
 const gh = (...args) => executarGh(args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
 
 function checkRunsDoCommit(repo, sha) {
-  const saida = gh('api', '--paginate', `repos/${repo}/commits/${sha}/check-runs?per_page=100`, '--jq', '.check_runs[] | {id, app: .app.slug, name, status, conclusion}');
+  const saida = gh('api', '--paginate', `repos/${repo}/commits/${sha}/check-runs?per_page=100`, '--jq', '.check_runs[] | {id, app: .app.slug, name, status, conclusion, started_at}');
   return saida.split('\n').filter(Boolean).map(linha => JSON.parse(linha));
 }
 
