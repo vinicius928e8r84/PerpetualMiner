@@ -6,7 +6,7 @@ Mining saves a phrase (with its Fonte, Título and detected language) into the h
 
 - `mine-caption-shortcut` Alt+S on a page with a video and a caption saves the caption, draws the line under it and the chip (`Frase minerada e copiada`, `auto:` + the detected Palavra, `EN`).
 - `mine-caption-button` the floating `Minerar legenda` button over the player does the same by click.
-- `mine-selection-shortcut` the recorded selection shortcut (default none; specs record Alt+E) saves the selected text with Fonte Web.
+- `mine-selection-shortcut` the Minerar shortcut (Alt+S), or an old selection shortcut (`pm_atalho`; specs seed Alt+E), saves the selected text with Fonte Web. While a video plays with a caption on screen, the Minerar shortcut saves the caption instead; the old one still saves the selection.
 - `mine-selection-menu` the context-menu entry `Minerar com PerpetualMiner` saves the selection (simulated, see Gotchas).
 - `mine-popup-quick` the popup's quick field: type, Enter, the phrase lands first in the popup's last-5 list with Fonte Manual.
 - `mine-pdf-source` a selection mined from a PDF address saves Fonte PDF. Covered exactly: (a) the menu callback with `pageUrl` `https://exemplo.dev/livros/ferry.pdf` and tab title `ferry.pdf - Google Chrome` stores `contexto { fonte: 'pdf', titulo: 'ferry.pdf' }`; (b) HTML text served at `…/texto.pdf` and `…/texto.pdf?download=1#page=2`, mined by shortcut and by the menu callback, stores Fonte PDF with the page's title. **Not covered:** Chrome's native PDF viewer (its embedded viewer and real viewer title).
@@ -14,7 +14,7 @@ Mining saves a phrase (with its Fonte, Título and detected language) into the h
 ## How to get to it (user POV)
 
 - On a streaming/video page: press **Alt+S** (default), or click the floating **Minerar legenda** button.
-- On any page or PDF: select text and press the recorded selection shortcut (Configurações › Atalhos), or right-click › **Minerar com PerpetualMiner**.
+- On any page: select text and press the Minerar shortcut (Configurações › Atalhos), or right-click › **Minerar com PerpetualMiner**. In Chrome's PDF viewer only the right-click works: it does not hand keys to the extension.
 - Click the toolbar icon (popup) › type in the quick field › **Minerar** or Enter (Shift+Enter breaks the line).
 
 ## Driving it with the Playwright e2e harness

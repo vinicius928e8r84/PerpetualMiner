@@ -31,7 +31,7 @@ function carregarAConfiguracao(gravado = {}) {
   contexto.globalThis = contexto;
   vm.runInContext(lerDaLib('ajustes-de-envio.js'), contexto);
   Object.assign(contexto.PerpetualMiner, {
-    Atalhos: { ACOES: { SELECAO: 'selecao' }, acompanharAtalhos: ouvinte => ouvinte({ selecao: 'Alt+M' }) },
+    Atalhos: { ACOES: { LEGENDA: 'legenda' }, acompanharAtalhos: ouvinte => ouvinte({ legenda: 'Alt+M' }) },
     ConexaoAnki: {
       SITUACAO: SITUACAO_DA_CONEXAO,
       acompanhar: ouvinte => ouvinte(SITUACAO_DA_CONEXAO.CONECTANDO),
@@ -62,7 +62,7 @@ function carregarAConfiguracao(gravado = {}) {
 
 const ESTADO_SEM_NADA_GRAVADO = {
   totalDeFrases: 0,
-  atalhoDeSelecao: 'Alt+M',
+  atalhoDeMinerar: 'Alt+M',
   conta: null,
   conexaoLigada: null,
   conexaoPareada: false,

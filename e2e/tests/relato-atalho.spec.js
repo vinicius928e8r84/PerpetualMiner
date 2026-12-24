@@ -170,7 +170,7 @@ test.describe('Reportar em Configurações > Atalhos', () => {
     await expect(caixinha(player)).toBeVisible();
     await player.close();
 
-    await expect(cardDeAtalhos(page)).toContainText('Padrão: Minerar legenda em Alt+S, Minerar seleção sem atalho, Reportar em Alt+R.');
+    await expect(cardDeAtalhos(page)).toContainText('Padrão: Minerar em Alt+S, Reportar em Alt+R.');
     await restaurar(page).click();
     await expect(tecla(page, 'Reportar')).toHaveText('Alt+R');
     await expect(restaurar(page)).toHaveCount(0);
@@ -182,23 +182,23 @@ test.describe('Reportar em Configurações > Atalhos', () => {
 
     await gravar(page, 'Reportar').click();
     await page.keyboard.press('Alt+KeyS');
-    await expect(linha(page, 'Reportar').getByRole('alert')).toHaveText('Esse atalho já é do Minerar legenda. Grave outro.');
+    await expect(linha(page, 'Reportar').getByRole('alert')).toHaveText('Esse atalho já é do Minerar. Grave outro.');
     await page.keyboard.press('Escape');
 
-    await gravar(page, 'Minerar seleção').click();
+    await gravar(page, 'Minerar').click();
     await page.keyboard.press('Alt+KeyR');
-    await expect(linha(page, 'Minerar seleção').getByRole('alert')).toHaveText('Esse atalho já é do Reportar. Grave outro.');
+    await expect(linha(page, 'Minerar').getByRole('alert')).toHaveText('Esse atalho já é do Reportar. Grave outro.');
     await expect(caixinha(page)).toHaveCount(0);
     await page.keyboard.press('Escape');
 
-    const gravados = await extensao.lerStorage(['pm_atalho', 'pm_atalho_reportar']);
+    const gravados = await extensao.lerStorage(['pm_atalho', 'pm_atalho_legenda', 'pm_atalho_reportar']);
     expect(gravados).toEqual({});
-    await estadoFinal(extensao, { pm_atalho: null, pm_atalho_reportar: null });
+    await estadoFinal(extensao, { pm_atalho: null, pm_atalho_legenda: null, pm_atalho_reportar: null });
   });
 
-  test('a Boas-vindas grava só os atalhos de minerar: o Reportar não aparece no passo do atalho', async ({ page, extensao }) => {
+  test('a Boas-vindas grava só o atalho de minerar: o Reportar não aparece no passo do atalho', async ({ page, extensao }) => {
     await page.goto(extensao.url('painel.html#boas-vindas/atalho'));
-    await expect(page.locator('#boas-vindas').getByRole('group', { name: 'Minerar seleção' })).toBeVisible();
+    await expect(page.locator('#boas-vindas').getByRole('group', { name: 'Minerar' })).toBeVisible();
 
     await expect(page.locator('#boas-vindas').getByRole('group', { name: 'Reportar' })).toHaveCount(0);
     await estadoFinal(extensao, { pm_atalho_reportar: null });
@@ -208,7 +208,7 @@ test.describe('Reportar em Configurações > Atalhos', () => {
 test.describe('Um atalho de minerar já gravado em Alt+R fica com a tecla', () => {
   const ALT_R_GRAVADO = { ...ALT_R, button: null, label: 'Alt+R' };
 
-  test('com Minerar legenda em Alt+R, Alt+R no vídeo minera a legenda e não abre a caixinha', async ({ page, paginas, extensao, fakes }) => {
+  test('com Minerar em Alt+R, Alt+R no vídeo minera a legenda e não abre a caixinha', async ({ page, paginas, extensao, fakes }) => {
     await extensao.gravarStorage({ pm_atalho_legenda: ALT_R_GRAVADO });
     await page.goto(paginas.url('player.html'));
     await expect(page.getByRole('button', { name: /^Minerar legenda/ })).toBeVisible();
@@ -220,7 +220,7 @@ test.describe('Um atalho de minerar já gravado em Alt+R fica com a tecla', () =
     expect(relatosRecebidos(fakes)).toEqual([]);
   });
 
-  test('com Minerar seleção em Alt+R, Alt+R com um texto selecionado minera a seleção e não abre a caixinha', async ({ page, paginas, extensao }) => {
+  test('com o atalho antigo de seleção em Alt+R, Alt+R com um texto selecionado minera a seleção e não abre a caixinha', async ({ page, paginas, extensao }) => {
     await extensao.gravarStorage({ pm_atalho: ALT_R_GRAVADO });
     await page.goto(paginas.url('player.html'));
     await expect(page.getByRole('button', { name: /^Minerar legenda/ })).toBeVisible();
@@ -235,14 +235,14 @@ test.describe('Um atalho de minerar já gravado em Alt+R fica com a tecla', () =
     await expect(caixinha(page)).toHaveCount(0);
   });
 
-  test('Configurações > Atalhos avisa na linha Reportar que o Alt+R é do Minerar legenda, e o aviso some ao gravar outra tecla', async ({ page, extensao }) => {
+  test('Configurações > Atalhos avisa na linha Reportar que o Alt+R é do Minerar, e o aviso some ao gravar outra tecla', async ({ page, extensao }) => {
     await extensao.gravarStorage({ pm_atalho_legenda: ALT_R_GRAVADO });
     await page.goto(extensao.url('painel.html#configuracoes/atalhos'));
-    await expect(tecla(page, 'Minerar legenda')).toHaveText('Alt+R');
+    await expect(tecla(page, 'Minerar')).toHaveText('Alt+R');
     await expect(tecla(page, 'Reportar')).toHaveText('Alt+R');
 
-    await expect(linha(page, 'Reportar').getByRole('alert')).toHaveText('Esse atalho também é do Minerar legenda, que fica com ele. Grave outro.');
-    await expect(linha(page, 'Minerar legenda').getByRole('alert')).toBeHidden();
+    await expect(linha(page, 'Reportar').getByRole('alert')).toHaveText('Esse atalho também é do Minerar, que fica com ele. Grave outro.');
+    await expect(linha(page, 'Minerar').getByRole('alert')).toBeHidden();
     await apertarNoCorpo(page, 'Alt+KeyR');
     await page.waitForTimeout(300);
     await expect(caixinha(page)).toHaveCount(0);

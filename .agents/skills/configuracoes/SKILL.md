@@ -106,8 +106,10 @@ both screens is `fixme` in `perfil-fixo-visual.spec.js` until the owner approves
 
 ### Shortcuts (`painel-atalhos.js`, `lib/atalhos.js`)
 
-Three recorded shortcuts, one row each in the Configurações › Atalhos card: **Minerar legenda**
-(`pm_atalho_legenda`, default Alt+S), **Minerar seleção** (`pm_atalho`, none), **Reportar** (`pm_atalho_reportar`, Alt+R). A shortcut is a
+Two rows in the Configurações › Atalhos card: **Minerar** (`pm_atalho_legenda`, default Alt+S) and **Reportar**
+(`pm_atalho_reportar`, Alt+R). Minerar: with both, the caption while the video plays, else the selection. An old selection
+shortcut (`pm_atalho`, #1187) still mines only the selection: the row says so (`minerarAntigo`), and recording its
+key in Minerar joins them (`pm_atalho` is `null`). A shortcut is a
 key with at least one of Ctrl/Alt/Shift (a bare key would take that letter from every text field) or an extra mouse
 button (middle, back, forward, others as “Botão N do mouse”), also with modifiers. Meta is never recorded nor
 matched. While recording (CFG-13) the row's key becomes a pulsing gold pill and its button Cancelar; the other
@@ -120,14 +122,12 @@ toast. “Restaurar atalhos padrão” (CFG-21/22) shows only when something dif
 `lib/atalhos.js` is the one owner of the stored shape, the defaults, the PT-BR label (`rotuloDoAtalho`, rebuilt from
 the fields, so a label stored in English shows in PT-BR) and matching (`mesmoAtalho`, `correspondeAoAtalho`).
 `content.js`, the shell's closed-row summary and the Frases empty state (PAI-02) read it through
-`acompanharAtalhos`, so a new shortcut applies at once, without reloading. The manifest declares no `commands`: a
-recorded shortcut can be a mouse button, which `chrome.commands` cannot take, so it lives only in the content script.
-A mouse caption shortcut takes the button only when there is a caption to mine; elsewhere the button does what it
-always did. Back and forward navigate on the *release*, not on `mousedown`, so `lib/atalhos.js` also holds that
+`acompanharAtalhos`, so a new shortcut applies at once, without reloading. The manifest declares no `commands` (ADR 0004).
+A mouse shortcut takes the button only when there is something to mine. Back and forward navigate on the *release*, not on `mousedown`, so `lib/atalhos.js` also holds that
 release (`guardarSolturaDoBotao` after a shortcut fires, `guardarTodasAsSolturas` while recording) — otherwise the
 page would leave while mining or recording.
 
-Configurações › Atalhos is the only recorder: the popup only shows the Minerar legenda shortcut in its footer. The `kbd`
+Configurações › Atalhos is the only recorder: the popup only shows the Minerar shortcut in its footer. The `kbd`
 itself is the base component `Veio.montarTecla(rotulo, { seVazia })` (or `Veio.montarTeclas`, one key per `kbd`, as the
 popup draws it); the caller passes the “Sem atalho” copy (CFG-12 or GLB-02).
 

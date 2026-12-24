@@ -192,12 +192,9 @@
     });
   }
 
-  function mostrarResumoDosAtalhos({ legenda, selecao }) {
-    const atalho = (rotulo, gravado) => elemento('span', null, `${textoDaVoz(rotulo)} `,
-      Veio.montarTecla(Atalhos.rotuloDoAtalho(gravado), { seVazia: textoDaVoz('CFG-12.semAtalho') }));
-    porId('cfg-atalhos-resumo').replaceChildren(
-      atalho('CFG-28.legenda', legenda),
-      atalho('CFG-28.selecao', selecao));
+  function mostrarResumoDosAtalhos({ legenda }) {
+    porId('cfg-atalhos-resumo').replaceChildren(elemento('span', null, `${textoDaVoz('CFG-11.minerar')} `,
+      Veio.montarTecla(Atalhos.rotuloDoAtalho(legenda), { seVazia: textoDaVoz('CFG-12.semAtalho') })));
   }
 
   function mostrarTema(escolhido) {
