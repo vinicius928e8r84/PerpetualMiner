@@ -94,7 +94,7 @@ def _candidata(item: dict[str, Any], query: str) -> dict[str, Any] | None:
         return None
     return {
         "url": url,
-        "thumbnail": item.get("thumbnail") or url,
+        "thumbnail": item.get("thumbnail") or "",
         "title": _texto(item, "title"),
         "creator": _texto(item, "creator"),
         "source": "openverse",
@@ -144,8 +144,7 @@ def download_candidate(candidate: dict[str, Any], dest: Path) -> bool:
         if original and _gravou_a_foto(original, dest):
             return True
     except CotaEsgotada:
-        if miniatura == original:
-            return False
+        pass
     return bool(miniatura) and _gravou_a_foto(miniatura, dest)
 
 

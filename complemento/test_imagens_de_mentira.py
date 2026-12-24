@@ -27,6 +27,7 @@ class OpenverseDeMentira:
         self.buscas_aceitas = None
         self.volta_em = 3600
         self.so_a_miniatura_e_recusada = False
+        self.uma_busca_por_vez = threading.Lock()
         self.atrasos = {}
         self.buscas = []
         self.baixados = []
@@ -71,8 +72,10 @@ class OpenverseDeMentira:
         return 429, "application/json", b"{}", {"Retry-After": str(self.volta_em)}
 
     def _da_busca(self, consulta):
-        self.buscas.append(consulta)
-        if self.buscas_aceitas is not None and len(self.buscas) > self.buscas_aceitas:
+        with self.uma_busca_por_vez:
+            self.buscas.append(consulta)
+            quantas = len(self.buscas)
+        if self.buscas_aceitas is not None and quantas > self.buscas_aceitas:
             return self._recusa_por_limite()
         time.sleep(self.atrasos.get(consulta, 0))
         achados = [self._achado(rotulo) for rotulo in self.fotos.get(consulta, [])]

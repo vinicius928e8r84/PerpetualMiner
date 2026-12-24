@@ -28,10 +28,10 @@ class BuscarCandidatas(unittest.TestCase):
             "license_url": "https://creativecommons.org/licenses/by/2.0/", "page": "https://flickr/ana/1",
         }])
 
-    def test_a_candidata_sem_miniatura_usa_o_endereco_dela_como_miniatura(self):
+    def test_a_candidata_sem_miniatura_fica_so_com_o_endereco_dela(self):
         with ServidorDeMentira({"/v1/images/": resposta({"url": "https://x/a.jpg", "license": "cc0"})}) as openverse:
             candidatas = google_images.search_candidates("eye", openverse_base=openverse.base)
-        self.assertEqual(candidatas[0]["thumbnail"], "https://x/a.jpg")
+        self.assertEqual(candidatas[0]["thumbnail"], "")
 
     def test_o_que_o_openverse_manda_nulo_ou_vazio_vira_texto_vazio_ou_zero_e_a_ordem_dos_dados_e_a_de_sempre(self):
         resultados = [
@@ -44,7 +44,7 @@ class BuscarCandidatas(unittest.TestCase):
         self.assertEqual([list(c.items()) for c in candidatas], [
             [("url", "https://x/t.jpg"), ("thumbnail", "https://x/t.jpg"), ("title", ""), ("creator", ""), ("source", "openverse"),
              ("query", "olho"), ("width", 0), ("height", 0), ("license", "by"), ("license_version", ""), ("license_url", ""), ("page", "")],
-            [("url", "https://x/b.jpg"), ("thumbnail", "https://x/b.jpg"), ("title", "B"), ("creator", "Bia"), ("source", "openverse"),
+            [("url", "https://x/b.jpg"), ("thumbnail", ""), ("title", "B"), ("creator", "Bia"), ("source", "openverse"),
              ("query", "olho"), ("width", 10), ("height", 20), ("license", "cc0"), ("license_version", ""), ("license_url", ""), ("page", "")],
         ])
 

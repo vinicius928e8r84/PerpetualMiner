@@ -106,8 +106,8 @@ class ACotaDasFotosAcabou(unittest.TestCase):
                 buscas, geradas = list(conexao.openverse.buscas), len(conexao.openai.imagens)
         self.assertEqual((buscas, geradas), ([], 0))
 
-    def test_reabrir_o_anki_com_a_hora_guardada_ilegivel_busca_como_na_primeira_vez(self):
-        for guardado in ("{", "[]", '{"volta": "amanha"}', '{"volta": NaN}'):
+    def test_reabrir_o_anki_com_a_hora_guardada_ilegivel_ou_impossivel_busca_como_na_primeira_vez(self):
+        for guardado in ("{", "[]", '{"volta": "amanha"}', '{"volta": NaN}', '{"volta": 1' + "0" * 400 + "}", '{"volta": 99999999999}'):
             with self.subTest(guardado=guardado), tempfile.TemporaryDirectory() as pasta:
                 with open(os.path.join(pasta, "cota-das-fotos.json"), "w", encoding="utf-8") as arquivo:
                     arquivo.write(guardado)
@@ -116,6 +116,15 @@ class ACotaDasFotosAcabou(unittest.TestCase):
                     conexao.criar(pedido(ID, FRASE))
                     fim, notas = conexao.esperar(ID), conexao.notas()
                 self.assertEqual((fim["status"], list(so_a_imagem(notas[0]["midia"]).values())), ("completed", [png_de("foto-b")]))
+
+    def test_sem_conseguir_guardar_a_hora_da_volta_o_envio_espera_do_mesmo_jeito(self):
+        with tempfile.TemporaryDirectory() as pasta:
+            os.mkdir(os.path.join(pasta, "cota-das-fotos.json"))
+            with EnvioSemFotos(pasta, espera_das_fotos=300) as conexao:
+                conexao.criar(pedido(ID, FRASE))
+                parou = conexao.esperar(ID, lambda estado: em_espera(estado) or estado["status"] not in ("queued", "running"))
+                geradas = len(conexao.openai.imagens)
+        self.assertEqual((parou.get("waiting"), geradas), (SEM_FOTOS, 0))
 
     def test_sem_chave_da_openai_nada_seria_pago_e_o_cartao_sai_sem_foto_sem_esperar(self):
         with tempfile.TemporaryDirectory() as pasta, EnvioSemFotos(pasta, chave=None, chatgpt="conectada") as conexao:
