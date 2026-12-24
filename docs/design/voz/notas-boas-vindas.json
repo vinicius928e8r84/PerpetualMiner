@@ -116,14 +116,14 @@
     "categoria": "status",
     "hoje": "(não existe)",
     "marca": "novo",
-    "nota": "O último passo da [F1], depois de a Conexão responder (#147): igual no passo 4 da Boas-vindas e no ONB-16. A permissão é a opcional `nativeMessaging`. Os botões: “Permitir abrir o Anki”, “Agora não” (ONB-04) e, se o abridor falha, “Tentar de novo” (ENV-01), com a causa no Detalhes. Sem a permissão, o Envio pede “Abra o Anki” (ENV-16)."
+    "nota": "O último passo da [F1], depois de a Conexão responder (#147): igual no passo 4 da Boas-vindas e no ONB-16. A permissão é a opcional `nativeMessaging`. Os botões: “Permitir abrir o Anki”, “Agora não” (ONB-04) e, se o abridor falha, “Tentar de novo” (ENV-01), com a causa no Detalhes. Sem a permissão, o Envio pede “Abra o Anki” (ENV-16). Na Boas-vindas, a tela só segue sozinha depois de Permitir ou Agora não."
   },
   "ONB-18": {
     "estado": "Passo Ter o Anki, o primeiro dos passos da F1",
     "categoria": "status",
     "hoje": "(não existe)",
     "marca": "novo",
-    "nota": "O primeiro passo da [F1] (#146), no mesmo componente do passo 4 da Boas-vindas. A escolha fica só na tela; o que marca o passo é a Conexão respondendo (antes dela, tudo é o mesmo silêncio: nunca “não encontrado”). “Não tenho” leva ao download do Anki, em aba nova. “Já tenho” usa o abridor (#147) quando a permissão já está dada; senão, o manual (“Abra o Anki. Assim que ele responder, a tela segue sozinha.”). Quem escolheu “Já tenho” também vê “Ainda não pus a Conexão no Anki”, que leva direto ao passo de baixar o arquivo (#1156). No passo 4 da Boas-vindas, enquanto ele está na tela, a Conexão é conferida a cada 2 s e ao voltar para a janela (na área do Painel segue a cada 15 s), e a tela segue sozinha para o passo seguinte quando o Anki responde (#1155, #1156, #1158)."
+    "nota": "O primeiro passo da [F1] (#146), no mesmo componente do passo 4 da Boas-vindas. A escolha fica só na tela; o que marca o passo é a Conexão respondendo (antes dela, tudo é o mesmo silêncio: nunca “não encontrado”). “Não tenho” leva ao download do Anki, em aba nova. “Já tenho” usa o abridor (#147) quando a permissão já está dada; senão, o manual (“Abra o Anki. Assim que ele responder, a tela segue sozinha.”). Quem escolheu “Já tenho” também vê “Ainda não pus a Conexão no Anki”, que leva direto ao passo de baixar o arquivo (#1156). No passo 4 da Boas-vindas, enquanto ele está na tela, a Conexão é conferida a cada 2 s e ao voltar para a janela (na área do Painel segue a cada 15 s), e a tela segue sozinha para o passo seguinte quando o Anki responde e a pergunta de Abrir o Anki sozinho já tem resposta (#1155, #1156, #1158)."
   },
   "ONB-19": {
     "estado": "A animação do aviso do Anki, no passo de baixar o arquivo",

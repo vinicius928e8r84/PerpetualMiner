@@ -61,6 +61,7 @@ test('na Boas-vindas, o passo 5 sem pareamento diz para conectar este navegador;
 });
 
 test('na Boas-vindas, o passo 4 pede o código dentro dele, sem o clique em Conectar, e segue sozinho para o passo 5 depois de conectar (#1161)', async ({ page, extensao, fakes, conexaoDoTeste }) => {
+  await extensao.gravarStorage({ pm_abridor: { agoraNao: true } });
   await page.goto(extensao.url('painel.html#boas-vindas/anki'));
   const itemDoPasso = page.getByRole('navigation', { name: 'Passos da configuração' }).getByRole('button', { name: /^Ligar a Conexão com o Anki/ });
   await expect(page.locator('#boas-vindas .bv-card #painel-pareamento')).toContainText('Digite o código que apareceu no Anki');

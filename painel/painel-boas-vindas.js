@@ -213,7 +213,7 @@
   function montarPasso4() {
     const lugar = elemento('div', 'bv-controle');
     passo4 = PassosDaConexao.montar(lugar, {
-      prefixo: 'bv4', navegacao: false, empilhado: true, apressar: true, aoLigar: seguirSozinhoDoPasso4,
+      prefixo: 'bv4', navegacao: false, empilhado: true, apressar: true, aoSeguir: seguirSozinhoDoPasso4,
       aoSairOBotao: () => porId('bv-titulo'),
     });
     const vagaDoPareamento = elemento('div');
