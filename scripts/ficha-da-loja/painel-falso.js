@@ -13,7 +13,7 @@ const ANTIGAS = '<li data-antiga>antiga-1 <button onclick="this.parentNode.remov
 const ANTIGAS_TRAVADAS = '<li data-antiga>antiga-1 <button>Remove screenshot</button></li>';
 const campoDeArquivo = (opcoes, id, rotulo, multiplo) => `<label for="${id}">${rotulo}</label><input type="file" id="${id}" name="${id}"${multiplo ? ' multiple' : ''}><ul id="lista-${id}">${id === 'capturas' && !opcoes.capturasTravadas ? ANTIGAS : id === 'capturas' ? ANTIGAS_TRAVADAS : ''}</ul>`;
 
-const cabecalho = conta => `<header style="height:64px"><button aria-label="Google Account: Fulano (${conta})">${conta}</button></header>
+const cabecalho = conta => `<header style="height:64px"><button aria-label="Google Account: Fulano (${conta})">${conta.split('@')[0]}</button></header>
 <p style="font-family:monospace">Contato: ${conta}</p>
 <button style="font-family:monospace">Avisar ${conta}</button>`;
 
