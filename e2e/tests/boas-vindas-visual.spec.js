@@ -58,7 +58,6 @@ test('passo 1 com a mineração rápida que falhou (POP-06)', async ({ page, ext
 });
 
 test('passo 2, gravando Minerar', async ({ page, extensao }) => {
-  test.fixme(true, AGUARDA_O_DONO);
   await abrir(page, extensao, 'atalho');
   await page.locator('.bv-card').getByRole('group', { name: 'Minerar' })
     .getByRole('button', { name: 'Gravar atalho' }).click();
