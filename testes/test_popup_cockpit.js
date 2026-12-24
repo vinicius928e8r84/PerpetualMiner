@@ -15,7 +15,7 @@ const CHAVES_DO_VOCABULARIO = { en: 'pm_vocab_en', ru: 'pm_vocab_ru' };
 const PAGINA = [
   ['button', 'abrir-painel'], ['button', 'lembrete'], ['span', 'lembrete-anel', 'lembrete'], ['b', 'lembrete-titulo', 'lembrete'],
   ['span', 'lembrete-corpo', 'lembrete'], ['span', 'lembrete-continuar', 'lembrete'], ['span', 'titulo-automatica-texto'],
-  ['span', 'automatica-por-dia'], ['div', 'azulejos'], ['p', 'selo-vocabulario'], ['span', 'selo-vocabulario-texto', 'selo-vocabulario'],
+  ['span', 'automatica-por-dia'], ['div', 'azulejos'], ['p', 'ultima-legenda'], ['p', 'selo-vocabulario'], ['span', 'selo-vocabulario-texto', 'selo-vocabulario'],
   ['form', 'mineracao-rapida'], ['textarea', 'frase-rapida', 'mineracao-rapida'], ['button', 'minerar-rapida', 'mineracao-rapida'],
   ['div', 'erro-rapida'], ['span', 'titulo-ultimas-texto'], ['button', 'ver-todas'], ['div', 'ultimas'], ['footer', 'rodape'],
 ];
@@ -55,7 +55,7 @@ class PopupDeTeste {
   chrome() {
     return {
       storage: {
-        local: { get: (padrao, devolver) => { this.ouvintes.frases = devolver; } },
+        local: { get: (padrao, devolver) => (devolver ? void (this.ouvintes.frases = devolver) : Promise.resolve(padrao)) },
         onChanged: { addListener: ouvinte => { this.ouvintes.storage = ouvinte; } },
       },
       runtime: { getURL: caminho => `chrome-extension://pm/${caminho}` },
@@ -79,8 +79,8 @@ class PopupDeTeste {
         salvarAjustes: () => new Promise(() => {}),
         ligarCampoDoLimite() {},
       },
-      MineracaoDoDia: { CHAVES: { estadoPublicado: ESTADO_PUBLICADO } },
-      AjustesDeEnvio: { CHAVE: 'pm_ajustes_de_envio' },
+      MineracaoDoDia: { CHAVES: { estadoPublicado: ESTADO_PUBLICADO, ultimoEvento: 'pm_ultimo_evento' }, ultimaLegendaRaraParaOIniciante: () => false },
+      AjustesDeEnvio: { CHAVE: 'pm_ajustes_de_envio', ler: () => Promise.resolve({ en: {}, ru: {} }) },
       VocabularioDaMineracao: {
         CHAVES: CHAVES_DO_VOCABULARIO,
         lerLeituras: () => {

@@ -11,6 +11,7 @@ The popup (click the toolbar icon) is the quick door: type a phrase and mine it,
 - `popup-shortcut-footer` the footer says `Alt+S minera a legenda do vídeo` with the recorded shortcut (it follows a change made in Configurações) and **Mudar atalho** (or `Sem atalho` and **Definir atalho**) takes the panel tab to Configurações › Atalhos ([configuracoes-atalhos.md](./configuracoes-atalhos.md)).
 - `popup-auto-tiles` the Inglês | Russo tiles of the automatic mining: [mineracao-automatica.md](./mineracao-automatica.md) › `auto-settings`.
 - `popup-anki-seal` with the Conexão off or the Anki closed the tile says `— esperando o Anki` or the seal says `Vocabulário de ontem, 14:02` (the day and hour of the oldest reading among the languages that are on); with the Anki open the seal goes away; **Abrir o Anki** is `anki-open-button` in [anki.md](./anki.md).
+- `popup-level-refusal` with the automatic mining on, 0 mined today and the last caption refused because the new word is rare for the Iniciante, one line under the tiles says `A última legenda ficou de fora: a palavra nova é rara para o nível iniciante.`; it leaves when a phrase is mined, when the last caption is refused for another reason, when the language is turned off or when the Nível changes. It never shows at the other levels.
 - `popup-report` **Reportar** on the right of the header, with the seal of saved relatos and the `N relatos guardados · Tentar agora` line: [relato-do-popup.md](./relato-do-popup.md).
 - `popup-access` every control has a name for the screen reader and Tab visits them in order, each with a visible focus.
 
@@ -27,6 +28,7 @@ Preconditions: `doctor.sh` green. The popup is opened with `page.goto(extensao.u
 - **Empty and shortcut.** `-g "vazio"` (POP-02, with and without a recorded shortcut; `kbd` Ctrl, Shift, L), `-g "rodapé"`, `-g "Mudar atalho"`: the panel tab ends at `#configuracoes/atalhos` with `Atalhos` expanded, still one panel tab.
 - **Quick mining.** `-g "mineração rápida"` — see [mineracao.md](./mineracao.md) › `mine-popup-quick`.
 - **Seal and tiles.** `-g "selo"`, `-g "esperando o Anki"`, `-g "leitura de outro Baralho"`.
+- **Refused by level.** `drive.sh popup-nivel popup-ultima-legenda.spec`. The spec plays captions in the player page and opens the popup: `I see zebra` at the Iniciante shows the line; a caption that is mined, a long line and slang at the Intermediário do not.
 - **Accessibility and motion.** `-g "todo controle do popup"`, `-g "o Tab passa por todos"`, `-g "movimento reduzido"` / `-g "sem movimento reduzido"`.
 - **Visual.** `popup-visual.spec.js` against committed Linux references; never `--update-snapshots`.
 

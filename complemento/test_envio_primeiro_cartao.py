@@ -65,6 +65,17 @@ class AFraseDeTesteDeCadaIdiomaViraCartao(unittest.TestCase):
         self.assertEqual(colecao.gravadas[0]["campos"]["Palavra"].split(" - ")[0], "give up")
 
 
+class OPrimeiroEnvioCriaOBaralho(unittest.TestCase):
+    def test_o_baralho_que_nao_existe_passa_a_existir_com_o_primeiro_envio_de_cada_idioma(self):
+        for lang, frase, baralho in (("en", FRASE, BARALHO), ("ru", DE_TESTE_RUSSA, "PerpetualMiner::Russo"), ("en", FRASE, "Meu Baralho")):
+            with self.subTest(baralho=baralho):
+                colecao = ColecaoEmMemoria(ANKI_EM_INGLES)
+                self.assertNotIn(baralho, colecao.nomes_dos_baralhos())
+                estado, _, _ = enviar(pedido(ID, frase, lang=lang, baralho=baralho), colecao)
+                self.assertEqual(estado["status"], "completed")
+                self.assertIn(baralho, colecao.nomes_dos_baralhos())
+
+
 class RepetirOPassoNaoDuplicaNada(unittest.TestCase):
     def test_repetir_o_mesmo_envio_nao_cria_outro_cartao_nem_outro_baralho(self):
         estado, colecao, de_novo = enviar(dict(pedido(ID, DE_TESTE, baralho=BARALHO), teste=True))

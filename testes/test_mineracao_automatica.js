@@ -8,7 +8,7 @@ async function textoVazioPula() {
   const decisao = MineracaoAutomatica.criar(p);
   assert.deepStrictEqual(plano(await decisao.candidata({ texto: '   ', lang: 'ru' })), { action: 'skip', reason: 'empty' });
   assert.deepStrictEqual(p.chamadas.map(([nome]) => nome), ['registrar']);
-  assert.deepStrictEqual(eventos(p.chamadas)[0], { at: AGORA, action: 'skip', reason: 'empty', texto: '', lang: 'ru', contexto: null, phraseId: null, evaluation: null });
+  assert.deepStrictEqual(eventos(p.chamadas)[0], { at: AGORA, action: 'skip', reason: 'empty', texto: '', lang: 'ru', contexto: null, phraseId: null, nivel: null, evaluation: null });
 }
 
 async function idiomaDesligadoPulaSemLerOVocabulario() {
@@ -194,6 +194,8 @@ async function oInicianteNaoMineraAPalavraNovaIncomum() {
   const p = portas({ niveis: { en: 'iniciante' }, vocab: { en: { words: ['love'] } } });
   const resultado = await MineracaoAutomatica.criar(p).candidata({ ...pedido, texto: 'I love zebra' });
   assert.deepStrictEqual([resultado.action, resultado.reason], ['skip', 'fora_do_nivel']);
+  assert.deepStrictEqual(eventos(p.chamadas).map(evento => [evento.reason, evento.nivel]), [['fora_do_nivel', 'iniciante']]);
+  assert.deepStrictEqual(p.niveisPedidos, ['en'], 'o evento guarda o Nível que decidiu, sem ler de novo');
   assert.ok(!p.chamadas.some(([nome]) => nome === 'salvarSeNova' || nome === 'contarMais'));
 }
 
