@@ -4,6 +4,8 @@
   const { textoDaVoz, Veio, AjustesDeEnvio, ConversaComOAnki, PedidoAoAnki, Configuracao, EnvioAcompanhado, ehRussa } = raiz;
   const { elemento } = Veio;
   const ESPERA_DA_LEITURA_MS = 1000;
+  const ESPERA_DO_PERFIL_MS = 1000;
+  const LIMITE_DA_ESPERA_DO_PERFIL_MS = 60 * 1000;
   const CONTEXTO_DA_FRASE_DE_TESTE = '[Contexto: Teste - Boas-vindas - Primeiro cartão]';
   const FRASES_DE_TESTE = {
     en: `give up : She gave up smoking last year. ${CONTEXTO_DA_FRASE_DE_TESTE}`,
@@ -83,11 +85,58 @@
     return falha;
   }
 
-  async function abrirNoAnki(guid, erro) {
-    const resposta = await ConversaComOAnki.pedir(PedidoAoAnki.abrirNoAnki(guid));
-    erro.replaceChildren(...(resposta.ok ? [] : [Veio.iconeVeio('alerta'), textoDaVoz('ONB-23.naoAbriu')]));
-    erro.hidden = Boolean(resposta.ok);
-    if (!resposta.ok) Veio.reportarNoFimDaFrase?.(erro);
+  const { MOTIVO } = ConversaComOAnki;
+  const pedirANota = guid => ConversaComOAnki.pedir(PedidoAoAnki.abrirNoAnki(guid));
+
+  async function pedirANotaComOPerfilAbrindo(guid, vale) {
+    const fim = Date.now() + LIMITE_DA_ESPERA_DO_PERFIL_MS;
+    let resposta = await pedirANota(guid);
+    while (resposta.motivo === MOTIVO.ANKI_OCUPADO) {
+      await new Promise(resolver => setTimeout(resolver, ESPERA_DO_PERFIL_MS));
+      if (!vale() || Date.now() >= fim) return resposta;
+      resposta = await pedirANota(guid);
+    }
+    return resposta;
+  }
+
+  const aindaVale = ({ vale, pedidos }) => {
+    const { feitos } = pedidos;
+    return () => vale() && feitos === pedidos.feitos;
+  };
+
+  function esconderOErro({ erro }) {
+    erro.hidden = true;
+    erro.replaceChildren();
+  }
+
+  function mostrarQueNaoAbriu({ motivo }, alvo) {
+    const { erro } = alvo;
+    const semResposta = motivo === MOTIVO.SEM_RESPOSTA;
+    erro.replaceChildren(Veio.iconeVeio('alerta'), textoDaVoz(semResposta ? DA_CONEXAO.fala : 'ONB-23.naoAbriu'));
+    erro.hidden = false;
+    Veio.reportarNoFimDaFrase?.(erro);
+    if (!semResposta) return;
+    const vale = aindaVale(alvo);
+    raiz.AbrirOAnki.montarSeJaConectou(erro, 'veio-botao veio-botao--secundario', desfecho => (
+      raiz.AbrirOAnki.conexaoRespondeu(desfecho) && vale() ? abrirNoAnki(alvo, pedirANotaComOPerfilAbrindo) : undefined));
+  }
+
+  async function abrirNoAnki(alvo, pedir = pedirANota) {
+    alvo.pedidos.feitos += 1;
+    const vale = aindaVale(alvo);
+    const resposta = await pedir(alvo.guid, vale);
+    if (resposta.ok) {
+      alvo.pedidos.feitos += 1;
+      esconderOErro(alvo);
+    } else if (vale()) mostrarQueNaoAbriu(resposta, alvo);
+  }
+
+  const estaAbrindoOAnki = ({ erro }) => Boolean(erro.querySelector('[aria-disabled="true"]'));
+
+  function aoClicarEmAbrirNoAnki(alvo) {
+    if (estaAbrindoOAnki(alvo)) return;
+    esconderOErro(alvo);
+    abrirNoAnki(alvo);
   }
 
   function noDoErroAoAbrir() {
@@ -97,17 +146,18 @@
     return erro;
   }
 
-  function acoesDoPronto({ guid, erroAoAbrir, aoConcluir }) {
+  function acoesDoPronto({ guid, erroAoAbrir, aoConcluir, vale }) {
     const acoes = elemento('div', 'bv-envio__acoes');
-    if (guid) acoes.append(botao('secundario', 'ONB-23.abrirNoAnki', () => abrirNoAnki(guid, erroAoAbrir)));
+    const alvo = { guid, erro: erroAoAbrir, vale, pedidos: { feitos: 0 } };
+    if (guid) acoes.append(botao('secundario', 'ONB-23.abrirNoAnki', () => aoClicarEmAbrirNoAnki(alvo)));
     acoes.append(botao('primario', 'ONB-23.concluir', aoConcluir));
     return acoes;
   }
 
-  function partesDoPronto({ corpo, guid, aoConcluir }) {
+  function partesDoPronto({ corpo, guid, aoConcluir, vale }) {
     const chip = elemento('span', 'veio-selo bv-envio__baralho', AjustesDeEnvio.nomeDoBaralho(corpo.deckName));
     const erroAoAbrir = noDoErroAoAbrir();
-    const acoes = acoesDoPronto({ guid, erroAoAbrir, aoConcluir });
+    const acoes = acoesDoPronto({ guid, erroAoAbrir, aoConcluir, vale });
     const ok = elemento('p', 'bv-envio__ok', Veio.iconeVeio('certo'), textoDaVoz('ONB-23.enviado'), chip);
     return { chip, erroAoAbrir, acoes, ok };
   }
@@ -167,12 +217,13 @@
 
     async function mostrarPronto({ corpo, guid }) {
       const minha = andamento.vez;
+      const vale = () => minha === andamento.vez;
       const { lang } = corpo;
       const previa = previaDe(lang);
-      const partes = partesDoPronto({ corpo, guid, aoConcluir });
+      const partes = partesDoPronto({ corpo, guid, aoConcluir, vale });
       const nota = corpo.teste ? await notaDoTeste() : [];
       mostrar('enviado', elemento('div', 'bv-envio__texto', partes.ok, ...nota, partes.erroAoAbrir, partes.acoes), previa.no);
-      await preencherAPrevia(() => minha === andamento.vez, { previa, chip: partes.chip, guid, lang });
+      await preencherAPrevia(vale, { previa, chip: partes.chip, guid, lang });
     }
 
     async function concluir(minha, corpo, lido) {
