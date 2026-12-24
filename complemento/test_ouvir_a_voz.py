@@ -98,10 +98,10 @@ class OuvirAVozDaOpenAI(unittest.TestCase):
         self.assertEqual((status, resposta), (502, {"error": "openai_no_credit"}))
 
     def test_a_amostra_vale_quando_a_voz_disse_o_texto_com_outra_pontuacao_e_nao_quando_respondeu_a_ele(self):
-        for lang, dito, esperado in (("en", "Hello! This is how I sound", 200), ("ru", "здравствуйте вот как я звучу", 200),
+        for lang, transcricao, esperado in (("en", "Hello! This is how I sound", 200), ("ru", "здравствуйте вот как я звучу", 200),
                                      ("en", "Hi there, how can I help you today?", 502), ("en", "", 502), ("en", None, 502)):
-            with self.subTest(dito=dito), tempfile.TemporaryDirectory() as pasta, EnvioNoTeste(pasta) as conexao:
-                conexao.openai.dito_pela_voz = lambda _texto, dito=dito: dito
+            with self.subTest(transcricao=transcricao), tempfile.TemporaryDirectory() as pasta, EnvioNoTeste(pasta) as conexao:
+                conexao.openai.dito_pela_voz = lambda _texto, transcricao=transcricao: transcricao
                 status, resposta = ouvir(conexao, lang=lang, provedor="openai")
             self.assertEqual((status, resposta.get("error")), (esperado, None if esperado == 200 else "tts_empty"))
 
