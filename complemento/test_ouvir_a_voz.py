@@ -8,7 +8,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from complemento.test_envio import CHAVE, EnvioNoTeste
-from complemento.test_openai_de_mentira import audio_da_openai
+from complemento.test_fala_de_mentira import audio_da_openai
 from complemento.test_harness import ConexaoNoTeste
 from complemento.test_voz_de_mentira import dito
 
@@ -96,6 +96,14 @@ class OuvirAVozDaOpenAI(unittest.TestCase):
             conexao.openai.recusa_da_fala = (429, "insufficient_quota")
             status, resposta = ouvir(conexao, lang="en", provedor="openai")
         self.assertEqual((status, resposta), (502, {"error": "openai_no_credit"}))
+
+    def test_a_amostra_vale_quando_a_voz_disse_o_texto_com_outra_pontuacao_e_nao_quando_respondeu_a_ele(self):
+        for lang, dito, esperado in (("en", "Hello! This is how I sound", 200), ("ru", "здравствуйте вот как я звучу", 200),
+                                     ("en", "Hi there, how can I help you today?", 502), ("en", "", 502), ("en", None, 502)):
+            with self.subTest(dito=dito), tempfile.TemporaryDirectory() as pasta, EnvioNoTeste(pasta) as conexao:
+                conexao.openai.dito_pela_voz = lambda _texto, dito=dito: dito
+                status, resposta = ouvir(conexao, lang=lang, provedor="openai")
+            self.assertEqual((status, resposta.get("error")), (esperado, None if esperado == 200 else "tts_empty"))
 
     def test_cada_outra_recusa_da_openai_responde_o_codigo_do_seu_status(self):
         for status_da_openai, codigo in ((402, "openai_no_credit"), (400, "tts_rejected"), (404, "tts_rejected"), (500, "tts_unreachable"), (503, "tts_unreachable")):

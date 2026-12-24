@@ -8,7 +8,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from complemento.test_envio import CHAVE, ID, EnvioNoTeste, chats, pedido
 from complemento.test_envio_audio import FRASE, RUSSO, sons, so_o_audio
-from complemento.test_openai_de_mentira import audio_da_openai
+from complemento.test_fala_de_mentira import CUSTO_DA_FALA_DE_MENTIRA, audio_da_openai
 from complemento.test_voz_de_mentira import audio_de_mentira
 
 CARTAO = "1760000000000-0"
@@ -39,7 +39,7 @@ class QuandoOGoogleFalha(unittest.TestCase):
         self.assertEqual((estado["status"], estado["cards"][CARTAO]["status"]), ("completed", "added"))
         self.assertEqual(da_frase, audio_de_mentira("co.uk", "en", "She gave up smoking"))
         self.assertEqual(da_palavra, audio_da_openai("alloy", "gave up"))
-        self.assertEqual([(autorizacao, corpo["input"]) for autorizacao, corpo in falas], [("Bearer " + CHAVE, "gave up")])
+        self.assertEqual([(autorizacao, corpo["model"], corpo["input"]) for autorizacao, corpo in falas], [("Bearer " + CHAVE, "gpt-audio-1.5", "gave up")])
 
     def test_a_voz_da_frase_recusada_tambem_cai_para_a_reserva_e_o_google_segue_falando_a_palavra(self):
         with tempfile.TemporaryDirectory() as pasta, EnvioNoTeste(pasta) as conexao:
@@ -157,8 +157,25 @@ class OCustoDaVozDeReserva(unittest.TestCase):
             conexao.esperar(ID)
             linhas = json.loads(conexao.pedir("POST", "/analytics/jobs", corpo={"lang": "all"})[2])["jobs"]
         custos = linhas[0]["costs"]
-        self.assertEqual(custos["otherUsd"], round(len("gave up") * 0.015 / 1000, 6))
+        self.assertEqual(custos["otherUsd"], round(CUSTO_DA_FALA_DE_MENTIRA, 6))
         self.assertEqual(custos["totalUsd"], round(sum(valor for chave, valor in custos.items() if chave != "totalUsd"), 6))
+
+    def custo_da_voz(self, preparar):
+        with tempfile.TemporaryDirectory() as pasta, EnvioNoTeste(pasta) as conexao:
+            conexao.voz.recusar("com", 400)
+            preparar(conexao.openai)
+            conexao.criar(pedido(ID, FRASE))
+            estado = conexao.esperar(ID)
+            linhas = json.loads(conexao.pedir("POST", "/analytics/jobs", corpo={"lang": "all"})[2])["jobs"]
+        return estado, linhas[0]["costs"]["otherUsd"]
+
+    def test_sem_o_usage_na_resposta_a_voz_entra_pela_estimativa_por_letra(self):
+        estado, custo = self.custo_da_voz(lambda openai: setattr(openai, "uso_da_fala", lambda: None))
+        self.assertEqual((estado["status"], custo), ("completed", round(len("gave up") * 0.1 / 1000, 6)))
+
+    def test_a_voz_que_disse_outra_coisa_nao_entra_no_cartao_mas_o_que_ela_custou_e_anotado(self):
+        estado, custo = self.custo_da_voz(lambda openai: setattr(openai, "dito_pela_voz", lambda _texto: "Sure! It means to stop trying."))
+        self.assertEqual((estado["status"], estado["lastError"], custo), ("failed", "tts_rejected", round(CUSTO_DA_FALA_DE_MENTIRA, 6)))
 
     def test_o_envio_cujo_google_falou_tudo_nao_tem_custo_de_voz(self):
         with tempfile.TemporaryDirectory() as pasta, EnvioNoTeste(pasta) as conexao:
