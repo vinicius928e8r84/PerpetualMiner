@@ -1,16 +1,29 @@
 'use strict';
 
-const fs = require('fs');
 const path = require('path');
+const { semEmail, garantirPastaPrivada, gravarPrivado } = require('./privado.js');
 
 const ENDERECO_DO_PAINEL = 'https://chrome.google.com/webstore/devconsole';
 const ESPERA_EM_MS = 45000;
 const LIMITE_DE_CAPTURAS = 10;
+const ALTURA_DA_BARRA_DA_CONTA = 64;
+const TAMANHO_DO_ROTULO = 80;
 const HOSTS_DE_LOGIN = ['accounts.google.com'];
 
 const ABAS = {
   listagem: { caminho: 'edit', nome: /^\s*(store listing|listagem da loja)\s*$/i },
   privacidade: { caminho: 'edit/privacy', nome: /^\s*(privacy|privacidade)\s*$/i },
+  status: { nome: /^\s*status\s*$/i },
+};
+const ABAS_DO_FORMULARIO = ['listagem', 'privacidade'];
+
+const SITUACOES = { emRevisao: 'em revisão', rascunho: 'rascunho não enviado', publicada: 'publicada, sem rascunho' };
+const STATUS = {
+  emRevisao: /draft is (pending|in) review/i,
+  rascunho: /draft is unpublished/i,
+  abaRascunho: /^\s*(draft|rascunho)\s*$/i,
+  abaPublicado: /^\s*(published|publicado)\s*$/i,
+  publicada: /^\s*status:\s*(published|publicado)/i,
 };
 
 const TEXTOS = {
@@ -45,7 +58,7 @@ function perfilSemLogin(pagina) {
   return HOSTS_DE_LOGIN.includes(new URL(pagina.url()).hostname);
 }
 
-const aviso = (campo, motivo) => new Error(`o painel do desenvolvedor não tem o campo "${campo}" como o script espera (${motivo}); rode com --inspecionar e ajuste ABAS, TEXTOS, IMAGENS e BOTOES em scripts/ficha-da-loja/painel.js (docs/loja/ficha-automatica.md)`);
+const aviso = (campo, motivo) => new Error(`o painel do desenvolvedor não tem o campo "${campo}" como o script espera (${motivo}); rode com --inspecionar e ajuste ABAS, STATUS, TEXTOS, IMAGENS e BOTOES em scripts/ficha-da-loja/painel.js (docs/loja/ficha-automatica.md)`);
 
 async function campo(pagina, nome, rotulo) {
   const achado = pagina.getByLabel(rotulo);
@@ -102,13 +115,51 @@ async function aguardarOSalvamento(pagina) {
   }
 }
 
+const naBarraDaConta = ({ base, altura, daConta }) => daConta || (altura > 0 && base <= ALTURA_DA_BARRA_DA_CONTA);
+
 async function descrever(pagina) {
-  return pagina.evaluate(() => [...document.querySelectorAll('input, textarea, select, button, [role=tab]')].map(elemento => ({
+  const elementos = await pagina.evaluate(() => [...document.querySelectorAll('input, textarea, select, button, [role=tab]')].map(elemento => ({
     tag: elemento.tagName.toLowerCase(),
     tipo: elemento.type ?? null,
-    rotulo: (elemento.labels?.[0]?.innerText ?? elemento.getAttribute('aria-label') ?? elemento.innerText ?? '').trim().slice(0, 80),
+    rotulos: [elemento.labels?.[0]?.innerText, elemento.getAttribute('aria-label'), elemento.innerText],
     desabilitado: Boolean(elemento.disabled),
+    base: elemento.getBoundingClientRect().bottom,
+    altura: elemento.getBoundingClientRect().height,
+    daConta: Boolean(elemento.closest('header, [role=banner], [aria-label*="Google Account"], [aria-label*="Conta do Google"]')),
   })));
+  return elementos
+    .filter(elemento => !naBarraDaConta(elemento))
+    .map(({ tag, tipo, rotulos, desabilitado }) => ({ tag, tipo, rotulo: semEmail(rotulos.find(texto => typeof texto === 'string') ?? '').trim().slice(0, TAMANHO_DO_ROTULO), desabilitado }));
+}
+
+async function marcarOsEmails(pagina) {
+  await pagina.evaluate(() => {
+    for (const elemento of document.querySelectorAll('body *')) {
+      const textos = [...elemento.childNodes].filter(no => no.nodeType === Node.TEXT_NODE).map(no => no.data);
+      elemento.toggleAttribute('data-pm-email', [...textos, elemento.value, elemento.placeholder].some(texto => typeof texto === 'string' && texto.includes('@')));
+    }
+  });
+  return pagina.locator('[data-pm-email]');
+}
+
+async function printDoFormulario(pagina) {
+  const mascara = await marcarOsEmails(pagina);
+  const { width, height } = await pagina.evaluate(() => ({ width: document.documentElement.clientWidth, height: Math.max(document.documentElement.scrollHeight, window.innerHeight) }));
+  return pagina.screenshot({ fullPage: true, mask: [mascara], clip: { x: 0, y: ALTURA_DA_BARRA_DA_CONTA, width, height: height - ALTURA_DA_BARRA_DA_CONTA } });
+}
+
+async function lerSituacao(pagina) {
+  await ir(pagina, 'status');
+  const visivel = texto => pagina.getByText(texto).filter({ visible: true });
+  try {
+    await visivel(STATUS.abaPublicado).first().waitFor();
+    if (!(await visivel(STATUS.abaRascunho).count())) return (await visivel(STATUS.publicada).count()) ? SITUACOES.publicada : null;
+    await visivel(STATUS.emRevisao).or(visivel(STATUS.rascunho)).first().waitFor();
+  } catch {
+    if (perfilSemLogin(pagina)) throw new PerfilSemLogin(MENSAGEM_SEM_LOGIN);
+    return null;
+  }
+  return (await visivel(STATUS.emRevisao).count()) ? SITUACOES.emRevisao : SITUACOES.rascunho;
 }
 
 async function abrirPainel({ contexto, editor, id, endereco = ENDERECO_DO_PAINEL, espera = ESPERA_EM_MS }) {
@@ -118,6 +169,7 @@ async function abrirPainel({ contexto, editor, id, endereco = ENDERECO_DO_PAINEL
   if (perfilSemLogin(pagina)) throw new PerfilSemLogin(MENSAGEM_SEM_LOGIN);
   return {
     pagina,
+    lerSituacao: () => lerSituacao(pagina),
     async ler(ficha) {
       const lido = { justificativas: {} };
       for (const [nome, definicao] of Object.entries(TEXTOS)) lido[nome] = await lerTexto(pagina, nome, definicao);
@@ -136,6 +188,8 @@ async function abrirPainel({ contexto, editor, id, endereco = ENDERECO_DO_PAINEL
       await aguardarOSalvamento(pagina);
     },
     async enviarParaRevisao() {
+      await ir(pagina, 'privacidade');
+      await campo(pagina, 'finalidadeUnica', TEXTOS.finalidadeUnica.rotulo);
       const botao = pagina.getByRole('button', { name: BOTOES.enviar });
       if (!(await botao.count()) || !(await botao.first().isEnabled())) return { enviado: false, motivo: 'o painel não deixa enviar agora (já há uma revisão em andamento ou falta algo na ficha)' };
       await botao.first().click();
@@ -148,23 +202,23 @@ async function abrirPainel({ contexto, editor, id, endereco = ENDERECO_DO_PAINEL
       return { enviado: true };
     },
     async guardarPrints(pasta) {
-      fs.mkdirSync(pasta, { recursive: true });
+      garantirPastaPrivada(pasta);
       const arquivos = [];
-      for (const aba of Object.keys(ABAS)) {
+      for (const aba of ABAS_DO_FORMULARIO) {
         await ir(pagina, aba);
         const arquivo = path.join(pasta, `${aba}.png`);
-        await pagina.screenshot({ path: arquivo, fullPage: true });
+        gravarPrivado(arquivo, await printDoFormulario(pagina));
         arquivos.push(arquivo);
       }
       return arquivos;
     },
     async inspecionar() {
       const abas = {};
-      for (const aba of Object.keys(ABAS)) {
+      for (const aba of ABAS_DO_FORMULARIO) {
         await ir(pagina, aba);
         abas[aba] = await descrever(pagina);
       }
-      return abas;
+      return { ...abas, situacao: await lerSituacao(pagina) };
     },
     fechar: () => pagina.close(),
   };
@@ -176,4 +230,4 @@ async function lancarComOPerfil({ perfil, comJanela = false, locale = 'en-US' })
   return chromium.launchPersistentContext(perfil, { headless: !comJanela, locale, viewport: { width: 1400, height: 1000 } });
 }
 
-module.exports = { ENDERECO_DO_PAINEL, ABAS, TEXTOS, IMAGENS, BOTOES, PerfilSemLogin, abrirPainel, lancarComOPerfil };
+module.exports = { ENDERECO_DO_PAINEL, ABAS, TEXTOS, IMAGENS, BOTOES, SITUACOES, PerfilSemLogin, abrirPainel, lancarComOPerfil };

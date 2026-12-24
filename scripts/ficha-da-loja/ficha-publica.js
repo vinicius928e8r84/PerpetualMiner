@@ -4,6 +4,7 @@ const { ID_DA_EXTENSAO, colapsar } = require('./ficha.js');
 
 const ENDERECO_DA_LOJA = 'https://chromewebstore.google.com/detail';
 const BLOCO_DOS_DADOS = /AF_initDataCallback\(\{key: 'ds:0', hash: '\d+', data:(.*?), sideChannel/s;
+const PRAZO_DA_LEITURA_EM_MS = 15000;
 const NOMES = { descricao: 'descrição', resumo: 'resumo', politica: 'política de privacidade', capturas: 'capturas de tela', icone: 'ícone', promoPequena: 'imagem promocional pequena', promoGrande: 'imagem promocional grande' };
 
 const textoOuNada = valor => (typeof valor === 'string' ? valor : '');
@@ -46,8 +47,8 @@ function fichaDaPaginaPublica(html, id = ID_DA_EXTENSAO) {
   return { ...textosDaPagina(dados, item), ...imagensDaPagina(dados, item) };
 }
 
-async function lerFichaPublica({ buscar = (...args) => fetch(...args), agora = () => Date.now(), id = ID_DA_EXTENSAO } = {}) {
-  const resposta = await buscar(`${ENDERECO_DA_LOJA}/${id}?hl=pt-BR&conferir=${agora()}`, { cache: 'no-store', headers: { 'accept-language': 'pt-BR' } });
+async function lerFichaPublica({ buscar = (...args) => fetch(...args), agora = () => Date.now(), id = ID_DA_EXTENSAO, prazo = PRAZO_DA_LEITURA_EM_MS } = {}) {
+  const resposta = await buscar(`${ENDERECO_DA_LOJA}/${id}?hl=pt-BR&conferir=${agora()}`, { cache: 'no-store', headers: { 'accept-language': 'pt-BR' }, signal: AbortSignal.timeout(prazo) });
   if (!resposta.ok) throw new Error(`a loja respondeu ${resposta.status} ao pedir a página pública`);
   return fichaDaPaginaPublica(await resposta.text(), id);
 }

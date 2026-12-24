@@ -1,6 +1,7 @@
 'use strict';
 
 const assert = require('assert');
+const http = require('http');
 const { ID_DA_EXTENSAO } = require('./ficha.js');
 const { fichaDaPaginaPublica, lerFichaPublica, diferencasDaFichaPublica, nomesDasDiferencas } = require('./ficha-publica.js');
 const { LINK, dadosDoItem, paginaDaLoja, respostaDe } = require('./apoio-de-testes.js');
@@ -45,8 +46,23 @@ async function pedeAPaginaDoItemEmPortugues() {
   assert.strictEqual(publica.resumo, 'Resumo da loja.');
   assert.strictEqual(pedidos[0].endereco, `https://chromewebstore.google.com/detail/${ID_DA_EXTENSAO}?hl=pt-BR&conferir=123`);
   assert.strictEqual(pedidos[0].opcoes.cache, 'no-store', 'sem cache');
+  assert(pedidos[0].opcoes.signal instanceof AbortSignal, 'a leitura tem prazo');
   await assert.rejects(lerFichaPublica({ buscar: async () => respostaDe('', 429) }), /respondeu 429/);
   await assert.rejects(lerFichaPublica({ buscar: async () => { throw new Error('sem rede'); } }), /sem rede/);
+}
+
+async function lojaQueNaoRespondeNaoSeguraOCheck() {
+  const servidor = http.createServer(() => {});
+  await new Promise(resolver => servidor.listen(0, '127.0.0.1', resolver));
+  const desistir = new Promise(resolver => { setTimeout(resolver, 3000, new Error('ainda esperando')).unref(); });
+  try {
+    const leitura = lerFichaPublica({ buscar: (endereco, opcoes) => fetch(`http://127.0.0.1:${servidor.address().port}`, opcoes), prazo: 100 }).then(() => null, falha => falha);
+    const erro = await Promise.race([leitura, desistir]);
+    assert.strictEqual(erro?.name, 'TimeoutError', String(erro));
+  } finally {
+    servidor.closeAllConnections();
+    servidor.close();
+  }
 }
 
 function cadaDiferencaTemOSeuNome() {
@@ -70,7 +86,7 @@ leOQueAPaginaTraz();
 paginaQueNaoEntendeEErro();
 imagemSemLinkNaoConta();
 cadaDiferencaTemOSeuNome();
-pedeAPaginaDoItemEmPortugues().then(() => console.log('ok test_ficha_publica'), erro => {
+pedeAPaginaDoItemEmPortugues().then(lojaQueNaoRespondeNaoSeguraOCheck).then(() => console.log('ok test_ficha_publica'), erro => {
   console.error(erro);
   process.exit(1);
 });

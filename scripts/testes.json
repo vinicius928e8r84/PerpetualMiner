@@ -9,6 +9,8 @@
         "scripts/ci/test_*.js",
         "scripts/ficha-da-loja/test_ficha.js",
         "scripts/ficha-da-loja/test_ficha_publica.js",
+        "scripts/ficha-da-loja/test_origem.js",
+        "scripts/ficha-da-loja/test_pendencia.js",
         "scripts/ficha-da-loja/test_sincronizar.js",
         "testes/test_*.js"
       ]

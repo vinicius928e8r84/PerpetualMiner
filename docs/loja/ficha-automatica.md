@@ -8,11 +8,14 @@ git pull --ff-only && node --env-file="$HOME/.config/pm-ficha-loja.env" scripts/
 
 **Regra do dono (24/12/2026):** o robô não entra no painel de tempos em tempos. Ele só entra quando uma versão ou mudança nossa pede alteração na ficha. Por isso não há timer, cron nem workflow que o chame, e o próprio comando confere isso antes de abrir o navegador:
 
+- a ficha do clone não é a de `origin/main` (o comando busca a `main` antes de comparar): diz quais arquivos diferem e para, para um clone velho ou editado não pôr texto velho na loja;
 - a ficha do repositório é a mesma da última sincronização (registro local): termina sem abrir o navegador e sem tocar no Google;
-- a ficha mudou, não há registro ou ficou um rascunho sem enviar: entra **uma vez**, sem laço e sem nova tentativa automática;
+- a ficha mudou, não há registro ou ficou uma pendência de envio: entra **uma vez**, sem laço e sem nova tentativa automática;
 - o perfil não está logado: diz isso e para.
 
 A API da loja não alcança a ficha (inventário em `docs/publicacao.md`), e o login do Google num runner do GitHub é bloqueado; por isso é a VPS, e não um workflow.
+
+**A ficha em revisão segura o envio diário do pacote.** Enviar a ficha põe o item em revisão na loja, e o workflow que envia o pacote não envia por cima de uma revisão em andamento: ele espera ela acabar ([publicacao.md](publicacao.md)). Se uma versão nova está para sair, publique-a antes de rodar o comando.
 
 **O comando nunca rodou no painel real.** Os testes o provam só contra um painel falso. Faltam o login único, o `--inspecionar` e o `--ensaio` (abaixo).
 
@@ -32,21 +35,29 @@ O texto é comparado sem contar quebra de linha nem espaço repetido.
 
 ## O que o script faz
 
-`node --env-file="$HOME/.config/pm-ficha-loja.env" scripts/ficha-da-loja/sincronizar.js [--ensaio | --entrar | --inspecionar | --semear-imagens]`
+`node --env-file="$HOME/.config/pm-ficha-loja.env" scripts/ficha-da-loja/sincronizar.js [--ensaio | --entrar | --inspecionar | --semear-imagens | --encerrar-pendencia]`
 
-1. Lê as variáveis de ambiente (abaixo). Nunca lê senha nem cookie: usa o perfil como um navegador comum usa.
+Só uma opção por vez. Opção desconhecida, ou mais de uma, para o comando antes de qualquer coisa.
+
+1. Lê as variáveis de ambiente (abaixo), busca a `main` e confere que os arquivos da ficha são os de `origin/main`. Nunca lê senha nem cookie: usa o perfil como um navegador comum usa.
 2. Calcula a impressão (SHA-256) do que ele escreve na ficha: os textos, as justificativas e as imagens. Se é a do registro local e não há envio pendente, termina aqui, sem abrir o navegador.
 3. Abre `https://chrome.google.com/webstore/devconsole/<editor>/<id>/edit`. Se o Google mandar para a tela de login, para com a mensagem "o perfil do navegador não está logado" (nada é salvo).
 4. Lê cada campo do painel e compara com o repositório; as imagens são comparadas com as impressões do registro local.
-5. Sem diferença e sem envio pendente: guarda no registro que esta ficha já está no painel e termina sem salvar nem enviar.
-6. Com diferença: preenche, troca as imagens que mudaram (as capturas antigas saem e as cinco do repositório entram, na ordem), clica em "Save draft" e só continua se o painel confirmar o rascunho; então "Submit for review" e só registra a ficha como sincronizada se o painel a mostrar em revisão.
+5. Sem diferença: lê a situação na aba Status do painel. Em revisão, ou publicada sem rascunho: guarda no registro que esta ficha está sincronizada e termina. Rascunho não enviado que foi o comando que salvou: envia (passo 6, só o envio). Rascunho que o comando não salvou, ou situação que ele não reconhece: não envia nem conta a ficha como sincronizada; diz isso e para.
+6. Com diferença: preenche, troca as imagens que mudaram (as capturas antigas saem e as cinco do repositório entram, na ordem), grava no registro "envio pendente", clica em "Save draft" e só continua se o painel confirmar o rascunho; então "Submit for review" e só registra a ficha como sincronizada se o painel a mostrar em revisão.
 7. Se o painel não deixa enviar (uma revisão já em andamento, por exemplo), o rascunho fica salvo, o registro guarda "envio pendente" e o script termina. Nada é tentado de novo sozinho: quando a revisão acabar, rode o comando outra vez, e ele só faz o envio.
+
+**Pendência que o comando não consegue resolver** (`--encerrar-pendencia`): se a aba Status não diz o bastante, por exemplo porque já havia uma revisão antes do rascunho, o comando para e oferece esta opção. Confira no painel da loja que a ficha foi enviada ou publicada e rode com ela: o registro passa a contar aquela ficha como sincronizada, sem abrir o navegador.
+
+**Registro ilegível:** o comando para e diz o arquivo. Só a falta do arquivo conta como primeira execução.
 
 O `--ensaio` segue a mesma regra do passo 2. O `--entrar` e o `--inspecionar` abrem o navegador sempre: são o preparo feito por uma pessoa.
 
-**Ensaio** (`--ensaio`): faz os passos 1 a 4, preenche o formulário, tira um print de cada aba (`listagem.png`, `privacidade.png` na pasta de evidências) e **para antes de salvar**. Nem as imagens são enviadas no ensaio.
+**Ensaio** (`--ensaio`): faz os passos 1 a 4, preenche o formulário, tira um print de cada aba (`listagem.png`, `privacidade.png` na pasta de evidências, que só o dono lê) e **para antes de salvar**. A barra da conta fica fora do print, e todo e-mail da página é coberto. Nem as imagens são enviadas no ensaio.
 
 ## Variáveis de ambiente
+
+Os caminhos são por extenso (o `~` não é expandido nesse arquivo) e fora do repositório; senão o comando para.
 
 | Variável | Para quê |
 |---|---|
@@ -54,7 +65,7 @@ O `--ensaio` segue a mesma regra do passo 2. O `--entrar` e o `--inspecionar` ab
 | `PM_LOJA_EDITOR` (obrigatória) | Identificador do editor na URL do painel (o trecho depois de `/devconsole/`) |
 | `PM_LOJA_ID` | Id da extensão; o padrão é `ohpoogiccjmdgilgegholdidgfhjkadf` |
 | `PM_LOJA_ESTADO` | Registro local (impressão da última ficha sincronizada, impressão das imagens enviadas e "envio pendente"); o padrão fica ao lado do perfil |
-| `PM_LOJA_EVIDENCIAS` | Pasta dos prints do ensaio; o padrão fica ao lado do perfil |
+| `PM_LOJA_EVIDENCIAS` | Pasta dos prints do ensaio; o padrão fica ao lado do perfil. Se já existir, tem de ser só do dono (`chmod 700`) |
 
 ## Preparar a VPS (uma vez)
 
@@ -75,9 +86,9 @@ A senha é digitada pela pessoa, na janela do navegador, e só ali. O script nun
 
 ## Antes da primeira sincronização de verdade
 
-Os rótulos dos campos que o script procura (`ABAS`, `TEXTOS`, `IMAGENS` e `BOTOES` em `scripts/ficha-da-loja/painel.js`) seguem os textos do painel em inglês: o menu, os campos da aba Privacy, os botões, o diálogo de envio e o status foram conferidos em telas do painel de dezembro de 2026; os rótulos da aba Store listing (a descrição e as imagens) ainda não. Depois do login, com o mesmo comando:
+Os rótulos dos campos que o script procura (`ABAS`, `STATUS`, `TEXTOS`, `IMAGENS` e `BOTOES` em `scripts/ficha-da-loja/painel.js`) seguem os textos do painel em inglês: o menu, os campos da aba Privacy, os botões, o diálogo de envio e o status foram conferidos em telas do painel de dezembro de 2026; os rótulos da aba Store listing (a descrição e as imagens) e a aba Status de um item sem rascunho ainda não. Depois do login, com o mesmo comando:
 
-1. `--inspecionar` lista os campos, botões e abas que o painel mostra; ajuste os rótulos que não casarem.
+1. `--inspecionar` lista os campos, botões e abas que o painel mostra e a situação lida na aba Status, sem a barra da conta e sem e-mail; ajuste os rótulos que não casarem.
 2. `--ensaio` preenche e tira os prints, sem salvar: abra `listagem.png` e `privacidade.png` e veja que são os textos do repositório nos campos certos.
 3. Na primeira execução as imagens vão todas (o registro está vazio). Se o dono já sabe que as imagens do painel são as do repositório, `--semear-imagens` registra isso antes e elas não são reenviadas.
 

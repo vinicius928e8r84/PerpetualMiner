@@ -1,11 +1,12 @@
 'use strict';
 
 const assert = require('assert');
+const crypto = require('crypto');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { fichaDoRepositorio, hashesDasImagens, impressaoDaFicha } = require('./ficha.js');
-const { abrirPainel, lancarComOPerfil, PerfilSemLogin } = require('./painel.js');
+const { abrirPainel, lancarComOPerfil, PerfilSemLogin, SITUACOES } = require('./painel.js');
 const { sincronizar, jaSincronizada, lerEstado, guardarEstado, principal } = require('./sincronizar.js');
 const { iniciar, textosDaFicha } = require('./painel-falso.js');
 
@@ -39,6 +40,7 @@ async function comOPainelFalso({ loja }, agir) {
   }
 }
 
+const hashDo = arquivo => crypto.createHash('sha256').update(fs.readFileSync(arquivo)).digest('hex');
 const novoEstado = pasta => path.join(pasta, 'estado.json');
 const registros = () => {
   const linhas = [];
@@ -95,7 +97,7 @@ async function oQueDifereEPreenchidoSalvoEEnviadoUmaVez(ficha) {
     assert.deepStrictEqual(salvo.imagens.icone, [ficha.imagens.icone[0].nome]);
     assert.deepStrictEqual(salvo.imagens.promoGrande, [ficha.imagens.promoGrande[0].nome]);
     assert.strictEqual(falso.estado.envios, 1, 'enviado para revisão uma vez');
-    assert.deepStrictEqual(lerEstado(arquivoDoEstado), { imagens: hashesDasImagens(ficha.imagens), pendenteDeEnvio: false, sincronizado: impressaoDaFicha(ficha) }, 'o estado guarda o que foi enviado e que não há envio pendente');
+    assert.deepStrictEqual(lerEstado(arquivoDoEstado), { imagens: hashesDasImagens(ficha.imagens), pendenteDeEnvio: false, sincronizado: impressaoDaFicha(ficha), rascunho: null }, 'o estado guarda o que foi enviado e que não há envio pendente');
     assert.strictEqual(falso.estado.pedidos.filter(pedido => pedido === 'POST /salvar').length, 1);
 
     const segunda = await sincronizar({ ficha, painel: await abrir(), estado: lerEstado(arquivoDoEstado), guardarOEstado: () => {}, ensaio: false, pastaDasEvidencias: path.join(pasta, 'ev'), registrar });
@@ -118,13 +120,15 @@ async function oEnsaioParaAntesDeSalvarEGuardaOPrint(ficha) {
     assert.deepStrictEqual(falso.estado.salvos, [], 'o ensaio não salva');
     assert.strictEqual(falso.estado.envios, 0, 'o ensaio não envia');
     for (const aba of ['listagem', 'privacidade']) assert(fs.statSync(path.join(evidencias, `${aba}.png`)).size > 500, `print da aba ${aba}`);
+    assert.strictEqual(fs.statSync(evidencias).mode & 0o777, 0o700);
+    for (const nome of fs.readdirSync(evidencias)) assert.strictEqual(fs.statSync(path.join(evidencias, nome)).mode & 0o777, 0o600, nome);
   });
   assert.match(linhas.join('\n'), /ensaio: parei antes de salvar/);
 }
 
 async function semMudancaDeTextoMasComEnvioPendenteSoEnvia(ficha) {
   const { linhas, registrar } = registros();
-  await comOPainelFalso({ loja: { texto: textosDaFicha(ficha), enviarTravado: true } }, async ({ abrir, falso, pasta }) => {
+  await comOPainelFalso({ loja: { texto: textosDaFicha(ficha), enviarTravado: true, situacao: 'rascunho' } }, async ({ abrir, falso, pasta }) => {
     const arquivoDoEstado = novoEstado(pasta);
     guardarEstado(arquivoDoEstado, { imagens: hashesDasImagens(ficha.imagens), pendenteDeEnvio: true });
     const travado = await sincronizar({ ficha, painel: await abrir(), estado: lerEstado(arquivoDoEstado), guardarOEstado: novo => guardarEstado(arquivoDoEstado, novo), ensaio: false, pastaDasEvidencias: pasta, registrar });
@@ -143,20 +147,54 @@ async function semMudancaDeTextoMasComEnvioPendenteSoEnvia(ficha) {
 
 async function seOPainelNaoConfirmaOSalvamentoNadaVaiParaRevisao(ficha) {
   const { registrar } = registros();
-  await comOPainelFalso({ loja: { texto: { ...textosDaFicha(ficha), descricao: 'velha' }, salvarFalha: true } }, async ({ abrir, falso, pasta }) => {
-    await assert.rejects(sincronizar({ ficha, painel: await abrir(), estado: { imagens: hashesDasImagens(ficha.imagens), pendenteDeEnvio: false }, guardarOEstado: () => assert.fail('sem confirmar o rascunho o estado não muda'), ensaio: false, pastaDasEvidencias: pasta, registrar }), /não confirmou que salvou o rascunho/);
+  await comOPainelFalso({ loja: { texto: { ...textosDaFicha(ficha), descricao: 'velha' }, salvarSemConfirmar: true } }, async ({ abrir, falso, pasta }) => {
+    const arquivoDoEstado = novoEstado(pasta);
+    guardarEstado(arquivoDoEstado, { imagens: hashesDasImagens(ficha.imagens), pendenteDeEnvio: false });
+    const rodar = async () => sincronizar({ ficha, painel: await abrir(), estado: lerEstado(arquivoDoEstado), guardarOEstado: novo => guardarEstado(arquivoDoEstado, novo), ensaio: false, pastaDasEvidencias: pasta, registrar });
+    await assert.rejects(rodar(), /não confirmou que salvou o rascunho/);
     assert.strictEqual(falso.estado.envios, 0);
+    assert.strictEqual(lerEstado(arquivoDoEstado).pendenteDeEnvio, true, 'o painel pode ter salvado: o envio fica pendente');
+    assert.strictEqual((await rodar()).enviou, true, 'o rascunho que o painel salvou é enviado na vez seguinte');
+    assert.strictEqual(falso.estado.envios, 1);
+    assert.strictEqual(falso.estado.salvos.length, 1);
   });
 }
 
 async function envioQueOPainelNaoMostraEmRevisaoNaoViraEnviado(ficha) {
   const { registrar } = registros();
   await comOPainelFalso({ loja: { texto: { ...textosDaFicha(ficha), descricao: 'velha' }, semRevisao: true } }, async ({ abrir, falso, pasta }) => {
-    const gravados = [];
-    await assert.rejects(sincronizar({ ficha, painel: await abrir(), estado: { imagens: hashesDasImagens(ficha.imagens), pendenteDeEnvio: false }, guardarOEstado: novo => gravados.push(novo.pendenteDeEnvio), ensaio: false, pastaDasEvidencias: pasta, registrar }), /não mostrou a ficha em revisão/);
-    assert.deepStrictEqual(gravados, [true], 'o rascunho ficou salvo e o envio segue pendente, sem virar "enviado"');
+    const arquivoDoEstado = novoEstado(pasta);
+    guardarEstado(arquivoDoEstado, { imagens: hashesDasImagens(ficha.imagens), pendenteDeEnvio: false });
+    const rodar = async () => sincronizar({ ficha, painel: await abrir(), estado: lerEstado(arquivoDoEstado), guardarOEstado: novo => guardarEstado(arquivoDoEstado, novo), ensaio: false, pastaDasEvidencias: pasta, registrar });
+    await assert.rejects(rodar(), /não mostrou a ficha em revisão/);
+    assert.strictEqual(lerEstado(arquivoDoEstado).pendenteDeEnvio, true, 'o rascunho ficou salvo e o envio segue pendente, sem virar "enviado"');
     assert.strictEqual(falso.estado.salvos.length, 1);
+    await rodar();
+    assert(jaSincronizada(ficha, lerEstado(arquivoDoEstado)), 'o status "em revisão" encerra a pendência');
+    assert.strictEqual(falso.estado.envios, 1, 'sem outro envio');
   });
+}
+
+async function leASituacaoNaAbaStatus() {
+  for (const [situacao, esperada] of [['publicada', SITUACOES.publicada], ['rascunho', SITUACOES.rascunho], ['emRevisao', SITUACOES.emRevisao], ['estranha', null]]) {
+    const lida = await comOPainelFalso({ loja: { situacao } }, async ({ abrir }) => (await abrir()).lerSituacao());
+    assert.strictEqual(lida, esperada, situacao);
+  }
+}
+
+async function nemAInspecaoNemOPrintMostramAConta() {
+  const comAConta = conta => comOPainelFalso({ loja: { conta, texto: { politica: conta } } }, async ({ abrir, pasta }) => {
+    const painel = await abrir();
+    const inspecao = JSON.stringify(await painel.inspecionar());
+    const arquivos = await painel.guardarPrints(path.join(pasta, 'ev'));
+    return { inspecao, prints: arquivos.map(arquivo => hashDo(arquivo)) };
+  });
+  const [uma, outra] = [await comAConta('fulano@exemplo.test'), await comAConta('sicran@exemplo.test')];
+  assert.doesNotMatch(uma.inspecao, /fulano|exemplo\.test/i);
+  assert.match(uma.inspecao, /Avisar \[e-mail\]/);
+  assert.match(uma.inspecao, /Save draft/);
+  assert.match(uma.inspecao, /Privacy policy URL/);
+  assert.deepStrictEqual(uma.prints, outra.prints, 'o print é o mesmo para duas contas: o e-mail não está nele');
 }
 
 async function perfilSemLoginDizComoRefazer(ficha) {
@@ -213,6 +251,8 @@ const cenario = (funcao, ficha) => (!SO_ESTES.length || SO_ESTES.includes(funcao
   await cenario(semMudancaDeTextoMasComEnvioPendenteSoEnvia, ficha);
   await cenario(seOPainelNaoConfirmaOSalvamentoNadaVaiParaRevisao, ficha);
   await cenario(envioQueOPainelNaoMostraEmRevisaoNaoViraEnviado, ficha);
+  await cenario(leASituacaoNaAbaStatus, ficha);
+  await cenario(nemAInspecaoNemOPrintMostramAConta, ficha);
   await cenario(perfilSemLoginDizComoRefazer, ficha);
   await cenario(campoQueOPainelNaoTemNaoSalvaNada, ficha);
   await cenario(capturaAntigaQueNaoSaiNaoSeguePraSalvar, ficha);

@@ -66,6 +66,11 @@ function fichaDoRepositorio(raiz) {
   };
 }
 
+function arquivosDaFicha(raiz, ficha) {
+  const imagens = Object.values(ficha.imagens).flat().map(imagem => path.relative(raiz, imagem.arquivo));
+  return ['manifest.json', ARQUIVO_DA_DESCRICAO, ARQUIVO_DA_FICHA, ARQUIVO_DAS_PERMISSOES, ARQUIVO_DAS_IMAGENS, ...imagens];
+}
+
 function camposQueDiferem(ficha, lido) {
   const textos = CAMPOS_DE_TEXTO.filter(campo => colapsar(ficha[campo]) !== colapsar(lido[campo]));
   const permissoes = Object.keys(ficha.justificativas).filter(nome => colapsar(ficha.justificativas[nome]) !== colapsar(lido.justificativas?.[nome]));
@@ -81,8 +86,8 @@ function imagensQueMudaram(imagens, registradas) {
 
 function impressaoDaFicha(ficha) {
   const textos = CAMPOS_DE_TEXTO.map(campo => [campo, colapsar(ficha[campo])]);
-  const justificativas = Object.entries(ficha.justificativas).map(([nome, texto]) => [nome, colapsar(texto)]);
+  const justificativas = Object.keys(ficha.justificativas).sort().map(nome => [nome, colapsar(ficha.justificativas[nome])]);
   return sha256(JSON.stringify({ textos, justificativas, imagens: hashesDasImagens(ficha.imagens) }));
 }
 
-module.exports = { ID_DA_EXTENSAO, ARQUIVO_DA_DESCRICAO, ARQUIVO_DA_FICHA, ARQUIVO_DAS_PERMISSOES, NOMES, colapsar, justificativasDasPermissoes, hostPermission, fichaDoRepositorio, camposQueDiferem, hashesDasImagens, imagensQueMudaram, impressaoDaFicha };
+module.exports = { ID_DA_EXTENSAO, ARQUIVO_DA_DESCRICAO, ARQUIVO_DA_FICHA, ARQUIVO_DAS_PERMISSOES, NOMES, colapsar, justificativasDasPermissoes, hostPermission, fichaDoRepositorio, arquivosDaFicha, camposQueDiferem, hashesDasImagens, imagensQueMudaram, impressaoDaFicha };

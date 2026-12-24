@@ -4,7 +4,7 @@ const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { fichaDoRepositorio, camposQueDiferem, imagensQueMudaram, hashesDasImagens, impressaoDaFicha, justificativasDasPermissoes, hostPermission, colapsar } = require('./ficha.js');
+const { fichaDoRepositorio, camposQueDiferem, imagensQueMudaram, hashesDasImagens, impressaoDaFicha, justificativasDasPermissoes, hostPermission, colapsar, arquivosDaFicha } = require('./ficha.js');
 
 const RAIZ = path.resolve(__dirname, '..', '..');
 
@@ -79,6 +79,7 @@ function aImpressaoDaFichaSegueSoOQueOComandoEscreve() {
   const antes = impressaoDaFicha(ficha);
   assert.match(antes, /^[0-9a-f]{64}$/);
   assert.strictEqual(impressaoDaFicha({ ...ficha, descricao: ` ${ficha.descricao}\r\n` }), antes, 'espaço e quebra de linha não contam');
+  assert.strictEqual(impressaoDaFicha({ ...ficha, justificativas: Object.fromEntries(Object.entries(ficha.justificativas).reverse()) }), antes, 'a ordem das permissões no manifest não conta');
   assert.strictEqual(impressaoDaFicha({ ...ficha, resumo: 'outro' }), antes, 'o resumo vem do pacote: o comando não o escreve');
   for (const campo of ['descricao', 'finalidadeUnica', 'hostPermission', 'politica']) {
     assert.notStrictEqual(impressaoDaFicha({ ...ficha, [campo]: 'outro' }), antes, `${campo} conta`);
@@ -104,7 +105,14 @@ function aImpressaoSegueOConteudoDoArquivo() {
   }
 }
 
+function osArquivosDaFichaSaoOsQueElaLe() {
+  const arquivos = arquivosDaFicha(RAIZ, fichaDoRepositorio(RAIZ));
+  for (const arquivo of ['manifest.json', 'docs/loja/descricao.txt', 'docs/loja/ficha.json', 'docs/loja/permissoes.md', 'e2e/loja/imagens.js', 'docs/loja/captura-3.png']) assert(arquivos.includes(arquivo), arquivo);
+  assert.strictEqual(arquivos.filter(arquivo => arquivo.endsWith('.png')).length, 8, 'o ícone, as cinco capturas e as duas promocionais');
+}
+
 fichaDoRepositorioReal();
+osArquivosDaFichaSaoOsQueElaLe();
 permissoesDoMarkdown();
 oQueSoMudaNoEspacoNaoDifere();
 cadaCampoQueDifereApareceComOSeuNome();

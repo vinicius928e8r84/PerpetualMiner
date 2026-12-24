@@ -4,6 +4,7 @@ const http = require('http');
 
 const ATRASO_DO_ENVIO_EM_MS = 400;
 const ATRASO_DO_DIALOGO_EM_MS = 300;
+const AVISOS_DO_STATUS = { rascunho: 'This draft is unpublished.', emRevisao: 'This draft is pending review.', estranha: 'Something new.' };
 const PERMISSOES = ['alarms', 'storage', 'unlimitedStorage', 'activeTab', 'tabs', 'contextMenus', 'identity', 'nativeMessaging'];
 
 const escapar = texto => String(texto ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
@@ -12,13 +13,29 @@ const ANTIGAS = '<li data-antiga>antiga-1 <button onclick="this.parentNode.remov
 const ANTIGAS_TRAVADAS = '<li data-antiga>antiga-1 <button>Remove screenshot</button></li>';
 const campoDeArquivo = (opcoes, id, rotulo, multiplo) => `<label for="${id}">${rotulo}</label><input type="file" id="${id}" name="${id}"${multiplo ? ' multiple' : ''}><ul id="lista-${id}">${id === 'capturas' && !opcoes.capturasTravadas ? ANTIGAS : id === 'capturas' ? ANTIGAS_TRAVADAS : ''}</ul>`;
 
+const cabecalho = conta => `<header style="height:64px"><button aria-label="Google Account: Fulano (${conta})">${conta}</button></header>
+<p style="font-family:monospace">Contato: ${conta}</p>
+<button>Avisar ${conta}</button>`;
+
+const situacaoDoItem = situacao => `<p id="situacao">Status: ${situacao === 'emRevisao' ? 'Pending review' : 'Published - public'}</p>`;
+
+const abaStatus = situacao => `<div id="status" style="display:none">
+  <h1>Status</h1>
+  ${situacao === 'publicada' ? '' : '<div>Draft</div>'}
+  <div>Published</div>
+  <p>${AVISOS_DO_STATUS[situacao] ?? ''}</p>
+</div>`;
+
 function paginaDoPainel(opcoes, texto) {
   const justificativas = PERMISSOES.map(nome => campoDeTexto(`j-${nome}`, `${nome} justification*`, texto[`j-${nome}`])).join('');
   const semCampo = nome => (opcoes.semCampo === nome ? '' : null);
-  return `<!doctype html><html><body>
-<p id="situacao">Status: Published - public</p>
+  return `<!doctype html><html><body style="margin:0">
+${cabecalho(opcoes.conta)}
+${situacaoDoItem(opcoes.situacao)}
+<div onclick="aba('status')">Status</div>
 <div onclick="aba('listagem')">Store listing</div>
 <div onclick="aba('privacidade')">Privacy</div>
+${abaStatus(opcoes.situacao)}
 <div id="listagem">
   ${semCampo('descricao') ?? campoDeTexto('descricao', 'Description*', texto.descricao)}
   ${campoDeArquivo(opcoes, 'icone', 'Store icon')}
@@ -32,13 +49,18 @@ function paginaDoPainel(opcoes, texto) {
   <label for="politica">Privacy policy URL*</label><input id="politica" value="${escapar(texto.politica)}">
   ${justificativas}
 </div>
+<div id="botoes">
 <button onclick="salvar()">Save draft</button>
 <button id="enviar" onclick="abrirDialogo()"${opcoes.enviarTravado ? ' disabled' : ''}>Submit for review</button>
+</div>
 <div id="dialogo" role="dialog" style="display:none"><h2>Submit 'PerpetualMiner' for review?</h2><button>Cancel</button><button onclick="enviar()">Submit for review</button></div>
 <p id="aviso"></p>
 <footer><a href="https://policies.google.com/privacy">Google Privacy Policy</a></footer>
 <script>
-function aba(nome) { for (const id of ['listagem', 'privacidade']) document.getElementById(id).style.display = id === nome ? 'block' : 'none'; }
+function aba(nome) {
+  for (const id of ['listagem', 'privacidade', 'status']) document.getElementById(id).style.display = id === nome ? 'block' : 'none';
+  document.getElementById('botoes').style.display = nome === 'status' ? 'none' : 'block';
+}
 for (const id of ['icone', 'capturas', 'promoPequena', 'promoGrande']) {
   document.getElementById(id).addEventListener('change', evento => {
     const lista = document.getElementById('lista-' + id);
@@ -57,8 +79,8 @@ async function enviar() { await fetch('/enviar', { method: 'POST' }); if (${opco
 </script></body></html>`;
 }
 
-async function iniciar({ texto = {}, ...opcoes } = {}) {
-  const estado = { texto: { ...texto }, salvos: [], envios: 0, pedidos: [] };
+async function iniciar({ texto = {}, situacao = 'publicada', conta = 'fulano@exemplo.test', ...opcoes } = {}) {
+  const estado = { texto: { ...texto }, situacao, salvos: [], envios: 0, pedidos: [] };
   const servidor = http.createServer((pedido, resposta) => {
     estado.pedidos.push(`${pedido.method} ${pedido.url}`);
     if (opcoes.deslogado) {
@@ -69,13 +91,11 @@ async function iniciar({ texto = {}, ...opcoes } = {}) {
       let corpo = '';
       pedido.on('data', pedaco => { corpo += pedaco; });
       pedido.on('end', () => {
-        if (opcoes.salvarFalha) {
-          resposta.writeHead(500);
-          return resposta.end();
-        }
         const salvo = JSON.parse(corpo);
         estado.salvos.push(salvo);
         estado.texto = salvo.textos;
+        estado.situacao = 'rascunho';
+        if (opcoes.salvarSemConfirmar && estado.salvos.length === 1) resposta.writeHead(500);
         resposta.end('ok');
       });
       return null;
@@ -83,11 +103,12 @@ async function iniciar({ texto = {}, ...opcoes } = {}) {
     if (pedido.method === 'POST' && pedido.url === '/enviar') {
       return setTimeout(() => {
         estado.envios += 1;
+        estado.situacao = 'emRevisao';
         resposta.end('ok');
       }, ATRASO_DO_ENVIO_EM_MS);
     }
     resposta.setHeader('content-type', 'text/html; charset=utf-8');
-    return resposta.end(paginaDoPainel({ ...opcoes, ...estado.opcoes }, estado.texto));
+    return resposta.end(paginaDoPainel({ ...opcoes, ...estado.opcoes, conta, situacao: estado.situacao }, estado.texto));
   });
   await new Promise(resolver => servidor.listen(0, '127.0.0.1', resolver));
   return {

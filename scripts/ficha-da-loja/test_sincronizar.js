@@ -4,39 +4,9 @@ const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { fichaDoRepositorio, hashesDasImagens, impressaoDaFicha } = require('./ficha.js');
-const { sincronizar, oQueMudou, descreverMudanca, lerEstado, guardarEstado, principal } = require('./sincronizar.js');
-
-const ficha = fichaDoRepositorio(path.resolve(__dirname, '..', '..'));
-const IGUAL = { descricao: ficha.descricao, finalidadeUnica: ficha.finalidadeUnica, hostPermission: ficha.hostPermission, politica: ficha.politica, justificativas: ficha.justificativas };
-const SINCRONIZADA = { imagens: hashesDasImagens(ficha.imagens), pendenteDeEnvio: false, sincronizado: impressaoDaFicha(ficha) };
-const SEM_ENVIO = { imagens: hashesDasImagens(ficha.imagens), pendenteDeEnvio: false };
-
-function painelDeMentira({ lido = IGUAL, envio = { enviado: true } } = {}) {
-  const chamadas = [];
-  return {
-    chamadas,
-    ler: async () => lido,
-    preencher: async mudanca => chamadas.push(['preencher', mudanca.textos, mudanca.permissoes]),
-    trocarImagens: async grupos => chamadas.push(['imagens', grupos]),
-    salvar: async () => chamadas.push(['salvar']),
-    enviarParaRevisao: async () => {
-      chamadas.push(['enviar']);
-      return envio;
-    },
-    guardarPrints: async pasta => {
-      chamadas.push(['prints', pasta]);
-      return [`${pasta}/listagem.png`];
-    },
-  };
-}
-
-async function rodar({ painel, estado = SEM_ENVIO, ensaio = false }) {
-  const estados = [];
-  const linhas = [];
-  const resultado = await sincronizar({ ficha, painel, estado, guardarOEstado: novo => estados.push(novo), ensaio, pastaDasEvidencias: '/ev', registrar: linha => linhas.push(linha) });
-  return { resultado, estados, linhas, chamadas: painel.chamadas };
-}
+const { hashesDasImagens } = require('./ficha.js');
+const { oQueMudou, descreverMudanca, lerEstado, guardarEstado, configuracaoDoAmbiente } = require('./sincronizar.js');
+const { ficha, RAIZ, IGUAL, SINCRONIZADA, SALVO, SEM_ENVIO, painelDeMentira, rodar, rodarOComando } = require('./apoio-do-comando.js');
 
 async function painelIgualSoRegistraQueEstaSincronizada() {
   const { resultado, estados, chamadas } = await rodar({ painel: painelDeMentira() });
@@ -49,10 +19,10 @@ async function umTextoDiferenteSalvaEEnviaNessaOrdem() {
   const { resultado, estados, chamadas } = await rodar({ painel: painelDeMentira({ lido: { ...IGUAL, descricao: 'velha', justificativas: { ...ficha.justificativas, tabs: 'velha' } } }) });
   assert.deepStrictEqual(chamadas, [['preencher', ['descricao'], ['tabs']], ['imagens', []], ['salvar'], ['enviar']]);
   assert.deepStrictEqual(resultado, { mudou: true, enviou: true, nomes: ['descrição', 'justificativa de tabs'] });
-  assert.deepStrictEqual(estados.map(estado => estado.pendenteDeEnvio), [true, false], 'o rascunho salvo fica pendente até o envio dar certo');
-  assert.deepStrictEqual(estados[0].imagens, hashesDasImagens(ficha.imagens));
+  assert.deepStrictEqual(estados.map(estado => estado.pendenteDeEnvio), [true, true, false], 'o rascunho salvo fica pendente até o envio dar certo');
+  assert.deepStrictEqual(estados[1].imagens, hashesDasImagens(ficha.imagens));
   assert.strictEqual(estados[0].sincronizado, undefined, 'rascunho sem envio ainda não é ficha sincronizada');
-  assert.deepStrictEqual(estados[1], SINCRONIZADA);
+  assert.deepStrictEqual(estados[2], SINCRONIZADA);
 }
 
 async function soAImagemQueMudouVaiParaOPainel() {
@@ -63,7 +33,8 @@ async function soAImagemQueMudouVaiParaOPainel() {
   assert.deepStrictEqual(resultado.nomes, ['capturas de tela', 'imagem promocional pequena']);
   const semRegistro = await rodar({ painel: painelDeMentira(), estado: { imagens: {}, pendenteDeEnvio: false } });
   assert.deepStrictEqual(chamadas.length, 4);
-  assert.deepStrictEqual(estados[0].imagens, hashesDasImagens(ficha.imagens), 'o rascunho salvo já registra as imagens novas');
+  assert.deepStrictEqual(estados[0].imagens, estado.imagens, 'antes da confirmação o registro ainda é o das imagens antigas');
+  assert.deepStrictEqual(estados[1].imagens, hashesDasImagens(ficha.imagens), 'o rascunho confirmado já registra as imagens novas');
   assert.deepStrictEqual(semRegistro.chamadas[1][1], ['icone', 'capturas', 'promoPequena', 'promoGrande'], 'sem registro (primeira execução) todas as imagens vão');
 }
 
@@ -76,46 +47,6 @@ async function oEnsaioPreencheTiraOPrintEParaAntesDeSalvar() {
   const semMudanca = await rodar({ painel: painelDeMentira(), ensaio: true });
   assert.deepStrictEqual(semMudanca.chamadas, [], 'ensaio sem diferença também não faz nada');
   assert.deepStrictEqual(semMudanca.estados, [], 'nem o ensaio sem diferença mexe no registro');
-}
-
-async function envioPendenteSemMudancaSoEnvia() {
-  const pendente = { ...SEM_ENVIO, pendenteDeEnvio: true };
-  const { chamadas, estados, resultado } = await rodar({ painel: painelDeMentira(), estado: pendente });
-  assert.deepStrictEqual(chamadas, [['enviar']], 'o rascunho já está salvo: só falta enviar');
-  assert.deepStrictEqual(estados.map(estado => estado.pendenteDeEnvio), [false]);
-  assert.deepStrictEqual(resultado, { mudou: false, enviou: true, nomes: [] });
-  const ensaio = await rodar({ painel: painelDeMentira(), estado: pendente, ensaio: true });
-  assert(!ensaio.chamadas.some(chamada => chamada[0] === 'enviar'), 'o ensaio nunca envia');
-}
-
-async function seOPainelRecusaOEnvioFicaPendente() {
-  const recusa = { enviado: false, motivo: 'já há uma revisão' };
-  const { estados, resultado, linhas } = await rodar({ painel: painelDeMentira({ lido: { ...IGUAL, descricao: 'velha' }, envio: recusa }) });
-  assert.strictEqual(resultado.enviou, false);
-  assert.deepStrictEqual(estados.map(estado => estado.pendenteDeEnvio), [true], 'o estado fica pendente até alguém rodar o comando de novo');
-  assert.match(linhas.join('\n'), /já há uma revisão.*nada é tentado de novo sozinho/);
-  const aindaPendente = await rodar({ painel: painelDeMentira({ envio: recusa }), estado: { ...SEM_ENVIO, pendenteDeEnvio: true } });
-  assert.deepStrictEqual(aindaPendente.estados, [], 'recusado de novo: nada a registrar');
-}
-
-async function rodarOComando({ estado, argv = [], painel = painelDeMentira(), aoAbrir = () => {} }) {
-  const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'pm-ficha-comando-'));
-  const env = { PM_LOJA_PERFIL: path.join(pasta, 'perfil'), PM_LOJA_EDITOR: 'ed1' };
-  const arquivo = path.join(pasta, 'ficha-estado.json');
-  const linhas = [];
-  let entradas = 0;
-  const comOPainel = async (configuracao, agir) => {
-    entradas += 1;
-    aoAbrir();
-    return agir(painel);
-  };
-  try {
-    if (estado) guardarEstado(arquivo, estado);
-    const erro = await principal(argv, env, linha => linhas.push(linha), comOPainel).then(() => null, falha => falha);
-    return { entradas, erro, linhas, estado: lerEstado(arquivo), chamadas: painel.chamadas };
-  } finally {
-    fs.rmSync(pasta, { recursive: true, force: true });
-  }
 }
 
 async function fichaQueNaoMudouNaoAbreONavegador() {
@@ -136,12 +67,6 @@ async function fichaQueMudouEntraUmaVezSo() {
   assert.strictEqual(semRegistro.entradas, 1, 'sem registro local não dá para saber: entra uma vez');
 }
 
-async function rascunhoPendenteEntraMesmoComAFichaIgual() {
-  const { entradas, chamadas } = await rodarOComando({ estado: { ...SINCRONIZADA, pendenteDeEnvio: true } });
-  assert.strictEqual(entradas, 1);
-  assert.deepStrictEqual(chamadas, [['enviar']]);
-}
-
 async function envioRecusadoOuFalhaNaoTentamDeNovo() {
   const recusado = await rodarOComando({ painel: painelDeMentira({ envio: { enviado: false, motivo: 'já há uma revisão' } }) });
   assert.strictEqual(recusado.entradas, 1);
@@ -151,6 +76,85 @@ async function envioRecusadoOuFalhaNaoTentamDeNovo() {
   assert.strictEqual(semLogin.entradas, 1, 'sem login, para na primeira entrada');
   assert.match(semLogin.erro.message, /não está logado/);
   assert.strictEqual(semLogin.estado.sincronizado, null);
+}
+
+async function opcaoErradaParaAntesDeTudo() {
+  const casos = [['--ensiao'], ['--help'], ['--dry-run'], ['ensaio'], ['--ensaio', '--entrar'], ['--ensaio', '--ensiao']];
+  for (const argv of casos) {
+    let conferiu = false;
+    const { entradas, erro, registro } = await rodarOComando({ argv, conferirAOrigem: () => { conferiu = true; }, painel: painelDeMentira({ lido: { ...IGUAL, descricao: 'velha' } }) });
+    assert.match(erro?.message ?? '', /--ensaio.*--encerrar-pendencia/s, `${argv.join(' ')} diz as opções que existem`);
+    assert.strictEqual(entradas, 0, argv.join(' '));
+    assert.strictEqual(conferiu, false);
+    assert.strictEqual(registro, null);
+  }
+}
+
+async function fichaForaDaMainNaoAbreOPainel() {
+  const conferirAOrigem = () => { throw new Error('a ficha deste clone não é a de origin/main'); };
+  for (const argv of [[], ['--ensaio'], ['--semear-imagens']]) {
+    const { entradas, erro, registro } = await rodarOComando({ argv, conferirAOrigem });
+    assert.match(erro?.message ?? '', /não é a de origin\/main/);
+    assert.strictEqual(entradas, 0);
+    assert.strictEqual(registro, null);
+  }
+}
+
+async function registroIlegivelParaOComando() {
+  for (const textoDoRegistro of ['{"imagens":', '', 'null', '[]', '{"imagens":[]}']) {
+    const { entradas, erro, registro } = await rodarOComando({ textoDoRegistro });
+    assert.match(erro?.message ?? '', /não consegui ler o registro/, JSON.stringify(textoDoRegistro));
+    assert.strictEqual(entradas, 0);
+    assert.strictEqual(registro, textoDoRegistro, 'o arquivo fica como estava');
+  }
+}
+
+function oRegistroETrocadoInteiroESoDoDono() {
+  const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'pm-ficha-registro-'));
+  const arquivo = path.join(pasta, 'novo', 'estado.json');
+  const gravar = fs.writeFileSync;
+  try {
+    guardarEstado(arquivo, SINCRONIZADA);
+    assert.strictEqual(fs.statSync(arquivo).mode & 0o777, 0o600);
+    assert.strictEqual(fs.statSync(path.dirname(arquivo)).mode & 0o777, 0o700);
+    fs.writeFileSync = (destino, conteudo, opcoes) => {
+      gravar(destino, conteudo.slice(0, 5), opcoes);
+      throw new Error('disco cheio');
+    };
+    assert.throws(() => guardarEstado(arquivo, SALVO), /disco cheio/);
+    fs.writeFileSync = gravar;
+    assert.deepStrictEqual(lerEstado(arquivo), SINCRONIZADA, 'a gravação que falha não corta o registro');
+    assert.deepStrictEqual(fs.readdirSync(path.dirname(arquivo)), ['estado.json']);
+  } finally {
+    fs.writeFileSync = gravar;
+    fs.rmSync(pasta, { recursive: true, force: true });
+  }
+}
+
+function osCaminhosFicamForaDoRepositorio() {
+  const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'pm-ficha-caminho-'));
+  const atalho = path.join(pasta, 'atalho');
+  try {
+    fs.symlinkSync(RAIZ, atalho);
+    const bom = { PM_LOJA_PERFIL: path.join(pasta, 'perfil'), PM_LOJA_EDITOR: 'e' };
+    assert.strictEqual(configuracaoDoAmbiente(bom).perfil, bom.PM_LOJA_PERFIL);
+    assert.strictEqual(configuracaoDoAmbiente({ ...bom, PM_LOJA_PERFIL: `${RAIZ}-perfil` }).perfil, `${RAIZ}-perfil`, 'uma pasta vizinha serve');
+    for (const nome of ['PM_LOJA_PERFIL', 'PM_LOJA_ESTADO', 'PM_LOJA_EVIDENCIAS']) {
+      for (const ruim of ['~/loja-perfil', 'loja-perfil', '../loja-perfil']) assert.throws(() => configuracaoDoAmbiente({ ...bom, [nome]: ruim }), new RegExp(`${nome}.*por extenso`), `${nome}=${ruim}`);
+      for (const ruim of [RAIZ, path.join(RAIZ, 'perfil'), path.join(atalho, 'a', 'perfil')]) assert.throws(() => configuracaoDoAmbiente({ ...bom, [nome]: ruim }), new RegExp(`${nome}.*dentro do repositório`), `${nome}=${ruim}`);
+    }
+  } finally {
+    fs.rmSync(pasta, { recursive: true, force: true });
+  }
+}
+
+async function aSaidaNaoMostraEmail() {
+  const comEmail = 'conta fulano.tal@exemplo.test aberta';
+  const inspecao = await rodarOComando({ argv: ['--inspecionar'], painel: painelDeMentira({ inspecionar: async () => ({ listagem: [{ rotulo: comEmail }] }) }) });
+  assert.match(inspecao.linhas.join('\n'), /conta \[e-mail\] aberta/);
+  assert.doesNotMatch(inspecao.linhas.join('\n'), /fulano|exemplo\.test/);
+  const falha = await rodarOComando({ aoAbrir: () => { throw new Error(comEmail); } });
+  assert.strictEqual(falha.erro.message, 'conta [e-mail] aberta');
 }
 
 function descricoes() {
@@ -165,12 +169,15 @@ function descricoes() {
   await umTextoDiferenteSalvaEEnviaNessaOrdem();
   await soAImagemQueMudouVaiParaOPainel();
   await oEnsaioPreencheTiraOPrintEParaAntesDeSalvar();
-  await envioPendenteSemMudancaSoEnvia();
-  await seOPainelRecusaOEnvioFicaPendente();
   await fichaQueNaoMudouNaoAbreONavegador();
   await fichaQueMudouEntraUmaVezSo();
-  await rascunhoPendenteEntraMesmoComAFichaIgual();
   await envioRecusadoOuFalhaNaoTentamDeNovo();
+  await opcaoErradaParaAntesDeTudo();
+  await fichaForaDaMainNaoAbreOPainel();
+  await registroIlegivelParaOComando();
+  await aSaidaNaoMostraEmail();
+  oRegistroETrocadoInteiroESoDoDono();
+  osCaminhosFicamForaDoRepositorio();
   descricoes();
   console.log('ok test_sincronizar');
 })().catch(erro => {
