@@ -16,7 +16,7 @@ Fontes: termos de uso do Openverse (em vigor desde 5/5/2022, lidos em 24/12/2026
 
 - Registro: a API tem a rota de registro com nome, descrição e e-mail. A chave só vale cheia depois de verificar o e-mail; sem verificar, fica no limite anônimo.
 - Limites: 100 por minuto e 10.000 por dia (modelo `standard`); 20.000 por dia no modelo `enhanced`. Sem chave: 10 buscas de imagem por dia por IP, e a faixa de IPv6 da Cloudflare (2606:54c1::/32) divide 1 busca por minuto. A PR #5947 diz que aplicativos precisam se registrar.
-- Nível ampliado: o esquema da API diz "Contact Openverse if you need a higher rate limit". Não há formulário público: o caminho é escrever para openverse@wordpress.org explicando o uso. Isso não foi feito (pede decisão do dono, abaixo).
+- Nível ampliado: o esquema da API diz "Contact Openverse if you need a higher rate limit". Não há formulário público: o caminho é escrever para o contato de suporte listado na página de ajuda do Openverse (o endereço está na documentação da API, não o copio aqui) explicando o uso. Isso não foi feito (pede decisão do dono, abaixo).
 - Termos que pesam aqui: é proibido raspar o catálogo; é proibido usar várias máquinas para driblar limites (uma chave por servidor, não uma chave por usuário nem várias chaves para o mesmo produto); é preciso respeitar a licença de cada obra e dar atribuição às obras CC; a seção 5 reserva o direito de cobrar por uso comercial ou pesado e de alterar ou encerrar o serviço. Uma chave nossa num servidor nosso, com cache, não é raspagem nem burla de limite, mas a cláusula de cobrança é um risco real.
 - Cache e cópia: não achei cláusula explícita sobre guardar cópia da foto ou do resultado. Não consegui confirmar com certeza (parte do texto veio truncada na extração). A licença de cada foto (CC) é que autoriza copiar, desde que guardemos atribuição. Recomendo perguntar isso por escrito na mesma mensagem do pedido do nível ampliado.
 - O motor roda dentro do Anki e não deve ver credencial (ADR 0047 e 0050): a chave fica no servidor, o motor chama o nosso servidor.
@@ -105,7 +105,7 @@ Scripts de teste ficaram fora do repositório (a regra do repositório proíbe P
 ## 7. Decisões que só o dono tem
 
 1. Registrar uma chave do Openverse com qual e-mail (um e-mail do projeto, não pessoal).
-2. Escrever a openverse@wordpress.org pedindo o nível ampliado e perguntando por escrito se guardar a foto e o resultado num banco nosso é permitido, e o que a seção 5 (cobrança) significa para nós.
+2. Escrever ao contato de suporte listado na página de ajuda do Openverse (o endereço está na documentação da API, não o copio aqui) pedindo o nível ampliado e perguntando por escrito se guardar a foto e o resultado num banco nosso é permitido, e o que a seção 5 (cobrança) significa para nós.
 3. Aceitar o risco de o Openverse passar a cobrar ou limitar, tendo Commons e o banco como reserva.
 4. Se vale pedir permissão por escrito à Pexels e à Pixabay (zona cinzenta, mais fotos de estúdio de objetos do dia a dia).
 5. Onde fica o servidor e quem paga (cerca de US$ 5 por mês numa máquina pequena mais o R2, estimativa).
