@@ -152,6 +152,33 @@ async function oRussoLeESeGuardaNaChaveDele() {
   assert.deepStrictEqual(comoPlano(Object.keys(storage)), ['pm_auto_keyword_vocab_ru']);
 }
 
+async function oQueFaltaELidoUmaVezSoNosIdiomasPedidos() {
+  const storage = { [CHAVE]: leitura({ createdAt: 1, words: ['gruel'] }) };
+  const { contexto, pedidos } = carregarOBackground(storage, AnkiRespondendo([{ word: 'бассейн', type: 'word' }]));
+  const { VocabularioDaMineracao } = contexto.PerpetualMiner;
+
+  await VocabularioDaMineracao.lerOQueFalta(['en']);
+  assert.deepStrictEqual(pedidos, [], 'a leitura velha não falta, e o russo não foi pedido');
+
+  await Promise.all([VocabularioDaMineracao.lerOQueFalta(['en', 'ru']), VocabularioDaMineracao.lerOQueFalta(['en', 'ru'])]);
+  assert.deepStrictEqual(pedidos.map(pedido => pedido.lang), ['ru'], 'dois pedidos juntos fazem uma leitura só');
+  assert.deepStrictEqual(comoPlano(storage.pm_auto_keyword_vocab_ru.words), ['бассейн']);
+}
+
+async function oQueFaltaETentadoDeNovoDepoisDoAnkiMudo() {
+  const storage = {};
+  let anki = AnkiMudo;
+  const { contexto } = carregarOBackground(storage, () => anki());
+  const { VocabularioDaMineracao } = contexto.PerpetualMiner;
+
+  await VocabularioDaMineracao.lerOQueFalta(['ru']);
+  assert.ok(!('pm_auto_keyword_vocab_ru' in storage), 'com o Anki mudo nada é gravado');
+
+  anki = AnkiRespondendo([]);
+  await VocabularioDaMineracao.lerOQueFalta(['ru']);
+  assert.ok('pm_auto_keyword_vocab_ru' in storage, 'a próxima resposta do Anki grava a leitura, mesmo sem palavras');
+}
+
 (async () => {
   await leituraEmDia();
   await leituraVencidaComOAnkiRespondendo();
@@ -159,6 +186,8 @@ async function oRussoLeESeGuardaNaChaveDele() {
   await leituraDeOutroBaralhoNaoValeEEsperaOAnki();
   await semLeituraESemAnki();
   await oRussoLeESeGuardaNaChaveDele();
+  await oQueFaltaELidoUmaVezSoNosIdiomasPedidos();
+  await oQueFaltaETentadoDeNovoDepoisDoAnkiMudo();
   console.log('vocabulário da mineração tests passed');
 })().catch(erro => {
   console.error(erro);

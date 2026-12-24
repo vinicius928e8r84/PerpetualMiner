@@ -8,13 +8,15 @@ const vm = require('vm');
 const lerDaLib = arquivo => fs.readFileSync(path.join(__dirname, '..', 'lib', arquivo), 'utf8');
 const comoValor = valor => JSON.parse(JSON.stringify(valor));
 
-function carregarAConexao(responder, relogio = {}) {
+function carregarAConexao(responder, { relogio = {}, pareamento = null, aoMandar = async () => {} } = {}) {
   const pedidos = [];
+  const mensagens = [];
   const aoMudarOStorage = [];
   const contexto = vm.createContext({
     AbortSignal,
     ...relogio,
     chrome: {
+      runtime: { sendMessage: mensagem => { mensagens.push(comoValor(mensagem)); return aoMandar(); } },
       storage: {
         local: { get: async padroes => ({ ...padroes }), set: async () => {} },
         onChanged: { addListener: ouvinte => aoMudarOStorage.push(ouvinte) },
@@ -31,11 +33,12 @@ function carregarAConexao(responder, relogio = {}) {
       return responder();
     },
   };
+  if (pareamento) raiz.PareamentoComOAnki = { aoMudar() {}, provar: async () => ({ estado: pareamento }) };
   vm.runInContext(lerDaLib('conexao-anki.js'), contexto);
   const avisar = (mudancas, area = 'local') => {
     for (const ouvinte of aoMudarOStorage) ouvinte(mudancas, area);
   };
-  return { ConexaoAnki: raiz.ConexaoAnki, MOTIVO: raiz.ConversaComOAnki.MOTIVO, pedidos, avisar };
+  return { ConexaoAnki: raiz.ConexaoAnki, MOTIVO: raiz.ConversaComOAnki.MOTIVO, pedidos, mensagens, avisar };
 }
 
 const { MOTIVO } = carregarAConexao(() => ({ ok: true, dados: {} }));
@@ -109,7 +112,7 @@ async function aPressaAcertaOIntervaloDasConferencias() {
     setInterval: (funcao, ms) => { relogios.push(ms); return relogios.length; },
     clearInterval: id => limpos.push(id),
   };
-  const { ConexaoAnki, pedidos } = carregarAConexao(() => ({ ok: true, dados: {} }), relogio);
+  const { ConexaoAnki, pedidos } = carregarAConexao(() => ({ ok: true, dados: {} }), { relogio });
   await ConexaoAnki.iniciar({ aCada: ConexaoAnki.INTERVALO });
   assert.deepStrictEqual(relogios, [15000], 'sem pressa, a conferência é a cada 15 s');
 
@@ -126,10 +129,36 @@ async function aPressaAcertaOIntervaloDasConferencias() {
   assert.strictEqual(limpos.length, 3, 'cada troca limpa o relógio anterior');
 }
 
+const LER_O_QUE_FALTA = [{ type: 'VOCABULARIO_LER_O_QUE_FALTA' }];
+const PEDIDOS_DO_VOCABULARIO = [
+  ['ligada e pareada', { ok: true, dados: {} }, 'pareada', LER_O_QUE_FALTA],
+  ['ligada e ainda a parear', { ok: true, dados: {} }, 'a_parear', []],
+  ['desligada', { ok: false, motivo: MOTIVO.SEM_RESPOSTA }, 'pareada', []],
+];
+
+async function soAConexaoLigadaPedeOVocabularioQueFalta() {
+  for (const [nome, resposta, pareamento, esperadas] of PEDIDOS_DO_VOCABULARIO) {
+    const { ConexaoAnki, mensagens } = carregarAConexao(() => resposta, { pareamento });
+    await ConexaoAnki.conferir();
+    await new Promise(resolver => setImmediate(resolver));
+    assert.deepStrictEqual(mensagens, esperadas, `o pedido do Vocabulário: ${nome}`);
+  }
+}
+
+async function aConferenciaNaoEsperaALeituraDoVocabulario() {
+  const { ConexaoAnki, mensagens } = carregarAConexao(() => ({ ok: true, dados: {} }), { pareamento: 'pareada', aoMandar: () => new Promise(() => {}) });
+  const conferida = ConexaoAnki.conferir();
+  const desfecho = await Promise.race([conferida, new Promise(resolver => setTimeout(resolver, 200, 'ainda esperando'))]);
+  assert.strictEqual(desfecho, 'ligada', 'a conferência termina com a leitura do Vocabulário ainda presa');
+  assert.deepStrictEqual(mensagens, LER_O_QUE_FALTA);
+}
+
 async function main() {
   await aSaudeSaiDaRespostaDoHealth();
   await oJaConectouSegueOStorage();
   await aPressaAcertaOIntervaloDasConferencias();
+  await soAConexaoLigadaPedeOVocabularioQueFalta();
+  await aConferenciaNaoEsperaALeituraDoVocabulario();
   console.log('conexao-anki tests passed');
 }
 
