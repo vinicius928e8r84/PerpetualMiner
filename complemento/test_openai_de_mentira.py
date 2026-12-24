@@ -7,6 +7,7 @@ from urllib.parse import unquote, urlsplit
 
 from complemento.test_cartao_russo_de_mentira import cartao_russo
 from complemento.test_correcao_de_mentira import CorrecaoDeMentira
+from complemento.test_fala_de_mentira import FalaDeMentira
 from complemento.test_imagens_de_mentira import png_de
 from complemento.test_termos_de_mentira import COMECO_DO_PROMPT as COMECO_DOS_TERMOS, TermosDeMentira
 
@@ -14,10 +15,6 @@ MODELOS_OK = (200, {"object": "list", "data": [{"id": "gpt-4.1-mini", "object": 
 EMBEDDINGS_OK = (200, {"object": "list", "data": [{"embedding": [0.0]}]})
 MODELOS_DO_PLANO = (200, {"models": [{"slug": "gpt-interno", "visibility": "hide"}, {"slug": "gpt-6-luna", "display_name": "GPT-6 Luna", "visibility": "list"},
                                      {"slug": "gpt-6-sol", "display_name": "GPT-6 Sol", "visibility": "list"}]})
-
-
-def audio_da_openai(voz, texto):
-    return ("mp3-da-openai|%s|%s" % (voz, texto)).encode("utf-8")
 
 
 def _erro(status, mensagem, tipo, codigo):
@@ -122,7 +119,7 @@ class AtendenteDaOpenAI(BaseHTTPRequestHandler):
     do_GET = do_POST = _atender
 
 
-class OpenAIDeMentira(CorrecaoDeMentira, TermosDeMentira):
+class OpenAIDeMentira(CorrecaoDeMentira, FalaDeMentira, TermosDeMentira):
     def __init__(self, comportamento="aceita"):
         self.comportamento = comportamento
         self.pedidos = []
@@ -176,13 +173,6 @@ class OpenAIDeMentira(CorrecaoDeMentira, TermosDeMentira):
             self.recusas_do_chat[palavra] = (status, codigo)
         self.vezes_da_recusa_do_chat[palavra] = vezes
 
-    def _fala(self, atendente, autorizacao, corpo):
-        self.falas.append((autorizacao, corpo))
-        if self.recusa_da_fala:
-            status, codigo = self.recusa_da_fala
-            return _enviar_a_recusa(atendente, status, codigo, autorizacao)
-        _enviar(atendente, 200, "audio/mpeg", audio_da_openai(corpo.get("voice"), corpo.get("input")))
-
     def _imagem(self, autorizacao, corpo):
         self.imagens.append((autorizacao, corpo))
         if self.recusa_da_imagem:
@@ -191,6 +181,8 @@ class OpenAIDeMentira(CorrecaoDeMentira, TermosDeMentira):
         return 200, {"data": [{"b64_json": base64.b64encode(self.imagem_gerada).decode("ascii")}], "usage": uso}
 
     def _chat(self, autorizacao, corpo):
+        if "audio" in corpo:
+            return self._fala_pelo_chat(autorizacao, corpo, _erro)
         sistema = corpo["messages"][0]["content"]
         correcao = self._correcao_pelo_chat(autorizacao, corpo, _erro)
         if correcao:
@@ -288,12 +280,12 @@ class OpenAIDeMentira(CorrecaoDeMentira, TermosDeMentira):
 
 ROTAS_QUE_RESPONDEM_SOZINHAS = {
     "/v1/responses": OpenAIDeMentira._respostas,
-    "/v1/audio/speech": OpenAIDeMentira._fala,
 }
 ROTAS_DE_JSON = {
     "/v1/models": OpenAIDeMentira._modelos,
     "/v1/chat/completions": OpenAIDeMentira._chat,
     "/v1/images/generations": OpenAIDeMentira._imagem,
+    "/v1/audio/speech": lambda *_pedido: _erro(404, "The model `tts-1` has been deprecated.", "invalid_request_error", "model_not_found"),
 }
 
 
