@@ -25,6 +25,8 @@ TEMPO_DO_PEDIDO = 20
 LIMITE_DA_FOTO = 25 * 1024 * 1024
 PHOTO_READS_AT_ONCE = 8
 _PHOTO_READS = threading.BoundedSemaphore(PHOTO_READS_AT_ONCE)
+PHOTO_DECODES_AT_ONCE = 2
+_PHOTO_DECODES = threading.BoundedSemaphore(PHOTO_DECODES_AT_ONCE)
 DADO_QUE_FALTA = {"title": "", "creator": "", "width": 0, "height": 0, "license": ""}
 
 
@@ -86,7 +88,9 @@ def _gravou_a_foto(url: str, dest: Path) -> bool:
             conteudo = _ler(url, LIMITE_DA_FOTO)
         if conteudo is None or len(conteudo) < 32:
             return False
-        dest.write_bytes(normalize_image_bytes(conteudo, target_format="PNG")[0])
+        with _PHOTO_DECODES:
+            foto = normalize_image_bytes(conteudo, target_format="PNG")[0]
+        dest.write_bytes(foto)
         return True
     except Exception:
         return False

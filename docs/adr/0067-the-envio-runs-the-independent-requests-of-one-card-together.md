@@ -4,6 +4,7 @@ The Envio makes Cards one at a time and keeps doing so: each Card is one request
 
 - the searches of the Card's queries go out in rounds as large as the sequential order would have needed if every page came back full (24 photos / 8 per page = 3), so it never asks Openverse for more than before;
 - the candidate photos download up to 6 at a time per Card, and at most 8 at a time in the whole process (`google_images.PHOTO_READS_AT_ONCE`), keeping the order in which they were collected, so the judge sees the same photos in the same order;
+- those threads are daemon threads, so a download that hangs never holds Anki open when the person closes it, and at most 2 photos are decoded at a time in the whole process (`google_images.PHOTO_DECODES_AT_ONCE`), because a decoded photo takes far more memory than the file (#1184);
 - the TLS context of the OpenAI and Openverse requests is built once (it was rebuilt, ~41 ms of CPU, at every request).
 
 The number of paid requests per Card does not change (one text, the voice, one judge), so the cost does not either.
