@@ -6,7 +6,7 @@ const { pararOTempoDaAba } = require('../relogio-parado');
 
 const SEM_LEGENDA = 'player-sem-legenda.html';
 const POPUP = 'popup/popup.html';
-const NOME_DO_CIRCULO = 'Site sem suporte · Enviar como bug';
+const NOME_DO_CIRCULO = 'Sem suporte · Minere a seleção ou peça o site';
 const UM_MINUTO_E_POUCO = 63_000;
 const MEIO_MINUTO = 30_000;
 
@@ -14,7 +14,7 @@ const botaoDeMinerar = page => page.getByRole('button', { name: 'Minerar legenda
 const circulo = page => page.getByRole('button', { name: NOME_DO_CIRCULO, exact: true });
 const nomeDoCirculo = page => circulo(page).locator('.pm-sem-suporte__nome');
 const aviso = page => page.locator('perpetualminer-overlay').getByRole('status');
-const caixinha = page => page.getByRole('dialog', { name: 'Enviar como bug' });
+const caixinha = page => page.getByRole('dialog', { name: 'Pedir este site' });
 const descricao = page => caixinha(page).getByRole('textbox', { name: 'O que aconteceu?' });
 const enviar = page => caixinha(page).getByRole('button', { name: 'Enviar', exact: true });
 const relatosRecebidos = fakes => fakes.relatos.relatosRecebidos();
@@ -76,6 +76,7 @@ test.describe('Site sem suporte', () => {
     await circulo(page).hover();
     await expect(nomeDoCirculo(page)).toBeVisible();
     await expect(nomeDoCirculo(page)).toHaveText(NOME_DO_CIRCULO);
+    await expect.poll(() => nomeDoCirculo(page).evaluate(el => el.scrollWidth - el.clientWidth)).toBe(0);
     const ponto = await circulo(page).evaluate(el => getComputedStyle(el, '::after').backgroundColor);
     expect(ponto).not.toBe('rgba(0, 0, 0, 0)');
 
@@ -151,7 +152,7 @@ test.describe('Site sem suporte', () => {
     await estadoFinal(extensao, { frases: null });
   });
 
-  test('o clique no círculo abre "Enviar como bug" com "Site sem suporte" na descrição; o relato diz site-sem-suporte e leitor nenhum, o endereço só no privado', async ({ page, paginas, extensao, fakes }) => {
+  test('o clique no círculo abre "Pedir este site" com "Site sem suporte" na descrição; o relato diz site-sem-suporte e leitor nenhum, o endereço só no privado', async ({ page, paginas, extensao, fakes }) => {
     await abrir(page, paginas, extensao);
     await tentarMinerarSemLegenda(page);
     await circulo(page).click();
@@ -184,13 +185,13 @@ test.describe('Site sem suporte', () => {
     const popup = await abrirOPopupAtrasDa(page, context, extensao);
     const avisoDoPopup = popup.getByRole('status').filter({ hasText: 'Este site ainda não tem suporte.' });
     await expect(avisoDoPopup).toBeVisible();
-    await expect(avisoDoPopup).toContainText('Mande como bug e a gente olha.');
+    await expect(avisoDoPopup).toContainText('Para minerar um texto da página, selecione e clique com o botão direito. Para ter a legenda do vídeo, peça este site.');
     await expect(avisoDoPopup.getByRole('button')).toHaveCount(1);
     await expect(popup.getByRole('banner').getByRole('button', { name: 'Reportar' })).toBeHidden();
     const [doAviso, doCorpo] = [await avisoDoPopup.boundingBox(), await popup.locator('.popup-corpo').boundingBox()];
     expect(doAviso.y - doCorpo.y).toBeLessThan(24);
 
-    await avisoDoPopup.getByRole('button', { name: 'Enviar como bug' }).click();
+    await avisoDoPopup.getByRole('button', { name: 'Pedir este site' }).click();
     await expect(descricao(popup)).toHaveValue(/^Site sem suporte/);
     await enviar(popup).click();
     await expect.poll(() => relatosRecebidos(fakes)).toHaveLength(1);
