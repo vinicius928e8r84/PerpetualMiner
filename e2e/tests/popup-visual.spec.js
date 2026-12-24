@@ -34,7 +34,6 @@ async function abrirPopup(page, extensao, { tema = 'escuro' } = {}) {
 const campo = page => page.getByRole('textbox', { name: 'Cole ou escreva uma frase' });
 
 test('dia normal: inglês ligado, russo desligado, as 5 últimas', async ({ page, extensao }) => {
-  test.fixme(true, AGUARDA_O_DONO);
   await extensao.gravarStorage({ frases: FRASES, ...DIA_NORMAL });
   await abrirPopup(page, extensao);
   await expect(page.locator('#ultimas li')).toHaveCount(5);
@@ -42,7 +41,6 @@ test('dia normal: inglês ligado, russo desligado, as 5 últimas', async ({ page
 });
 
 test('dia normal no tema claro', async ({ page, extensao }) => {
-  test.fixme(true, AGUARDA_O_DONO);
   await extensao.gravarStorage({ frases: FRASES, ...DIA_NORMAL });
   await abrirPopup(page, extensao, { tema: 'claro' });
   await expect(page.locator('#ultimas li')).toHaveCount(5);
@@ -50,14 +48,12 @@ test('dia normal no tema claro', async ({ page, extensao }) => {
 });
 
 test('primeiro uso: vazio que ensina o atalho', async ({ page, extensao }) => {
-  test.fixme(true, AGUARDA_O_DONO);
   await abrirPopup(page, extensao);
   await expect(page.locator('#ultimas kbd')).toHaveText(['Alt', 'S']);
   await expect(page).toHaveScreenshot('popup-primeiro-uso.png');
 });
 
 test('primeiro uso sem atalho gravado', async ({ page, extensao }) => {
-  test.fixme(true, AGUARDA_O_DONO);
   await extensao.gravarStorage({ pm_atalho_legenda: null });
   await abrirPopup(page, extensao);
   await expect(page.locator('#ultimas')).toContainText('Defina um atalho para minerar legendas de vídeo.');
@@ -66,7 +62,6 @@ test('primeiro uso sem atalho gravado', async ({ page, extensao }) => {
 });
 
 test('limite de hoje atingido', async ({ page, extensao }) => {
-  test.fixme(true, AGUARDA_O_DONO);
   await extensao.gravarStorage({ frases: FRASES, ...mineracao({ en: [true, 20, 20], ru: [true, 15, 4] }) });
   await abrirPopup(page, extensao);
   await expect(page.locator('.popup-azulejo__no-limite')).toHaveText('Limite de hoje atingido');
@@ -74,7 +69,6 @@ test('limite de hoje atingido', async ({ page, extensao }) => {
 });
 
 test('Conexão com o Anki desligada, com a leitura de ontem: o azulejo segue contando e o selo diz a idade', async ({ page, extensao, fakes }) => {
-  test.fixme(true, AGUARDA_O_DONO);
   fakes.anki.desligar();
   await extensao.gravarStorage({
     frases: FRASES,
@@ -89,7 +83,6 @@ test('Conexão com o Anki desligada, com a leitura de ontem: o azulejo segue con
 });
 
 test('Conexão com o Anki desligada, sem nenhuma leitura: o azulejo ligado espera o Anki', async ({ page, extensao, fakes }) => {
-  test.fixme(true, AGUARDA_O_DONO);
   fakes.anki.desligar();
   await extensao.gravarStorage({ frases: FRASES, pm_anki_ja_conectou: true, ...mineracao({ en: [true, 20, 0], ru: [false, 15, 0] }) });
   await abrirPopup(page, extensao);
@@ -101,7 +94,6 @@ test('Conexão com o Anki desligada, sem nenhuma leitura: o azulejo ligado esper
 });
 
 test('mineração rápida que falhou', async ({ page, extensao }) => {
-  test.fixme(true, AGUARDA_O_DONO);
   await extensao.gravarStorage({ frases: FRASES, ...DIA_NORMAL });
   await abrirPopup(page, extensao);
   await expect(page.locator('#ultimas li')).toHaveCount(5);
@@ -116,7 +108,6 @@ test('mineração rápida que falhou', async ({ page, extensao }) => {
 });
 
 test('carregando: esqueleto', async ({ page, extensao }) => {
-  test.fixme(true, AGUARDA_O_DONO);
   await extensao.gravarStorage({ frases: FRASES, ...DIA_NORMAL });
   await page.addInitScript(() => {
     const ler = chrome.storage.local.get.bind(chrome.storage.local);
