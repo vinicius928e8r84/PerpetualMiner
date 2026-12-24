@@ -61,7 +61,7 @@ class Scenario:
     judge_cfg: dict = field(default_factory=dict)
 
     def config(self, log_dir: Path) -> dict:
-        judge = dict({"enabled": True, "real_min_score": 60, "real_skip_generate_score": 90, "generated_win_margin": 5}, **self.judge_cfg)
+        judge = dict({"enabled": True, "real_min_score": 60, "real_skip_generate_score": 90, "generated_win_margin": 5, "max_queries": 8}, **self.judge_cfg)
         return {
             "lang": self.lang,
             "openai": {"image_model": "gpt-image-1", "image_judge_model": "mock-judge"},
@@ -229,7 +229,7 @@ class RealFirstOutcomes(unittest.TestCase):
         shipped = json.loads((Path(__file__).parent / "config.json").read_text(encoding="utf-8"))["image_judge"]
         queries = ["easy exam", "simple task", "thumbs up", "confident smile", "classroom desk", "slice of cake"]
         card_text = "Google Image Search Queries:\n" + "\n".join(f"{n}. {query}" for n, query in enumerate(queries, 1))
-        for judge_cfg in (shipped, {}):
+        for judge_cfg in (shipped, {"real_candidate_limit": None, "max_queries": None}):
             with self.subTest(judge_cfg=judge_cfg):
                 seen = []
 
@@ -251,7 +251,7 @@ class RealFirstOutcomes(unittest.TestCase):
         _, _, _, (record,) = self.choose(Scenario(judge=rank_candidates))
         self.assertEqual(
             (seen, record["judge_error"], record["compare_judge_error"], record["best_real_query"], record["generated_score"]),
-            ([("real_only", "dinosaur bone", "The bone is huge.", "Friends - Ross - dinosaur talk", "mock-judge", 12),
+            ([("real_only", "dinosaur bone", "The bone is huge.", "Friends - Ross - dinosaur talk", "mock-judge", 16),
               ("real_vs_generated", "dinosaur bone", "The bone is huge.", "Friends - Ross - dinosaur talk", "mock-judge", 2)],
              "invalid_image_format", "timeout", "dinosaur bone", 90),
         )
