@@ -87,7 +87,7 @@ test('o chip de conta leva ao card Conta e sincronização aberto', async ({ pag
 });
 
 const CHAVE_DO_GEMINI = 'AIzaSyD4kQ7wL2mXe9pRtB8nVfH0cJ3kQ9';
-const SELECAO_NO_BOTAO_VOLTAR = {
+const MINERAR_NO_BOTAO_VOLTAR = {
   type: 'mouse', button: 3, code: null, altKey: true, ctrlKey: false, shiftKey: false, label: 'Alt+Mouse Back',
 };
 
@@ -97,13 +97,13 @@ test('as linhas fechadas resumem os atalhos, a chave mascarada e o total de fras
   await extensao.gravarStorage({
     frases: frasesDeExemplo(1245),
     geminiApiKey: CHAVE_DO_GEMINI,
-    pm_atalho: SELECAO_NO_BOTAO_VOLTAR,
+    pm_atalho_legenda: MINERAR_NO_BOTAO_VOLTAR,
   });
   await abrirPainel(page, extensao);
 
   await expect(resumo(page, 'perigo')).toHaveText('1.245 frases');
-  await expect(resumo(page, 'atalhos').locator('> span')).toHaveText(['Legenda Alt+S', 'Seleção Alt+Botão voltar']);
-  await expect(resumo(page, 'atalhos').locator('kbd')).toHaveText(['Alt+S', 'Alt+Botão voltar']);
+  await expect(resumo(page, 'atalhos').locator('> span')).toHaveText(['Minerar Alt+Botão voltar']);
+  await expect(resumo(page, 'atalhos').locator('kbd')).toHaveText(['Alt+Botão voltar']);
   await expect(resumo(page, 'chave')).toHaveText('AIza••••••••3kQ9');
   await expect(page.getByText(CHAVE_DO_GEMINI)).toHaveCount(0);
 
@@ -112,12 +112,11 @@ test('as linhas fechadas resumem os atalhos, a chave mascarada e o total de fras
   await expect(card(page, 'perigo').getByRole('button', { name: 'Apagar todas as 1.245 frases' })).toBeVisible();
 });
 
-test('sem nada gravado: “Sem atalho” tracejado, “Sem chave” em danger e “Nenhuma frase”; os resumos acompanham o que muda', async ({ page, extensao }) => {
+test('sem nada gravado: Minerar em Alt+S, “Sem chave” em danger e “Nenhuma frase”; os resumos acompanham o que muda', async ({ page, extensao }) => {
   await abrirPainel(page, extensao);
 
   await expect(resumo(page, 'perigo')).toHaveText('Nenhuma frase');
-  await expect(resumo(page, 'atalhos').locator('> span')).toHaveText(['Legenda Alt+S', 'Seleção Sem atalho']);
-  await expect(resumo(page, 'atalhos').locator('kbd').last()).toHaveClass(/veio-kbd--sem-atalho/);
+  await expect(resumo(page, 'atalhos').locator('> span')).toHaveText(['Minerar Alt+S']);
   await expect(resumo(page, 'chave')).toHaveText('Sem chave');
   const corDoPerigo = await page.evaluate(() => {
     const amostra = document.createElement('span');
@@ -130,16 +129,19 @@ test('sem nada gravado: “Sem atalho” tracejado, “Sem chave” em danger e 
   await extensao.gravarStorage({
     frases: frasesDeExemplo(1),
     geminiApiKey: CHAVE_DO_GEMINI,
-    pm_atalho: { type: 'keyboard', button: null, code: 'KeyK', altKey: false, ctrlKey: true, shiftKey: true, label: 'Ctrl+Shift+K' },
+    pm_atalho_legenda: { type: 'keyboard', button: null, code: 'KeyK', altKey: false, ctrlKey: true, shiftKey: true, label: 'Ctrl+Shift+K' },
   });
-  await expect(resumo(page, 'atalhos').locator('> span')).toHaveText(['Legenda Alt+S', 'Seleção Ctrl+Shift+K']);
+  await expect(resumo(page, 'atalhos').locator('> span')).toHaveText(['Minerar Ctrl+Shift+K']);
+  await extensao.gravarStorage({ pm_atalho_legenda: null });
+  await expect(resumo(page, 'atalhos').locator('> span')).toHaveText(['Minerar Sem atalho']);
+  await expect(resumo(page, 'atalhos').locator('kbd')).toHaveClass(/veio-kbd--sem-atalho/);
   await expect(resumo(page, 'chave')).toHaveText('AIza••••••••3kQ9');
   await page.reload();
   await expect(resumo(page, 'perigo')).toHaveText('1 frase');
 });
 
 test('abaixo de ~560 px de conteúdo, nenhuma linha fechada mostra resumo', async ({ page, extensao }) => {
-  await extensao.gravarStorage({ frases: frasesDeExemplo(3), geminiApiKey: CHAVE_DO_GEMINI, pm_atalho: SELECAO_NO_BOTAO_VOLTAR });
+  await extensao.gravarStorage({ frases: frasesDeExemplo(3), geminiApiKey: CHAVE_DO_GEMINI, pm_atalho_legenda: MINERAR_NO_BOTAO_VOLTAR });
   await page.setViewportSize({ width: 1280, height: 800 });
   await abrirPainel(page, extensao);
   for (const secao of ['conta', 'atalhos', 'chave', 'perigo']) await expect(resumo(page, secao)).toBeVisible();

@@ -127,7 +127,7 @@ test.describe('configuração pela metade (ONB-14)', () => {
   test('o cartão com o anel, acima de Abrir painel', async ({ page, extensao }) => {
     await extensao.gravarStorage({ frases: FRASES, ...DIA_NORMAL });
     await abrirPopup(page, extensao);
-    await expect(page.getByRole('button', { name: /Configuração pela metade · 3 de 9/ })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Configuração pela metade · 4 de 9/ })).toBeVisible();
     await expect(page.locator('#ultimas li')).toHaveCount(5);
     await expect(page).toHaveScreenshot('popup-configuracao-pela-metade.png');
   });
@@ -135,7 +135,7 @@ test.describe('configuração pela metade (ONB-14)', () => {
   test('o cartão no tema claro', async ({ page, extensao }) => {
     await extensao.gravarStorage({ frases: FRASES, ...DIA_NORMAL });
     await abrirPopup(page, extensao, { tema: 'claro' });
-    await expect(page.getByRole('button', { name: /Configuração pela metade · 3 de 9/ })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Configuração pela metade · 4 de 9/ })).toBeVisible();
     await expect(page.locator('#ultimas li')).toHaveCount(5);
     await expect(page).toHaveScreenshot('popup-configuracao-pela-metade-claro.png');
   });

@@ -205,19 +205,19 @@ async function emConfiguracoes(context, extensao, paginas, lerStorage) {
   await page.keyboard.press('Alt+KeyS');
   const aviso = linha('Reportar').getByRole('alert');
   await aviso.waitFor();
-  assert.strictEqual(await aviso.textContent(), 'Esse atalho já é do Minerar legenda. Grave outro.');
+  assert.strictEqual(await aviso.textContent(), 'Esse atalho já é do Minerar. Grave outro.');
   await foto(page, '5-conflito-com-minerar-legenda.png');
   await page.keyboard.press('Control+Shift+KeyB');
   await page.waitForFunction(() => document.querySelector('#cfg-atalhos')?.textContent.includes('Ctrl+Shift+B'));
   assert.strictEqual((await lerStorage('pm_atalho_reportar')).label, 'Ctrl+Shift+B');
-  passo('Alt+S para o Reportar é recusado com "Esse atalho já é do Minerar legenda. Grave outro."; Ctrl+Shift+B grava em pm_atalho_reportar');
+  passo('Alt+S para o Reportar é recusado com "Esse atalho já é do Minerar. Grave outro."; Ctrl+Shift+B grava em pm_atalho_reportar');
 
-  await linha('Minerar seleção').getByRole('button', { name: 'Gravar atalho' }).click();
+  await linha('Minerar').getByRole('button', { name: 'Gravar atalho' }).click();
   await page.keyboard.press('Control+Shift+KeyB');
-  await linha('Minerar seleção').getByRole('alert').waitFor();
-  assert.strictEqual(await linha('Minerar seleção').getByRole('alert').textContent(), 'Esse atalho já é do Reportar. Grave outro.');
+  await linha('Minerar').getByRole('alert').waitFor();
+  assert.strictEqual(await linha('Minerar').getByRole('alert').textContent(), 'Esse atalho já é do Reportar. Grave outro.');
   await page.keyboard.press('Escape');
-  passo('a tecla do Reportar gravada para Minerar seleção é recusada com "Esse atalho já é do Reportar. Grave outro."');
+  passo('a tecla do Reportar gravada para Minerar é recusada com "Esse atalho já é do Reportar. Grave outro."');
 
   const player = await abrirOPlayer(context, paginas);
   await nenhumaCaixinhaDepoisDe(player, () => apertarNoCorpo(player, 'Alt+KeyR'));
@@ -249,16 +249,16 @@ async function comMinerarLegendaJaEmAltR(context, extensao, paginas, storage) {
   assert.ok(frases.some(frase => frase.texto === LEGENDA), 'a frase minerada é a legenda do player');
   await foto(player, '8-legenda-em-alt-r-minera.png');
   await player.close();
-  passo('com Minerar legenda já gravado em Alt+R, Alt+R no player minera a legenda e não abre a caixinha');
+  passo('com Minerar já gravado em Alt+R, Alt+R no player minera a legenda e não abre a caixinha');
 
   const page = await context.newPage();
   await page.goto(`${extensao}/painel/painel.html#configuracoes/atalhos`);
   const aviso = page.locator('#cfg-atalhos').getByRole('group', { name: 'Reportar' }).getByRole('alert');
   await aviso.waitFor();
-  assert.strictEqual(await aviso.textContent(), 'Esse atalho também é do Minerar legenda, que fica com ele. Grave outro.');
+  assert.strictEqual(await aviso.textContent(), 'Esse atalho também é do Minerar, que fica com ele. Grave outro.');
   await foto(page, '9-configuracoes-avisa-o-reportar-tomado.png');
   await page.close();
-  passo('Configurações > Atalhos avisa na linha Reportar: "Esse atalho também é do Minerar legenda, que fica com ele. Grave outro."');
+  passo('Configurações > Atalhos avisa na linha Reportar: "Esse atalho também é do Minerar, que fica com ele. Grave outro."');
   await storage.gravar({ pm_atalho_legenda: { ...altR, code: 'KeyS', label: 'Alt+S' } });
 }
 
