@@ -6,7 +6,6 @@ test.use({ lembreteDaConfiguracao: true });
 
 const HOJE = new Date().toLocaleDateString('pt-BR');
 const UMA_FRASE = [{ id: 1, texto: 'Keep me posted.', data: HOJE, streaming: 'netflix', idioma: 'Inglês' }];
-const CTRL_SHIFT_L = { type: 'keyboard', code: 'KeyL', altKey: false, ctrlKey: true, shiftKey: true, label: 'Ctrl+Shift+L' };
 
 const cartaoDoPopup = page => page.getByRole('button', { name: /Configuração pela metade/ });
 const faixa = page => page.getByRole('complementary', { name: /A configuração ficou pela metade/ });
@@ -29,8 +28,6 @@ test('a instalação deixa a configuração começada, sem nenhum passo', async 
 
 test('2 de 9 passos feitos: o popup e Frases dizem “2 de 9”, e a conta segue o que muda', async ({ page, context, extensao, fakes }) => {
   fakes.anki.desligar();
-  await extensao.gravarStorage({ pm_atalho: CTRL_SHIFT_L });
-
   await abrirFrases(page, extensao);
   await expect(faixa(page)).toContainText('A configuração ficou pela metade: 1 de 9 passos.');
 
@@ -54,12 +51,12 @@ test('“Agora não” conta como um passo resolvido, como na Boas-vindas', asyn
   await extensao.gravarStorage({ pm_boas_vindas: { agoraNao: ['conta', 'chave'], concluida: false } });
 
   await abrirFrases(page, extensao);
-  await expect(faixa(page)).toContainText('2 de 9 passos.');
+  await expect(faixa(page)).toContainText('3 de 9 passos.');
 });
 
 test('a Conexão com o Anki respondendo conta o passo dela', async ({ page, extensao }) => {
   await abrirFrases(page, extensao);
-  await expect(faixa(page)).toContainText('1 de 9 passos.');
+  await expect(faixa(page)).toContainText('2 de 9 passos.');
 });
 
 test('Ocultar em Frases esconde o lembrete de vez: some do popup e continua oculto ao recarregar', async ({ page, context, extensao }) => {
@@ -106,7 +103,6 @@ test('Continuar configuração em Frases cai no primeiro passo que falta', async
   fakes.anki.desligar();
   await extensao.gravarStorage({
     frases: UMA_FRASE,
-    pm_atalho: CTRL_SHIFT_L,
     pm_boas_vindas: { agoraNao: ['conta'], concluida: false },
   });
 
@@ -133,7 +129,6 @@ test('Continuar configuração no popup abre o painel no primeiro passo que falt
 test('com todos os passos resolvidos e sem Abrir painel, o lembrete diz 9 de 9 e Continuar leva a Tudo pronto', async ({ page, extensao }) => {
   await extensao.gravarStorage({
     frases: UMA_FRASE,
-    pm_atalho: CTRL_SHIFT_L,
     pm_boas_vindas: { agoraNao: ['conta', 'ia', 'automatica', 'nivel', 'chave'], primeiroEnvio: { chegou: true }, concluida: false },
   });
 

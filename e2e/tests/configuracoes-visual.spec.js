@@ -77,16 +77,16 @@ async function abrirAtalhos(page, extensao, fakes) {
 const gravarAtalho = (page, nome) =>
   page.locator('#cfg-atalhos').getByRole('group', { name: nome }).getByRole('button', { name: 'Gravar atalho' });
 
-test('Atalhos aberto, com a seleção gravada e o Restaurar atalhos padrão', async ({ page, extensao, fakes }) => {
+test('Atalhos aberto, com o atalho antigo de seleção e o Restaurar atalhos padrão', async ({ page, extensao, fakes }) => {
   await abrirAtalhos(page, extensao, fakes);
   await expect(page.locator('#cfg-atalhos').getByRole('button', { name: 'Restaurar atalhos padrão' })).toBeVisible();
 
   await expect(page).toHaveScreenshot('atalhos-aberto.png', { animations: 'disabled' });
 });
 
-test('Atalhos gravando o Minerar legenda', async ({ page, extensao, fakes }) => {
+test('Atalhos gravando o Minerar', async ({ page, extensao, fakes }) => {
   await abrirAtalhos(page, extensao, fakes);
-  await gravarAtalho(page, 'Minerar legenda').click();
+  await gravarAtalho(page, 'Minerar').click();
   await page.mouse.move(0, 0);
 
   await expect(page).toHaveScreenshot('atalhos-gravando.png', { animations: 'disabled' });
@@ -94,7 +94,7 @@ test('Atalhos gravando o Minerar legenda', async ({ page, extensao, fakes }) => 
 
 test('Atalhos com o atalho repetido recusado', async ({ page, extensao, fakes }) => {
   await abrirAtalhos(page, extensao, fakes);
-  await gravarAtalho(page, 'Minerar seleção').click();
+  await gravarAtalho(page, 'Reportar').click();
   await page.keyboard.press('Alt+KeyS');
   await expect(page.locator('#cfg-atalhos').getByRole('alert')).toBeVisible();
   await page.mouse.move(0, 0);

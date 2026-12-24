@@ -65,7 +65,7 @@ test('a abertura lista os 9 passos e Começar leva ao passo 1', async ({ page, e
   const passos = card(page).getByRole('listitem');
   await expect(passos).toHaveText([
     'Minerar a primeira frase',
-    'Escolher o atalho de Minerar seleção',
+    'Escolher o atalho de Minerar',
     /^Entrar com Google\s*opcional$/,
     'Ligar a Conexão com o Anki',
     /^Configurar a IA dos cartões\s*opcional$/,
@@ -156,8 +156,8 @@ test('passo 1 sem atalho de legenda: “Sem atalho” e Definir atalho, que leva
   await card(page).getByRole('button', { name: 'Definir atalho' }).click();
 
   await expect(page).toHaveURL(/#boas-vindas\/atalho$/);
-  await expect(tituloDoCard(page)).toHaveText('Escolher o atalho de Minerar seleção');
-  await estadoFinal(extensao, { pm_atalho: null });
+  await expect(tituloDoCard(page)).toHaveText('Escolher o atalho de Minerar');
+  await estadoFinal(extensao, { pm_atalho_legenda: null });
 });
 
 test('passo 1: o foco fica no Definir atalho quando outra coisa muda no armazenamento', async ({ page, extensao }) => {
@@ -200,7 +200,7 @@ test('“Continuar” num passo obrigatório segue sem marcar; o resumo mostra �
   await abrirBoasVindas(page, extensao, 'minerar');
   await botaoDoCard(page, 'Continuar').click();
 
-  await expect(tituloDoCard(page)).toHaveText('Escolher o atalho de Minerar seleção');
+  await expect(tituloDoCard(page)).toHaveText('Escolher o atalho de Minerar');
   await expect(itemDaLista(page, 'Minerar a primeira frase')).toHaveAccessibleName('Minerar a primeira frase');
 
   await itemDaLista(page, 'Tudo pronto').click();
@@ -211,37 +211,36 @@ test('“Continuar” num passo obrigatório segue sem marcar; o resumo mostra �
 
 test('passo 2: o gravador é o de Configurações — grava, recusa o repetido e Configurações mostra o mesmo', async ({ page, extensao }) => {
   await abrirBoasVindas(page, extensao, 'atalho');
-  const linhaSelecao = card(page).getByRole('group', { name: 'Minerar seleção' });
-  const linhaLegenda = card(page).getByRole('group', { name: 'Minerar legenda' });
-  await expect(linhaLegenda.locator('kbd')).toHaveText('Alt+S');
-  await expect(linhaSelecao.locator('kbd')).toHaveText('Sem atalho');
+  const linhaDeMinerar = card(page).getByRole('group');
+  await expect(linhaDeMinerar).toHaveAccessibleName('Minerar');
+  await expect(linhaDeMinerar.locator('kbd')).toHaveText('Alt+S');
+  await expect(itemDaLista(page, 'Escolher o atalho de Minerar')).toHaveAccessibleName(/feito$/);
 
-  await linhaSelecao.getByRole('button', { name: 'Gravar atalho' }).click();
-  await expect(linhaSelecao).toContainText('Pressione as teclas ou um botão extra do mouse…');
-  await expect(linhaLegenda.getByRole('button', { name: 'Gravar atalho' })).toBeDisabled();
+  await linhaDeMinerar.getByRole('button', { name: 'Gravar atalho' }).click();
+  await expect(linhaDeMinerar).toContainText('Pressione as teclas ou um botão extra do mouse…');
 
-  await page.keyboard.press('Alt+KeyS');
-  await expect(linhaSelecao.getByRole('alert')).toHaveText('Esse atalho já é do Minerar legenda. Grave outro.');
+  await page.keyboard.press('Alt+KeyR');
+  await expect(linhaDeMinerar.getByRole('alert')).toHaveText('Esse atalho já é do Reportar. Grave outro.');
 
   await page.keyboard.press('Alt+KeyQ');
-  await expect(linhaSelecao.locator('kbd')).toHaveText('Alt+Q');
-  await expect(itemDaLista(page, 'Escolher o atalho de Minerar seleção')).toHaveAccessibleName(/feito$/);
-  const { pm_atalho } = await extensao.lerStorage('pm_atalho');
-  expect(pm_atalho).toMatchObject({ type: 'keyboard', code: 'KeyQ', altKey: true });
+  await expect(linhaDeMinerar.locator('kbd')).toHaveText('Alt+Q');
+  await expect(itemDaLista(page, 'Escolher o atalho de Minerar')).toHaveAccessibleName(/feito$/);
+  const { pm_atalho_legenda } = await extensao.lerStorage('pm_atalho_legenda');
+  expect(pm_atalho_legenda).toMatchObject({ type: 'keyboard', code: 'KeyQ', altKey: true });
 
   await page.goto(extensao.url('painel.html#configuracoes/atalhos'));
-  await expect(page.locator('#cfg-atalhos').getByRole('group', { name: 'Minerar seleção' }).locator('kbd')).toHaveText('Alt+Q');
+  await expect(page.locator('#cfg-atalhos').getByRole('group', { name: 'Minerar' }).locator('kbd')).toHaveText('Alt+Q');
 });
 
 test('passo 2: trocar de passo durante a gravação cancela', async ({ page, extensao }) => {
   await abrirBoasVindas(page, extensao, 'atalho');
-  const linhaSelecao = card(page).getByRole('group', { name: 'Minerar seleção' });
-  await linhaSelecao.getByRole('button', { name: 'Gravar atalho' }).click();
+  const linhaDeMinerar = card(page).getByRole('group', { name: 'Minerar' });
+  await linhaDeMinerar.getByRole('button', { name: 'Gravar atalho' }).click();
   await botaoDoCard(page, 'Voltar').click();
   await expect(tituloDoCard(page)).toHaveText('Minerar a primeira frase');
 
   await page.keyboard.press('Alt+KeyQ');
-  expect((await extensao.lerStorage('pm_atalho')).pm_atalho ?? null).toBeNull();
+  expect((await extensao.lerStorage('pm_atalho_legenda')).pm_atalho_legenda ?? null).toBeNull();
 });
 
 test('os passos 3 a 6 se marcam pelo estado real', async ({ page, extensao, fakes }) => {
@@ -513,7 +512,7 @@ test('Tudo pronto resume cada passo e Abrir painel leva a Frases', async ({ page
   fakes.anki.desligar();
   await extensao.gravarStorage({
     frases: [{ id: 1, texto: 'Old news', data: '01/09/2026', streaming: 'web', idioma: 'Inglês' }],
-    pm_atalho: { type: 'keyboard', code: 'KeyQ', button: null, altKey: true, ctrlKey: false, shiftKey: false, label: 'Alt+Q' },
+    pm_atalho_legenda: { type: 'keyboard', code: 'KeyQ', button: null, altKey: true, ctrlKey: false, shiftKey: false, label: 'Alt+Q' },
   });
   await abrirBoasVindas(page, extensao, 'pronto');
 

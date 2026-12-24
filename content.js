@@ -44,19 +44,22 @@ function lerSemMinerar() {
 }
 setInterval(lerSemMinerar, ProcuraDaLegenda.LEITURA_A_CADA_MS);
 
+const ehOAtalhoDeMinerar = evento => Atalhos.correspondeAoAtalho(_atalhos.legenda, evento);
+const mineraASelecao = evento => ehOAtalhoDeMinerar(evento) || Atalhos.correspondeAoAtalho(_atalhos.selecao, evento);
+
+const textoSelecionado = () => window.getSelection()?.toString().trim();
+
 document.addEventListener('mousedown', (e) => {
-  if (Atalhos.correspondeAoAtalho(_atalhos.legenda, e) && lerLegenda()?.texto) {
+  if (!mineraASelecao(e)) return;
+  const texto = textoSelecionado();
+  if (texto) {
     _tomarOBotao(e);
-    minerarLegenda(e);
+    _ativarCaptura(texto, e);
     return;
   }
-  if (!Atalhos.correspondeAoAtalho(_atalhos.selecao, e)) return;
-
-  const texto = window.getSelection()?.toString().trim();
-  if (!texto) return;
-
+  if (!ehOAtalhoDeMinerar(e) || !lerLegenda()?.texto) return;
   _tomarOBotao(e);
-  _ativarCaptura(texto, e);
+  minerarLegenda(e);
 }, true);
 
 function _tomarOBotao(e) {
@@ -66,17 +69,19 @@ function _tomarOBotao(e) {
 }
 
 document.addEventListener('keydown', (e) => {
-  if (!Atalhos.correspondeAoAtalho(_atalhos.selecao, e)) return;
-  if (Atalhos.digitandoNumCampo(e)) return;
-
-  const texto = window.getSelection()?.toString().trim();
-  if (!texto) {
-    if (e.isTrusted) dizerSeNaoHaVideo();
+  if (!mineraASelecao(e) || Atalhos.digitandoNumCampo(e)) return;
+  const texto = textoSelecionado();
+  if (texto) {
+    e.preventDefault();
+    _ativarCaptura(texto, e);
     return;
   }
-
-  e.preventDefault();
-  _ativarCaptura(texto, e);
+  if (ehOAtalhoDeMinerar(e)) {
+    e.preventDefault();
+    minerarLegenda(e);
+    return;
+  }
+  if (e.isTrusted) dizerSeNaoHaVideo();
 }, true);
 
 function _ativarCaptura(texto, evento) {
@@ -205,13 +210,6 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     if (message?.type !== 'SITE_SEM_SUPORTE' || sender.id !== chrome.runtime.id) return;
     if (!procuraDaLegenda.semFonte()) return;
     sendResponse({ semSuporte: true, video: dadosDoVideoParaORelato({ por: POR_SITE_SEM_SUPORTE, tocando: estaTocando(obterVideoAtivo()) }) });
-});
-
-document.addEventListener('keydown', function(event) {
-    if (!Atalhos.correspondeAoAtalho(_atalhos.legenda, event)) return;
-    if (Atalhos.digitandoNumCampo(event)) return;
-    event.preventDefault();
-    minerarLegenda(event);
 });
 
 setInterval(() => {
