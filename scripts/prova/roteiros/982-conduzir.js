@@ -76,7 +76,10 @@ async function receber(worker, quantos) {
 async function conferirNoEsquemaDoWorker(corpo) {
   const { validar } = await import(pathToFileURL(path.join(raiz, 'relato', 'worker', 'src', 'validar.mjs')));
   const { ESQUEMA_DO_RELATO } = await import(pathToFileURL(path.join(raiz, 'relato', 'worker', 'src', 'esquema.mjs')));
-  assert.deepStrictEqual(validar(corpo, ESQUEMA_DO_RELATO), corpo, 'o Worker aceita o relato sem tirar nenhum campo');
+  const aceito = validar(corpo, ESQUEMA_DO_RELATO);
+  const { mime, base64 } = aceito.privado.captura;
+  aceito.privado.captura = `data:${mime};base64,${base64}`;
+  assert.deepStrictEqual(aceito, corpo, 'o Worker aceita o relato sem tirar nenhum campo');
 }
 
 async function nenhumaCaixinhaDepoisDe(page, acao) {
@@ -165,7 +168,7 @@ async function noPainelENaBoasVindas(context, extensao, worker) {
   const page = await context.newPage();
   const casos = [
     { nome: 'painel-anki-ajustes', endereco: '#anki/ajustes', tela: 'painel/anki/ajustes', foto: '2-painel-alt-r-abre-a-caixinha.png', pronto: page.getByRole('button', { name: /Reportar bug/ }) },
-    { nome: 'boas-vindas', endereco: '#boas-vindas', tela: 'outra', foto: '3-boas-vindas-alt-r-abre-a-caixinha.png', pronto: page.locator('#boas-vindas') },
+    { nome: 'boas-vindas', endereco: '#boas-vindas', tela: 'boas-vindas/passo-0', foto: '3-boas-vindas-alt-r-abre-a-caixinha.png', pronto: page.locator('#boas-vindas') },
   ];
   let recebidos = 1;
   for (const caso of casos) {
