@@ -230,7 +230,7 @@ class OCustoDosTermos(unittest.TestCase):
             [linha] = custos_do_mes(conexao)
             gasto = conexao.conexao.teto.gasto()
             registros = registros_de_custo(conexao)
-        esperado = round((300 * 0.15 + 60 * 0.6) / 1_000_000, 6)
+        esperado = round((300 * 0.1 + 60 * 0.5) / 1_000_000, 6)
         self.assertEqual([(r["type"], r["model"], r["input_tokens"], r["output_tokens"], r["cost_usd"]) for r in registros],
                          [("terms_tokens", termos_da_linha.MODELO_DA_CHAVE, 300, 60, esperado)])
         self.assertEqual(linha["costs"]["totalUsd"], esperado)
@@ -244,7 +244,7 @@ class OCustoDosTermos(unittest.TestCase):
             ler(conexao, "Я не мальчик!", lang="ru")
             linhas = {linha["lang"]: linha["costs"]["totalUsd"] for linha in custos_do_mes(conexao)}
             gasto = conexao.conexao.teto.gasto()
-        por_chamada = round((300 * 0.15 + 60 * 0.6) / 1_000_000, 6)
+        por_chamada = round((300 * 0.1 + 60 * 0.5) / 1_000_000, 6)
         self.assertEqual(linhas, {"en": round(2 * por_chamada, 6), "ru": por_chamada})
         self.assertEqual(gasto, round(3 * por_chamada, 6))
 
@@ -262,7 +262,7 @@ class OCustoDosTermos(unittest.TestCase):
             [linha] = custos_do_mes(conexao)
             gasto = conexao.conexao.teto.gasto()
             [registro] = registros_de_custo(conexao)
-        cobraria = round((1000 * 0.15 + 200 * 0.6) / 1_000_000, 6)
+        cobraria = round((1000 * 0.1 + 200 * 0.5) / 1_000_000, 6)
         self.assertEqual((registro["type"], registro["model"], registro["cost_usd"], registro["would_cost_usd"]), ("terms_tokens", "gpt-6-luna", 0.0, cobraria))
         self.assertEqual((linha["costs"]["totalUsd"], gasto), (0.0, 0.0))
 
