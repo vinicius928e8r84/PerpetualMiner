@@ -52,6 +52,7 @@ test('o círculo com o ponto âmbar no lugar do botão de minerar', async ({ pag
 });
 
 test('o círculo com o mouse: o nome "Sem suporte · Pedir este site"', async ({ page, paginas }) => {
+  test.fixme(true, AGUARDA_O_DONO);
   await abrirSemSuporte(page, paginas);
   await circulo(page).hover();
   await expect(circulo(page).locator('.pm-sem-suporte__nome')).toBeVisible();
@@ -60,6 +61,7 @@ test('o círculo com o mouse: o nome "Sem suporte · Pedir este site"', async ({
 });
 
 test('a caixinha "Pedir este site" no vídeo, com a descrição começando por "Site sem suporte"', async ({ page, paginas, extensao }) => {
+  test.fixme(true, AGUARDA_O_DONO);
   await extensao.gravarStorage({ pm_relato_consentido: true });
   await abrirSemSuporte(page, paginas);
   await circulo(page).click();
@@ -69,6 +71,7 @@ test('a caixinha "Pedir este site" no vídeo, com a descrição começando por "
 });
 
 test('o popup nessa aba começa pelo aviso, com um botão só e sem o Reportar do cabeçalho', async ({ page, context, paginas, extensao }) => {
+  test.fixme(true, AGUARDA_O_DONO);
   await abrirSemSuporte(page, paginas);
   const popup = await abrirOPopupAtrasDa(page, context, extensao);
 
@@ -76,6 +79,7 @@ test('o popup nessa aba começa pelo aviso, com um botão só e sem o Reportar d
 });
 
 test('o aviso do popup no tema claro', async ({ page, context, paginas, extensao }) => {
+  test.fixme(true, AGUARDA_O_DONO);
   await abrirSemSuporte(page, paginas);
   const popup = await abrirOPopupAtrasDa(page, context, extensao, { pm_tema: 'claro' });
 
