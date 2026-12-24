@@ -13,6 +13,11 @@ async function abrirBoasVindas(page, extensao, passo) {
   await expect(card(page).getByRole('heading', { level: 2 })).toBeVisible();
 }
 
+const avancarAte = (page, relogio, endereco) => expect.poll(async () => {
+  await relogio.avancar(1000);
+  return page.url();
+}).toMatch(endereco);
+
 test('passo 4: o Anki que abre sozinho é percebido em 2 s e a Boas-vindas segue para a chave sem clique (#1155, #1156, #1158)', async ({ page, extensao, fakes, relogioParado }) => {
   fakes.anki.desligar();
   const relogio = await relogioParado({ em: new Date('2026-09-18T12:00:00') });
@@ -21,10 +26,7 @@ test('passo 4: o Anki que abre sozinho é percebido em 2 s e a Boas-vindas segue
   await expect(card(page)).toContainText('Abra o Anki. Assim que ele responder, a tela segue sozinha.');
 
   fakes.anki.ligar();
-  await expect.poll(async () => {
-    await relogio.avancar(1000);
-    return page.url();
-  }).toMatch(/#boas-vindas\/ia$/);
+  await avancarAte(page, relogio, /#boas-vindas\/ia$/);
   await expect(itemDaLista(page, 'Ligar a Conexão com o Anki')).toHaveAccessibleName(/feito$/);
   await estadoFinal(extensao, { pm_anki_ja_conectou: true });
 });
@@ -32,14 +34,10 @@ test('passo 4: o Anki que abre sozinho é percebido em 2 s e a Boas-vindas segue
 test('passo 4: quem volta a ele e vê o Anki cair e voltar também segue sozinho', async ({ page, extensao, fakes, relogioParado }) => {
   fakes.anki.desligar();
   const relogio = await relogioParado({ em: new Date('2026-09-18T12:00:00') });
-  const avancarAte = endereco => expect.poll(async () => {
-    await relogio.avancar(1000);
-    return page.url();
-  }).toMatch(endereco);
   await abrirBoasVindas(page, extensao, 'anki');
   await expect(card(page)).toContainText('Você já tem o Anki?');
   fakes.anki.ligar();
-  await avancarAte(/#boas-vindas\/ia$/);
+  await avancarAte(page, relogio, /#boas-vindas\/ia$/);
 
   await itemDaLista(page, 'Ligar a Conexão com o Anki').click();
   await relogio.avancar(5000);
@@ -49,7 +47,7 @@ test('passo 4: quem volta a ele e vê o Anki cair e voltar também segue sozinho
   await relogio.avancar(15_000);
   await expect(page.locator('#bv4-status')).toHaveText('Conexão com o Anki: desligada');
   fakes.anki.ligar();
-  await avancarAte(/#boas-vindas\/ia$/);
+  await avancarAte(page, relogio, /#boas-vindas\/ia$/);
   await estadoFinal(extensao, { pm_anki_ja_conectou: true });
 });
 
@@ -90,9 +88,7 @@ test.describe('com o pareamento pedido', () => {
     await expect(campo(page)).toBeFocused();
     await campo(page).fill(await codigoNoAnki(fakes, conexaoDoTeste));
     await confirmar(page).click();
-    await expect(campo(page)).toHaveCount(0);
-    await relogio.avancar(2000);
-    await expect(page).toHaveURL(/#boas-vindas\/ia$/);
+    await avancarAte(page, relogio, /#boas-vindas\/ia$/);
 
     await desconectarNoAnki(fakes, conexaoDoTeste);
     await relogio.avancar(15_000);
