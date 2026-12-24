@@ -1,0 +1,142 @@
+﻿# PROTÓTIPO: prova real de uma Ponte mínima no PC Windows do dono (ticket 1133 do mapa 1118).
+# Quem roda é o chief, e só depois de combinar com o dono: ver LEIA-ME.md. Nenhum worker roda isto.
+#
+# Uso (Windows PowerShell comum, sem administrador):
+#   powershell -NoProfile -ExecutionPolicy Bypass -File roteiro.ps1 instalar | conferir | desfazer
+#   instalar  copia a Ponte e um Python próprio para uma pasta da prova, põe um atalho na pasta
+#             Inicializar e mede. Se o Windows mostrar um aviso, é neste passo.
+#   conferir  só lê: a Ponte responde? quando subiu, comparado com a entrada na sessão? algum bloqueio?
+#   desfazer  tira o atalho e a pasta, e confere que saíram. Pode ser repetido.
+#
+# Nunca a porta 8766, nunca o Anki nem os dados do dono.
+param([Parameter(Mandatory = $true)][ValidateSet('instalar', 'conferir', 'desfazer')][string]$Passo)
+
+$ErrorActionPreference = 'Stop'
+$ProgressPreference = 'SilentlyContinue'
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+$porta = 18733
+$raiz = Join-Path $env:LOCALAPPDATA 'PerpetualMiner Prova 1133'
+$python = Join-Path $raiz 'python'
+$pythonw = Join-Path $python 'pythonw.exe'
+$ponte = Join-Path $raiz 'ponte.py'
+$registro = Join-Path $raiz 'ponte.log'
+$inicializar = [Environment]::GetFolderPath('Startup')
+$atalho = Join-Path $inicializar 'PerpetualMiner Prova 1133.lnk'
+$url = 'https://www.python.org/ftp/python/3.14.11/python-3.14.11-embed-amd64.zip'
+$sha = '52b9775fe08eb7344068fb2ea161482cd78fdccbbe921603271cd60aaaec5964'
+
+function Saude {
+    try { (Invoke-WebRequest -UseBasicParsing -TimeoutSec 2 -Uri "http://127.0.0.1:$porta/health").Content } catch { $null }
+}
+function Porta-Ocupada {
+    $cliente = New-Object Net.Sockets.TcpClient
+    try { $cliente.Connect('127.0.0.1', $porta); $true } catch { $false } finally { $cliente.Close() }
+}
+function Processos-Da-Prova {
+    @(Get-Process | Where-Object { $_.Path -and $_.Path.StartsWith($raiz, [StringComparison]::OrdinalIgnoreCase) })
+}
+function Mostrar-Registro {
+    '--- ponte.log'
+    if (Test-Path -LiteralPath $registro) { Get-Content -LiteralPath $registro -Encoding UTF8 } else { '(não existe)' }
+}
+function Mostrar-Anki {
+    if (Get-Process -Name anki -ErrorAction SilentlyContinue) { 'Anki: ABERTO (a prova não o toca; anote no ticket)' } else { 'Anki: fechado' }
+}
+function Mostrar-Arquivo($arquivo) {
+    $a = Get-AuthenticodeSignature -LiteralPath $arquivo
+    $quem = if ($a.SignerCertificate) { $a.SignerCertificate.Subject } else { '(ninguém)' }
+    $zona = Get-Item -LiteralPath $arquivo -Stream Zone.Identifier -ErrorAction SilentlyContinue
+    '{0}: assinatura {1}, de {2}; marca da internet: {3}' -f (Split-Path $arquivo -Leaf), $a.Status, $quem, $(if ($zona) { 'SIM' } else { 'não' })
+}
+function Mostrar-Bloqueios {
+    $desde = if (Test-Path -LiteralPath $raiz) { (Get-Item -LiteralPath $raiz).CreationTime } else { (Get-Date).AddHours(-1) }
+    try {
+        $achados = @(Get-MpThreatDetection -ErrorAction Stop | Where-Object { $_.InitialDetectionTime -gt $desde })
+        if ($achados) { $achados | Format-List ThreatID, InitialDetectionTime, Resources | Out-String } else { 'Defender: nenhuma detecção desde a instalação' }
+    } catch { "Defender: não deu para ler ($($_.Exception.Message))" }
+    try {
+        Get-WinEvent -FilterHashtable @{ LogName = 'Microsoft-Windows-CodeIntegrity/Operational'; StartTime = $desde; Id = 3076, 3077 } -ErrorAction Stop |
+            Format-List TimeCreated, Id, Message | Out-String
+    } catch { "Controle Inteligente de Aplicativos, bloqueios desde a instalação: $($_.Exception.Message)" }
+}
+
+function Montar {
+    New-Item -ItemType Directory -Path $raiz | Out-Null
+    $zip = Join-Path $raiz 'python.zip'
+    Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $zip
+    $tem = (Get-FileHash -Algorithm SHA256 -LiteralPath $zip).Hash.ToLower()
+    if ($tem -ne $sha) { throw "o Python baixado não confere (sha256 $tem)" }
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    [IO.Compression.ZipFile]::ExtractToDirectory($zip, $python)
+    Remove-Item -LiteralPath $zip
+    Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'ponte.py') -Destination $ponte
+    Mostrar-Arquivo $pythonw
+}
+function Registrar {
+    $s = (New-Object -ComObject WScript.Shell).CreateShortcut($atalho)
+    $s.TargetPath = $pythonw
+    $s.Arguments = '-I -S "{0}" "{1}" {2}' -f $ponte, $raiz, $porta
+    $s.WorkingDirectory = $raiz
+    $s.Save()
+    "atalho gravado às $(Get-Date -Format HH:mm:ss) em $atalho"
+}
+function Medir {
+    $relogio = [Diagnostics.Stopwatch]::StartNew()
+    Start-Process -FilePath $atalho
+    while (-not ($resposta = Saude)) {
+        if ($relogio.Elapsed.TotalSeconds -gt 30) { throw 'a Ponte não respondeu em 30 s' }
+        Start-Sleep -Milliseconds 100
+    }
+    '1ª subida, pelo atalho: respondeu em {0} ms: {1}' -f $relogio.ElapsedMilliseconds, $resposta
+    foreach ($p in Processos-Da-Prova) { 'janela aberta pelo processo {0}: {1}' -f $p.Id, $(if ($p.MainWindowHandle -ne 0) { 'SIM' } else { 'nenhuma' }) }
+}
+
+function Instalar {
+    if ((Test-Path -LiteralPath $raiz) -or (Test-Path -LiteralPath $atalho)) { throw 'Já há uma prova instalada. Rode desfazer antes.' }
+    if (Porta-Ocupada) { throw "A porta $porta já está em uso por outro programa. Nada foi feito." }
+    if ($env:PROCESSOR_ARCHITECTURE -ne 'AMD64') { throw "Só há Python para x64, e este PC é $env:PROCESSOR_ARCHITECTURE. Nada foi feito." }
+    $so = Get-CimInstance Win32_OperatingSystem
+    '{0}, build {1}' -f $so.Caption, $so.BuildNumber
+    $ci = Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\CI\Policy' -ErrorAction SilentlyContinue
+    "Controle Inteligente de Aplicativos: '$($ci.VerifiedAndReputablePolicyState)' (0 desligado, 1 bloqueando, 2 avaliação)"
+    Mostrar-Anki
+    $completa = $false
+    try {
+        Montar; Registrar; Medir; Mostrar-Bloqueios
+        $completa = $true
+        'INSTALADA. Ela fica de pé até o desfazer.'
+    } catch {
+        "ERRO: $($_.Exception.Message)"
+    } finally {
+        if (-not $completa) { 'PAROU NO MEIO: desfazendo'; Desfazer }
+    }
+}
+
+function Conferir {
+    "agora: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"
+    $explorer = Get-Process -Name explorer -ErrorAction SilentlyContinue | Sort-Object StartTime | Select-Object -First 1
+    if ($explorer) { "entrada na sessão (início do Explorer): $($explorer.StartTime.ToString('yyyy-MM-dd HH:mm:ss'))" }
+    Mostrar-Anki
+    "atalho na pasta Inicializar: $(Test-Path -LiteralPath $atalho)"
+    "resposta do /health: [$(Saude)]"
+    Mostrar-Registro
+    Mostrar-Bloqueios
+}
+
+function Desfazer {
+    Mostrar-Registro
+    Remove-Item -LiteralPath $atalho -Force -ErrorAction SilentlyContinue
+    Processos-Da-Prova | Stop-Process -Force -ErrorAction SilentlyContinue
+    for ($i = 0; $i -lt 25 -and (Test-Path -LiteralPath $raiz); $i++) {
+        Remove-Item -LiteralPath $raiz -Recurse -Force -ErrorAction SilentlyContinue
+        if (Test-Path -LiteralPath $raiz) { Start-Sleep -Milliseconds 200 }
+    }
+    $sobrou = @()
+    if (Test-Path -LiteralPath $atalho) { $sobrou += $atalho }
+    if (Test-Path -LiteralPath $raiz) { $sobrou += $raiz }
+    if (Processos-Da-Prova) { $sobrou += 'o processo da Ponte' }
+    if (Porta-Ocupada) { $sobrou += "alguém ainda escuta na $porta" }
+    if ($sobrou) { $sobrou | ForEach-Object { "SOBROU: $_" } } else { 'SAIU TUDO: o atalho, a pasta, o processo e a porta' }
+}
+
+& $Passo
