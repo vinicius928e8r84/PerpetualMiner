@@ -53,6 +53,13 @@ async function ficouSemSuporte(page) {
   await expect(botaoDeMinerar(page)).toBeHidden();
 }
 
+async function oMouseMostraONomeInteiro(page) {
+  await circulo(page).hover();
+  await expect(nomeDoCirculo(page)).toBeVisible();
+  await expect(nomeDoCirculo(page)).toHaveText(NOME_DO_CIRCULO);
+  await expect.poll(() => nomeDoCirculo(page).evaluate(el => el.scrollWidth - el.clientWidth)).toBe(0);
+}
+
 async function abrirOPopupAtrasDa(page, context, extensao) {
   const esperando = context.waitForEvent('page');
   await extensao.serviceWorker.evaluate(async ({ endereco, popup }) => {
@@ -73,10 +80,7 @@ test.describe('Site sem suporte', () => {
     await tentarMinerarSemLegenda(page);
     await ficouSemSuporte(page);
     await expect(nomeDoCirculo(page)).toBeHidden();
-    await circulo(page).hover();
-    await expect(nomeDoCirculo(page)).toBeVisible();
-    await expect(nomeDoCirculo(page)).toHaveText(NOME_DO_CIRCULO);
-    await expect.poll(() => nomeDoCirculo(page).evaluate(el => el.scrollWidth - el.clientWidth)).toBe(0);
+    await oMouseMostraONomeInteiro(page);
     const ponto = await circulo(page).evaluate(el => getComputedStyle(el, '::after').backgroundColor);
     expect(ponto).not.toBe('rgba(0, 0, 0, 0)');
 
