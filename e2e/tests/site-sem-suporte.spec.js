@@ -81,7 +81,44 @@ async function abrirOPopupAtrasDa(page, context, extensao) {
   return popup;
 }
 
+const VOLTAR = { type: 'mouse', button: 3, code: null, altKey: true, ctrlKey: false, shiftKey: false };
+const AVISOS_DO_POPUP = [
+  { nome: 'no escuro, com Alt+S', guardado: {}, saida: 'selecione e aperte Alt+S.' },
+  { nome: 'no claro, com Alt+S', guardado: { pm_tema: 'claro' }, saida: 'selecione e aperte Alt+S.' },
+  { nome: 'com o atalho que a pessoa gravou', guardado: { pm_atalho_legenda: VOLTAR }, saida: 'selecione e aperte Alt+Botão voltar.' },
+  { nome: 'sem atalho de Minerar', guardado: { pm_atalho_legenda: null }, saida: 'selecione e use o botão direito.' },
+];
+
+function medidasDoAviso(aviso) {
+  const [texto, botao] = [aviso.querySelector('p'), aviso.querySelector('button')];
+  const { paddingLeft, paddingRight } = getComputedStyle(aviso);
+  return {
+    larguraQueSobra: aviso.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight) - texto.getBoundingClientRect().width,
+    linhas: Math.round(texto.getBoundingClientRect().height / parseFloat(getComputedStyle(texto).lineHeight)),
+    botaoAbaixoDoTexto: botao.getBoundingClientRect().top - texto.getBoundingClientRect().bottom,
+  };
+}
+
 test.describe('Site sem suporte', () => {
+  for (const { nome, guardado, saida } of AVISOS_DO_POPUP) {
+    test(`o aviso do popup ${nome}: o texto na largura toda, em até 4 linhas, e o botão embaixo`, async ({ page, context, paginas, extensao }) => {
+      await abrir(page, paginas, extensao);
+      await tentarMinerarSemLegenda(page);
+      await ficouSemSuporte(page);
+      await extensao.gravarStorage(guardado);
+      const popup = await abrirOPopupAtrasDa(page, context, extensao);
+      const avisoDoPopup = popup.getByRole('status').filter({ hasText: 'Este site ainda não tem suporte.' });
+      await expect(avisoDoPopup).toContainText(saida);
+      await popup.evaluate(() => document.fonts.ready);
+
+      const { larguraQueSobra, linhas, botaoAbaixoDoTexto } = await avisoDoPopup.evaluate(medidasDoAviso);
+      expect(larguraQueSobra).toBeLessThan(1);
+      expect(linhas).toBeLessThanOrEqual(4);
+      expect(botaoAbaixoDoTexto).toBeGreaterThan(0);
+      expect(await extensao.frases()).toEqual([]);
+    });
+  }
+
   test('uma tentativa de minerar sem legenda troca o botão pelo círculo com o ponto âmbar, com o nome no mouse; o Alt+S segue dizendo MIN-04', async ({ page, paginas, extensao }) => {
     await abrir(page, paginas, extensao);
     await expect(circulo(page)).toHaveCount(0);
@@ -198,7 +235,7 @@ test.describe('Site sem suporte', () => {
     const popup = await abrirOPopupAtrasDa(page, context, extensao);
     const avisoDoPopup = popup.getByRole('status').filter({ hasText: 'Este site ainda não tem suporte.' });
     await expect(avisoDoPopup).toBeVisible();
-    await expect(avisoDoPopup).toContainText('Se o vídeo tem legenda, ligue-a. Se ela não for lida, peça este site. Para minerar um texto da página, selecione e use o botão direito › Minerar com PerpetualMiner.');
+    await expect(avisoDoPopup).toContainText('Se o vídeo tem legenda, ligue-a. Para minerar um texto da página, selecione e aperte Alt+S.');
     await expect(avisoDoPopup.getByRole('button')).toHaveCount(1);
     await expect(popup.getByRole('banner').getByRole('button', { name: 'Reportar' })).toBeHidden();
     const [doAviso, doCorpo] = [await avisoDoPopup.boundingBox(), await popup.locator('.popup-corpo').boundingBox()];
