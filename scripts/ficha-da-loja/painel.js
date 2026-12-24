@@ -9,12 +9,12 @@ const LIMITE_DE_CAPTURAS = 10;
 const HOSTS_DE_LOGIN = ['accounts.google.com'];
 
 const ABAS = {
-  listagem: { caminho: 'edit', nome: /store listing|listagem da loja/i },
-  privacidade: { caminho: 'edit/privacy', nome: /privacy|privacidade/i },
+  listagem: { caminho: 'edit', nome: /^\s*(store listing|listagem da loja)\s*$/i },
+  privacidade: { caminho: 'edit/privacy', nome: /^\s*(privacy|privacidade)\s*$/i },
 };
 
 const TEXTOS = {
-  descricao: { aba: 'listagem', rotulo: /^(detailed )?description$|^descrição( detalhada)?$/i },
+  descricao: { aba: 'listagem', rotulo: /^(detailed )?description\*?$|^descrição( detalhada)?\*?$/i },
   finalidadeUnica: { aba: 'privacidade', rotulo: /single purpose|finalidade única/i },
   hostPermission: { aba: 'privacidade', rotulo: /host permission|permissão de host/i },
   politica: { aba: 'privacidade', rotulo: /privacy policy|política de privacidade/i },
@@ -32,8 +32,8 @@ const IMAGENS = {
 const BOTOES = {
   salvar: /^(save draft|salvar rascunho)/i,
   enviar: /^(submit for review|enviar para revisão)/i,
-  confirmar: /^(submit|enviar|confirm|confirmar|publish|publicar)$/i,
-  salvo: /draft saved|rascunho salvo/i,
+  confirmar: /^(submit for review|enviar para revisão)$/i,
+  salvo: /item saved|item salvo/i,
   emRevisao: /in review|pending review|em revisão|revisão pendente/i,
 };
 
@@ -60,8 +60,12 @@ async function campo(pagina, nome, rotulo) {
 }
 
 async function ir(pagina, aba) {
-  const tab = pagina.getByRole('tab', { name: ABAS[aba].nome }).or(pagina.getByRole('link', { name: ABAS[aba].nome }));
-  if (await tab.count()) await tab.first().click();
+  try {
+    await pagina.getByText(ABAS[aba].nome).first().click();
+  } catch {
+    if (perfilSemLogin(pagina)) throw new PerfilSemLogin(MENSAGEM_SEM_LOGIN);
+    throw aviso(aba, 'a aba não apareceu no menu');
+  }
 }
 
 async function lerTexto(pagina, nome, definicao) {
@@ -135,9 +139,8 @@ async function abrirPainel({ contexto, editor, id, endereco = ENDERECO_DO_PAINEL
       const botao = pagina.getByRole('button', { name: BOTOES.enviar });
       if (!(await botao.count()) || !(await botao.first().isEnabled())) return { enviado: false, motivo: 'o painel não deixa enviar agora (já há uma revisão em andamento ou falta algo na ficha)' };
       await botao.first().click();
-      const confirmar = pagina.getByRole('dialog').getByRole('button', { name: BOTOES.confirmar });
-      if (await confirmar.count()) await confirmar.first().click();
       try {
+        await pagina.getByRole('dialog').getByRole('button', { name: BOTOES.confirmar }).click();
         await pagina.getByText(BOTOES.emRevisao).first().waitFor();
       } catch {
         throw new Error('o painel não mostrou a ficha em revisão depois do envio; confira o painel da loja antes de rodar de novo');

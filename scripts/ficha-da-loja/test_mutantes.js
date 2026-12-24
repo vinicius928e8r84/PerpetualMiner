@@ -37,6 +37,7 @@ const MUTANTES = [
   ['depois de enviar o envio segue pendente', S, "pendenteDeEnvio: false });\n  registrar('enviado", "pendenteDeEnvio: true });\n  registrar('enviado", ['test_sincronizar.js']],
   ['as imagens não são registradas depois do envio', S, 'imagens: hashesDasImagens(ficha.imagens), pendenteDeEnvio: true }', 'imagens: estado.imagens, pendenteDeEnvio: true }', ['test_sincronizar.js']],
   ['o painel que não confirma o rascunho vale como salvo', L, "throw new Error('o painel não confirmou que salvou o rascunho; nada foi enviado para revisão');", 'return;', [['test_painel.js', 'seOPainelNaoConfirmaOSalvamentoNadaVaiParaRevisao']]],
+  ['o diálogo de envio fica sem confirmação', L, "await pagina.getByRole('dialog').getByRole('button', { name: BOTOES.confirmar }).click();", '', [['test_painel.js', 'oQueDifereEPreenchidoSalvoEEnviadoUmaVez']]],
   ['o envio vale sem o painel mostrar a revisão', L, 'await pagina.getByText(BOTOES.emRevisao).first().waitFor();', '', [['test_painel.js', 'oQueDifereEPreenchidoSalvoEEnviadoUmaVez', 'envioQueOPainelNaoMostraEmRevisaoNaoViraEnviado']]],
   ['o perfil sem login vira "campo não achado"', L, 'if (perfilSemLogin(pagina)) throw new PerfilSemLogin(MENSAGEM_SEM_LOGIN);\n  return {', 'return {', [['test_painel.js', 'perfilSemLoginDizComoRefazer']]],
   ['as capturas antigas ficam no painel', L, 'await remover.first().click();', 'break;', [['test_painel.js', 'oQueDifereEPreenchidoSalvoEEnviadoUmaVez']]],

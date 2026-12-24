@@ -21,7 +21,7 @@ function fichaDoRepositorioReal() {
   assert.deepStrictEqual(Object.keys(ficha.imagens), ['icone', 'capturas', 'promoPequena', 'promoGrande']);
   assert.strictEqual(ficha.imagens.capturas.length, 5);
   for (const imagem of Object.values(ficha.imagens).flat()) assert(fs.existsSync(imagem.arquivo) && /^[0-9a-f]{64}$/.test(imagem.sha256), `a imagem ${imagem.nome} existe e tem impressão`);
-  assert.match(ficha.politica, /^https:\/\/perpetualminer\.com\/privacidade\/$/);
+  assert.match(ficha.politica, /^https:\/\/perpetualminer\.com\/privacidade$/);
   assert(ficha.finalidadeUnica.length > 20);
   return ficha;
 }
