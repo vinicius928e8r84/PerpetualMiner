@@ -34,6 +34,11 @@ assert.strictEqual(
 const DA_NOTURNA = 'Noturna e2e (5/10)';
 const daNoturna = (...execucoes) => execucoes.map(([status, conclusion, app]) => run(DA_NOTURNA, status, conclusion, app));
 const [PASSOU, FALHOU, RODANDO, NA_FILA, PULADO, NEUTRO] = [['completed', 'success'], ['completed', 'failure'], ['in_progress', null], ['queued', null], ['completed', 'skipped'], ['completed', 'neutral']];
+function conferirNasDuasOrdens(caso, runsDoCheck, estado) {
+  for (const [ordem, lista] of [['na ordem dada', runsDoCheck], ['na ordem inversa', [...runsDoCheck].reverse()]]) {
+    assert.strictEqual(avaliar([...nomes.map(passou), ...lista], { esperados: nomes }).estado, estado, `${caso} (${ordem})`);
+  }
+}
 for (const [caso, execucoes, estado] of [
   ['o vermelho antigo não barra depois de um run novo e verde', [FALHOU, PASSOU, PASSOU, FALHOU, PASSOU], 'verde'],
   ['o vermelho mais recente barra, mesmo com verdes antes', [PASSOU, PASSOU, FALHOU], 'vermelho'],
@@ -47,10 +52,7 @@ for (const [caso, execucoes, estado] of [
   ['um run antigo ainda em andamento não esconde o vermelho mais novo', [RODANDO, FALHOU], 'vermelho'],
   ['o verde de outro app com o mesmo nome não apaga o vermelho', [FALHOU, [...PASSOU, 'vercel']], 'vermelho'],
 ]) {
-  const doCheck = daNoturna(...execucoes);
-  for (const [ordem, lista] of [['do antigo ao novo', doCheck], ['do novo ao antigo', [...doCheck].reverse()]]) {
-    assert.strictEqual(avaliar([...nomes.map(passou), ...lista], { esperados: nomes }).estado, estado, `${caso} (${ordem})`);
-  }
+  conferirNasDuasOrdens(caso, daNoturna(...execucoes), estado);
 }
 for (const [caso, execucoes, estado] of [
   ['a cópia de um verde antigo, com id maior e início menor, não apaga o vermelho', [[FALHOU, 10, 50], [PASSOU, 20, 5]], 'vermelho'],
@@ -58,9 +60,7 @@ for (const [caso, execucoes, estado] of [
   ['o run na fila, ainda sem início, é o mais novo', [[NA_FILA, 10, null], [FALHOU, 20, 5]], 'pendente'],
 ]) {
   const doCheck = execucoes.map(([[status, conclusion], id, minuto]) => ({ ...run(DA_NOTURNA, status, conclusion), id, started_at: minuto === null ? null : inicioDoRun(minuto) }));
-  for (const lista of [doCheck, [...doCheck].reverse()]) {
-    assert.strictEqual(avaliar([...nomes.map(passou), ...lista], { esperados: nomes }).estado, estado, caso);
-  }
+  conferirNasDuasOrdens(caso, doCheck, estado);
 }
 assert.strictEqual(
   avaliar([...nomes.map(passou), ...daNoturna(FALHOU, FALHOU)], { esperados: nomes }).motivo,
