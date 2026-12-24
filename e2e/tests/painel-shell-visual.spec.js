@@ -2,8 +2,6 @@
 
 const { test, expect } = require('../fixtures');
 
-const AGUARDA_O_DONO = 'a referência visual espera a aprovação do dono';
-
 const FRASES = [
   { id: 1_700_000_000_003, texto: 'The harbour was quiet before the storm.', data: '18/09/2026', streaming: 'netflix', idioma: 'Inglês' },
   { id: 1_700_000_000_002, texto: 'She kept the letter in her coat pocket.', data: '18/09/2026', streaming: 'youtube', idioma: 'Inglês' },
@@ -61,7 +59,6 @@ test('Conexão com o Anki desligada, com a faixa F1', async ({ page, extensao, f
 });
 
 test('Configurações, com a conta sincronizada', async ({ page, extensao }) => {
-  test.fixme(true, AGUARDA_O_DONO);
   await extensao.semearSessao({ uid: 'uid-visual', displayName: 'Ana Souza' });
   await abrirPainel(page, extensao, '#configuracoes');
   await expect(page.locator('#shell-chip')).toContainText('Sincronizado agora');

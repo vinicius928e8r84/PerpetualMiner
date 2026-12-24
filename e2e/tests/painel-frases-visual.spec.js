@@ -2,8 +2,6 @@
 
 const { test, expect } = require('../fixtures');
 
-const AGUARDA_O_DONO = 'a referência visual espera a aprovação do dono';
-
 const AGORA = new Date('2026-09-18T12:00:00');
 
 const FRASES = [
@@ -250,7 +248,6 @@ test.describe('configuração pela metade (ONB-15)', () => {
   const faixa = page => page.getByRole('complementary', { name: /A configuração ficou pela metade: 3 de 9 passos/ });
 
   test('a faixa no topo de Frases', async ({ page, extensao }) => {
-    test.fixme(true, AGUARDA_O_DONO);
     await extensao.gravarStorage({ frases: FRASES });
     await abrirFrases(page, extensao);
     await expect(faixa(page)).toBeVisible();
@@ -259,7 +256,6 @@ test.describe('configuração pela metade (ONB-15)', () => {
   });
 
   test('a faixa na janela estreita, com a sidebar em trilho', async ({ page, extensao }) => {
-    test.fixme(true, AGUARDA_O_DONO);
     await extensao.gravarStorage({ frases: FRASES });
     await abrirFrases(page, extensao, 720);
     await expect(faixa(page)).toBeVisible();
