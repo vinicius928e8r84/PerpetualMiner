@@ -1,6 +1,6 @@
 """O prompt de imagem de um Cartão (`extract_prompts.py`), gravado com o código de antes da refatoração do CodeScene.
 
-Cada linha é o texto de um Cartão e o prompt que sai dele: a linha `Image:`, senão a primeira consulta de busca, senão vazio.
+Cada linha é o texto de um Cartão e o prompt que sai dele: a linha `Image:`, senão a primeira consulta de busca com o pedido de não escrever texto na imagem, senão vazio.
 """
 
 import tempfile
@@ -11,26 +11,32 @@ from unittest import mock
 
 import extract_prompts
 
+SEM_TEXTO = ". Simple clear picture, no written text, no letters, no captions."
+
 CASOS_DE_PROMPT = [
     ("a linha Image vence a consulta de busca", "Image: a red door\nImage Search Query: door", "a red door"),
     ("a linha Image em negrito perde os asteriscos", "**Image:** a red door**", "a red door"),
-    ("Image none cai para a consulta", "Image: None.\nImage Search Query: door", "door"),
-    ("Image n/a cai para a consulta", "Image: N/A\nGoogle Image Search: door", "door"),
+    ("Image none cai para a consulta", "Image: None.\nImage Search Query: door", "door" + SEM_TEXTO),
+    ("Image n/a cai para a consulta", "Image: N/A\nGoogle Image Search: door", "door" + SEM_TEXTO),
     ("sem Image e sem consulta sai vazio", "Front: oi\nBack: hi", ""),
-    ("o bloco de consultas devolve a primeira", "Image: none\nGoogle Image Search Queries:\n1. eye\n2. person looking", "eye"),
-    ("o título do bloco aceita negrito e caixa", "**image search queries:**\n- first\n- second", "first"),
-    ("a lista com letra perde o marcador", "Image search queries:\nb) witness\nc) other", "witness"),
-    ("a lista com parêntese perde o marcador", "Image search queries:\n2) eye", "eye"),
-    ("a linha sem marcador vale inteira", "Image search queries:\n**plain words**", "plain words"),
-    ("o bloco pula a linha que só tem asteriscos e vale a de um traço", "Image search queries:\n**\n- \nreal", "-"),
-    ("o bloco acaba na linha em branco", "Image search queries:\n\nafter blank\nImage Search Query: single", "single"),
-    ("o bloco acaba no próximo rótulo", "Image search queries:\nNotes: x\nGoogle Image Search: single", "single"),
-    ("o bloco vazio cai para a linha única", "Image search queries:\nImage Search Query: single", "single"),
+    ("o bloco de consultas devolve a primeira", "Image: none\nGoogle Image Search Queries:\n1. eye\n2. person looking", "eye" + SEM_TEXTO),
+    ("o título do bloco aceita negrito e caixa", "**image search queries:**\n- first\n- second", "first" + SEM_TEXTO),
+    ("a lista com letra perde o marcador", "Image search queries:\nb) witness\nc) other", "witness" + SEM_TEXTO),
+    ("a lista com parêntese perde o marcador", "Image search queries:\n2) eye", "eye" + SEM_TEXTO),
+    ("a linha sem marcador vale inteira", "Image search queries:\n**plain words**", "plain words" + SEM_TEXTO),
+    ("o bloco pula a linha que só tem asteriscos e vale a de um traço", "Image search queries:\n**\n- \nreal", "-" + SEM_TEXTO),
+    ("o bloco acaba na linha em branco", "Image search queries:\n\nafter blank\nImage Search Query: single", "single" + SEM_TEXTO),
+    ("o bloco acaba no próximo rótulo", "Image search queries:\nNotes: x\nGoogle Image Search: single", "single" + SEM_TEXTO),
+    ("o bloco vazio cai para a linha única", "Image search queries:\nImage Search Query: single", "single" + SEM_TEXTO),
     ("só o primeiro título de bloco conta", "Image search queries:\n\nGoogle image search queries:\nsecond", ""),
-    ("a linha única em negrito perde os asteriscos", "**Google Image Search:** door**", "door"),
+    ("a linha única em negrito perde os asteriscos", "**Google Image Search:** door**", "door" + SEM_TEXTO),
     ("a linha única none é descartada", "Image Search Query: none", ""),
     ("a linha única n/a é descartada", "Image Search Query: n/a", ""),
     ("o título do bloco sem dois pontos não conta", "Image search queries\n- eye", ""),
+    ("Image none entre aspas cai para a consulta", "Image: \"None\"\nImage Search Query: door", "door" + SEM_TEXTO),
+    ("Image none entre colchetes cai para a consulta", "Image: [None.]\nImage Search Query: door", "door" + SEM_TEXTO),
+    ("a consulta com ponto não dobra o ponto", "Image: None\nImage Search Query: door.", "door" + SEM_TEXTO),
+    ("a cena com aspas dentro fica como veio", 'Image: A girl says "hi"', 'A girl says "hi"'),
 ]
 
 
