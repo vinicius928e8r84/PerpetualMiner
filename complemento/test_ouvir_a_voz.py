@@ -4,9 +4,11 @@ import os
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+from complemento import voz_da_openai
 from complemento.test_envio import CHAVE, EnvioNoTeste
 from complemento.test_fala_de_mentira import audio_da_openai
 from complemento.test_harness import ConexaoNoTeste
@@ -104,6 +106,13 @@ class OuvirAVozDaOpenAI(unittest.TestCase):
                 conexao.openai.dito_pela_voz = lambda _texto, transcricao=transcricao: transcricao
                 status, resposta = ouvir(conexao, lang=lang, provedor="openai")
             self.assertEqual((status, resposta.get("error")), (esperado, None if esperado == 200 else "tts_empty"))
+
+    def test_a_amostra_que_demora_desiste_antes_dos_20_segundos_que_o_painel_espera(self):
+        self.assertLess(voz_da_openai.TEMPO_DA_AMOSTRA, 20)
+        with mock.patch.object(voz_da_openai, "TEMPO_DA_AMOSTRA", 0.2), tempfile.TemporaryDirectory() as pasta, EnvioNoTeste(pasta) as conexao:
+            conexao.openai.demora_da_fala = 1
+            status, resposta = ouvir(conexao, lang="en", provedor="openai")
+        self.assertEqual((status, resposta), (502, {"error": "tts_unreachable"}))
 
     def test_cada_outra_recusa_da_openai_responde_o_codigo_do_seu_status(self):
         for status_da_openai, codigo in ((402, "openai_no_credit"), (400, "tts_rejected"), (404, "tts_rejected"), (500, "tts_unreachable"), (503, "tts_unreachable")):

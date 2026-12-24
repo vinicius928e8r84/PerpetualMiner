@@ -1,4 +1,5 @@
 import base64
+import time
 
 TOKENS_DO_PEDIDO = 90
 TOKENS_DO_AUDIO = 40
@@ -23,10 +24,12 @@ def uso_da_fala():
 class FalaDeMentira:
     dito_pela_voz = staticmethod(lambda texto: texto)
     uso_da_fala = staticmethod(uso_da_fala)
+    demora_da_fala = 0
 
     def _fala_pelo_chat(self, autorizacao, corpo, erro):
         texto, voz = texto_a_falar(corpo), corpo["audio"]["voice"]
-        self.falas.append((autorizacao, {"model": corpo["model"], "voice": voz, "input": texto}))
+        self.falas.append((autorizacao, {"model": corpo["model"], "voice": voz, "input": texto, "store": corpo.get("store"), "instrucao": corpo["messages"][0]["content"]}))
+        time.sleep(self.demora_da_fala)
         if self.recusa_da_fala:
             status, codigo = self.recusa_da_fala
             return erro(status, "recusado para %s" % autorizacao, "x", codigo)

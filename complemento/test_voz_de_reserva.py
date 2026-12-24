@@ -3,9 +3,11 @@ import os
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+from complemento import voz_da_openai
 from complemento.test_envio import CHAVE, ID, EnvioNoTeste, chats, pedido
 from complemento.test_envio_audio import FRASE, RUSSO, sons, so_o_audio
 from complemento.test_fala_de_mentira import CUSTO_DA_FALA_DE_MENTIRA, audio_da_openai
@@ -40,6 +42,15 @@ class QuandoOGoogleFalha(unittest.TestCase):
         self.assertEqual(da_frase, audio_de_mentira("co.uk", "en", "She gave up smoking"))
         self.assertEqual(da_palavra, audio_da_openai("alloy", "gave up"))
         self.assertEqual([(autorizacao, corpo["model"], corpo["input"]) for autorizacao, corpo in falas], [("Bearer " + CHAVE, "gpt-audio-1.5", "gave up")])
+
+    def test_o_pedido_da_fala_manda_ler_palavra_por_palavra_e_nao_guardar_o_texto_na_openai(self):
+        with tempfile.TemporaryDirectory() as pasta, EnvioNoTeste(pasta) as conexao:
+            conexao.voz.recusar("com", 400)
+            conexao.criar(pedido(ID, FRASE))
+            conexao.esperar(ID)
+            (_, corpo), = conexao.openai.falas
+        self.assertIs(corpo["store"], False)
+        self.assertIn("word for word", corpo["instrucao"])
 
     def test_a_voz_da_frase_recusada_tambem_cai_para_a_reserva_e_o_google_segue_falando_a_palavra(self):
         with tempfile.TemporaryDirectory() as pasta, EnvioNoTeste(pasta) as conexao:
@@ -176,6 +187,24 @@ class OCustoDaVozDeReserva(unittest.TestCase):
     def test_a_voz_que_disse_outra_coisa_nao_entra_no_cartao_mas_o_que_ela_custou_e_anotado(self):
         estado, custo = self.custo_da_voz(lambda openai: setattr(openai, "dito_pela_voz", lambda _texto: "Sure! It means to stop trying."))
         self.assertEqual((estado["status"], estado["lastError"], custo), ("failed", "tts_rejected", round(CUSTO_DA_FALA_DE_MENTIRA, 6)))
+
+    def test_a_voz_que_trocou_uma_palavra_nao_entra_no_cartao(self):
+        estado, _ = self.custo_da_voz(lambda openai: setattr(openai, "dito_pela_voz", lambda _texto: "give up"))
+        self.assertEqual((estado["status"], estado["lastError"]), ("failed", "tts_rejected"))
+
+    def test_a_fala_que_passa_do_prazo_e_anotada_pela_estimativa_porque_a_openai_pode_cobrar(self):
+        with mock.patch.object(voz_da_openai, "TEMPO_DA_FALA_DO_CARTAO", 0.2):
+            estado, custo = self.custo_da_voz(lambda openai: setattr(openai, "demora_da_fala", 1))
+        self.assertEqual((estado["status"], estado["lastError"], custo), ("failed", "tts_rejected", round(len("gave up") * 0.1 / 1000, 6)))
+
+    def test_a_openai_que_recusa_o_pedido_nao_entra_nos_custos(self):
+        _, custo = self.custo_da_voz(lambda openai: setattr(openai, "recusa_da_fala", (503, "x")))
+        self.assertEqual(custo, 0)
+
+    def test_a_fala_do_cartao_espera_mais_do_que_a_amostra(self):
+        with mock.patch.object(voz_da_openai, "TEMPO_DA_AMOSTRA", 0.2):
+            estado, _ = self.custo_da_voz(lambda openai: setattr(openai, "demora_da_fala", 1))
+        self.assertEqual(estado["status"], "completed")
 
     def test_o_envio_cujo_google_falou_tudo_nao_tem_custo_de_voz(self):
         with tempfile.TemporaryDirectory() as pasta, EnvioNoTeste(pasta) as conexao:
