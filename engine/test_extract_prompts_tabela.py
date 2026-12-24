@@ -24,7 +24,7 @@ CASOS_DE_PROMPT = [
     ("a lista com letra perde o marcador", "Image search queries:\nb) witness\nc) other", "witness" + SEM_TEXTO),
     ("a lista com parêntese perde o marcador", "Image search queries:\n2) eye", "eye" + SEM_TEXTO),
     ("a linha sem marcador vale inteira", "Image search queries:\n**plain words**", "plain words" + SEM_TEXTO),
-    ("o bloco pula a linha que só tem asteriscos e vale a de um traço", "Image search queries:\n**\n- \nreal", "-" + SEM_TEXTO),
+    ("o bloco pula a linha que só tem asteriscos e a de um traço", "Image search queries:\n**\n- \nreal", "real" + SEM_TEXTO),
     ("o bloco acaba na linha em branco", "Image search queries:\n\nafter blank\nImage Search Query: single", "single" + SEM_TEXTO),
     ("o bloco acaba no próximo rótulo", "Image search queries:\nNotes: x\nGoogle Image Search: single", "single" + SEM_TEXTO),
     ("o bloco vazio cai para a linha única", "Image search queries:\nImage Search Query: single", "single" + SEM_TEXTO),
@@ -36,11 +36,53 @@ CASOS_DE_PROMPT = [
     ("Image none entre aspas cai para a consulta", "Image: \"None\"\nImage Search Query: door", "door" + SEM_TEXTO),
     ("Image none entre colchetes cai para a consulta", "Image: [None.]\nImage Search Query: door", "door" + SEM_TEXTO),
     ("a consulta com ponto não dobra o ponto", "Image: None\nImage Search Query: door.", "door" + SEM_TEXTO),
+    ("Image none entre parênteses cai para a consulta", "Image: (None)\nImage Search Query: door", "door" + SEM_TEXTO),
+    ("none na lista de consultas é pulado", "Image: None\nGoogle Image Search Queries:\n1. None\n2. door", "door" + SEM_TEXTO),
     ("a cena com aspas dentro fica como veio", 'Image: A girl says "hi"', 'A girl says "hi"'),
+]
+
+LISTA = "Google Image Search Queries:\n1. kettle\n2. teapot"
+
+JEITOS_DE_DIZER_SEM_IMAGEM = [
+    "None", "**None**", "*None*", "`None`", "“None”", "None!", "None,", "None (abstract word)", "None - not useful", "None: abstract word",
+    "None — abstract word", "None needed", "Not applicable", "null", "-", "—", "N/A (abstract)",
+]
+
+CENAS_QUE_PARECEM_SEM_IMAGEM = [
+    "None of the friends laugh at the joke.",
+    "Nonetheless, a girl smiles.",
+    "A search box: a girl types on a phone.",
+    "Close up: a red door",
+]
+
+TITULOS_DEPOIS_DA_IMAGEM_VAZIA = [
+    "Google Image Search Queries:",
+    "**Google Image Search Queries:**",
+    "### Image Search Queries:",
+    "Google Image Search Queries",
 ]
 
 
 class PromptDeUmCartao(unittest.TestCase):
+    def test_cada_jeito_de_dizer_que_nao_ha_imagem_cai_para_a_consulta(self):
+        for valor in JEITOS_DE_DIZER_SEM_IMAGEM:
+            with self.subTest(valor):
+                self.assertEqual(extract_prompts.card_prompt(f"Image: {valor}\n{LISTA}"), "kettle" + SEM_TEXTO)
+
+    def test_a_cena_que_so_parece_um_none_ou_um_titulo_fica_como_veio(self):
+        for cena in CENAS_QUE_PARECEM_SEM_IMAGEM:
+            with self.subTest(cena):
+                self.assertEqual(extract_prompts.card_prompt(f"Image: {cena}\n{LISTA}"), cena)
+                self.assertEqual(extract_prompts.card_prompt(f"Image:\n{cena}\n{LISTA}"), cena)
+
+    def test_a_linha_image_vazia_nao_engole_o_titulo_da_secao_seguinte(self):
+        for titulo in TITULOS_DEPOIS_DA_IMAGEM_VAZIA:
+            with self.subTest(titulo):
+                self.assertNotIn("Search", extract_prompts.card_prompt(f"Image:\n{titulo}\n1. kettle\n2. teapot"))
+        self.assertEqual(extract_prompts.card_prompt(f"Image:\n\n{LISTA}"), "kettle" + SEM_TEXTO)
+        self.assertEqual(extract_prompts.card_prompt("Image:\nImage Search Query: kettle"), "kettle" + SEM_TEXTO)
+        self.assertEqual(extract_prompts.card_prompt(f"{LISTA}\n\nImage:\n\nAlignment:\n1 | дверь | door"), "kettle" + SEM_TEXTO)
+
     def test_cada_texto_de_cartao_gera_o_prompt_esperado(self):
         for nome, texto, esperado in CASOS_DE_PROMPT:
             with self.subTest(nome):

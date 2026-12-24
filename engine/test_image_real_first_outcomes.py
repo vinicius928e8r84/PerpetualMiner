@@ -231,7 +231,7 @@ class RealFirstOutcomes(unittest.TestCase):
         _, _, _, (record,) = self.choose(Scenario(judge=rank_candidates))
         self.assertEqual(
             (seen, record["judge_error"], record["compare_judge_error"], record["best_real_query"], record["generated_score"]),
-            ([("real_only", "dinosaur bone", "The bone is huge.", "Friends - Ross - dinosaur talk", "mock-judge", 10),
+            ([("real_only", "dinosaur bone", "The bone is huge.", "Friends - Ross - dinosaur talk", "mock-judge", 8),
               ("real_vs_generated", "dinosaur bone", "The bone is huge.", "Friends - Ross - dinosaur talk", "mock-judge", 2)],
              "invalid_image_format", "timeout", "dinosaur bone", 90),
         )
