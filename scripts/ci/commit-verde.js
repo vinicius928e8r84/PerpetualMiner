@@ -19,8 +19,25 @@ function esperados(raiz = RAIZ) {
   return lista.filter(nome => !SO_DE_PR.includes(nome));
 }
 
+const foiPulado = run => run.conclusion === 'skipped';
+
+function valeNoLugarDe(run, outro) {
+  if (foiPulado(run) !== foiPulado(outro)) return foiPulado(outro);
+  return run.id > outro.id;
+}
+
+function maisRecentes(checkRuns) {
+  const porCheck = new Map();
+  for (const run of checkRuns) {
+    const check = JSON.stringify([run.app, run.name]);
+    const guardado = porCheck.get(check);
+    if (!guardado || valeNoLugarDe(run, guardado)) porCheck.set(check, run);
+  }
+  return [...porCheck.values()];
+}
+
 function avaliar(checkRuns, { esperados: nomes, ignorar = [] }) {
-  const runs = checkRuns.filter(run => !ignorar.includes(run.name));
+  const runs = maisRecentes(checkRuns.filter(run => !ignorar.includes(run.name)));
   const falhou = runs.filter(run => run.status === 'completed' && FALHAS.includes(run.conclusion)).map(run => run.name);
   if (falhou.length) return { estado: 'vermelho', motivo: `check vermelho: ${falhou.join(', ')}` };
   const presentes = new Set(runs.map(run => run.name));
@@ -65,7 +82,7 @@ function modoDoAmbiente(env = process.env) {
 const gh = (...args) => executarGh(args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
 
 function checkRunsDoCommit(repo, sha) {
-  const saida = gh('api', '--paginate', `repos/${repo}/commits/${sha}/check-runs?per_page=100`, '--jq', '.check_runs[] | {name, status, conclusion}');
+  const saida = gh('api', '--paginate', `repos/${repo}/commits/${sha}/check-runs?per_page=100`, '--jq', '.check_runs[] | {id, app: .app.slug, name, status, conclusion}');
   return saida.split('\n').filter(Boolean).map(linha => JSON.parse(linha));
 }
 

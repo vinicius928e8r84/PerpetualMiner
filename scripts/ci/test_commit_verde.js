@@ -14,7 +14,8 @@ const SHA = 'ca90cd2f0ad60b36a70847435f919f5951f97177';
 assert.strictEqual(nomeDaTag(SHA, new Date('2026-11-17T05:30:00Z')), 'verde/2026-11-17-ca90cd2');
 
 const nomes = ['Testes rápidos', 'e2e (1/8)'];
-const run = (name, status, conclusion) => ({ name, status, conclusion });
+let ultimoId = 0;
+const run = (name, status, conclusion, app = 'github-actions') => ({ id: ++ultimoId, app, name, status, conclusion });
 const passou = name => run(name, 'completed', 'success');
 assert.strictEqual(avaliar(nomes.map(passou), { esperados: nomes }).estado, 'verde');
 assert.strictEqual(avaliar([passou(nomes[0]), run(nomes[1], 'completed', 'skipped')], { esperados: nomes }).estado, 'verde', 'e2e pulado no push da main conta como passou');
@@ -28,6 +29,31 @@ assert.strictEqual(
   'verde',
   'o próprio job de marcar não conta',
 );
+
+const DA_NOTURNA = 'Noturna e2e (5/10)';
+const daNoturna = (...execucoes) => execucoes.map(([status, conclusion, app]) => run(DA_NOTURNA, status, conclusion, app));
+const [PASSOU, FALHOU, RODANDO, NA_FILA, PULADO] = [['completed', 'success'], ['completed', 'failure'], ['in_progress', null], ['queued', null], ['completed', 'skipped']];
+for (const [caso, execucoes, estado] of [
+  ['o vermelho antigo não barra depois de um run novo e verde', [FALHOU, PASSOU, PASSOU, FALHOU, PASSOU], 'verde'],
+  ['o vermelho mais recente barra, mesmo com verdes antes', [PASSOU, PASSOU, FALHOU], 'vermelho'],
+  ['o run novo em andamento deixa pendente depois de um verde', [PASSOU, RODANDO], 'pendente'],
+  ['o run novo em andamento deixa pendente depois de um vermelho', [FALHOU, RODANDO], 'pendente'],
+  ['o run novo na fila deixa pendente', [FALHOU, NA_FILA], 'pendente'],
+  ['um run pulado não apaga o vermelho', [FALHOU, PULADO], 'vermelho'],
+  ['um run pulado não apaga o que ainda roda', [RODANDO, PULADO], 'pendente'],
+  ['o verde de outro app com o mesmo nome não apaga o vermelho', [FALHOU, [...PASSOU, 'vercel']], 'vermelho'],
+]) {
+  const doCheck = daNoturna(...execucoes);
+  for (const [ordem, lista] of [['do antigo ao novo', doCheck], ['do novo ao antigo', [...doCheck].reverse()]]) {
+    assert.strictEqual(avaliar([...nomes.map(passou), ...lista], { esperados: nomes }).estado, estado, `${caso} (${ordem})`);
+  }
+}
+assert.strictEqual(
+  avaliar([...nomes.map(passou), ...daNoturna(FALHOU, FALHOU)], { esperados: nomes }).motivo,
+  `check vermelho: ${DA_NOTURNA}`,
+  'o motivo diz cada check uma vez',
+);
+
 assert(!esperados().includes('Registro da PR'), 'o Registro da PR só existe em PR');
 assert(esperados().includes('Testes rápidos') && esperados().includes('Regras de revisão'));
 
@@ -118,7 +144,8 @@ const ghFalso = escreverGhFalso(pasta, `fs.appendFileSync(${JSON.stringify(chama
 const alvo = args.find(a => a.startsWith('repos/')) || '';
 if (alvo.includes('/compare/')) { console.log(process.env.GH_COMPARE || 'behind'); process.exit(0); }
 if (alvo.includes('/check-runs')) {
-  for (const run of JSON.parse(process.env.GH_CHECKS)) console.log(JSON.stringify(run));
+  const campos = args[args.indexOf('--jq') + 1].match(/\\{(.*)\\}/)[1].split(',').map(campo => campo.split(':')[0].trim());
+  for (const run of JSON.parse(process.env.GH_CHECKS)) console.log(JSON.stringify(Object.fromEntries(campos.map(campo => [campo, run[campo]]))));
   process.exit(0);
 }
 if (alvo.endsWith('/git/refs')) {
@@ -153,6 +180,13 @@ const tudoVerde = esperados().map(passou);
   assert.strictEqual(r.status, 0, 'não marcar não reprova o workflow: ' + r.saida);
   assert.deepStrictEqual(r.criacoes, []);
   assert(/não foi marcado: check vermelho/.test(r.saida), r.saida);
+}
+
+{
+  const r = marcar({ checks: [...daNoturna(FALHOU, PASSOU), ...tudoVerde] });
+  assert.strictEqual(r.criacoes.length, 1, 'o commit que falhou numa Noturna e passou na seguinte ganha a tag: ' + r.saida);
+  const doOutroApp = marcar({ checks: [...daNoturna(FALHOU, [...PASSOU, 'vercel']), ...tudoVerde] });
+  assert.deepStrictEqual(doOutroApp.criacoes, [], 'o app do check chega à avaliação: ' + doOutroApp.saida);
 }
 
 {
