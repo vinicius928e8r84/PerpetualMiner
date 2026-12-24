@@ -455,7 +455,7 @@
   "BRG-07.reserva": "Voz de reserva",
   "BRG-07.reservaOpenai": "OpenAI, pela chave",
   "BRG-07.reservaNenhuma": "Sem reserva",
-  "BRG-07.reservaNotaOpenai": "Fala quando o Google falha. Usa a chave da OpenAI: cerca de US$ 0,001 por cartão.",
+  "BRG-07.reservaNotaOpenai": "Fala quando o Google falha. Usa a chave da OpenAI: cerca de US$ 0,01 por cartão.",
   "BRG-07.reservaNotaNenhuma": "Se o Google falhar, o cartão não entra no Anki.",
   "BRG-07.ouvirFalhou": "Não deu para tocar esta voz. Tente de novo.",
   "BRG-07.ouvirSemChave": "A voz da OpenAI usa a chave. Ponha-a na IA dos cartões.",
