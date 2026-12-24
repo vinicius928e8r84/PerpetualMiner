@@ -1,9 +1,9 @@
 'use strict';
 
-const CAMINHO = '/jobs/usar-a-chave';
+const MARCA_DA_ROTA = { '/jobs/usar-a-chave': 'usingKey', '/jobs/gerar-imagens': 'payingImages' };
 const FIM = ['completed', 'partial', 'failed'];
 
-const pedidoDeOutraRota = (metodo, caminho) => metodo !== 'POST' || caminho !== CAMINHO;
+const pedidoDeOutraRota = (metodo, caminho) => metodo !== 'POST' || !Object.hasOwn(MARCA_DA_ROTA, caminho);
 const envioAcabou = envio => FIM.includes(envio.state.status) || Boolean(envio.state.wiped);
 const idDoEnvio = corpo => corpo?.jobId;
 
@@ -19,9 +19,9 @@ function motivoDaRecusa(pedido) {
   return recusa ? recusa[0] : null;
 }
 
-function usarAChave(envio) {
+function seguirPelaChave(envio, marca) {
   const { waiting, ...resto } = envio.state;
-  envio.state = { ...resto, usingKey: true };
+  envio.state = { ...resto, [marca]: true };
   return { status: 200, json: { jobId: envio.jobId, status: envio.state.status } };
 }
 
@@ -30,7 +30,7 @@ function criarLimiteDoPlano({ envios, chaveGuardada, erro }) {
     if (pedidoDeOutraRota(metodo, caminho)) return null;
     const envio = envios.find(e => e.jobId === idDoEnvio(corpo));
     const motivo = motivoDaRecusa({ envio, corpo, chaveGuardada });
-    return motivo ? erro(CAMINHO, motivo) : usarAChave(envio);
+    return motivo ? erro(caminho, motivo) : seguirPelaChave(envio, MARCA_DA_ROTA[caminho]);
   }
 
   return { responder };

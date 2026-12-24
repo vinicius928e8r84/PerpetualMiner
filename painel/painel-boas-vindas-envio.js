@@ -9,7 +9,7 @@
     en: `give up : She gave up smoking last year. ${CONTEXTO_DA_FRASE_DE_TESTE}`,
     ru: `приходила : Она приходила вчера. ${CONTEXTO_DA_FRASE_DE_TESTE}`,
   };
-  const { ESTADO, doCodigo, terminou } = raiz.SituacaoDoEnvio;
+  const { ESTADO, ESPERA, doCodigo, terminou } = raiz.SituacaoDoEnvio;
   const DA_CONEXAO = { fala: 'ONB-23.motivoConexao', chave: false, abrirOAnki: true };
   const OUTRO = doCodigo(null);
 
@@ -81,6 +81,12 @@
     const falha = elemento('div', 'bv-envio__falha', titulo, elemento('p', 'bv-texto', textoDaVoz(motivo.fala)), acoesDaFalha(motivo, aoFalhar));
     falha.setAttribute('role', 'alert');
     return falha;
+  }
+
+  function noSemFotos(naoDeu, aoGerar) {
+    const textos = [textoDaVoz('ENV-25.acabaram'), textoDaVoz(naoDeu ? 'ENV-14.falha' : 'ENV-25.continua')];
+    const acoes = elemento('div', 'bv-envio__acoes', botao('secundario', 'ENV-25.gerar', aoGerar));
+    return elemento('div', 'bv-envio__texto', ...textos.map(texto => elemento('p', 'bv-texto', texto)), acoes);
   }
 
   async function abrirNoAnki(guid, erro) {
@@ -210,11 +216,26 @@
       return seForAVez(minha, () => mostrarFalha(OUTRO));
     }
 
+    async function gerarImagens(minha, envio) {
+      mostrarEnviando();
+      const desfecho = await envio.gerarImagens();
+      if (minha !== andamento.vez || desfecho.ok) return;
+      if (desfecho.semChave) aoTrocarAChave();
+      if (envio.situacao()?.espera === ESPERA.FOTOS) mostrarSemFotos(minha, envio, !desfecho.semChave);
+    }
+
+    const mostrarSemFotos = (minha, envio, naoDeu) => mostrar('sem-fotos', noSemFotos(naoDeu, () => gerarImagens(minha, envio)));
+
+    function mostrarOAndamento(minha, envio, situacao) {
+      if (situacao.espera === ESPERA.FOTOS) mostrarSemFotos(minha, envio, false);
+      else if (lugar.dataset.estado === 'sem-fotos') mostrarEnviando();
+    }
+
     async function acompanhar(minha, corpo) {
       const envio = EnvioAcompanhado.acompanhar(corpo, { intervaloMs: ESPERA_DA_LEITURA_MS });
       andamento.acompanhado = envio;
       envio.aoNaoLer(() => aoNaoLer(minha));
-      envio.aoMudar((situacao, lido) => seForAVez(minha, () => (terminou(situacao) ? terminar(minha, corpo, situacao, lido) : undefined)));
+      envio.aoMudar((situacao, lido) => seForAVez(minha, () => (terminou(situacao) ? terminar(minha, corpo, situacao, lido) : mostrarOAndamento(minha, envio, situacao))));
       const desfecho = await envio.criar();
       if (minha !== andamento.vez || desfecho.ok) return undefined;
       return aoFalharAoCriar(minha, desfecho);

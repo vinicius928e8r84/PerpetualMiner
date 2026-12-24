@@ -5,8 +5,8 @@
     CRIANDO: 'criando', NAO_COMECOU: 'naoComecou', DESCONHECIDO: 'desconhecido', NA_FILA: 'naFila', ANDANDO: 'andando', PARADO: 'parado',
     ESPERANDO: 'esperando', CONCLUIDO: 'concluido', EM_PARTE: 'emParte', NAO_CONCLUIDO: 'naoConcluido', APAGADO: 'apagado',
   });
-  const ESPERA = Object.freeze({ PLANO: 'plano', TETO: 'teto', OUTRO_PERFIL: 'outroPerfil', PERFIL_SUMIU: 'perfilSumiu', ANKI: 'anki' });
-  const ESPERA_DO_MOTIVO = Object.freeze({ plan_limit: ESPERA.PLANO, monthly_cap: ESPERA.TETO, other_profile: ESPERA.OUTRO_PERFIL, profile_missing: ESPERA.PERFIL_SUMIU });
+  const ESPERA = Object.freeze({ PLANO: 'plano', TETO: 'teto', FOTOS: 'fotos', OUTRO_PERFIL: 'outroPerfil', PERFIL_SUMIU: 'perfilSumiu', ANKI: 'anki' });
+  const ESPERA_DO_MOTIVO = Object.freeze({ plan_limit: ESPERA.PLANO, monthly_cap: ESPERA.TETO, photo_quota: ESPERA.FOTOS, other_profile: ESPERA.OUTRO_PERFIL, profile_missing: ESPERA.PERFIL_SUMIU });
   const FINS = Object.freeze(['completed', 'partial', 'failed']);
   const ESPERA_ATE_ORIENTAR_MS = 5 * 60 * 1000;
   const FRASES_APAGADAS = 'frases_apagadas';
@@ -263,7 +263,9 @@
     }
 
     const tentarDeNovo = umPedidoPorVez(() => pedirESeguir(PedidoAoAnki.tentarEnvioDeNovo(jobId), { codigo: 'job_wiped', desfecho: { apagado: true } }));
-    const usarAChave = umPedidoPorVez(() => pedirESeguir(PedidoAoAnki.usarAChaveNoEnvio(jobId), { codigo: 'openai_key_missing', desfecho: { semChave: true } }));
+    const SEM_CHAVE = { codigo: 'openai_key_missing', desfecho: { semChave: true } };
+    const usarAChave = umPedidoPorVez(() => pedirESeguir(PedidoAoAnki.usarAChaveNoEnvio(jobId), SEM_CHAVE));
+    const gerarImagens = umPedidoPorVez(() => pedirESeguir(PedidoAoAnki.gerarImagensNoEnvio(jobId), SEM_CHAVE));
 
     async function pedirParaCriar() {
       const minha = vez;
@@ -299,7 +301,7 @@
       lendo = false;
     }
 
-    return Object.freeze({ criar, tentarDeNovo, usarAChave, receber, lido: () => lido, situacao: () => situacao, aoMudar, aoNaoLer, largar });
+    return Object.freeze({ criar, tentarDeNovo, usarAChave, gerarImagens, receber, lido: () => lido, situacao: () => situacao, aoMudar, aoNaoLer, largar });
   }
 
   raiz.EnvioAcompanhado = Object.freeze({ INTERVALO_MS: INTERVALO_DA_LEITURA_MS, acompanhar });

@@ -32,6 +32,10 @@ def _usar_a_chave_no_envio(conexao, corpo):
     return _com_o_envio(corpo, conexao, lambda job_id: limite_do_plano.usar_a_chave(conexao.fila, conexao.ia, job_id))
 
 
+def _gerar_as_imagens_do_envio(conexao, corpo):
+    return _com_o_envio(corpo, conexao, lambda job_id: limite_do_plano.gerar_as_imagens(conexao.fila, conexao.ia, job_id))
+
+
 def _apagar_as_frases_dos_envios(conexao, corpo):
     conexao.fila.apagar_as_frases()
     return 200, {"ok": True}
@@ -53,6 +57,7 @@ ROTAS_DO_ENVIO = {
     ("POST", "/jobs/get"): _ver_envio,
     ("POST", "/jobs/retry"): _tentar_envio_de_novo,
     ("POST", "/jobs/usar-a-chave"): _usar_a_chave_no_envio,
+    ("POST", "/jobs/gerar-imagens"): _gerar_as_imagens_do_envio,
     ("POST", "/jobs/debug-bundle"): _pacote_de_diagnostico,
     ("POST", "/jobs/apagar-frases"): _apagar_as_frases_dos_envios,
     ("POST", "/analytics/jobs"): _custos_dos_envios,

@@ -38,17 +38,18 @@ function conexaoDoAnki() {
     return json(200, { jobId, status: envios.get(jobId).status });
   }
 
-  function usarAChave({ jobId }) {
+  const seguirPelaChave = marca => ({ jobId }) => {
     const { waiting, ...resto } = envios.get(jobId) || {};
-    envios.set(jobId, { ...resto, usingKey: true });
+    envios.set(jobId, { ...resto, [marca]: true });
     return json(200, { jobId, status: resto.status });
-  }
+  };
 
   const ROTAS = {
     '/jobs': criar,
     '/jobs/list': () => json(200, listaDeEnvios()),
     '/jobs/retry': tentarDeNovo,
-    '/jobs/usar-a-chave': usarAChave,
+    '/jobs/usar-a-chave': seguirPelaChave('usingKey'),
+    '/jobs/gerar-imagens': seguirPelaChave('payingImages'),
   };
 
   async function transporte(pedido) {

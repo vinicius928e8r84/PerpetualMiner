@@ -21,12 +21,13 @@ const { ESTADO, ESPERA } = SituacaoDoEnvio;
 
 const envio = { id: 'e1', jobId: 'job-1', lang: 'en', ids: [1, 2] };
 const estadoDoJob = { status: 'running', stage: 'generate_cards' };
-const ESPERA_VAZIA = { escolheuAChave: false, naoDeuAChave: false, pedindoAChave: false, abrindoOAnki: false, naoAbriu: null, abrindoOPerfil: false, falhouOPerfil: false };
+const ESPERA_VAZIA = { escolheuAChave: false, naoDeuAChave: false, pedindoAChave: false, abrindoOAnki: false, naoAbriu: null, abrindoOPerfil: false, falhouOPerfil: false, asImagens: { escolheu: false, naoDeu: false, pedindo: false } };
 
 const acoes = (deuCerto = false) => ({
   esquecerOEnvio: e => chamadas.push(['esquecer', e.id]),
   tentarDeNovo: async e => { chamadas.push(['tentarDeNovo', e.id]); return deuCerto; },
   usarAChave: e => chamadas.push(['pedirAChave', e.id]),
+  gerarImagens: e => chamadas.push(['gerarImagens', e.id]),
   abrirOAnki: e => chamadas.push(['abrirOAnki', e.id]),
   abrirOPerfil: e => chamadas.push(['abrirOPerfil', e.id]),
 });
@@ -114,6 +115,26 @@ test('as ações do limite: tentar de novo continua o Envio, usar a chave pede a
 test('quem pediu a chave fica em andamento, e depois que a Conexão aceitou o limite some do cartão', () => {
   assert.strictEqual(pedirPara(PLANO, { estado: NO_PLANO, espera: { pedindoAChave: true } }).acoes[1].emAndamento, true);
   assert.strictEqual(pedirPara(PLANO, { estado: NO_PLANO, espera: { escolheuAChave: true } }), null);
+});
+
+const SEM_FOTOS = { ...estadoDoJob, stage: 'generate_images', waiting: { reason: 'photo_quota' } };
+const FOTOS = { estado: ESTADO.ESPERANDO, espera: ESPERA.FOTOS };
+const asImagens = mudanca => ({ estado: SEM_FOTOS, espera: { asImagens: { ...ESPERA_VAZIA.asImagens, ...mudanca } } });
+
+test('sem fotos grátis, o pedido avisa e só o clique em gerar imagens paga por elas', () => {
+  chamadas.length = 0;
+  const pedido = pedirPara(FOTOS, { estado: SEM_FOTOS });
+  assert.deepStrictEqual(aVer(pedido), { motivo: ['ENV-25.acabaram', 'ENV-25.continua'], acoes: [{ rotulo: 'ENV-25.gerar', foco: 'gerar-imagens', emAndamento: false, aoUsar: 'ƒ' }] });
+  assert.deepStrictEqual(chamadas, []);
+  pedido.acoes[0].aoUsar();
+  assert.deepStrictEqual(chamadas, [['gerarImagens', 'e1']]);
+});
+
+test('gerar imagens: em andamento enquanto pede, a falha muda a frase, e o aviso some quando a Conexão aceita ou o Envio termina', () => {
+  assert.strictEqual(pedirPara(FOTOS, asImagens({ pedindo: true })).acoes[0].emAndamento, true);
+  assert.strictEqual(pedirPara(FOTOS, asImagens({ naoDeu: true })).motivo[1], 'ENV-14.falha');
+  assert.strictEqual(pedirPara(FOTOS, asImagens({ escolheu: true })), null);
+  assert.strictEqual(pedirPara(FOTOS, { estado: { ...SEM_FOTOS, status: 'completed' } }), null);
 });
 
 test('esperando o perfil marcado do Anki, o pedido é abrir o perfil; se abrir falhou, o motivo diz a falha', () => {

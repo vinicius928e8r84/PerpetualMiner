@@ -187,12 +187,16 @@
       if ((await remessa.usarAChave(envio))?.semChave) irAoCardDaIA();
     }
 
+    async function gerarImagens(envio) {
+      if ((await remessa.gerarImagens(envio))?.semChave) irAoCardDaIA();
+    }
+
     async function abrirOAnki(envio) {
       const sucesso = await remessa.abrirOAnki(envio);
       if (sucesso) Veio.mostrarToastDeSucesso(sucesso);
     }
 
-    const acoes = { esquecerOEnvio: envio => remessa.esquecerOEnvio(envio), tentarDeNovo, usarAChave, abrirOAnki, abrirOPerfil: envio => remessa.abrirOPerfil(envio) };
+    const acoes = { esquecerOEnvio: envio => remessa.esquecerOEnvio(envio), tentarDeNovo, usarAChave, gerarImagens, abrirOAnki, abrirOPerfil: envio => remessa.abrirOPerfil(envio) };
 
     function retratoDe(situacao) {
       const fora = FORA_DAS_ETAPAS[situacao.estado];

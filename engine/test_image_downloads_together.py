@@ -7,6 +7,7 @@ from unittest import mock
 
 import google_images
 import image_real_first
+from cota_das_fotos import CotaDasFotos
 from image_real_first import RealFirst
 
 
@@ -80,7 +81,7 @@ class SearchesGoInWaves(unittest.TestCase):
     def search(self, queries, per_page, limit=24, together=None):
         real = RealFirst.__new__(RealFirst)
         real.queries, real.collected, real.seen_urls, real.query_stats = queries, [], set(), []
-        real.pipeline = mock.Mock(real_total_candidate_limit=limit, real_candidate_limit=8, openverse_hosts={})
+        real.pipeline = mock.Mock(real_total_candidate_limit=limit, real_candidate_limit=8, openverse_hosts={}, cota_das_fotos=CotaDasFotos())
         asked, lock, state = [], threading.Lock(), {"now": 0, "peak": 0}
 
         def search_candidates(query, limit=8, **hosts):
@@ -111,7 +112,7 @@ class SearchesGoInWaves(unittest.TestCase):
     def test_the_same_photo_in_two_queries_is_collected_once(self):
         real = RealFirst.__new__(RealFirst)
         real.queries, real.collected, real.seen_urls, real.query_stats = ["a", "b"], [], set(), []
-        real.pipeline = mock.Mock(real_total_candidate_limit=24, real_candidate_limit=8, openverse_hosts={})
+        real.pipeline = mock.Mock(real_total_candidate_limit=24, real_candidate_limit=8, openverse_hosts={}, cota_das_fotos=CotaDasFotos())
         with mock.patch.object(google_images, "search_candidates", lambda query, limit=8, **hosts: [{"url": "mock://same"}]):
             real._search()
         self.assertEqual(([m["url"] for m in real.collected], [s["unique_candidates"] for s in real.query_stats]), (["mock://same"], [1, 0]))

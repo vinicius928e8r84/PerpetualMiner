@@ -6,11 +6,13 @@ from typing import Optional
 
 if __package__:
     from . import generate_images, google_images, image_judge
+    from .cota_das_fotos import CotaEsgotada
     from .image_queries import _card_phrase_and_context_from_text
 else:
     import generate_images
     import google_images
     import image_judge
+    from cota_das_fotos import CotaEsgotada
     from image_queries import _card_phrase_and_context_from_text
 
 PHOTOS_AT_ONCE = 6
@@ -56,6 +58,7 @@ class RealFirst:
     keyword: str = field(init=False)
     queries: list = field(init=False)
     query_stats: list = field(init=False, default_factory=list)
+    search_refused: bool = field(init=False, default=False)
     collected: list = field(init=False, default_factory=list)
     seen_urls: set = field(init=False, default_factory=set)
     real_candidates: list = field(init=False, default_factory=list)
@@ -75,13 +78,13 @@ class RealFirst:
             return self._leave_without_image(Outcome("skipped", "skipped_no_real_queries", False), {"best_real_score": 0})
         self._search()
         if not self.collected:
-            return self._without_real("no_real_candidates")
+            return self._without_real("photo_quota_reached" if self.search_refused else "no_real_candidates")
         with tempfile.TemporaryDirectory(prefix="anki_imgjudge_") as tmpdir:
             return self._choose_among_downloads(Path(tmpdir))
 
     def _search(self) -> None:
         pending = list(self.queries)
-        while pending and not self._search_is_full():
+        while pending and not self._search_is_over():
             size = self._searches_a_full_page_each_would_still_need()
             wave, pending = pending[:size], pending[size:]
             with ThreadPoolExecutor(max_workers=len(wave)) as pool:
@@ -89,6 +92,9 @@ class RealFirst:
             for query, raw_candidates in zip(wave, found):
                 if self._search_is_full():
                     return
+                if raw_candidates is None:
+                    self.search_refused = True
+                    continue
                 unique_for_query = self._collect(raw_candidates)
                 self.query_stats.append({"query": query, "raw_candidates": len(raw_candidates), "unique_candidates": unique_for_query})
 
@@ -96,8 +102,23 @@ class RealFirst:
         missing = self.pipeline.real_total_candidate_limit - len(self.collected)
         return max(1, -(-missing // max(1, self.pipeline.real_candidate_limit)))
 
-    def _search_one(self, query: str) -> list:
-        return google_images.search_candidates(query, limit=self.pipeline.real_candidate_limit, **self.pipeline.openverse_hosts)
+    def _search_one(self, query: str) -> Optional[list]:
+        cota = self.pipeline.cota_das_fotos
+        if cota.acabou():
+            return None
+        try:
+            return google_images.search_candidates(query, limit=self.pipeline.real_candidate_limit, **self.pipeline.openverse_hosts)
+        except CotaEsgotada as recusa:
+            cota.esgotar(recusa.segundos)
+            return None
+
+    def _generate(self, dest: Path) -> bool:
+        if self.search_refused and not self.pipeline.paga_sem_busca:
+            raise CotaEsgotada(self.pipeline.cota_das_fotos.falta())
+        return generate_images.generate_one(self.pipeline.config, self.card.stem, self.card.prompt, dest=dest)
+
+    def _search_is_over(self) -> bool:
+        return self.search_refused or self._search_is_full()
 
     def _search_is_full(self) -> bool:
         return len(self.collected) >= self.pipeline.real_total_candidate_limit
@@ -163,7 +184,7 @@ class RealFirst:
             return self._leave_without_image(outcome, self._ranked_scores())
         if not self.card.prompt:
             return self._leave_without_image(Outcome("none", "no_generation_prompt_and_real_too_weak", False), self._ranked_scores())
-        if not generate_images.generate_one(self.pipeline.config, self.card.stem, self.card.prompt, dest=gen_path):
+        if not self._generate(gen_path):
             return self._leave_without_image(Outcome("none", "generation_failed_real_too_weak", True), self._ranked_scores())
         return self._compare_with_the_generated_image(gen_path)
 
@@ -191,7 +212,7 @@ class RealFirst:
             return self._leave_without_image(outcome, {"best_real_query": "", "best_real_score": 0})
         if not self.card.prompt:
             return self._leave_without_image(Outcome("none", reason, False))
-        if not generate_images.generate_one(self.pipeline.config, self.card.stem, self.card.prompt, dest=self.card.dest):
+        if not self._generate(self.card.dest):
             return self._leave_without_image(Outcome("none", f"{reason}_generation_failed", True))
         self.pipeline.count_generated(self.card)
         self._record(Outcome("gerada", reason, True))

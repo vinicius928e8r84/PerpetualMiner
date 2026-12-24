@@ -10,9 +10,11 @@ from typing import Any, NamedTuple
 
 if __package__:
     from . import openai_http
+    from .cota_das_fotos import CotaEsgotada, segundos_ate_a_volta
     from .image_utils import normalize_image_bytes
 else:
     import openai_http
+    from cota_das_fotos import CotaEsgotada, segundos_ate_a_volta
     from image_utils import normalize_image_bytes
 
 
@@ -22,6 +24,7 @@ _HEADERS = {
 
 OPENVERSE_BASE = "https://api.openverse.org"
 TEMPO_DO_PEDIDO = 20
+LIMITE_DE_PEDIDOS = 429
 LIMITE_DA_FOTO = 25 * 1024 * 1024
 PHOTO_READS_AT_ONCE = 8
 _PHOTO_READS = threading.BoundedSemaphore(PHOTO_READS_AT_ONCE)
@@ -48,6 +51,8 @@ def _ler(url: str, limite: int) -> bytes | None:
             corpo = resposta.read(limite + 1)
     except urllib.error.HTTPError as erro:
         erro.close()
+        if erro.code == LIMITE_DE_PEDIDOS:
+            raise CotaEsgotada(segundos_ate_a_volta(erro.headers.get("Retry-After"))) from None
         return None
     return corpo if len(corpo) <= limite else None
 
@@ -60,6 +65,8 @@ def search_candidates(query: str, limit: int = 8, openverse_base: str = OPENVERS
             return []
         resultados = json.loads(corpo.decode("utf-8")).get("results", [])
         return [candidata for candidata in (_candidata(item, query) for item in resultados) if candidata]
+    except CotaEsgotada:
+        raise
     except Exception:
         return []
 

@@ -62,7 +62,7 @@ Selecione as frases e clique em Enviar ao Anki. Quem faz o cartão é a Conexão
 
 1. Escreve o texto do cartão com um modelo da OpenAI. Quem paga é a sua chave de API ou o seu plano do ChatGPT Plus ou Pro.
 2. Gera o áudio da frase e o da Palavra com a voz do Google Tradutor.
-3. Busca uma foto no Openverse, só entre as de licença que permite uso comercial (CC0, CC BY e CC BY-SA), e grava no cartão o autor, a licença e o link dela. Sem foto boa, gera a imagem por IA, e isso tem custo.
+3. Busca uma foto no Openverse, só entre as de licença que permite uso comercial (CC0, CC BY e CC BY-SA), e grava no cartão o autor, a licença e o link dela. Sem foto boa, gera a imagem por IA, e isso tem custo. Se as fotos grátis do dia acabarem, o envio espera e avisa: só gera imagem paga se você clicar.
 4. Grava a nota no baralho do idioma.
 
 Frases de dois idiomas viram dois envios. Você pode fechar o painel, porque o envio continua dentro do Anki e o resumo abre quando ele termina. Enviar a mesma frase de novo não duplica o cartão.

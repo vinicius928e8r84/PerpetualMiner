@@ -70,7 +70,7 @@ class BuscarCandidatas(unittest.TestCase):
         self.assertEqual(achado, {nome: [] for nome in respostas})
 
     def test_o_openverse_recusando_ou_fora_do_ar_ou_respondendo_lixo_nao_levanta_e_nao_acha_nada(self):
-        with ServidorDeMentira({"/v1/images/": (429, {"detail": "slow down"})}) as openverse:
+        with ServidorDeMentira({"/v1/images/": (503, {"detail": "slow down"})}) as openverse:
             recusada = google_images.search_candidates("eye", openverse_base=openverse.base)
         with ServidorDeMentira({"/v1/images/": (200, "<html>nao e json</html>")}) as openverse:
             lixo = google_images.search_candidates("eye", openverse_base=openverse.base)

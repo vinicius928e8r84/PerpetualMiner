@@ -3,6 +3,7 @@ from pathlib import Path
 
 if __package__:
     from . import cost_tracker, generate_images, google_images, image_guard
+    from .cota_das_fotos import CotaDasFotos
     from .image_queries import CardToSearch, _build_card_google_queries, _english_query_variants_from_text, _visual_subject_for_card
     from .image_real_first import Card, GenerationPolicy, RealFirst
 else:
@@ -10,6 +11,7 @@ else:
     import generate_images
     import google_images
     import image_guard
+    from cota_das_fotos import CotaDasFotos
     from image_queries import CardToSearch, _build_card_google_queries, _english_query_variants_from_text, _visual_subject_for_card
     from image_real_first import Card, GenerationPolicy, RealFirst
 
@@ -47,6 +49,8 @@ class ImagePipeline:
         self.real_candidate_limit = _judge_limit(self.judge_cfg, "real_candidate_limit", 8)
         self.real_total_candidate_limit = _judge_limit(self.judge_cfg, "real_total_candidate_limit", 24)
         self.max_queries = _judge_limit(self.judge_cfg, "max_queries", 8)
+        self.cota_das_fotos = config.get("cota_das_fotos") or CotaDasFotos()
+        self.paga_sem_busca = bool(config.get("paga_sem_busca", True))
         self.guard_enabled = config.get("lang") != "ru"
 
     def real_first(self, stem: str, prompt: str, dest: Path, generation_policy: str = "normal") -> bool:

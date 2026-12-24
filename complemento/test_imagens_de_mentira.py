@@ -24,6 +24,8 @@ class OpenverseDeMentira:
     def __init__(self, fotos=None):
         self.fotos = dict(fotos or {})
         self.fora_do_ar = None
+        self.buscas_aceitas = None
+        self.volta_em = 3600
         self.atrasos = {}
         self.buscas = []
         self.baixados = []
@@ -42,6 +44,8 @@ class OpenverseDeMentira:
                 if partes.path == "/v1/images/":
                     consulta = parse_qs(partes.query)["q"][0]
                     dono.buscas.append(consulta)
+                    if dono.buscas_aceitas is not None and len(dono.buscas) > dono.buscas_aceitas:
+                        return self._responder(429, "application/json", b"{}", {"Retry-After": str(dono.volta_em)})
                     time.sleep(dono.atrasos.get(consulta, 0))
                     achados = [{"url": "%s/foto/%s" % (dono.base, rotulo), "thumbnail": "%s/foto/%s" % (dono.base, rotulo), "title": rotulo,
                                "creator": "ninguém", "width": 4, "height": 4, "license": "by", "license_version": "2.0",
@@ -54,10 +58,12 @@ class OpenverseDeMentira:
                                            JPEG_DE_MENTIRA + rotulo.encode("utf-8") if rotulo.endswith(".jpg") else png_de(rotulo))
                 self._responder(404, "application/json", b"{}")
 
-            def _responder(self, status, tipo, dados):
+            def _responder(self, status, tipo, dados, extras=()):
                 self.send_response(status)
                 self.send_header("Content-Type", tipo)
                 self.send_header("Content-Length", str(len(dados)))
+                for nome, valor in dict(extras).items():
+                    self.send_header(nome, valor)
                 self.end_headers()
                 self.wfile.write(dados)
 

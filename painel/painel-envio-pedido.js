@@ -80,6 +80,16 @@
     };
   }
 
+  const esperaAsFotos = (envio, estado) => estado?.waiting?.reason === 'photo_quota' && !DesfechoDoEnvio.de(envio, estado).terminou;
+
+  function pedidoDasFotos({ envio, estado, espera: { asImagens } }, acoes) {
+    if (!esperaAsFotos(envio, estado) || asImagens.escolheu) return null;
+    return {
+      motivo: [textoDaVoz('ENV-25.acabaram'), textoDaVoz(asImagens.naoDeu ? 'ENV-14.falha' : 'ENV-25.continua')],
+      acoes: [{ rotulo: textoDaVoz('ENV-25.gerar'), foco: 'gerar-imagens', emAndamento: asImagens.pedindo, aoUsar: () => acoes.gerarImagens(envio) }],
+    };
+  }
+
   function motivoDoParado({ envio, estado, espera }) {
     const { prontos, total } = DesfechoDoEnvio.de(envio, estado).cartoes;
     const porQueNaoAbriu = espera.naoAbriu && !espera.abrindoOAnki ? espera.naoAbriu.fala || textoDaVoz('BRG-38.naoAbriu') : '';
@@ -111,6 +121,7 @@
   const PEDIDO_DA_ESPERA = {
     [ESPERA.PLANO]: pedidoDoLimite,
     [ESPERA.TETO]: pedidoDoTeto,
+    [ESPERA.FOTOS]: pedidoDasFotos,
     [ESPERA.OUTRO_PERFIL]: pedidoDeAbrirOPerfil,
     [ESPERA.PERFIL_SUMIU]: pedidoDeEscolherOutroPerfil,
     [ESPERA.ANKI]: () => ({ motivo: textoDaVoz('ENV-22.demora') }),

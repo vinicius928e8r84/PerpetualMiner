@@ -54,7 +54,16 @@ function comAChaveOEnvioSeguePorElaESaiDaEspera() {
   assert.deepStrictEqual(envio.state, { status: 'waiting_for_plan', usingKey: true });
 }
 
+function gerarAsImagensMarcaOEnvioESaiDaEspera() {
+  const envio = structuredClone(ESPERANDO);
+  const semChave = limiteCom({ envios: [envio], chave: null }).responder('POST', '/jobs/gerar-imagens', { jobId: 'esperando' });
+  assert.deepStrictEqual(semChave, erroDoContrato('/jobs/gerar-imagens', 'openai_key_missing'));
+  limiteCom({ envios: [envio], chave: 'sk-guardada' }).responder('POST', '/jobs/gerar-imagens', { jobId: 'esperando' });
+  assert.deepStrictEqual(envio.state, { status: 'waiting_for_plan', payingImages: true });
+}
+
 const CASOS = [
+  ['gerar as imagens marca o Envio e sai da espera', gerarAsImagensMarcaOEnvioESaiDaEspera],
   ['uma rota que não é a dele passa adiante', aRotaAlheiaNaoEhDele],
   ['um id que não é texto é recusado antes de tudo', umIdQueNaoEhTextoEhRecusadoAntesDeTudo],
   ['um Envio que a Conexão não tem é recusado antes da chave', umEnvioQueAConexaoNaoTemEhRecusadoAntesDaChave],
