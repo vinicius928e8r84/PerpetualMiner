@@ -191,12 +191,12 @@ def _imagem(alem_do_texto: AlemDoTexto) -> str:
 def _credito(credito: CreditoDaFoto) -> str:
     foto = _link(credito.pagina, credito.autor or "autor não informado", credito.titulo)
     licenca = _link(credito.pagina_da_licenca, credito.licenca) if credito.pagina_da_licenca else html.escape(credito.licenca)
-    return '<div style="font-size: 12px; color: #6b7280;">Foto: %s · %s</div>' % (foto, licenca)
+    return '<div style="font-size: 12px; opacity: .75;">Foto: %s · %s</div>' % (foto, licenca)
 
 
 def _link(endereco: str, texto: str, titulo: str = "") -> str:
     dica = ' title="%s"' % html.escape(titulo) if titulo else ""
-    return '<a href="%s"%s>%s</a>' % (html.escape(endereco), dica, html.escape(texto))
+    return '<a href="%s" style="color: inherit;"%s>%s</a>' % (html.escape(endereco), dica, html.escape(texto))
 
 
 _PARTES_DA_MORFOLOGIA = ("morfologia", "explicacao_das_cores")

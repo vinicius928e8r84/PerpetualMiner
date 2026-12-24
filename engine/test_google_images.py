@@ -96,6 +96,20 @@ class OCreditoDaFoto(unittest.TestCase):
             with self.subTest(pagina=pagina):
                 self.assertEqual(self.credito(page=pagina, license_url=pagina)[3:], ("https://x/a.jpg", ""))
 
+    def test_o_endereco_que_nem_se_le_nao_vira_link_e_nao_levanta(self):
+        self.assertEqual(self.credito(page="https://[x", license_url="https://[x")[3:], ("https://x/a.jpg", ""))
+
+    def test_o_titulo_o_autor_e_a_versao_que_vem_como_numero_viram_texto(self):
+        achado = {"url": "https://x/a.jpg", "license": "by", "title": 1984, "creator": 42, "license_version": 2.0}
+        with ServidorDeMentira({"/v1/images/": resposta(achado)}) as openverse:
+            foto, = google_images.search_candidates("eye", openverse_base=openverse.base)
+        self.assertEqual(tuple(google_images.credito_da_foto(foto))[:3], ("1984", "42", "CC BY 2.0"))
+
+    def test_o_autor_so_com_espacos_e_o_mesmo_que_nenhum_autor(self):
+        with ServidorDeMentira({"/v1/images/": resposta({"url": "https://x/a.jpg", "license": "by", "creator": "   "})}) as openverse:
+            foto, = google_images.search_candidates("eye", openverse_base=openverse.base)
+        self.assertEqual(google_images.credito_da_foto(foto).autor, "")
+
 
 if __name__ == "__main__":
     unittest.main()

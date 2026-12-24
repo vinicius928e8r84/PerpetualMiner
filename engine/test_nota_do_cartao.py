@@ -211,13 +211,22 @@ class OCartaoIniciante(unittest.TestCase):
         campos = nota(INGLES, "en", imagem="a.png", credito=credito)["campos"]
         self.assertEqual(
             campos["Imagem"],
-            '<img src="a.png"><div style="font-size: 12px; color: #6b7280;">Foto: '
-            '<a href="https://flickr/1?a=1&amp;b=&quot;2&quot;" title="A &quot;red&quot; &lt;b&gt;">Ana &amp; &lt;i&gt;Bia&lt;/i&gt;</a> · '
-            '<a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a></div>')
+            '<img src="a.png"><div style="font-size: 12px; opacity: .75;">Foto: '
+            '<a href="https://flickr/1?a=1&amp;b=&quot;2&quot;" style="color: inherit;" title="A &quot;red&quot; &lt;b&gt;">Ana &amp; &lt;i&gt;Bia&lt;/i&gt;</a> · '
+            '<a href="https://creativecommons.org/licenses/by/2.0/" style="color: inherit;">CC BY 2.0</a></div>')
 
     def test_a_foto_sem_autor_diz_que_ele_nao_foi_informado_e_a_licenca_sem_endereco_vai_sem_link(self):
         campos = nota(INGLES, "en", imagem="a.png", credito=CreditoDaFoto("", "", "CC0 1.0", "https://flickr/1", ""))["campos"]
-        self.assertIn('<a href="https://flickr/1">autor não informado</a> · CC0 1.0</div>', campos["Imagem"])
+        self.assertIn('href="https://flickr/1" style="color: inherit;">autor não informado</a> · CC0 1.0</div>', campos["Imagem"])
+
+    def test_a_cor_do_credito_e_a_do_texto_do_cartao_no_tema_claro_e_no_escuro(self):
+        credito = CreditoDaFoto("Eye", "Ana", "CC BY 2.0", "https://flickr/1", "https://creativecommons.org/licenses/by/2.0/")
+        imagem = nota(INGLES, "en", imagem="a.png", credito=credito)["campos"]["Imagem"]
+        self.assertEqual(re.findall(r"color:\s*([^;\"]+)", imagem), ["inherit"] * imagem.count("<a "))
+
+    def test_a_licenca_sem_endereco_tambem_vai_com_o_texto_de_fora_escapado(self):
+        campos = nota(INGLES, "en", imagem="a.png", credito=CreditoDaFoto("", "Ana", "CC BY <b>2.0", "https://flickr/1", ""))["campos"]
+        self.assertTrue(campos["Imagem"].endswith("</a> · CC BY &lt;b&gt;2.0</div>"), campos["Imagem"])
 
     def test_sem_audio_e_sem_imagem_esses_campos_nem_aparecem(self):
         campos = nota(INGLES, "en")["campos"]

@@ -72,16 +72,16 @@ def _candidata(item: dict[str, Any], query: str) -> dict[str, Any] | None:
     return {
         "url": url,
         "thumbnail": item.get("thumbnail") or url,
-        "title": _dado(item, "title"),
-        "creator": _dado(item, "creator"),
+        "title": _texto(item, "title"),
+        "creator": _texto(item, "creator"),
         "source": "openverse",
         "query": query,
         "width": _dado(item, "width"),
         "height": _dado(item, "height"),
         "license": licenca,
-        "license_version": _dado(item, "license_version"),
-        "license_url": _dado(item, "license_url"),
-        "page": _dado(item, "foreign_landing_url"),
+        "license_version": _texto(item, "license_version"),
+        "license_url": _texto(item, "license_url"),
+        "page": _texto(item, "foreign_landing_url"),
     }
 
 
@@ -89,8 +89,15 @@ def _dado(item: dict[str, Any], campo: str) -> Any:
     return item.get(campo) or DADO_QUE_FALTA[campo]
 
 
+def _texto(item: dict[str, Any], campo: str) -> str:
+    return str(_dado(item, campo)).strip()
+
+
 def _e_da_web(endereco: str) -> bool:
-    return urllib.parse.urlsplit(endereco).scheme in ("http", "https")
+    try:
+        return urllib.parse.urlsplit(endereco).scheme in ("http", "https")
+    except ValueError:
+        return False
 
 
 def _nome_da_licenca(foto: dict[str, Any]) -> str:

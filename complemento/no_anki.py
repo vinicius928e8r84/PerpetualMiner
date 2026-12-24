@@ -211,11 +211,15 @@ def _tipo_de_nota_da_nota(colecao, nota):
     return modelo
 
 
+CITACOES_DA_MIDIA = ("[sound:%s]", '<img src="%s">')
+
+
 def _campos_com_a_midia_guardada(colecao, nota):
     campos = nota.campos
     for nome, dados in (nota.midia or {}).items():
         guardado = colecao.media.write_data(nome, dados)
-        campos = {campo: valor.replace("[sound:%s]" % nome, "[sound:%s]" % guardado) for campo, valor in campos.items()}
+        for citacao in CITACOES_DA_MIDIA:
+            campos = {campo: valor.replace(citacao % nome, citacao % guardado) for campo, valor in campos.items()}
     return campos
 
 
