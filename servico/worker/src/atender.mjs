@@ -1,11 +1,13 @@
 import { criarACredencial, revogar } from './credencial.mjs';
-import { lerOCorpo, lerOPedido, PedidoInvalido } from './pedido.mjs';
+import { fazerAImagemDoCartao } from './imagem-do-cartao.mjs';
+import { lerOCorpo, lerOPedido, lerOPedidoDaImagem, PedidoInvalido } from './pedido.mjs';
 import { redeDe } from './rede.mjs';
 import { fazerOTextoDoCartao } from './texto-do-cartao.mjs';
 
 const STATUS_DA_RECUSA = {
   sem_credencial: 401,
   cartao_em_andamento: 409,
+  cartao_sem_texto: 409,
   cartao_de_outro_pedido: 409,
   pedidos_do_cartao_acabaram: 429,
   tentativas_do_dia_acabaram: 429,
@@ -14,6 +16,7 @@ const STATUS_DA_RECUSA = {
   servico_cheio: 503,
   fornecedor_fora: 503,
   texto_nao_saiu: 503,
+  imagem_nao_saiu: 503,
   desligado: 503,
 };
 
@@ -35,6 +38,15 @@ async function fazerOTexto(requisicao, d) {
   return recusa ? recusar(recusa, volta, d.agora()) : responder(200, { texto, restam });
 }
 
+async function fazerAImagem(requisicao, d) {
+  if (!d.fal) return recusar('desligado');
+  const credencial = await d.conferirCredencial(requisicao);
+  if (!credencial) return recusar('sem_credencial');
+  const pedido = lerOPedidoDaImagem(await lerOCorpo(requisicao));
+  const { recusa, volta, imagem } = await fazerAImagemDoCartao(pedido, credencial, redeDe(requisicao), d);
+  return recusa ? recusar(recusa, volta, d.agora()) : responder(200, { imagem });
+}
+
 async function darACredencial(requisicao, d) {
   if (!d.conferirConta) return recusar('desligado');
   const credencial = await criarACredencial(requisicao, d);
@@ -48,6 +60,7 @@ async function tirarACredencial(requisicao, d) {
 
 const ROTAS = {
   '/cartoes/texto': { POST: fazerOTexto },
+  '/cartoes/imagem': { POST: fazerAImagem },
   '/credencial': { POST: darACredencial, DELETE: tirarACredencial },
 };
 

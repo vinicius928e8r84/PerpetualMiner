@@ -1,4 +1,4 @@
-const ENDERECO_DAS_CHAVES = 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
+const emissorDe = projeto => `https://securetoken.google.com/${projeto}`;
 const VALIDADE_DAS_CHAVES_EM_MS = 3_600_000;
 const FOLGA_DO_RELOGIO_EM_S = 300;
 const ASSINATURA = { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' };
@@ -16,13 +16,21 @@ function abrir(token) {
   }
 }
 
-// Só conta Google: conta de e-mail e senha ou anônima se cria aos montes.
-function ehDaConta(dados, projeto, segundos) {
+const ehDesteProjeto = (dados, projeto) => dados.aud === projeto && dados.iss === emissorDe(projeto);
+const ehDaContaGoogle = dados => dados.firebase?.sign_in_provider === 'google.com';
+const temPessoa = dados => typeof dados.sub === 'string' && dados.sub !== '';
+
+function estaNoPrazo({ exp, iat, auth_time: entrada }, segundos) {
   const noPassado = quando => quando <= segundos + FOLGA_DO_RELOGIO_EM_S;
-  return dados.aud === projeto && dados.iss === `https://securetoken.google.com/${projeto}`
-    && dados.exp > segundos && noPassado(dados.iat) && noPassado(dados.auth_time)
-    && typeof dados.sub === 'string' && dados.sub !== ''
-    && dados.firebase?.sign_in_provider === 'google.com';
+  return [exp > segundos, noPassado(iat), noPassado(entrada)].every(Boolean);
+}
+
+const ehDaConta = (dados, projeto, segundos) => [ehDesteProjeto(dados, projeto), estaNoPrazo(dados, segundos), temPessoa(dados), ehDaContaGoogle(dados)].every(Boolean);
+
+async function pedirJson(buscar, endereco) {
+  const resposta = await buscar(endereco);
+  if (!resposta.ok) throw new Error(`o Google respondeu ${resposta.status}`);
+  return resposta.json();
 }
 
 export function criarOVerificadorDoFirebase({ projeto, buscar = (...pedido) => fetch(...pedido), agora = Date.now }) {
@@ -30,9 +38,8 @@ export function criarOVerificadorDoFirebase({ projeto, buscar = (...pedido) => f
 
   async function chaveDe(kid) {
     if (agora() >= guardadas.ate) {
-      const resposta = await buscar(ENDERECO_DAS_CHAVES);
-      if (!resposta.ok) throw new Error(`as chaves do Google responderam ${resposta.status}`);
-      guardadas = { ate: agora() + VALIDADE_DAS_CHAVES_EM_MS, chaves: (await resposta.json()).keys };
+      const { jwks_uri: enderecoDasChaves } = await pedirJson(buscar, `${emissorDe(projeto)}/.well-known/openid-configuration`);
+      guardadas = { ate: agora() + VALIDADE_DAS_CHAVES_EM_MS, chaves: (await pedirJson(buscar, enderecoDasChaves)).keys };
     }
     return guardadas.chaves.find(chave => chave.kid === kid);
   }

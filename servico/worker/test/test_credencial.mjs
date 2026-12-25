@@ -25,7 +25,11 @@ async function token(extras = {}, { cabecalho = { alg: 'RS256', kid: 'a' }, chav
 
 function verificador(agora = () => MEIO_DIA_EM_BRASILIA) {
   const idas = [];
-  const conferir = criarOVerificadorDoFirebase({ projeto: PROJETO, agora, buscar: async url => { idas.push(url); return Response.json({ keys: [jwk] }); } });
+  const buscar = async url => {
+    idas.push(url);
+    return Response.json(url.endsWith('/.well-known/openid-configuration') ? { jwks_uri: 'https://chaves.invalid/jwk' } : { keys: [jwk] });
+  };
+  const conferir = criarOVerificadorDoFirebase({ projeto: PROJETO, agora, buscar });
   return { conferir, idas };
 }
 
@@ -34,10 +38,10 @@ test('o token da conta Google vale, e as chaves ficam guardadas por uma hora', a
   const { conferir, idas } = verificador(() => agora);
   assert.equal(await conferir(await token()), 'uid-da-ana');
   await conferir(await token());
-  assert.equal(idas.length, 1);
+  assert.deepEqual(idas, [`https://securetoken.google.com/${PROJETO}/.well-known/openid-configuration`, 'https://chaves.invalid/jwk']);
   agora += HORA;
   await conferir(await token({ exp: SEGUNDOS + 7200 }));
-  assert.equal(idas.length, 2);
+  assert.equal(idas.length, 4);
 });
 
 const RUINS = {
