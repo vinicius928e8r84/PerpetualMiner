@@ -193,3 +193,17 @@ test('a segunda edição não perde da primeira, deste mesmo computador, que che
   await abrir(A);
   assert.deepStrictEqual(tudoDe(A), emTodoLugar('v3'));
 });
+
+test('recarregar no instante da edição não deixa o texto velho na tela, nem perde a edição seguinte', async () => {
+  const { A, fazer, minerar, abrir, editar, tudoDe } = comDoisComputadores();
+  await minerar(A, 'v1');
+  await abrir(A);
+  await fazer(() => {
+    A.editarTexto(A.comOTexto('v1').id, 'v2');
+    A.recarregar();
+  });
+  assert.deepStrictEqual(textos(A.naTela()), ['v2']);
+  await editar(A, 'v2', 'v3');
+  await abrir(A);
+  assert.deepStrictEqual(tudoDe(A), emTodoLugar('v3'));
+});
