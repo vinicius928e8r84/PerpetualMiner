@@ -19,13 +19,14 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .fechar { flex: none; width: 44px; height: 44px; margin: -8px -8px 0 0; border: 0; background: none; display: grid; place-items: center; color: #A89F90; border-radius: 10px; }
 .fechar:hover { color: #F2EEE6; }
 .resposta { overflow-y: auto; min-height: 0; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 8px; }
+.resposta:empty { display: none; }
 .resposta .meu { align-self: flex-end; max-width: 90%; padding: 4px 10px; border-radius: 12px 12px 3px 12px; background: #302D27; font-size: 13.5px; overflow-wrap: anywhere; }
 .resposta .espera { color: #A89F90; }
-.resposta small { color: #A89F90; font-size: 12.5px; }
+.resposta:focus { outline: none; }
 .resposta dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; }
 .resposta dt { font-weight: 700; } .resposta dd { color: #D8D1C4; }
 .linha, .pedidos { display: flex; flex-wrap: wrap; gap: 8px; flex: none; }
-.pedido, .opcao { min-height: 40px; padding: 7px 13px; border: 1px solid #736B5D; border-radius: 999px; background: none; font-size: 13.5px; font-weight: 600; text-align: left; }
+.pedido, .opcao { min-height: 40px; padding: 7px 11px; border: 1px solid #736B5D; border-radius: 999px; background: none; font-size: 13.5px; font-weight: 600; text-align: left; }
 .pedido:hover, .opcao:hover:enabled { background: #302D27; }
 .opcao { border-radius: 12px; width: 100%; }
 .opcao:disabled { cursor: default; opacity: .6; }

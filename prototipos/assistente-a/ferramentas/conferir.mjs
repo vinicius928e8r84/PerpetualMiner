@@ -58,8 +58,9 @@ for (const [origem, url] of Object.entries(ORIGENS)) for (const [largura, tela] 
   assert.equal(await pausado(pagina), true);
   m.abertoSemResposta = await coberto(pagina);
   await foto('2-aberto');
-  await acionar(pedido('Explicar esta Frase'));
+  await acionar(pedido('Explicar a Frase'));
   await respondeu('se apaga de vez');
+  assert.equal(await pagina.evaluate(() => document.getElementById('pm-assistente').shadowRoot.activeElement?.tagName), 'DIV');
   m.comResposta = await coberto(pagina);
   m.legendaCoberta = await pagina.evaluate(() => {
     const a = document.getElementById('legenda').getBoundingClientRect(), b = document.getElementById('pm-assistente').shadowRoot.querySelector('.chat').getBoundingClientRect();
@@ -79,7 +80,7 @@ for (const [origem, url] of Object.entries(ORIGENS)) for (const [largura, tela] 
 
   await irPara(pagina, 43);
   await acionar(abrir);
-  await acionar(pedido('Me fazer perguntas'));
+  await acionar(pedido('Me faça perguntas'));
   await acionar(pedido('3'));
   await foto('6-pergunta');
   m.comPergunta = await coberto(pagina);
@@ -98,10 +99,11 @@ for (const [origem, url] of Object.entries(ORIGENS)) for (const [largura, tela] 
 
   await irPara(pagina, 43);
   await acionar(abrir);
-  await acionar(pedido('Contar com minhas palavras'));
+  await acionar(pedido('Contar o que vi'));
   await escrever('A Nina cuida do farol e a luz apagou');
-  await respondeu('Faltou dizer que');
+  await respondeu('Faltou dizer que um barco vai na direção das pedras');
   await foto('8-contar');
+  await irPara(pagina, 40);
   await escrever('guarda essa frase');
   await respondeu('Frase guardada neste navegador.');
   await escrever('explica em inglês');
@@ -109,7 +111,7 @@ for (const [origem, url] of Object.entries(ORIGENS)) for (const [largura, tela] 
   await escrever('qual a capital da França?');
   await respondeu('não há resposta de exemplo');
   await escrever('me faz uma pergunta');
-  await respondeu('1 de 1');
+  await chat.getByText('1 de 1').waitFor();
   await pagina.keyboard.press('Escape');
   await chat.waitFor({ state: 'hidden' });
 

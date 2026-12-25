@@ -54,6 +54,7 @@ globalThis.Assistente = (() => {
     chat.setAttribute('role', 'dialog');
     chat.setAttribute('aria-label', 'Perguntar sobre o vídeo');
     resposta.setAttribute('aria-live', 'polite');
+    resposta.tabIndex = -1;
     chat.hidden = true;
     sombra.append(abrir, chat);
 
@@ -84,7 +85,7 @@ globalThis.Assistente = (() => {
         Object.assign(chat.style, { left: `${q.esquerda}px`, top: `${q.pe}px`, width: `${q.largura}px`, maxHeight: `${altura - q.pe}px` });
         return;
       }
-      const largura = Math.min(340, q.largura - 16), topo = Math.max(q.topo, 0) + 8;
+      const largura = Math.min(352, q.largura - 16), topo = Math.max(q.topo, 0) + 8;
       const teto = Math.min(q.pe, altura) - topo - 8, atéALegenda = (lerFala()?.topo ?? Infinity) - topo - 12;
       Object.assign(chat.style, { left: `${q.direita - largura - 8}px`, top: `${topo}px`, width: `${largura}px`, maxHeight: `${atéALegenda >= 300 ? Math.min(teto, atéALegenda) : teto}px` });
     }
@@ -111,14 +112,17 @@ globalThis.Assistente = (() => {
     }
 
     const PRONTOS = {
-      explicar: ['Explicar esta Frase', () => explicarFrase()],
+      explicar: ['Explicar a Frase', () => explicarFrase()],
       contexto: ['Sobre o que é o vídeo?', () => contexto()],
       palavras: ['Palavras difíceis', () => palavrasDificeis()],
-      perguntas: ['Me fazer perguntas', () => escolherQuantas()],
-      contar: ['Contar com minhas palavras', () => contar()],
+      perguntas: ['Me faça perguntas', () => escolherQuantas()],
+      contar: ['Contar o que vi', () => contar()],
     };
     function pintarPedidos(usado) {
-      const nomes = !fala ? ['contexto', 'palavras'] : video.ended ? ['contar', 'perguntas', 'palavras'] : ['explicar', 'palavras', 'perguntas', 'contar'];
+      const nomes = ['palavras', 'perguntas', 'contar'];
+      if (!jaVistas().length) nomes.splice(1);
+      if (video.ended) nomes.reverse();
+      else nomes.unshift(fala ? 'explicar' : 'contexto');
       pedidos.hidden = false;
       escrever.hidden = false;
       pedidos.replaceChildren(...nomes.filter(n => n !== usado).map(n => botao('pedido', PRONTOS[n][0], PRONTOS[n][1])));
@@ -135,9 +139,9 @@ globalThis.Assistente = (() => {
       for (const b of falaNaTela.querySelectorAll('[aria-pressed]')) b.removeAttribute('aria-pressed');
       const tinhaOFoco = pedidos.contains(sombra.activeElement) || resposta.contains(sombra.activeElement);
       pintarPedidos(usado);
-      if (tinhaOFoco) campo.focus({ preventScroll: true });
       const meu = peca('p', 'meu', pedido), numero = ++pedidoAtual;
       responder(meu, peca('p', 'espera', 'Um instante…'));
+      if (tinhaOFoco) resposta.focus({ preventScroll: true });
       return { valeAinda: () => numero === pedidoAtual, por: (...conteudo) => { if (numero === pedidoAtual) responder(meu, ...conteudo); } };
     }
     const falhou = (t, r, denovo) => t.por(peca('p', '', r.motivo || 'Não deu para responder agora.'), botao('pedido', 'Tentar de novo', denovo));
@@ -151,7 +155,7 @@ globalThis.Assistente = (() => {
       turnos.push({ ele: texto, voce: r.resposta });
       t.por(peca('p', '', r.resposta));
     }
-    const explicarFrase = () => pedir(`Explique esta fala inteira, nesta cena: “${fala.texto}”`, 'Explicar esta Frase', 'explicar');
+    const explicarFrase = () => pedir(`Explique esta fala inteira, nesta cena: “${fala.texto}”`, 'Explicar a Frase', 'explicar');
     function explicarPalavra(palavra, b) {
       pedir(`O que quer dizer “${palavra}” nesta fala: ${fala.texto}`, palavra);
       b.setAttribute('aria-pressed', 'true');
@@ -174,7 +178,7 @@ globalThis.Assistente = (() => {
 
     const jaVistas = () => perguntas.filter(p => p.ate <= visto + 0.5);
     function escolherQuantas() {
-      const t = turno('Me fazer perguntas', 'perguntas'), total = jaVistas().length;
+      const t = turno('Me faça perguntas', 'perguntas'), total = jaVistas().length;
       if (total < 2) { fazerPerguntas(1, t); return; }
       const quantias = [...new Set([1, Math.min(3, total), total])];
       t.por(peca('p', '', 'Quantas?'), peca('div', 'linha', ...quantias.map(n => botao('pedido', String(n), () => fazerPerguntas(n, t)))));
@@ -185,9 +189,10 @@ globalThis.Assistente = (() => {
       if (!usar.length) { t.por(peca('p', '', 'Ainda é cedo. Veja mais um pouco e peça de novo.')); return; }
       exemplo.hidden = false;
       const fim = () => {
+        pintarFala();
         pintarPedidos('perguntas');
         t.por(peca('p', '', `Você acertou ${usar.length - erradas.length} de ${usar.length}.`), ...erradas.map(p => botao('pedido', `Rever: ${p.fala}`, () => verACena(p.de))));
-        campo.focus({ preventScroll: true });
+        resposta.focus({ preventScroll: true });
       };
       const mostrarPergunta = i => {
         const p = usar[i], opcoes = p.opcoes.map((o, n) => botao('opcao', o, () => {
@@ -199,14 +204,16 @@ globalThis.Assistente = (() => {
           seguir.focus();
         }));
         pedidos.hidden = escrever.hidden = true;
-        responder(peca('small', '', `${i + 1} de ${usar.length}`), peca('p', '', p.pergunta), ...opcoes);
+        falaNaTela.lang = 'pt-BR';
+        falaNaTela.replaceChildren(`${i + 1} de ${usar.length}`);
+        responder(peca('p', '', p.pergunta), ...opcoes);
         opcoes[0].focus({ preventScroll: true });
       };
       mostrarPergunta(0);
     }
 
     function contar() {
-      const t = turno('Contar com minhas palavras', 'contar');
+      const t = turno('Contar o que vi', 'contar');
       t.por(peca('p', '', 'Conte o que você entendeu até aqui, em português ou em inglês.'));
       contando = true;
       campo.placeholder = 'Conte do seu jeito';
@@ -280,7 +287,7 @@ globalThis.Assistente = (() => {
       visto = Math.max(visto, video.currentTime);
       fala = aberto ? fala : lerFala() || fala;
     });
-    video.addEventListener('seeked', () => { if (!aberto) fala = lerFala() || fala; });
+    video.addEventListener('seeked', () => { if (!aberto) fala = lerFala(); });
     video.addEventListener('loadedmetadata', posicionar);
     new ResizeObserver(posicionar).observe(video);
     for (const alvo of [globalThis, globalThis.visualViewport].filter(Boolean)) for (const tipo of ['resize', 'scroll']) alvo.addEventListener(tipo, posicionar, { passive: true });

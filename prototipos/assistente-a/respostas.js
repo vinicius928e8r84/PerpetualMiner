@@ -42,7 +42,7 @@ globalThis.Respostas = (() => {
     [0, /farol|lighthouse/, 'há um farol antigo', 'a Nina cuida de um farol antigo'],
     [2, /barco|boat|navio/, 'há um barco em perigo', 'um barco vai na direção das pedras'],
     [3, /apag|escur|lampada|went out|goes out|lamp\b/, 'a lâmpada falhou', 'a lâmpada do farol se apaga'],
-    [4, /lanterna|lantern|\bluz\b|\blight\b/, 'a Nina fez luz', 'a Nina sobe com uma lanterna'],
+    [4, /lanterna|lantern|subiu|sobe|runs? up/, 'a Nina subiu com uma lanterna', 'a Nina sobe com uma lanterna'],
     [6, /salv|praia|chegou|consegu|safe|shore/, 'o barco se salvou', 'o barco chega à praia'],
   ];
 
@@ -51,12 +51,14 @@ globalThis.Respostas = (() => {
   const acao = dados => ({ ok: true, acao: dados, resposta: '' });
   const quantasNoPedido = pedido => Number(pedido.match(/\d+/)?.[0]) || ({ uma: 1, duas: 2, tres: 3, cinco: 5 })[pedido.match(/\b(uma|duas|tres|cinco)\b/)?.[0]] || 3;
 
+  const emLista = itens => (itens.length > 1 ? `${itens.slice(0, -1).join(', ')} e que ${itens.at(-1)}` : itens[0]);
+
   function resumo(contado, vistas) {
     const doVisto = IDEIAS.filter(([fala]) => fala < vistas);
     const [tem, falta] = [true, false].map(quer => doVisto.filter(([, marca]) => marca.test(contado) === quer));
     const partes = [];
-    if (tem.length) partes.push(`Você entendeu que ${tem.map(i => i[2]).join(', ')}.`);
-    if (falta.length) partes.push(`${tem.length ? 'Faltou dizer que' : 'Ainda falta o principal:'} ${falta.slice(0, 2).map(i => i[3]).join(' e ')}.`);
+    if (tem.length) partes.push(`Você entendeu que ${emLista(tem.map(i => i[2]))}.`);
+    if (falta.length) partes.push(`${tem.length ? 'Faltou dizer que' : 'Ainda falta o principal:'} ${emLista(falta.slice(0, 2).map(i => i[3]))}.`);
     else if (tem.length) partes.push('Não faltou nada importante até aqui.');
     return texto(partes.join(' ') || 'O vídeo ainda não contou nada. Veja mais um pouco.');
   }
