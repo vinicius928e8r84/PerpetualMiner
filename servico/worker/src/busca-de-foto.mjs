@@ -4,7 +4,7 @@ const LICENCAS_DO_OPENVERSE = { cc0: 'CC0', by: 'CC BY', 'by-sa': 'CC BY-SA' };
 const LICENCA_DO_COMMONS = /^(?:CC0|CC BY(?:-SA)? \d\.\d)(?: |$)/;
 const MINIATURAS = [
   /^https:\/\/api\.openverse\.org\/v1\/images\/[0-9a-f-]{36}\/thumb\/$/,
-  /^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\/thumb\/[^?#]+\/[^/?#]*500px-[^/?#]+$/,
+  /^https:\/\/(?:thumb|upload)\.wikimedia\.org\/wikipedia\/commons\/thumb\/[^?#]+\/[^/?#]*500px-[^/?#]+$/,
 ];
 const FOTOS_POR_BUSCA = 8;
 const TETO_DA_CONSULTA = 100;
@@ -16,17 +16,20 @@ const BUSCA_FORA = Object.freeze({ falha: 'fornecedor_fora', nanos: 0 });
 export const CABECALHOS_DA_BUSCA = Object.freeze({ 'User-Agent': 'PerpetualMiner/1.0 (https://github.com/vinicius928e8r84/PerpetualMiner)' });
 export const ehMiniatura = endereco => typeof endereco === 'string' && MINIATURAS.some(forma => forma.test(endereco));
 
-const palavras = texto => String(texto ?? '').normalize('NFC').toLowerCase().replaceAll('’', "'").match(/[\p{L}\p{M}\p{N}']+/gu) ?? [];
+const palavras = texto => String(texto ?? '').normalize('NFC').toLowerCase().replace(/\p{Cf}/gu, '').replace(/[‘’]/g, "'").match(/[\p{L}\p{M}\p{N}]+(?:'[\p{L}\p{M}\p{N}]+)*/gu) ?? [];
+const semAcentoNemApostrofo = palavra => palavra.normalize('NFD').replace(/[\p{M}']/gu, '');
+const paraComparar = texto => palavras(texto).map(semAcentoNemApostrofo).filter(Boolean);
 const cabeNaBusca = consulta => consulta !== '' && consulta.length <= TETO_DA_CONSULTA;
 const ehDaWeb = endereco => /^https?:\/\//.test(endereco);
 const semHtml = texto => String(texto ?? '').replace(/<[^>]*>/g, ' ').replace(/&(?:lt|gt|quot|nbsp|amp|#0?39|#160);/g, sinal => CARACTERES_DO_HTML[sinal]).replace(/\s+/g, ' ').trim();
 const estaCompleta = foto => ehMiniatura(foto.miniatura) && Boolean(foto.autor && foto.licenca) && [foto.original, foto.pagina, foto.paginaDaLicenca].every(ehDaWeb);
 
 function levaAFrase(consulta, frase) {
-  const daFrase = palavras(frase);
+  const daFrase = paraComparar(frase);
+  const daConsulta = paraComparar(consulta).join(' ');
   const seguidas = Math.min(PALAVRAS_SEGUIDAS_QUE_JA_SAO_A_FRASE, daFrase.length);
   const trechos = daFrase.slice(0, daFrase.length - seguidas + 1).map((_, inicio) => daFrase.slice(inicio, inicio + seguidas).join(' '));
-  return trechos.length === 0 || trechos.some(trecho => ` ${consulta} `.includes(` ${trecho} `));
+  return trechos.length === 0 || trechos.some(trecho => ` ${daConsulta} `.includes(` ${trecho} `));
 }
 
 function fotoDoOpenverse(item) {
