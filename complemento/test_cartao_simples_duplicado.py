@@ -22,9 +22,13 @@ COM_SINAIS = (
 )
 
 
+def texto_da_ia(minerada, marcado=None):
+    marcado = marcado or minerada.termo
+    return "Front: %s\n\nBack: %s – /x/\n\nDefinition: y" % (minerada.frase.replace(marcado, "*%s*" % marcado), minerada.termo)
+
+
 def nota_da_ia(minerada):
-    texto = "Front: %s\n\nBack: %s – /x/\n\nDefinition: y" % (minerada.frase.replace(minerada.termo, "*%s*" % minerada.termo), minerada.termo)
-    return nota_do_cartao.campos_da_nota(texto, minerada.lang, nivel="intermediario")
+    return nota_do_cartao.campos_da_nota(texto_da_ia(minerada), minerada.lang, nivel="intermediario")
 
 
 def frente_de(quem, nota, lang):
@@ -39,7 +43,9 @@ class ColecaoDoTeste:
         self.colecao = ColecaoEmMemoria({"baralhos": [{"nome": BARALHO}]})
 
     def gravar(self, quem, minerada):
-        nota = nota_da_ia(minerada) if quem == IA else nota_de(minerada)
+        return self.gravar_a_nota(quem, minerada, nota_da_ia(minerada) if quem == IA else nota_de(minerada))
+
+    def gravar_a_nota(self, quem, minerada, nota):
         tipo = tipo_de_nota.definicao(minerada.lang)
         tipo_de_nota.garantir(self.colecao, tipo)
         guid = "pm%d" % len(self.colecao.gravadas)
@@ -64,6 +70,44 @@ class AMesmaFraseComSinaisDaUmCartaoSo(unittest.TestCase):
             minerada = FraseComTermo("en", frase, "here")
             with self.subTest(frase=frase):
                 self.assertEqual(gravar_em_ordem((SIMPLES, minerada), (SIMPLES, minerada)), ["added", "duplicate"])
+
+
+def com_termo(termo, frase="She gave up smoking last year", lang="en"):
+    return FraseComTermo(lang, frase, termo)
+
+
+class CadaTermoDaFraseDaUmCartao(unittest.TestCase):
+    def test_dois_termos_da_mesma_frase_dao_dois_cartoes_e_repetir_um_deles_nao_da_outro(self):
+        for lang, frase, um, outro in (
+            ("en", "She gave up smoking last year", "gave up", "smoking"),
+            ("en", "Don't take it for granted", "take it for granted", "take it"),
+            ("en", "I <3 rock & roll", "<3", "rock & roll"),
+            ("ru", "Не знаю, но не мальчик!", "не", "мальчик"),
+            ("ru", "Дай ещё чаю", "еще", "чаю"),
+        ):
+            primeiro, segundo = com_termo(um, frase, lang), com_termo(outro, frase, lang)
+            for ordem in ((primeiro, segundo), (segundo, primeiro)):
+                with self.subTest(frase=frase, primeiro=ordem[0].termo):
+                    resultado = gravar_em_ordem(*[(SIMPLES, minerada) for minerada in ordem + ordem])
+                    self.assertEqual(resultado, ["added", "added", "duplicate", "duplicate"])
+
+    def test_o_termo_que_a_ia_ja_ensina_nao_se_repete_e_o_outro_ganha_o_seu_cartao(self):
+        self.assertEqual(gravar_em_ordem((IA, com_termo("gave up")), (SIMPLES, com_termo("Gave Up")), (SIMPLES, com_termo("smoking"))), ["added", "duplicate", "added"])
+
+    def _depois_da_nota(self, nota, da_ia, simples):
+        colecao = ColecaoDoTeste()
+        return [colecao.gravar_a_nota(IA, da_ia, nota), colecao.gravar(SIMPLES, simples)]
+
+    def test_o_cartao_da_ia_que_marcou_mais_do_que_o_termo_ainda_e_o_do_termo(self):
+        minerada = com_termo("smoking")
+        nota = nota_do_cartao.campos_da_nota(texto_da_ia(minerada, "smoking last year"), "en", nivel="intermediario")
+        self.assertEqual(self._depois_da_nota(nota, minerada, minerada), ["added", "duplicate"])
+
+    def test_sem_saber_qual_termo_um_dos_dois_ensina_a_mesma_frase_e_duplicada(self):
+        russa = com_termo("мальчик", "Я не мальчик!", "ru")
+        sem_marca = nota_do_cartao.campos_da_nota("Front\nЯ не мальчик!\n\nBack\nWord: мальчик", "ru", nivel="iniciante")
+        self.assertEqual(self._depois_da_nota(sem_marca, russa, com_termo("не", "Я не мальчик!", "ru")), ["added", "duplicate"])
+        self.assertEqual(gravar_em_ordem((SIMPLES, com_termo("gave up")), (SIMPLES, com_termo("give up"))), ["added", "duplicate"])
 
 
 class AFraseComSinaisApareceComoFoiMinerada(unittest.TestCase):
