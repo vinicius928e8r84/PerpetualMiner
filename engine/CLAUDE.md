@@ -24,7 +24,7 @@ mining line
 ├─ generate_cards.py    → the card text, one card per call (`escrever`), asked through the `pedir` the add-on gives (`complemento/ia_dos_cartoes.py` pays it and records its cost; the engine never sees the credential)
 ├─ extract_prompts.py   → the Image: field
 ├─ generate_audio.py    → what the card says and with which accent (`voices()`); the add-on fetches the MP3 (`complemento/voz.py`)
-├─ image_guard.py       → skip/real/generate decision (heuristics + gpt-6-luna)
+├─ image_guard.py       → skip/real/generate decision (heuristics + GPT-4o-mini)
 ├─ google_images.py     → Openverse candidates (free, no key)
 ├─ image_judge.py       → GPT-vision rank candidates vs card context
 ├─ generate_images.py   → the picture (`openai.image_model` if needed)
@@ -43,7 +43,7 @@ mining line
 | `nota_do_cartao.py` | The note a card text becomes, field by field, in the style of its language and level (`campos_da_nota`): the Phrase without the audio tag, the colours linking the Phrase and the Literal line (or, at the Russian levels with `morfologia`, the four colours of prefix, root, suffix and ending from the `Morphology:` section; a word whose pieces do not spell it is left uncoloured), the audios and the image in their own fields |
 | `corrigir_frase.py` | `corrigir()`: the correction of a sentence the person wrote in the Criação front (#169), one request per sentence, asked through the `pedir` the add-on gives (its IA dos cartões pays it with the key or the plan and writes `cost_tracker.record_correction`, apart from the cards', never the word or the sentences). Prompt: `prompts/correcao_da_criacao.txt` |
 | `prompt_loader.py` | System prompts from `prompts/` (keys: `en_card`, `ru_card`) |
-| `image_guard.py` | Classify keyword (concrete/abstract) before image API; skip abstract, ambiguous → gpt-6-luna |
+| `image_guard.py` | Classify keyword (concrete/abstract) before image API; skip abstract, ambiguous → GPT-4o-mini (~$0.0001) |
 | `google_images.py` | `search_candidates()` / `download_candidate()` from Openverse API (free), urllib |
 | `image_judge.py` | `rank_candidates()` — GPT-vision score real photos; keep if `real_min_score` hit, else generate |
 | `image_pipeline.py` | `build()`: the choice of a card's picture (real photo first, judge, generated fallback, or generated only); `image_real_first.py` is its "real photo first" half, `image_queries.py` the pure query helpers |
@@ -74,7 +74,7 @@ Cards: `Front: / Back: / Image:` fields (RU may add `Google Image Search Queries
 **User choice at start:** Google Images (real photos, default) or an AI image (`openai.image_model`).
 
 **Flow:**
-1. `image_guard.should_generate_image()` → skip abstract, gpt-6-luna ambiguous
+1. `image_guard.should_generate_image()` → skip abstract, GPT-4o-mini ambiguous
 2. **Google mode:** `google_images.search_candidates()` → Openverse (multiple queries), `image_judge.rank_candidates()` → GPT-vision score. Keep real if `real_min_score` threshold hit; else fallback to `openai.image_model`
 3. **DALL-E mode:** always `openai.image_model` (returns base64, decoded directly)
 
