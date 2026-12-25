@@ -137,10 +137,10 @@ test('o pedido da versão antiga continua valendo depois de passar por outra Con
   assert.deepStrictEqual({ naTela: textos(A.tela), naNuvem: naNuvem(), pedido: pedidoGravado(A) }, { naTela: [], naNuvem: [], pedido: undefined });
 });
 
-test('o pedido da versão antiga cuja lista já se perdeu não apaga pela hora', async () => {
+test('o pedido da versão antiga cuja lista já é de outra Conta não apaga nada', async () => {
   const { A, B, naNuvem } = doisComputadores();
   const doB = await B.minerar('do B');
-  Object.assign(A.local, { pm_apagar_tudo: { uid: 'u1', ate: doB.id }, pm_deleted_ids: ['999'], pm_listas_pendentes_uid: 'u2' });
+  Object.assign(A.local, { pm_apagar_tudo: { uid: 'u1', ate: doB.id }, pm_deleted_ids: [String(doB.id)], pm_listas_pendentes_uid: 'u2' });
   await A.abrir();
   assert.deepStrictEqual({ naTela: textos(A.tela), naNuvem: naNuvem(), pedido: pedidoGravado(A) },
     { naTela: ['do B'], naNuvem: ['do B'], pedido: undefined });
