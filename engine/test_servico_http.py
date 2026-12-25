@@ -205,7 +205,7 @@ class AImagem(PeloContrato):
         self.assertEqual(self.codigo(self.imagem, "x" * 301), ("service_request_rejected", "cena"))
 
     def test_a_resposta_sem_uma_imagem_embutida_nao_serve(self):
-        for imagem in (None, 7, "", "https://exemplo.invalid/a.jpg", "data:image/jpeg;base64,", "data:image/jpeg;base64,@@@", "data:text/html;base64,AAAA"):
+        for imagem in (None, 7, "", "https://exemplo.invalid/a.jpg", "data:image/jpeg;base64,", "data:image/jpeg;base64,/9j/@4AAQ", "data:text/html;base64,AAAA"):
             with self.subTest(imagem), ServicoDeMentira((200, {"imagem": imagem})) as servico:
                 self.assertEqual(self.codigo(servico_http.imagem, dict(cred(servico.base), cartao=CARTAO), "a cat"), ("service_unreachable", None))
 
