@@ -5,6 +5,7 @@ from caminho_barato import BARATA, CARA, FOTO, NENHUMA, CaminhoBarato, Escolha, 
 
 CONSULTAS = ["maçã", "maçã vermelha", "fruta", "pomar", "feira", "torta", "suco"]
 PLACA = ["PADARIA"] * 6
+TODOS_OS_PEDIDOS = [(BARATA, 1), (BARATA, 2), (CARA, 3)]
 
 
 def _foto(nome):
@@ -47,9 +48,9 @@ class Mundo:
         self._ou_erro(("juiz", len(self.chamadas.julgadas)))
         return [imagens[nomes.index(nome)] for nome in self.aprovadas if nome in nomes]
 
-    def gerar(self, qualidade):
-        self.chamadas.pedidas.append(qualidade)
-        nome = self.geradas[qualidade][self.chamadas.pedidas.count(qualidade) - 1]
+    def gerar(self, qualidade, pedido):
+        self.chamadas.pedidas.append((qualidade, pedido))
+        nome = self.geradas[qualidade][[feita for feita, _ in self.chamadas.pedidas].count(qualidade) - 1]
         self._ou_erro(nome)
         return nome and _gerada(nome)
 
@@ -119,39 +120,47 @@ class AFoto(unittest.TestCase):
     def test_com_tres_consultas_nao_ha_segunda_rodada(self):
         mundo = Mundo(fotos=_fotos_em_todas(), aprovadas=("barata1",))
         mundo.escolher(CONSULTAS[:3])
-        self.assertEqual(mundo.chamadas, Chamadas(buscas=CONSULTAS[:3], julgadas=[PRIMEIRAS, ["barata1"]], pedidas=[BARATA], lidas=["barata1"]))
+        self.assertEqual(mundo.chamadas, Chamadas(buscas=CONSULTAS[:3], julgadas=[PRIMEIRAS, ["barata1"]], pedidas=TODOS_OS_PEDIDOS[:1], lidas=["barata1"]))
 
 
 class AGerada(unittest.TestCase):
     def test_a_primeira_barata_aprovada_encerra(self):
         mundo = Mundo(aprovadas=("barata1",))
         self.assertEqual(mundo.escolher(), Escolha(BARATA, _gerada("barata1")))
-        self.assertEqual(mundo.chamadas, Chamadas(buscas=CONSULTAS[:6], julgadas=[["barata1"]], pedidas=[BARATA], lidas=["barata1"]))
+        self.assertEqual(mundo.chamadas, Chamadas(buscas=CONSULTAS[:6], julgadas=[["barata1"]], pedidas=TODOS_OS_PEDIDOS[:1], lidas=["barata1"]))
 
     def test_a_segunda_barata_so_vem_quando_a_primeira_nao_passa(self):
         mundo = Mundo(aprovadas=("barata2",))
         self.assertEqual(mundo.escolher(), Escolha(BARATA, _gerada("barata2")))
-        self.assertEqual(mundo.chamadas, Chamadas(buscas=CONSULTAS[:6], julgadas=[["barata1"], ["barata2"]], pedidas=[BARATA, BARATA], lidas=["barata1", "barata2"]))
+        self.assertEqual(mundo.chamadas, Chamadas(buscas=CONSULTAS[:6], julgadas=[["barata1"], ["barata2"]], pedidas=TODOS_OS_PEDIDOS[:2], lidas=["barata1", "barata2"]))
 
     def test_a_cara_vem_depois_de_duas_baratas_e_nao_vai_ao_juiz(self):
         mundo = Mundo()
         self.assertEqual(mundo.escolher(), Escolha(CARA, _gerada("cara1")))
-        self.assertEqual(mundo.chamadas, Chamadas(buscas=CONSULTAS[:6], julgadas=[["barata1"], ["barata2"]], pedidas=[BARATA, BARATA, CARA], lidas=["barata1", "barata2", "cara1"]))
+        self.assertEqual(mundo.chamadas, Chamadas(buscas=CONSULTAS[:6], julgadas=[["barata1"], ["barata2"]], pedidas=TODOS_OS_PEDIDOS, lidas=["barata1", "barata2", "cara1"]))
+
+    def test_quem_liga_manda_outra_cena_em_cada_pedido(self):
+        cenas = {1: "a red apple", 2: "an orchard in autumn", 3: "an apple pie"}
+        enviadas = []
+        mundo = Mundo()
+        mundo.gerar = lambda qualidade, pedido: enviadas.append(cenas[pedido]) or _gerada(f"cena{pedido}")
+        self.assertEqual(mundo.escolher(), Escolha(CARA, _gerada("cena3")))
+        self.assertEqual(enviadas, ["a red apple", "an orchard in autumn", "an apple pie"])
 
     def test_barata_com_texto_demais_nao_gasta_o_juiz(self):
         mundo = Mundo(aprovadas=("barata1", "barata2"), textos={"barata1": PLACA})
         self.assertEqual(mundo.escolher(), Escolha(BARATA, _gerada("barata2")))
-        self.assertEqual(mundo.chamadas, Chamadas(buscas=CONSULTAS[:6], julgadas=[["barata2"]], pedidas=[BARATA, BARATA], lidas=["barata1", "barata2"]))
+        self.assertEqual(mundo.chamadas, Chamadas(buscas=CONSULTAS[:6], julgadas=[["barata2"]], pedidas=TODOS_OS_PEDIDOS[:2], lidas=["barata1", "barata2"]))
 
     def test_cara_com_texto_demais_deixa_o_cartao_sem_imagem(self):
         mundo = Mundo(textos={"cara1": PLACA})
         self.assertEqual(mundo.escolher(), Escolha(NENHUMA))
-        self.assertEqual(mundo.chamadas.pedidas, [BARATA, BARATA, CARA])
+        self.assertEqual(mundo.chamadas.pedidas, TODOS_OS_PEDIDOS)
 
     def test_sem_consulta_nenhuma_comeca_na_barata(self):
         mundo = Mundo(aprovadas=("barata1",))
         self.assertEqual(mundo.escolher([]).origem, BARATA)
-        self.assertEqual(mundo.chamadas, Chamadas(buscas=CONSULTAS[:0], julgadas=[["barata1"]], pedidas=[BARATA], lidas=["barata1"]))
+        self.assertEqual(mundo.chamadas, Chamadas(buscas=CONSULTAS[:0], julgadas=[["barata1"]], pedidas=TODOS_OS_PEDIDOS[:1], lidas=["barata1"]))
 
 
 class ErroNoMeio(unittest.TestCase):
@@ -171,25 +180,25 @@ class ErroNoMeio(unittest.TestCase):
         mundo = Mundo(erros={("juiz", 1): RuntimeError("limite do plano")})
         with self.assertRaisesRegex(RuntimeError, "limite do plano"):
             mundo.escolher()
-        self.assertEqual(mundo.chamadas, Chamadas(buscas=CONSULTAS[:6], julgadas=[["barata1"]], pedidas=[BARATA], lidas=["barata1"]))
+        self.assertEqual(mundo.chamadas, Chamadas(buscas=CONSULTAS[:6], julgadas=[["barata1"]], pedidas=TODOS_OS_PEDIDOS[:1], lidas=["barata1"]))
 
     def test_barata_que_falha_da_a_vez_a_segunda(self):
         mundo = Mundo(aprovadas=("barata2",), erros={"barata1": OSError("rede")})
         with self.assertLogs("perpetualminer.motor", "WARNING"):
             self.assertEqual(mundo.escolher(), Escolha(BARATA, _gerada("barata2")))
-        self.assertEqual(mundo.chamadas, Chamadas(buscas=CONSULTAS[:6], julgadas=[["barata2"]], pedidas=[BARATA, BARATA], lidas=["barata2"]))
+        self.assertEqual(mundo.chamadas, Chamadas(buscas=CONSULTAS[:6], julgadas=[["barata2"]], pedidas=TODOS_OS_PEDIDOS[:2], lidas=["barata2"]))
 
     def test_gerador_que_so_falha_e_chamado_tres_vezes_e_fica_sem_imagem(self):
         mundo = Mundo(erros={nome: OSError("rede") for nome in ("barata1", "barata2", "cara1")})
         with self.assertLogs("perpetualminer.motor", "WARNING") as avisos:
             self.assertEqual(mundo.escolher(), Escolha(NENHUMA))
         self.assertEqual(len(avisos.output), 3)
-        self.assertEqual(mundo.chamadas, Chamadas(buscas=CONSULTAS[:6], julgadas=[], pedidas=[BARATA, BARATA, CARA], lidas=[]))
+        self.assertEqual(mundo.chamadas, Chamadas(buscas=CONSULTAS[:6], julgadas=[], pedidas=TODOS_OS_PEDIDOS, lidas=[]))
 
     def test_gerador_que_nao_devolve_nada_vale_como_falha(self):
         mundo = Mundo(geradas={BARATA: [None, None], CARA: [None]})
         self.assertEqual(mundo.escolher(), Escolha(NENHUMA))
-        self.assertEqual(mundo.chamadas, Chamadas(buscas=CONSULTAS[:6], julgadas=[], pedidas=[BARATA, BARATA, CARA], lidas=[]))
+        self.assertEqual(mundo.chamadas, Chamadas(buscas=CONSULTAS[:6], julgadas=[], pedidas=TODOS_OS_PEDIDOS, lidas=[]))
 
     def test_leitor_que_falha_deixa_a_foto_aprovada_passar(self):
         mundo = Mundo(fotos=_fotos_em_todas(), aprovadas=("foto1",), erros={("leitor", "foto1"): RuntimeError("leitor")})

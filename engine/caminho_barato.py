@@ -30,9 +30,9 @@ class Escolha:
     imagem: Any = None
 
 
-def _ou_nada(etapa: str, chamar: Callable, pedido: str) -> Any:
+def _ou_nada(etapa: str, chamar: Callable, *pedido) -> Any:
     try:
-        return chamar(pedido)
+        return chamar(*pedido)
     except Exception as erro:
         LOGGER.warning("caminho_barato: %s falhou (%s)", etapa, type(erro).__name__)
         return None
@@ -70,18 +70,18 @@ class CaminhoBarato:
         return novas
 
     def _barata(self):
-        for _ in range(TENTATIVAS_BARATAS):
-            imagem = self._gerada_sem_texto_demais(BARATA)
+        for pedido in range(1, TENTATIVAS_BARATAS + 1):
+            imagem = self._gerada_sem_texto_demais(BARATA, pedido)
             if imagem and self.fornecedores.julgar([imagem]):
                 return Escolha(BARATA, imagem)
         return None
 
     def _cara(self):
-        imagem = self._gerada_sem_texto_demais(CARA)
+        imagem = self._gerada_sem_texto_demais(CARA, TENTATIVAS_BARATAS + 1)
         return Escolha(CARA, imagem) if imagem else None
 
-    def _gerada_sem_texto_demais(self, qualidade: str):
-        imagem = _ou_nada("a geração %s" % qualidade, self.fornecedores.gerar, qualidade)
+    def _gerada_sem_texto_demais(self, qualidade: str, pedido: int):
+        imagem = _ou_nada("a geração %s" % qualidade, self.fornecedores.gerar, qualidade, pedido)
         return imagem if imagem and self._tem_pouco_texto(imagem) else None
 
     def _tem_pouco_texto(self, imagem: dict) -> bool:
