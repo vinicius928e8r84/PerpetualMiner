@@ -1,6 +1,7 @@
 {
   "slug": "legenda",
   "nome": "Guardar a frase da legenda",
+  "ordem": 1,
   "post": "historia",
   "dor": {
     "gancho": "Pausou a série de novo?",
@@ -18,21 +19,21 @@
   "passos": [
     {
       "curto": "Ligue a legenda",
-      "texto": "Abra o vídeo e ligue a legenda em inglês ou russo.",
+      "texto": "Vale vídeo em inglês ou em russo.",
       "tela": "Um vídeo rodando no computador, com a legenda em inglês na tela.",
       "fala": "Com o PerpetualMiner, deixe o vídeo rodando e a legenda ligada.",
       "prova": ["idiomas", "ligada"]
     },
     {
       "curto": "Aperte Alt+S",
-      "texto": "Gostou da frase? Aperte Alt+S enquanto ela está na tela.",
+      "texto": "Faça isso enquanto a frase está na tela. Um aviso confirma que ela foi guardada.",
       "tela": "Os dedos apertam Alt+S. Surge o aviso “Frase minerada e copiada” em cima da legenda.",
       "fala": "Gostou da frase? Aperte Alt S. Guardou.",
       "prova": ["atalho", "aviso", "tocando"]
     },
     {
       "curto": "Siga vendo",
-      "texto": "Continue vendo. A frase já está na sua lista, com o título do vídeo.",
+      "texto": "O vídeo não para. A frase vai para a sua lista, com o título dele.",
       "tela": "O vídeo segue. Corta para o painel de Frases, com a frase e o título do vídeo.",
       "fala": "O vídeo nem para, e a frase vai para a sua lista.",
       "prova": ["tocando", "contexto"]

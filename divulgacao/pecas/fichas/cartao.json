@@ -1,6 +1,7 @@
 {
   "slug": "cartao",
   "nome": "O cartão pronto no Anki",
+  "ordem": 2,
   "post": "passos",
   "dor": {
     "gancho": "Ainda monta cartão à mão?",
@@ -18,21 +19,21 @@
   "passos": [
     {
       "curto": "Marque as frases",
-      "texto": "No painel, marque as frases que você quer estudar.",
+      "texto": "O painel mostra tudo o que você guardou. Escolha as frases de hoje.",
       "tela": "O painel de Frases. O mouse marca três frases da lista.",
       "fala": "No PerpetualMiner, marque as frases que você quer.",
-      "prova": ["marcar"]
+      "prova": ["marcar", "lista"]
     },
     {
       "curto": "Clique em Enviar ao Anki",
-      "texto": "Clique em Enviar ao Anki. Pode fechar o painel, que o trabalho continua.",
+      "texto": "Pode fechar o painel: o trabalho continua, e o resumo abre quando ele termina.",
       "tela": "Clique no botão Enviar ao Anki. Aparece o andamento do envio.",
       "fala": "Clique em Enviar ao Anki e vá fazer outra coisa.",
       "prova": ["enviar", "fechar"]
     },
     {
       "curto": "Abra o Anki e estude",
-      "texto": "Abra o seu baralho. O cartão está lá, com a frase, a tradução, a pronúncia, o áudio e a imagem.",
+      "texto": "Os cartões novos já estão no seu baralho, prontos para a revisão.",
       "tela": "O Anki aberto. O cartão vira e mostra a tradução, o botão de áudio e a imagem.",
       "fala": "O cartão chega com tradução, pronúncia, áudio e imagem.",
       "prova": ["campos", "audio", "imagem"]
@@ -65,6 +66,7 @@
   "provas": {
     "enviar": { "arquivo": "lib/voz/catalogo.js", "trecho": "enviar: 'Enviar ao Anki'," },
     "marcar": { "arquivo": "lib/voz/catalogo.js", "trecho": "'PAI-28': 'Selecionar frase'" },
+    "lista": { "arquivo": "lib/filtro-das-frases.js", "trecho": "maisAntigaPrimeiro : maisNovaPrimeiro" },
     "fechar": { "arquivo": "lib/voz/catalogo-envio.js", "trecho": "Pode fechar: o resumo abre quando o envio terminar." },
     "campos": { "arquivo": "engine/estilos.json", "trecho": "\"verso\": [\"pronuncia\", \"literal\", \"natural\", \"cena\", \"palavra\", \"imagem\"]" },
     "audio": { "arquivo": "engine/estilos.json", "trecho": "\"frase\", \"audio_da_frase\", \"palavra\", \"audio_da_palavra\"" },

@@ -48,9 +48,12 @@ const arquivosDasPecas = ({ ficha, post, short, pagina }) => ({
   [`${ficha.slug}/pagina.html`]: pagina,
 });
 
+const lugarNoIndice = ({ ficha }) => ficha.ordem ?? 999;
+
 function lerFichas() {
   return fs.readdirSync(FICHAS).filter(nome => nome.endsWith('.json')).sort()
-    .map(nome => ({ nome, ficha: lerJson(path.join(FICHAS, nome)) }));
+    .map(nome => ({ nome, ficha: lerJson(path.join(FICHAS, nome)) }))
+    .sort((uma, outra) => lugarNoIndice(uma) - lugarNoIndice(outra));
 }
 
 function conferirNomes(fichas) {
@@ -123,10 +126,10 @@ function executar(argumentos) {
 
 if (require.main === module) {
   try {
-    console.log(executar(process.argv.slice(2)));
+    process.stdout.write(`${executar(process.argv.slice(2))}\n`);
   } catch (erro) {
     if (!(erro instanceof FichaRecusada)) throw erro;
-    console.error(erro.message);
+    process.stderr.write(`${erro.message}\n`);
     process.exitCode = 1;
   }
 }

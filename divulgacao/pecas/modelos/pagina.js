@@ -15,7 +15,7 @@ h1{font-size:clamp(32px,4.4vw,52px);line-height:1.12;letter-spacing:-.02em;text-
 .botao:hover{filter:brightness(1.08)}a:focus-visible{outline:3px solid var(--text);outline-offset:3px}
 h2{font-size:26px;line-height:1.25;letter-spacing:-.01em;margin-bottom:22px}
 .passos{border-top:1px solid var(--border);padding:44px 0}
-ol{list-style:none;display:grid;gap:26px}ol li{display:grid;grid-template-columns:34px 1fr;gap:4px 12px}
+ol{list-style:none;display:grid;gap:26px}ol li{display:grid;grid-template:auto 1fr/22px 1fr;gap:4px 12px}
 ol b{font:600 20px/1.5 var(--fonte-mono);color:var(--accent-text);grid-row:span 2}h3{font-size:19px}ol p,.saber p{color:var(--muted)}
 .fim{font-size:20px;margin-top:34px;max-width:60ch}
 .saber{border-top:1px solid var(--border);padding:44px 0;display:grid;gap:28px}.saber h2{font-size:19px;margin-bottom:8px}
