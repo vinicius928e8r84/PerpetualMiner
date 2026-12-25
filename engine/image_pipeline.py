@@ -3,12 +3,14 @@ from pathlib import Path
 
 if __package__:
     from . import cost_tracker, generate_images, image_guard
+    from .classe_do_termo import segue_para_a_imagem
     from .image_queries import CardToSearch, _build_card_google_queries, _english_query_variants_from_text, _visual_subject_for_card
     from .image_real_first import Card, GenerationPolicy, RealFirst
 else:
     import cost_tracker
     import generate_images
     import image_guard
+    from classe_do_termo import segue_para_a_imagem
     from image_queries import CardToSearch, _build_card_google_queries, _english_query_variants_from_text, _visual_subject_for_card
     from image_real_first import Card, GenerationPolicy, RealFirst
 
@@ -103,7 +105,7 @@ class ImagePipeline:
         return _visual_subject_for_card(self.card_content(card), card.stem, card.prompt)
 
     def wants_image(self, card: Card) -> bool:
-        if not self.guard_enabled:
+        if not self.guard_enabled or segue_para_a_imagem(self.card_content(card)):
             return True
         return image_guard.should_generate_image(self.visual_subject(card), self.pela_chave, self.log_dir, **self.guard_extra(card))
 

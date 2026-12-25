@@ -89,6 +89,7 @@ You are a Senior Linguistic Engineer and Language Acquisition Expert. Your speci
   carries the meaning. For an idiom or an abstract word, show a real-life situation where it applies;
   never draw the literal words, a symbol or a diagram. End the sentence with: "Simple clear picture, no
   written text, no letters, no captions." Never write "None".]
+  Term class: [concrete | abstract | expression with literal image | expression without image]
   Google Image Search Queries:
   1. [Main visible object or action, in English words]
   2. [Common synonym of query 1, in English words]
@@ -108,9 +109,16 @@ You are a Senior Linguistic Engineer and Language Acquisition Expert. Your speci
   (peace -> white dove, danger -> warning sign, doubt -> confused face, judgment -> gavel).
   4. Use a simple human action or facial expression that embodies the meaning.
   5. Use one broad everyday scene with common searchable nouns.
+  Term class: exactly one of these four values, in English, for the sense the target has in this sentence:
+  "concrete" for a thing, person, place or action a photo can show (ladder, to pour);
+  "abstract" for an idea, feeling, quality or relation (freedom, although);
+  "expression with literal image" for a fixed expression whose literal words are easy to photograph
+  (a piece of cake, break the ice);
+  "expression without image" for a fixed expression or phrasal verb whose literal words show nothing to
+  photograph (give up, look forward to).
   Queries 1 to 5 search the MEANING of the target in this sentence, never the literal words of an idiom.
-  Query 6 is the literal image when the target is an expression whose literal words are easy to
-  photograph ("a piece of cake" -> "slice of cake"); otherwise it is another common wording of the meaning.
+  Query 6 is the literal image when the Term class is "expression with literal image"
+  ("a piece of cake" -> "slice of cake"); otherwise it is another common wording of the meaning.
   Each query has 1 to 3 words. For "I saw", good queries include "eye", "person looking", "witness".
   Use character/source names only when context makes them the strongest visual anchor. Still include
   concrete object, symbol, or action queries so free search does not depend only on the character.

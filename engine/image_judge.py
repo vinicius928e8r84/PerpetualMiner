@@ -73,7 +73,7 @@ def _image_data_url(path: Path) -> str:
 
 
 _QUERY_BLOCK_HEADINGS = ("google image search queries:", "image search queries:")
-_IMAGE_LINES = ("image:", "google image search:", "image search query:")
+_IMAGE_LINES = ("term class:", "**term class:", "image:", "google image search:", "image search query:")
 
 
 def _card_brief(card_text: str) -> str:
