@@ -23,12 +23,13 @@ function folhas(entrada, nome) {
 function textosPorArquivo(sufixo, catalogoLido, lerFonte) {
   const contexto = vm.createContext({ PerpetualMiner: {} });
   const vistos = new Set();
-  return Object.fromEntries(CATALOGOS.filter(nome => !sufixo || temIngles(nome)).map(nome => {
+  const porArquivo = Object.fromEntries(CATALOGOS.filter(nome => !sufixo || temIngles(nome)).map(nome => {
     vm.runInContext(lerFonte(`lib/voz/${nome}${sufixo}.js`), contexto);
     const novos = Object.entries(folhas(contexto.PerpetualMiner[catalogoLido], '')).filter(([id]) => !vistos.has(id));
     novos.forEach(([id]) => vistos.add(id));
     return [nome, Object.fromEntries(novos)];
   }));
+  return { porArquivo, final: folhas(contexto.PerpetualMiner[catalogoLido], '') };
 }
 
 function camposDe(modelo) {
@@ -66,7 +67,13 @@ function oQueFaltaParaLigar({ semIngles, superficies }) {
 function paridade(lerFonte = ler) {
   const portugues = textosPorArquivo('', 'CATALOGO_DA_VOZ', lerFonte);
   const ingles = textosPorArquivo('.en', 'CATALOGO_DA_VOZ_EM_INGLES', lerFonte);
-  return { portugues, ingles, problemas: CATALOGOS.filter(temIngles).flatMap(nome => problemas(portugues[nome], ingles[nome])) };
+  const semIngles = new Set(AINDA_SEM_INGLES.flatMap(nome => Object.keys(portugues.porArquivo[nome])));
+  const finalEmPortugues = Object.fromEntries(Object.entries(portugues.final).filter(([id]) => !semIngles.has(id)));
+  const deCadaArquivo = CATALOGOS.filter(temIngles).flatMap(nome => problemas(portugues.porArquivo[nome], ingles.porArquivo[nome]));
+  return {
+    portugues: portugues.porArquivo, ingles: ingles.porArquivo,
+    problemas: [...new Set([...deCadaArquivo, ...problemas(finalEmPortugues, ingles.final)])],
+  };
 }
 
 const { portugues: EM_PORTUGUES, ingles: EM_INGLES } = paridade();
@@ -86,6 +93,10 @@ for (const nome of CATALOGOS.filter(temIngles)) {
     assert.deepStrictEqual(problemas(EM_PORTUGUES[nome], EM_INGLES[nome]), []);
   });
 }
+
+test('o catálogo final, com todos os arquivos carregados, tem os mesmos textos nas duas línguas', () => {
+  assert.deepStrictEqual(paridade().problemas, []);
+});
 
 test('a paridade aponta cada tipo de diferença', () => {
   const portugues = { igual: '{n} {n|frase|frases}', falta: 'a', vazio: '', campo: 'Oi, {nome}', plural: '{n} {n|frase|frases}', forma: '{n|a|b}', cru: 'Sem conta', nomeDoCampo: 'Agora é {para}', cruNoPlural: '{n|frase|frases}' };

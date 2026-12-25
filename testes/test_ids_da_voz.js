@@ -5,7 +5,7 @@ const fs = require('fs');
 const path = require('path');
 
 const CATALOGOS = ['lib/voz/catalogo.js', 'lib/voz/catalogo-configuracoes.js', 'lib/voz/catalogo-anki.js', 'lib/voz/catalogo-boas-vindas.js', 'lib/voz/catalogo-envio.js', 'lib/voz/catalogo-nivel.js', 'lib/voz/catalogo-relato.js'];
-const ESTENDE = /^\s*Object\.assign\(\s*raiz\.CATALOGO_DA_VOZ\[/;
+const ESTENDE = /^\s*Object\.assign\(\s*raiz\.CATALOGO_DA_VOZ(?:_EM_INGLES)?\[/;
 const CHAVE_DE_ID = /'([A-Z]{3}-\d+)'\s*:/g;
 
 function definicoesDosIds(fontes) {
@@ -27,7 +27,8 @@ const repetidos = achados => Object.entries(achados).filter(([, lugares]) => lug
 
 const ler = arquivo => fs.readFileSync(path.join(__dirname, '..', arquivo), 'utf8');
 const fontesDe = (arquivos, lerFonte) => Object.fromEntries(arquivos.map(a => [a, lerFonte(a)]));
-const repetidosNosCatalogos = lerFonte => repetidos(definicoesDosIds(fontesDe(CATALOGOS, lerFonte)));
+const EM_INGLES = CATALOGOS.map(a => a.replace(/\.js$/, '.en.js')).filter(a => fs.existsSync(path.join(__dirname, '..', a)));
+const repetidosNosCatalogos = lerFonte => [CATALOGOS, EM_INGLES].flatMap(daLingua => repetidos(definicoesDosIds(fontesDe(daLingua, lerFonte))));
 
 assert(Object.keys(definicoesDosIds(fontesDe(CATALOGOS, ler))).length > 100, 'não li os IDs dos catálogos da Voz');
 assert.deepStrictEqual(repetidosNosCatalogos(ler), [],
