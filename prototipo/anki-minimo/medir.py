@@ -1,7 +1,11 @@
+import base64
 import glob
+import hashlib
+import hmac
 import json
 import os
 import pickle
+import secrets
 import shutil
 import sqlite3
 import subprocess
@@ -22,6 +26,9 @@ PROCESSOS_NO_WINDOWS = ("msiexec.exe", "anki.exe", "consent.exe", "openwith.exe"
 PROCESSOS_NO_MAC = ("CoreServicesUIAgent", "Anki", "anki", "python3.13")
 SIM = ["I accept the terms in the License Agreement", "Agree", "Open", "Yes", "Sim", "OK", "Next", "Install", "Finish", "Close"]
 CLIQUES = []
+NAVEGADOR = "11111111-2222-4333-8444-555555555555"
+SEGREDO = secrets.token_bytes(32)
+ORIGEM = "chrome-extension://ohpoogiccjmdgilgegholdidgfhjkadf"
 RESUMO = {}
 
 
@@ -168,6 +175,26 @@ class Caixas:
         return self.repetidas > 6 or time.time() - self.quando > parado
 
 
+def por_o_navegador_no_pacote():
+    linha = {"cliente": NAVEGADOR, "segredo": base64.b64encode(SEGREDO).decode("ascii"), "nome": "Chrome", "criadoEm": "2026-12-25T00:00:00Z"}
+    with zipfile.ZipFile(CONEXAO, "a") as pacote:
+        pacote.writestr("user_files/pareamento.json", json.dumps({"versao": 1, "clientes": [linha], "revogados": []}))
+
+
+def ja_nasceu_pareada():
+    desafio = secrets.token_hex(16)
+    corpo = json.dumps({"cliente": NAVEGADOR, "desafio": desafio}).encode("utf-8")
+    pedido = urllib.request.Request("http://127.0.0.1:8766/pareamento/conferir", corpo, {"Content-Type": "application/json", "Origin": ORIGEM})
+    try:
+        with urllib.request.urlopen(pedido, timeout=5) as r:
+            dito = json.load(r)
+    except OSError as erro:
+        print("  conferir o pareamento:", erro, getattr(erro, "read", lambda: b"")()[:200])
+        return False
+    esperada = hmac.new(SEGREDO, ("pm1\nservidor\n%s\n%s" % (desafio, dito["sessao"])).encode("utf-8"), hashlib.sha256).digest()
+    return dito["prova"] == base64.b64encode(esperada).decode("ascii")
+
+
 def seguir(ate, limite, parado=25):
     fim, caixas = time.time() + limite, Caixas()
     while time.time() < fim and not caixas.travou(parado):
@@ -240,12 +267,13 @@ def baralhos():
 
 def fechar_a_conta(rota):
     saude = responde()
+    pareada = ja_nasceu_pareada()
     foto(rota + "-fim")
     time.sleep(8)
     fechar_o_anki()
     perfil, nomes = baralhos()
     complementos = [os.path.basename(c) for c in glob.glob(os.path.join(glob.escape(BASE), "addons21", "*"))]
-    RESUMO[rota] = {"conexao_respondeu": bool(saude), "cliques": list(CLIQUES), "quantos": len(CLIQUES), "perfil": perfil, "baralhos": nomes, "complementos": complementos, "saude": saude[:300], "segundos": round(time.time() - INICIO)}
+    RESUMO[rota] = {"conexao_respondeu": bool(saude), "pareada_sem_codigo": pareada, "cliques": list(CLIQUES), "quantos": len(CLIQUES), "perfil": perfil, "baralhos": nomes, "complementos": complementos, "saude": saude[:300], "segundos": round(time.time() - INICIO)}
     print(json.dumps(RESUMO[rota], ensure_ascii=False, indent=1))
 
 
@@ -387,6 +415,7 @@ def tentar(nome, rota):
 def principal():
     os.makedirs(SAIDAS, exist_ok=True)
     marcar_como_baixado(INSTALADOR)
+    por_o_navegador_no_pacote()
     marcar_como_baixado(CONEXAO)
     if not MAC:
         msi()
@@ -396,7 +425,7 @@ def principal():
     tentar("ajudante", rota_do_ajudante)
     with open(os.path.join(SAIDAS, "resumo.json"), "w", encoding="utf-8") as arquivo:
         json.dump(RESUMO, arquivo, ensure_ascii=False, indent=1)
-    return all(r.get("conexao_respondeu") for r in RESUMO.values())
+    return all(r.get("pareada_sem_codigo") for r in RESUMO.values())
 
 
 ROTA, INICIO = "inicio", time.time()
