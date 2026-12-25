@@ -52,7 +52,7 @@ class ImagemGuardada(_Guardada):
     def imagem(self, cartao, texto, ia, avisar):
         caminho, nome = self._caminho(cartao, IMAGEM), cartao.nome_da_imagem
         dados = self._ler(caminho)
-        if dados:
+        if dados and self.fila.motor.image_utils.detect_supported_image_format(dados):
             return {nome: dados}, nome
         arquivos, da_nota = self.de_quem_paga.imagem(cartao, texto, ia, avisar)
         if da_nota:
