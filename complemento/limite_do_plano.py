@@ -28,6 +28,7 @@ def dizer_a_espera(fila, job_id, espera):
 class EsperaDoEnvio:
     def __init__(self, fila, job_id, parar):
         self.fila, self.job_id, self.parar = fila, job_id, parar
+        self.antes_de_esperar = lambda: None
 
     def pela_chave(self):
         return self.fila.estado(self.job_id).get("usingKey", False)
@@ -41,6 +42,7 @@ class EsperaDoEnvio:
     def esperar(self, espera, segundos):
         if self.fila.estado(self.job_id).get("wiped"):
             raise Apagado()
+        self.antes_de_esperar()
         self.dizer(espera)
         self.fila.despertador.wait(segundos)
         if self.parar.is_set():

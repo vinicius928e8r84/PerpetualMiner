@@ -7,7 +7,7 @@ from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from complemento import envio, gravacao_de_json, test_envio, test_envio_audio, test_envio_imagem, test_envio_retomada
+from complemento import envio, gravacao_de_json, test_envio, test_envio_audio, test_envio_imagem, test_envio_retomada, test_limite_do_plano, test_teto_do_mes
 from complemento.test_colecao_em_memoria import ColecaoEmMemoria
 from complemento.test_envio import ID, INGLES, OUTRO_ID, EnvioNoTeste, apagar_as_frases, pedido
 from complemento.test_envio_fronteiras import Morte, esperar_ate, ler_estado, palavra_da_nota
@@ -22,19 +22,28 @@ class NaPonte(EnvioNoTeste):
     trabalho = TrabalhoDaPonte
 
 
+A_PONTE_ADIANTA_COM_O_ANKI_FECHADO = {
+    "test_ao_abrir_o_anki_o_envio_continua_sozinho_sem_pagar_de_novo_um_cartao_pronto",
+    "test_tentar_de_novo_depois_da_retomada_refaz_so_o_cartao_que_falhou",
+}
+
+
 def _casos_do(modulo):
     classes = [valor for valor in vars(modulo).values() if isinstance(valor, type) and valor.__module__ == modulo.__name__]
     return [classe for classe in classes if issubclass(classe, unittest.TestCase)]
 
 
 def load_tests(carregador, testes, _padrao):
-    for modulo in (test_envio, test_envio_audio, test_envio_imagem, test_envio_retomada):
+    for modulo in (test_envio, test_envio_audio, test_envio_imagem, test_envio_retomada, test_limite_do_plano, test_teto_do_mes):
         for classe in _casos_do(modulo):
             testes.addTests(carregador.loadTestsFromTestCase(type(classe.__name__ + "NaPonte", (classe,), {"run": _rodar_na_ponte})))
     return testes
 
 
 def _rodar_na_ponte(teste, resultado=None):
+    if teste._testMethodName in A_PONTE_ADIANTA_COM_O_ANKI_FECHADO:
+        resultado.addSkip(teste, "a ordem da Ponte está em ponte/test_dinheiro_do_envio.py")
+        return resultado
     with mock.patch.object(EnvioNoTeste, "trabalho", TrabalhoDaPonte):
         return unittest.TestCase.run(teste, resultado)
 
