@@ -1,4 +1,4 @@
-VERSAO = "0.4.58"
+VERSAO = "0.4.59"
 ATUALIZACAO_AUTOMATICA = True
 NOME_DO_LOGGER = "perpetualminer"
 
