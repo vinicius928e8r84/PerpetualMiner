@@ -135,6 +135,27 @@ for (const [onde, { local = {}, sync = {} }] of ONDE_A_APAGADA_ERA_CONHECIDA) {
   });
 }
 
+test('Apagar tudo pendente de antes de atualizar, feito com o relógio adiantado: a minerada depois não vai junto', async () => {
+  const mundo = criarMundo();
+  const contada = novaFrase(INICIO - MINUTO, 'contada');
+  await mundo.nuvem.gravarFrase(contada);
+  const corte = INICIO + HORA;
+  const pc = mundo.computador({
+    local: {
+      frases: [],
+      pm_listas_pendentes_uid: mundo.nuvem.uid,
+      pm_deleted_ids: [String(contada.id)],
+      pm_tombstone_pendente: [String(contada.id)],
+      pm_apagar_tudo: { uid: mundo.nuvem.uid, ate: corte },
+    },
+    sync: { [`${PREFIXO_DO_TOMBSTONE}${contada.id}`]: corte },
+  });
+  const nova = await pc.minerar('nova');
+  await pc.abrirOPainel();
+  assert.ok(nova.id > corte, `${nova.id} não passa de ${corte}`);
+  assert.deepStrictEqual(mundo.tudoDe(pc), emTodoLugar('nova'));
+});
+
 test('sem Conta, a apagada de antes da atualização também conta', async () => {
   const mundo = criarMundo();
   const pc = mundo.computador({ comConta: false, local: { frases: [PRIMEIRA], pm_deleted_ids: [String(ID_DA_APAGADA)] } });
