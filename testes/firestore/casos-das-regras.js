@@ -35,6 +35,8 @@ function casosDoUsuario() {
     ['frases: o próprio UID lista a coleção', PASSA, 'ana', 'GET', 'usuarios/ana/frases?pageSize=5'],
     ['frases: outro UID lista a coleção', RECUSA, 'beto', 'GET', 'usuarios/ana/frases?pageSize=5'],
     ['frases: sem login lista a coleção', RECUSA, null, 'GET', 'usuarios/ana/frases?pageSize=5'],
+    ['frases: o próprio UID procura uma pelo texto', PASSA, 'ana', 'POST', 'usuarios/ana:runQuery', PROCURA_PELO_TEXTO],
+    ['frases: outro UID procura uma pelo texto', RECUSA, 'beto', 'POST', 'usuarios/ana:runQuery', PROCURA_PELO_TEXTO],
     ['um caminho que as regras não citam: conta logada grava', RECUSA, 'ana', 'PATCH', 'outros/x', documento({ a: 'b' })],
     ['um caminho que as regras não citam: conta logada lê', RECUSA, 'ana', 'GET', 'outros/x'],
   ]);
@@ -74,6 +76,13 @@ function casosDoRankingQueLeemEApagam() {
     ['ranking: apagar um documento que não existe, sem login, é recusado', RECUSA, null, 'DELETE', 'ranking/en_ana'],
   ];
 }
+
+const PROCURA_PELO_TEXTO = { structuredQuery: {
+  select: { fields: [{ fieldPath: 'texto' }] },
+  from: [{ collectionId: 'frases' }],
+  where: { fieldFilter: { field: { fieldPath: 'texto' }, op: 'EQUAL', value: { stringValue: 'The ferry left the harbour.' } } },
+  limit: 1,
+} };
 
 function casosDasRegras() {
   const [topa, ...gravacoes] = casosDoRankingQueGravam();
