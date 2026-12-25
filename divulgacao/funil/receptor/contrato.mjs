@@ -21,13 +21,20 @@ function lerJson(bruto) {
 const temSoOsCampos = pedido => Object.keys(pedido).sort().join() === CAMPOS.join();
 const ehObjeto = valor => Object.prototype.toString.call(valor) === '[object Object]';
 
+const ehBilhete = valor => typeof valor === 'string' && FORMA_DO_BILHETE.test(valor);
+
+const EXIGENCIAS = [
+  ['campos', pedido => ehObjeto(pedido) && temSoOsCampos(pedido)],
+  ['formato', pedido => pedido.formato === FORMATO],
+  ['etapa', pedido => ETAPAS.includes(pedido.etapa)],
+  ['origem', pedido => ORIGENS.includes(pedido.origem)],
+  ['bilhete', pedido => ehBilhete(pedido.bilhete)],
+];
+
 export function lerPedido(bruto) {
   if (bruto.length > TETO_DO_CORPO) recusar('grande_demais');
   const pedido = lerJson(bruto);
-  if (!ehObjeto(pedido) || !temSoOsCampos(pedido)) recusar('campos');
-  if (pedido.formato !== FORMATO) recusar('formato');
-  if (!ETAPAS.includes(pedido.etapa)) recusar('etapa');
-  if (!ORIGENS.includes(pedido.origem)) recusar('origem');
-  if (typeof pedido.bilhete !== 'string' || !FORMA_DO_BILHETE.test(pedido.bilhete)) recusar('bilhete');
+  const quebrada = EXIGENCIAS.find(([, cumpre]) => !cumpre(pedido));
+  if (quebrada) recusar(quebrada[0]);
   return { etapa: pedido.etapa, origem: pedido.origem, bilhete: pedido.bilhete };
 }
