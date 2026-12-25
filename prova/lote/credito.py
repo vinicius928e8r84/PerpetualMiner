@@ -25,10 +25,11 @@ def js(a, codigo):
 def abrir_a_previa(a):
     a.no_anki("aqt._nav = aqt.dialogs.open('Browser', mw)\naqt._nav.search_for('deck:*')")
     time.sleep(3)
-    a.no_anki("aqt._nav.table.select_all()")
+    a.no_anki("aqt._nav.table.select_single_card(mw.col.find_cards('fotos.exemplo')[0])")
     time.sleep(2)
     a.no_anki("aqt._nav.onTogglePreview()")
     time.sleep(4)
+    assert a.no_anki("resultado = aqt._nav._previewer is not None"), "a prévia do Anki não abriu"
     a.no_anki("p = aqt._previa = aqt._nav._previewer\np.move(200, 0)\np.resize(560, 700)\np._state = 'answer'\np.render_card()\np.raise_()\np.activateWindow()")
     time.sleep(4)
 

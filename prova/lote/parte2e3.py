@@ -135,6 +135,7 @@ def rodar(a, n):
 
 
 def fechar_o_envio(painel):
-    painel.locator("#modal-envio").get_by_role("button", name=re.compile("Fechar")).first.click()
+    painel.locator("#modal-resumo-fechar").click()
+    painel.locator("#modal-resumo").wait_for(state="hidden")
     painel.wait_for_timeout(500)
     tela.foto("16-envio-fechado")
