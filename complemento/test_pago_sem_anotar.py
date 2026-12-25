@@ -7,6 +7,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+from complemento.test_custos_por_anotar import sem_onde_anotar
 from complemento.test_envio import FIM, ID, chats, pedido
 from complemento.test_envio_imagem import FOTOS, FRASE, juiz_que_prefere, so_a_imagem
 from complemento.test_imagens_de_mentira import png_de
@@ -74,6 +75,15 @@ class AImagemPagaQuandoOCustoNaoPodeSerAnotado(unittest.TestCase):
 
     def test_a_foto_que_o_juiz_pago_escolheu_entra_no_cartao_e_o_juiz_conta(self):
         self.conferir_que_e_igual_ao_envio_sadio(FOTO_REAL, FOTOS, png_de("foto-b"), (0, 1, 0))
+
+    def test_sem_a_pasta_dos_custos_a_imagem_gerada_tambem_entra_no_cartao(self):
+        with tempfile.TemporaryDirectory() as pasta, EnvioNoTetoDoMes(pasta) as conexao:
+            with sem_onde_anotar(conexao, ID):
+                conexao.criar(pedido(ID, FRASE))
+                conexao.esperar(ID)
+                durante = gasto(conexao)
+            entraram, depois, anotados = imagens_das_notas(conexao), gasto(conexao), tipos_anotados(conexao)
+        self.assertEqual((entraram, depois, anotados), ([png_de("gerada")], durante, ["image", "image_pipeline", "tokens"]))
 
     def test_o_gasto_da_imagem_que_nao_foi_anotado_segura_o_envio_no_teto(self):
         with tempfile.TemporaryDirectory() as pasta, EnvioNoTetoDoMes(pasta, teto=0.1) as conexao:
