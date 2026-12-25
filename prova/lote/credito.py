@@ -73,11 +73,22 @@ def enderecos():
     return achados
 
 
+def deixar_a_previa_na_frente(a):
+    for janela in tela.janelas("chrome"):
+        janela.minimize()
+    a.no_anki("aqt._previa.raise_()\naqt._previa.activateWindow()")
+    time.sleep(2)
+
+
 def clique(a):
+    deixar_a_previa_na_frente(a)
     js(a, VER)
     v = js(a, LER)
     ponto = a.no_anki("from aqt.qt import QPoint\nw = aqt._previa._web\nz = w.zoomFactor()\ng = w.mapToGlobal(QPoint(int(%r * z), int(%r * z)))\nr = w.devicePixelRatioF()\nresultado = [g.x() * r, g.y() * r]" % (v["x"], v["y"]))
+    dono = tela.processo(tela.Desktop(backend="uia").from_point(int(ponto[0]), int(ponto[1])))
+    assert dono.startswith(("anki", "python", "qtwebengine")), "o ponto do clique está em %r, e não no Anki" % dono
     antes = titulos()
+    tela.foto("19-antes")
     tela.clicar_no_ponto(*ponto)
     time.sleep(8)
     tela.foto("19-navegador")
