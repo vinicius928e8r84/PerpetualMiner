@@ -18,14 +18,14 @@ const doOpenverse = (extras = {}) => ({
   ...extras,
 });
 
-const doCommons = ({ licenca = 'CC BY 4.0', autor = '<a href="//x.invalid">Autor &amp; Filha</a>', index = 1, titulo = 'Drawer', miniatura = `${NO_COMMONS}?utm_source=x` } = {}) => ({
+const doCommons = ({ licenca = 'CC BY 4.0', autor = '<a href="//x.invalid">Autor &amp; Filha</a>', index = 1, titulo = 'Drawer', miniatura = `${NO_COMMONS}?utm_source=x`, paginaDaLicenca = 'https://creativecommons.org/licenses/by/4.0' } = {}) => ({
   index,
   title: `File:${titulo}.jpg`,
   imageinfo: [{
     thumburl: miniatura,
     url: 'https://upload.wikimedia.org/wikipedia/commons/a/ab/Drawer.jpg',
     descriptionurl: 'https://commons.wikimedia.org/wiki/File:Drawer.jpg',
-    extmetadata: { LicenseShortName: { value: licenca }, Artist: { value: autor }, LicenseUrl: { value: 'https://creativecommons.org/licenses/by/4.0' } },
+    extmetadata: { LicenseShortName: { value: licenca }, Artist: { value: autor }, LicenseUrl: { value: paginaDaLicenca } },
   }],
 });
 
@@ -129,8 +129,11 @@ for (const consulta of ['', ' ?! ', undefined, 'a'.repeat(101)]) {
 }
 
 const NAO_SERVEM = {
-  'de licenca nao comercial': { license: 'by-nc' },
-  'de licenca que proibe adaptar': { license: 'by-nd' },
+  'de licenca nao comercial': { license: 'by-nc', license_url: 'https://creativecommons.org/licenses/by-nc/2.0/' },
+  'de licenca que proibe adaptar': { license: 'by-nd', license_url: 'https://creativecommons.org/licenses/by-nd/2.0/' },
+  'com a pagina de outra licenca': { license: 'by', license_url: 'https://creativecommons.org/licenses/by-nc/2.0/' },
+  'com a pagina de outra versao': { license_url: 'https://creativecommons.org/licenses/by-sa/4.0/' },
+  'com a pagina da licenca em outro servidor': { license_url: 'https://fotos.invalid/licenses/by-sa/2.0/' },
   'de licenca desconhecida': { license: 'constructor' },
   'sem licenca': { license: null },
   'sem autor': { creator: null },
@@ -178,10 +181,14 @@ for (const [caso, openverse] of Object.entries(OPENVERSE_SEM_FOTO)) {
 
 test('do Commons so saem fotos de licenca comercial, com autor, na ordem da busca', async () => {
   const paginas = [
-    doCommons({ titulo: 'Segunda', index: 2, licenca: 'CC0' }),
-    doCommons({ titulo: 'Primeira', index: 1, licenca: 'CC BY-SA 3.0 de' }),
-    doCommons({ licenca: 'CC BY-NC 2.0' }),
-    doCommons({ licenca: 'CC BY-ND 2.0' }),
+    doCommons({ titulo: 'Segunda', index: 2, licenca: 'CC0', paginaDaLicenca: 'http://creativecommons.org/publicdomain/zero/1.0/deed.en' }),
+    doCommons({ titulo: 'Primeira', index: 1, licenca: 'CC BY-SA 3.0 de', paginaDaLicenca: 'https://creativecommons.org/licenses/by-sa/3.0/de/deed.en' }),
+    doCommons({ licenca: 'CC BY-NC 2.0', paginaDaLicenca: 'https://creativecommons.org/licenses/by-nc/2.0' }),
+    doCommons({ licenca: 'CC BY-ND 2.0', paginaDaLicenca: 'https://creativecommons.org/licenses/by-nd/2.0' }),
+    doCommons({ paginaDaLicenca: 'https://creativecommons.org/licenses/by-nc/4.0' }),
+    doCommons({ licenca: 'CC BY 4.0 NC' }),
+    doCommons({ licenca: 'CC BY 4.0-NC' }),
+    doCommons({ licenca: 'CC BY 4.0 (non-commercial)' }),
     doCommons({ licenca: 'GFDL' }),
     doCommons({ licenca: '' }),
     doCommons({ autor: '<span> </span>' }),
