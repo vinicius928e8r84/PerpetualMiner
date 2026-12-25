@@ -142,7 +142,7 @@ async function escolherNaListaLevaOFocoAoEscolhido() {
   await painel.entrar();
   painel.documento.activeElement = null;
   await escolher(painel, 'en2');
-  assert.strictEqual(painel.documento.activeElement, corpoDe(painel).querySelector('[data-foco="envio:en2"]'));
+  assert.ok(painel.documento.activeElement === corpoDe(painel).querySelector('[data-foco="envio:en2"]'));
 }
 
 process.exitCode = 1;

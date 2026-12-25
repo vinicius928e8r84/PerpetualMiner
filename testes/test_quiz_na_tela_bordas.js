@@ -34,7 +34,7 @@ async function aSecaoOBotaoDeSomEOFocoNoTitulo() {
   assert.strictEqual(som.getAttribute('aria-pressed'), 'false');
   const titulo = () => palco(quiz).querySelector('.quiz__pergunta');
   assert.strictEqual(titulo().tabIndex, -1);
-  assert.strictEqual(documento.activeElement, titulo());
+  assert.ok(documento.activeElement === titulo());
   T.irAtePrimeiraPergunta(quiz);
   const grupo = palco(quiz).querySelector('.quiz__opcoes');
   assert.strictEqual(grupo.getAttribute('role'), 'group');
@@ -169,6 +169,27 @@ async function sairDoResultadoParaORankingERecomecarZera() {
   assert.deepStrictEqual([progresso, sequencia, pontos, trilha], cabecalho(limpo).slice(0, 4));
 }
 
+async function quemSabeMaisComecaPeloVerso() {
+  const quiz = abrir('en');
+  T.irAtePrimeiraPergunta(quiz, 1);
+  assert.strictEqual(palco(quiz).querySelector('.quiz__pergunta').textContent, textoDaVoz('ONB-21.verso'));
+  assert.strictEqual(palco(quiz).querySelector('.quiz__frase').textContent, QUESTOES.verso[0].texto);
+}
+
+async function recomecarNoMeioEscondeOPlacar() {
+  mundo.desfecho = comAudio('AAAA');
+  for (const lang of ['en', 'ru']) {
+    const quiz = abrir(lang);
+    const placar = quiz.no.querySelector('.quiz__placar').parentElement;
+    if (lang === 'ru') botaoDe(quiz, textoDaVoz('ONB-21.jaLeio')).disparar('click');
+    Quiz.PARTE_1.forEach(() => palco(quiz).querySelector('.quiz__opcao').disparar('click'));
+    assert.strictEqual(placar.hidden, false, lang);
+    botaoDe(quiz, textoDaVoz('ONB-21.sair')).disparar('click');
+    quiz.iniciar();
+    assert.strictEqual(placar.hidden, true, lang);
+  }
+}
+
 async function semRevelacaoOResultadoApareceDireto() {
   const { revelacao } = raiz.FestaNaTela;
   raiz.FestaNaTela.revelacao = () => null;
@@ -191,6 +212,8 @@ process.exitCode = 1;
   await ouvirDeNovoPausaOAnteriorEEscondeOAviso();
   await oUsarSoVoltaALigarSeNaoGravou();
   await sairDoResultadoParaORankingERecomecarZera();
+  await quemSabeMaisComecaPeloVerso();
+  await recomecarNoMeioEscondeOPlacar();
   await semRevelacaoOResultadoApareceDireto();
   process.exitCode = 0;
   console.log('quiz na tela bordas tests passed');

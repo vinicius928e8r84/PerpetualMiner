@@ -264,8 +264,8 @@ async function oFocoVoltaAoMesmoCampoSemSairParaForaDoPainel() {
   porId('tipo').focus();
   const antes = porId('tipo');
   await escolher('tipo', 'Básico');
-  assert.notStrictEqual(porId('tipo'), antes);
-  assert.strictEqual(documento.activeElement, porId('tipo'));
+  assert.ok(porId('tipo') !== antes);
+  assert.ok(documento.activeElement === porId('tipo'));
 
   const fora = documento.createElement('input');
   fora.id = 'fora';

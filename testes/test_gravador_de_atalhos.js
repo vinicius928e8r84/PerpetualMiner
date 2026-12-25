@@ -42,6 +42,13 @@ require('../lib/atalhos.js');
 require('../painel/painel-atalhos.js');
 const { textoDaVoz, Atalhos } = raiz;
 
+const elementoFalso = Object.getPrototypeOf(documento.createElement('div'));
+const { querySelector } = elementoFalso;
+elementoFalso.querySelector = function comoNoNavegador(seletor) {
+  if (!seletor) throw new SyntaxError('seletor vazio');
+  return querySelector.call(this, seletor);
+};
+
 const ouvintesDe = tipo => daJanela.filter(o => o.tipo === tipo);
 
 function eventoDe(dados) {
@@ -192,7 +199,7 @@ function oEscSozinhoCancelaEDevolveOFoco() {
   const evento = esc();
   assert.deepStrictEqual([evento.impedido, evento.parado], [true, true]);
   assert.deepStrictEqual(vista(tela.legenda()), parada('Alt+S'));
-  assert.strictEqual(documento.activeElement, tela.legenda().botao);
+  assert.ok(documento.activeElement === tela.legenda().botao);
   assert.deepStrictEqual(mundo.gravacoes, []);
 }
 
@@ -226,7 +233,7 @@ function gravaATeclaNovaPiscaEDevolveOFoco() {
   assert.deepStrictEqual(mundo.gravacoes, [{ pm_atalho_legenda: teclado('K') }]);
   assert.deepStrictEqual(vista(tela.legenda()), parada('Alt+K'));
   assert.strictEqual(tela.legenda().tecla.querySelector('kbd').className, 'veio-kbd cfg-atalho__tecla--nova');
-  assert.strictEqual(documento.activeElement, tela.legenda().botao);
+  assert.ok(documento.activeElement === tela.legenda().botao);
   assert.strictEqual(tela.restaurar().hidden, false);
   assert.deepStrictEqual(soltar(3), [false, false]);
 }
@@ -292,7 +299,7 @@ function restaurarVoltaAoPadraoEDevolveOFocoAPrimeiraLinha() {
   assert.deepStrictEqual([vista(tela.legenda()).tecla, vista(tela.reportar()).tecla], ['Alt+S', 'Alt+R']);
   assert.strictEqual(tela.legenda().antigo.hidden, true);
   assert.strictEqual(tela.restaurar().hidden, true);
-  assert.strictEqual(documento.activeElement, tela.legenda().botao);
+  assert.ok(documento.activeElement === tela.legenda().botao);
 }
 
 function soComMinerarORestaurarDeixaOReportarEmPaz() {
@@ -313,14 +320,14 @@ function mudarDeTelaCancelaAGravacao() {
   tecla('K');
   const kbd = tela.legenda().tecla.querySelector('kbd');
   naJanela({ type: 'hashchange' });
-  assert.strictEqual(tela.legenda().tecla.querySelector('kbd'), kbd, 'sem gravação, mudar de tela não redesenha');
+  assert.ok(tela.legenda().tecla.querySelector('kbd') === kbd, 'sem gravação, mudar de tela não redesenha');
 }
 
 function esconderOLugarCancelaAGravacao() {
   for (const comLugar of [false, true]) {
     const tela = montar({ comLugar });
     const [observador] = observadores;
-    assert.strictEqual(observador.alvo, comLugar ? tela.lugar : tela.corpo);
+    assert.ok(observador.alvo === (comLugar ? tela.lugar : tela.corpo));
     assert.deepStrictEqual(observador.opcoes, { attributes: true, attributeFilter: ['hidden'] });
     clicar(tela.legenda().botao);
     observador.alvo.hidden = false;
