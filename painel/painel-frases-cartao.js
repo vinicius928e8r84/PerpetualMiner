@@ -212,7 +212,7 @@
   function editarTextoFrase(id) {
     const frase = lista.frase(id);
     if (!frase) return;
-    if (!rascunhos.has(id)) rascunhos.set(id, frase.texto);
+    if (!rascunhos.has(id)) rascunhos.set(id, null);
     atualizarCartao(id);
     const campo = cartaoNaLista(id)?.querySelector('textarea[data-edicao]');
     if (!campo) return;
@@ -224,7 +224,7 @@
     const edicao = criar('div', 'frase-edicao');
     const campo = criar('textarea', 'veio-campo frase-edicao__campo');
     campo.dataset.edicao = f.id;
-    campo.value = rascunhos.get(f.id);
+    campo.value = rascunhos.get(f.id) ?? f.texto;
     campo.rows = Math.max(2, Math.ceil(campo.value.length / 55));
     campo.setAttribute('aria-label', textoDaVoz('PAI-33.campo'));
 
@@ -260,7 +260,7 @@
   }
 
   function textoParaSalvar(frase, rascunho) {
-    if (!frase) return null;
+    if (!frase || rascunho === null) return null;
     const novoTexto = rascunho.trim();
     return novoTexto && novoTexto !== frase.texto ? novoTexto : null;
   }

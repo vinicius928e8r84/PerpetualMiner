@@ -10,7 +10,7 @@ The panel's default area (`painel/painel.html#frases`, "Frases mineradas") lists
 - `frases-filters` Fonte, idioma, ordem and `Ocultar enviadas` filter the list; `Limpar filtros` restores it.
 - `frases-paging` 10 per page, "1–10 de 24", numbers in pt-BR.
 - `frases-select` `Selecionar página`, the selection bar (count, Desmarcar todas, Editar contexto, Apagar, Enviar ao Anki).
-- `frases-edit` Editar texto swaps the text for a field in place: Enter saves, Esc/Cancelar discards, no toast. Several cards can be in edit at once: each keeps its own draft, and saving, cancelling or deleting one leaves the others as they are. Saving reviews what depended on the old text: a Palavra group that left the text leaves the phrase (and does not go in the Envio), one that stayed is highlighted at its new place, and the language becomes the new text's.
+- `frases-edit` Editar texto swaps the text for a field in place: Enter saves, Esc/Cancelar discards, no toast. Several cards can be in edit at once: each keeps its own draft, and saving, cancelling or deleting one leaves the others as they are. A field nobody typed in follows the stored text (another tab or computer may change it), and saving it writes nothing. Saving reviews what depended on the old text: a Palavra group that left the text leaves the phrase (and does not go in the Envio), one that stayed is highlighted at its new place, and the language becomes the new text's.
 - `frases-delete` Apagar asks "Apagar esta frase?" (PAI-12), Cancelar keeps, confirming removes without a toast.
 - `frases-empty` first-run empty state teaches the caption shortcut (Alt+S) with Minerar frases.
 
