@@ -14,7 +14,7 @@ from complemento.test_envio_fila import na_pasta
 from complemento.test_envio_imagem import FRASE, so_a_imagem
 from complemento.test_envio_retomada import esperar_ate
 from complemento.test_fala_de_mentira import audio_da_openai
-from complemento.test_imagens_de_mentira import png_de
+from complemento.test_imagens_de_mentira import JPEG_DE_MENTIRA, png_de
 
 
 class AnkiSincronizando(ColecaoEmMemoria):
@@ -153,6 +153,14 @@ class OQueFoiPagoNaoSobraNemAtrapalha(unittest.TestCase):
         with mock.patch.object(midia_paga, "open", QuedaNoMeioDaGravacao, create=True), self.assertRaises(SystemExit):
             guardada.imagem(cartao, {}, None, None)
         self.assertEqual(guardada.imagem(cartao, {}, None, None), ({"guid.png": png_de("gerada")}, "guid.png"))
+
+    def test_a_imagem_guardada_que_se_estragou_e_paga_de_novo_e_nao_vai_para_o_cartao(self):
+        situacao, pagas, midia = com_a_nota_a_espera_e_o_arquivo_trocado(midia_paga.IMAGEM, bytes(len(png_de("gerada"))))
+        self.assertEqual((situacao, pagas, list(so_a_imagem(midia).values())), ("completed", (1, 0), [png_de("gerada")]))
+
+    def test_a_imagem_guardada_em_jpeg_vale_e_nao_e_paga_de_novo(self):
+        situacao, pagas, midia = com_a_nota_a_espera_e_o_arquivo_trocado(midia_paga.IMAGEM, JPEG_DE_MENTIRA)
+        self.assertEqual((situacao, pagas, list(so_a_imagem(midia).values())), ("completed", (0, 0), [JPEG_DE_MENTIRA]))
 
     def test_o_arquivo_de_falas_ilegivel_paga_a_voz_de_novo_e_o_cartao_sai_com_ela(self):
         situacao, pagas, midia = com_a_nota_a_espera_e_o_arquivo_trocado(midia_paga.FALAS, b'{"gave up": "SUQz')
