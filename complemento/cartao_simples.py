@@ -6,6 +6,7 @@ from .motor import estilos, generate_audio, nota_do_cartao, send_to_anki
 from .motor.parser import CardJob, MiningEntry
 
 CARTAO_SIMPLES_LIGADO = False
+_COMECO_DE_TAG = re.compile(r"<[a-z/!?]", re.IGNORECASE)
 
 
 @dataclass(frozen=True)
@@ -24,28 +25,41 @@ def _como_campo(texto):
     return html.escape(texto, quote=False)
 
 
+def _o_navegador_leria_como_html(texto):
+    return html.unescape(texto) != texto or _COMECO_DE_TAG.search(texto) is not None
+
+
+def _como_a_ia_grava(texto):
+    return texto
+
+
 def _o_termo_inteiro(termo):
     letras = re.sub("[её]", "[её]", re.escape(termo), flags=re.IGNORECASE)
     return re.compile(r"(?<!\w)%s(?!\w)" % letras, re.IGNORECASE)
 
 
-def _com_o_termo_marcado(frase, termo):
+def _com_o_termo_marcado(frase, termo, escrever):
     if not termo:
-        return _como_campo(frase)
+        return escrever(frase)
     marcada, fim = "", 0
     for achou in _o_termo_inteiro(termo).finditer(frase):
-        marcada += "%s<b>%s</b>" % (_como_campo(frase[fim:achou.start()]), _como_campo(achou.group(0)))
+        marcada += "%s<b>%s</b>" % (escrever(frase[fim:achou.start()]), escrever(achou.group(0)))
         fim = achou.end()
-    return marcada + _como_campo(frase[fim:])
+    return marcada + escrever(frase[fim:])
+
+
+def _frase_da_nota(minerada):
+    escrever = _como_campo if _o_navegador_leria_como_html(minerada.frase) else _como_a_ia_grava
+    return _com_o_termo_marcado(minerada.frase, minerada.termo, escrever)
 
 
 def _nota(minerada, da_frase, da_palavra):
-    frase, contexto = _com_o_termo_marcado(minerada.frase, minerada.termo), _numa_linha(minerada.contexto)
+    frase, contexto = _frase_da_nota(minerada), _numa_linha(minerada.contexto)
     nomes = estilos.idioma(minerada.lang)["campos"]
     valores = {
         "frase": frase,
         "palavra": _como_campo(minerada.termo),
-        "lacuna": nota_do_cartao._frase_com_lacuna(frase, ""),
+        "lacuna": nota_do_cartao._frase_com_lacuna(_com_o_termo_marcado(minerada.frase, minerada.termo, _como_campo), ""),
         "fonte": _como_campo(contexto),
         "audio_da_frase": "[sound:%s]" % da_frase,
         "audio_da_palavra": "[sound:%s]" % da_palavra,
