@@ -45,8 +45,8 @@ const listaDeMotivos = motivos => `<ol class="motivos">${motivos
 
 function comparacao({ pagina, fonte }, antes, limites) {
   return `<section id="${pagina.id}"><h2>${pagina.nome}</h2><div class="lados">
-<div class="lado"><h3>Hoje</h3>${ladoDeAntes(pagina, antes[pagina.id])}</div>
-<div class="lado novo"><h3>Proposta</h3>${ladoDeDepois(pagina, fonte, limites[pagina.loja])}</div></div></section>`;
+<div class="lado"><h3>Antes</h3>${ladoDeAntes(pagina, antes[pagina.id])}</div>
+<div class="lado novo"><h3>Novo</h3>${ladoDeDepois(pagina, fonte, limites[pagina.loja])}</div></div></section>`;
 }
 
 function montarPagina({ paginas, antes, motivos, limites, tituloDoAnkiWeb }) {
@@ -55,9 +55,9 @@ function montarPagina({ paginas, antes, motivos, limites, tituloDoAnkiWeb }) {
   return `<!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="generator" content="montar.js @generated">
-<title>Textos das lojas: hoje e proposta</title><style>
-${ESTILO}</style></head><body><header><h1>Textos das lojas: hoje e proposta</h1>
-<p>Nada aqui foi publicado. “Hoje” é o texto que está no ar. “Proposta” é o novo, pronto para copiar.</p><nav>${atalhos}</nav></header><main>
+<title>Textos das lojas: antes e depois</title><style>
+${ESTILO}</style></head><body><header><h1>Textos das lojas: antes e depois</h1>
+<p>“Antes” é o texto antigo. “Novo” é o que entra no lugar, pronto para copiar. O do AnkiWeb foi aprovado e entra no próximo envio. O da Chrome Web Store ainda espera aprovação.</p><nav>${atalhos}</nav></header><main>
 <section><h2>Chrome Web Store: o que mudou e por quê</h2>${listaDeMotivos(motivos.loja)}</section>
 ${daLoja('loja')}
 <section><h2>AnkiWeb: o que mudou e por quê</h2>${listaDeMotivos(motivos.ankiweb)}

@@ -1,6 +1,6 @@
 # Textos das lojas
 
-Proposta de texto novo para a página do PerpetualMiner na Chrome Web Store e no AnkiWeb, em português e em inglês. **Nada daqui é publicado sozinho**: o robô continua lendo `docs/ankiweb/` e o `manifest.json`.
+Textos novos para a página do PerpetualMiner na Chrome Web Store e no AnkiWeb, em português e em inglês. Os do AnkiWeb foram aprovados e já estão em `docs/ankiweb/`, de onde o robô publica. Os da Chrome Web Store ainda são proposta. **Nada desta pasta é publicado sozinho.**
 
 Comece por [antes-e-depois.html](antes-e-depois.html): abra no navegador para ver o texto de hoje ao lado do novo, com o motivo de cada mudança.
 
@@ -11,7 +11,7 @@ Comece por [antes-e-depois.html](antes-e-depois.html): abra no navegador para ve
 | `chrome-web-store/<língua>/descricao.txt` | No painel da loja, aba **Listagem da loja**, campo **Descrição** |
 | `chrome-web-store/<língua>/titulo.txt` e `resumo.txt` | Nos campos `name` e `description` do `manifest.json`: a loja lê os dois do pacote |
 | `chrome-web-store/<língua>/legendas.txt` | A loja não tem campo de legenda. Servem para escrever em cima das capturas ou para posts |
-| `ankiweb/pagina.html` e `ankiweb/campos.json` | No lugar dos arquivos de mesmo nome em `docs/ankiweb/`: o próximo envio leva os dois ao AnkiWeb |
+| `ankiweb/pagina.html` e `ankiweb/campos.json` | Já copiados para `docs/ankiweb/`: o envio leva os dois ao AnkiWeb |
 | `ankiweb/<língua>/` | As duas línguas em separado: título, resumo, descrição e legendas das fotos |
 
 Para a loja mostrar a página em inglês, a extensão precisa das pastas `_locales/pt_BR` e `_locales/en`, que ela ainda não tem ([regra da loja](https://developer.chrome.com/docs/webstore/cws-dashboard-listing)).
@@ -29,4 +29,5 @@ O título da loja tem até [75 letras](https://developer.chrome.com/docs/extensi
 
 1. Mude a frase em `fontes/` e diga qual prova de `fontes/provas.json` ela usa.
 2. Rode `node divulgacao/lojas/montar.js`.
-3. Rode `node testes/test_textos_das_lojas.js`. Ele falha se um texto passar do limite, se uma frase não tiver prova, se um número não estiver na prova, se aparecer uma palavra de `fontes/proibidos.json` ou se o app mudar e o trecho que provava a frase sumir.
+3. Se mudou o AnkiWeb, copie `ankiweb/pagina.html` e `ankiweb/campos.json` para `docs/ankiweb/`.
+4. Rode `node testes/test_textos_das_lojas.js`. Ele falha se um texto passar do limite, se uma frase não tiver prova, se um número não estiver na prova, se aparecer uma palavra de `fontes/proibidos.json` ou se o app mudar e o trecho que provava a frase sumir.
