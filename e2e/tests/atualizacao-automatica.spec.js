@@ -32,6 +32,7 @@ const dispararAlarme = worker => worker.evaluate(
   nome => chrome.alarms.create(nome, { when: Date.now() + 100 }), ALARME);
 
 const contarRecargas = worker => worker.evaluate(() => globalThis.recargas);
+const esperarUmaRecarga = worker => expect.poll(() => contarRecargas(worker), { timeout: 15_000 }).toBe(1);
 const trocarRecargaPorContador = worker => worker.evaluate(() => {
   globalThis.recargas = 0;
   chrome.runtime.reload = () => { globalThis.recargas += 1; };
@@ -45,7 +46,7 @@ test('recarrega a extensão quando um arquivo da pasta muda', async ({ extensao,
   fs.appendFileSync(path.join(pastaDaExtensao, 'popup/popup.css'), '\n/* mudou */\n');
   await dispararAlarme(worker);
 
-  await expect.poll(() => contarRecargas(worker), { timeout: 15_000 }).toBe(1);
+  await esperarUmaRecarga(worker);
 });
 
 test('recarrega quando um script importado pelo service worker muda', async ({ extensao, pastaDaExtensao }) => {
@@ -56,7 +57,7 @@ test('recarrega quando um script importado pelo service worker muda', async ({ e
   fs.appendFileSync(path.join(pastaDaExtensao, 'lib', 'idioma.js'), '\n// mudou\n');
   await dispararAlarme(worker);
 
-  await expect.poll(() => contarRecargas(worker), { timeout: 15_000 }).toBe(1);
+  await esperarUmaRecarga(worker);
 });
 
 test('recarrega quando um ícone da extensão muda', async ({ extensao, pastaDaExtensao }) => {
@@ -67,7 +68,7 @@ test('recarrega quando um ícone da extensão muda', async ({ extensao, pastaDaE
   fs.appendFileSync(path.join(pastaDaExtensao, 'veio', 'icones', 'icone-16.png'), Buffer.from([0]));
   await dispararAlarme(worker);
 
-  await expect.poll(() => contarRecargas(worker), { timeout: 15_000 }).toBe(1);
+  await esperarUmaRecarga(worker);
 });
 
 test('recarrega quando um texto de _locales muda', async ({ extensao, pastaDaExtensao }) => {
@@ -78,7 +79,7 @@ test('recarrega quando um texto de _locales muda', async ({ extensao, pastaDaExt
   fs.appendFileSync(path.join(pastaDaExtensao, '_locales', 'pt_BR', 'messages.json'), '\n');
   await dispararAlarme(worker);
 
-  await expect.poll(() => contarRecargas(worker), { timeout: 15_000 }).toBe(1);
+  await esperarUmaRecarga(worker);
 });
 
 test('não recarrega enquanto nada muda', async ({ extensao }) => {
