@@ -374,6 +374,78 @@ const testes = {
     await m.abrirAba().registrar(feitosAte(5));
     assert.strictEqual(ComecoCaminho.entregaDoCartaoPronto(feitosAte(4), await m.abrirAba().ler()), null);
   },
+  async 'quem já usa continua fora do começo novo, seja qual for a primeira gravação'() {
+    const jaUsam = [{ pm_boas_vindas: { concluida: true } }, { frases: [{ id: 2, status: 'exported' }] }];
+    const primeiras = {
+      ver: aba => aba.ver(PASSO.CARTAO_PRONTO),
+      darNota: aba => aba.darNota(3),
+      agoraNao: aba => aba.agoraNao(PASSO.ANKI),
+      ocultarLembrete: aba => aba.ocultarLembrete(),
+    };
+    for (const guardado of jaUsam) {
+      for (const [nome, gravar] of Object.entries(primeiras)) {
+        const m = mundo(guardado);
+        await gravar(m.abrirAba());
+        await m.abrirAba().registrar(NADA);
+        const decisao = ComecoCaminho.decidir(NADA, await m.abrirAba().ler());
+        assert.strictEqual(decisao.mostrar, false, `${nome} em ${JSON.stringify(guardado)}`);
+        assert.strictEqual(decisao.lembrete, LEMBRETE.NENHUM, nome);
+      }
+    }
+  },
+
+  async 'quem acabou de instalar e não começou não recebe lembrete'() {
+    const instalada = { pm_boas_vindas: { agoraNao: [], concluida: false } };
+    const m = mundo(instalada);
+    const antes = ComecoCaminho.decidir(NADA, await m.abrirAba().ler());
+    assert.strictEqual(antes.abrirEm, 'cartao-pronto');
+    assert.strictEqual(antes.lembrete, LEMBRETE.NENHUM);
+    await m.abrirAba().ver(PASSO.CARTAO_PRONTO);
+    assert.strictEqual(ComecoCaminho.decidir(NADA, await m.abrirAba().ler()).lembrete, LEMBRETE.ANKI);
+  },
+
+  async 'sem resposta da Conexão nem do plano, quem já começou não ouve que falta nem que caiu'() {
+    const m = mundo();
+    const aba = m.abrirAba();
+    await aba.agoraNao(PASSO.ANKI);
+    const semResposta = { ...feitosAte(2), conexaoRespondeu: null, conexaoPareada: null, planoAtivo: null };
+    assert.strictEqual(ComecoCaminho.decidir(semResposta, await aba.ler()).lembrete, LEMBRETE.NENHUM);
+    await aba.registrar(feitosAte(6));
+    assert.deepStrictEqual(ComecoCaminho.decidir(semResposta, await aba.ler()).caidos, []);
+  },
+
+  async 'com o Anki fechado, só o Anki aparece caído, não o pareamento'() {
+    const m = mundo();
+    await m.abrirAba().registrar(feitosAte(5));
+    const fechado = { ...feitosAte(5), conexaoRespondeu: false, conexaoPareada: false };
+    assert.deepStrictEqual(ComecoCaminho.decidir(fechado, await m.abrirAba().ler()).caidos, ['anki']);
+  },
+
+  async 'IA ligada não abre o Cartão da pessoa quando a Conexão ficou para depois'() {
+    const m = mundo();
+    await m.abrirAba().agoraNao(PASSO.CONEXAO);
+    const decisao = ComecoCaminho.decidir({ ...feitosAte(3), planoAtivo: true }, await m.abrirAba().ler());
+    assert.deepStrictEqual(situacoes(decisao).slice(3), [AGORA_NAO, AGORA_NAO, FEITO, AGORA_NAO]);
+    assert.strictEqual(decisao.abrirEm, null);
+  },
+
+  async 'ter visto uma tela já conta como ter começado'() {
+    const m = mundo();
+    await m.abrirAba().ver(PASSO.NIVEL);
+    m.disco.frases = [{ id: 1, status: 'exported' }];
+    assert.strictEqual(ComecoCaminho.decidir(NADA, await m.abrirAba().ler()).mostrar, true);
+  },
+
+  'o Agora não que a pessoa deu ao Anki nos 9 passos não vale aqui'() {
+    const guardado = { pm_boas_vindas: { agoraNao: ['anki'], concluida: false } };
+    const decisao = ComecoCaminho.decidir(feitosAte(2), guardado);
+    assert.strictEqual(decisao.passos.anki, FALTA);
+    assert.strictEqual(decisao.abrirEm, 'anki');
+  },
+
+  'quem já usa não recebe o Cartão pronto'() {
+    assert.strictEqual(ComecoCaminho.entregaDoCartaoPronto(feitosAte(4), { pm_boas_vindas: { concluida: true } }), null);
+  },
 };
 
 (async () => {
