@@ -31,7 +31,7 @@ with its label only for the screen reader.
 
 The card's five icon actions (PAI-30) appear on hover and on focus. **Reportar** (the bug, before Apagar) opens the relato box with that Frase (`frase-da-lista`, see the `relato-do-painel` feature). **Editar texto** swaps the text for a field in
 place (PAI-33: Enter saves, Esc cancels, Cancelar · Salvar texto, no toast — the change is on screen, PAI-16);
-`edicaoDeTexto` holds the phrase and the draft, so a redraw does not lose it. **Editar contexto** opens the same modal
+`rascunhos` holds one draft per phrase, by id, so a redraw or another open edit does not lose it, and Salvar and Cancelar act on their own card. **Editar contexto** opens the same modal
 for 1 phrase (fields filled, no toast) and for N (fields blank stay as they are, toast PAI-22). **Apagar** opens one
 modal for 1 phrase (PAI-12, no toast) and for the selection (PAI-13, toast PAI-14); the body only mentions the other
 computers when an account is connected. Both modals are the Veio modal, driven by `abrirModal`. The list states: 5 skeleton cards until the first load finishes

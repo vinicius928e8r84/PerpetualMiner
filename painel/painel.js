@@ -31,7 +31,7 @@ const ACOES_DA_LISTA = [
   { seletor: '[data-action="report"]', fazer: alvo => RelatoDoPainel.abrir({ frase: lista.frases().find(f => String(f.id) === alvo.dataset.id) }) },
   { seletor: '[data-action="delete"]', fazer: alvo => FrasesAcoes.pedirParaApagar([Number(alvo.dataset.id)]) },
   { seletor: '[data-action="edit"]', fazer: alvo => FrasesAcoes.abrirEditarContexto([Number(alvo.dataset.id)]) },
-  { seletor: '[data-action="salvar-texto"], [data-action="cancelar-texto"]', fazer: alvo => FrasesCartao.terminarEdicaoDeTexto(alvo.dataset.action === 'salvar-texto') },
+  { seletor: '[data-action="salvar-texto"], [data-action="cancelar-texto"]', fazer: alvo => FrasesCartao.terminarEdicaoDeTexto(Number(alvo.dataset.id), alvo.dataset.action === 'salvar-texto') },
   { seletor: '[data-action="edit-text"]', fazer: alvo => FrasesCartao.editarTextoFrase(Number(alvo.dataset.id)) },
   { seletor: '[data-action="clear-kw"]', fazer: alvo => FrasesCartao.clearKeywords(Number(alvo.dataset.id)) },
   { seletor: '[data-action="add-sep"]', fazer: alvo => FrasesCartao.addSeparator(Number(alvo.dataset.id)) },
