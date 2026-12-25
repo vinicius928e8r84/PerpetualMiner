@@ -63,10 +63,14 @@ def _regra_do(nome):
     return _mudou if nome.startswith("custos/") else None
 
 
+def _sumiu_ou_voltou(regra, antes, depois):
+    return depois is None or regra(antes, depois)
+
+
 def jsons_que_voltaram_atras(antes, depois):
     ruins = []
     for nome, conteudo in sorted(antes.items()):
         regra = _regra_do(nome)
-        if regra and (nome not in depois or regra(conteudo, depois[nome])):
+        if regra and _sumiu_ou_voltou(regra, conteudo, depois.get(nome)):
             ruins.append(nome)
     return ruins
