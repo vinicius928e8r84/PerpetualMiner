@@ -1,0 +1,45 @@
+{
+  "colecoes": {
+    "inglês com baralho filtrado": {
+      "baralhos": [
+        {
+          "nome": "Default"
+        },
+        {
+          "nome": "Estudo extra",
+          "filtrado": true
+        },
+        {
+          "nome": "Inglês"
+        }
+      ]
+    }
+  },
+  "exemplos": [
+    {
+      "nome": "Baralhos que o Anki tem, com o filtrado à parte",
+      "daExtensao": true,
+      "contexto": {
+        "perfil": "Usuário 1",
+        "colecao": "inglês com baralho filtrado"
+      },
+      "pedido": {
+        "origem": "chrome-extension://ohpoogiccjmdgilgegholdidgfhjkadf",
+        "metodo": "POST",
+        "caminho": "/anki/decks",
+        "corpo": {}
+      },
+      "resposta": {
+        "status": 200,
+        "json": {
+          "decks": [
+            "Inglês"
+          ],
+          "filtered": [
+            "Estudo extra"
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -81,8 +81,8 @@ class ComOBaralhoFiltrado(unittest.TestCase):
 
 
 class OBaralhoFiltrado(ComOBaralhoFiltrado):
-    def test_a_lista_de_baralhos_nao_oferece_o_filtrado(self):
-        self.assertEqual(self.pedir("/anki/decks", {}), {"decks": ["Inglês"]})
+    def test_a_lista_de_baralhos_nao_oferece_o_filtrado_e_diz_que_ele_esta_no_anki(self):
+        self.assertEqual(self.pedir("/anki/decks", {}), {"decks": ["Inglês"], "filtered": [FILTRADO]})
 
     def test_quem_ja_tinha_um_filtrado_escolhido_nao_paga_nem_grava_no_default(self):
         fins = [self.enviar(ID, FRASE), self.enviar(OUTRO_ID, FRASE)]
