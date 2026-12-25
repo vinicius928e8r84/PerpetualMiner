@@ -379,12 +379,16 @@ class PeloAnkiDeMentira(unittest.TestCase):
         self.assertEqual(len(sobras), 1)
         self.assertTrue(os.path.isdir(os.path.join(self._pasta.name, sobras[0], "user_files", "estado")))
 
-    def test_se_a_gravacao_insiste_os_dados_ficam_na_reserva_do_anki(self):
-        tentativas = self._instalar_como_o_anki_com_gravacoes_no_meio(9)
+    def test_se_a_gravacao_insiste_os_dados_voltam_e_tentar_de_novo_instala(self):
+        tentativas = self._instalar_como_o_anki_com_gravacoes_no_meio(3)
+        pareamento = os.path.join(self.complemento, "user_files", "pareamento.json")
         with self.assertRaises(FileExistsError):
             self.anki.instalar(12345678)
         self.assertEqual(len(tentativas), 3)
-        self.assertTrue(os.path.isfile(os.path.join(self._pasta.name, "files_backup", "pareamento.json")))
+        self.assertTrue(os.path.isfile(pareamento))
+        self.assertFalse(os.path.exists(os.path.join(self._pasta.name, "files_backup")))
+        self.assertTrue(self.anki.instalar(12345678))
+        self.assertTrue(os.path.isfile(pareamento))
 
     def test_uma_reserva_antiga_nao_troca_os_dados_de_hoje_pelos_dela(self):
         reserva = os.path.join(self._pasta.name, "files_backup")
