@@ -69,6 +69,8 @@ _IMAGE_PROMPT_PREFIXES = (
     "**google image search:",
     "image:",
     "**image:",
+    "term class:",
+    "**term class:",
 )
 _MEDIA_MARKERS = (".mp3", ".png", "[sound:")
 _LITERAL_RE = re.compile(r"(\*{0,2}Literal:\*{0,2}\s*)(.+)$", re.IGNORECASE)

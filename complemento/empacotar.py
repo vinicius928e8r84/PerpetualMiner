@@ -51,6 +51,7 @@ FORA_DO_PACOTE = ("test_", "empacotar.py", "__pycache__", "user_files", "contrat
 RAIZ = os.path.normpath(os.path.join(PASTA, ".."))
 ENGINE = os.path.normpath(os.path.join(PASTA, "..", "engine"))
 ARQUIVOS_DO_MOTOR = (
+    "classe_do_termo.py",
     "config.json",
     "config_loader.py",
     "corrigir_frase.py",

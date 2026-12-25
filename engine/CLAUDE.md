@@ -4,7 +4,7 @@ Python pipeline: keyword:phrase → multimedia Anki flashcards via OpenAI (chat.
 
 The text half (`parser.py`, `prompt_loader.py`, `generate_cards.py`, `generate_audio.py`'s `voices()` (what a card says and with which accent; the add-on asks Google for it in `complemento/voz.py`), `provedores.py`, `openai_http.py`, `cost_tracker.py`, `config_loader.py`, `send_to_anki.py`'s card formatting, `config.json`, `prompts/`) also runs **inside the Anki add-on** (`complemento/motor`, Python 3.9, standard library only): no OpenAI SDK, no PyYAML, no dotenv there; sibling imports are relative when `__package__` is set; progress goes to the `perpetualminer.motor` logger, never to stdout; nothing touches `warnings`. `complemento/empacotar.py` lists those files (`ARQUIVOS_DO_MOTOR`): a change in them changes the add-on (its version is given at the merge by `complemento/versao_no_merge.py`).
 
-The image half (`google_images.py`, `image_guard.py`, `image_judge.py`, `generate_images.py`, `image_pipeline.py` with `image_real_first.py` and `image_queries.py`, `image_utils.py`, `extract_prompts.py`) runs there too, by the same rules, and `image_pipeline.build()` picks each card's picture: urllib only, no `openai`, `requests` or Pillow. Only converting a photo to PNG needs an imaging library, so it goes through `image_utils.usar_adaptador` (Anki's Qt in the add-on, Pillow by default). `config["openverse_base"]` redirects the photo search (the add-on's tests); the OpenAI base comes inside the bound key and the judge, and `config["image_records_by_card"]` keeps the Palavra and the search text out of the cost records, which outlive the Frases.
+The image half (`google_images.py`, `image_guard.py`, `classe_do_termo.py`, `image_judge.py`, `generate_images.py`, `image_pipeline.py` with `image_real_first.py` and `image_queries.py`, `image_utils.py`, `extract_prompts.py`) runs there too, by the same rules, and `image_pipeline.build()` picks each card's picture: urllib only, no `openai`, `requests` or Pillow. Only converting a photo to PNG needs an imaging library, so it goes through `image_utils.usar_adaptador` (Anki's Qt in the add-on, Pillow by default). `config["openverse_base"]` redirects the photo search (the add-on's tests); the OpenAI base comes inside the bound key and the judge, and `config["image_records_by_card"]` keeps the Palavra and the search text out of the cost records, which outlive the Frases.
 
 ## Setup & Test
 
@@ -43,6 +43,7 @@ mining line
 | `nota_do_cartao.py` | The note a card text becomes, field by field, in the style of its language and level (`campos_da_nota`): the Phrase without the audio tag, the colours linking the Phrase and the Literal line (or, at the Russian levels with `morfologia`, the four colours of prefix, root, suffix and ending from the `Morphology:` section; a word whose pieces do not spell it is left uncoloured), the audios and the image in their own fields |
 | `corrigir_frase.py` | `corrigir()`: the correction of a sentence the person wrote in the Criação front (#169), one request per sentence, asked through the `pedir` the add-on gives (its IA dos cartões pays it with the key or the plan and writes `cost_tracker.record_correction`, apart from the cards', never the word or the sentences). Prompt: `prompts/correcao_da_criacao.txt` |
 | `prompt_loader.py` | System prompts from `prompts/` (keys: `en_card`, `ru_card`) |
+| `classe_do_termo.py` | Reads the card's `Term class:` line (`concrete`, `abstract`, `expression with literal image`, `expression without image`); the first three skip `image_guard`, in English and Russian. No line, an unknown class or `expression without image` changes nothing |
 | `image_guard.py` | Classify keyword (concrete/abstract) before image API; skip abstract, ambiguous → GPT-4o-mini (~$0.0001) |
 | `google_images.py` | `search_candidates()` / `download_candidate()` from Openverse API (free), urllib |
 | `image_judge.py` | `rank_candidates()` — GPT-vision score real photos; keep if `real_min_score` hit, else generate |
@@ -64,7 +65,7 @@ kw1 | kw2 | kw3 : phrase [Context: Source - Title - Detail]
 
 ## Card Format & Filenames
 
-Cards: `Front: / Back: / Image:` fields (RU may add `Google Image Search Queries:` block).
+Cards: `Front: / Back: / Image: / Term class:` fields and a `Google Image Search Queries:` block. `Term class:` never reaches the note nor the image judge; cards written before it have no such line.
 `send_to_anki.py` parses with regex; all stages must use `safe_filename(keyword)` stem or files won't be found.
 
 ## Image Generation
@@ -74,7 +75,7 @@ Cards: `Front: / Back: / Image:` fields (RU may add `Google Image Search Queries
 **User choice at start:** Google Images (real photos, default) or an AI image (`openai.image_model`).
 
 **Flow:**
-1. `image_guard.should_generate_image()` → skip abstract, GPT-4o-mini ambiguous
+1. AI image mode only: `classe_do_termo.segue_para_a_imagem()` lets the card through; otherwise `image_guard.should_generate_image()` → skip abstract, GPT-4o-mini ambiguous
 2. **Google mode:** `google_images.search_candidates()` → Openverse (multiple queries), `image_judge.rank_candidates()` → GPT-vision score. Keep real if `real_min_score` threshold hit; else fallback to `openai.image_model`
 3. **DALL-E mode:** always `openai.image_model` (returns base64, decoded directly)
 
