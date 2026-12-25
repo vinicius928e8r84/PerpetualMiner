@@ -50,6 +50,13 @@ class RespostaCortadaDaOpenAI(ErroDaOpenAI):
     """A OpenAI começou a responder e a resposta chegou pela metade: a chamada pode ter sido cobrada."""
 
 
+def _ler_ate_o_fim(resposta):
+    try:
+        return resposta.read()
+    except RESPOSTA_CORTADA + (OSError,):
+        raise RespostaCortadaDaOpenAI(FORA_DO_AR) from None
+
+
 @functools.lru_cache(maxsize=None)
 def contexto_tls():
     try:
@@ -119,7 +126,7 @@ class _Pedido:
         pedido = self._http()
         try:
             with self._abrir(pedido) as resposta:
-                return json.loads(resposta.read().decode("utf-8"))
+                return json.loads(_ler_ate_o_fim(resposta).decode("utf-8"))
         except urllib.error.HTTPError as erro:
             detalhe = _detalhe_do_erro(erro)
             erro.close()
