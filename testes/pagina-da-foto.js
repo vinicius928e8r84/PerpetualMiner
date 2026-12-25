@@ -236,6 +236,10 @@ function montarChrome(dados, registro) {
 class LeitorDeArquivo {
   readAsDataURL(arquivo) {
     setImmediate(() => {
+      if (arquivo.naoAbre) {
+        this.onerror?.();
+        return;
+      }
       this.result = `data:${arquivo.type || 'application/octet-stream'};base64,${arquivo.dados}`;
       this.onload();
     });
