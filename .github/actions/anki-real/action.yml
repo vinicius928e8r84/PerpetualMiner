@@ -1,0 +1,55 @@
+name: Anki instalado
+description: Instala o Anki oficial (MSI no Windows, DMG no macOS), confere o sha256 e define PM_ANKI_CMD
+inputs:
+  versao:
+    description: Versão do release de ankitects/anki, como 26.09.4
+    required: true
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        VERSAO: ${{ inputs.versao }}
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        set -euo pipefail
+        case "$RUNNER_OS" in
+          Windows) arquivo="anki-$VERSAO-win-x64.msi" ;;
+          macOS) arquivo="anki-$VERSAO-mac-apple.dmg" ;;
+          *) echo "sem instalador para $RUNNER_OS"; exit 1 ;;
+        esac
+        mkdir -p "$RUNNER_TEMP/anki"
+        gh release download "$VERSAO" -R ankitects/anki -p "$arquivo" -D "$RUNNER_TEMP/anki"
+        esperado=$(gh api "repos/ankitects/anki/releases/tags/$VERSAO" --jq ".assets[] | select(.name == \"$arquivo\") | .digest" | tr -d '\r')
+        if command -v sha256sum >/dev/null; then soma=sha256sum; else soma="shasum -a 256"; fi
+        obtido="sha256:$($soma "$RUNNER_TEMP/anki/$arquivo" | cut -d' ' -f1)"
+        echo "$arquivo esperado=$esperado obtido=$obtido"
+        [ "$esperado" = "$obtido" ]
+        echo "PM_INSTALADOR=$arquivo" >> "$GITHUB_ENV"
+        echo "PM_ANKI_VERSAO=$VERSAO" >> "$GITHUB_ENV"
+    - if: runner.os == 'Windows'
+      shell: pwsh
+      run: |
+        $msi = Join-Path $env:RUNNER_TEMP "anki\$env:PM_INSTALADOR"
+        $p = Start-Process msiexec -ArgumentList '/i', "`"$msi`"", '/qn', '/norestart', '/l*v', "`"$env:RUNNER_TEMP\anki\msi.log`"" -Wait -PassThru
+        if ($p.ExitCode -ne 0) { Get-Content "$env:RUNNER_TEMP\anki\msi.log" -Tail 60; exit 1 }
+        $exe = @("$env:LOCALAPPDATA\Programs\Anki", "$env:ProgramFiles\Anki") | Where-Object { Test-Path "$_\anki.exe" } | Select-Object -First 1
+        if (-not $exe) {
+          Get-ChildItem -Path "$env:ProgramFiles", "$env:LOCALAPPDATA" -Recurse -Filter 'anki*.exe' -ErrorAction SilentlyContinue | ForEach-Object FullName
+          exit 1
+        }
+        $cmd = ConvertTo-Json -Compress -InputObject @("$exe\anki.exe")
+        "PM_ANKI_CMD=$cmd" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+        Write-Output $cmd
+    - if: runner.os == 'macOS'
+      shell: bash
+      run: |
+        set -euo pipefail
+        hdiutil attach "$RUNNER_TEMP/anki/$PM_INSTALADOR" -nobrowse -mountpoint "$RUNNER_TEMP/anki/dmg"
+        app=$(ls -d "$RUNNER_TEMP"/anki/dmg/*.app | head -1)
+        cp -R "$app" /Applications/
+        hdiutil detach "$RUNNER_TEMP/anki/dmg"
+        instalado="/Applications/$(basename "$app")"
+        programa=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$instalado/Contents/Info.plist")
+        echo "PM_ANKI_CMD=[\"$instalado/Contents/MacOS/$programa\"]" >> "$GITHUB_ENV"
+        echo "$instalado/Contents/MacOS/$programa"
