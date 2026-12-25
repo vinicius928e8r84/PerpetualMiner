@@ -86,7 +86,7 @@ assert.deepStrictEqual(montar(null).privado, { mensagensDosErros: [] });
 assert.strictEqual('video' in montar(null).publico, false);
 
 const hostil = montar({
-  publico: { fonte: 'https://exemplo.com', leitor: 'x', haVideo: 'sim', videos: -4, telaCheia: 1, tocando: null, idiomaDaCaptura: 'fr', ultimaTentativa: 'qualquer coisa', botao: '<b>' },
+  publico: { fonte: 'https://exemplo.com', leitor: 'x', haVideo: 'sim', videos: -4, telaCheia: 1, tocando: null, idiomaDaCaptura: 'xx', ultimaTentativa: 'qualquer coisa', botao: '<b>' },
   privado: { endereco: `https://exemplo.com/${'a'.repeat(5000)}`, legenda: { texto: 'x'.repeat(5000), forma: Array.from({ length: 9 }, () => ({ tag: '<script>', classes: ['y'], atributos: [] })) }, tempoDoVideo: { atual: -3, duracao: Infinity }, ultimaTentativaDeMinerar: 'y'.repeat(900), frase: { texto: 'z'.repeat(2000), palavras: Array.from({ length: 30 }, () => 'w'), contexto: { titulo: 't'.repeat(900) } } },
 });
 assert.deepStrictEqual(hostil.publico.video, { fonte: null, leitor: null, haVideo: null, videos: 0, telaCheia: null, tocando: null, idiomaDaCaptura: null, ultimaTentativa: null, botao: null });
@@ -131,3 +131,5 @@ assert.deepStrictEqual(
 );
 
 console.log('ok: o relato do site sem suporte diz site-sem-suporte, leitor nenhum e o que foi tentado; o endereço só no privado');
+
+assert.strictEqual(montar({ publico: { idiomaDaCaptura: 'fr' } }).publico.video.idiomaDaCaptura, 'fr', 'o relato leva o Idioma novo da captura');

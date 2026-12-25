@@ -33,7 +33,7 @@ function oCartaoDeMentira(frases) {
     },
   });
   contexto.globalThis = contexto;
-  for (const arquivo of ['lib/idioma.js', 'lib/contexto.js', 'lib/filtro-das-frases.js', 'lib/mineracao.js', 'painel/painel-frases-lista.js']) {
+  for (const arquivo of ['lib/idioma.js', 'lib/trigramas-dos-idiomas.js', 'lib/contexto.js', 'lib/filtro-das-frases.js', 'lib/mineracao.js', 'painel/painel-frases-lista.js']) {
     vm.runInContext(fs.readFileSync(arquivo, 'utf8'), contexto);
   }
   const raiz = contexto.PerpetualMiner;
