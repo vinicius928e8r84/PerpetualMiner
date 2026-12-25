@@ -45,6 +45,7 @@ class Fronteiras:
     adaptador_de_imagem: object = None
     modelos_da_ia: object = None
     hoje: object = date.today
+    trabalho: object = envio.Trabalho
 
 
 @dataclass(frozen=True)
@@ -106,7 +107,7 @@ class _Montagem:
 
     def trabalhador(self, pecas):
         motor = motor_do_cartao(pecas.fila, self.servicos, pecas.esperas, self.fronteiras.adaptador_de_imagem)
-        trabalho = envio.Trabalho(pecas, motor)
+        trabalho = self.fronteiras.trabalho(pecas, motor)
         return trabalhador.Trabalhador(trabalho, intervalo=self.esperas.do_envio, contato=self.contato, espera_do_contato=self.esperas.do_contato)
 
     def montar(self):

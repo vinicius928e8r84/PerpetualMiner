@@ -1,3 +1,4 @@
+import dataclasses
 import functools
 import hashlib
 import os
@@ -63,6 +64,11 @@ def _status_do_fim(no_anki, falharam):
     return _status_da_parada(no_anki)
 
 
+def _progresso(estado):
+    cartoes = estado["cards"].values()
+    return {"done": sum(1 for cartao in cartoes if cartao["status"] in NO_ANKI), "total": len(cartoes)}
+
+
 @dataclass(frozen=True)
 class Desfecho:
     status: str
@@ -107,7 +113,7 @@ class EnvioEmAndamento:
     pedido: dict
     config: dict
     ia: IaDoEnvio
-    tipo: TipoDoEnvio
+    tipo: TipoDoEnvio = None
 
     def cartao(self, cartao_id, guid, linha):
         return Cartao(cartao_id, guid, linha, self.pedido, self.config, self.job_id)
@@ -190,42 +196,56 @@ class Trabalho:
         if self.fila.estado_ou_refazer(job_id).get("wiped"):
             return
         config = configuracao_do_motor(self.motor, self.fila, pedido)
-        try:
-            tipo = TipoDoEnvio.conferir(self.colecao, pedido, lambda leitura: self._com_a_colecao(job_id, leitura))
-        except Apagado:
-            return
-        if not tipo.serve:
-            self.logger.warning("Envio %s: o tipo de nota %r não tem os campos do Cartão", job_id, tipo.nome)
-            return self._terminar(job_id, pedido, SEM_TIPO_DE_NOTA)
         ia = IaDoEnvio(self.ia.da_conta(pedido.get("conta", "")), EsperaDoEnvio(self.fila, job_id, self.parar), self.logger, self.da_porta)
         try:
-            self._os_cartoes(EnvioEmAndamento(job_id, pedido, config, ia, tipo))
+            self._os_cartoes(EnvioEmAndamento(job_id, pedido, config, ia))
         except Apagado:
             self.logger.info("Envio %s: parou, as Frases foram apagadas", job_id)
 
     def _os_cartoes(self, envio):
+        envio = self._com_o_tipo(envio)
+        if envio is not None:
+            self._fechar(envio, self._cada_cartao(envio))
+
+    def _com_o_tipo(self, envio):
+        job_id = envio.job_id
+        tipo = TipoDoEnvio.conferir(self.colecao, envio.pedido, lambda leitura: self._com_a_colecao(job_id, leitura))
+        if tipo.serve:
+            return dataclasses.replace(envio, tipo=tipo)
+        return self._parar_sem_o_tipo(envio, tipo)
+
+    def _parar_sem_o_tipo(self, envio, tipo):
+        self.logger.warning("Envio %s: o tipo de nota %r não tem os campos do Cartão", envio.job_id, tipo.nome)
+        self._terminar(envio.job_id, envio.pedido, SEM_TIPO_DE_NOTA)
+
+    def _cada_cartao(self, envio):
         job_id = envio.job_id
         parada = None
-        total = len(self.fila.estado(job_id)["cards"])
         for cartao_id in list(self.fila.estado(job_id)["cards"]):
             estado = self.fila.estado(job_id)
             if estado.get("wiped"):
-                return
+                raise Apagado()
             cartao = estado["cards"][cartao_id]
             if cartao["status"] in NO_ANKI:
                 self.fila.cartao_chegou(job_id, cartao_id)
                 continue
-            feitos = sum(1 for c in estado["cards"].values() if c["status"] in NO_ANKI)
-            self._etapa(job_id, "generate_cards", progress={"done": feitos, "total": total})
+            self._etapa(job_id, "generate_cards", progress=_progresso(estado))
             parada = self._um_cartao(envio, cartao_id, cartao, parada) or parada
+        return parada
+
+    def _fechar(self, envio, parada):
+        job_id = envio.job_id
         self.correcao.corrigir(envio, parada)
         self._etapa(job_id, "send_to_anki", concluida=True)
         self._terminar(job_id, envio.pedido, parada)
 
+    def _ja_esta_no_anki(self, job_id, guid):
+        return guid in self._com_a_colecao(job_id, lambda: self.colecao.guids_existentes([guid]))
+
     def _um_cartao(self, envio, cartao_id, cartao, parada):
         job_id = envio.job_id
         guid = guid_do_cartao(job_id, cartao_id)
-        if guid in self._com_a_colecao(job_id, lambda: self.colecao.guids_existentes([guid])):
+        if self._ja_esta_no_anki(job_id, guid):
             self._cartao(job_id, cartao_id, status=ADICIONADO, error=None, guid=guid)
             self.fila.cartao_chegou(job_id, cartao_id)
             return None
@@ -274,6 +294,9 @@ class Trabalho:
         if montada is not None:
             self._enviar_a_nota(envio, cartao_id, guid, montada)
 
+    def _ao_montar(self, job_id, etapa):
+        self._etapa(job_id, etapa)
+
     def _montar_a_nota(self, envio, cartao_id, guid, arquivo):
         job_id = envio.job_id
         with open(arquivo, encoding="utf-8") as texto:
@@ -282,12 +305,15 @@ class Trabalho:
         if linha is None:
             return self._cartao(job_id, cartao_id, status=FALHOU, error=FRASE_APAGADA)
         try:
-            montada = self.motor_do_cartao.montar(envio.cartao(cartao_id, guid, linha), conteudo, envio.ia, lambda etapa: self._etapa(job_id, etapa))
+            montada = self.motor_do_cartao.montar(envio.cartao(cartao_id, guid, linha), conteudo, envio.ia, lambda etapa: self._ao_montar(job_id, etapa))
         except voz.ErroDaVoz as erro:
             return self._cartao(job_id, cartao_id, status=FALHOU, error=erro.codigo)
         if self.fila.estado(job_id).get("wiped"):
             raise Apagado()
         return montada
+
+    def _entregar(self, job_id, cartao_id, gravar):
+        return gravar()
 
     def _enviar_a_nota(self, envio, cartao_id, guid, montada):
         job_id, pedido = envio.job_id, envio.pedido
@@ -301,7 +327,7 @@ class Trabalho:
         a_gravar = NotaAGravar(baralho, nome, nota["campos"], etiquetas, guid, arquivos)
         frente = FrenteDoCartao(frentes, nota["frente_normalizada"], lambda valor: send_to_anki.normalize_front(valor, lang), lang)
         try:
-            resultado = self._com_a_colecao(job_id, lambda: self.colecao.gravar_cartao(a_gravar, frente))
+            resultado = self._com_a_colecao(job_id, lambda: self._entregar(job_id, cartao_id, functools.partial(self.colecao.gravar_cartao, a_gravar, frente)))
         except baralhos.TipoDeNotaAusente:
             return self._cartao(job_id, cartao_id, status=FALHOU, error=SEM_TIPO_DE_NOTA)
         except (Interrompido, Apagado):

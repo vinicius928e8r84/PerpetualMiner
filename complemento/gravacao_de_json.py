@@ -2,6 +2,8 @@ import json
 import os
 import tempfile
 
+PAGOS = (".txt", ".mp3", ".png")
+
 
 def gravar_json(caminho, dados):
     pasta = os.path.dirname(caminho)
@@ -62,7 +64,7 @@ def limpar_ao_subir(dados, estado_de, logger=None):
 
 def _apagar_os_textos_do_envio(pasta, avisar):
     try:
-        textos = sorted(arquivo for arquivo in os.listdir(pasta) if arquivo.endswith(".txt"))
+        textos = sorted(arquivo for arquivo in os.listdir(pasta) if arquivo.endswith(PAGOS))
     except OSError as erro:
         return avisar(pasta, erro)
     for arquivo in textos:
