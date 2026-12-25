@@ -22,6 +22,8 @@ Google Image Search Queries:
 Image: A huge dinosaur bone in a museum, no text.
 """
 
+SIX_QUERIES = ["easy exam", "simple task", "thumbs up", "confident smile", "classroom desk", "slice of cake"]
+SIX_QUERIES_CARD = "Google Image Search Queries:\n" + "\n".join(f"{n}. {query}" for n, query in enumerate(SIX_QUERIES, 1))
 GENERATED_COST = 0.04
 CARD_FIELDS = ("strategy", "result", "final_source", "generated_attempted", "actual_cost_usd", "cost_saved_vs_generated_usd")
 
@@ -45,6 +47,24 @@ def _judge(real_score, compare=None, real_error=None):
 
 def _compare(winner, real_score, generated_score):
     return {"best_index": winner, "candidates": [{"index": 0, "score": real_score}, {"index": 1, "score": generated_score}]}
+
+
+def shipped_judge():
+    return json.loads((Path(__file__).parent / "config.json").read_text(encoding="utf-8"))["image_judge"]
+
+
+class JudgeByRounds:
+    def __init__(self, scores, error=None):
+        self.scores, self.error = list(scores), error
+        self.judged, self.compared = [], []
+
+    def __call__(self, **kwargs):
+        urls = [candidate["meta"].get("url") for candidate in kwargs["candidates"]]
+        if kwargs["mode"] == "real_vs_generated":
+            self.compared = urls
+            return _compare(1, 0, 90)
+        self.judged.append(urls)
+        return _judge(self.scores.pop(0), real_error=self.error)(**kwargs)
 
 
 @dataclass
@@ -226,20 +246,45 @@ class RealFirstOutcomes(unittest.TestCase):
         self.choose(Scenario(search=search, judge_cfg={"max_queries": 3, "real_candidate_limit": 5}))
         self.assertEqual(searched, [("dinosaur bone", 5), ("fossil", 5), ("bone", 5)])
 
-    def test_with_the_limits_the_engine_ships_each_of_the_six_queries_brings_four_photos_to_the_judge(self):
-        shipped = json.loads((Path(__file__).parent / "config.json").read_text(encoding="utf-8"))["image_judge"]
-        queries = ["easy exam", "simple task", "thumbs up", "confident smile", "classroom desk", "slice of cake"]
-        card_text = "Google Image Search Queries:\n" + "\n".join(f"{n}. {query}" for n, query in enumerate(queries, 1))
-        for judge_cfg in (shipped, {"real_candidate_limit": None, "max_queries": None}):
-            with self.subTest(judge_cfg=judge_cfg):
-                seen = []
+    def test_with_the_limits_the_engine_ships_the_last_three_queries_are_searched_only_when_no_photo_of_the_first_three_fits(self):
+        first, last = [f"mock://{query}/{i}" for query in SIX_QUERIES[:3] for i in range(4)], [f"mock://{query}/{i}" for query in SIX_QUERIES[3:] for i in range(4)]
+        for judge_cfg in (shipped_judge(), {"real_candidate_limit": None, "max_queries": None, "first_queries": None, "real_min_score": 55}):
+            for scores, judged in (([55], [first]), ([54, 55], [first, last]), ([54, 54], [first, last])):
+                with self.subTest(judge_cfg=judge_cfg, scores=scores):
+                    judge = JudgeByRounds(scores)
+                    _, _, _, (record,) = self.choose(Scenario(card_text=SIX_QUERIES_CARD, search=_a_full_page, judge=judge, judge_cfg=judge_cfg))
+                    searched = [stats["query"] for stats in record["query_stats"]]
+                    self.assertEqual((judge.judged, searched), (judged, SIX_QUERIES[:3 * len(judged)]))
 
-                def rank_candidates(**kwargs):
-                    seen.extend(candidate["meta"]["url"] for candidate in kwargs["candidates"])
-                    return _judge(95)(**kwargs)
+    def test_the_best_score_of_the_two_rounds_is_the_one_that_counts(self):
+        for scores, best, score in (([40, 30], "mock://easy exam/1", 40), ([30, 40], "mock://confident smile/1", 40), ([30, 30], "mock://easy exam/1", 30)):
+            with self.subTest(scores=scores):
+                judge = JudgeByRounds(scores)
+                _, _, _, (record,) = self.choose(Scenario(card_text=SIX_QUERIES_CARD, search=_a_full_page, judge=judge, judge_cfg=shipped_judge()))
+                self.assertEqual((judge.compared[0], record["best_real_score"], record["unique_real_candidates"]), (best, score, 24))
 
-                self.choose(Scenario(card_text=card_text, search=_a_full_page, judge=rank_candidates, judge_cfg=judge_cfg))
-                self.assertEqual(seen, [f"mock://{query}/{i}" for query in queries for i in range(4)])
+    def test_the_photo_of_the_second_round_is_the_one_saved(self):
+        judge = JudgeByRounds([30, 70])
+        _, sources, saved, _ = self.choose(Scenario(card_text=SIX_QUERIES_CARD, search=_a_full_page, judge=judge, judge_cfg=shipped_judge()))
+        self.assertEqual((sources, saved), ({"bone": "real"}, b"mock://confident smile/1"))
+
+    def test_when_the_first_queries_bring_no_photo_the_others_are_searched(self):
+        def search(query, limit=8, **hosts):
+            return [] if query in SIX_QUERIES[:3] else _a_full_page(query, limit)
+
+        judge = JudgeByRounds([70])
+        self.choose(Scenario(card_text=SIX_QUERIES_CARD, search=search, judge=judge, judge_cfg=shipped_judge()))
+        self.assertEqual(judge.judged, [[f"mock://{query}/{i}" for query in SIX_QUERIES[3:] for i in range(4)]])
+
+    def test_a_judge_that_fails_does_not_spend_the_other_searches(self):
+        judge = JudgeByRounds([0], error="timeout")
+        _, _, _, (record,) = self.choose(Scenario(card_text=SIX_QUERIES_CARD, search=_a_full_page, judge=judge, judge_cfg=shipped_judge()))
+        self.assertEqual((len(record["query_stats"]), record["judge_error"]), (3, "timeout"))
+
+    def test_with_the_judge_off_a_photo_of_the_first_queries_ends_the_search(self):
+        cfg = dict(shipped_judge(), enabled=False)
+        _, _, _, (record,) = self.choose(Scenario(card_text=SIX_QUERIES_CARD, search=_a_full_page, judge_cfg=cfg))
+        self.assertEqual((len(record["query_stats"]), record["result"]), (3, "judge_disabled"))
 
     def test_the_judge_sees_the_card_and_the_judge_errors_are_recorded(self):
         seen = []
@@ -252,7 +297,7 @@ class RealFirstOutcomes(unittest.TestCase):
         _, _, _, (record,) = self.choose(Scenario(judge=rank_candidates))
         self.assertEqual(
             (seen, record["judge_error"], record["compare_judge_error"], record["best_real_query"], record["generated_score"]),
-            ([("real_only", "dinosaur bone", "The bone is huge.", "Friends - Ross - dinosaur talk", "mock-judge", 8),
+            ([("real_only", "dinosaur bone", "The bone is huge.", "Friends - Ross - dinosaur talk", "mock-judge", 6),
               ("real_vs_generated", "dinosaur bone", "The bone is huge.", "Friends - Ross - dinosaur talk", "mock-judge", 2)],
              "invalid_image_format", "timeout", "dinosaur bone", 90),
         )

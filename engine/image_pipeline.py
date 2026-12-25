@@ -45,6 +45,7 @@ class ImagePipeline:
         self.real_candidate_limit = _judge_limit(self.judge_cfg, "real_candidate_limit", 4)
         self.real_total_candidate_limit = _judge_limit(self.judge_cfg, "real_total_candidate_limit", 24)
         self.max_queries = _judge_limit(self.judge_cfg, "max_queries", 6)
+        self.first_queries = _judge_limit(self.judge_cfg, "first_queries", 3)
         self.guard_enabled = config.get("lang") != "ru"
 
     def real_first(self, stem: str, prompt: str, dest: Path, generation_policy: str = "normal") -> bool:
