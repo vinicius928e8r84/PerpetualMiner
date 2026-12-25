@@ -111,8 +111,10 @@ def serve_para_clicar(botao):
 def botoes_da_janela(janela):
     import psutil
     processo, titulo = psutil.Process(janela.process_id()).name().lower(), janela.window_text()
-    if processo not in PROCESSOS_NO_WINDOWS or titulo.endswith("- Anki"):
+    if processo not in PROCESSOS_NO_WINDOWS:
         return []
+    if titulo.endswith("- Anki"):
+        return [b for dentro in janela.children(control_type="Window") for b in botoes_da_janela(dentro)]
     filhos = janela.descendants(control_type="Button") + janela.descendants(control_type="CheckBox")
     return [("%s: %s" % (processo, titulo), b.window_text(), b.click_input) for b in filhos if serve_para_clicar(b)]
 
