@@ -1,7 +1,7 @@
 'use strict';
 
 (function (raiz) {
-  const { IDIOMAS, textoDaVoz } = raiz;
+  const { textoDaVoz } = raiz;
   const { nomeDaFonte } = raiz.Contexto;
 
   let lista = null;
@@ -20,6 +20,28 @@
     select.value = lista.criterio().fonte;
   }
 
+  function nomeNoFiltro(idioma) {
+    return idioma === raiz.FiltroDasFrases.IDIOMA_EM_DUVIDA ? textoDaVoz('PAI-10.semIdioma') : textoDaVoz('PAI-10.idioma', { idioma });
+  }
+
+  function construirFiltroDeIdioma() {
+    const select = document.getElementById('filtro-idioma');
+    const contagem = lista.contagemPorIdioma();
+    const escolhido = lista.criterio().idioma;
+    if (escolhido !== 'all' && !contagem.some(([idioma]) => idioma === escolhido)) return lista.mudarCriterio({ idioma: 'all' });
+    const total = contagem.reduce((soma, [, n]) => soma + n, 0);
+    const comContagem = (nome, n) => textoDaVoz('PAI-10.comContagem', { nome, n });
+    select.replaceChildren(
+      new Option(comContagem(textoDaVoz('PAI-10.todosOsIdiomas'), total), 'all'),
+      ...contagem.map(([idioma, n]) => new Option(comContagem(nomeNoFiltro(idioma), n), idioma)));
+    select.value = lista.criterio().idioma;
+  }
+
+  function construirFiltros() {
+    construirFiltroDeFonte();
+    construirFiltroDeIdioma();
+  }
+
   function configurar() {
     const fonte   = document.getElementById('filtro-fonte');
     const idioma  = document.getElementById('filtro-idioma');
@@ -27,10 +49,7 @@
     const busca   = document.getElementById('busca-frases');
     const ocultar = document.getElementById('filtro-ocultar');
 
-    idioma.replaceChildren(
-      new Option(textoDaVoz('PAI-10.todosOsIdiomas'), 'all'),
-      ...[IDIOMAS.INGLES, IDIOMAS.RUSSO].map(i => new Option(textoDaVoz('PAI-10.idioma', { idioma: i }), i)));
-    construirFiltroDeFonte();
+    construirFiltros();
     busca.placeholder = textoDaVoz('PAI-23');
 
     fonte.addEventListener('change',   () => lista.mudarCriterio({ fonte: fonte.value }));
@@ -68,5 +87,5 @@
     busca.focus();
   }
 
-  raiz.FrasesFiltros = { iniciar, construirFiltroDeFonte, ligados, limpar, limparBusca };
+  raiz.FrasesFiltros = { iniciar, construirFiltros, ligados, limpar, limparBusca };
 })(globalThis.PerpetualMiner = globalThis.PerpetualMiner || {});

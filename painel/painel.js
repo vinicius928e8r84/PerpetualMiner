@@ -118,16 +118,15 @@ function atualizarUIAuth(user) {
 function aoMudarALista(tipo) {
   if (tipo === 'carregou') {
     atualizarTotal();
-    FrasesFiltros.construirFiltroDeFonte();
+    FrasesFiltros.construirFiltros();
     renderizar();
     comecarEnvio();
   } else if (tipo === 'apagou') {
     atualizarTotal();
+    FrasesFiltros.construirFiltros();
     renderizar();
-  } else if (tipo === 'contexto') {
-    FrasesFiltros.construirFiltroDeFonte();
-    renderizar();
-  } else if (tipo === 'mudou') {
+  } else if (tipo === 'contexto' || tipo === 'mudou') {
+    FrasesFiltros.construirFiltros();
     renderizar();
   }
 }

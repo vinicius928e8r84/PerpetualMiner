@@ -448,7 +448,8 @@ function montarUltima(f) {
   texto.title = String(f.texto || '');
 
   const contexto = criar('p', 'popup-ultima__contexto', linhaDoContexto(f));
-  linha.append(texto, contexto);
+  const idioma = f.idiomaIncerto ? textoDaVoz('POP-13.emDuvida') : f.idioma || PerpetualMiner.IDIOMAS.INGLES;
+  linha.append(texto, contexto, criar('span', 'veio-selo popup-ultima__idioma', idioma));
   return linha;
 }
 
@@ -481,7 +482,14 @@ function montarVazio() {
   return vazio;
 }
 
+function desenharNotaDosOutrosIdiomas() {
+  porId('nota-outros-idiomas').textContent = atalhoDeLegenda
+    ? textoDaVoz('POP-14.outrosIdiomas', { atalho: Atalhos.rotuloDoAtalho(atalhoDeLegenda) })
+    : textoDaVoz('POP-14.outrosSemAtalho');
+}
+
 function desenharRodape() {
+  desenharNotaDosOutrosIdiomas();
   const rodape = porId('rodape');
   if (!atalhoDeLegenda) {
     rodape.replaceChildren(teclaDaLegenda(), botaoDosAtalhos(textoDaVoz('GLB-02.definir')));

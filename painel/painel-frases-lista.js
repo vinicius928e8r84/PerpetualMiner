@@ -224,6 +224,7 @@
       quantasSelecionadas: () => selecao.marcadas.size,
       idsSelecionados: () => frases.filter(f => selecao.tem(f.id)).map(f => f.id),
       fontesConferidas: conferirFonte,
+      contagemPorIdioma: () => raiz.FiltroDasFrases.contarPorIdioma(frases),
       carregou,
       receberDoArmazenamento,
       apagar,
