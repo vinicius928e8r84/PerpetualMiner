@@ -39,7 +39,7 @@ const titulo = page => page.locator('#progresso-periodo');
 const doPeriodo = page => page.locator('#progresso-total');
 const comparacao = page => page.locator('#progresso-comparacao');
 const mapa = page => page.getByRole('group', { name: /^Mapa de \d{4}, dia a dia$/ });
-const lerFrases = extensao => extensao.lerStorage('frases');
+const lerFrases = extensao => extensao.frases();
 
 async function abrirOProgresso({ page, extensao, relogioParado }, frases = HISTORICO) {
   const erros = guardarOsErros(page);
@@ -79,17 +79,17 @@ test('Semana, Mês e Ano mostram as Frases do período contra o anterior', async
   const erros = await abrirOProgresso({ page, extensao, relogioParado });
   await expect(titulo(page)).toHaveText('14 a 20 de setembro');
   await expect(doPeriodo(page)).toHaveText('3');
-  await expect(comparacao(page)).toHaveText('5 na semana anterior. Esta semana ainda não acabou.');
+  await expect(comparacao(page)).toHaveText('Esta semana ainda não acabou.');
 
   await page.getByRole('radio', { name: 'Mês' }).check();
   await expect(titulo(page)).toHaveText('Setembro de 2026');
   await expect(doPeriodo(page)).toHaveText('8');
-  await expect(comparacao(page)).toHaveText('4 a mais que no mês anterior, que teve 4.');
+  await expect(comparacao(page)).toHaveText('4 a mais que no mês anterior.');
 
   await page.getByRole('radio', { name: 'Ano' }).check();
   await expect(titulo(page)).toHaveText('2026');
   await expect(doPeriodo(page)).toHaveText('14');
-  await expect(comparacao(page)).toHaveText('12 a mais que no ano anterior, que teve 2.');
+  await expect(comparacao(page)).toHaveText('12 a mais que no ano anterior.');
 
   await page.getByRole('button', { name: 'Período anterior' }).click();
   await expect(titulo(page)).toHaveText('2025');
@@ -140,10 +140,11 @@ test('perfil novo e ano sem Frase têm tela própria, sem mapa e sem número zer
   await expect(page.getByRole('radio', { name: 'Semana' })).toHaveCount(0);
 
   await extensao.gravarStorage({ frases: frasesDe(['2025-11-05', '2025-11-05']) });
-  await expect(page.locator('.progresso-vazio')).toHaveText('2026 ainda está em brancoAs frases dos outros anos continuam aqui: volte no tempo para vê-las.');
+  await expect(page.locator('.progresso-vazio')).toHaveText('Nenhuma frase em 2026As frases dos outros anos continuam guardadas.Ver 2025');
   await expect(mapa(page)).toHaveCount(0);
-  await page.getByRole('radio', { name: 'Ano' }).check();
-  await page.getByRole('button', { name: 'Período anterior' }).click();
+  await page.getByRole('button', { name: 'Ver 2025' }).click();
+  await expect(page.getByRole('radio', { name: 'Ano' })).toBeFocused();
+  await expect(titulo(page)).toHaveText('2025');
   await expect(doPeriodo(page)).toHaveText('2');
   await expect(mapa(page)).toBeVisible();
 

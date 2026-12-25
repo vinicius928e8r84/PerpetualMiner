@@ -146,6 +146,7 @@ function setupStorageSyncListener() {
 
 function setupListeners() {
   Perigo.aoApagarTudo(FrasesAcoes.apagarTudo);
+  PerpetualMiner.Progresso.iniciar({ lista });
   ligarOsModulosDeFrases();
   configurarModaisDeFrases();
   document.getElementById('btn-first').addEventListener('click', () => lista.irPara(1));

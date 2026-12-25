@@ -1,7 +1,7 @@
 'use strict';
 
 (function (raiz) {
-  const AREAS_DO_PAINEL = Object.freeze(['frases', 'anki', 'configuracoes']);
+  const AREAS_DO_PAINEL = Object.freeze(['frases', ...(raiz.PROGRESSO_LIGADO ? ['progresso'] : []), 'anki', 'configuracoes']);
   const ABAS_DA_CONEXAO = ['custos', 'baralhos', 'vocabulario', 'ajustes'];
   const SECOES_DE_CONFIGURACOES = ['conta', 'atalhos', 'ia', 'chave', 'anki', 'aparencia', 'perigo'];
 
@@ -71,6 +71,7 @@
       return { area, secao: SECOES_DE_CONFIGURACOES.includes(parte) ? parte : null };
     }
     if (area === 'boas-vindas') return { area };
+    if (area === 'progresso' && AREAS_DO_PAINEL.includes(area)) return { area };
     return { area: 'frases' };
   }
 
