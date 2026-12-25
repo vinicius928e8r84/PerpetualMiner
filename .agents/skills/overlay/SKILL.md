@@ -52,7 +52,7 @@ take trusted events.
 - **Pill (the reserve C of M1, kept minimal after the owner's review):** the button stretches left into icon ·
   title · a second line · the meta in mono. On a success the second line is the phrase with the Palavra
   highlighted (`escreverFrase`; a long phrase starts near the Palavra, so it is never cut); on a failure it is
-  the catalog's `dica`. The meta is the capture's language code on a caption (`EN`, `RU`), the Fonte “Web”
+  the catalog's `dica`. The meta is the capture's language code on a caption (`EN`, `RU`, `FR`…; none when the Frase has `idiomaIncerto`), the Fonte “Web”
   (`PAI-29.web`) on a selection, and the language with the day's counter on the automatic mining (`RU 5/20`),
   as in the prototype — the chip carries the same meta. Without a player it appears alone in the window's bottom-right corner, with the tile
   as a plain mark at its end (not a button: `aria-hidden`, out of the Tab order; no mark on a failure), and

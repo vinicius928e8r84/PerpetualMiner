@@ -100,4 +100,6 @@ A fala estrangeira solta passa mais do que passaria se cada linha fosse julgada 
 ## Onde isto já vale e onde ainda não
 
 - **Vale:** a Mineração automática só manda a linha cujo Idioma, identificado ou herdado do vídeo como em Linha incerta, é o que seria gravado (Inglês ou Russo).
-- **Ainda não:** minerar no clique ou no atalho continua gravando como Inglês toda linha latina, e a leitura da legenda continua descartando Japonês, Chinês e Coreano. Os dois dependem de a Frase poder ter outro Idioma, e de decidir o que a pessoa vê quando o Idioma não é aceito.
+- **Vale:** minerar no clique, no atalho ou no menu de contexto grava qualquer dos dez Idiomas. A linha em dúvida segue o Inglês ou o Russo das legendas já mineradas no mesmo vídeo; sem isso, a Frase é gravada como Inglês ou Russo, pelo alfabeto, com a marca `idiomaIncerto`, e o aviso na página não mostra sigla.
+- **Vale:** a legenda em Japonês, Chinês e Coreano é lida em qualquer site, mas só quando nenhum outro texto seria lido.
+- **Ainda não:** a frase digitada no popup ou no Painel e a frase da foto continuam gravadas como Inglês ou Russo, pelo alfabeto. O que a pessoa vê quando o Idioma é incerto, e como corrige, está na #1237.

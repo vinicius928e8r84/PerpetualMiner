@@ -45,7 +45,7 @@ O que o Cartão ensina, com uma ou mais palavras (“take it for granted”). Um
 _Avoid_: palavra-chave, keyword
 
 **Idioma**:
-O idioma da Frase, detectado do texto: Inglês ou Russo. Cada Idioma tem os seus Ajustes de envio, o seu Baralho e a sua Mineração automática.
+O idioma da Frase, detectado do texto: um dos dez que a extensão conhece (Inglês, Russo, Espanhol, Francês, Japonês, Alemão, Coreano, Italiano, Chinês e Português). Só o Inglês e o Russo têm Ajustes de envio, Baralho e Mineração automática. Quando o texto não basta para decidir, a Frase guarda Inglês ou Russo, pelo alfabeto, e a marca `idiomaIncerto`.
 _Avoid_: Língua
 
 ### Onde a pessoa usa
