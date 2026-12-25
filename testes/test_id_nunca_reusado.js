@@ -54,6 +54,20 @@ test('depois de Apagar tudo e de o relógio voltar, o id novo passa do maior apa
   assert.deepStrictEqual(mundo.tudoDe(pc), emTodoLugar('nova'));
 });
 
+test('Apagar tudo sem rede, com uma Frase do computador adiantado: a minerada depois não vai junto', async () => {
+  const mundo = criarMundo();
+  await mundo.computador({ desvio: 3 * HORA }).minerar('do adiantado');
+  const pc = mundo.computador();
+  await pc.abrirOPainel();
+  mundo.comRede = false;
+  const [doAdiantado] = await pc.apagarTudo();
+  mundo.comRede = true;
+  const nova = await pc.minerar('nova');
+  await pc.abrirOPainel();
+  assert.ok(nova.id > doAdiantado, `${nova.id} não passa de ${doAdiantado}`);
+  assert.deepStrictEqual(mundo.tudoDe(pc), emTodoLugar('nova'));
+});
+
 test('apagar a Frase de maior id logo depois de atualizar não libera o id dela', async () => {
   const mundo = criarMundo();
   const pc = mundo.computador({ local: { frases: [novaFrase(ID_DA_APAGADA, 'errada'), PRIMEIRA] } });

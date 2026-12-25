@@ -15,8 +15,9 @@ const CONTA = 'u1';
 const novaFrase = (id, texto) => ({ id, texto, data: '18/11/2026', streaming: 'netflix', idioma: 'Inglês' });
 const textos = frases => frases.map(f => f.texto).sort();
 
-function buscarNoGoogle(google) {
+function buscarNoGoogle(google, temRede) {
   return async (url, { method = 'GET', body }) => {
+    if (!temRede()) throw new TypeError('Failed to fetch');
     let resposta;
     await google.tratar({
       request: () => ({ url: () => url, method: () => method, headers: () => ({}), postDataJSON: () => JSON.parse(body) }),
@@ -26,9 +27,9 @@ function buscarNoGoogle(google) {
   };
 }
 
-function criarNuvem(google) {
+function criarNuvem(google, temRede) {
   const sessao = criarSessao({ credenciais: { uid: CONTA, idToken: 'token', refreshToken: 'renova', expiresAt: Number.MAX_SAFE_INTEGER } });
-  return nuvemHttp({ sessao, buscar: buscarNoGoogle(google) });
+  return nuvemHttp({ sessao, buscar: buscarNoGoogle(google, temRede) });
 }
 
 function criarComputador(mundo, { desvio = 0, local = {}, sync = {}, comConta = true } = {}) {
@@ -75,7 +76,7 @@ function criarComputador(mundo, { desvio = 0, local = {}, sync = {}, comConta = 
 
 function criarMundo() {
   const google = criarFakeGoogle();
-  const mundo = { tempo: INICIO, nuvem: criarNuvem(google) };
+  const mundo = { tempo: INICIO, comRede: true, nuvem: criarNuvem(google, () => mundo.comRede) };
   mundo.naNuvem = () => textos(google.frasesDe(CONTA));
   mundo.computador = opcoes => criarComputador(mundo, opcoes);
   mundo.tudoDe = pc => ({ naTela: textos(pc.tela), nesteComputador: textos(pc.local.frases || []), naNuvem: mundo.naNuvem() });
