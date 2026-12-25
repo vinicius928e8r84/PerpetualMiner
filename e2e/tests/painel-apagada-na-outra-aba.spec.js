@@ -2,6 +2,7 @@
 
 const { test, expect } = require('../fixtures');
 const envio = require('../apoio-do-envio');
+const { estadoFinal } = require('../estado-final');
 
 const UID = 'uid-duas-abas';
 const HOJE = new Date().toLocaleDateString('pt-BR');
@@ -119,4 +120,7 @@ test('com conta, a única russa apagada noutra aba enquanto o pedido em inglês 
   await expect(envio.envio(page, 'Envio em inglês · 4 frases')).toContainText('Na fila');
   expect(seguros).toEqual(['en']);
   expect(await frasesPedidasAoAnki(fakes)).toEqual(idsDe(FERRY, BAKER, TRAIN, SO_NA_NUVEM));
+  expect(await idsGuardados(extensao)).toEqual(idsDe(FERRY, BAKER, TRAIN));
+  const [job] = fakes.anki.envios;
+  await estadoFinal(extensao, { pm_envio: { envios: [{ lang: 'en', jobId: job.jobId }] } });
 });
