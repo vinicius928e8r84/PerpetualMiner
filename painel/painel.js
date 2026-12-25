@@ -18,7 +18,8 @@ const { mostrarToastDeSucesso, abrirModal, montarAviso, criar } = PerpetualMiner
 const { filtrarFrases } = PerpetualMiner.FiltroDasFrases;
 const { POR_PAGINA } = PerpetualMiner.ListaDeFrases;
 
-const lista = PerpetualMiner.ListaDeFrases.criar({ historico: Historico, filtrar: filtrarFrases });
+const gravacoes = PerpetualMiner.GravacoesDasFrases.acompanhar(Historico);
+const lista = PerpetualMiner.ListaDeFrases.criar({ historico: gravacoes.historico, filtrar: filtrarFrases });
 
 let atalhoDeLegenda = Atalhos.ATALHOS_PADRAO.legenda;
 
@@ -140,7 +141,7 @@ function atualizarTotal() {
 function setupStorageSyncListener() {
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== 'local' || !changes.frases) return;
-    lista.receberDoArmazenamento(changes.frases.newValue || [], { comConta: Boolean(usuarioLogado) });
+    gravacoes.quandoTerminarem(() => lista.receberDoArmazenamento(changes.frases.newValue || [], { comConta: Boolean(usuarioLogado) }));
   });
 }
 
