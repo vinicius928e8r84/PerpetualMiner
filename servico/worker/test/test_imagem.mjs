@@ -34,6 +34,13 @@ test('a fal recebe so a cena, nunca a Frase, o Termo ou o Contexto', async () =>
   for (const privado of [umPedido().frase, umPedido().termo, umPedido().contexto]) assert.ok(!enviado.includes(privado), privado);
 });
 
+test('o pedido leva o estilo de foto antes da cena', async () => {
+  const servico = await comTexto();
+  await pedirImagem(servico);
+  const { prompt } = servico.fal.chamadas[0].corpo;
+  assert.match(prompt, /^Candid photograph, natural light, close view, simple uncluttered background\. A tired woman closes a drawer\. The picture is completely wordless:/);
+});
+
 for (const campo of ['frase', 'termo', 'contexto', 'prompt', 'sync_mode']) {
   test(`o pedido de imagem com ${campo} e recusado sem chamar a fal`, async () => {
     const servico = await comTexto();
