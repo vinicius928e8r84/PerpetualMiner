@@ -16,7 +16,16 @@ Esta pasta é a construção da [spec](https://github.com/vinicius928e8r84/Perpe
 | Coleção rebaixada pelo Anki (esquema 11) | Lê os Baralhos do formato antigo. |
 | Esquema que este código não conhece | Recusa com `collection_unknown_schema`. |
 
+## O processo
+
+`python -m ponte --dados <pasta> --porta <porta de teste> [--anki <pasta do Anki>]` serve as rotas da Conexão com o Anki fechado, com a montagem do complemento. Só escuta em `127.0.0.1`, recusa a porta 8766 (a da Conexão de hoje) e não trabalha a fila de Envios.
+
+- `perfis_do_anki.py` acha a pasta do Anki e os perfis pelo `prefs21.db`, também só para leitura.
+- `colecao_da_ponte.py` lê o perfil marcado. Sem perfil marcado, só escolhe sozinha quando há um único. O que só o Anki aberto faz responde `anki_closed`.
+- Com a porta ocupada, espera e tenta de novo, sem fechar ninguém.
+
 ## Testes
 
 - `node scripts/testar.mjs ponte` roda tudo com arquivos inventados.
+- `test_ponte_no_contrato.py` passa os exemplos de leitura de `complemento/contrato/` pela Ponte e exige a mesma resposta.
 - `test_com_o_anki_de_verdade.py` precisa da biblioteca `anki` e fica de fora sem ela. O workflow `ponte.yml` a instala e roda no Linux, no Mac e no Windows.

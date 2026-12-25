@@ -1,8 +1,5 @@
-import contextlib
-import json
 import os
 import shutil
-import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -12,8 +9,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from complemento import baralhos
 from complemento.test_colecao_em_memoria import ColecaoEmMemoria
-from ponte import respostas_da_leitura
-from ponte.arquivo_da_colecao import _sem_diferenciar_maiusculas
+from ponte import colecao_inventada, respostas_da_leitura
 from ponte.colecao_fechada import ColecaoEmUso, ColecaoFechada
 
 DESCRICAO = {"baralhos": [
@@ -36,49 +32,8 @@ sys.stdin.read()
 """
 
 
-def _criar_as_tabelas(db, esquema):
-    db.create_collation("unicase", _sem_diferenciar_maiusculas)
-    db.executescript(
-        "create table col (id integer primary key, ver integer, decks text, models text);"
-        "create table notes (id integer primary key, mid integer, flds text);"
-        "create table cards (id integer primary key, nid integer, did integer, odid integer, type integer, ivl integer);"
-    )
-    if esquema >= 15:
-        db.executescript(
-            "create table decks (id integer primary key, name text not null collate unicase);"
-            "create table fields (ntid integer, ord integer, name text not null collate unicase, primary key (ntid, ord)) without rowid;"
-            "create unique index idx_fields_name_ntid on fields (name, ntid);"
-        )
-
-
-def _gravar_os_nomes(db, esquema):
-    nomes = [(indice, baralho["nome"]) for indice, baralho in enumerate(DESCRICAO["baralhos"], 1)]
-    if esquema >= 15:
-        db.execute("insert into col values (1, ?, '', '')", (esquema,))
-        db.executemany("insert into decks values (?, ?)", [(indice, nome.replace("::", "\x1f")) for indice, nome in nomes])
-        db.executemany("insert into fields values (7, ?, ?)", [(0, "Frente"), (1, "Verso")])
-        return
-    decks = {str(indice): {"id": indice, "name": nome} for indice, nome in nomes}
-    modelos = {"7": {"flds": [{"name": "Verso", "ord": 1}, {"name": "Frente", "ord": 0}]}}
-    db.execute("insert into col values (1, ?, ?, ?)", (esquema, json.dumps(decks), json.dumps(modelos)))
-
-
-def _gravar_as_notas(db):
-    nota_id = 1700000000000
-    for did, baralho in enumerate(DESCRICAO["baralhos"], 1):
-        for nota in baralho["notas"]:
-            nota_id += 1
-            db.execute("insert into notes values (?, 7, ?)", (nota_id, nota["frente"] + "\x1f" + nota["verso"]))
-            for cartao in nota["cartoes"]:
-                db.execute("insert into cards (nid, did, odid, type, ivl) values (?, ?, 0, ?, ?)", (nota_id, did, cartao["tipo"], cartao["intervalo"]))
-
-
 def criar_o_arquivo(caminho, esquema=18):
-    with contextlib.closing(sqlite3.connect(caminho)) as db:
-        _criar_as_tabelas(db, esquema)
-        _gravar_os_nomes(db, esquema)
-        _gravar_as_notas(db)
-        db.commit()
+    colecao_inventada.criar(caminho, DESCRICAO, esquema)
 
 
 def respostas(colecao):
@@ -154,8 +109,7 @@ class ArquivoQueMudaOuEstaEmUso(ComArquivo):
         def ninguem(_):
             chamadas.append(1)
             if len(chamadas) in voltas:
-                with contextlib.closing(sqlite3.connect(self.caminho)) as db:
-                    db.create_collation("unicase", _sem_diferenciar_maiusculas)
+                with colecao_inventada.abrir_para_escrever(self.caminho) as db:
                     db.execute("insert into decks (name) values (?)", ("Novo %d" % len(chamadas) + "x" * 5000,))
                     db.commit()
             return []
@@ -174,8 +128,7 @@ class ArquivoQueMudaOuEstaEmUso(ComArquivo):
     def test_o_wal_que_um_anki_morto_deixou_entra_na_leitura_sem_tocar_no_original(self):
         viva = os.path.join(self.pasta, "viva.anki2")
         criar_o_arquivo(viva)
-        with contextlib.closing(sqlite3.connect(viva)) as db:
-            db.create_collation("unicase", _sem_diferenciar_maiusculas)
+        with colecao_inventada.abrir_para_escrever(viva) as db:
             db.execute("pragma journal_mode=wal")
             db.execute("insert into decks (name) values ('Só no wal')")
             db.commit()

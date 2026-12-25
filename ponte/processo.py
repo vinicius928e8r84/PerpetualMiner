@@ -1,0 +1,68 @@
+import argparse
+import os
+import signal
+import sys
+import threading
+
+from complemento import pasta_de_dados, registro
+from complemento.configuracao import PORTA, VERSAO
+from complemento.esperas import Esperas
+from complemento.montagem_da_conexao import Ambiente, Fronteiras, Porta, montar
+from complemento.servicos_de_fora import ServicosDeFora
+from complemento.servidor import Conexao
+
+from .colecao_da_ponte import ColecaoDaPonte
+from .perfis_do_anki import PerfisDoAnki, pasta_padrao
+
+ESPERA_DA_PORTA_S = 5
+
+
+class Ponte:
+    def __init__(self, pasta_dos_dados, pasta_do_anki, porta, espera_da_porta_s=ESPERA_DA_PORTA_S):
+        dados = pasta_de_dados.preparar(pasta_dos_dados)
+        self.logger = registro.criar(dados.logs)
+        colecao = ColecaoDaPonte(PerfisDoAnki(pasta_do_anki))
+        pecas = montar(Ambiente(dados, self.logger, VERSAO), ServicosDeFora(), Esperas(), Fronteiras(colecao=colecao))
+        self.conexao = Conexao(Porta(porta), pecas.sem_trabalhador(), colecao.perfil_aberto)
+        self._espera_da_porta_s = espera_da_porta_s
+        self._sair = threading.Event()
+
+    def sair(self, *_):
+        self._sair.set()
+
+    def rodar(self, avisar):
+        try:
+            while not self._sair.is_set() and not self.conexao.iniciar():
+                avisar("a porta %d está ocupada; esperando" % self.conexao.porta)
+                self._sair.wait(self._espera_da_porta_s)
+            if self.conexao.no_ar:
+                avisar("ouvindo em %d" % self.conexao.porta)
+                self._sair.wait()
+        finally:
+            self.conexao.parar()
+
+
+def _porta_de_teste(texto):
+    porta = int(texto)
+    if porta == PORTA:
+        raise argparse.ArgumentTypeError("a porta %d é da Conexão de hoje; use outra" % PORTA)
+    return porta
+
+
+def _avisar(texto):
+    if sys.stdout is not None:
+        sys.stdout.write(texto + "\n")
+        sys.stdout.flush()
+
+
+def main(argumentos=None):
+    leitor = argparse.ArgumentParser(prog="python -m ponte")
+    leitor.add_argument("--dados", required=True)
+    leitor.add_argument("--anki", default=pasta_padrao())
+    leitor.add_argument("--porta", required=True, type=_porta_de_teste)
+    escolhas = leitor.parse_args(argumentos)
+    os.makedirs(escolhas.dados, exist_ok=True)
+    ponte = Ponte(escolhas.dados, escolhas.anki, escolhas.porta)
+    for sinal in (signal.SIGINT, signal.SIGTERM):
+        signal.signal(sinal, ponte.sair)
+    ponte.rodar(_avisar)
