@@ -41,6 +41,7 @@ async function frasesPedidasAoAnki(fakes) {
 }
 
 const idsDe = (...frases) => frases.map(f => f.id).sort();
+const idsGuardados = async extensao => (await extensao.frases()).map(f => f.id).sort();
 
 test.beforeEach(async ({ page, extensao, fakes }) => {
   await extensao.semearSessao({ uid: UID });
@@ -57,6 +58,7 @@ test('com conta, a Frase apagada numa aba sai da outra, e a que só existe na nu
   await expect(cartao(page, BAKER)).toHaveCount(0);
   await expect(cartoes(page)).toHaveCount(3);
   await expect(cartao(page, SO_NA_NUVEM)).toBeVisible();
+  expect(await idsGuardados(extensao)).toEqual(idsDe(FERRY, TRAIN));
 });
 
 test('com conta, a Frase apagada numa aba não vai para o Anki pela outra', async ({ page, context, extensao, fakes }) => {
@@ -67,6 +69,7 @@ test('com conta, a Frase apagada numa aba não vai para o Anki pela outra', asyn
   await page.bringToFront();
   await enviarAPagina(page);
   expect(await frasesPedidasAoAnki(fakes)).toEqual(idsDe(FERRY, TRAIN, SO_NA_NUVEM));
+  expect(await idsGuardados(extensao)).toEqual(idsDe(FERRY, TRAIN));
 });
 
 test('com conta, a Frase que só existe na nuvem, apagada numa aba, também sai da outra', async ({ page, context, extensao }) => {
@@ -76,6 +79,7 @@ test('com conta, a Frase que só existe na nuvem, apagada numa aba, também sai 
   await page.bringToFront();
   await expect(cartao(page, SO_NA_NUVEM)).toHaveCount(0);
   await expect(cartoes(page)).toHaveCount(3);
+  expect(await idsGuardados(extensao)).toEqual(idsDe(FERRY, BAKER, TRAIN));
 });
 
 test('com conta, a Frase apagada sem aviso para esta aba é conferida antes do Envio: não vai para o Anki e sai da lista', async ({ page, extensao, fakes }) => {
@@ -84,5 +88,5 @@ test('com conta, a Frase apagada sem aviso para esta aba é conferida antes do E
   await enviarAPagina(page);
   expect(await frasesPedidasAoAnki(fakes)).toEqual(idsDe(FERRY, BAKER, TRAIN));
   await expect(cartao(page, SO_NA_NUVEM)).toHaveCount(0);
-  expect((await extensao.frases()).length).toBe(3);
+  expect(await idsGuardados(extensao)).toEqual(idsDe(FERRY, BAKER, TRAIN));
 });

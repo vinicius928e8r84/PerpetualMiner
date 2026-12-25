@@ -340,7 +340,8 @@
       acompanhar();
     }
 
-    async function enviar(frases) {
+    async function enviar(pedidas) {
+      const frases = await doPainel.queExistem(pedidas);
       if (!FaseDaRemessa.aceita(fase, EVENTO.CRIAR)) return;
       const novas = frasesNovas(frases);
       if (conexao.desligada() && novas.length) return conexao.jaConectou() ? conexao.pedirOAnki(novas.map(f => f.id)) : undefined;

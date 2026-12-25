@@ -158,6 +158,7 @@ async function montar({ ajustes = AJUSTES, guardado, conta = '', conexaoLigada =
   const painel = conexaoDoPainel({ desligada: !conexaoLigada, jaConectou });
   const doPainel = {
     frasesPorId: lista => lista.map(id => FRASES.get(id)),
+    queExistem: async lista => lista,
     linha: frase => `linha ${frase.id}`,
     conta: () => conta,
     atualizarOTeto: () => { mundo.tetoAtualizado += 1; },
