@@ -36,10 +36,9 @@ function carregarNaPagina() {
 function aPaginaSegueOAvisoSemOuvirOArmazenamento() {
   const pagina = carregarNaPagina();
   assert.strictEqual(pagina.doArmazenamento.length, 0, 'a página não pode ouvir o armazenamento: cada Frase traria o Histórico inteiro');
-  pagina.guardado.pm_atalho_legenda = ALT_E;
-  pagina.avisar({ type: 'OUTRA_MENSAGEM' });
+  pagina.avisar({ type: 'OUTRA_MENSAGEM', atalhos: { legenda: ALT_E } });
   assert.deepStrictEqual(pagina.lidos, ['Alt+S']);
-  pagina.avisar({ type: 'ATALHOS_MUDARAM' });
+  pagina.avisar({ type: 'ATALHOS_MUDARAM', atalhos: { legenda: ALT_E } });
   assert.deepStrictEqual(pagina.lidos, ['Alt+S', 'Alt+E']);
 }
 

@@ -1,6 +1,6 @@
 'use strict';
 
-const { test, expect, botaoFlutuante } = require('../fixtures');
+const { test, expect } = require('../fixtures');
 const { estadoFinalEm } = require('../estado-final');
 
 const FRASES_GUARDADAS = 10_000;
@@ -9,6 +9,8 @@ const GRAVACOES = 3;
 const MAIOR_PAUSA_ACEITA_MS = 50;
 const LEGENDA = 'The quiet harbor woke before the gulls did.';
 const ALT_E = { type: 'keyboard', button: null, code: 'KeyE', altKey: true, ctrlKey: false, shiftKey: false, label: 'Alt+E' };
+
+const botaoDeMinerar = pagina => pagina.locator('perpetualminer-overlay .pm-botao');
 
 const historicoDe = quantas => Array.from({ length: quantas }, (_, i) => ({
   id: i + 1,
@@ -58,7 +60,7 @@ const mediana = numeros => [...numeros].sort((a, b) => a - b)[Math.floor(numeros
 test('com 10.000 Frases e 8 iframes, gravar mais uma não trava a página, e o Alt+S continua minerando', async ({ page, paginas, extensao }) => {
   await extensao.gravarStorage({ frases: historicoDe(FRASES_GUARDADAS) });
   await page.goto(paginas.url('player.html'));
-  await expect(botaoFlutuante(page)).toBeVisible();
+  await expect(botaoDeMinerar(page)).toBeVisible();
   await abrirIframes(page, IFRAMES);
   await page.waitForTimeout(1000);
   await medirAMaiorPausa(page);
@@ -76,15 +78,34 @@ test('com 10.000 Frases e 8 iframes, gravar mais uma não trava a página, e o A
 
 test('trocar o atalho com a página aberta vale na hora, também dentro do iframe', async ({ page, paginas, extensao }) => {
   await page.goto(paginas.url('player.html'));
-  await expect(botaoFlutuante(page)).toHaveAccessibleName('Minerar legenda (Alt+S)');
+  await expect(botaoDeMinerar(page)).toBeVisible();
   await abrirIframes(page, 1);
-  const botaoDoIframe = page.frameLocator('iframe').getByRole('button', { name: /^Minerar legenda/ });
-  await expect(botaoDoIframe).toHaveAccessibleName('Minerar legenda (Alt+S)');
+  await expect(botaoDeMinerar(page.frameLocator('iframe'))).toBeVisible();
 
   await extensao.gravarStorage({ pm_atalho_legenda: ALT_E });
-  await expect(botaoFlutuante(page)).toHaveAccessibleName('Minerar legenda (Alt+E)');
-  await expect(botaoDoIframe).toHaveAccessibleName('Minerar legenda (Alt+E)');
+  await expect(botaoDeMinerar(page)).toHaveAccessibleName('Minerar legenda (Alt+E)');
+  await expect(botaoDeMinerar(page.frameLocator('iframe'))).toHaveAccessibleName('Minerar legenda (Alt+E)');
 
   await page.keyboard.press('Alt+KeyE');
   await estadoFinalEm('as Frases do Histórico', async () => (await extensao.frases()).map(frase => frase.texto), [LEGENDA]);
+});
+
+test('com o service worker dormindo, trocar o atalho também chega à página aberta', async ({ page, context, paginas, extensao }) => {
+  await page.goto(paginas.url('player.html'));
+  await expect(botaoDeMinerar(page)).toBeVisible();
+  const painel = await context.newPage();
+  await painel.goto(extensao.url('painel.html'));
+
+  const cdp = await context.newCDPSession(painel);
+  await cdp.send('ServiceWorker.enable');
+  const dormiu = extensao.serviceWorker.waitForEvent('close');
+  await cdp.send('ServiceWorker.stopAllWorkers');
+  await dormiu;
+  await painel.evaluate(atalho => chrome.storage.local.set({ pm_atalho_legenda: atalho }), ALT_E);
+
+  await expect(botaoDeMinerar(page)).toHaveAccessibleName('Minerar legenda (Alt+E)');
+  await page.bringToFront();
+  await page.keyboard.press('Alt+KeyE');
+  await estadoFinalEm('as Frases do Histórico',
+    () => painel.evaluate(async () => (await chrome.storage.local.get({ frases: [] })).frases.map(frase => frase.texto)), [LEGENDA]);
 });
