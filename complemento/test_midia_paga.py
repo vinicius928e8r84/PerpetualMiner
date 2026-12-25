@@ -2,6 +2,7 @@ import os
 import sys
 import tempfile
 import unittest
+from types import SimpleNamespace
 from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -9,6 +10,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from complemento import baralhos, midia_paga
 from complemento.test_colecao_em_memoria import ColecaoEmMemoria
 from complemento.test_envio import ID, INGLES, EnvioNoTeste, apagar_as_frases, pedido
+from complemento.test_envio_fila import na_pasta
 from complemento.test_envio_imagem import FRASE, so_a_imagem
 from complemento.test_envio_retomada import esperar_ate
 from complemento.test_fala_de_mentira import audio_da_openai
@@ -47,21 +49,55 @@ def em_tres_aberturas(preparar=lambda conexao: None):
                 falas.append(len(conexao.openai.falas))
                 guardados.append(do_cartao(conexao))
     assert estado["status"] == "completed", estado
-    return colecao.gravadas[0]["midia"], imagens, falas, guardados
+    return colecao.gravadas[0], imagens, falas, guardados
+
+
+def com_a_nota_a_espera_e_o_arquivo_trocado(sufixo, dados):
+    colecao = AnkiSincronizando(INGLES)
+    with tempfile.TemporaryDirectory() as pasta:
+        with EnvioNoTeste(pasta, colecao=colecao) as conexao:
+            conexao.voz.recusar("*", 400)
+            conexao.criar(pedido(ID, FRASE))
+            conexao.esperar(ID, a_nota_espera)
+        with open(os.path.join(pasta, "estado", ID, "1760000000000-0" + sufixo), "wb") as arquivo:
+            arquivo.write(dados)
+        colecao.ocupado = False
+        with EnvioNoTeste(pasta, colecao=colecao) as conexao:
+            conexao.voz.recusar("*", 400)
+            estado = conexao.esperar(ID)
+            pagas = len(conexao.openai.imagens), len(conexao.openai.falas)
+    return estado["status"], pagas, colecao.gravadas[0]["midia"]
+
+
+class QuedaNoMeioDaGravacao:
+    def __init__(self, *argumentos, **nomeados):
+        self.arquivo = open(*argumentos, **nomeados)
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_):
+        self.arquivo.close()
+
+    def write(self, dados):
+        self.arquivo.write(dados[:len(dados) // 2])
+        raise SystemExit("a Conexão morreu aqui")
 
 
 class OQueFoiPagoSobreviveAoFechamentoDoAnki(unittest.TestCase):
     def test_a_imagem_e_paga_uma_vez_em_tres_aberturas_e_sai_do_disco_com_o_cartao_gravado(self):
-        midia, imagens, _, guardados = em_tres_aberturas()
+        nota, imagens, _, guardados = em_tres_aberturas()
         self.assertEqual(imagens, [1, 0, 0])
-        self.assertEqual(list(so_a_imagem(midia).values()), [png_de("gerada")])
+        (arquivo, dados), = so_a_imagem(nota["midia"]).items()
+        self.assertEqual(dados, png_de("gerada"))
+        self.assertIn('<img src="%s">' % arquivo, "".join(nota["campos"].values()))
         self.assertIn(os.path.join("estado", ID, "1760000000000-0.png"), guardados[1])
         self.assertEqual(guardados[2], [])
 
     def test_a_voz_de_reserva_e_paga_uma_vez_em_tres_aberturas_e_sai_do_disco_com_o_cartao_gravado(self):
-        midia, _, falas, guardados = em_tres_aberturas(lambda conexao: conexao.voz.recusar("*", 400))
+        nota, _, falas, guardados = em_tres_aberturas(lambda conexao: conexao.voz.recusar("*", 400))
         self.assertEqual(falas, [2, 0, 0])
-        audios = {nome.rsplit("_", 1)[1]: dados for nome, dados in midia.items() if nome.endswith(".mp3")}
+        audios = {nome.rsplit("_", 1)[1]: dados for nome, dados in nota["midia"].items() if nome.endswith(".mp3")}
         self.assertEqual(audios, {"word.mp3": audio_da_openai("alloy", "gave up"), "phrase.mp3": audio_da_openai("alloy", "She gave up smoking")})
         self.assertIn(os.path.join("estado", ID, "1760000000000-0.falas.json"), guardados[1])
         self.assertEqual(guardados[2], [])
@@ -109,6 +145,20 @@ class OQueFoiPagoNaoSobraNemAtrapalha(unittest.TestCase):
                 estado = conexao.esperar(ID)
             midia = conexao.conexao.colecao.gravadas[0]["midia"]
         self.assertEqual((estado["status"], len(midia), list(so_a_imagem(midia).values())), ("completed", 3, [png_de("gerada")]))
+
+    def test_a_queda_no_meio_da_gravacao_da_imagem_nao_deixa_meia_imagem_para_o_cartao(self):
+        fila = na_pasta(self, lambda pasta: pasta).fila
+        quem_paga = SimpleNamespace(imagem=lambda cartao, *_: ({cartao.nome_da_imagem: png_de("gerada")}, cartao.nome_da_imagem))
+        guardada, cartao = midia_paga.ImagemGuardada(fila, quem_paga), SimpleNamespace(job_id=ID, id="1760000000000-0", nome_da_imagem="guid.png")
+        with mock.patch.object(midia_paga, "open", QuedaNoMeioDaGravacao, create=True), self.assertRaises(SystemExit):
+            guardada.imagem(cartao, {}, None, None)
+        self.assertEqual(guardada.imagem(cartao, {}, None, None), ({"guid.png": png_de("gerada")}, "guid.png"))
+
+    def test_o_arquivo_de_falas_ilegivel_paga_a_voz_de_novo_e_o_cartao_sai_com_ela(self):
+        situacao, pagas, midia = com_a_nota_a_espera_e_o_arquivo_trocado(midia_paga.FALAS, b'{"gave up": "SUQz')
+        self.assertEqual((situacao, pagas), ("completed", (0, 2)))
+        self.assertEqual({dados for nome, dados in midia.items() if nome.endswith(".mp3")},
+                         {audio_da_openai("alloy", "gave up"), audio_da_openai("alloy", "She gave up smoking")})
 
     def test_a_midia_presa_no_disco_nao_derruba_o_envio_cujo_cartao_ja_esta_no_anki(self):
         remover = os.remove
