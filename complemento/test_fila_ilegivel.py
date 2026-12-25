@@ -1,6 +1,7 @@
 import contextlib
 import json
 import os
+import stat
 import sys
 import tempfile
 import unittest
@@ -49,12 +50,13 @@ def corromper(caminho, conteudo):
 
 
 @contextlib.contextmanager
-def sem_permissao(caminho):
-    os.chmod(caminho, 0)
+def sem_permissao(caminho, modo=0):
+    antes = stat.S_IMODE(os.stat(caminho).st_mode)
+    os.chmod(caminho, modo)
     try:
         yield
     finally:
-        os.chmod(caminho, 0o600)
+        os.chmod(caminho, antes)
 
 
 def dois_envios_parados(pasta):
@@ -88,6 +90,18 @@ class SemPermissaoDeLerAFila(NaPasta):
         self.assertEqual((recusado, gravados, aceito[0]), (RECUSA, [], 201))
         self.assertEqual((fins, ids_na_fila(self.pasta)), (["completed"] * 3, [ID, OUTRO_ID, TERCEIRO_ID]))
         self.assertEqual(copias_guardadas(self.pasta), [])
+
+    def test_a_fila_corrompida_que_nao_da_para_copiar_fica_como_esta_e_o_envio_e_recusado(self):
+        dois_envios_parados(self.pasta)
+        corromper(arquivo_da_fila(self.pasta), b"{")
+        with EnvioNoTeste(self.pasta, trabalhando=False) as conexao:
+            with sem_permissao(os.path.join(self.pasta, "fila"), 0o500):
+                recusado = conexao.criar(TERCEIRO)
+                with open(arquivo_da_fila(self.pasta), "rb") as arquivo:
+                    guardado = arquivo.read()
+            aceito = conexao.criar(TERCEIRO)
+        self.assertEqual((recusado, guardado, aceito[0]), (RECUSA, b"{", 201))
+        self.assertEqual(sorted(ids_na_fila(self.pasta)), [ID, OUTRO_ID, TERCEIRO_ID])
 
 
 class AFilaQueNaoExiste(NaPasta):

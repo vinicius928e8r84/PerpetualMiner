@@ -9,6 +9,7 @@ from . import custos, estado_do_envio
 from .envios_dos_custos import EnviosDosCustos
 from .estado_do_envio import APAGADO, FAILED, FIM, QUEUED, RUNNING, STATUS, situacao
 from .gravacao_de_json import apagar as _apagar, apagar_os_provisorios, gravar_json as _gravar_json, limpar_ao_subir
+from .leitura_da_fila import item_do_pedido, ler_a_fila
 from .limite_do_plano import espera_pelo_plano
 from .palavras_do_cartao import com_as_palavras_fixas, esquecer, quantos_cartoes
 from .pedido_do_envio import id_que_serve_de_caminho, id_valido, impressao, validar_pedido
@@ -89,7 +90,7 @@ class Fila(EnviosDosCustos):
 
     def ordem(self):
         with self.tranca:
-            return _ler_json(self._arquivo_da_fila(), {"jobs": []}).get("jobs", [])
+            return ler_a_fila(self._arquivo_da_fila(), self.logger)
 
     def pedido(self, job_id):
         if not id_que_serve_de_caminho(job_id):
@@ -118,7 +119,7 @@ class Fila(EnviosDosCustos):
 
     def _entrar_na_fila(self, pedido):
         ordem = self.ordem()
-        ordem.append({"jobId": pedido["jobId"], "lang": pedido["lang"], "createdAt": pedido["createdAt"]})
+        ordem.append(item_do_pedido(pedido))
         _gravar_json(self._arquivo_da_fila(), {"jobs": ordem})
 
     def _estado_do_pedido(self, pedido):
@@ -163,12 +164,13 @@ class Fila(EnviosDosCustos):
             return recusa[0], {"error": recusa[1]}
         job_id, marca = pedido["jobId"], impressao(pedido)
         with self.tranca:
+            fora_da_fila = self.item_da_fila(job_id) is None
             existente = self.pedido(job_id)
             if existente is not None:
                 if existente.get("corpoSha256") != marca:
                     return 409, {"error": "job_conflict"}
                 estado = self.estado_ou_refazer(job_id)
-                if self.item_da_fila(job_id) is None:
+                if fora_da_fila:
                     self._entrar_na_fila(existente)
                     self.mudou.set()
                 return 201, {"jobId": job_id, "status": estado["status"]}
