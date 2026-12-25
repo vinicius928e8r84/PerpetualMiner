@@ -24,6 +24,7 @@ class VozDeMentira:
         self.recusas = {}
         self.responde_sem_audio = False
         self.corpo_da_resposta = None
+        self.cortada = False
         self.antes_de_responder = lambda: None
         dono = self
 
@@ -42,9 +43,12 @@ class VozDeMentira:
                 dados = corpo.encode("utf-8")
                 self.send_response(status)
                 self.send_header("Content-Type", "application/json; charset=utf-8")
-                self.send_header("Content-Length", str(len(dados)))
+                if dono.cortada:
+                    self.send_header("Transfer-Encoding", "chunked")
+                else:
+                    self.send_header("Content-Length", str(len(dados)))
                 self.end_headers()
-                self.wfile.write(dados)
+                self.wfile.write(b"%x\r\n" % len(dados) + dados[: len(dados) // 2] if dono.cortada else dados)
 
         self._servidor = ThreadingHTTPServer(("127.0.0.1", 0), Atendente)
         self._servidor.daemon_threads = True

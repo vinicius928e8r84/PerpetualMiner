@@ -88,6 +88,13 @@ class QuandoOGoogleFalha(unittest.TestCase):
             falas = len(conexao.openai.falas)
         self.assertEqual((estado["status"], falas), ("completed", 2))
 
+    def test_a_resposta_do_google_cortada_no_meio_cai_para_a_reserva_sem_derrubar_o_envio(self):
+        with tempfile.TemporaryDirectory() as pasta, EnvioNoTeste(pasta) as conexao:
+            conexao.voz.cortada = True
+            conexao.criar(com_reserva(["openai"]))
+            estado = conexao.esperar(ID)
+        self.assertEqual((estado["status"], estado["lastError"]), ("completed", None))
+
     def test_o_google_que_responde_nao_chama_a_reserva(self):
         with tempfile.TemporaryDirectory() as pasta, EnvioNoTeste(pasta) as conexao:
             conexao.criar(pedido(ID, FRASE))
@@ -196,6 +203,13 @@ class OCustoDaVozDeReserva(unittest.TestCase):
         with mock.patch.object(voz_da_openai, "TEMPO_DA_FALA_DO_CARTAO", 0.2):
             estado, custo = self.custo_da_voz(lambda openai: setattr(openai, "demora_da_fala", 1))
         self.assertEqual((estado["status"], estado["lastError"], custo), ("failed", "tts_rejected", round(len("gave up") * 0.1 / 1000, 6)))
+
+    def test_a_fala_cortada_no_meio_derruba_so_a_voz_e_entra_nos_custos_pela_estimativa(self):
+        for jeito in ("com_tamanho", "em_pedacos"):
+            with self.subTest(jeito):
+                corta_a_fala = lambda _caminho, corpo: jeito if (corpo or {}).get("model") == voz_da_openai.MODELO else None
+                estado, custo = self.custo_da_voz(lambda openai: setattr(openai, "corte", corta_a_fala))
+                self.assertEqual((estado["status"], estado["lastError"], custo), ("failed", "tts_rejected", round(len("gave up") * 0.1 / 1000, 6)))
 
     def test_a_openai_que_recusa_o_pedido_nao_entra_nos_custos(self):
         _, custo = self.custo_da_voz(lambda openai: setattr(openai, "recusa_da_fala", (503, "x")))

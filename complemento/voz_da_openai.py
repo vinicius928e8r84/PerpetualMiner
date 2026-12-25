@@ -1,4 +1,5 @@
 import base64
+import http.client
 import json
 import socket
 import urllib.error
@@ -30,7 +31,7 @@ class Fala(NamedTuple):
     dolares: float
 
 
-class FalaForaDoPrazo(ErroDaVoz):
+class FalaTalvezCobrada(ErroDaVoz):
     def __init__(self, dolares):
         super().__init__(FORA_DO_AR)
         self.dolares = dolares
@@ -60,9 +61,9 @@ def _responder(base, chave, texto, tempo):
     except urllib.error.HTTPError as erro:
         erro.close()
         raise ErroDaVoz(_codigo_da_recusa(erro.code))
-    except socket.timeout:
-        raise FalaForaDoPrazo(_custo(None, texto))
-    except (urllib.error.URLError, OSError, ValueError):
+    except (socket.timeout, http.client.IncompleteRead, json.JSONDecodeError, UnicodeDecodeError):
+        raise FalaTalvezCobrada(_custo(None, texto))
+    except (http.client.HTTPException, urllib.error.URLError, OSError, ValueError):
         raise ErroDaVoz(FORA_DO_AR)
 
 

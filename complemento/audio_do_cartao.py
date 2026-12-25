@@ -46,7 +46,7 @@ class VozDeReserva:
         try:
             fala = voz_da_openai.pedir_a_fala(self.base, chave, texto, voz_da_openai.TEMPO_DA_FALA_DO_CARTAO)
         except voz.ErroDaVoz as erro:
-            if isinstance(erro, voz_da_openai.FalaForaDoPrazo):
+            if isinstance(erro, voz_da_openai.FalaTalvezCobrada):
                 self._anotar(cartao, texto, erro.dolares)
             self.logger.warning("Envio %s: a voz de reserva (%s) do Cartão %s falhou (%s)", cartao.job_id, nome, cartao.id, erro.codigo)
             return None

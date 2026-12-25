@@ -96,12 +96,17 @@ def _palavra_do_pedido(mensagens):
     return alvo.group(1).strip() if alvo else pedido.split("Input Format:\n")[-1].split(" : ", 1)[0].strip()
 
 
-def _enviar(atendente, status, tipo, dados):
+def _enviar(atendente, status, tipo, dados, corte=None):
     atendente.send_response(status)
     atendente.send_header("Content-Type", tipo)
-    atendente.send_header("Content-Length", str(len(dados)))
+    if corte == "em_pedacos":
+        atendente.send_header("Transfer-Encoding", "chunked")
+    else:
+        atendente.send_header("Content-Length", str(len(dados)))
     atendente.end_headers()
-    atendente.wfile.write(dados)
+    if corte == "em_pedacos":
+        atendente.wfile.write(b"%x\r\n" % len(dados))
+    atendente.wfile.write(dados[: len(dados) // 2] if corte else dados)
 
 
 def _enviar_a_recusa(atendente, status, codigo, autorizacao):
@@ -137,6 +142,7 @@ class OpenAIDeMentira(CorrecaoDeMentira, FalaDeMentira, TermosDeMentira):
         self.juizes, self.triagens, self.imagens = [], [], []
         self.falas, self.recusa_da_fala = [], None
         self.antes_de_responder = lambda _metodo, _autorizacao: None
+        self.corte = lambda _caminho, _corpo: None
         self._servidor = ThreadingHTTPServer(("127.0.0.1", 0), AtendenteDaOpenAI)
         self._servidor.dono = self
         self._servidor.daemon_threads = True
@@ -153,7 +159,7 @@ class OpenAIDeMentira(CorrecaoDeMentira, FalaDeMentira, TermosDeMentira):
         if atendente.path in ROTAS_QUE_RESPONDEM_SOZINHAS:
             return ROTAS_QUE_RESPONDEM_SOZINHAS[atendente.path](self, atendente, autorizacao, corpo)
         status, dados = ROTAS_DE_JSON.get(atendente.path, OpenAIDeMentira._embeddings)(self, autorizacao, corpo)
-        _enviar(atendente, status, "application/json", json.dumps(dados).encode("utf-8"))
+        _enviar(atendente, status, "application/json", json.dumps(dados).encode("utf-8"), self.corte(atendente.path, corpo))
 
     def _embeddings(self, _autorizacao, _corpo):
         return COMPORTAMENTOS[self.comportamento][1]
