@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="montar.js @generated">
+<title>Textos das lojas: hoje e proposta</title><style>
+* { box-sizing: border-box; }
+body { margin: 0; background: #121110; color: #f2eee6; font: 16px/1.55 system-ui, sans-serif; }
+header, main { max-width: 1240px; margin: 0 auto; padding: 0 16px; }
+header { padding-top: 32px; }
+h1 { font-size: 28px; line-height: 1.2; margin: 0 0 8px; }
+h2 { font-size: 21px; line-height: 1.3; margin: 0 0 14px; }
+h3 { font-size: 15px; margin: 0 0 12px; color: #a89f90; }
+a { color: #f5b83d; }
+code { font-size: 13px; color: #a89f90; overflow-wrap: anywhere; }
+nav { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+nav a { padding: 8px 12px; border: 1px solid #736b5d; border-radius: 8px; text-decoration: none; font-size: 14px; }
+section { padding: 28px 0; border-bottom: 1px solid #302d27; }
+.motivos { margin: 0; padding-left: 24px; max-width: 78ch; }
+.motivos li { margin-bottom: 10px; }
+.lados { display: grid; gap: 16px; }
+.lado { min-width: 0; padding: 16px; border: 1px solid #302d27; border-radius: 12px; background: #1b1a17; }
+.novo { border-color: #f5b83d; }
+.novo h3 { color: #f5b83d; }
+.campo { margin-bottom: 18px; }
+.rotulo { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-bottom: 4px; font-size: 13px; color: #a89f90; }
+.conta { font-variant-numeric: tabular-nums; }
+.texto { white-space: pre-wrap; overflow-wrap: anywhere; }
+.corpo { overflow-wrap: anywhere; }
+.corpo h2 { font-size: 17px; }
+.corpo ul { padding-left: 20px; }
+.nada { color: #a89f90; }
+button { margin-left: auto; min-height: 36px; padding: 6px 14px; border: 0; border-radius: 8px; background: #f5b83d; color: #1a1204; font: 600 14px system-ui, sans-serif; cursor: pointer; }
+button:focus-visible, a:focus-visible { outline: 2px solid #f2eee6; outline-offset: 2px; }
+@media (min-width: 900px) { .lados { grid-template-columns: 1fr 1fr; align-items: start; } }
+</style></head><body><header><h1>Textos das lojas: hoje e proposta</h1>
+<p>Nada aqui foi publicado. À esquerda, o texto que está no ar. À direita, o novo, pronto para copiar.</p><nav><a href="#loja-pt">Chrome Web Store, português</a><a href="#loja-en">Chrome Web Store, inglês</a><a href="#ankiweb-pt">AnkiWeb, português</a><a href="#ankiweb-en">AnkiWeb, inglês</a></nav></header><main>
+<section><h2>Chrome Web Store: o que mudou e por quê</h2><ol class="motivos"><li><b>O título agora diz o que o app faz.</b> Quem procura na loja não conhece o nome. Com o título novo, a pessoa entende sem abrir a página. <a href="https://developer.chrome.com/docs/webstore/best-listing">Regra da loja</a></li><li><b>O resumo trocou “minerador” e “histórico em tempo real” por palavras comuns.</b> É a frase que aparece embaixo do nome. “Minerar” só faz sentido para quem já usa o app. <a href="https://developer.chrome.com/docs/webstore/best-listing">Regra da loja</a></li><li><b>A descrição começa pela cena: apareceu uma frase boa, aperte Alt+S.</b> A pessoa se vê usando o app antes de ler a lista de funções.</li><li><b>Entraram os sites que funcionam e o aviso de que em outros pode falhar.</b> Quem vai instalar quer saber se serve para o site que usa. O aviso deixa claro onde pode falhar. <code>README.md</code></li><li><b>A mineração automática foi corrigida.</b> O texto de hoje dá a entender que toda legenda é guardada. O app guarda só a que tem uma palavra nova, e só com o Anki ligado. <code>lib/voz/catalogo-boas-vindas.js</code></li><li><b>Entrou a parte “Quanto custa”.</b> O texto de hoje não fala da chave da OpenAI nem do plano ChatGPT. A pessoa precisa saber disso antes de instalar. <code>lib/voz/catalogo-configuracoes.js</code></li><li><b>Saiu “não tem servidor próprio”.</b> O botão Reportar manda o relato para um endereço do próprio PerpetualMiner. A nova parte “Seus dados” diz para onde vai cada coisa. <code>docs/loja/permissoes.md</code></li><li><b>Nasceu a página em inglês, com o aviso de que as telas são em português.</b> Hoje a loja só tem português. O aviso deixa isso claro antes de a pessoa instalar. <code>README.md</code></li></ol></section>
+<section id="loja-pt"><h2>Chrome Web Store, português</h2><div class="lados">
+<div class="lado"><h3>Hoje</h3><div class="campo"><div class="rotulo"><b>Título</b></div><div class="texto">PerpetualMiner</div></div><div class="campo"><div class="rotulo"><b>Resumo</b></div><div class="texto">Minerador de legendas com histórico em tempo real e painel de estudos.</div></div><div class="campo"><div class="rotulo"><b>Descrição</b></div><div class="texto">O PerpetualMiner transforma o que você assiste e lê em material de estudo de idiomas.
+• Minere a legenda de um vídeo com um atalho (padrão: Alt+S) ou selecione qualquer trecho de texto na página e minere a seleção. A frase é guardada com o nome do vídeo ou da página e o dia.
+• O painel de estudos reúne todas as frases, com busca, filtros por idioma e por fonte, e a lista do dia.
+• Minerar de uma foto: fotografe uma página de livro com trechos marcados e a extensão lê só os trechos marcados, usando o Gemini com a sua própria chave de API.
+• Mineração automática (desligada até você ligar): a extensão minera sozinha as linhas de legenda de um idioma enquanto o vídeo roda, até um limite diário que você define.
+• Envio ao Anki: com a Conexão com o Anki, um programa que roda no seu computador, as frases viram cartões do Anki.
+• Conta opcional: entre com o Google para sincronizar as frases entre computadores.
+• Idiomas: inglês e russo.
+Suas frases ficam no seu navegador. Se você entrar com o Google, elas também são sincronizadas com a sua conta na nuvem (Firebase/Firestore). O PerpetualMiner não tem servidor próprio nem análise de uso.</div></div></div>
+<div class="lado novo"><h3>Proposta</h3><div class="campo"><div class="rotulo"><b>Título</b> <span class="conta">53 de 75 letras</span><button type="button">Copiar</button></div><div class="texto">PerpetualMiner: frases de vídeos e livros para o Anki</div></div><div class="campo"><div class="rotulo"><b>Resumo</b> <span class="conta">122 de 132 letras</span><button type="button">Copiar</button></div><div class="texto">Guarde a frase da legenda, da página ou da foto de um livro e faça um cartão do Anki com ela. Para estudar inglês e russo.</div></div><div class="campo"><div class="rotulo"><b>Descrição</b><button type="button">Copiar</button></div><div class="texto">Apareceu uma frase boa no vídeo? Aperte Alt+S. Ela fica guardada no seu painel, com o nome do vídeo e o dia.
+
+Depois, se quiser, você faz um cartão do Anki com ela. O cartão tem explicação, áudio e imagem.
+
+DE ONDE VÊM AS FRASES
+• Vídeo: o atalho guarda e copia a legenda que está na tela. Funciona no YouTube, na Netflix, no Prime Video, na Max e no Kinopoisk. Em outros sites, pode não achar a legenda.
+• Página: selecione um texto e aperte o mesmo atalho, ou clique com o botão direito.
+• Livro de papel: marque as frases, tire uma foto e escolha quais guardar. Para isso, você usa a sua chave do Gemini.
+• Lista pronta: cole as frases ou abra um arquivo .txt, com uma frase por linha.
+
+O SEU PAINEL
+• As frases aparecem por dia, com busca e filtros por idioma e por fonte.
+• Clique na palavra que você quer aprender, e o cartão ensina essa palavra.
+
+CARTÕES NO ANKI
+• Escolha o nível: Iniciante, Intermediário ou Avançado. O Iniciante traz a tradução em português. O Avançado explica tudo no idioma que você estuda. No russo, o Intermediário explica em inglês.
+• Escolha a frente: ver a frase, ouvir primeiro, completar a lacuna e outras.
+• Você precisa do Anki 2.1.50 ou mais novo e da Conexão com o Anki, um complemento que roda no seu computador. O painel mostra como instalar.
+
+MINERAÇÃO AUTOMÁTICA
+• Vem desligada. Ligada, ela guarda sozinha as legendas com uma palavra que você ainda não conhece.
+• Você escolhe o limite por dia, de 1 a 100 em cada idioma.
+• Precisa da Conexão com o Anki, que diz quais palavras você já conhece.
+
+QUANTO CUSTA
+• Para guardar legendas e textos, você não precisa de conta nem de chave.
+• Para fazer cartões, você usa a sua chave da OpenAI, que cobra pelo uso, ou o seu plano ChatGPT Plus ou Pro. Sem a chave, o cartão pode sair sem imagem.
+• O gasto da chave tem um teto por mês. Ele vem em US$ 10, e você pode mudar. Quando chega no teto, o envio pausa.
+
+SEUS DADOS
+• As frases ficam no seu computador. Se você entrar com o Google, elas vão também para a nuvem e aparecem nos seus outros computadores.
+• A foto do livro vai para o Gemini, do Google. Para fazer o cartão, a frase vai para a OpenAI e para a voz do Google Tradutor.
+• Na dúvida sobre uma palavra, a mineração automática pergunta à OpenAI.
+• Sem anúncios, sem rastreadores e sem venda de dados.
+
+ANTES DE INSTALAR
+• Os idiomas de estudo são inglês e russo.
+• As telas são em português do Brasil.
+• Você precisa do Chrome 110 ou mais novo.
+• O código é aberto: https://github.com/vinicius928e8r84/PerpetualMiner</div></div><div class="campo"><div class="rotulo"><b>Legendas das capturas</b><button type="button">Copiar</button></div><div class="texto">1. Gostou da frase? Alt+S, e ela está guardada.
+2. Todas as suas frases num lugar só, dia por dia.
+3. Marque no livro, tire a foto e escolha as frases.
+4. Troque o atalho por outra tecla ou por um botão do mouse.
+5. Ligue a mineração automática e escolha o limite do dia.</div></div></div></div></section>
+<section id="loja-en"><h2>Chrome Web Store, inglês</h2><div class="lados">
+<div class="lado"><h3>Hoje</h3><p class="nada">Hoje não existe página em inglês nesta loja. Quem abre a página vê o texto em português.</p></div>
+<div class="lado novo"><h3>Proposta</h3><div class="campo"><div class="rotulo"><b>Título</b> <span class="conta">55 de 75 letras</span><button type="button">Copiar</button></div><div class="texto">PerpetualMiner: sentences from videos and books to Anki</div></div><div class="campo"><div class="rotulo"><b>Resumo</b> <span class="conta">130 de 132 letras</span><button type="button">Copiar</button></div><div class="texto">Save a sentence from subtitles, a web page or a photo of a book, then turn it into an Anki card. For learning English and Russian.</div></div><div class="campo"><div class="rotulo"><b>Descrição</b><button type="button">Copiar</button></div><div class="texto">Heard a great line in a video? Press Alt+S. It goes into your study panel, with the name of the video and the date.
+
+Later, if you want, turn it into an Anki card. The card comes with an explanation, audio and a picture.
+
+Please note: the screens are in Brazilian Portuguese. Beginner cards also explain everything in Portuguese.
+
+WHERE SENTENCES COME FROM
+• Video: the shortcut saves and copies the subtitle on screen. It works on YouTube, Netflix, Prime Video, Max and Kinopoisk. On other sites it may not find the subtitle.
+• Web page: select some text and press the same shortcut, or right-click.
+• Paper book: mark the sentences, take a photo and pick the ones to save. This uses your own Gemini key.
+• Your own list: paste sentences or open a .txt file with one sentence per line.
+
+YOUR PANEL
+• Sentences are listed by day, with search and filters for language and source.
+• Click the word you want to learn, and the card teaches that word.
+
+ANKI CARDS
+• Pick a level: Beginner, Intermediate or Advanced.
+• English cards: Beginner and Intermediate explain in Portuguese, Advanced in English.
+• Russian cards: Beginner explains in Portuguese, Intermediate in English, Advanced in Russian.
+• Pick the front: see the sentence, listen first, fill in the blank and more.
+• You need Anki 2.1.50 or newer and our Anki add-on, which runs on your computer. The panel shows you how to install it.
+
+AUTOMATIC MINING
+• It is off until you turn it on. Once on, it saves subtitles that have one word you don't know yet.
+• You set the daily limit, from 1 to 100 for each language.
+• It needs the Anki add-on, which knows the words you have already learned.
+
+WHAT IT COSTS
+• To save subtitles and text, you don't need an account or a key.
+• To make cards, you use your own OpenAI key, billed by OpenAI as you go, or your ChatGPT Plus or Pro plan. Without the key, a card may come without a picture.
+• Spending on the key has a monthly cap. It starts at US$ 10, and you can change it. When you reach it, sending pauses.
+
+YOUR DATA
+• Your sentences stay on your computer. If you sign in with Google, they are also stored in the cloud and show up on your other computers.
+• Book photos go to Google's Gemini. To make a card, the sentence goes to OpenAI and to the Google Translate voice.
+• When automatic mining is unsure about a word, it asks OpenAI.
+• No ads, no trackers and no selling of data.
+
+BEFORE YOU INSTALL
+• You can study English and Russian.
+• You need Chrome 110 or newer.
+• The code is open: https://github.com/vinicius928e8r84/PerpetualMiner</div></div><div class="campo"><div class="rotulo"><b>Legendas das capturas</b><button type="button">Copiar</button></div><div class="texto">1. Like the line? Press Alt+S to save it.
+2. All your sentences in one place, day by day.
+3. Mark the book, take a photo, pick the sentences.
+4. Change the shortcut to another key or a mouse button.
+5. Turn on automatic mining and set your daily limit.</div></div></div></div></section>
+<section><h2>AnkiWeb: o que mudou e por quê</h2><ol class="motivos"><li><b>O título trocou “com IA” por “de vídeos e livros”.</b> Diz de onde vêm os cartões, que é a diferença deste complemento.</li><li><b>O aviso de que precisa da extensão ganhou o link para instalar.</b> Hoje a página avisa, mas não diz onde pegar. Sem a extensão, o complemento não faz nada. <code>docs/ankiweb/pagina.html</code></li><li><b>Saiu “Nada sai do seu computador além dos pedidos que você autoriza”.</b> A frase é difícil de conferir. O texto novo diz os nomes: OpenAI, Google Tradutor e Openverse. <code>docs/loja/praticas-de-privacidade.md</code></li><li><b>Entrou o plano ChatGPT Plus ou Pro.</b> O texto de hoje fala só na chave da OpenAI, mas o app aceita os dois. <code>lib/voz/catalogo-configuracoes.js</code></li><li><b>Os níveis foram corrigidos.</b> O texto de hoje dá os três níveis só ao inglês. O russo também tem os três, e cada nível explica num idioma. <code>engine/estilos.json</code></li><li><b>Entrou “Os seus cartões de hoje ficam como estão”.</b> Quem já usa o Anki precisa saber que o complemento não mexe no que é dele. <code>docs/adr/0015-um-tipo-de-nota-por-idioma-que-so-se-cria.md</code></li><li><b>Saiu a linha “Screenshots”, que mandava ler um arquivo do repositório.</b> Era um recado interno. Quem visita a página não tem o que fazer com ele. <code>docs/ankiweb/pagina.html</code></li><li><b>Entrou o passo a passo com o código de instalação.</b> Agora dá para instalar sem sair da página. <code>lib/ankiweb.js</code></li></ol>
+<p>O AnkiWeb tem uma página só para as duas línguas. O arquivo pronto, com as duas juntas, é <code>ankiweb/pagina.html</code>.</p></section>
+<section id="ankiweb-pt"><h2>AnkiWeb, português</h2><div class="lados">
+<div class="lado"><h3>Hoje</h3><div class="campo"><div class="rotulo"><b>Título</b></div><div class="texto">PerpetualMiner · Cartões de frases com IA</div></div><div class="campo"><div class="rotulo"><b>Descrição</b></div><div class="corpo"><p><b>Precisa da extensão PerpetualMiner para o Chrome. / Needs the PerpetualMiner Chrome extension.</b>
+Este complemento sozinho não faz nada: ele recebe, dentro do Anki, as frases que a extensão minera.
+On its own this add-on does nothing: it receives, inside Anki, the sentences the extension mines.</p>
+
+
+<p>A extensão minera frases de legendas e de fotos enquanto você assiste ou lê em inglês ou em russo.
+A <b>Conexão com o Anki</b> (este complemento) transforma cada frase em um cartão com IA: tradução literal e natural,
+pronúncia, áudio, imagem e o contexto da cena em português. Nada sai do seu computador além dos pedidos que
+você mesmo autoriza, com a sua chave da OpenAI.</p>
+<ul>
+  <li><b>Cartão iniciante</b> e <b>Cartão de russo</b>, cada um com o seu tipo de nota e o seu baralho.</li>
+  <li>Níveis do inglês (Iniciante, Intermediário, Avançado) e a morfologia do russo.</li>
+  <li>Instala sem terminal: baixe pela extensão, abra o arquivo, responda Sim e reinicie o Anki.</li>
+</ul>
+
+<p><b>Screenshots:</b> the Beginner card, the Russian card and the panel (see <code>docs/ankiweb/LEIA-ME.md</code>).<br>
+<b>Support / Suporte:</b> <a href="https://github.com/vinicius928e8r84/PerpetualMiner/issues">https://github.com/vinicius928e8r84/PerpetualMiner/issues</a><br>
+<b>License / Licença:</b> AGPL-3.0-or-later (<code>LICENSE</code>). Source: the add-on code, the engine, prompts and styles are public.</p></div></div></div>
+<div class="lado novo"><h3>Proposta</h3><div class="campo"><div class="rotulo"><b>Título</b> <span class="conta">53 de 60 letras</span><button type="button">Copiar</button></div><div class="texto">PerpetualMiner · Cartões de frases de vídeos e livros</div></div><div class="campo"><div class="rotulo"><b>Resumo, para divulgar o link</b> <span class="conta">143 de 160 letras</span><button type="button">Copiar</button></div><div class="texto">Faz cartões do Anki com as frases em inglês e russo que você guarda de vídeos, páginas e livros. Precisa da extensão PerpetualMiner, do Chrome.</div></div><div class="campo"><div class="rotulo"><b>Descrição</b></div><div class="corpo"><p><b>Este complemento precisa da extensão PerpetualMiner, do Chrome.</b> Sozinho, ele não faz nada. <a href="https://chromewebstore.google.com/detail/ohpoogiccjmdgilgegholdidgfhjkadf">Instale a extensão aqui</a>.</p>
+<p>Com a extensão, você guarda frases em inglês ou russo de vídeos, páginas e fotos de livros. Este complemento, a <b>Conexão com o Anki</b>, faz os cartões com elas.</p>
+<p><b>O que vem no cartão</b></p>
+<ul>
+  <li>A frase, o áudio e uma imagem. A imagem é uma foto da internet ou, se não houver uma boa, feita por IA.</li>
+  <li><b>Iniciante:</b> pronúncia, tradução palavra por palavra, tradução natural e o contexto da cena, em português.</li>
+  <li><b>Intermediário e Avançado:</b> uma definição e outro exemplo, no lugar da tradução.</li>
+  <li>No inglês, o Intermediário explica em português e o Avançado, em inglês. No russo, o Intermediário explica em inglês e o Avançado, em russo.</li>
+  <li>Você escolhe a frente: ver a frase, ouvir primeiro, completar a lacuna e outras.</li>
+</ul>
+<p><b>Os seus cartões de hoje ficam como estão</b></p>
+<p>O complemento cria um tipo de nota para cada idioma. Ele não renomeia, não converte e não apaga os cartões e baralhos que você já tem.</p>
+<p><b>Como instalar</b></p>
+<p>1. Instale a extensão PerpetualMiner no Chrome.<br>
+2. No Anki, abra Ferramentas › Extensões › Obter extensões e cole o código <code>1108882947</code>.<br>
+3. Reinicie o Anki.<br>
+4. No painel da extensão, clique em Conectar e digite o código que aparece no Anki.</p>
+<p><b>Custo e dados</b></p>
+<ul>
+  <li>Você usa a sua chave da OpenAI, que cobra pelo uso, ou o seu plano ChatGPT Plus ou Pro. Sem a chave, o cartão pode sair sem imagem.</li>
+  <li>O gasto da chave tem um teto por mês, que vem em US$ 10 e você pode mudar.</li>
+  <li>Para fazer o cartão, a frase vai para a OpenAI e para a voz do Google Tradutor. A foto é buscada no Openverse.</li>
+</ul>
+<p>Precisa do Anki 2.1.50 ou mais novo. As telas são em português do Brasil.</p>
+<p>Dúvida ou problema? <a href="https://github.com/vinicius928e8r84/PerpetualMiner/issues">Escreva aqui</a>. O código é aberto, com a licença AGPL-3.0.</p></div></div><div class="campo"><div class="rotulo"><b>Legendas das fotos</b><button type="button">Copiar</button></div><div class="texto">1. Cartão Iniciante: a frase, a pronúncia e a tradução em português.
+2. Cartão de russo: a frase com áudio e a explicação no verso.
+3. O painel: escolha as frases e clique em Enviar ao Anki.</div></div></div></div></section>
+<section id="ankiweb-en"><h2>AnkiWeb, inglês</h2><div class="lados">
+<div class="lado"><h3>Hoje</h3><div class="campo"><div class="rotulo"><b>Título</b></div><div class="texto">PerpetualMiner · Cartões de frases com IA</div></div><div class="campo"><div class="rotulo"><b>Descrição</b></div><div class="corpo"><p><b>Precisa da extensão PerpetualMiner para o Chrome. / Needs the PerpetualMiner Chrome extension.</b>
+Este complemento sozinho não faz nada: ele recebe, dentro do Anki, as frases que a extensão minera.
+On its own this add-on does nothing: it receives, inside Anki, the sentences the extension mines.</p>
+
+
+<p>The extension mines sentences from subtitles and photos while you watch or read in English or Russian.
+The <b>Conexão com o Anki</b> (this add-on) turns each sentence into an AI-made card: literal and natural
+translation, pronunciation, audio, an image and the scene context in Portuguese. Nothing leaves your
+computer except the requests you authorise yourself, with your own OpenAI key.</p>
+<ul>
+  <li><b>Beginner card</b> and <b>Russian card</b>, each with its own note type and deck.</li>
+  <li>English levels (Beginner, Intermediate, Advanced) and Russian morphology.</li>
+  <li>No terminal needed: download it from the extension, open the file, answer Yes and restart Anki.</li>
+</ul>
+
+<p><b>Screenshots:</b> the Beginner card, the Russian card and the panel (see <code>docs/ankiweb/LEIA-ME.md</code>).<br>
+<b>Support / Suporte:</b> <a href="https://github.com/vinicius928e8r84/PerpetualMiner/issues">https://github.com/vinicius928e8r84/PerpetualMiner/issues</a><br>
+<b>License / Licença:</b> AGPL-3.0-or-later (<code>LICENSE</code>). Source: the add-on code, the engine, prompts and styles are public.</p></div></div></div>
+<div class="lado novo"><h3>Proposta</h3><div class="campo"><div class="rotulo"><b>Título</b> <span class="conta">53 de 60 letras</span><button type="button">Copiar</button></div><div class="texto">PerpetualMiner · Sentence cards from videos and books</div></div><div class="campo"><div class="rotulo"><b>Resumo, para divulgar o link</b> <span class="conta">141 de 160 letras</span><button type="button">Copiar</button></div><div class="texto">Makes Anki cards from the English and Russian sentences you save from videos, web pages and books. Needs the PerpetualMiner Chrome extension.</div></div><div class="campo"><div class="rotulo"><b>Descrição</b></div><div class="corpo"><p><b>This add-on needs the PerpetualMiner extension for Chrome.</b> On its own it does nothing. <a href="https://chromewebstore.google.com/detail/ohpoogiccjmdgilgegholdidgfhjkadf">Get the extension here</a>.</p>
+<p>With the extension you save English or Russian sentences from videos, web pages and photos of books. This add-on, called <b>Conexão com o Anki</b>, makes the cards.</p>
+<p><b>Please note:</b> the screens are in Brazilian Portuguese.</p>
+<p><b>What is on the card</b></p>
+<ul>
+  <li>The sentence, audio and a picture. The picture is a photo from the web or, if there is no good one, made by AI.</li>
+  <li><b>Beginner:</b> pronunciation, word-by-word translation, natural translation and the scene context.</li>
+  <li><b>Intermediate and Advanced:</b> a definition and another example instead of a translation.</li>
+  <li><b>English cards</b> explain in Portuguese at Beginner and Intermediate, and in English at Advanced.</li>
+  <li><b>Russian cards</b> explain in Portuguese at Beginner, in English at Intermediate and in Russian at Advanced.</li>
+  <li>You pick the front: see the sentence, listen first, fill in the blank and more.</li>
+</ul>
+<p><b>Your current cards stay as they are</b></p>
+<p>The add-on creates one note type for each language. It does not rename, convert or delete the cards and decks you already have.</p>
+<p><b>How to install</b></p>
+<p>1. Install the PerpetualMiner extension in Chrome.<br>
+2. In Anki, open Tools › Add-ons › Get Add-ons and paste the code <code>1108882947</code>.<br>
+3. Restart Anki.<br>
+4. In the extension's panel, click Conectar and type the code that Anki shows you.</p>
+<p><b>Cost and data</b></p>
+<ul>
+  <li>You use your own OpenAI key, billed by OpenAI as you go, or your ChatGPT Plus or Pro plan. Without the key, a card may come without a picture.</li>
+  <li>Spending on the key has a monthly cap. It starts at US$ 10, and you can change it.</li>
+  <li>To make a card, the sentence goes to OpenAI and to the Google Translate voice. Photos are searched on Openverse.</li>
+</ul>
+<p>Needs Anki 2.1.50 or newer.</p>
+<p>Question or problem? <a href="https://github.com/vinicius928e8r84/PerpetualMiner/issues">Tell us here</a>. The code is open, under the AGPL-3.0 license.</p></div></div><div class="campo"><div class="rotulo"><b>Legendas das fotos</b><button type="button">Copiar</button></div><div class="texto">1. Beginner card: the sentence, its pronunciation and the translation in Portuguese.
+2. Russian card: the sentence with audio, and the explanation on the back.
+3. The panel: pick your sentences and send them to Anki.</div></div></div></div></section>
+</main><script>
+document.addEventListener('click', async evento => {
+  const botao = evento.target.closest('button');
+  if (!botao) return;
+  const texto = botao.closest('.campo').querySelector('.texto');
+  try {
+    await navigator.clipboard.writeText(texto.textContent);
+    botao.textContent = 'Copiado';
+  } catch {
+    getSelection().selectAllChildren(texto);
+    botao.textContent = 'Selecionado: aperte Ctrl+C';
+  }
+});
+</script></body></html>

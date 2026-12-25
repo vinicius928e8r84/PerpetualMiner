@@ -1,0 +1,43 @@
+Heard a great line in a video? Press Alt+S. It goes into your study panel, with the name of the video and the date.
+
+Later, if you want, turn it into an Anki card. The card comes with an explanation, audio and a picture.
+
+Please note: the screens are in Brazilian Portuguese. Beginner cards also explain everything in Portuguese.
+
+WHERE SENTENCES COME FROM
+• Video: the shortcut saves and copies the subtitle on screen. It works on YouTube, Netflix, Prime Video, Max and Kinopoisk. On other sites it may not find the subtitle.
+• Web page: select some text and press the same shortcut, or right-click.
+• Paper book: mark the sentences, take a photo and pick the ones to save. This uses your own Gemini key.
+• Your own list: paste sentences or open a .txt file with one sentence per line.
+
+YOUR PANEL
+• Sentences are listed by day, with search and filters for language and source.
+• Click the word you want to learn, and the card teaches that word.
+
+ANKI CARDS
+• Pick a level: Beginner, Intermediate or Advanced.
+• English cards: Beginner and Intermediate explain in Portuguese, Advanced in English.
+• Russian cards: Beginner explains in Portuguese, Intermediate in English, Advanced in Russian.
+• Pick the front: see the sentence, listen first, fill in the blank and more.
+• You need Anki 2.1.50 or newer and our Anki add-on, which runs on your computer. The panel shows you how to install it.
+
+AUTOMATIC MINING
+• It is off until you turn it on. Once on, it saves subtitles that have one word you don't know yet.
+• You set the daily limit, from 1 to 100 for each language.
+• It needs the Anki add-on, which knows the words you have already learned.
+
+WHAT IT COSTS
+• To save subtitles and text, you don't need an account or a key.
+• To make cards, you use your own OpenAI key, billed by OpenAI as you go, or your ChatGPT Plus or Pro plan. Without the key, a card may come without a picture.
+• Spending on the key has a monthly cap. It starts at US$ 10, and you can change it. When you reach it, sending pauses.
+
+YOUR DATA
+• Your sentences stay on your computer. If you sign in with Google, they are also stored in the cloud and show up on your other computers.
+• Book photos go to Google's Gemini. To make a card, the sentence goes to OpenAI and to the Google Translate voice.
+• When automatic mining is unsure about a word, it asks OpenAI.
+• No ads, no trackers and no selling of data.
+
+BEFORE YOU INSTALL
+• You can study English and Russian.
+• You need Chrome 110 or newer.
+• The code is open: https://github.com/vinicius928e8r84/PerpetualMiner

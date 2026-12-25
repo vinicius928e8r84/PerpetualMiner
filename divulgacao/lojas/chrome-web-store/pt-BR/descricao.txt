@@ -1,0 +1,40 @@
+Apareceu uma frase boa no vídeo? Aperte Alt+S. Ela fica guardada no seu painel, com o nome do vídeo e o dia.
+
+Depois, se quiser, você faz um cartão do Anki com ela. O cartão tem explicação, áudio e imagem.
+
+DE ONDE VÊM AS FRASES
+• Vídeo: o atalho guarda e copia a legenda que está na tela. Funciona no YouTube, na Netflix, no Prime Video, na Max e no Kinopoisk. Em outros sites, pode não achar a legenda.
+• Página: selecione um texto e aperte o mesmo atalho, ou clique com o botão direito.
+• Livro de papel: marque as frases, tire uma foto e escolha quais guardar. Para isso, você usa a sua chave do Gemini.
+• Lista pronta: cole as frases ou abra um arquivo .txt, com uma frase por linha.
+
+O SEU PAINEL
+• As frases aparecem por dia, com busca e filtros por idioma e por fonte.
+• Clique na palavra que você quer aprender, e o cartão ensina essa palavra.
+
+CARTÕES NO ANKI
+• Escolha o nível: Iniciante, Intermediário ou Avançado. O Iniciante traz a tradução em português. O Avançado explica tudo no idioma que você estuda. No russo, o Intermediário explica em inglês.
+• Escolha a frente: ver a frase, ouvir primeiro, completar a lacuna e outras.
+• Você precisa do Anki 2.1.50 ou mais novo e da Conexão com o Anki, um complemento que roda no seu computador. O painel mostra como instalar.
+
+MINERAÇÃO AUTOMÁTICA
+• Vem desligada. Ligada, ela guarda sozinha as legendas com uma palavra que você ainda não conhece.
+• Você escolhe o limite por dia, de 1 a 100 em cada idioma.
+• Precisa da Conexão com o Anki, que diz quais palavras você já conhece.
+
+QUANTO CUSTA
+• Para guardar legendas e textos, você não precisa de conta nem de chave.
+• Para fazer cartões, você usa a sua chave da OpenAI, que cobra pelo uso, ou o seu plano ChatGPT Plus ou Pro. Sem a chave, o cartão pode sair sem imagem.
+• O gasto da chave tem um teto por mês. Ele vem em US$ 10, e você pode mudar. Quando chega no teto, o envio pausa.
+
+SEUS DADOS
+• As frases ficam no seu computador. Se você entrar com o Google, elas vão também para a nuvem e aparecem nos seus outros computadores.
+• A foto do livro vai para o Gemini, do Google. Para fazer o cartão, a frase vai para a OpenAI e para a voz do Google Tradutor.
+• Na dúvida sobre uma palavra, a mineração automática pergunta à OpenAI.
+• Sem anúncios, sem rastreadores e sem venda de dados.
+
+ANTES DE INSTALAR
+• Os idiomas de estudo são inglês e russo.
+• As telas são em português do Brasil.
+• Você precisa do Chrome 110 ou mais novo.
+• O código é aberto: https://github.com/vinicius928e8r84/PerpetualMiner

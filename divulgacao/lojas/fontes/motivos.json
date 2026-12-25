@@ -1,0 +1,22 @@
+{
+  "loja": [
+    ["O título agora diz o que o app faz.", "Quem procura na loja não conhece o nome. Com o título novo, a pessoa entende sem abrir a página.", "https://developer.chrome.com/docs/webstore/best-listing"],
+    ["O resumo trocou “minerador” e “histórico em tempo real” por palavras comuns.", "É a frase que aparece embaixo do nome. “Minerar” só faz sentido para quem já usa o app.", "https://developer.chrome.com/docs/webstore/best-listing"],
+    ["A descrição começa pela cena: apareceu uma frase boa, aperte Alt+S.", "A pessoa se vê usando o app antes de ler a lista de funções.", ""],
+    ["Entraram os sites que funcionam e o aviso de que em outros pode falhar.", "Quem vai instalar quer saber se serve para o site que usa. O aviso deixa claro onde pode falhar.", "README.md"],
+    ["A mineração automática foi corrigida.", "O texto de hoje dá a entender que toda legenda é guardada. O app guarda só a que tem uma palavra nova, e só com o Anki ligado.", "lib/voz/catalogo-boas-vindas.js"],
+    ["Entrou a parte “Quanto custa”.", "O texto de hoje não fala da chave da OpenAI nem do plano ChatGPT. A pessoa precisa saber disso antes de instalar.", "lib/voz/catalogo-configuracoes.js"],
+    ["Saiu “não tem servidor próprio”.", "O botão Reportar manda o relato para um endereço do próprio PerpetualMiner. A nova parte “Seus dados” diz para onde vai cada coisa.", "docs/loja/permissoes.md"],
+    ["Nasceu a página em inglês, com o aviso de que as telas são em português.", "Hoje a loja só tem português. O aviso deixa isso claro antes de a pessoa instalar.", "README.md"]
+  ],
+  "ankiweb": [
+    ["O título trocou “com IA” por “de vídeos e livros”.", "Diz de onde vêm os cartões, que é a diferença deste complemento.", ""],
+    ["O aviso de que precisa da extensão ganhou o link para instalar.", "Hoje a página avisa, mas não diz onde pegar. Sem a extensão, o complemento não faz nada.", "docs/ankiweb/pagina.html"],
+    ["Saiu “Nada sai do seu computador além dos pedidos que você autoriza”.", "A frase é difícil de conferir. O texto novo diz os nomes: OpenAI, Google Tradutor e Openverse.", "docs/loja/praticas-de-privacidade.md"],
+    ["Entrou o plano ChatGPT Plus ou Pro.", "O texto de hoje fala só na chave da OpenAI, mas o app aceita os dois.", "lib/voz/catalogo-configuracoes.js"],
+    ["Os níveis foram corrigidos.", "O texto de hoje dá os três níveis só ao inglês. O russo também tem os três, e cada nível explica num idioma.", "engine/estilos.json"],
+    ["Entrou “Os seus cartões de hoje ficam como estão”.", "Quem já usa o Anki precisa saber que o complemento não mexe no que é dele.", "docs/adr/0015-um-tipo-de-nota-por-idioma-que-so-se-cria.md"],
+    ["Saiu a linha “Screenshots”, que mandava ler um arquivo do repositório.", "Era um recado interno. Quem visita a página não tem o que fazer com ele.", "docs/ankiweb/pagina.html"],
+    ["Entrou o passo a passo com o código de instalação.", "Agora dá para instalar sem sair da página.", "lib/ankiweb.js"]
+  ]
+}

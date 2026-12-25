@@ -1,0 +1,3 @@
+1. Cartão Iniciante: a frase, a pronúncia e a tradução em português.
+2. Cartão de russo: a frase com áudio e a explicação no verso.
+3. O painel: escolha as frases e clique em Enviar ao Anki.
