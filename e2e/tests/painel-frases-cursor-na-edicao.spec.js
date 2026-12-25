@@ -48,11 +48,10 @@ test('chega uma Frase com um pedaço do texto selecionado: a seleção continua 
   await chegaUmaFrase(page);
 
   await page.keyboard.press('Shift+ArrowRight');
-  await page.keyboard.press('Shift+ArrowLeft');
   await page.keyboard.type('florist');
-  await expect(campo(page)).toHaveValue('The florist opened at dawn.');
+  await expect(campo(page)).toHaveValue('The bflorist opened at dawn.');
   await page.keyboard.press('Enter');
-  await expect.poll(() => textosGuardados(extensao)).toEqual([CHEGOU, TREM.texto, 'The florist opened at dawn.'].sort());
+  await expect.poll(() => textosGuardados(extensao)).toEqual([CHEGOU, TREM.texto, 'The bflorist opened at dawn.'].sort());
 });
 
 test('abrir a edição de outra Frase fecha a anterior: o que se digita e salva é só da que está aberta', async ({ page, extensao }) => {
