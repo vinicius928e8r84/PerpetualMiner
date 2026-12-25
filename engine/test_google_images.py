@@ -11,7 +11,7 @@ def resposta(*resultados):
 
 class BuscarCandidatas(unittest.TestCase):
     def test_a_busca_pede_a_consulta_o_limite_e_as_licencas_e_devolve_as_candidatas_com_os_dados_de_cada_uma(self):
-        achado = {"url": "https://x/a.jpg", "thumbnail": "https://x/a_t.jpg", "title": "Eye", "creator": "Ana", "width": 800, "height": 600, "license": "by"}
+        achado = {"url": "https://x/a.jpg", "thumbnail": "https://x/a_t.jpg", "title": "Eye", "creator": "Ana", "width": 800, "height": 600, "license": "by", "tags": [{"name": "eye"}]}
         with ServidorDeMentira({"/v1/images/": resposta(achado, {"title": "sem endereço"})}) as openverse:
             candidatas = google_images.search_candidates("eye", limit=5, openverse_base=openverse.base)
             pedido = openverse.pedidos[0]
@@ -23,7 +23,7 @@ class BuscarCandidatas(unittest.TestCase):
         self.assertIn("PerpetualMiner", pedido["cabecalhos"]["User-Agent"])
         self.assertEqual(candidatas, [{
             "url": "https://x/a.jpg", "thumbnail": "https://x/a_t.jpg", "title": "Eye", "creator": "Ana", "source": "openverse",
-            "query": "eye", "width": 800, "height": 600, "license": "by",
+            "query": "eye", "width": 800, "height": 600, "license": "by", "tags": ["eye"],
         }])
 
     def test_a_candidata_sem_miniatura_usa_o_endereco_dela_como_miniatura(self):
@@ -41,10 +41,17 @@ class BuscarCandidatas(unittest.TestCase):
             candidatas = google_images.search_candidates("olho", openverse_base=openverse.base)
         self.assertEqual([list(c.items()) for c in candidatas], [
             [("url", "https://x/t.jpg"), ("thumbnail", "https://x/t.jpg"), ("title", ""), ("creator", ""), ("source", "openverse"),
-             ("query", "olho"), ("width", 0), ("height", 0), ("license", "")],
+             ("query", "olho"), ("width", 0), ("height", 0), ("license", ""), ("tags", [])],
             [("url", "https://x/b.jpg"), ("thumbnail", "https://x/b.jpg"), ("title", "B"), ("creator", "Bia"), ("source", "openverse"),
-             ("query", "olho"), ("width", 10), ("height", 20), ("license", "cc0")],
+             ("query", "olho"), ("width", 10), ("height", 20), ("license", "cc0"), ("tags", [])],
         ])
+
+    def test_a_candidata_traz_o_nome_das_etiquetas_e_etiqueta_estragada_nao_derruba_a_busca(self):
+        etiquetas = [[{"name": "cake", "accuracy": 0.9}, {"name": None}, {"accuracy": 1}, "solta", {"name": "slice of cake"}], None, "cake", 7]
+        resultados = [{"url": "https://x/a.jpg", "tags": tags} for tags in etiquetas] + [{"url": "https://x/b.jpg"}]
+        with ServidorDeMentira({"/v1/images/": resposta(*resultados)}) as openverse:
+            candidatas = google_images.search_candidates("cake", openverse_base=openverse.base)
+        self.assertEqual([c.get("tags") for c in candidatas], [["cake", "slice of cake"], [], [], [], []])
 
     def test_uma_resposta_sem_a_lista_ou_com_um_resultado_que_nao_e_objeto_nao_acha_nada(self):
         respostas = {
