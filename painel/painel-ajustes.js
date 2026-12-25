@@ -68,7 +68,7 @@
   async function lerBaralhos() {
     const leitura = ++estado.ultimaLeituraDeBaralhos;
     const desfecho = await raiz.ConversaComOAnki.pedir(raiz.PedidoAoAnki.baralhos(), { formato: dados => Array.isArray(dados.decks) });
-    const baralhos = desfecho.ok ? desfecho.dados.decks.map(String) : null;
+    const baralhos = desfecho.ok ? { aOferecer: desfecho.dados.decks.map(String), filtrados: (desfecho.dados.filtered || []).map(String) } : null;
     if (leitura !== estado.ultimaLeituraDeBaralhos) return;
     if (baralhos) await avisarOsBaralhosTrocados(baralhos);
     if (JSON.stringify(baralhos) === JSON.stringify(estado.baralhos)) return;
@@ -77,7 +77,7 @@
   }
 
   async function avisarOsBaralhosTrocados(baralhos) {
-    const trocados = await AjustesDeEnvio.trocarOPadraoAntigo(baralhos).catch(() => []);
+    const trocados = await AjustesDeEnvio.trocarOPadraoAntigo([...baralhos.aOferecer, ...baralhos.filtrados]).catch(() => []);
     for (const lang of trocados) {
       Veio.mostrarToastDeSucesso(textoDaVoz('BRG-07.baralhoTrocado', {
         idioma: NOME_DO_IDIOMA[lang], de: AjustesDeEnvio.PADRAO_ANTIGO[lang], para: AjustesDeEnvio.nomeDoBaralho(AjustesDeEnvio.baralhoPadrao(lang)),
@@ -92,17 +92,20 @@
     desenhar();
   }
 
+  function rotuloDoBaralho(nome) {
+    const baralho = AjustesDeEnvio.nomeDoBaralho(nome);
+    if (estado.baralhos.aOferecer.includes(nome)) return baralho;
+    return textoDaVoz(estado.baralhos.filtrados.includes(nome) ? 'BRG-07.baralhoFiltrado' : 'BRG-07.baralhoForaDoAnki', { baralho });
+  }
+
   function opcoesDeBaralho(lang) {
     const escolhido = estado.rascunhos[lang].deckName;
     const padrao = AjustesDeEnvio.baralhoPadrao(lang);
-    const nomes = [...estado.baralhos];
+    const nomes = [...estado.baralhos.aOferecer];
     for (const nome of [escolhido, padrao]) {
       if (nome && !nomes.includes(nome)) nomes.push(nome);
     }
-    return nomes.map(nome => {
-      const legivel = AjustesDeEnvio.nomeDoBaralho(nome);
-      return opcao(nome, estado.baralhos.includes(nome) ? legivel : textoDaVoz('BRG-07.baralhoForaDoAnki', { baralho: legivel }));
-    });
+    return nomes.map(nome => opcao(nome, rotuloDoBaralho(nome)));
   }
 
   async function salvar(lang) {
