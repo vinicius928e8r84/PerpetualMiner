@@ -137,6 +137,7 @@ function montar(mundo) {
   fonte('lib/maior-id.js').script.runInContext(pagina);
   fonte('lib/historico.js').script.runInContext(pagina);
   fonte('lib/nuvem-do-firestore.js').script.runInContext(pagina);
+  fonte('lib/frase-nova-na-nuvem.js').script.runInContext(pagina);
   fonte('lib/sincronizacao.js').script.runInContext(pagina);
   return { sw, pagina, painel: pagina.PerpetualMiner };
 }

@@ -100,6 +100,15 @@ test('mineradas sem rede no mesmo milésimo, as duas Frases ficam depois que cad
   assert.deepStrictEqual(await nasTelas(), [AS_DUAS, AS_DUAS]);
 });
 
+test('a Frase apagada antes de subir não deixa o texto guardado no computador', async () => {
+  const { A, nuvem } = doisComputadores();
+  await minerarSemRede(A, nuvem, 'segredo');
+  assert.ok(JSON.stringify(A.dados).includes('segredo'));
+  await A.historico.apagar([INICIO]);
+  await A.naTela();
+  assert.ok(!JSON.stringify(A.dados).includes('segredo'));
+});
+
 test('a Frase que subiu sem a resposta chegar, e foi editada aqui, continua uma só', async () => {
   const { A, nuvem } = doisComputadores();
   await minerarSemRede(A, nuvem, 'antes', { chega: true });

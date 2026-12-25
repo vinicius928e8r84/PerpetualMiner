@@ -45,6 +45,7 @@ A regra `indice-de-arquivos` exige uma linha, aqui ou em [testes-e-ferramentas.m
 | `lib/txt-de-frases.js` | The format of the Frases `.txt` (`[Contexto: …]`, the Palavras before ` : `): read a line, write a line. Pure, no screen. |
 | `lib/mineracao.js` | Shared mining requests and selection context. |
 | `lib/mineracao-do-dia.js` | The Mineração automática's day: the pure rules and channel names, and `criar`, which keeps the settings, the count and the limit under the `pm-dia` Web Lock and publishes the state and the badge. |
+| `lib/frase-nova-na-nuvem.js` | Sends a new Frase to the Nuvem only if its id is still free there. When another computer already used the id (both mined in the same millisecond), the Frase of this computer takes a new id. `pm_frases_sem_confirmar` holds the text of each Frase the Nuvem has not confirmed yet, so a clash made while offline is found when the Painel opens. |
 | `lib/maior-id.js` | The highest id this computer has used (`pm_maior_id`), so a new Frase never takes the id of a deleted one when the clock goes back; on first use it also counts the deleted ids the computer and the Conta know, and Apagar tudo raises it to its cut. |
 | `lib/historico.js` | The one owner of the writes of `frases`, under the `pm-historico` Web Lock. |
 | `lib/apagar-frases-pendente.js`, `lib/envio-gravado.js` | A pending Apagar tudo that resends itself; the writer of `pm_envio`. |
