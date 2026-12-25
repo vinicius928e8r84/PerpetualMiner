@@ -32,6 +32,7 @@
     return new DOMRect(r.left + (r.width - largura) / 2, r.top + (r.height - altura) / 2, largura, altura);
   }
 
+  const soLetras = t => t.toLowerCase().replace(/[^\p{L}]+/gu, ' ').trim();
   const cruza = (a, b) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
 
   function ligar({ video, lerLegenda, estilo, foraDaImagem = false }) {
@@ -42,7 +43,7 @@
     const caixa = peca('div', { className: 'caixa', hidden: true }, miolo, dica);
     const marca = peca('div', { className: 'marca', hidden: true });
     sombra.append(peca('link', { rel: 'stylesheet', href: estilo }), caixa, marca);
-    let vez = 0, tela = '', escolhas = [], palavraAtual = -1, tocouNaPalavra = false, visto = 0, prontas = null, semServidor = location.protocol === 'file:', deExemplo = true;
+    let vez = 0, tela = '', escolhas = [], palavraAtual = -1, tocouNaPalavra = false, visto = 0, prontas = null, jaTocou = false, semServidor = location.protocol === 'file:', deExemplo = true;
 
     async function pedir(rota, corpo) {
       const guardado = () => Gravadas.responder(rota, corpo);
@@ -59,7 +60,7 @@
     const legendaNaTela = () => { const l = lerLegenda(); return l && l.texto && l.elemento?.isConnected ? l : null; };
     const falaEm = () => {
       const l = legendaNaTela();
-      return l && Gravadas.FALAS.find(f => f.fala === l.texto);
+      return l && Gravadas.FALAS.find(f => soLetras(f.fala) === soLetras(l.texto));
     };
     const pedirAoAssistente = texto => pedir('/assistente', { texto, tempo: Math.max(visto, video.currentTime), fala_de: falaEm()?.de, explicar: 'pt', nivel: 'iniciante', turnos: [] });
 
@@ -86,8 +87,9 @@
     function mostrar(nome, ...conteudo) {
       tela = nome;
       const nota = deExemplo && ['resposta', 'pergunta'].includes(nome) ? 'respostas de exemplo · ' : '';
+      const ensina = nome === 'resposta' && !jaTocou && legendaNaTela();
       const convite = nome === 'pedidos' ? [TOQUE ? 'Fechar' : peca('kbd', {}, 'Esc'), TOQUE ? '' : ' fecha']
-        : TOQUE ? [nome === 'nada' ? 'Toque aqui para pedir' : 'toque aqui para pedir mais'] : [peca('kbd', {}, 'P'), nome === 'nada' ? ' pedidos' : ' pedir mais'];
+        : TOQUE ? [nome === 'nada' ? 'Toque aqui para pedir' : ensina ? 'toque numa palavra, ou aqui para pedir mais' : 'toque aqui para pedir mais'] : [ensina ? 'toque numa palavra · ' : '', peca('kbd', {}, 'P'), nome === 'nada' ? ' pedidos' : ' pedir mais'];
       miolo.replaceChildren(...conteudo);
       dica.replaceChildren(nota, ...convite);
       caixa.classList.toggle('so-dica', nome === 'nada');
@@ -117,7 +119,8 @@
     function explicarPalavra(l, i) {
       const palavra = palavrasDe(l.elemento)[i].texto;
       palavraAtual = i;
-      const pronta = prontas?.find(p => p.palavra === palavra.toLowerCase() && p.fala === l.texto);
+      jaTocou = true;
+      const pronta = prontas?.find(p => p.palavra === palavra.toLowerCase() && soLetras(p.fala) === soLetras(l.texto));
       const pintar = texto => mostrar('resposta', peca('b', {}, `${palavra}: `), texto);
       if (pronta && !deExemplo) { vez += 1; pintar(pronta.pt); return; }
       responder(pedirAoAssistente(`O que é “${palavra}” aqui? A Frase é “${l.texto}”`), r => pintar(r.resposta || 'Não deu para explicar agora.'));

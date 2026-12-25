@@ -1,4 +1,4 @@
-:host { all: initial; position: fixed; inset: 0; z-index: 2147483000; pointer-events: none; font: 500 16px/1.4 Manrope, system-ui, sans-serif; color: #f6f1e7; -webkit-font-smoothing: antialiased; }
+:host { all: initial; position: fixed; inset: 0; z-index: 2147483000; pointer-events: none; font: 500 16px/1.4 Manrope, system-ui, sans-serif; color: #f6f1e7; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
 * { box-sizing: border-box; margin: 0; }
 [hidden] { display: none !important; }
 .caixa { position: fixed; width: max-content; padding: 10px 14px; border-radius: 12px; background: rgb(18 16 13 / .88); text-align: left; text-wrap: pretty; pointer-events: auto; overflow: auto; }

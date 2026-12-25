@@ -23,7 +23,7 @@ function desenhar(t) {
   x.fillStyle = ceu; x.fillRect(0, 0, 960, 540);
   for (let i = 0; i < 70; i++) {
     x.globalAlpha = .35 + .3 * Math.sin(t * 1.3 + i * 2.1);
-    x.fillStyle = '#fff'; x.fillRect((i * 137.5) % 960, (i * 71.3) % 250, 2, 2);
+    x.fillStyle = '#fff'; x.fillRect(Math.abs(Math.sin(i * 12.9898) * 43758.5) % 960, Math.abs(Math.sin(i * 78.233) * 12543.1) % 260, 2, 2);
   }
   x.globalAlpha = 1;
   x.fillStyle = '#f3ead0'; x.beginPath(); x.arc(170, 95, 34, 0, 7); x.fill();
