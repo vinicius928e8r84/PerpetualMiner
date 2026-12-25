@@ -4,12 +4,14 @@ import sys
 import tempfile
 import threading
 import unittest
+from dataclasses import replace
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from complemento import no_anki
+from complemento import baralhos, no_anki, perfil
 from complemento.paradas_do_envio import Interrompido
 from complemento.test_anki_de_mentira import AnkiComColecaoDeMentira
+from complemento.test_colecao_em_memoria import frente_do_cartao, nota_com_midia
 from complemento.test_envio import ID, OUTRO_ID, EnvioNoTeste, pedido
 
 FILTRADO = "Estudo extra"
@@ -58,8 +60,8 @@ class ComOBaralhoFiltrado(unittest.TestCase):
     def pedir(self, caminho, corpo):
         return json.loads(self.conexao.pedir("POST", caminho, corpo=corpo)[2])
 
-    def enviar(self, id_, *linhas):
-        self.conexao.criar(pedido(id_, *linhas, baralho=FILTRADO))
+    def enviar(self, id_, *linhas, baralho=FILTRADO):
+        self.conexao.criar(pedido(id_, *linhas, baralho=baralho))
         return self.fim(id_)
 
     def fim(self, id_):
@@ -106,16 +108,29 @@ class OBaralhoFiltrado(ComOBaralhoFiltrado):
         fim = self.enviar(ID, FRASE, OUTRA_FRASE)
         self.assertEqual((fim, self.pagos()[0], self.onde_ficaram()), (("failed", "anki_write_failed"), 1, []))
 
-    def test_depois_da_parada_os_cartoes_com_o_texto_pronto_nao_sao_montados(self):
+    def test_o_baralho_que_ainda_nao_existe_nao_e_filtrado_e_nasce_com_o_cartao(self):
+        self.assertEqual((self.enviar(ID, FRASE, baralho="PerpetualMiner::Inglês"), self.onde_ficaram()), (("completed", None), ["PerpetualMiner::Inglês"]))
+
+    def com_os_textos_prontos_e_sem_cartao(self, *linhas):
         self.filtrar(FILTRADO, False)
         self.conexao.voz.recusar("*", 400)
-        corpo = pedido(ID, FRASE, OUTRA_FRASE, TERCEIRA_FRASE, baralho=FILTRADO)
+        corpo = pedido(ID, *linhas, baralho=FILTRADO)
         corpo["tts"]["reserva"] = []
         self.conexao.criar(corpo)
         self.assertEqual(self.fim(ID)[0], "failed")
-        antes = self.pagos()
         self.conexao.voz.recusar("*", None)
         self.conexao.voz.pedidos.clear()
+
+    def test_a_parada_por_falta_de_credito_ainda_grava_o_cartao_de_texto_pronto(self):
+        self.conexao.openai.recusar_o_chat_de("give up", 429, "rate_limit_exceeded")
+        self.com_os_textos_prontos_e_sem_cartao(FRASE, OUTRA_FRASE)
+        self.conexao.openai.recusar_o_chat_de("give up", 429, "insufficient_quota")
+        self.pedir("/jobs/retry", {"jobId": ID})
+        self.assertEqual((self.fim(ID), self.onde_ficaram()), (("partial", "openai_no_credit"), [FILTRADO]))
+
+    def test_depois_da_parada_os_cartoes_com_o_texto_pronto_nao_sao_montados(self):
+        self.com_os_textos_prontos_e_sem_cartao(FRASE, OUTRA_FRASE, TERCEIRA_FRASE)
+        antes = self.pagos()
         self.conexao.voz.antes_de_responder = lambda: self.filtrar(FILTRADO, True)
         self.pedir("/jobs/retry", {"jobId": ID})
         fim = self.fim(ID)
@@ -156,6 +171,38 @@ class OEnvioQueCaiuDepoisDeANotaEntrarNoAnki(ComOBaralhoFiltrado):
         estado = self.voltar_com_o_baralho_filtrado()
         self.assertEqual((estado["status"], estado["lastError"], estado["successfulPhraseIds"]), ("completed", None, IDS[:1]))
         self.assertEqual((self.pagos(), self.onde_ficaram()), ((0, 0), [FILTRADO]))
+
+
+class AConferenciaDoBaralhoNoAnki(unittest.TestCase):
+    def colecao_do(self, aberto):
+        anki = AnkiComColecaoDeMentira(DESCRICAO, perfis=("Ana", "Beto"), aberto=aberto)
+        self.addCleanup(anki.encerrar)
+        return anki, no_anki.ColecaoDoAnki(anki)
+
+    def test_durante_a_sincronizacao_o_baralho_nao_e_conferido(self):
+        _, colecao = self.colecao_do("Ana")
+        colecao.sincronizacao_comecou()
+        with self.assertRaises(baralhos.ColecaoIndisponivel) as erro:
+            colecao.conferir_o_baralho(FILTRADO)
+        self.assertEqual(str(erro.exception), "anki_syncing")
+
+    def test_com_outro_perfil_aberto_o_baralho_nao_e_conferido(self):
+        _, colecao = self.colecao_do("Beto")
+        with tempfile.TemporaryDirectory() as pasta:
+            fixo = perfil.PerfilFixo(os.path.join(pasta, "perfil.json"))
+            fixo.marcar("Ana")
+            colecao.fixar_o_perfil(fixo)
+            with self.assertRaises(baralhos.OutroPerfil):
+                colecao.conferir_o_baralho(FILTRADO)
+
+    def test_a_nota_que_ja_esta_no_anki_conta_mesmo_com_o_baralho_filtrado(self):
+        anki, colecao = self.colecao_do("Ana")
+        nota, frente = replace(nota_com_midia("guid-1", "a", {}), baralho=FILTRADO), frente_do_cartao("a")
+        o_baralho = next(baralho for baralho in anki.col._baralhos if baralho.name == FILTRADO)
+        o_baralho.filtrado = False
+        colecao.gravar_cartao(nota, frente)
+        o_baralho.filtrado = True
+        self.assertEqual((colecao.gravar_cartao(nota, frente), len(anki.col.notas_gravadas())), ("added", 1))
 
 
 if __name__ == "__main__":
