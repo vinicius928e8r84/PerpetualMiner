@@ -2,7 +2,7 @@
 
 const assert = require('assert');
 const test = require('node:test');
-const { criarMundo, novaFrase, INICIO, MINUTO, HORA } = require('./computador_de_relogio_errado.js');
+const { criarMundo, novaFrase, textos, INICIO, MINUTO, HORA } = require('./computador_de_relogio_errado.js');
 const { cenario, salvarFoto } = require('./apoio-do-historico.js');
 const { PREFIXO_DO_TOMBSTONE } = require('../lib/sincronizacao.js');
 
@@ -80,6 +80,32 @@ test('depois do Apagar tudo, este computador e o que voltou à hora certa não d
   assert.notStrictEqual(ids[0], ids[1]);
   assert.deepStrictEqual(mundo.naNuvem(), ['daqui', 'de lá']);
 });
+
+const COMO_A_DO_FUTURO_FOI_APAGADA = [
+  ['por Apagar tudo', pc => pc.apagarTudo()],
+  ['sozinha', pc => pc.apagar('do futuro')],
+];
+
+for (const [como, apagarADoFuturo] of COMO_A_DO_FUTURO_FOI_APAGADA) {
+  test(`Apagar tudo sem rede, com a Frase do futuro já apagada ${como}: a que o outro computador minera depois fica`, async () => {
+    const mundo = criarMundo();
+    const [A, B] = [mundo.computador({ desvio: 3 * HORA }), mundo.computador()];
+    await A.minerar('do futuro');
+    A.desvio = 0;
+    await A.abrirOPainel();
+    await apagarADoFuturo(A);
+    await A.minerar('mais uma');
+    await A.abrirOPainel();
+    mundo.comRede = false;
+    await A.apagarTudo();
+    mundo.comRede = true;
+    await B.minerar('do B');
+    await A.abrirOPainel();
+    await B.abrirOPainel();
+    assert.deepStrictEqual(mundo.tudoDe(B), emTodoLugar('do B'));
+    assert.deepStrictEqual(textos(A.tela), ['do B']);
+  });
+}
 
 test('apagar a Frase de maior id logo depois de atualizar não libera o id dela', async () => {
   const mundo = criarMundo();
