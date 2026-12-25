@@ -11,7 +11,7 @@ const { selecionar } = require('./selecao-de-testes.js');
 const { soDocumentacao } = require('./so-documentacao.js');
 
 assert.deepStrictEqual(PASTAS_DA_EXTENSAO, ['lib', 'veio', 'popup', 'bookreader', 'overlay', 'abridor', 'painel']);
-assert.deepStrictEqual(PASTAS_DE_RUNTIME, ['lib', 'veio', 'popup', 'bookreader', 'overlay', 'abridor', 'painel', 'conexao'], 'o pacote leva as pastas da extensão e o .ankiaddon de conexao/');
+assert.deepStrictEqual(PASTAS_DE_RUNTIME, ['lib', 'veio', 'popup', 'bookreader', 'overlay', 'abridor', 'painel', 'conexao', '_locales'], 'o pacote leva as pastas da extensão, o .ankiaddon de conexao/ e o nome e a descrição de _locales/');
 
 const casos = [
   ['background.js', true], ['painel/painel.css', true], ['lib/historico.js', true], ['veio/icones/icone.svg', true], ['abridor/ponte.html', true],
@@ -79,6 +79,6 @@ try {
   PASTAS_DE_RUNTIME.pop();
 }
 assert.deepStrictEqual(PASTAS_DA_EXTENSAO, ['lib', 'veio', 'popup', 'bookreader', 'overlay', 'abridor', 'painel']);
-assert.deepStrictEqual(PASTAS_DE_RUNTIME, ['lib', 'veio', 'popup', 'bookreader', 'overlay', 'abridor', 'painel', 'conexao']);
+assert.deepStrictEqual(PASTAS_DE_RUNTIME, ['lib', 'veio', 'popup', 'bookreader', 'overlay', 'abridor', 'painel', 'conexao', '_locales']);
 
 console.log('ok: uma pasta só em PASTAS_DA_EXTENSAO (scripts/arquivos-do-pacote.js) liga as regras, o índice e a seleção do CI');

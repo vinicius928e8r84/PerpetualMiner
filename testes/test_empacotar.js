@@ -9,7 +9,7 @@ const path = require('path');
 
 const { PASTAS_QUE_NAO_SAO_RUNTIME } = require('../scripts/arquivos-do-pacote.js');
 
-const PASTAS_DA_RAIZ_DE_TESTE = ['lib', 'veio', 'popup', 'bookreader', 'overlay', 'abridor', 'painel', 'conexao'];
+const PASTAS_DA_RAIZ_DE_TESTE = ['lib', 'veio', 'popup', 'bookreader', 'overlay', 'abridor', 'painel', 'conexao', '_locales'];
 const ERROS_DO_MANIFEST_RUIM = [
   'Manifest inválido para a loja:',
   '  - manifest_version deve ser 3',
@@ -57,7 +57,7 @@ const versao = JSON.parse(fs.readFileSync('manifest.json', 'utf8')).version;
 const texto = execFileSync('node', ['scripts/empacotar-extensao.mjs', '--saida', saida], { encoding: 'utf8', env: { ...process.env, PM_COMMIT_VERDE: 'ignorar' } });
 const arquivos = texto.split('\n').filter(l => l.startsWith('  ')).map(l => l.trim());
 
-for (const esperado of ['manifest.json', 'background.js', 'lib/auto-recarregar.js', 'lib/arquivos-da-extensao.js', 'painel/painel.html', 'veio/tokens.css']) {
+for (const esperado of ['manifest.json', 'background.js', 'lib/auto-recarregar.js', 'lib/arquivos-da-extensao.js', 'painel/painel.html', 'veio/tokens.css', '_locales/en/messages.json', '_locales/pt_BR/messages.json']) {
   assert(arquivos.includes(esperado), `falta ${esperado} no pacote`);
 }
 for (const arquivo of arquivos) {
