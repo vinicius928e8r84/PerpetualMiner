@@ -13,6 +13,34 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  ensaio:
+    strategy:
+      fail-fast: false
+      matrix:
+        maquina: [mac, windows]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - run: MAQUINAS=${{ matrix.maquina }} bash prototipo/ensaio/ensaio.sh
+
+  o-codigo-antigo-reprova-nas-quedas:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - run: |
+          git checkout -q "$(git log --format=%H --grep='ensaio passa no Mac e no Windows simulados' -1)" -- prototipo/ponte-mac
+          sed -i 's/^VALIDADE = .*/VALIDADE = 25/' prototipo/ponte-mac/ponte.py
+          git -c user.name=prova -c user.email=prova@localhost commit -qam antigo
+          MAQUINAS=mac CASOS=quedas bash prototipo/ensaio/ensaio.sh | tee saida.txt || true
+          test "$(grep -c '^FALHOU sobrou' saida.txt)" -ge 4
+
   mac:
     strategy:
       fail-fast: false

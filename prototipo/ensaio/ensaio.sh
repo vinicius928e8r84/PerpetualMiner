@@ -35,7 +35,8 @@ sobra() {
   if curl -s -m 1 "http://127.0.0.1:$1/health" >/dev/null || [ -e "$CASA/Library/Application Support/PerpetualMiner Prova 1132" ] || [ -n "$(ls "$CASA/Library/LaunchAgents" 2>/dev/null)" ] || [ -e "$CASA/Local/PerpetualMiner Prova 1133" ]; then echo "FALHOU sobrou algo da prova"; FALHAS=1; else echo "ok     nada sobrou"; fi
 }
 P="$AQUI/../prova.sh"
-for m in ${MAQUINAS:-mac windows}; do
+for m in ${CASOS:-${MAQUINAS:-mac windows}}; do
+  [ "$m" = quedas ] && continue
   porta=18732; [ "$m" = windows ] && porta=18733
   limpo; caso "$m rapida" 0 "ANKI INTOCADO em desfazer" bash "$P" $m rapida; sobra $porta
   limpo; (until ls "$PROVA_SAIDAS"/$m-*/*-conferir.txt >/dev/null 2>&1; do sleep 1; done; sleep 2; touch "$FAKE/entrou"; echo 4000002 > "$FAKE/dock"; PATH="$AQUI/bin:$PATH" launchctl sair_e_entrar) & 
