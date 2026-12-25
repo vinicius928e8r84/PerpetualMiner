@@ -16,6 +16,10 @@ class Cartao:
     config: dict
     job_id: str = ""
 
+    @property
+    def nome_da_imagem(self):
+        return self.guid + ".png"
+
 
 class EsperasDaOpenai:
     def __init__(self, parar, segundos=(2, 8, 30)):

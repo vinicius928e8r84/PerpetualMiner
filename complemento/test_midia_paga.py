@@ -2,13 +2,15 @@ import os
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from complemento import baralhos
+from complemento import baralhos, midia_paga
 from complemento.test_colecao_em_memoria import ColecaoEmMemoria
-from complemento.test_envio import ID, INGLES, EnvioNoTeste, pedido
+from complemento.test_envio import ID, INGLES, EnvioNoTeste, apagar_as_frases, pedido
 from complemento.test_envio_imagem import FRASE, so_a_imagem
+from complemento.test_envio_retomada import esperar_ate
 from complemento.test_fala_de_mentira import audio_da_openai
 from complemento.test_imagens_de_mentira import png_de
 
@@ -63,6 +65,80 @@ class OQueFoiPagoSobreviveAoFechamentoDoAnki(unittest.TestCase):
         self.assertEqual(audios, {"word.mp3": audio_da_openai("alloy", "gave up"), "phrase.mp3": audio_da_openai("alloy", "She gave up smoking")})
         self.assertIn(os.path.join("estado", ID, "1760000000000-0.falas.json"), guardados[1])
         self.assertEqual(guardados[2], [])
+
+
+class OQueFoiPagoNaoSobraNemAtrapalha(unittest.TestCase):
+    def test_o_apagar_tudo_leva_a_imagem_e_a_voz_que_esperavam_o_anki(self):
+        with tempfile.TemporaryDirectory() as pasta, EnvioNoTeste(pasta, colecao=AnkiSincronizando(INGLES)) as conexao:
+            conexao.voz.recusar("*", 400)
+            conexao.criar(pedido(ID, FRASE))
+            conexao.esperar(ID, a_nota_espera)
+            antes = do_cartao(conexao)
+            apagar_as_frases(conexao)
+            depois = do_cartao(conexao)
+        self.assertEqual((len(antes), depois), (3, []))
+
+    def test_a_imagem_que_chega_depois_do_apagar_tudo_nao_fica_no_disco(self):
+        with tempfile.TemporaryDirectory() as pasta, EnvioNoTeste(pasta) as conexao:
+            conexao.openai.antes_de_responder = lambda *_: apagar_as_frases(conexao) if conexao.openai.chats else None
+            conexao.criar(pedido(ID, FRASE))
+            conexao.esperar(ID)
+            esperar_ate(lambda: "parou, as Frases foram apagadas" in conexao.log())
+            pagas, sobrou = len(conexao.openai.imagens), do_cartao(conexao)
+        self.assertEqual((pagas, sobrou), (1, []))
+
+    def test_a_subida_apaga_a_midia_de_um_envio_apagado(self):
+        with tempfile.TemporaryDirectory() as pasta:
+            with EnvioNoTeste(pasta, trabalhando=False) as conexao:
+                conexao.criar(pedido(ID, FRASE))
+                apagar_as_frases(conexao)
+            os.makedirs(os.path.join(pasta, "estado", ID), exist_ok=True)
+            for sufixo in (midia_paga.IMAGEM, midia_paga.FALAS):
+                with open(os.path.join(pasta, "estado", ID, "1760000000000-0" + sufixo), "wb") as arquivo:
+                    arquivo.write(b"{}")
+            with EnvioNoTeste(pasta) as conexao:
+                sobrou = do_cartao(conexao)
+        self.assertEqual(sobrou, [])
+
+    def test_sem_poder_guardar_o_cartao_leva_a_imagem_e_a_voz_assim_mesmo(self):
+        sem_espaco = OSError(28, "No space left on device")
+        with tempfile.TemporaryDirectory() as pasta, EnvioNoTeste(pasta) as conexao:
+            conexao.voz.recusar("*", 400)
+            with mock.patch.object(midia_paga, "_gravar_bytes", side_effect=sem_espaco), mock.patch.object(midia_paga, "gravar_json", side_effect=sem_espaco):
+                conexao.criar(pedido(ID, FRASE))
+                estado = conexao.esperar(ID)
+            midia = conexao.conexao.colecao.gravadas[0]["midia"]
+        self.assertEqual((estado["status"], len(midia), list(so_a_imagem(midia).values())), ("completed", 3, [png_de("gerada")]))
+
+    def test_a_midia_presa_no_disco_nao_derruba_o_envio_cujo_cartao_ja_esta_no_anki(self):
+        remover = os.remove
+
+        def remover_menos_a_imagem(caminho, *argumentos, **nomeados):
+            if os.fspath(caminho).endswith("0-0.png"):
+                raise PermissionError(13, "Permission denied")
+            return remover(caminho, *argumentos, **nomeados)
+
+        with tempfile.TemporaryDirectory() as pasta, EnvioNoTeste(pasta) as conexao:
+            with mock.patch("os.remove", remover_menos_a_imagem):
+                conexao.criar(pedido(ID, FRASE))
+                estado = conexao.esperar(ID)
+            log = conexao.log()
+        self.assertEqual((estado["status"], estado["lastError"]), ("completed", None))
+        self.assertIn("não deu para apagar o arquivo 1760000000000-0.png", log)
+
+    def test_o_envio_de_uma_versao_anterior_so_com_o_texto_guardado_termina_com_imagem(self):
+        colecao = AnkiSincronizando(INGLES)
+        with tempfile.TemporaryDirectory() as pasta:
+            with EnvioNoTeste(pasta, colecao=colecao) as conexao:
+                conexao.criar(pedido(ID, FRASE))
+                conexao.esperar(ID, a_nota_espera)
+            os.remove(os.path.join(pasta, "estado", ID, "1760000000000-0.png"))
+            colecao.ocupado = False
+            with EnvioNoTeste(pasta, colecao=colecao) as conexao:
+                estado = conexao.esperar(ID)
+                textos = len(conexao.openai.chats)
+        self.assertEqual((estado["status"], textos), ("completed", 0))
+        self.assertEqual(list(so_a_imagem(colecao.gravadas[0]["midia"]).values()), [png_de("gerada")])
 
 
 if __name__ == "__main__":
