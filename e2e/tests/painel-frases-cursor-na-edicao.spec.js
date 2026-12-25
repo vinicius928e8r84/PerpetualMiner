@@ -54,3 +54,17 @@ test('chega uma Frase com um pedaço do texto selecionado: a seleção continua 
   await page.keyboard.press('Enter');
   await expect.poll(() => textosGuardados(extensao)).toEqual([CHEGOU, TREM.texto, 'The florist opened at dawn.'].sort());
 });
+
+test('abrir de novo uma edição cancelada mostra o texto da Frase, sem o que foi digitado antes', async ({ page, extensao }) => {
+  await editarOPadeiro(page, extensao);
+  await page.keyboard.type(' Nobody came.');
+  await chegaUmaFrase(page);
+  await page.keyboard.press('Escape');
+
+  await cartao(page, PADEIRO.texto).getByRole('button', { name: 'Editar texto' }).click();
+
+  await expect(campo(page)).toHaveValue(PADEIRO.texto);
+  await page.keyboard.type(' Nobody left.');
+  await page.keyboard.press('Enter');
+  await expect.poll(() => textosGuardados(extensao)).toEqual([CHEGOU, TREM.texto, `${PADEIRO.texto} Nobody left.`].sort());
+});
