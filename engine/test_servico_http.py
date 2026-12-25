@@ -148,6 +148,27 @@ class SemResposta(PeloServico):
                 erro, _ = self.recusado((200, corpo))
                 self.assertEqual(erro.codigo, "service_unreachable")
 
+    def test_o_texto_e_a_imagem_esperam_mais_que_os_30_segundos_da_openai_no_servico(self):
+        prazos = []
+
+        def anotar(_pedido, tempo):
+            prazos.append(tempo)
+            return servico_http.Resposta(200, {"texto": "oi", "imagem": "data:image/jpeg;base64,/9j/4AAQ"}, None)
+
+        with mock.patch.object(servico_http, "_buscar", anotar):
+            provedores.texto(cred("https://servico.invalid"), servico_http.TEXTO_DO_CARTAO, DADOS)
+            provedores.imagem(cred("https://servico.invalid"), "a cat", None)
+        self.assertEqual(len(prazos), 2)
+        self.assertGreater(min(prazos), 30)
+
+    def test_o_texto_ou_a_imagem_numa_resposta_de_erro_nao_viram_cartao(self):
+        erro, _ = self.recusado((500, {"texto": "oi"}))
+        self.assertEqual((erro.codigo, erro.status), ("service_unreachable", 500))
+        with ServicoDeMentira((500, {"imagem": "data:image/jpeg;base64,/9j/4AAQ"})) as servico:
+            with self.assertRaises(provedores.ErroDoProvedor) as recusado:
+                provedores.imagem(cred(servico.base), "a cat", None)
+        self.assertEqual((recusado.exception.codigo, recusado.exception.status), ("service_unreachable", 500))
+
     def test_o_redirecionamento_nao_leva_a_credencial_a_outro_endereco(self):
         with ServicoDeMentira(pronto()) as outro:
             for status in (301, 302, 303, 307, 308):
