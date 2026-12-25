@@ -9,6 +9,7 @@ from .atualizacao import AnkiWebAusente, Atualizacao, RegistroDaAtualizacao
 from .chaves import Cofre
 from .colecao_vazia import SemColecao
 from .configuracao import ORIGENS_ACEITAS, PORTA
+from .custos_por_anotar import CustosPorAnotar
 from .esperas import Esperas
 from .ia_dos_cartoes import IaDosCartoes, MotorNaOpenAI
 from .login_do_chatgpt import LoginDoChatGPT
@@ -99,7 +100,9 @@ class _Montagem:
         return ModeloDosCartoes(self.no_ambiente("modelo-dos-cartoes.json"), lista, conta, self.logger)
 
     def ia(self, motor, conta, modelos):
-        return IaDosCartoes(conta, modelos, motor=MotorNaOpenAI(motor, self.servicos.openai), logger=self.logger)
+        ia = IaDosCartoes(conta, modelos, motor=MotorNaOpenAI(motor, self.servicos.openai), logger=self.logger)
+        ia.por_anotar = CustosPorAnotar(self.no_ambiente("custos-por-anotar.json"))
+        return ia
 
     def teto(self, fila, por_anotar):
         return TetoDoMes(self.no_ambiente("teto-do-mes.json"), fila, self.fronteiras.hoje, por_anotar)
