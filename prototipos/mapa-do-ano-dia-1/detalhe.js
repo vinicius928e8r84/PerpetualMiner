@@ -95,9 +95,9 @@ const Detalhe = (() => {
     const artigo = tipo === 'mes' ? 'o' : 'a';
     if (de - 1 < desde) return tipo === 'mes' ? 'primeiro mês' : 'primeira semana';
     if (ate > hoje) return `${formatar(antes)} n${artigo} ${nome} anterior inteir${artigo}`;
-    if (agora === antes) return `igual ${artigo === 'o' ? 'ao' : 'à'} ${nome} anterior`;
+    if (agora === antes) return `o mesmo que n${artigo} ${nome} anterior`;
     const sobe = agora > antes;
-    return el('span', { class: sobe ? 'sobe' : null }, `${sobe ? '↑' : '↓'} ${formatar(Math.abs(agora - antes))} sobre ${artigo} ${nome} anterior`);
+    return el('span', { class: sobe ? 'sobe' : null }, `${formatar(Math.abs(agora - antes))} a ${sobe ? 'mais' : 'menos'} que n${artigo} ${nome} anterior`);
   }
 
   function doPeriodo(tipo, n) {
