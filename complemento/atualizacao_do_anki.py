@@ -2,10 +2,12 @@ import logging
 import os
 import re
 import threading
+import time
 
 from .registro import NOME_DO_MOTOR
 
 LIMITE_DO_REINICIO_S = 10
+TENTATIVAS_DE_INSTALAR = 3
 
 
 class AnkiWebDoAnki:
@@ -46,12 +48,57 @@ class AnkiWebDoAnki:
     def instalar(self, id_):
         mudos = self._calar_os_logs()
         try:
-            addons = self._modulo()
-            _, resultado = addons.download_and_install_addon(self._mw.addonManager, addons.HttpClient(), id_)
+            resultado = self._instalar_retomando(id_)
         finally:
             for handler, filtro in mudos:
                 handler.removeFilter(filtro)
-        return isinstance(resultado, addons.InstallOk)
+        return isinstance(resultado, self._modulo().InstallOk)
+
+    def _pedir_a_instalacao(self, id_):
+        addons = self._modulo()
+        return addons.download_and_install_addon(self._mw.addonManager, addons.HttpClient(), id_)[1]
+
+    def _instalar_retomando(self, id_):
+        if os.path.isdir(self._reserva()):
+            return self._pedir_a_instalacao(id_)
+        for _ in range(TENTATIVAS_DE_INSTALAR - 1):
+            resultado = self._instalar_se_nada_gravou_no_meio(id_)
+            if resultado is not None:
+                return resultado
+        return self._instalar_pela_ultima_vez(id_)
+
+    def _instalar_pela_ultima_vez(self, id_):
+        try:
+            return self._pedir_a_instalacao(id_)
+        except OSError:
+            if self._so_os_dados_ficaram_para_tras():
+                self._devolver_os_dados()
+            raise
+
+    def _devolver_os_dados(self):
+        self._afastar_a_pasta_recriada()
+        os.makedirs(self._pasta, exist_ok=True)
+        os.rename(self._reserva(), os.path.join(self._pasta, "user_files"))
+
+    def _instalar_se_nada_gravou_no_meio(self, id_):
+        try:
+            return self._pedir_a_instalacao(id_)
+        except OSError:
+            if not self._so_os_dados_ficaram_para_tras():
+                raise
+            self._afastar_a_pasta_recriada()
+            return None
+
+    def _reserva(self):
+        return os.path.join(os.path.dirname(self._pasta), "files_backup")
+
+    def _so_os_dados_ficaram_para_tras(self):
+        tem_codigo = os.path.exists(os.path.join(self._pasta, "__init__.py"))
+        return os.path.isdir(self._reserva()) and not tem_codigo
+
+    def _afastar_a_pasta_recriada(self):
+        if os.path.isdir(self._pasta):
+            os.rename(self._pasta, "%s-sobra-%d" % (self._pasta, time.time_ns()))
 
     def _calar_os_logs(self):
         raiz = os.path.join(self._pasta, "user_files") + os.sep
