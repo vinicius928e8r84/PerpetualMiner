@@ -43,6 +43,8 @@ pre-glossary name), and “Ocultar enviadas” hides it. The list has no export 
 `Historico.esquecerExportadas` takes the old `exportadaTxt` field off every Frase on install and update, and
 `lib/sincronizacao.js` takes it off the ones the cloud still has.
 For the cloud merge of these marks, see the `carregar` contract in `lib/sincronizacao.js`.
+The mark goes up alone (`status`), never with the rest of the Frase, so it does not undo an edit; a Frase the cloud does
+not have yet goes up whole.
 An edit (text, Palavras, Contexto) goes up through `FrasesNuvem.salvarNaNuvem(frase, campos, antes)`, always with the edited
 fields and the Frase as it was: `lib/edicoes-pendentes.js` keeps it until the cloud confirms. A kept edit that goes up
 later first reads the Frase in the cloud and gives way when another computer wrote that field after the edit was made

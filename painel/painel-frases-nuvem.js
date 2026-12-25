@@ -174,6 +174,10 @@
     });
   }
 
+  async function salvarAMarcaEnviada(frases) {
+    await nuvem?.gravarFrases(frases, ['status']).catch(err => mostrarFalhaNaNuvem(err));
+  }
+
   raiz.FrasesNuvem = {
     iniciar,
     conectar,
@@ -186,6 +190,7 @@
     carregarLocal,
     migrar,
     salvarNaNuvem,
+    salvarAMarcaEnviada,
     mostrarFalha: mostrarFalhaNaNuvem,
     mostrarSincronizado,
   };
