@@ -1,3 +1,5 @@
+import traceback
+import sys
 import json
 import os
 import re
@@ -101,6 +103,26 @@ aqt.addons.fetch_update_info = informacoes
 aqt.addons.download_addon = baixar
 
 
+def pilhas():
+    nomes = {t.ident: t.name for t in threading.enumerate()}
+    return "".join("== %s\n%s" % (nomes.get(i, i), "".join(traceback.format_stack(q))) for i, q in sys._current_frames().items())
+
+
+instalar_do_anki = aqt.addons.AddonManager._install
+
+
+def instalar_contando_o_erro(gerente, module, zfile):
+    try:
+        return instalar_do_anki(gerente, module, zfile)
+    except BaseException:
+        print("PROVA: a instalação estourou", file=sys.stderr, flush=True)
+        traceback.print_exc()
+        raise
+
+
+aqt.addons.AddonManager._install = instalar_contando_o_erro
+
+
 class Controle(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
@@ -110,6 +132,9 @@ class Controle(BaseHTTPRequestHandler):
         if self.headers.get("X-Token") != TOKEN:
             self.send_response(403)
             self.end_headers()
+            return
+        if corpo == "PILHAS":
+            self.responder({"ok": pilhas()})
             return
         pronto, resposta = threading.Event(), {}
 
@@ -124,6 +149,9 @@ class Controle(BaseHTTPRequestHandler):
 
         aqt.mw.taskman.run_on_main(rodar)
         pronto.wait(30)
+        self.responder(resposta)
+
+    def responder(self, resposta):
         dados = json.dumps(resposta, default=str).encode("utf-8")
         self.send_response(200)
         self.send_header("Content-Length", str(len(dados)))

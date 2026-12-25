@@ -164,15 +164,30 @@ class Mundo:
         with open(self.arquivo("anki.log"), errors="replace") as a:
             return [l.strip() for l in a if any(t in l for t in ("Segmentation", "Fatal Python", "core dumped", "Traceback"))]
 
+    def guardar_o_estado(self, destino):
+        if self.anki is not None and self.anki.is_running():
+            try:
+                with open(os.path.join(destino, "pilhas.txt"), "w", encoding="utf-8") as a:
+                    a.write(self.no_anki("PILHAS"))
+            except Exception as erro:
+                diga("sem pilhas:", repr(erro))
+        with open(os.path.join(destino, "arvore.txt"), "w", encoding="utf-8") as a:
+            for pasta, pastas, nomes in os.walk(self.addons):
+                a.write("%s %s\n" % (os.path.relpath(pasta, self.addons), sorted(nomes)))
+        guardado = os.path.join(self.addons, "files_backup", "logs", "complemento.log")
+        if os.path.exists(guardado):
+            shutil.copy(guardado, os.path.join(destino, "complemento-em-files_backup.log"))
+
     def acabar(self):
+        destino = os.path.join(SAIDA, self.nome)
+        os.makedirs(destino, exist_ok=True)
+        self.guardar_o_estado(destino)
         if self.anki is not None and self.anki.is_running():
             self.anki.kill()
         if self.processo is not None and self.processo.poll() is None:
             self.processo.kill()
         for servico in self.servicos():
             servico.__exit__(None, None, None)
-        destino = os.path.join(SAIDA, self.nome)
-        os.makedirs(destino, exist_ok=True)
         for origem in (self.arquivo("anki.log"), self.arquivo("bloqueados.log"), os.path.join(self.addons, "1108882947", "user_files", "logs", "complemento.log")):
             if os.path.exists(origem):
                 shutil.copy(origem, destino)

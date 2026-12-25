@@ -12,7 +12,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15, macos-15-intel, macos-26-intel]
+        os: [macos-15-intel, macos-26-intel]
+        rodada: [1, 2, 3]
         anki: ['26.09.4']
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
@@ -49,6 +50,6 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: prova-${{ matrix.os }}-anki-${{ matrix.anki }}
+          name: prova-${{ matrix.os }}-anki-${{ matrix.anki }}-r${{ matrix.rodada }}
           path: saida-da-prova
           if-no-files-found: warn
