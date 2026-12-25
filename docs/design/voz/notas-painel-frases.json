@@ -335,5 +335,40 @@
     "hoje": "Frases · Adicionar frases · Cancelar",
     "marca": "novo",
     "nota": "O título do modal é o ADD-01 (“Minerar frases”) e as abas são Colar · Arquivo .txt · Foto ↗ do ADD-01. Sem frases, o botão diz “Minerar frases”. “Fechar” fica no lugar de “Cancelar” depois do ADD-09. Fonte e Título usam os rótulos de PAI-21."
+  },
+  "PRG-01": {
+    "estado": "Cabeçalho da área Progresso",
+    "categoria": "status",
+    "hoje": "—",
+    "marca": "novo",
+    "nota": "O total do Histórico e quantas Frases ficam fora do mapa por não terem data."
+  },
+  "PRG-02": {
+    "estado": "Escolha do período e setas",
+    "categoria": "status",
+    "hoje": "—",
+    "marca": "novo",
+    "nota": "Semana, Mês e Ano; as setas são lidas pelo leitor de tela."
+  },
+  "PRG-03": {
+    "estado": "Frases do período contra o anterior",
+    "categoria": "status",
+    "hoje": "—",
+    "marca": "novo",
+    "nota": "Período que ainda corre não é cobrado: só diz que não acabou."
+  },
+  "PRG-04": {
+    "estado": "O mapa dos dias do ano",
+    "categoria": "status",
+    "hoje": "—",
+    "marca": "novo",
+    "nota": "Nome do mapa e de cada semana e mês para o leitor de tela; menos e mais são a escala."
+  },
+  "PRG-05": {
+    "estado": "Telas vazias do Progresso",
+    "categoria": "status",
+    "hoje": "—",
+    "marca": "novo",
+    "nota": "Perfil novo, só Frases sem data e ano sem Frase, sem cobrar nada."
   }
 }

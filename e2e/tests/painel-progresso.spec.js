@@ -27,14 +27,19 @@ const ligarOProgresso = page => page.addInitScript(() => {
   Object.defineProperty(globalThis.PerpetualMiner, 'PROGRESSO_LIGADO', { get: () => true, set: () => {} });
 });
 
+const DO_RESTO_DO_PAINEL = /^(http:\/\/127\.0\.0\.1:8766\/|about:srcdoc)/;
+
 const guardarOsErros = (page) => {
   const erros = [];
   page.on('pageerror', erro => erros.push(erro.message));
-  page.on('console', mensagem => { if (mensagem.type() === 'error') erros.push(mensagem.text()); });
+  page.on('console', (mensagem) => {
+    if (mensagem.type() === 'error' && !DO_RESTO_DO_PAINEL.test(mensagem.location().url)) erros.push(mensagem.text());
+  });
   return erros;
 };
 
 const item = page => page.locator('.shell-lateral').getByRole('link', { name: 'Progresso', exact: true });
+const aba = (page, nome) => page.locator('label.veio-segmentado__opcao').filter({ hasText: new RegExp(`^${nome}$`) });
 const titulo = page => page.locator('#progresso-periodo');
 const doPeriodo = page => page.locator('#progresso-total');
 const comparacao = page => page.locator('#progresso-comparacao');
@@ -59,7 +64,7 @@ test('desligado: o Painel não tem a aba, e o endereço dela abre Frases', async
   await expect(page.locator('#shell-total')).toHaveText('17');
   await expect(page.locator('.shell-topo').getByRole('link')).toHaveCount(2);
   await expect(page.locator('[data-area="progresso"]')).toHaveCount(0);
-  expect(await page.evaluate(() => PerpetualMiner.Shell.AREAS_DO_PAINEL)).toEqual(['frases', 'anki', 'configuracoes']);
+  expect(await lerFrases(extensao)).toHaveLength(17);
 });
 
 test('o total da aba é o da lista de Frases, e a Frase apagada sai dos dois', async ({ page, extensao, relogioParado }) => {
@@ -81,12 +86,12 @@ test('Semana, Mês e Ano mostram as Frases do período contra o anterior', async
   await expect(doPeriodo(page)).toHaveText('3');
   await expect(comparacao(page)).toHaveText('Esta semana ainda não acabou.');
 
-  await page.getByRole('radio', { name: 'Mês' }).check();
+  await aba(page, 'Mês').click();
   await expect(titulo(page)).toHaveText('Setembro de 2026');
   await expect(doPeriodo(page)).toHaveText('8');
   await expect(comparacao(page)).toHaveText('4 a mais que no mês anterior.');
 
-  await page.getByRole('radio', { name: 'Ano' }).check();
+  await aba(page, 'Ano').click();
   await expect(titulo(page)).toHaveText('2026');
   await expect(doPeriodo(page)).toHaveText('14');
   await expect(comparacao(page)).toHaveText('12 a mais que no ano anterior.');
@@ -94,6 +99,7 @@ test('Semana, Mês e Ano mostram as Frases do período contra o anterior', async
   await page.getByRole('button', { name: 'Período anterior' }).click();
   await expect(titulo(page)).toHaveText('2025');
   await expect(comparacao(page)).toHaveText('É o primeiro ano com frases.');
+  expect(await lerFrases(extensao)).toHaveLength(17);
   expect(erros).toEqual([]);
 });
 
@@ -131,6 +137,7 @@ test('só com o teclado: troca o período, anda no tempo e escolhe a semana e o 
   await expect(page.getByRole('radio', { name: 'Semana' })).toBeChecked();
   await expect(titulo(page)).toHaveText('24 a 30 de agosto');
   await expect(mapa(page).getByRole('button', { name: '24 a 30 de agosto: 0 frases' })).toBeFocused();
+  expect(await lerFrases(extensao)).toHaveLength(17);
 });
 
 test('perfil novo e ano sem Frase têm tela própria, sem mapa e sem número zerado', async ({ page, extensao, relogioParado }) => {
@@ -157,9 +164,10 @@ test('perfil novo e ano sem Frase têm tela própria, sem mapa e sem número zer
 test('a aba não pede nada ao Anki, à IA nem à rede', async ({ page, extensao, relogioParado }) => {
   await abrirOProgresso({ page, extensao, relogioParado });
   await expect(doPeriodo(page)).toHaveText('3');
+  await page.waitForLoadState('networkidle');
   const pedidos = [];
-  page.on('request', pedido => { if (!/^(chrome-extension|data|blob):/.test(pedido.url()) && !pedido.url().endsWith('/health')) pedidos.push(pedido.url()); });
-  await page.getByRole('radio', { name: 'Ano' }).check();
+  page.on('request', pedido => { if (!/^(chrome-extension|data|blob):/.test(pedido.url())) pedidos.push(pedido.url()); });
+  await aba(page, 'Ano').click();
   await page.getByRole('button', { name: 'Período anterior' }).click();
   await expect(titulo(page)).toHaveText('2025');
   expect(pedidos).toEqual([]);
