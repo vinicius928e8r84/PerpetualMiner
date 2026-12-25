@@ -71,13 +71,12 @@ function rodada({ checks = TUDO_PASSOU, emRevisao = false, env = {}, ...historia
     encoding: 'utf8',
     env: { ...ambienteDoGhFalso(gh), ...ENV, GITHUB_REPOSITORY: 'dono/repo', GITHUB_EVENT_NAME: 'schedule', GITHUB_STEP_SUMMARY: resumo, CWS_SO_DECIDIR: '0', PM_TESTE_ESTADO_DA_LOJA: JSON.stringify(estado), ...env },
   });
-  const linhas = `${stdout}${stderr}`.trim().split('\n');
-  return { codigo: status, linhas, linha: linhas.join('\n'), resumo: fs.existsSync(resumo) ? fs.readFileSync(resumo, 'utf8') : '' };
+  return { codigo: status, linha: stdout.trim() || stderr.trim(), resumo: fs.existsSync(resumo) ? fs.readFileSync(resumo, 'utf8') : '' };
 }
 
 function travou(r, causa) {
   assert.strictEqual(r.codigo, 1, `a rodada travada termina vermelha: ${r.linha}`);
-  assert.strictEqual(r.linhas.length, 1, `a causa cabe em uma linha: ${r.linha}`);
+  assert.strictEqual(r.linha.split('\n').length, 1, `a causa cabe em uma linha: ${r.linha}`);
   assert.match(r.linha, /^Travou: /);
   assert.match(r.linha, causa);
   assert.ok(r.resumo.includes(r.linha), 'e a mesma linha está no resumo da execução');
@@ -107,7 +106,7 @@ const CASOS = {
     travou(rodada({ haHoras: 30 }), /todos os checks passaram.*tag verde\/\*.*Commit verde/);
   },
   semConseguirLerOsChecksContinuaVermelha() {
-    travou(rodada({ haHoras: 30, checks: null }), /não tem tag verde\/\*.*não li os checks/);
+    travou(rodada({ haHoras: 30, checks: null }), /não tem tag verde\/\*.*não li os checks do commit: gh sem acesso$/);
   },
   oQueNaoEntraNoPacoteNaoTrava() {
     terminouBem(rodada({ haHoras: 151, arquivo: 'docs/outra.md' }), /^Esperando os testes: /);

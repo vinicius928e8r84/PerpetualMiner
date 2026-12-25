@@ -113,10 +113,12 @@ function tagsDaLoja(ambiente) {
   return nomes.map(nomeDaTag => ({ nome: nomeDaTag, sha: ambiente.git('rev-list', '-n', '1', nomeDaTag) }));
 }
 
+const mudancasDaExtensao = (ambiente, ultima, ref = 'HEAD') => commitsQueMudam(ambiente, ultima ? `${ultima.sha}..${ref}` : ref).filter(commit => commit.arquivos.some(entraNoPacote));
+
 function coletarLoja(ambiente) {
   const nome = NOMES.loja;
   const ultima = ultimaEnviada(tagsDaLoja(ambiente));
-  const mudancas = commitsQueMudam(ambiente, ultima ? `${ultima.sha}..HEAD` : 'HEAD').filter(commit => commit.arquivos.some(entraNoPacote));
+  const mudancas = mudancasDaExtensao(ambiente, ultima);
   const enviada = ultima ? `a última versão enviada à loja foi a ${ultima.versao}` : 'nenhuma versão foi enviada à loja por este fluxo';
   if (!mudancas.length) return emDia(nome, `${enviada}, e a extensão da main não mudou desde então`);
   return pendente(nome, `${enviada}; a main tem ${mudancas.length} commit(s) que mudam a extensão e ainda não foram enviados`, menor(mudancas.map(c => c.quando)),
@@ -207,7 +209,7 @@ async function executar({ ambiente }) {
   return resultado;
 }
 
-module.exports = { entraNoPacote, conferir, atualizarAIssue, executar };
+module.exports = { entraNoPacote, mudancasDaExtensao, conferir, atualizarAIssue, executar };
 
 const git = (...args) => execFileSync('git', ['-C', RAIZ, ...args], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }).trim();
 const gh = (...args) => executarGh(args, { encoding: 'utf8' });

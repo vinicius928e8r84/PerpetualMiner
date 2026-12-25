@@ -7,6 +7,7 @@ const path = require('path');
 
 const PREFIXO = 'verde/';
 const SO_DE_PR = ['Registro da PR'];
+const FORA_DO_VEREDITO = ['Marcar commit verde', 'Conferir se tudo o que a main tem já chegou a quem usa', 'Ler as regras no ar', 'Publicar na Chrome Web Store'];
 const FALHAS = ['failure', 'timed_out', 'cancelled', 'action_required', 'startup_failure', 'stale'];
 const NAO_PROVAM = ['skipped', 'neutral'];
 const RAIZ = path.resolve(__dirname, '..', '..');
@@ -164,7 +165,7 @@ async function principal([comando, ...resto]) {
   return executar(o);
 }
 
-module.exports = { PREFIXO, nomeDaTag, avaliar, esperados, conferir, modoDoAmbiente };
+module.exports = { PREFIXO, FORA_DO_VEREDITO, nomeDaTag, avaliar, esperados, conferir, checkRunsDoCommit, modoDoAmbiente };
 
 if (require.main === module) {
   principal(process.argv.slice(2)).then(codigo => process.exit(codigo), erro => { console.error(erro.message); process.exit(1); });

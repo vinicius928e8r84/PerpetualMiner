@@ -1,6 +1,8 @@
 'use strict';
 
 const PREFIXO_DA_TAG = 'extensao/v';
+const PRAZO_DOS_TESTES_EM_HORAS = 6;
+const MS_DA_HORA = 3600 * 1000;
 
 const numerosDa = versao => versao.split('.').map(Number);
 
@@ -32,11 +34,20 @@ function ultimaEnviada(tags) {
   return { versao: versaoDaTag(maior.nome), sha: maior.sha };
 }
 
-function decidir({ headSha, verde, ultima, emRevisao }) {
-  if (ultima && ultima.sha === headSha) return { publicar: false, motivo: `a main não mudou desde a versão ${ultima.versao} enviada à loja (${headSha.slice(0, 7)})` };
-  if (!verde.ok) return { publicar: false, motivo: `a main não está verde, então nada foi enviado: ${verde.mensagem}` };
-  if (emRevisao) return { publicar: false, motivo: 'já há uma versão em revisão na loja (ou aprovada e esperando a publicação); nada foi enviado, e o envio espera a próxima rodada (outro Commit verde ou o cron das 08:30) sem reenviar enquanto houver envio pendente' };
-  return { publicar: true, motivo: ultima ? `a main mudou desde a versão ${ultima.versao}` : 'nenhuma versão foi enviada por este fluxo ainda' };
+function semVerde({ verde, esperaDesde, agora }) {
+  const prazo = `o normal é até ${PRAZO_DOS_TESTES_EM_HORAS} h`;
+  if (!esperaDesde) return { publicar: false, situacao: 'esperando-os-testes', motivo: `a main não está verde, e nada do que mudou nela entra na extensão: ${verde.mensagem}` };
+  const horas = (agora - esperaDesde) / MS_DA_HORA;
+  const espera = `a extensão nova espera há ${Math.floor(horas)} h (${prazo})`;
+  if (horas > PRAZO_DOS_TESTES_EM_HORAS) return { publicar: false, situacao: 'travou', motivo: `${espera} e não foi enviada, porque a main não está verde` };
+  return { publicar: false, situacao: 'esperando-os-testes', motivo: `${espera}, e a main ainda não está verde: ${verde.mensagem}` };
+}
+
+function decidir({ headSha, verde, ultima, emRevisao, esperaDesde, agora }) {
+  if (ultima && ultima.sha === headSha) return { publicar: false, situacao: 'sem-mudanca', motivo: `a main não mudou desde a versão ${ultima.versao} enviada à loja (${headSha.slice(0, 7)})` };
+  if (emRevisao) return { publicar: false, situacao: 'esperando-a-loja', motivo: 'já há uma versão em revisão na loja (ou aprovada e esperando a publicação); nada foi enviado, e o envio espera a próxima rodada (outro Commit verde ou o cron das 08:30) sem reenviar enquanto houver envio pendente' };
+  if (!verde.ok) return semVerde({ verde, esperaDesde, agora });
+  return { publicar: true, situacao: 'publicar', motivo: ultima ? `a main mudou desde a versão ${ultima.versao}` : 'nenhuma versão foi enviada por este fluxo ainda' };
 }
 
 module.exports = { PREFIXO_DA_TAG, compararVersoes, maiorVersao, proximaVersao, nomeDaTag, ultimaEnviada, decidir };
