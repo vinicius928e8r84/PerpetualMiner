@@ -25,19 +25,54 @@ function copiarParaRaizDeTeste(entrada, raiz) {
   if (entrada.isDirectory() && PASTAS_DA_RAIZ_DE_TESTE.includes(entrada.name)) fs.symlinkSync(path.resolve(entrada.name), path.join(raiz, entrada.name));
 }
 
-function montarRaizComManifestRuim(raiz) {
+function montarRaizDeTeste(raiz) {
   fs.mkdirSync(path.join(raiz, 'scripts', 'ci'), { recursive: true });
   for (const arquivo of ['scripts/empacotar-extensao.mjs', 'scripts/arquivos-do-pacote.js', 'scripts/ci/commit-verde.js', 'scripts/ci/gh.js']) fs.copyFileSync(arquivo, path.join(raiz, arquivo));
   for (const entrada of fs.readdirSync('.', { withFileTypes: true })) copiarParaRaizDeTeste(entrada, raiz);
+}
+
+function montarRaizComManifestRuim(raiz) {
+  montarRaizDeTeste(raiz);
   const ruim = { ...JSON.parse(fs.readFileSync('manifest.json', 'utf8')), manifest_version: 2, name: '', description: 'x'.repeat(133), version: 'x', icons: {} };
   fs.writeFileSync(path.join(raiz, 'manifest.json'), JSON.stringify(ruim));
 }
 
+function empacotarNaRaizDeTeste(raiz) {
+  return spawnSync('node', [path.join(raiz, 'scripts', 'empacotar-extensao.mjs'), '--saida', path.join(raiz, 'dist')], { encoding: 'utf8', env: { ...process.env, PM_COMMIT_VERDE: 'ignorar' } });
+}
+
 function conferirRecusaDeManifestRuim(raiz) {
   montarRaizComManifestRuim(raiz);
-  const recusado = spawnSync('node', [path.join(raiz, 'scripts', 'empacotar-extensao.mjs'), '--saida', path.join(raiz, 'dist')], { encoding: 'utf8', env: { ...process.env, PM_COMMIT_VERDE: 'ignorar' } });
+  const recusado = empacotarNaRaizDeTeste(raiz);
   assert.strictEqual(recusado.status, 1, 'um manifest que a loja recusa não vira pacote');
   assert.strictEqual(recusado.stderr, ERROS_DO_MANIFEST_RUIM.join('\n'));
+  assert(!fs.existsSync(path.join(raiz, 'dist')), 'a recusa vem antes de escrever o pacote');
+}
+
+function trocarTextosDasLinguas(raiz, trocas) {
+  fs.rmSync(path.join(raiz, '_locales'));
+  fs.cpSync('_locales', path.join(raiz, '_locales'), { recursive: true });
+  for (const [lingua, textos] of Object.entries(trocas)) {
+    const arquivo = path.join(raiz, '_locales', lingua, 'messages.json');
+    const mensagens = JSON.parse(fs.readFileSync(arquivo, 'utf8'));
+    for (const [chave, message] of Object.entries(textos)) mensagens[chave] = { message };
+    fs.writeFileSync(arquivo, JSON.stringify(mensagens));
+  }
+}
+
+function conferirTamanhoDosTextosDasLinguas(raiz) {
+  montarRaizDeTeste(raiz);
+  fs.copyFileSync('manifest.json', path.join(raiz, 'manifest.json'));
+  trocarTextosDasLinguas(raiz, { en: { descricao: 'x'.repeat(133) }, pt_BR: { nome: 'x'.repeat(76), descricao: 'x'.repeat(132) }, pt_PT: { nome: '' } });
+  const recusado = empacotarNaRaizDeTeste(raiz);
+  assert.strictEqual(recusado.status, 1, 'um texto de _locales que a loja recusa não vira pacote');
+  assert.strictEqual(recusado.stderr, [
+    'Manifest inválido para a loja:',
+    '  - name é obrigatório e tem no máximo 75 caracteres (em pt_BR)',
+    '  - name é obrigatório e tem no máximo 75 caracteres (em pt_PT)',
+    '  - description é obrigatória e tem no máximo 132 caracteres (em en)',
+    '',
+  ].join('\n'));
   assert(!fs.existsSync(path.join(raiz, 'dist')), 'a recusa vem antes de escrever o pacote');
 }
 
@@ -88,6 +123,8 @@ for (const arquivo of arquivos) {
 }
 
 conferirRecusaDeManifestRuim(path.join(saida, 'raiz-com-manifest-ruim'));
+conferirTamanhoDosTextosDasLinguas(path.join(saida, 'raiz-com-textos-ruins'));
+assert.strictEqual(texto.split('\n')[0], `PerpetualMiner ${versao}: ${arquivos.length} arquivos`, 'o empacotador diz o nome, e não a chave de _locales');
 
 const zip = fs.readFileSync(path.join(saida, `perpetualminer-${versao}.zip`));
 assert.strictEqual(zip.readUInt32LE(0), 0x04034b50, 'o arquivo não começa como um zip');
