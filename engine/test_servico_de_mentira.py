@@ -98,9 +98,15 @@ def _campo_que_nao_serve(corpo, campos):
     for campo, serve in campos.items():
         if not (serve(corpo[campo]) if campo in corpo else campo in _OPCIONAIS):
             return campo
-    correcao = corpo.get("correcao")
-    fora_do_ingles = correcao and corpo["idioma"] != "en"
-    return "correcao" if fora_do_ingles or (correcao == "frase_alterada" and "termo_secundario" in corpo) else None
+    return None if _a_correcao_cabe(corpo) else "correcao"
+
+
+def _a_correcao_cabe(corpo):
+    if "correcao" not in corpo:
+        return True
+    if corpo["idioma"] != "en":
+        return False
+    return corpo["correcao"] == "termo_errado" or "termo_secundario" not in corpo
 
 
 class ServicoComContrato(ServicoDeMentira):

@@ -13,9 +13,10 @@ else:
     from openai_http import ErroDaOpenAI, contexto_tls
 
 SERVICO_BASE = None
-CAMINHO_DO_TEXTO = "/cartoes/texto"
-CAMINHO_DA_IMAGEM = "/cartoes/imagem"
-CAMINHO_DA_CREDENCIAL = "/credencial"
+ROTA_DO_TEXTO = ("POST", "/cartoes/texto")
+ROTA_DA_IMAGEM = ("POST", "/cartoes/imagem")
+ROTA_DE_CRIAR = ("POST", "/credencial")
+ROTA_DE_REVOGAR = ("DELETE", "/credencial")
 TEXTO_DO_CARTAO = "texto_do_cartao"
 TERMO_ERRADO = "termo_errado"
 FRASE_ALTERADA = "frase_alterada"
@@ -155,7 +156,8 @@ def _impedimento(cred):
     return None if _cabe_no_cabecalho(cred["segredo"]) else CREDENCIAL_RECUSADA
 
 
-def _pedido(cred, metodo, caminho, dados):
+def _pedido(cred, rota, dados):
+    metodo, caminho = rota
     cabecalhos = {"Authorization": "Bearer " + cred["segredo"]}
     corpo = None
     if dados is not None:
@@ -164,11 +166,11 @@ def _pedido(cred, metodo, caminho, dados):
     return urllib.request.Request((cred.get("base") or SERVICO_BASE) + caminho, data=corpo, method=metodo, headers=cabecalhos)
 
 
-def _pedir(cred, metodo, caminho, dados=None, tempo=TEMPO_DO_CARTAO):
+def _pedir(cred, rota, dados=None, tempo=TEMPO_DO_CARTAO):
     impedimento = _impedimento(cred)
     if impedimento:
         raise ErroDoServico(impedimento)
-    resposta, falha = _resposta_ou_falha(_pedido(cred, metodo, caminho, dados), tempo)
+    resposta, falha = _resposta_ou_falha(_pedido(cred, rota, dados), tempo)
     if falha:
         raise ErroDoServico(falha)
     return resposta
@@ -181,7 +183,7 @@ def perguntar(papel, dados, tempo=None):
 
 
 def texto(cred, dados, tempo):
-    resposta = _pedir(cred, "POST", CAMINHO_DO_TEXTO, dados, tempo)
+    resposta = _pedir(cred, ROTA_DO_TEXTO, dados, tempo)
     escrito = _texto_do_campo(resposta.dados, "texto")
     if resposta.status == 200 and escrito:
         return escrito, _uso(resposta.dados)
@@ -189,7 +191,7 @@ def texto(cred, dados, tempo):
 
 
 def imagem(cred, cena, _tamanho=None, _ao_cortar=None):
-    resposta = _pedir(cred, "POST", CAMINHO_DA_IMAGEM, {"cartao": cred.get("cartao"), "cena": cena})
+    resposta = _pedir(cred, ROTA_DA_IMAGEM, {"cartao": cred.get("cartao"), "cena": cena})
     desenhada = _imagem_em_base64(resposta.dados)
     if resposta.status == 200 and desenhada:
         return {"b64_json": desenhada}, {}
@@ -197,14 +199,16 @@ def imagem(cred, cena, _tamanho=None, _ao_cortar=None):
 
 
 def criar_credencial(token_da_conta, base=None):
-    resposta = _pedir({"segredo": token_da_conta, "base": base}, "POST", CAMINHO_DA_CREDENCIAL, tempo=TEMPO_DA_CREDENCIAL)
+    resposta = _pedir({"segredo": token_da_conta, "base": base}, ROTA_DE_CRIAR, tempo=TEMPO_DA_CREDENCIAL)
     credencial = _texto_do_campo(resposta.dados, "credencial")
-    if resposta.status == 201 and credencial and _cabe_no_cabecalho(credencial):
-        return credencial
-    raise _recusa(resposta)
+    if resposta.status != 201 or not credencial:
+        raise _recusa(resposta)
+    if not _cabe_no_cabecalho(credencial):
+        raise ErroDoServico(FORA_DO_AR, resposta.status)
+    return credencial
 
 
 def revogar_credencial(portador, base=None):
-    resposta = _pedir({"segredo": portador, "base": base}, "DELETE", CAMINHO_DA_CREDENCIAL, tempo=TEMPO_DA_CREDENCIAL)
+    resposta = _pedir({"segredo": portador, "base": base}, ROTA_DE_REVOGAR, tempo=TEMPO_DA_CREDENCIAL)
     if resposta.status != 204:
         raise _recusa(resposta)
