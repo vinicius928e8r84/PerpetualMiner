@@ -200,6 +200,15 @@ class AImagem(PeloContrato):
         ultimo = self.servico.pedidos[-1]
         self.assertEqual((ultimo["caminho"], ultimo["corpo"]), ("/cartoes/imagem", {"cartao": CARTAO, "cena": "a person closing a cigarette box"}))
 
+    def test_o_mesmo_cartao_aceita_outra_cena_ate_o_terceiro_pedido(self):
+        self.texto()
+        cenas = ["a closed cigarette box", "a person outdoors", "a broken cigarette"]
+        for cena in cenas:
+            self.assertEqual(self.imagem(cena), ({"b64_json": "/9j/4AAQ"}, {}))
+        self.assertEqual(self.codigo(self.imagem, "a fourth scene"), ("service_card_requests_exhausted", None))
+        enviados = [pedido["corpo"] for pedido in self.servico.pedidos if pedido["caminho"] == "/cartoes/imagem"]
+        self.assertEqual(enviados[:3], [{"cartao": CARTAO, "cena": cena} for cena in cenas])
+
     def test_sem_o_texto_do_cartao_ou_com_a_cena_longa_ela_e_recusada(self):
         self.assertEqual(self.codigo(self.imagem), ("service_card_without_text", None))
         self.assertEqual(self.codigo(self.imagem, "x" * 301), ("service_request_rejected", "cena"))

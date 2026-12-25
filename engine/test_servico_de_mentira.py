@@ -150,7 +150,7 @@ class ServicoComContrato(ServicoDeMentira):
         if recusado:
             return recusado
         do_cartao = {campo: valor for campo, valor in corpo.items() if campo != "correcao"}
-        cartao = self.cartoes.setdefault(corpo["cartao"], {"pedido": do_cartao, "pedidos": 0, "entregue": False})
+        cartao = self.cartoes.setdefault(corpo["cartao"], {"pedido": do_cartao, "pedidos": 0, "imagens": 0, "entregue": False})
         if cartao["pedido"] != do_cartao:
             return recusa(409, "cartao_de_outro_pedido")
         if cartao["pedidos"] == 3:
@@ -162,5 +162,10 @@ class ServicoComContrato(ServicoDeMentira):
         recusado = self._recusa_do_pedido(portador, corpo, _DA_IMAGEM)
         if recusado:
             return recusado
-        entregue = self.cartoes.get(corpo["cartao"], {}).get("entregue")
-        return (200, {"imagem": IMAGEM}) if entregue else recusa(409, "cartao_sem_texto")
+        cartao = self.cartoes.get(corpo["cartao"])
+        if not cartao:
+            return recusa(409, "cartao_sem_texto")
+        if cartao["imagens"] == 3:
+            return recusa(429, "pedidos_do_cartao_acabaram")
+        cartao["imagens"] += 1
+        return 200, {"imagem": IMAGEM}
