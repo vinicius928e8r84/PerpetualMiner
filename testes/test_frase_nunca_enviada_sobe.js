@@ -42,6 +42,17 @@ test('a que nunca chegou à Nuvem sobe mesmo com um tombstone velho do mesmo id'
   assert.deepStrictEqual(A.local.pm_ja_na_nuvem, { u1: [String(id)] });
 });
 
+test('a que nunca subiu e tem o id de um apagamento pendente sobe e fica', async () => {
+  const { A, abrir, minerarSemRede, tudo } = comUmComputador();
+  await abrir();
+  const { id } = await minerarSemRede('nunca subiu');
+  Object.assign(A.local, { pm_deleted_ids: [String(id)], pm_listas_pendentes_uid: 'u1' });
+  await abrir();
+  assert.deepStrictEqual(tudo(), emTodoLugar('nunca subiu'));
+  await abrir();
+  assert.deepStrictEqual(tudo(), emTodoLugar('nunca subiu'));
+});
+
 test('a que o service worker sobe enquanto o Painel lê a Nuvem não é tomada por apagada', async () => {
   const { mundo, A, fazer, abrir, tudo, tombstoneNaNuvem } = comUmComputador();
   await abrir();

@@ -160,3 +160,16 @@ test('a baixada da Nuvem uma vez só, e apagada no outro computador, não volta'
   await abrir(B);
   assert.deepStrictEqual({ naTela: textos(B.naTela()), naNuvem: naNuvem() }, { naTela: [], naNuvem: [] });
 });
+
+test('com o Painel fechado entre anotar e tirar, a que está na Nuvem sai dos dois lugares', async () => {
+  const { mundo, A, fazer, minerar, abrir, tudoDe } = comDoisComputadores();
+  await minerar(A, 'apagada');
+  await abrir(A);
+  await fazer(() => { A.apagar([A.comOTexto('apagada').id]); }, { segurar: p => p.nome === 'set frases' });
+  A.fecharOPainel();
+  await mundo.correr();
+  assert.deepStrictEqual(textos(A.local.frases), ['apagada']);
+  await abrir(A);
+  await abrir(A);
+  assert.deepStrictEqual(tudoDe(A), emTodoLugar());
+});
