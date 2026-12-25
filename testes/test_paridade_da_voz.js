@@ -8,7 +8,7 @@ const vm = require('vm');
 
 const RAIZ = path.join(__dirname, '..');
 const CATALOGOS = ['catalogo', 'catalogo-configuracoes', 'catalogo-anki', 'catalogo-boas-vindas', 'catalogo-envio', 'catalogo-nivel', 'catalogo-relato'];
-const AINDA_SEM_INGLES = ['catalogo', 'catalogo-anki', 'catalogo-boas-vindas', 'catalogo-envio', 'catalogo-nivel', 'catalogo-relato'];
+const AINDA_SEM_INGLES = ['catalogo', 'catalogo-anki', 'catalogo-envio'];
 const SUPERFICIES = ['background.js', 'manifest.json', 'popup/popup.html', 'painel/painel.html', 'bookreader/bookreader.html'];
 const SO_DO_PORTUGUES = /[ãõáâàéêíóôúç]|\b(?:não|você|para|com|uma?|frases?|chave|conta|cartão|cartões|computador|tente|sem)\b/i;
 
