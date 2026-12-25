@@ -55,6 +55,24 @@ test('chega uma Frase com um pedaço do texto selecionado: a seleção continua 
   await expect.poll(() => textosGuardados(extensao)).toEqual([CHEGOU, TREM.texto, 'The florist opened at dawn.'].sort());
 });
 
+test('abrir a edição de outra Frase fecha a anterior: o que se digita e salva é só da que está aberta', async ({ page, extensao }) => {
+  await editarOPadeiro(page, extensao);
+  await page.keyboard.type(' Nobody came.');
+
+  await cartao(page, TREM.texto).getByRole('button', { name: 'Editar texto' }).click();
+
+  await expect(campo(page)).toHaveCount(1);
+  await expect(campo(page)).toHaveValue(TREM.texto);
+  await expect(campo(page)).toBeFocused();
+  await expect(cartao(page, PADEIRO.texto).getByRole('button', { name: 'baker', exact: true })).toBeVisible();
+
+  await chegaUmaFrase(page);
+  await page.keyboard.type(' Nobody left.');
+  await expect(campo(page)).toHaveValue(`${TREM.texto} Nobody left.`);
+  await page.keyboard.press('Enter');
+  await expect.poll(() => textosGuardados(extensao)).toEqual([CHEGOU, PADEIRO.texto, `${TREM.texto} Nobody left.`].sort());
+});
+
 test('abrir de novo uma edição cancelada mostra o texto da Frase, sem o que foi digitado antes', async ({ page, extensao }) => {
   await editarOPadeiro(page, extensao);
   await page.keyboard.type(' Nobody came.');
