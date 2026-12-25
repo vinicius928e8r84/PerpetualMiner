@@ -70,6 +70,8 @@ assert.strictEqual(depoisDe([INGLESA, FRANCESA, FRANCESA], 'Okay.'), null, 'o Fr
 assert.strictEqual(depoisDe([INGLESA, INGLESA, FRANCESA], 'INTERNATIONAL SPACE STATION'), 'en', 'uma fala de fora não muda o Idioma do vídeo');
 assert.strictEqual(depoisDe([INGLESA, INGLESA, FRANCESA], 'Okay.'), null, 'a incerta logo depois de uma de fora fica de fora');
 assert.strictEqual(depoisDe([INGLESA, FRANCESA, INGLESA], 'Okay.'), 'en');
+assert.strictEqual(depoisDe([FRANCESA, INGLESA], 'Okay.'), 'en', 'metade das falas certas basta');
+assert.strictEqual(depoisDe([INGLESA], 'Ja, genau so.'), 'en', 'pouca evidência não contraria o vídeo');
 const SETE_FRANCESAS = Array(7).fill(FRANCESA);
 assert.strictEqual(depoisDe([...Array(8).fill(INGLESA), ...SETE_FRANCESAS.slice(0, 4)], 'INTERNATIONAL SPACE STATION'), 'it', 'só as últimas falas decidem');
 
