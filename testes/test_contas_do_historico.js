@@ -92,6 +92,19 @@ test('fuso: a mesma hora cai no dia do computador da pessoa', () => {
   assert.strictEqual(diaEm('Asia/Tokyo'), '2026-03-10');
 });
 
+for (const [fuso, semanas] of [
+  [BRASILIA, [['2026-03-02', 1], ['2026-03-09', 1]]],
+  ['Asia/Tokyo', [['2026-03-09', 2]]],
+  ['America/Los_Angeles', [['2026-03-02', 2]]],
+]) {
+  testeNoFuso(`a semana vira de domingo para segunda à meia-noite da pessoa, em ${fuso}`, fuso, () => {
+    const domingoEmBrasilia = { id: Date.UTC(2026, 2, 9, 2, 59), texto: 'Sunday night' };
+    const segundaEmBrasilia = { id: Date.UTC(2026, 2, 9, 3, 0), texto: 'Monday already' };
+    const { semana } = contar([segundaEmBrasilia, domingoEmBrasilia], segundaEmBrasilia.id).periodos;
+    assert.deepStrictEqual(totais(semana.serie), semanas);
+  });
+}
+
 for (const [nome, fuso, vespera, dia, seguinte] of [
   ['o dia de 23 horas', NOVA_YORK, '2026-03-07', '2026-03-08', '2026-03-09'],
   ['o dia de 25 horas', NOVA_YORK, '2026-10-31', '2026-11-01', '2026-11-02'],
