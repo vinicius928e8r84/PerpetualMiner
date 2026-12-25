@@ -34,8 +34,12 @@ class ImageGuardTests(unittest.TestCase):
         self.assertFalse(self.decidir("bicycle", resposta("A"))[0])
 
     def test_a_concrete_answer_with_punctuation_still_generates_the_image(self):
-        for letra in ("C.", "**C**", "c - concrete"):
+        for letra in ("C.", "**C**", "_C_", "(C)", "c - concrete", "Concrete."):
             self.assertTrue(self.decidir("bicycle", resposta(letra))[0], letra)
+
+    def test_another_word_that_starts_with_c_is_not_a_concrete_answer(self):
+        for outra in ("Category: A", "Can't tell"):
+            self.assertFalse(self.decidir("bicycle", resposta(outra))[0], outra)
 
     def test_an_abstract_pattern_is_decided_without_asking_the_model(self):
         decisao, pedidos, _ = self.decidir("resilience", resposta("C"))
