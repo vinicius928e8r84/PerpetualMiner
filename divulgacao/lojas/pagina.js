@@ -49,7 +49,7 @@ function comparacao({ pagina, fonte }, antes, limites) {
 <div class="lado novo"><h3>Proposta</h3>${ladoDeDepois(pagina, fonte, limites[pagina.loja])}</div></div></section>`;
 }
 
-function montarPagina({ paginas, antes, motivos, limites }) {
+function montarPagina({ paginas, antes, motivos, limites, tituloDoAnkiWeb }) {
   const daLoja = loja => paginas.filter(({ pagina }) => pagina.loja === loja).map(item => comparacao(item, antes, limites)).join('\n');
   const atalhos = paginas.map(({ pagina }) => `<a href="#${pagina.id}">${pagina.nome}</a>`).join('');
   return `<!doctype html>
@@ -57,11 +57,11 @@ function montarPagina({ paginas, antes, motivos, limites }) {
 <meta name="generator" content="montar.js @generated">
 <title>Textos das lojas: hoje e proposta</title><style>
 ${ESTILO}</style></head><body><header><h1>Textos das lojas: hoje e proposta</h1>
-<p>Nada aqui foi publicado. À esquerda, o texto que está no ar. À direita, o novo, pronto para copiar.</p><nav>${atalhos}</nav></header><main>
+<p>Nada aqui foi publicado. “Hoje” é o texto que está no ar. “Proposta” é o novo, pronto para copiar.</p><nav>${atalhos}</nav></header><main>
 <section><h2>Chrome Web Store: o que mudou e por quê</h2>${listaDeMotivos(motivos.loja)}</section>
 ${daLoja('loja')}
 <section><h2>AnkiWeb: o que mudou e por quê</h2>${listaDeMotivos(motivos.ankiweb)}
-<p>O AnkiWeb tem uma página só para as duas línguas. O arquivo pronto, com as duas juntas, é <code>ankiweb/pagina.html</code>.</p></section>
+<p>O AnkiWeb tem uma página só para as duas línguas. O arquivo pronto, com as duas juntas, é <code>ankiweb/pagina.html</code>, e o título único é “${tituloDoAnkiWeb}”.</p></section>
 ${daLoja('ankiweb')}
 </main><script>
 ${COPIAR}</script></body></html>

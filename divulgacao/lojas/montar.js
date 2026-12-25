@@ -50,7 +50,9 @@ function montar() {
     saidas[`provas-${loja}.md`] = `# A prova de cada frase: ${nome}\n\n${tabelaDeProvas(paginas.filter(({ pagina }) => pagina.loja === loja), provas)}`;
   }
   saidas['provas-trechos.md'] = tabelaDeTrechos(provas);
-  saidas['antes-e-depois.html'] = montarPagina({ paginas, antes: lerFonte('antes'), motivos: lerFonte('motivos'), limites: lerFonte('limites') });
+  saidas['antes-e-depois.html'] = montarPagina({
+    paginas, antes: lerFonte('antes'), motivos: lerFonte('motivos'), limites: lerFonte('limites'), tituloDoAnkiWeb: lerFonte('ankiweb-campos').titulo,
+  });
   return saidas;
 }
 
