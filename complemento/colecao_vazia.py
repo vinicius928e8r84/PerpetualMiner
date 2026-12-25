@@ -19,4 +19,4 @@ class SemColecao:
     def nomes_dos_baralhos(self, *_):
         raise baralhos.ColecaoIndisponivel("collection_unavailable")
 
-    cartoes_do_baralho = tipo_de_nota = guids_existentes = adicionar_nota = gravar_cartao = nomes_dos_baralhos
+    cartoes_do_baralho = tipo_de_nota = guids_existentes = adicionar_nota = gravar_cartao = situacao_do_cartao = nomes_dos_baralhos

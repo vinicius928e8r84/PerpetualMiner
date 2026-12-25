@@ -191,6 +191,9 @@ class ColecaoDoAnki:
     def criar_baralhos_da_instalacao_nova(self, nomes):
         return self._gravando(lambda colecao: _criar_baralhos_da_instalacao_nova(colecao, nomes))
 
+    def situacao_do_cartao(self, guid, baralho, frente):
+        return self._gravando(lambda colecao: _situacao_do_cartao(colecao, guid, baralho, frente))
+
     def gravar_cartao(self, nota, frente):
         return self._gravando(lambda colecao: _gravar_cartao(colecao, nota, frente))
 
@@ -256,11 +259,18 @@ def _criar_baralhos_da_instalacao_nova(colecao, nomes):
     return list(nomes)
 
 
-def _gravar_cartao(colecao, nota, frente):
-    if colecao.db.all("select 1 from notes where guid = ?", nota.guid):
+def _situacao_do_cartao(colecao, guid, baralho, frente):
+    if colecao.db.all("select 1 from notes where guid = ?", guid):
         return "added"
-    if any(frente.esta_em(cartao) for cartao in _cartoes_do_baralho(colecao, nota.baralho)):
+    if any(frente.esta_em(cartao) for cartao in _cartoes_do_baralho(colecao, baralho)):
         return "duplicate"
+    return None
+
+
+def _gravar_cartao(colecao, nota, frente):
+    situacao = _situacao_do_cartao(colecao, nota.guid, nota.baralho, frente)
+    if situacao is not None:
+        return situacao
     _adicionar_nota(colecao, nota)
     return "added"
 
