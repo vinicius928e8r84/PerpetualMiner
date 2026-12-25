@@ -8,10 +8,10 @@ const { arquivosDoPacote } = require('../scripts/arquivos-do-pacote.js');
 
 const RAIZ = path.join(__dirname, '..');
 const LIMITES_DA_LOJA = { name: 75, description: 132 };
-const TEXTOS = {
-  pt_BR: { name: 'PerpetualMiner', description: 'Minerador de legendas com histórico em tempo real e painel de estudos.' },
-  en: { name: 'PerpetualMiner', description: 'Mine sentences from video captions, with a real-time history and a study panel.' },
-};
+const EM_PORTUGUES = { name: 'PerpetualMiner', description: 'Minerador de legendas com histórico em tempo real e painel de estudos.' };
+const EM_INGLES = { name: 'PerpetualMiner', description: 'Mine sentences from video captions, with a real-time history and a study panel.' };
+const TEXTOS = { pt_BR: EM_PORTUGUES, pt_PT: EM_PORTUGUES, en: EM_INGLES };
+const TEXTOS_POR_LINGUA_DO_CHROME = { 'pt-BR': EM_PORTUGUES, 'pt-PT': EM_PORTUGUES, 'en-US': EM_INGLES, es: EM_INGLES };
 const PERMISSOES = {
   permissions: ['alarms', 'storage', 'unlimitedStorage', 'activeTab', 'tabs', 'contextMenus', 'identity'],
   optional_permissions: ['nativeMessaging'],
@@ -33,8 +33,18 @@ function textoDoManifest(campo, mensagens) {
   return mensagens[chave]?.message;
 }
 
+function pastaQueOChromeLe(linguaDoChrome) {
+  const exata = linguaDoChrome.replace('-', '_');
+  const candidatas = [exata, exata.split('_')[0], manifesto.default_locale];
+  return candidatas.find(pasta => fs.existsSync(path.join(RAIZ, mensagensDe(pasta))));
+}
+
 assert.strictEqual(manifesto.manifest_version, 3);
 assert.strictEqual(manifesto.default_locale, 'en', 'quem usa o Chrome numa língua que não temos lê em inglês');
+for (const [linguaDoChrome, textos] of Object.entries(TEXTOS_POR_LINGUA_DO_CHROME)) {
+  const descricao = textoDoManifest('description', lerJson(mensagensDe(pastaQueOChromeLe(linguaDoChrome))));
+  assert.strictEqual(descricao, textos.description, `a descrição com o Chrome em ${linguaDoChrome}`);
+}
 for (const [lingua, textos] of Object.entries(TEXTOS)) {
   const mensagens = lerJson(mensagensDe(lingua));
   for (const [campo, limite] of Object.entries(LIMITES_DA_LOJA)) {
