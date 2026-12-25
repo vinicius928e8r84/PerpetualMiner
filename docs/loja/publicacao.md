@@ -4,7 +4,7 @@ O workflow `.github/workflows/publicar-na-loja.yml` roda assim que o workflow `C
 
 ## O que ele decide
 
-Ele publica só quando as três condições valem, nesta ordem; qualquer outra coisa termina sem enviar, com o motivo no resumo da execução:
+Ele publica só quando as três condições valem, e, quando não envia, diz o motivo no resumo da execução (a seção “Como a rodada termina”):
 
 1. **A `main` mudou** desde a última versão enviada. A última versão enviada é a maior tag `extensao/vX.Y.Z`, e "mudou" quer dizer que a ponta da `main` é outro commit que o dessa tag.
 2. **A `main` está verde.** A ponta tem a tag `verde/*`, que o workflow `Commit verde` põe quando a Noturna e os testes da `main` passaram (`docs/adr/0017-o-que-vai-para-a-loja-sai-de-um-commit-verde.md`). Sem a tag, nada vai: a ponta ainda estava testando, ou falhou.
@@ -17,9 +17,23 @@ Quando publica:
 - Se a loja recusa a publicação com `INVALID_ITEM_METADATA`, o pacote subiu, mas a ficha do item no painel do desenvolvedor tem uma pendência (aba Listagem da loja, Práticas de privacidade ou Distribuição). A API não diz qual: o painel lista o que falta em "Por que não posso enviar?", ao lado do botão de enviar para revisão. O erro no log traz o corpo inteiro da resposta da loja.
 - Se o envio ou a publicação falham, o workflow termina vermelho e não cria tag; no próximo Commit verde ou no cron seguinte tenta a mesma versão de novo. Se a loja aceitou a publicação e só a tag ou a release falhou, a versão fica em revisão na loja e o workflow não envia outra até ela sair da revisão; crie a tag `extensao/vX.Y.Z` na mão, no commit enviado, antes disso.
 
+## Como a rodada termina
+
+A primeira palavra da linha do resumo diz o caso:
+
+| Linha | Cor | Quando |
+|---|---|---|
+| `Publicado` | verde | A versão foi enviada à loja. |
+| `Nada a publicar` | verde | A `main` não mudou desde a última versão enviada. |
+| `Esperando a loja` | verde | Há versão em revisão, ou aprovada e esperando a publicação. Vale mesmo com a `main` sem verde: a loja não receberia outra. |
+| `Esperando os testes` | verde | A `main` não está verde, e a mudança mais antiga da extensão ainda não enviada tem até 6 horas (ou nada do que mudou entra no pacote). |
+| `Travou` | **vermelho** | A `main` não está verde, e a mudança mais antiga da extensão ainda não enviada passou de 6 horas. A linha diz a causa: o check vermelho, o que não apareceu, o que ainda roda, ou a tag `verde/*` que falta com tudo passado. |
+
+O prazo é `PRAZO_DOS_TESTES_EM_HORAS`, em `scripts/ci/loja-decisao.js`. Ele conta da mudança mais antiga, não da ponta: um merge novo não zera a espera. Um erro no envio também termina vermelho, com a mensagem do erro no log. O alarme de 24 horas de `publicacao-em-dia.yml` continua valendo para todos os destinos.
+
 ## Só decidir
 
-Com a entrada `so_decidir` do workflow (Run workflow › marcar "Só decidir"), ou com `CWS_SO_DECIDIR=1` no script, ele lê de verdade o estado da loja, calcula a decisão e a versão e escreve no resumo da execução o que faria, sem upload, publish, tag nem release. A linha diz qual commit foi avaliado. Numa PR de mesmo repositório que mexe no workflow ou nos scripts dele, o workflow roda sozinho nesse modo, num job só de leitura (`contents: read`), e avalia a ponta de `origin/main` (o SHA, as tags `verde/*` e a última `extensao/v*` que ela alcança), não o merge commit da PR: a decisão é a que a `main` teria agora. Fora da PR, avalia o commit do checkout; o modo só decidir é o único que roda fora da `main`.
+Com a entrada `so_decidir` do workflow (Run workflow › marcar "Só decidir"), ou com `CWS_SO_DECIDIR=1` no script, ele lê de verdade o estado da loja, calcula a decisão e a versão e escreve no resumo da execução o que faria, sem upload, publish, tag nem release. A linha diz qual commit foi avaliado. Numa PR de mesmo repositório que mexe no workflow ou nos scripts dele, o workflow roda sozinho nesse modo, num job só de leitura (`contents: read`), e avalia a ponta de `origin/main` (o SHA, as tags `verde/*` e a última `extensao/v*` que ela alcança), não o merge commit da PR: a decisão é a que a `main` teria agora. Este modo conta que travou, mas não fica vermelho por isso. Fora da PR, avalia o commit do checkout; o modo só decidir é o único que roda fora da `main`.
 
 ## Segredos do repositório
 
