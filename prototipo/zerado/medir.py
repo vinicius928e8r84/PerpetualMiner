@@ -2,23 +2,32 @@ import os
 import sys
 import time
 
+import conexao_no_mac
 import maquina
 from diario import Diario
 from navegador import Navegador
 
 
+def no_windows(diario):
+    if maquina.seguir(diario, maquina.responde, 300, parado=150):
+        return
+    diario.travou("A Conexão não subiu sem reiniciar o Anki")
+    conexao_no_mac.reabrir_o_anki(diario)
+
+
 def por_a_conexao(diario, arquivo):
     maquina.marcar_como_baixado(arquivo)
-    diario.toque("Abrir o arquivo da Conexão que o Chrome baixou")
+
+    def abrir_o_arquivo():
+        diario.toque("Abrir o arquivo da Conexão que o Chrome baixou")
+        maquina.abrir(arquivo)
+
     desde = time.time()
-    maquina.abrir(arquivo)
-    if not maquina.seguir(diario, maquina.responde, 300, parado=150):
-        diario.travou("A Conexão não subiu sem reiniciar o Anki")
-        diario.toque("Fechar o Anki", onde="sistema")
-        maquina.fechar_o_anki()
-        diario.toque("Abrir o Anki de novo", onde="sistema")
-        maquina.abrir(maquina.achar_o_anki())
-        maquina.seguir(diario, maquina.responde, 180, parado=90)
+    abrir_o_arquivo()
+    if maquina.MAC:
+        conexao_no_mac.terminar(diario, abrir_o_arquivo)
+    else:
+        no_windows(diario)
     diario.espera("Do arquivo até a Conexão responder", desde)
 
 

@@ -40,8 +40,14 @@ def apertar(no):
     return "AXPress: %s" % Mac.AXUIElementPerformAction(no, "AXPress")
 
 
+def caixas_da(janela):
+    if not nome(janela).endswith("- Anki"):
+        return [janela]
+    return [filho for filho in ler(janela, "AXChildren") or [] if ler(filho, "AXRole") == "AXSheet"]
+
+
 def botoes(partes):
-    caixas = [j for j in janelas(partes) if not nome(j).endswith("- Anki")]
+    caixas = [caixa for j in janelas(partes) for caixa in caixas_da(j)]
     return [("%s: %s" % (partes[0], nome(j)), nome(b), lambda b=b: apertar(b)) for j in caixas for b in do_papel(j, "AXButton") if nome(b)]
 
 

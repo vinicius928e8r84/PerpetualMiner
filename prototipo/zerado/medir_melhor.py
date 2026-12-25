@@ -7,6 +7,7 @@ import time
 
 from playwright.sync_api import sync_playwright
 
+import conexao_no_mac
 import maquina
 import pareada
 from diario import Diario
@@ -21,7 +22,7 @@ tell application "System Events"
       if name of j contains "pm-" then
         set {x, y} to position of j
         set {l, a} to size of j
-        return (name of j) & "|" & (x + l div 2) & "|" & (y + a div 2 + 60)
+        return (name of j) & "|" & (x + l - 40) & "|" & (y + a - 60)
       end if
     end repeat
   end repeat
@@ -70,6 +71,14 @@ def tocar_na_tela(diario, texto):
     nome, x, y = maquina.rodar("osascript", "-e", JANELA_NO_MAC).split("|")
     import rato
     print("  toque em", nome, rato.clicar(float(x), float(y)))
+
+
+def tocar_ate_atender(diario, texto):
+    antes = fase()
+    tocar_na_tela(diario, texto)
+    time.sleep(4)
+    if fase() == antes:
+        tocar_na_tela(diario, texto + ", de novo: o primeiro toque só trouxe o Chrome para a frente")
 
 
 def botoes_do_chrome():
@@ -122,8 +131,11 @@ def percorrer(diario):
     esperar_a_fase(diario, "abrir", 300)
     instalar_pelo_nosso_botao(diario)
     esperar_a_fase(diario, "ligar", 30)
-    tocar_na_tela(diario, "Ligar o PerpetualMiner, no nosso botão")
-    maquina.seguir(diario, maquina.responde, 300, parado=150)
+    tocar_ate_atender(diario, "Ligar o PerpetualMiner, no nosso botão")
+    if maquina.MAC:
+        conexao_no_mac.terminar(diario, lambda: tocar_ate_atender(diario, "Ligar de novo, no nosso botão"))
+    else:
+        maquina.seguir(diario, maquina.responde, 300, parado=150)
     esperar_a_fase(diario, "conectado", 30)
     return pareada.ja_nasceu_pareada()
 

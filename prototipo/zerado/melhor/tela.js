@@ -39,14 +39,23 @@ async function conexaoResponde() {
   return fetch('http://127.0.0.1:8766/health').then(resposta => resposta.ok, () => false);
 }
 
-async function ligar() {
-  await chrome.downloads.open(baixados.conexao);
-  mostrar('esperando', 'Agora responda Sim no Anki');
+async function esperarAConexao() {
   while (!await conexaoResponde()) await new Promise(resolve => setTimeout(resolve, 1000));
   mostrar('conectado', 'Conectado');
 }
 
-const ACOES = { 'pm-guardar': guardar, 'pm-abrir': abrirOAnki, 'pm-ligar': ligar };
+async function ligar() {
+  await chrome.downloads.open(baixados.conexao);
+  mostrar('esperando', 'Responda Sim no Anki. Ele não perguntou? Toque aqui de novo');
+  await esperarAConexao();
+}
+
+async function ligarDeNovo() {
+  await chrome.downloads.open(baixados.conexao);
+  mostrar('reabrir', 'Responda Sim, feche o Anki e abra de novo');
+}
+
+const ACOES = { 'pm-guardar': guardar, 'pm-abrir': abrirOAnki, 'pm-ligar': ligar, 'pm-esperando': ligarDeNovo };
 
 botao.addEventListener('click', () => {
   ACOES[document.title]?.().catch(erro => mostrar(`erro ${erro.message}`, 'Não deu certo'));
