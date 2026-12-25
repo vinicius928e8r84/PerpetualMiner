@@ -5,8 +5,8 @@ const { test, expect } = require('../fixtures');
 
 const MB = 1024 * 1024;
 const FOTOS = 4;
-const MB_POR_FOTO = 3;
-const COPIA_DE_UMA_FOTO_EM_MB = 4;
+const MB_POR_FOTO = 1.5;
+const COPIA_DE_UMA_FOTO_EM_MB = 2;
 const FRASE = 'The ferry left without a single passenger.';
 const OUTRA_FRASE = 'The orchard smelled of bruised apples.';
 const PNG_1X1 = Buffer.from(
@@ -59,7 +59,7 @@ test('as fotos já lidas não ficam inteiras na memória da página', async ({ p
   const caminhos = Array.from({ length: FOTOS }, (_, i) => info.outputPath(`foto-${i}.png`));
   caminhos.forEach((caminho, i) => fs.writeFileSync(caminho, conteudoDaFoto(i + 1, MB_POR_FOTO * MB)));
   await page.locator('#foto-arquivo').setInputFiles(caminhos);
-  await expect(fotosNoStatus(page, 'lida')).toHaveCount(FOTOS, { timeout: 20_000 });
+  for (let i = 0; i < FOTOS; i += 1) await expect(fotoNaFila(page, `foto-${i}.png`)).toHaveAttribute('data-status', 'lida');
 
   await expect.poll(async () => await mbEmObjetosGrandes(page) - antes).toBeLessThan(COPIA_DE_UMA_FOTO_EM_MB);
 
