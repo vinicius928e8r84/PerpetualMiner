@@ -9,6 +9,7 @@ const MINIATURAS = [
 const FOTOS_POR_BUSCA = 8;
 const TETO_DA_CONSULTA = 100;
 const PALAVRAS_SEGUIDAS_QUE_JA_SAO_A_FRASE = 5;
+const PARTE_DAS_PALAVRAS_QUE_JA_E_A_FRASE = 3 / 4;
 const CARACTERES_DO_HTML = { '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#039;': "'", '&#39;': "'", '&nbsp;': ' ', '&#160;': ' ', '&amp;': '&' };
 const NADA_ACHADO = Object.freeze({ falha: 'foto_nao_achada', nanos: 0 });
 const BUSCA_FORA = Object.freeze({ falha: 'fornecedor_fora', nanos: 0 });
@@ -24,12 +25,19 @@ const ehDaWeb = endereco => /^https?:\/\//.test(endereco);
 const semHtml = texto => String(texto ?? '').replace(/<[^>]*>/g, ' ').replace(/&(?:lt|gt|quot|nbsp|amp|#0?39|#160);/g, sinal => CARACTERES_DO_HTML[sinal]).replace(/\s+/g, ' ').trim();
 const estaCompleta = foto => ehMiniatura(foto.miniatura) && Boolean(foto.autor && foto.licenca) && [foto.original, foto.pagina, foto.paginaDaLicenca].every(ehDaWeb);
 
+function levaUmTrecho(daConsulta, daFrase) {
+  const inicios = daFrase.slice(PALAVRAS_SEGUIDAS_QUE_JA_SAO_A_FRASE - 1);
+  return inicios.some((_, inicio) => ` ${daConsulta.join(' ')} `.includes(` ${daFrase.slice(inicio, inicio + PALAVRAS_SEGUIDAS_QUE_JA_SAO_A_FRASE).join(' ')} `));
+}
+
+function levaQuaseToda(daConsulta, daFrase) {
+  const diferentes = [...new Set(daFrase)];
+  return diferentes.filter(palavra => daConsulta.includes(palavra)).length >= diferentes.length * PARTE_DAS_PALAVRAS_QUE_JA_E_A_FRASE;
+}
+
 function levaAFrase(consulta, frase) {
-  const daFrase = paraComparar(frase);
-  const daConsulta = paraComparar(consulta).join(' ');
-  const seguidas = Math.min(PALAVRAS_SEGUIDAS_QUE_JA_SAO_A_FRASE, daFrase.length);
-  const trechos = daFrase.slice(0, daFrase.length - seguidas + 1).map((_, inicio) => daFrase.slice(inicio, inicio + seguidas).join(' '));
-  return trechos.length === 0 || trechos.some(trecho => ` ${daConsulta} `.includes(` ${trecho} `));
+  const [daConsulta, daFrase] = [consulta, frase].map(paraComparar);
+  return levaQuaseToda(daConsulta, daFrase) || levaUmTrecho(daConsulta, daFrase);
 }
 
 function fotoDoOpenverse(item) {
