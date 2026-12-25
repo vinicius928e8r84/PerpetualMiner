@@ -25,6 +25,8 @@ from .estado_do_envio import COMPLETED, FAILED, FIM, PARTIAL, QUEUED, RUNNING
 SEM_CHAVE = "openai_key_missing"
 SEM_TIPO_DE_NOTA = "note_type_missing"
 FALHA_AO_GRAVAR = "anki_write_failed"
+O_ANKI_NAO_GRAVA_NENHUM = (SEM_TIPO_DE_NOTA, FALHA_AO_GRAVAR)
+CONTEUDO_QUE_O_ANKI_NAO_GUARDA = (TypeError, ValueError)
 PARA_O_ENVIO = ("openai_key_rejected", "openai_no_credit", SAIU, "chatgpt_not_eligible", RECUSOU)
 
 
@@ -229,6 +231,8 @@ class Trabalho:
             self._cartao(job_id, cartao_id, status=ADICIONADO, error=None, guid=guid)
             self.fila.cartao_chegou(job_id, cartao_id)
             return None
+        if parada in O_ANKI_NAO_GRAVA_NENHUM:
+            return None
         envio.ia.conferir_o_teto()
         arquivo = self.fila.arquivo_do_texto(job_id, cartao_id)
         if not os.path.exists(arquivo):
@@ -303,11 +307,13 @@ class Trabalho:
         try:
             resultado = self._com_a_colecao(job_id, lambda: self.colecao.gravar_cartao(a_gravar, frente))
         except baralhos.TipoDeNotaAusente:
-            return self._cartao(job_id, cartao_id, status=FALHOU, error=SEM_TIPO_DE_NOTA)
+            raise ParaOEnvio(SEM_TIPO_DE_NOTA) from None
         except (Interrompido, Apagado):
             raise
         except Exception as erro:
             self.logger.error("Envio %s: o Anki não gravou o Cartão %s (%s)", job_id, cartao_id, type(erro).__name__)
-            return self._cartao(job_id, cartao_id, status=FALHOU, error=FALHA_AO_GRAVAR)
+            if isinstance(erro, CONTEUDO_QUE_O_ANKI_NAO_GUARDA):
+                return self._cartao(job_id, cartao_id, status=FALHOU, error=FALHA_AO_GRAVAR)
+            raise ParaOEnvio(FALHA_AO_GRAVAR) from None
         self._cartao(job_id, cartao_id, status=resultado, error=None, **({"guid": guid} if resultado == ADICIONADO else {}))
         self.fila.cartao_chegou(job_id, cartao_id)
