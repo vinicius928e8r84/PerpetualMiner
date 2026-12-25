@@ -28,3 +28,22 @@ test('a tabela de arquivos diz qual página já carrega o inglês', () => {
   assert.deepStrictEqual(cargas.filter(carga => !linha.includes(carga)), []);
   assert.strictEqual(linha.includes('No page loads them yet'), cargas.length === 0);
 });
+
+test('a pergunta depois do Envio diz que Keep é um botão a escolher', () => {
+  const { ajuda, ajudaUma } = INGLES['ENV-10'];
+  assert.strictEqual(ajuda, 'They’re already in Anki. Choose Keep to leave them in your history, marked as sent.');
+  assert.strictEqual(ajudaUma, 'It’s already in Anki. Choose Keep to leave it in your history, marked as sent.');
+});
+
+test('o Envio em espera diz que o Anki está usando outro perfil', () => {
+  assert.strictEqual(INGLES['ENV-17'].espera, 'Anki is using the profile {aberto}. The send is waiting.');
+});
+
+test('os custos com quatro casas dizem “decimal places”', () => {
+  const { resumo, totalQuatroCasas, quatroCasas } = INGLES['BRG-32'];
+  assert.deepStrictEqual([resumo, totalQuatroCasas, quatroCasas], ['image selection and screening, IDs, 4 decimal places, diagnostics', 'Total with 4 decimal places', 'Show costs with 4 decimal places']);
+});
+
+test('o nível Iniciante é descrito com uma frase natural em inglês', () => {
+  assert.strictEqual(INGLES['BRG-42'].textoIniciante, 'I don’t understand anything, or just a few words');
+});
