@@ -5,8 +5,10 @@ workers_dev = false
 preview_urls = false
 
 [vars]
-PLANOS = '{"teste":{"cartoes":5,"tentativas":15},"menor":{"cartoes":15,"tentativas":45},"maior":{"cartoes":30,"tentativas":90}}'
-TETO_GLOBAL_EM_DOLARES = "1"
+PLANOS = '{"teste":{"cartoes":5,"tentativas":15,"pago":false,"dolares":0.05},"menor":{"cartoes":15,"tentativas":45,"pago":true},"maior":{"cartoes":30,"tentativas":90,"pago":true}}'
+TETO_DO_TESTE_EM_DOLARES = "1"
+TETO_DOS_PAGANTES_EM_DOLARES = "4.8"
+TETO_POR_REDE_EM_DOLARES = "0.9"
 
 [[durable_objects.bindings]]
 name = "CONTADOR"

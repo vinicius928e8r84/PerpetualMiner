@@ -6,7 +6,9 @@ workers_dev = false
 [vars]
 OPENAI_CHAVE = "chave-de-mentira"
 SEGREDO_DA_PESSOA = "segredo-so-da-rodada-local"
-PLANOS = '{"teste":{"cartoes":5,"tentativas":15},"curto":{"cartoes":1,"tentativas":15}}'
+PLANOS = '{"teste":{"cartoes":5,"tentativas":15,"pago":false},"curto":{"cartoes":1,"tentativas":15,"pago":false}}'
+TETO_DOS_PAGANTES_EM_DOLARES = "1"
+TETO_POR_REDE_EM_DOLARES = "1"
 
 [[durable_objects.bindings]]
 name = "CONTADOR"

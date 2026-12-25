@@ -1,4 +1,5 @@
 import { lerOCorpo, lerOPedido, PedidoInvalido } from './pedido.mjs';
+import { redeDe } from './rede.mjs';
 import { fazerOTextoDoCartao } from './texto-do-cartao.mjs';
 
 const CAMINHO = '/cartoes/texto';
@@ -9,6 +10,7 @@ const STATUS_DA_RECUSA = {
   pedidos_do_cartao_acabaram: 429,
   tentativas_do_dia_acabaram: 429,
   dia_da_pessoa_acabou: 429,
+  rede_cheia: 429,
   servico_cheio: 503,
   fornecedor_fora: 503,
   texto_nao_saiu: 503,
@@ -33,7 +35,7 @@ async function receber(requisicao, d) {
   const credencial = await d.conferirCredencial(requisicao);
   if (!credencial) return recusar('sem_credencial');
   const pedido = lerOPedido(await lerOCorpo(requisicao));
-  const { recusa, volta, texto, restam } = await fazerOTextoDoCartao(pedido, credencial, d);
+  const { recusa, volta, texto, restam } = await fazerOTextoDoCartao(pedido, credencial, redeDe(requisicao), d);
   return recusa ? recusar(recusa, volta, d.agora()) : responder(200, { texto, restam });
 }
 

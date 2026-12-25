@@ -3,11 +3,12 @@ import { diaDe, fimDoDia } from './dia.mjs';
 export const PEDIDOS_POR_CARTAO = 3;
 export const PRAZO_DO_PEDIDO_EM_MS = 60_000;
 
-const PESSOA_NOVA = Object.freeze({ cartoes: 0, tentativas: 0 });
+const PESSOA_NOVA = Object.freeze({ cartoes: 0, tentativas: 0, nanos: 0 });
 const CARTAO_NOVO = Object.freeze({ pedidos: 0, contadoNoDia: null, entregue: false, aberto: null });
 const GASTO_NOVO = Object.freeze({ nanos: 0 });
 
-const chaveDoGasto = dia => `gasto:${dia}`;
+const chaveDoGasto = (grupo, dia) => `gasto:${grupo}:${dia}`;
+const chaveDaRede = (rede, dia) => `rede:${rede}:${dia}`;
 const chaveDaPessoa = (pessoa, dia) => `pessoa:${pessoa}:${dia}`;
 const chaveDoCartao = (pessoa, cartao) => `cartao:${pessoa}:${cartao}`;
 const chaveDaReserva = reserva => `reserva:${reserva}`;
@@ -18,9 +19,11 @@ function recusaDoCartao(cartao, resumo, agora) {
   return cartao.pedidos >= PEDIDOS_POR_CARTAO ? { recusa: 'pedidos_do_cartao_acabaram' } : null;
 }
 
-function recusaDaPessoa(pessoa, cartao, limites) {
+function recusaDaPessoa(pessoa, cartao, limites, nanos) {
   if (pessoa.tentativas >= limites.tentativas) return { recusa: 'tentativas_do_dia_acabaram' };
-  return cartao.contadoNoDia === null && pessoa.cartoes >= limites.cartoes ? { recusa: 'dia_da_pessoa_acabou' } : null;
+  const semCartoes = cartao.contadoNoDia === null && pessoa.cartoes >= limites.cartoes;
+  const semDinheiro = pessoa.nanos + nanos > (limites.nanos ?? Infinity);
+  return semCartoes || semDinheiro ? { recusa: 'dia_da_pessoa_acabou' } : null;
 }
 
 export class Contador {
@@ -37,29 +40,37 @@ export class Contador {
     this.kv.put(chave, { ...valor, ate: fimDoDia(dia + 1) });
   }
 
-  reservar({ pessoa, cartao, resumo, limites, tetoGlobal, nanos }) {
+  recusaDoDinheiro({ rede, grupo, tetos, nanos }, dia) {
+    if (this.ler(chaveDaRede(rede, dia), GASTO_NOVO).nanos + nanos > tetos.rede) return { recusa: 'rede_cheia' };
+    return this.ler(chaveDoGasto(grupo, dia), GASTO_NOVO).nanos + nanos > tetos.grupo ? { recusa: 'servico_cheio' } : null;
+  }
+
+  somarGasto(chave, nanos, dia) {
+    this.guardar(chave, { nanos: this.ler(chave, GASTO_NOVO).nanos + nanos }, dia);
+  }
+
+  reservar({ pessoa, rede, grupo, cartao, resumo, limites, tetos, nanos }) {
     const agora = this.agora();
     const dia = diaDe(agora);
     const daPessoa = this.ler(chaveDaPessoa(pessoa, dia), PESSOA_NOVA);
     const doCartao = this.ler(chaveDoCartao(pessoa, cartao), { ...CARTAO_NOVO, resumo });
-    const doDia = this.ler(chaveDoGasto(dia), GASTO_NOVO);
     const recusaDoCartaoOuNada = recusaDoCartao(doCartao, resumo, agora);
     if (recusaDoCartaoOuNada) return recusaDoCartaoOuNada;
-    const cheio = doDia.nanos + nanos > tetoGlobal ? { recusa: 'servico_cheio' } : null;
-    const recusa = recusaDaPessoa(daPessoa, doCartao, limites) ?? cheio;
+    const recusa = recusaDaPessoa(daPessoa, doCartao, limites, nanos) ?? this.recusaDoDinheiro({ rede, grupo, tetos, nanos }, dia);
     if (recusa) return { ...recusa, volta: fimDoDia(dia) };
 
     const reserva = `${pessoa}:${cartao}:${doCartao.pedidos + 1}`;
     const jaContou = doCartao.contadoNoDia !== null;
-    this.guardar(chaveDoGasto(dia), { nanos: doDia.nanos + nanos }, dia);
-    this.guardar(chaveDaPessoa(pessoa, dia), { cartoes: daPessoa.cartoes + (jaContou ? 0 : 1), tentativas: daPessoa.tentativas + 1 }, dia);
+    this.somarGasto(chaveDoGasto(grupo, dia), nanos, dia);
+    this.somarGasto(chaveDaRede(rede, dia), nanos, dia);
+    this.guardar(chaveDaPessoa(pessoa, dia), { cartoes: daPessoa.cartoes + (jaContou ? 0 : 1), tentativas: daPessoa.tentativas + 1, nanos: daPessoa.nanos + nanos }, dia);
     this.guardar(chaveDoCartao(pessoa, cartao), {
       ...doCartao,
       pedidos: doCartao.pedidos + 1,
       contadoNoDia: jaContou ? doCartao.contadoNoDia : dia,
       aberto: { reserva, ate: agora + PRAZO_DO_PEDIDO_EM_MS },
     }, dia);
-    this.guardar(chaveDaReserva(reserva), { pessoa, cartao, dia, nanos }, dia);
+    this.guardar(chaveDaReserva(reserva), { pessoa, rede, grupo, cartao, dia, nanos }, dia);
     return { reserva };
   }
 
@@ -72,9 +83,12 @@ export class Contador {
     return this.ler(chaveDaPessoa(aberta.pessoa, diaDe(this.agora())), PESSOA_NOVA).cartoes;
   }
 
-  acertarOGasto({ dia, nanos: reservados }, nanos) {
-    const gasto = this.ler(chaveDoGasto(dia), GASTO_NOVO);
-    this.guardar(chaveDoGasto(dia), { nanos: gasto.nanos - reservados + nanos }, dia);
+  acertarOGasto({ pessoa, rede, grupo, dia, nanos: reservados }, nanos) {
+    this.somarGasto(chaveDoGasto(grupo, dia), nanos - reservados, dia);
+    this.somarGasto(chaveDaRede(rede, dia), nanos - reservados, dia);
+    const chave = chaveDaPessoa(pessoa, dia);
+    const antes = this.ler(chave, PESSOA_NOVA);
+    this.guardar(chave, { ...antes, nanos: antes.nanos - reservados + nanos }, dia);
   }
 
   fecharOCartao({ pessoa, cartao, dia }, reserva, entregueAgora) {

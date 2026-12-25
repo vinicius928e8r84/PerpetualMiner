@@ -48,7 +48,7 @@ async function pedir(numero, quem) {
 const noAr = () => fetch(`http://127.0.0.1:${PORTA}/`).then(() => true, () => false);
 
 async function ligar(configuracao, tetoEmNanos) {
-  const opcoes = ['dev', '--config', configuracao, '--ip', '127.0.0.1', '--port', String(PORTA), '--persist-to', estado, '--var', `OPENAI_DE_MENTIRA:${endereco}`, `TETO_GLOBAL_EM_DOLARES:${tetoEmNanos / 1e9}`, 'OPENAI_CHAVE:chave-de-mentira', 'SEGREDO_DA_PESSOA:segredo-so-da-rodada-local'];
+  const opcoes = ['dev', '--config', configuracao, '--ip', '127.0.0.1', '--port', String(PORTA), '--persist-to', estado, '--var', `OPENAI_DE_MENTIRA:${endereco}`, `TETO_DO_TESTE_EM_DOLARES:${tetoEmNanos / 1e9}`, 'OPENAI_CHAVE:chave-de-mentira', 'SEGREDO_DA_PESSOA:segredo-so-da-rodada-local'];
   wrangler = spawn(path.join(RAIZ, 'node_modules', '.bin', 'wrangler'), opcoes, { cwd: RAIZ, detached: true, stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, WRANGLER_SEND_METRICS: 'false', CI: '1' } });
   let saida = '';
   for (const canal of [wrangler.stdout, wrangler.stderr]) canal.on('data', pedaco => { saida += pedaco; });

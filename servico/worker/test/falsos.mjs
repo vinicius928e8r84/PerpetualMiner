@@ -76,8 +76,15 @@ function umaOpenAI(respostas) {
 export const AMBIENTE = {
   OPENAI_CHAVE: 'chave-de-mentira',
   SEGREDO_DA_PESSOA: 'segredo-so-dos-testes',
-  PLANOS: JSON.stringify({ teste: { cartoes: 5, tentativas: 15 }, curto: { cartoes: 1, tentativas: 15 }, vigiado: { cartoes: 5, tentativas: 2 } }),
-  TETO_GLOBAL_EM_DOLARES: '1',
+  PLANOS: JSON.stringify({
+    teste: { cartoes: 5, tentativas: 15, pago: false },
+    curto: { cartoes: 1, tentativas: 15, pago: false },
+    vigiado: { cartoes: 5, tentativas: 2, pago: false },
+    pago: { cartoes: 15, tentativas: 45, pago: true },
+  }),
+  TETO_DO_TESTE_EM_DOLARES: '1',
+  TETO_DOS_PAGANTES_EM_DOLARES: '1',
+  TETO_POR_REDE_EM_DOLARES: '1',
 };
 
 const credencialDeMentira = async requisicao => {
@@ -93,9 +100,9 @@ export function umServico({ respostas = [textoPronto()], env = {}, conferirCrede
   const openai = umaOpenAI([].concat(respostas));
   const dependencias = montarDependencias({ ...AMBIENTE, ...env }, { instrucoes: INSTRUCOES, conferirCredencial, buscar: openai.buscar, contador, prazoEmMs, agora: () => agora });
 
-  async function pedir(corpo, { quem = 'ana', metodo = 'POST', caminho = '/cartoes/texto' } = {}) {
+  async function pedir(corpo, { quem = 'ana', metodo = 'POST', caminho = '/cartoes/texto', ip = '203.0.113.7' } = {}) {
     const bruto = typeof corpo === 'string' ? corpo : JSON.stringify(corpo);
-    const headers = quem ? { authorization: `Bearer ${quem}` } : {};
+    const headers = { 'cf-connecting-ip': ip, ...(quem ? { authorization: `Bearer ${quem}` } : {}) };
     const saida = await atender(new Request(`https://servico.invalid${caminho}`, { method: metodo, body: metodo === 'GET' ? undefined : bruto, headers }), dependencias);
     const texto = await saida.text();
     return { status: saida.status, corpo: texto ? JSON.parse(texto) : null, cabecalhos: saida.headers };
