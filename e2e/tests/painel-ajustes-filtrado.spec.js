@@ -13,7 +13,7 @@ async function abrirAjustes(page, extensao, gravado) {
 }
 
 test('o baralho filtrado já escolhido aparece como filtrado, e não como fora do Anki', async ({ page, extensao, fakes }) => {
-  fakes.anki.abrirColecao('inglês com baralho filtrado');
+  fakes.anki.responder('POST', '/anki/decks', async () => ({ json: { decks: ['Inglês'], filtered: ['Estudo extra'] } }));
   await abrirAjustes(page, extensao, { en: { deckName: 'Estudo extra' } });
 
   await expect(baralhoEscolhido(page).locator('option:checked')).toHaveText('Estudo extra · filtrado, não recebe cartões');
