@@ -58,7 +58,7 @@ class AFilaRefeitaNaoRepeteAFraseReenviada(unittest.TestCase):
         status, duplicadas, pagos, log = self.corromper_a_fila_e_esperar(ID)
         self.assertEqual((status, duplicadas, pagos), ("completed", [1760000000000], 0))
         self.assertEqual((self.cartoes(), ids_na_fila(self.pasta)), ([("Outro", "give up")], [ID, OUTRO_ID]))
-        self.assertIn("Envio %s: 1 Frases já chegaram ao Anki por um Envio mais novo" % ID, log)
+        self.assertIn("Envio %s: 1 Cartões não são feitos de novo" % ID, log)
 
     def test_a_frase_do_envio_perdido_que_nao_foi_reenviada_ainda_vira_cartao(self):
         self.perder_da_fila(pedido(ID, FUMAR, CORRER))
@@ -85,6 +85,18 @@ class AFilaRefeitaNaoRepeteAFraseReenviada(unittest.TestCase):
         status, duplicadas, pagos, _ = self.corromper_a_fila_e_esperar(OUTRO_ID)
         self.assertEqual((status, duplicadas, pagos), ("completed", [], 1))
         self.assertEqual(self.cartoes(), [("Inglês", "give up"), ("Outro", "give up")])
+
+    def test_o_envio_que_ja_tinha_falhado_continua_como_terminou(self):
+        with EnvioNoTeste(self.pasta, colecao=self.colecao) as conexao:
+            conexao.openai.recusar_o_chat_de("give up", 429, "rate_limit_exceeded")
+            conexao.criar(pedido(ID, FUMAR))
+            antes = conexao.esperar(ID)
+        criado_ha(self.pasta, ID, 1)
+        self.enviar(pedido(OUTRO_ID, FUMAR, baralho="Outro"))
+        self.corromper_a_fila_e_esperar(OUTRO_ID)
+        with EnvioNoTeste(self.pasta, trabalhando=False) as conexao:
+            depois = conexao.estado(ID)
+        self.assertEqual((antes["status"], depois), ("failed", antes))
 
 
 if __name__ == "__main__":
