@@ -8,7 +8,7 @@ const vm = require('vm');
 
 const RAIZ = path.join(__dirname, '..');
 const CATALOGOS = ['catalogo', 'catalogo-configuracoes', 'catalogo-anki', 'catalogo-boas-vindas', 'catalogo-envio', 'catalogo-nivel', 'catalogo-relato'];
-const AINDA_SEM_INGLES = ['catalogo', 'catalogo-anki', 'catalogo-boas-vindas', 'catalogo-envio', 'catalogo-nivel', 'catalogo-relato'];
+const AINDA_SEM_INGLES = ['catalogo', 'catalogo-boas-vindas', 'catalogo-nivel', 'catalogo-relato'];
 const SUPERFICIES = ['background.js', 'manifest.json', 'popup/popup.html', 'painel/painel.html', 'bookreader/bookreader.html'];
 const SO_DO_PORTUGUES = /[ãõáâàéêíóôúç]|\b(?:não|você|para|com|uma?|frases?|chave|conta|cartão|cartões|computador|tente|sem)\b/i;
 
@@ -39,13 +39,15 @@ function camposDe(modelo) {
 
 const pluralSemAsDuasFormas = modelo => [...modelo.matchAll(/\{([^{}]+\|[^{}]*)\}/g)].some(([, corpo]) => corpo.split('|').length !== 3);
 
+const semNomesDeCampo = modelo => modelo.replace(/\{[^{}|]+/g, '{');
+
 function problemaDoTexto(portugues, ingles) {
   if (ingles === undefined) return 'sem inglês';
   if (portugues === undefined) return 'só existe em inglês';
   if ((portugues === '') !== (ingles === '')) return 'vazio só numa das línguas';
   if (JSON.stringify(camposDe(portugues)) !== JSON.stringify(camposDe(ingles))) return 'campos ou plurais diferentes';
   if (pluralSemAsDuasFormas(ingles)) return 'plural sem as duas formas';
-  if (SO_DO_PORTUGUES.test(ingles)) return 'português no inglês';
+  if (SO_DO_PORTUGUES.test(semNomesDeCampo(ingles))) return 'português no inglês';
   return null;
 }
 
@@ -81,11 +83,11 @@ for (const nome of CATALOGOS.filter(temIngles)) {
 }
 
 test('a paridade aponta cada tipo de diferença', () => {
-  const portugues = { igual: '{n} {n|frase|frases}', falta: 'a', vazio: '', campo: 'Oi, {nome}', plural: '{n} {n|frase|frases}', forma: '{n|a|b}', cru: 'Sem conta' };
-  const ingles = { igual: '{n} {n|sentence|sentences}', sobra: 'b', vazio: 'x', campo: 'Hi, {name}', plural: '{n} sentences', forma: '{n|a}', cru: 'Sem conta' };
+  const portugues = { igual: '{n} {n|frase|frases}', falta: 'a', vazio: '', campo: 'Oi, {nome}', plural: '{n} {n|frase|frases}', forma: '{n|a|b}', cru: 'Sem conta', nomeDoCampo: 'Agora é {para}', cruNoPlural: '{n|frase|frases}' };
+  const ingles = { igual: '{n} {n|sentence|sentences}', sobra: 'b', vazio: 'x', campo: 'Hi, {name}', plural: '{n} sentences', forma: '{n|a}', cru: 'Sem conta', nomeDoCampo: 'Now {para}', cruNoPlural: '{n|frase|frases}' };
   assert.deepStrictEqual(problemas(portugues, ingles), [
     'falta: sem inglês', 'vazio: vazio só numa das línguas', 'campo: campos ou plurais diferentes', 'plural: campos ou plurais diferentes',
-    'forma: plural sem as duas formas', 'cru: português no inglês', 'sobra: só existe em inglês',
+    'forma: plural sem as duas formas', 'cru: português no inglês', 'cruNoPlural: português no inglês', 'sobra: só existe em inglês',
   ]);
 });
 
