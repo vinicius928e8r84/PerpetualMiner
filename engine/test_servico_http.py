@@ -6,7 +6,7 @@ from unittest import mock
 
 import provedores
 import servico_http
-from test_servico_de_mentira import Crua, ServicoDeMentira, pronto, recusa
+from test_servico_de_mentira import Crua, ServicoComContrato, ServicoDeMentira, pronto, recusa
 
 SEGREDO = "credencial-inventada-000"
 CARTAO = "1b4e28ba-2fa1-5d2e-883f-0016d3cca427"
@@ -17,13 +17,16 @@ RECUSAS_DO_CONTRATO = (
     (400, "pedido_invalido", "service_request_rejected"),
     (401, "sem_credencial", "service_credential_rejected"),
     (409, "cartao_em_andamento", "service_card_in_progress"),
+    (409, "cartao_sem_texto", "service_card_without_text"),
     (409, "cartao_de_outro_pedido", "service_card_mismatch"),
     (429, "pedidos_do_cartao_acabaram", "service_card_requests_exhausted"),
     (429, "dia_da_pessoa_acabou", "service_person_day_limit"),
     (429, "tentativas_do_dia_acabaram", "service_person_attempts_limit"),
+    (429, "rede_cheia", "service_network_day_limit"),
     (503, "servico_cheio", "service_full"),
     (503, "fornecedor_fora", "service_provider_down"),
     (503, "texto_nao_saiu", "service_no_text"),
+    (503, "imagem_nao_saiu", "service_no_image"),
     (503, "desligado", "service_off"),
 )
 
@@ -65,16 +68,11 @@ class OPedido(PeloServico):
         self.assertEqual(primeiro, segundo)
         self.assertEqual(segundo["corpo"]["cartao"], CARTAO)
 
-    def test_um_papel_que_o_servico_nao_faz_e_a_imagem_sao_recusados_sem_pedido(self):
+    def test_um_papel_que_o_servico_nao_faz_e_recusado_sem_pedido(self):
         with ServicoDeMentira() as servico:
-            for pedir in (
-                lambda: provedores.texto(cred(servico.base), "You write Anki flashcards", "gave up : She gave up"),
-                lambda: provedores.imagem(cred(servico.base), "a cat", "1024x1024"),
-            ):
-                with self.assertRaises(provedores.ErroDoProvedor) as recusado:
-                    pedir()
-                self.assertEqual(recusado.exception.codigo, "service_request_rejected")
-        self.assertEqual(servico.pedidos, [])
+            with self.assertRaises(provedores.ErroDoProvedor) as recusado:
+                provedores.texto(cred(servico.base), "You write Anki flashcards", "gave up : She gave up")
+        self.assertEqual((recusado.exception.codigo, servico.pedidos), ("service_request_rejected", []))
 
     def test_sem_endereco_o_servico_esta_desligado(self):
         with self.assertRaises(provedores.ErroDoProvedor) as recusado:
@@ -159,6 +157,89 @@ class SemResposta(PeloServico):
         self.assertEqual(outro.pedidos, [])
 
 
+class PeloContrato(unittest.TestCase):
+    def setUp(self):
+        self.servico = ServicoComContrato("primeiro", "segundo", "terceiro", "quarto")
+        self.servico.__enter__()
+        self.addCleanup(self.servico.__exit__)
+        self.credencial = servico_http.criar_credencial(self.servico.conta, self.servico.base)
+
+    def texto(self, **campos):
+        return servico_http.texto(cred(self.servico.base, self.credencial), dict(DADOS, **campos), 5)
+
+    def imagem(self, cena="a person closing a cigarette box", cartao=CARTAO):
+        return servico_http.imagem(dict(cred(self.servico.base, self.credencial), cartao=cartao), cena)
+
+    def codigo(self, pedir, *argumentos, **campos):
+        with self.assertRaises(provedores.ErroDoProvedor) as recusado:
+            pedir(*argumentos, **campos)
+        return recusado.exception.codigo, recusado.exception.campo
+
+
+class OTextoPeloContrato(PeloContrato):
+    def test_refazer_com_a_correcao_vale_ate_o_terceiro_pedido_e_nao_conta_outro_cartao(self):
+        self.assertEqual(self.texto(), ("primeiro", {"restam": 4}))
+        self.assertEqual(self.texto(correcao=servico_http.TERMO_ERRADO), ("segundo", {"restam": 4}))
+        self.assertEqual(self.texto(correcao=servico_http.FRASE_ALTERADA), ("terceiro", {"restam": 4}))
+        self.assertEqual(self.codigo(self.texto), ("service_card_requests_exhausted", None))
+
+    def test_o_mesmo_cartao_com_outra_frase_e_recusado(self):
+        self.texto()
+        self.assertEqual(self.codigo(self.texto, frase="She gave up"), ("service_card_mismatch", None))
+
+    def test_a_correcao_que_o_contrato_nao_aceita_volta_com_o_campo(self):
+        for campos in ({"idioma": "ru", "correcao": "termo_errado"}, {"termo_secundario": True, "correcao": "frase_alterada"}, {"correcao": "outra"}):
+            with self.subTest(campos):
+                self.assertEqual(self.codigo(self.texto, **campos), ("service_request_rejected", "correcao"))
+
+
+class AImagem(PeloContrato):
+    def test_a_imagem_vem_no_formato_dos_outros_provedores_e_so_leva_o_cartao_e_a_cena(self):
+        self.texto()
+        self.assertEqual(self.imagem(), ({"b64_json": "/9j/4AAQ"}, {}))
+        ultimo = self.servico.pedidos[-1]
+        self.assertEqual((ultimo["caminho"], ultimo["corpo"]), ("/cartoes/imagem", {"cartao": CARTAO, "cena": "a person closing a cigarette box"}))
+
+    def test_sem_o_texto_do_cartao_ou_com_a_cena_longa_ela_e_recusada(self):
+        self.assertEqual(self.codigo(self.imagem), ("service_card_without_text", None))
+        self.assertEqual(self.codigo(self.imagem, "x" * 301), ("service_request_rejected", "cena"))
+
+    def test_a_resposta_sem_uma_imagem_embutida_nao_serve(self):
+        for imagem in (None, 7, "", "https://exemplo.invalid/a.jpg", "data:image/jpeg;base64,", "data:image/jpeg;base64,@@@", "data:text/html;base64,AAAA"):
+            with self.subTest(imagem), ServicoDeMentira((200, {"imagem": imagem})) as servico:
+                self.assertEqual(self.codigo(servico_http.imagem, dict(cred(servico.base), cartao=CARTAO), "a cat"), ("service_unreachable", None))
+
+
+class ACredencial(PeloContrato):
+    def test_ela_nasce_do_token_da_conta_e_o_token_so_vai_no_cabecalho(self):
+        self.assertEqual(self.credencial, self.servico.credenciais[0])
+        self.assertEqual(self.servico.pedidos, [{
+            "metodo": "POST", "caminho": "/credencial", "autorizacao": "Bearer " + self.servico.conta, "corpo": None}])
+
+    def test_revogar_com_ela_desliga_so_ela_e_com_o_token_da_conta_desliga_todas(self):
+        outra = servico_http.criar_credencial(self.servico.conta, self.servico.base)
+        servico_http.revogar_credencial(self.credencial, self.servico.base)
+        self.assertEqual(self.servico.credenciais, [outra])
+        self.assertEqual(self.codigo(self.texto), ("service_credential_rejected", None))
+        servico_http.revogar_credencial(self.servico.conta, self.servico.base)
+        self.assertEqual(self.servico.credenciais, [])
+
+    def test_o_token_recusado_ou_a_resposta_sem_credencial_nao_viram_credencial(self):
+        self.assertEqual(self.codigo(servico_http.criar_credencial, "outro-token", self.servico.base), ("service_credential_rejected", None))
+        for resposta in ((201, {}), (201, {"credencial": 7}), (201, {"credencial": "pm_\nX: 1"}), (200, {"credencial": "pm_0"})):
+            with self.subTest(resposta), ServicoDeMentira(resposta) as servico:
+                self.assertEqual(self.codigo(servico_http.criar_credencial, "token", servico.base), ("service_unreachable", None))
+
+    def test_so_o_204_vale_como_revogada(self):
+        for resposta, codigo in (((200, {}), "service_unreachable"), (recusa(401, "sem_credencial"), "service_credential_rejected"), (recusa(503, "desligado"), "service_off")):
+            with self.subTest(codigo), ServicoDeMentira(resposta) as servico:
+                self.assertEqual(self.codigo(servico_http.revogar_credencial, SEGREDO, servico.base), (codigo, None))
+
+    def test_sem_endereco_criar_e_revogar_respondem_desligado(self):
+        self.assertEqual(self.codigo(servico_http.criar_credencial, "token"), ("service_off", None))
+        self.assertEqual(self.codigo(servico_http.revogar_credencial, SEGREDO), ("service_off", None))
+
+
 class ACredencialNaoVaza(PeloServico):
     def test_nem_no_erro_nem_no_log_mesmo_quando_o_servico_a_repete_na_resposta(self):
         respostas = [recusa(status, erro, campo=SEGREDO, voltaEm=SEGREDO, mensagem=SEGREDO) for status, erro, _ in RECUSAS_DO_CONTRATO]
@@ -177,6 +258,10 @@ class ACredencialNaoVaza(PeloServico):
                 contado = "".join(traceback.format_exception(type(erro), erro, erro.__traceback__))
                 self.assertNotIn(SEGREDO, contado + repr(vars(erro)))
                 self.assertIsNone(erro.__context__)
+        for pedir in (servico_http.criar_credencial, servico_http.revogar_credencial):
+            with ServicoDeMentira((401, {"erro": SEGREDO, "credencial": SEGREDO})) as servico, self.assertRaises(provedores.ErroDoProvedor) as recusado:
+                pedir(SEGREDO, servico.base)
+            logging.getLogger("perpetualminer.motor").error("falhou: %r", recusado.exception, exc_info=recusado.exception)
         self.assertIn("falhou: service_credential_rejected", saida.getvalue())
         self.assertNotIn(SEGREDO, saida.getvalue())
 

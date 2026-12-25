@@ -1,3 +1,4 @@
+import base64
 import http.client
 import json
 import re
@@ -12,22 +13,30 @@ else:
     from openai_http import ErroDaOpenAI, contexto_tls
 
 SERVICO_BASE = None
-CAMINHO = "/cartoes/texto"
+CAMINHO_DO_TEXTO = "/cartoes/texto"
+CAMINHO_DA_IMAGEM = "/cartoes/imagem"
+CAMINHO_DA_CREDENCIAL = "/credencial"
 TEXTO_DO_CARTAO = "texto_do_cartao"
-TEMPO_DO_TEXTO = 45
-TETO_DA_RESPOSTA = 256 * 1024
+TERMO_ERRADO = "termo_errado"
+FRASE_ALTERADA = "frase_alterada"
+TEMPO_DO_CARTAO = 45
+TEMPO_DA_CREDENCIAL = 20
+TETO_DA_RESPOSTA = 4 * 1024 * 1024
 
 SEM_CREDENCIAL = "service_no_credential"
 CREDENCIAL_RECUSADA = "service_credential_rejected"
 PEDIDO_RECUSADO = "service_request_rejected"
 CARTAO_EM_ANDAMENTO = "service_card_in_progress"
 CARTAO_DE_OUTRO_PEDIDO = "service_card_mismatch"
+CARTAO_SEM_TEXTO = "service_card_without_text"
 PEDIDOS_DO_CARTAO_ACABARAM = "service_card_requests_exhausted"
 DIA_DA_PESSOA_ACABOU = "service_person_day_limit"
 TENTATIVAS_DO_DIA_ACABARAM = "service_person_attempts_limit"
+REDE_CHEIA = "service_network_day_limit"
 SERVICO_CHEIO = "service_full"
 FORNECEDOR_FORA = "service_provider_down"
 TEXTO_NAO_SAIU = "service_no_text"
+IMAGEM_NAO_SAIU = "service_no_image"
 DESLIGADO = "service_off"
 FORA_DO_AR = "service_unreachable"
 TEMPO_ESGOTADO = "service_timeout"
@@ -37,17 +46,21 @@ _RECUSAS = {
     "sem_credencial": CREDENCIAL_RECUSADA,
     "cartao_em_andamento": CARTAO_EM_ANDAMENTO,
     "cartao_de_outro_pedido": CARTAO_DE_OUTRO_PEDIDO,
+    "cartao_sem_texto": CARTAO_SEM_TEXTO,
     "pedidos_do_cartao_acabaram": PEDIDOS_DO_CARTAO_ACABARAM,
     "dia_da_pessoa_acabou": DIA_DA_PESSOA_ACABOU,
     "tentativas_do_dia_acabaram": TENTATIVAS_DO_DIA_ACABARAM,
+    "rede_cheia": REDE_CHEIA,
     "servico_cheio": SERVICO_CHEIO,
     "fornecedor_fora": FORNECEDOR_FORA,
     "texto_nao_saiu": TEXTO_NAO_SAIU,
+    "imagem_nao_saiu": IMAGEM_NAO_SAIU,
     "desligado": DESLIGADO,
 }
-_CAMPOS = ("cartao", "frase", "termo", "contexto", "idioma", "nivel", "explicacao")
+_CAMPOS = ("cartao", "frase", "termo", "contexto", "idioma", "nivel", "explicacao", "termo_secundario", "correcao", "cena")
 _HORA_EM_UTC = re.compile(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,6})?Z")
 _SEGUNDOS = re.compile(r"[0-9]{1,9}")
+_IMAGEM_EMBUTIDA = re.compile(r"data:image/[a-z]+;base64,(.+)", re.DOTALL)
 
 Volta = namedtuple("Volta", "em segundos", defaults=(None, None))
 Resposta = namedtuple("Resposta", "status dados retry_after")
@@ -112,8 +125,8 @@ def _recusa(resposta):
     return ErroDoServico(_codigo_da_recusa(status, dados.get("erro")), status, campo if campo in _CAMPOS else None, volta)
 
 
-def _texto_da_resposta(dados):
-    texto = dados.get("texto")
+def _texto_do_campo(dados, campo):
+    texto = dados.get(campo)
     return texto.strip() if isinstance(texto, str) else ""
 
 
@@ -122,7 +135,15 @@ def _uso(dados):
     return {"restam": restam} if type(restam) is int and restam >= 0 else {}
 
 
-def cabe_no_cabecalho(credencial):
+def _imagem_em_base64(dados):
+    embutida = _IMAGEM_EMBUTIDA.fullmatch(_texto_do_campo(dados, "imagem"))
+    try:
+        return embutida.group(1) if embutida and base64.b64decode(embutida.group(1), validate=True) else ""
+    except ValueError:
+        return ""
+
+
+def _cabe_no_cabecalho(credencial):
     return credencial.isascii() and credencial.isprintable()
 
 
@@ -131,33 +152,59 @@ def _impedimento(cred):
         return DESLIGADO
     if not cred.get("segredo"):
         return SEM_CREDENCIAL
-    return None if cabe_no_cabecalho(cred["segredo"]) else CREDENCIAL_RECUSADA
+    return None if _cabe_no_cabecalho(cred["segredo"]) else CREDENCIAL_RECUSADA
 
 
-def _pedido(cred, dados):
-    corpo = json.dumps({campo: valor for campo, valor in dados.items() if valor is not None}).encode("utf-8")
-    cabecalhos = {"Authorization": "Bearer " + cred["segredo"], "Content-Type": "application/json"}
-    return urllib.request.Request((cred.get("base") or SERVICO_BASE) + CAMINHO, data=corpo, method="POST", headers=cabecalhos)
+def _pedido(cred, metodo, caminho, dados):
+    cabecalhos = {"Authorization": "Bearer " + cred["segredo"]}
+    corpo = None
+    if dados is not None:
+        cabecalhos["Content-Type"] = "application/json"
+        corpo = json.dumps({campo: valor for campo, valor in dados.items() if valor is not None}).encode("utf-8")
+    return urllib.request.Request((cred.get("base") or SERVICO_BASE) + caminho, data=corpo, method=metodo, headers=cabecalhos)
+
+
+def _pedir(cred, metodo, caminho, dados=None, tempo=TEMPO_DO_CARTAO):
+    impedimento = _impedimento(cred)
+    if impedimento:
+        raise ErroDoServico(impedimento)
+    resposta, falha = _resposta_ou_falha(_pedido(cred, metodo, caminho, dados), tempo)
+    if falha:
+        raise ErroDoServico(falha)
+    return resposta
 
 
 def perguntar(papel, dados, tempo=None):
     if papel != TEXTO_DO_CARTAO:
         raise ErroDoServico(PEDIDO_RECUSADO)
-    return dados, tempo or TEMPO_DO_TEXTO
+    return dados, tempo or TEMPO_DO_CARTAO
 
 
 def texto(cred, dados, tempo):
-    impedimento = _impedimento(cred)
-    if impedimento:
-        raise ErroDoServico(impedimento)
-    resposta, falha = _resposta_ou_falha(_pedido(cred, dados), tempo)
-    if falha:
-        raise ErroDoServico(falha)
-    escrito = _texto_da_resposta(resposta.dados)
+    resposta = _pedir(cred, "POST", CAMINHO_DO_TEXTO, dados, tempo)
+    escrito = _texto_do_campo(resposta.dados, "texto")
     if resposta.status == 200 and escrito:
         return escrito, _uso(resposta.dados)
     raise _recusa(resposta)
 
 
-def imagem(*_):
-    raise ErroDoServico(PEDIDO_RECUSADO)
+def imagem(cred, cena, _tamanho=None, _ao_cortar=None):
+    resposta = _pedir(cred, "POST", CAMINHO_DA_IMAGEM, {"cartao": cred.get("cartao"), "cena": cena})
+    desenhada = _imagem_em_base64(resposta.dados)
+    if resposta.status == 200 and desenhada:
+        return {"b64_json": desenhada}, {}
+    raise _recusa(resposta)
+
+
+def criar_credencial(token_da_conta, base=None):
+    resposta = _pedir({"segredo": token_da_conta, "base": base}, "POST", CAMINHO_DA_CREDENCIAL, tempo=TEMPO_DA_CREDENCIAL)
+    credencial = _texto_do_campo(resposta.dados, "credencial")
+    if resposta.status == 201 and credencial and _cabe_no_cabecalho(credencial):
+        return credencial
+    raise _recusa(resposta)
+
+
+def revogar_credencial(portador, base=None):
+    resposta = _pedir({"segredo": portador, "base": base}, "DELETE", CAMINHO_DA_CREDENCIAL, tempo=TEMPO_DA_CREDENCIAL)
+    if resposta.status != 204:
+        raise _recusa(resposta)

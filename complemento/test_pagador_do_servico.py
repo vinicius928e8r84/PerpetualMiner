@@ -13,7 +13,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from complemento import empacotar
 from complemento.credencial_do_servico import CredencialDoServico
 from complemento.motor import config_loader, estilos, generate_cards, parser, provedores, servico_http
-from complemento.motor.test_servico_de_mentira import ServicoDeMentira, pronto, recusa
+from complemento.motor.test_servico_de_mentira import ServicoComContrato, ServicoDeMentira, pronto, recusa
 from complemento.motor_do_cartao import Cartao
 from complemento.pagador_do_servico import PagadorDoServico, identificador_do_cartao
 
@@ -21,6 +21,9 @@ SEGREDO = "credencial-inventada-000"
 ENVIO, OUTRO_ENVIO = "0f8fad5b-d9cb-469f-a165-70867728950e", "7c9e6679-7425-40de-944b-e07fc1f90ae7"
 LINHA = "gave up : She gave up smoking [Context: The Office - S01E01]"
 RESPOSTA = "Front: She *gave up* smoking\n\nBack:\n**gave up** - /ɡeɪv ʌp/\nDefinition: parou de fazer algo"
+COM_OUTRO_TERMO = RESPOSTA.replace("**gave up**", "**gave**")
+COM_A_FRASE_MUDADA = RESPOSTA.replace("She *gave up* smoking", "He *gave up* smoking")
+COM_FRASE_NOVA = "Front: *Smoking* is bad for you\n\nBack:\n**smoking** - /ˈsmoʊkɪŋ/\nDefinition: fumar"
 UUID_DO_CONTRATO = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
 
 
@@ -34,7 +37,7 @@ class PeloPagador(unittest.TestCase):
         registrado = mock.patch.dict(provedores.ADAPTADORES, {"servico": servico_http})
         registrado.start()
         self.addCleanup(registrado.stop)
-        self.motor = SimpleNamespace(provedores=provedores, servico_http=servico_http)
+        self.motor = SimpleNamespace(generate_cards=generate_cards, provedores=provedores, servico_http=servico_http)
 
     def cartao(self, linha=LINHA, lang="en", posicao=0, envio=ENVIO):
         config = config_loader.base_config()
@@ -81,6 +84,33 @@ class OCartaoPeloServico(PeloPagador):
         linha = "gave up | smoking : She gave up smoking"
         cartoes = [self.cartao(linha)[0], self.cartao(linha, posicao=1)[0], self.cartao(linha, envio=OUTRO_ENVIO)[0]]
         self.assertEqual(len({identificador_do_cartao(cartao) for cartao in cartoes}), 3)
+
+
+class OContratoDoServico(PeloPagador):
+    def pelo_contrato(self, *textos, **qual):
+        servico = ServicoComContrato(*textos)
+        servico.credenciais.append(SEGREDO)
+        with servico:
+            falha = self.escrever(servico, **qual)
+        return falha, [pedido["corpo"] for pedido in servico.pedidos], servico.contados
+
+    def test_o_cartao_que_o_motor_recusa_e_refeito_com_o_motivo_e_conta_um_so(self):
+        for errado, correcao in ((COM_OUTRO_TERMO, "termo_errado"), (COM_A_FRASE_MUDADA, "frase_alterada")):
+            with self.subTest(correcao), tempfile.TemporaryDirectory() as self.pasta:
+                falha, corpos, contados = self.pelo_contrato(errado, RESPOSTA)
+                self.assertEqual((falha, contados, len(self.textos())), (None, 1, 1))
+                self.assertEqual(corpos[1], dict(corpos[0], correcao=correcao))
+                self.assertNotIn("correcao", corpos[0])
+
+    def test_o_segundo_termo_da_frase_pede_frase_nova_e_corrige_so_o_termo(self):
+        falha, corpos, _ = self.pelo_contrato(COM_FRASE_NOVA.replace("**smoking**", "**smoke**"), COM_FRASE_NOVA, linha="gave up | smoking : She gave up smoking", posicao=1)
+        self.assertIsNone(falha)
+        self.assertEqual([(c["termo"], c["frase"], c["termo_secundario"], c.get("correcao")) for c in corpos], [
+            ("smoking", "She gave up smoking", True, None), ("smoking", "She gave up smoking", True, "termo_errado")])
+
+    def test_o_cartao_russo_e_aceito_pelo_contrato_e_nao_pede_correcao(self):
+        falha, corpos, _ = self.pelo_contrato("sorry, i cannot assist", linha="Я не мальчик!", lang="ru")
+        self.assertEqual((falha, len(corpos)), ("invalid_card", 1))
 
 
 class SemOutroPagador(PeloPagador):
