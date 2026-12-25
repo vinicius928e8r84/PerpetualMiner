@@ -2,7 +2,7 @@
 
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
-const { paraCampos, deCampos, erroDaResposta, MOTIVO } = require('../lib/sincronizacao.js');
+const { paraCampos, deCampos, erroDaResposta, nuvemHttp, MOTIVO } = require('../lib/sincronizacao.js');
 
 const resposta = (status, corpo) => ({ status, json: corpo === undefined ? async () => { throw new Error('sem corpo'); } : async () => corpo });
 
@@ -47,4 +47,22 @@ test('erroDaResposta separa sessão vencida, recusa das regras e erro comum', as
 
   const comum = await erroDaResposta(resposta(500));
   assert.deepEqual([comum.message, comum.motivo, comum.status], ['HTTP 500', undefined, 500]);
+});
+
+test('gravarFrase sem campos cria o documento e deixa como está a Frase que a Nuvem já tem', async () => {
+  const pedidos = [];
+  const nuvemQueResponde = status => nuvemHttp({
+    sessao: { uid: 'u1', token: async () => 'token', verificarAtiva() {}, invalidar() {} },
+    buscar: async (url, { method, body }) => {
+      pedidos.push({ url, method, texto: JSON.parse(body).fields.texto.stringValue });
+      return { ok: status === 200, status, json: async () => ({ error: { message: 'recusa' } }) };
+    },
+  });
+  await nuvemQueResponde(200).gravarFrase({ id: 10, texto: 'y' });
+  assert.equal(pedidos[0].url.endsWith('/usuarios/u1/frases/10?currentDocument.exists=false'), true);
+  assert.deepEqual([pedidos[0].method, pedidos[0].texto], ['PATCH', 'y']);
+
+  assert.equal(await nuvemQueResponde(409).gravarFrase({ id: 10, texto: 'y' }), null);
+  assert.equal(pedidos.length, 2);
+  await assert.rejects(nuvemQueResponde(503).gravarFrase({ id: 10, texto: 'y' }), { status: 503 });
 });
