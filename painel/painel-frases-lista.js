@@ -8,6 +8,13 @@
 
   const fonteGravada = frase => frase.contexto?.fonte || frase.streaming || '';
 
+  function idsTrocados(antes = [], agora) {
+    const idsDeAntes = new Set(antes.map(f => f.id));
+    const idsDeAgora = new Set(agora.map(f => f.id));
+    const entraram = new Set(agora.filter(f => f.nascimento && !idsDeAntes.has(f.id)).map(f => f.nascimento));
+    return antes.filter(f => !idsDeAgora.has(f.id) && entraram.has(f.nascimento)).map(f => f.id);
+  }
+
   function criarSelecao({ avisar, idsDaPagina, visiveis }) {
     const marcadas = new Set();
 
@@ -83,8 +90,11 @@
       avisar('carregou');
     }
 
-    function receberDoArmazenamento(locais, { comConta }) {
+    function receberDoArmazenamento(locais, { comConta, antes }) {
       if (!comConta) return carregou(locais);
+      const trocadas = idsTrocados(antes, locais);
+      retirar(trocadas);
+      selecao.tirar(trocadas);
       const existentes = new Set(frases.map(f => String(f.id)));
       const adicionadas = locais.filter(f => !existentes.has(String(f.id)));
       if (adicionadas.length) carregou([...adicionadas, ...frases]);

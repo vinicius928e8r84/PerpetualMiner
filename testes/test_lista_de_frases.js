@@ -184,6 +184,15 @@ test('receber do armazenamento: sem conta recarrega tudo; com conta só acrescen
   igual(avisos, ['carregou', 'carregou']);
 });
 
+test('a Frase que trocou de id no armazenamento aparece uma vez só, com o id novo', () => {
+  const { lista } = abrir([{ id: 9, texto: 'nova', nascimento: 5 }, { id: 1, texto: 'só da Nuvem' }]);
+  lista.marcar(9, true);
+  const antes = [{ id: 9, texto: 'nova', nascimento: 5 }];
+  lista.receberDoArmazenamento([{ id: 12, texto: 'nova', nascimento: 5 }], { comConta: true, antes });
+  igual(ids(lista), [12, 1]);
+  assert.strictEqual(lista.selecionada(9), false);
+});
+
 test('com parte da página marcada, Selecionar página marca a página inteira', () => {
   const { lista } = abrir(FRASES);
   lista.marcar(5, true);

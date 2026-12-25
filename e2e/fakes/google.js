@@ -163,9 +163,14 @@ function aplicarEscrita(documentos, write) {
   if (write.delete) documentos.delete(caminhoDoNome(write.delete));
 }
 
+const criaOQueJaExiste = documentos => ({ update, currentDocument }) =>
+  currentDocument?.exists === false && documentos.has(caminhoDoNome(update.name));
+
 function gravarLote(estado, { route, req }) {
   if (estado.recusarEscritas) return recusarPorIndisponivel(route);
-  for (const write of req.postDataJSON().writes || []) aplicarEscrita(estado.documentos, write);
+  const { writes = [] } = req.postDataJSON();
+  if (writes.some(criaOQueJaExiste(estado.documentos))) return responderJson(route, 409, { error: { status: 'ALREADY_EXISTS', message: 'Document already exists' } });
+  for (const write of writes) aplicarEscrita(estado.documentos, write);
   return responderJson(route, 200, { writeResults: [], commitTime: new Date().toISOString() });
 }
 
@@ -214,12 +219,16 @@ function documentoComAMascara(anterior, fields, mascara) {
   return novo;
 }
 
+const exigeDocumentoNovo = url => url.searchParams.get('currentDocument.exists') === 'false';
 const exigeDocumentoExistente = url => url.searchParams.get('currentDocument.exists') === 'true';
 
 function atualizarDocumento(estado, { route, req, url, caminho }) {
   if (estado.recusarEscritas) return recusarPorIndisponivel(route);
   if (exigeDocumentoExistente(url) && !estado.documentos.has(caminho)) {
     return responderJson(route, 404, { error: { status: 'NOT_FOUND', message: 'NOT_FOUND' } });
+  }
+  if (exigeDocumentoNovo(url) && estado.documentos.has(caminho)) {
+    return responderJson(route, 409, { error: { status: 'ALREADY_EXISTS', message: 'Document already exists' } });
   }
   const fields = req.postDataJSON().fields || {};
   const mascara = mascaraDoPedido(url);
