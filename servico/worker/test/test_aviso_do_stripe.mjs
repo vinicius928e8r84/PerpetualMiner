@@ -72,6 +72,7 @@ test('a primeira cobrança que não passou não dá plano nenhum', async () => {
 for (const [como, cancelar] of Object.entries({
   'no fim do período': (stripe, assinatura) => stripe.cancelarNoFim(assinatura),
   'só com a data marcada': (stripe, assinatura) => stripe.mudar(assinatura, { cancel_at: assinatura.items.data[0].current_period_end }),
+  'só com a marca do fim do período': (stripe, assinatura) => stripe.mudar(assinatura, { cancel_at_period_end: true }),
   'na hora': (stripe, assinatura) => stripe.encerrar(assinatura),
 })) {
   test(`cancelado ${como} vale até o fim do período pago, sem o prazo da falta de pagamento`, async () => {
@@ -123,8 +124,9 @@ test('uma leitura velha do Stripe que chega por último não desfaz a nova', asy
   let soltar;
   const presa = new Promise(resolver => { soltar = resolver; });
   stripe.antesDeResponder = () => presa;
+  const jaPedidos = stripe.pedidos.length;
   const lenta = entregar(stripe.eventos[0]);
-  while (stripe.pedidos.at(-1).caminho !== '/v1/invoices') await new Promise(resolver => { setTimeout(resolver, 1); });
+  while (stripe.pedidos.length < jaPedidos + 2) await new Promise(resolver => { setTimeout(resolver, 1); });
   stripe.antesDeResponder = async () => {};
   stripe.cancelarNoFim(assinatura);
   assert.equal((await entregar(stripe.eventos[1])).status, 200);

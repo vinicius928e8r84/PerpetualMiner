@@ -10,7 +10,7 @@ const vaiRenovar = ({ status, cancel_at: fim, cancel_at_period_end: noFim }) => 
 
 function valeAte(vivas, faturas, prazoDaFalta) {
   const pagoAte = Math.max(0, ...faturas.flatMap(({ lines }) => lines.data.map(({ period }) => period.end * 1000)));
-  return pagoAte > 0 && vivas.some(vaiRenovar) ? pagoAte + prazoDaFalta : pagoAte;
+  return vivas.some(vaiRenovar) ? pagoAte + prazoDaFalta : pagoAte;
 }
 
 function criarAAssinatura({ configuracao, stripe, contador, agora }) {

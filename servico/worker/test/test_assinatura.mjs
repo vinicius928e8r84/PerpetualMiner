@@ -99,11 +99,22 @@ test('uma página nova só nasce depois que a anterior venceu', async () => {
   const { servico, stripe, entrar, pedirAssinatura } = umaLoja();
   const portador = await entrar();
   const antiga = (await pedirAssinatura(portador)).corpo.endereco;
-  servico.passar(HORA + MINUTO);
+  servico.passar(HORA + MINUTO - 1);
+  assert.equal((await pedirAssinatura(portador)).corpo.endereco, antiga);
+  servico.passar(1);
   const nova = (await pedirAssinatura(portador)).corpo.endereco;
   assert.notEqual(nova, antiga);
   assert.deepEqual([stripe.pagarASessao(antiga), stripe.pagarASessao(nova)], [false, true]);
   assert.equal(stripe.cobrancas, 1);
+});
+
+test('se dois clientes do Stripe chegam para a mesma conta, vale o primeiro, e só conta em HMAC é guardada', async () => {
+  const { servico: { contador, armazenamento } } = umaLoja();
+  const pessoa = 'a'.repeat(64);
+  assert.equal((await contador.guardarCliente({ pessoa, cliente: 'cus_1' })).cliente, 'cus_1');
+  assert.equal((await contador.guardarCliente({ pessoa, cliente: 'cus_2' })).cliente, 'cus_1');
+  await assert.rejects(contador.guardarCliente({ pessoa: 'uid-da-ana', cliente: 'cus_3' }), /HMAC/);
+  assert.equal(armazenamento.kv.list({ prefix: 'cliente-do-stripe:' }).length, 1);
 });
 
 test('quem já assina é recusado, mesmo antes de o aviso chegar e mesmo devendo', async () => {
