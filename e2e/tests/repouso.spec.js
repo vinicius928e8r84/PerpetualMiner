@@ -119,3 +119,13 @@ for (const [descricao, escrita] of Object.entries(escreveNoCiclo)) {
     // Exceção de teste: sem-estado-guardado
   });
 }
+
+test('emRepouso falha quando o painel parado relê os perfis do Anki, o que pode marcar o perfil aberto', async ({ page, extensao, fakes, relogioParado }) => {
+  await extensao.semearSessao({ uid: 'A' });
+  await abrirComRelogio(relogioParado, page, extensao, 'ia');
+  await assentar([{ page, extensao }]);
+  await page.evaluate(() => { setTimeout(() => fetch('http://127.0.0.1:8766/anki/profiles', { method: 'POST', body: '{}' }), 5000); });
+
+  await expect(emRepouso(page, { ciclos: 1, fakes, extensao })).rejects.toThrow(/POST \/anki\/profiles/);
+  // Exceção de teste: sem-estado-guardado
+});
