@@ -6,7 +6,7 @@ const { desenhar } = require('./visual');
 const ESTILO = `*{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--text);font:17px/1.6 var(--fonte-ui)}
 .folha{max-width:1120px;margin:0 auto;padding:0 24px}
-header{padding:22px 0}.nome{display:inline-flex;align-items:center;gap:10px;font-weight:700;color:var(--text);text-decoration:none}
+header{padding:22px 0}.nome{display:inline-flex;align-items:center;gap:10px;font-weight:700}
 .marca{width:17px;height:27px}.corte{fill:var(--bg)}
 .abre{display:grid;gap:36px;padding:28px 0 56px}
 h1{font-size:clamp(32px,4.4vw,52px);line-height:1.12;letter-spacing:-.02em;text-wrap:balance}
@@ -28,7 +28,7 @@ const passoEmHtml = (passo, i) => `<li><b>${i + 1}</b><h3>${escapar(passo.curto)
 function fazerPagina(ficha, produto, raiz) {
   const desenho = desenhar(ficha.visual);
   const { solucao, dor, passos, resultado, precisa, cuidado, convite } = ficha;
-  const ir = `<a class="botao" href="${escapar(produto.endereco)}">Ver como instalar</a>`;
+  const ir = `<a class="botao" href="${escapar(produto.endereco)}">Instalar no Chrome</a>`;
   return `<!doctype html>
 <html lang="pt-BR">
 <head>
@@ -42,7 +42,7 @@ ${desenho.css}</style>
 </head>
 <body>
 <div class="folha">
-<header><a class="nome" href="${escapar(produto.endereco)}">${MARCA}${escapar(produto.nome)}</a></header>
+<header><p class="nome">${MARCA}${escapar(produto.nome)}</p></header>
 <main>
 <section class="abre">
 <div><h1>${escapar(solucao.titulo)}</h1><p class="dor">${escapar(dor.texto)}</p>${ir}</div>

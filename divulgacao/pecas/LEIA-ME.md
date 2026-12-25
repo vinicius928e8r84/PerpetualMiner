@@ -6,12 +6,13 @@ Você escreve a ficha de uma função do PerpetualMiner. O comando devolve um po
 node divulgacao/pecas/gerar.js
 ```
 
-Depois abra [`prontas/index.html`](prontas/index.html) no navegador: as peças aparecem lado a lado, com um botão para copiar cada post.
+Depois abra [`prontas/index.html`](prontas/index.html) no navegador: as peças aparecem lado a lado, cada uma com o lugar dela e um botão. O do post abre o X com o texto escrito, o do roteiro copia, e o da página copia o “sim” para ela ir ao ar.
 
 | Comando | O que faz |
 |---|---|
 | `node divulgacao/pecas/gerar.js` | Refaz as peças de todas as fichas e o índice |
 | `node divulgacao/pecas/gerar.js divulgacao/pecas/fichas/legenda.json` | Refaz só as três peças dessa ficha e o índice |
+| `node divulgacao/pecas/gerar.js --pagina-unica pecas.html` | Grava o índice com as páginas dentro, num arquivo só, para mandar a alguém |
 | `node divulgacao/pecas/gerar.js --conferir` | Não grava. Avisa se uma promessa perdeu a prova ou se uma peça está velha |
 
 ## Fazer a peça de outra função
@@ -32,7 +33,7 @@ Depois abra [`prontas/index.html`](prontas/index.html) no navegador: as peças a
 | `post` | O formato do post: `historia`, `passos` ou `antes-e-depois` | No post |
 | `visual` | O desenho da página: `legenda`, `cartao` ou `livro` | Na página |
 | `ordem` | O lugar no índice | No índice |
-| `provas` | O arquivo do código e um trecho dele, copiado igual | No índice, em “Onde o código prova o que está escrito” |
+| `provas` | O arquivo do código e um trecho dele, copiado igual | O índice lista os arquivos |
 
 ## O que é recusado
 
@@ -46,4 +47,6 @@ Depois abra [`prontas/index.html`](prontas/index.html) no navegador: as peças a
 
 A conferência vê se o trecho existe no código. Se ele prova mesmo a frase, quem decide é você, ao ler.
 
-O endereço e a assinatura das peças ficam em `produto.json`.
+O link da loja e a assinatura das peças ficam em `produto.json`. O Short manda procurar pelo nome na loja, porque [link em descrição de Short não é clicável](https://support.google.com/youtube/answer/13748639?hl=pt-BR).
+
+As páginas não estão no ar. O site só publica o que está em `scripts/site/arvore-da-landing.txt`, e elas não estão lá.

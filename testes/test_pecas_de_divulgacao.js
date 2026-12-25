@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { test } = require('node:test');
 const { FichaRecusada, fazerPecas, fazerTudo, velhos } = require('../divulgacao/pecas/gerar');
+const { fazerIndice } = require('../divulgacao/pecas/modelos/indice');
 const { letrasNoX, segundosDeFala } = require('../divulgacao/pecas/medidas');
 
 const PASTA = path.join(__dirname, '../divulgacao/pecas');
@@ -64,4 +65,26 @@ test('o texto da ficha entra na página como texto, e a página não busca nada 
   const { pagina } = legendaCom(ficha => { ficha.dor.texto = 'Um <script>ataque</script> aqui.'; })();
   assert.ok(pagina.includes('&lt;script&gt;ataque'));
   assert.doesNotMatch(pagina, /<script|\ssrc=|<link|@import|url\(/);
+});
+
+test('as peças levam à extensão da loja, e nenhuma ensina a instalar por pasta', () => {
+  const { conjuntos } = fazerTudo();
+  assert.ok(produto.provas.loja.trecho.includes(`'${path.basename(produto.endereco)}'`));
+  for (const { post, short, pagina } of conjuntos) {
+    assert.ok(post.texto.endsWith(produto.endereco));
+    assert.match(short.cenas.at(-1).fala, /Procure PerpetualMiner na Chrome Web Store\.$/);
+    assert.deepEqual(new Set(pagina.match(/href="[^"]*"/g)), new Set([`href="${produto.endereco}"`]));
+    assert.doesNotMatch([post.texto, short.texto, pagina].join('\n'), /github|modo do desenvolvedor|sem compactação/i);
+  }
+});
+
+test('no índice, cada peça tem um botão, e a página única leva as páginas dentro', () => {
+  const { conjuntos, arquivos } = fazerTudo();
+  const unica = fazerIndice(conjuntos, produto, path.join(__dirname, '..'), { embutir: true });
+  for (const indice of [arquivos['index.html'], unica]) {
+    const cartazes = indice.split('<article').slice(1);
+    assert.equal(cartazes.length, conjuntos.length * 3);
+    for (const cartaz of cartazes) assert.equal(cartaz.match(/<button|class="botao" href/g).length, 1);
+  }
+  assert.doesNotMatch(unica, /<iframe src=/);
 });

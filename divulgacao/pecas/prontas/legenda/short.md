@@ -1,6 +1,6 @@
 # Short: Guardar a frase da legenda
 
-Vídeo em pé (9:16). 29 s de fala, com limite de 40 s. 69 palavras.
+Vídeo em pé (9:16). 29 s de fala, com limite de 40 s. 70 palavras.
 
 ## 0 a 2 s · Gancho
 
@@ -48,8 +48,8 @@ Vídeo em pé (9:16). 29 s de fala, com limite de 40 s. 69 palavras.
 
 ## 25 a 29 s · Pedido final
 
-**Na tela:** A marca do PerpetualMiner e o endereço perpetualminer.com. Embaixo, em letra menor: “Precisa de: Chrome no computador”.
+**Na tela:** A marca e o texto “PerpetualMiner na Chrome Web Store”. Embaixo, em letra menor: “Precisa de: Chrome no computador”.
 
 **Letreiro:** Teste no próximo episódio.
 
-**Fala:** Teste no próximo episódio. O link está na descrição.
+**Fala:** Teste no próximo episódio. Procure PerpetualMiner na Chrome Web Store.

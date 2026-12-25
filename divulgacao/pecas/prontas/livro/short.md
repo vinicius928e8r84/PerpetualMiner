@@ -1,6 +1,6 @@
 # Short: As frases do livro de papel
 
-Vídeo em pé (9:16). 30,5 s de fala, com limite de 40 s. 73 palavras.
+Vídeo em pé (9:16). 31 s de fala, com limite de 40 s. 74 palavras.
 
 ## 0 a 2 s · Gancho
 
@@ -46,10 +46,10 @@ Vídeo em pé (9:16). 30,5 s de fala, com limite de 40 s. 73 palavras.
 
 **Fala:** Pronto: elas saíram do papel e entraram na sua lista de estudo.
 
-## 25 a 30,5 s · Pedido final
+## 25 a 31 s · Pedido final
 
-**Na tela:** A marca do PerpetualMiner e o endereço perpetualminer.com. Embaixo, em letra menor: “Precisa de: Chrome no computador e chave do Gemini”.
+**Na tela:** A marca e o texto “PerpetualMiner na Chrome Web Store”. Embaixo, em letra menor: “Precisa de: Chrome no computador e chave do Gemini”.
 
 **Letreiro:** Comece pelo livro que está na sua mesa.
 
-**Fala:** Comece pelo livro que está na sua mesa. O link está na descrição.
+**Fala:** Comece pelo livro que está na sua mesa. Procure PerpetualMiner na Chrome Web Store.

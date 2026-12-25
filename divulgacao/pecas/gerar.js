@@ -18,6 +18,8 @@ const USO = `uso: node divulgacao/pecas/gerar.js [ficha.json]
 
   sem ficha     refaz as peças de todas as fichas de divulgacao/pecas/fichas/ e o índice
   ficha.json    faz as três peças dessa ficha (que precisa estar em fichas/) e refaz o índice
+  --pagina-unica destino.html
+                não refaz nada: grava em destino.html o índice com as páginas dentro, para mandar a alguém
   --conferir    não grava: sai com 1 se uma ficha tem erro ou se as peças prontas estão velhas
   --ajuda       esta ajuda`;
 
@@ -82,7 +84,7 @@ function fazerTudo() {
   conferirNomes(fichas);
   const conjuntos = fazerTodas(fichas, produto);
   const arquivos = Object.assign({}, ...conjuntos.map(arquivosDasPecas), { 'index.html': fazerIndice(conjuntos, produto, RAIZ) });
-  return { conjuntos, arquivos };
+  return { produto, conjuntos, arquivos };
 }
 
 function gravar(arquivos) {
@@ -115,10 +117,17 @@ function conferirProntas(arquivos) {
   return 'As fichas têm prova e as peças prontas estão em dia.';
 }
 
+function gravarPaginaUnica(destino, { conjuntos, produto }) {
+  if (!destino) throw new FichaRecusada('--pagina-unica pede o arquivo de destino');
+  fs.writeFileSync(destino, fazerIndice(conjuntos, produto, RAIZ, { embutir: true }));
+  return `Página única pronta: ${destino}`;
+}
+
 function executar(argumentos) {
   if (argumentos.includes('--ajuda')) return USO;
   const tudo = fazerTudo();
   if (argumentos.includes('--conferir')) return conferirProntas(tudo.arquivos);
+  if (argumentos[0] === '--pagina-unica') return gravarPaginaUnica(argumentos[1], tudo);
   const { conjuntos, arquivos } = argumentos.length ? soDaFicha(argumentos[0], tudo) : tudo;
   gravar(arquivos);
   return [...conjuntos.map(resumo), `Veja lado a lado: ${path.relative(process.cwd(), path.join(PRONTAS, 'index.html'))}`].join('\n');

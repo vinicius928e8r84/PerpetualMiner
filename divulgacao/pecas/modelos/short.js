@@ -2,8 +2,6 @@
 
 const { LIMITES, contarPalavras, segundosDeFala } = require('../medidas');
 
-const FALA_FINAL = 'O link está na descrição.';
-
 function cenasSemTempo(ficha, produto) {
   const { dor, passos, resultado, precisa, convite } = ficha;
   return [
@@ -13,9 +11,9 @@ function cenasSemTempo(ficha, produto) {
     { nome: 'O resultado', tela: resultado.tela, letreiro: '', fala: resultado.fala },
     {
       nome: 'Pedido final',
-      tela: `A marca do ${produto.nome} e o endereço ${produto.endereco.replace('https://', '')}. Embaixo, em letra menor: “Precisa de: ${precisa.curto}”.`,
+      tela: `A marca e o texto “${produto.nome} na ${produto.loja}”. Embaixo, em letra menor: “Precisa de: ${precisa.curto}”.`,
       letreiro: convite,
-      fala: `${convite} ${FALA_FINAL}`,
+      fala: `${convite} Procure ${produto.nome} na ${produto.loja}.`,
     },
   ];
 }

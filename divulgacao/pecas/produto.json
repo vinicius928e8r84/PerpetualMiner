@@ -1,11 +1,14 @@
 {
   "nome": "PerpetualMiner",
-  "endereco": "https://perpetualminer.com",
+  "endereco": "https://chromewebstore.google.com/detail/perpetualminer/ohpoogiccjmdgilgegholdidgfhjkadf",
+  "loja": "Chrome Web Store",
+  "site": "perpetualminer.com",
   "assinatura": {
     "texto": "PerpetualMiner, extensão do Chrome para quem estuda inglês ou russo.",
-    "prova": ["chrome", "idiomas"]
+    "prova": ["chrome", "idiomas", "loja"]
   },
   "provas": {
+    "loja": { "arquivo": "e2e/tests/id-fixo.spec.js", "trecho": "expect(extensao.id).toBe('ohpoogiccjmdgilgegholdidgfhjkadf')" },
     "chrome": { "arquivo": "manifest.json", "trecho": "\"name\": \"PerpetualMiner\"" },
     "idiomas": { "arquivo": "lib/idioma.js", "trecho": "INGLES: 'Inglês', RUSSO: 'Russo'" }
   }

@@ -1,6 +1,6 @@
 # Short: O cartão pronto no Anki
 
-Vídeo em pé (9:16). 26,5 s de fala, com limite de 40 s. 64 palavras.
+Vídeo em pé (9:16). 27 s de fala, com limite de 40 s. 65 palavras.
 
 ## 0 a 2 s · Gancho
 
@@ -46,10 +46,10 @@ Vídeo em pé (9:16). 26,5 s de fala, com limite de 40 s. 64 palavras.
 
 **Fala:** Você abre o baralho e só estuda.
 
-## 22,5 a 26,5 s · Pedido final
+## 22,5 a 27 s · Pedido final
 
-**Na tela:** A marca do PerpetualMiner e o endereço perpetualminer.com. Embaixo, em letra menor: “Precisa de: Anki no computador e chave da OpenAI, ou ChatGPT Plus ou Pro”.
+**Na tela:** A marca e o texto “PerpetualMiner na Chrome Web Store”. Embaixo, em letra menor: “Precisa de: Anki no computador e chave da OpenAI, ou ChatGPT Plus ou Pro”.
 
 **Letreiro:** Comece com uma frase só.
 
-**Fala:** Comece com uma frase só. O link está na descrição.
+**Fala:** Comece com uma frase só. Procure PerpetualMiner na Chrome Web Store.
