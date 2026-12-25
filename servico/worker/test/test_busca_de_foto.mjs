@@ -4,7 +4,7 @@ import { criarABuscaDeFoto, ehMiniatura } from '../src/busca-de-foto.mjs';
 import { responder, semResposta, umPedido } from './falsos.mjs';
 
 const MINIATURA = 'https://api.openverse.org/v1/images/11111111-2222-4333-8444-000000000001/thumb/';
-const NO_COMMONS = 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Drawer.jpg/500px-Drawer.jpg';
+const NO_COMMONS = 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Drawer.jpg/500px-Drawer.jpg';
 
 const doOpenverse = (extras = {}) => ({
   title: 'Empty drawer',
@@ -84,6 +84,11 @@ const COPIAS_DA_FRASE = {
   'uma Frase curta': ['he runs park', 'He runs.'],
   'uma Frase em russo': ['Мы опоздали на поезд', 'Мы опоздали на поезд.'],
   'uma Frase com outro apostrofo': ["i don't know", 'I don’t know'],
+  'uma Frase entre aspas simples curvas': ['my mother has cancer', '‘My mother has cancer.’'],
+  'uma Frase entre aspas simples retas': ['he runs', "'He runs.'"],
+  'uma Frase sem o apostrofo dela': ['she doesnt know', 'She doesn’t know.'],
+  'uma Frase com hifen invisivel': ['my mother has cancer', 'My mother has can\u00ADcer.'],
+  'uma Frase com acento tonico em russo': ['мы опоздали на поезд', 'Мы опозда\u0301ли на по\u0301езд.'],
   'uma Frase que nao veio': ['empty drawer', undefined],
 };
 
@@ -94,6 +99,12 @@ for (const [caso, [consulta, frase]] of Object.entries(COPIAS_DA_FRASE)) {
     assert.equal(busca.chamadas.length, 0);
   });
 }
+
+test('a consulta sai sem aspas e sem hifen invisivel, e guarda o apostrofo de dentro da palavra', async () => {
+  const busca = umaBusca();
+  await busca.procurar(umaConsulta({ consulta: '‘Farmer’s empty dra\u00ADwer’' }));
+  assert.equal(busca.chamadas[0].url.searchParams.get('q'), "farmer's empty drawer");
+});
 
 test('quatro palavras seguidas da Frase ainda sao uma consulta', async () => {
   assert.equal((await umaBusca().procurar(umaConsulta({ consulta: 'the search after an' }))).fotos.length, 1);
@@ -185,14 +196,15 @@ for (const [caso, [commons, falha]] of Object.entries(RESERVA_SEM_FOTO)) {
   });
 }
 
-test('miniatura e so a do Openverse e a de 500 px do Commons', () => {
-  assert.deepEqual([MINIATURA, NO_COMMONS].map(ehMiniatura), [true, true]);
+test('miniatura e so a do Openverse e a de 500 px do Commons, no host de hoje e no antigo', () => {
+  assert.deepEqual([MINIATURA, NO_COMMONS, NO_COMMONS.replace('thumb.', 'upload.')].map(ehMiniatura), [true, true, true]);
   const outras = [
     undefined,
     MINIATURA.replace('https', 'http'),
     `${MINIATURA}?url=https://fotos.invalid`,
     MINIATURA.replace('openverse.org', 'openverse.org.fotos.invalid'),
     NO_COMMONS.replace('500px', '3840px'),
+    NO_COMMONS.replace('thumb.', 'outro.'),
     'https://upload.wikimedia.org/wikipedia/commons/a/ab/Drawer.jpg',
   ];
   assert.deepEqual(outras.map(ehMiniatura), outras.map(() => false));
