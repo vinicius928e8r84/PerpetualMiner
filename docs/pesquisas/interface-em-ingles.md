@@ -22,7 +22,7 @@ Catálogo por tela: Boas-vindas (`BRG` 279, `ONB` 199), Configurações (`CFG` 1
 ## Formato proposto
 
 1. **O mesmo catálogo, um arquivo por língua.** `lib/voz/catalogo*.en.js` com os mesmos IDs, os mesmos `{campos}` e o mesmo plural `{n|um|vários}`, que serve às duas línguas. `textoDaVoz` escolhe a língua.
-2. **Qual língua:** quem instala agora recebe a do navegador (`chrome.i18n.getUILanguage()`): começa com `pt`, português; qualquer outra, inclusive a que não temos, inglês, nunca português. Quem já usa mantém o português: na atualização (`onInstalled` com `reason: 'update'`), a língua `pt` é gravada uma vez e passa a valer sobre a do navegador. A troca nos Ajustes é tela nova e pede o ok do dono.
+2. **Qual língua:** quem instala recebe a do navegador (`chrome.i18n.getUILanguage()`): começa com `pt`, português; qualquer outra, inclusive a que não temos, inglês, nunca português. Quem já usava antes mantém o português: em `onInstalled` com `reason: 'update'`, `pt` é gravado, e passa a valer sobre o navegador, só quando `previousVersion` é anterior à primeira versão bilíngue. Sem `previousVersion`, nada é gravado. A troca nos Ajustes é tela nova e pede o ok do dono.
 3. **`_locales` só para o `manifest.json`** (nome e descrição, `default_locale: en`). O `chrome.i18n` não serve para o resto: não tem plural, não deixa trocar a língua dentro do produto e não alcança o Python.
 4. **Números e datas:** só muda o que é mostrado, por uma função única com a língua escolhida. O formato guardado fica fixo em `dd/mm/aaaa`: `background.js` grava assim a `data` da Frase e `rotuloDoDia` (`lib/contexto.js`) a lê assim, inclusive nas duas chamadas de `lib/contexto.js` que lhe montam a entrada. Trocar esses `'pt-BR'` faria 5 de dezembro ser lido como 12 de maio. A data que hoje aparece crua quando `rotuloDoDia` não a converte também passa pela função de exibição.
 5. **Anki:** `TEXTOS` ganha `pt` e `en`, pela língua do próprio Anki.
@@ -32,8 +32,9 @@ Catálogo por tela: Boas-vindas (`BRG` 279, `ONB` 199), Configurações (`CFG` 1
 
 - A regra `texto-fora-da-voz` continua para o JS e passa a ler o HTML do produto (texto que não seja a marca reprova).
 - Teste de paridade: todo ID tem as duas línguas, com os mesmos campos e plurais. Sem cair calado no português.
-- `'pt-BR'` escrito fora da função de formato reprova, salvo nos três pontos do formato guardado.
+- `'pt-BR'` escrito fora da função de formato reprova, salvo nos três pontos do formato guardado e em `preview/chrome-simulado.js`, que imita o mesmo formato.
 - O retrato `docs/design/voz/catalogo-textos.json` ganha um irmão em inglês.
+- A escolha da língua tem teste de quatro casos, com o navegador em inglês: instala já bilíngue e atualiza (continua em inglês); vem de uma versão anterior à bilíngue (fica em português); vem de uma antiga pulando várias (fica em português); `previousVersion` ausente (nada é gravado).
 
 ## Ordem
 
