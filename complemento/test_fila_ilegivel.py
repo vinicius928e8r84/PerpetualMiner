@@ -127,6 +127,18 @@ class SemPermissaoDeLerAFila(NaPasta):
             pagos = len(chats(conexao.openai))
         self.assertEqual((fim["status"], fim["lastError"], pagos), ("completed", None, 2))
 
+    def test_o_pedido_que_nao_da_para_ler_nao_some_quando_a_fila_corrompida_e_refeita(self):
+        dois_envios_parados(self.pasta)
+        corromper(arquivo_da_fila(self.pasta), b"{")
+        with EnvioNoTeste(self.pasta, trabalhando=False) as conexao:
+            with sem_permissao(os.path.join(self.pasta, "fila", ID + ".json")):
+                recusado = conexao.criar(TERCEIRO)
+                with open(arquivo_da_fila(self.pasta), "rb") as arquivo:
+                    guardado = arquivo.read()
+            aceito = conexao.criar(TERCEIRO)
+        self.assertEqual((recusado, guardado, aceito[0]), (RECUSA, b"{", 201))
+        self.assertEqual(sorted(ids_na_fila(self.pasta)), [ID, OUTRO_ID, TERCEIRO_ID])
+
     def test_a_fila_corrompida_que_nao_da_para_copiar_fica_como_esta_e_o_envio_e_recusado(self):
         dois_envios_parados(self.pasta)
         corromper(arquivo_da_fila(self.pasta), b"{")
