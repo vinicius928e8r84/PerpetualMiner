@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1b1a17">
+  <title>Progresso · PerpetualMiner</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-6 0 24 24'%3E%3Cpath fill='%23ffe3a6' d='M6 0l6 5.6-6 2.7-6-2.7z'/%3E%3Cpath fill='%23ffd27a' d='M0 5.6l6 2.7v5H0zM0 15.3h6V24l-6-5.4z'/%3E%3Cpath fill='%23d9901a' d='M12 5.6L6 8.3v5h6zM12 15.3H6V24l6-5.4z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="fontes.css">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="mapa.css">
+  <link rel="stylesheet" href="detalhe.css">
+  <link rel="stylesheet" href="responsivo.css">
+  <link rel="stylesheet" href="periodos.css">
+</head>
+<body data-metrica="mineracao">
+
+  <aside class="lateral">
+    <p class="marca">
+      <svg class="gema" viewBox="0 0 12 24" aria-hidden="true"><path fill="#ffe3a6" d="M6 0l6 5.6-6 2.7-6-2.7z"/><path fill="#ffd27a" d="M0 5.6l6 2.7v5H0zM0 15.3h6V24l-6-5.4z"/><path fill="#d9901a" d="M12 5.6L6 8.3v5h6zM12 15.3H6V24l6-5.4z"/></svg>
+      <span>Perpetual<b>Miner</b></span>
+    </p>
+    <nav class="abas" aria-label="Abas">
+      <button type="button" class="aba" data-fora="Frases">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+        Frases <span class="conta" id="conta-frases"></span>
+      </button>
+      <a class="aba" href="#" aria-current="page">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20.5 15 9"/><path d="M4.5 6.5C9 2.5 15.5 1.5 19 5s2.5 10-1.5 14.5c1-4.5.5-8.5-2-11S9 5.5 4.5 6.5z"/></svg>
+        Progresso
+      </a>
+      <button type="button" class="aba" data-fora="Conexão com o Anki">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3v5M15 3v5M6 8h12v3.5a6 6 0 0 1-12 0zM12 17.5V21"/></svg>
+        Conexão com o Anki <span class="ligado"></span>
+      </button>
+    </nav>
+    <div class="abas abas-pe">
+      <button type="button" class="aba" data-fora="Configurações">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M10.4 3h3.2l.5 2.5 1.7.7 2.1-1.4 2.3 2.3-1.4 2.1.7 1.7 2.5.5v3.2l-2.5.5-.7 1.7 1.4 2.1-2.3 2.3-2.1-1.4-1.7.7-.5 2.5h-3.2l-.5-2.5-1.7-.7-2.1 1.4-2.3-2.3 1.4-2.1-.7-1.7L2 14.6v-3.2l2.5-.5.7-1.7-1.4-2.1 2.3-2.3 2.1 1.4 1.7-.7z"/></svg>
+        Configurações
+      </button>
+      <button type="button" class="aba" data-fora="Reportar bug">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7.5a3.5 3.5 0 0 1 7 0"/><rect x="7" y="7.5" width="10" height="12.5" rx="5"/><path d="M12 12v8M3 13.5h4M17 13.5h4M4 6.5l3.4 3M20 6.5l-3.4 3M4.4 20.5l3.2-3M19.6 20.5l-3.2-3"/></svg>
+        Reportar bug
+      </button>
+    </div>
+  </aside>
+
+  <main class="painel">
+    <header class="topo">
+      <svg class="gema" viewBox="0 0 12 24" aria-hidden="true"><path fill="#ffe3a6" d="M6 0l6 5.6-6 2.7-6-2.7z"/><path fill="#ffd27a" d="M0 5.6l6 2.7v5H0zM0 15.3h6V24l-6-5.4z"/><path fill="#d9901a" d="M12 5.6L6 8.3v5h6zM12 15.3H6V24l6-5.4z"/></svg>
+      <h1>Progresso</h1>
+      <div class="metrica" role="group" aria-label="O que o mapa mostra">
+        <button type="button" data-ver="mineracao" aria-pressed="true">Mineração</button>
+        <button type="button" data-ver="anki" aria-pressed="false">Estudo no Anki</button>
+      </div>
+      <button type="button" class="baixar" id="baixar">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6.5v18h11V6.5z"/><path d="M9.5 12h5M9.5 16h5"/></svg>
+        Baixar imagem
+      </button>
+    </header>
+
+    <div class="controles">
+      <div class="metrica tipos" role="group" aria-label="Período">
+        <button type="button" data-tipo="dia" aria-pressed="false">Dia</button>
+        <button type="button" data-tipo="semana" aria-pressed="true">Semana</button>
+        <button type="button" data-tipo="mes" aria-pressed="false">Mês</button>
+        <button type="button" data-tipo="ano" aria-pressed="false">Ano</button>
+        <button type="button" data-tipo="marcos" aria-pressed="false">Marcos</button>
+      </div>
+      <div class="navegacao">
+        <button type="button" class="seta" id="periodo-anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <h2 id="periodo-titulo" aria-live="polite"></h2>
+        <button type="button" class="seta" id="periodo-seguinte"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+      <p class="periodo-resumo" id="periodo-resumo"></p>
+    </div>
+
+    <section class="mapa" aria-labelledby="mapa-titulo">
+      <h2 class="so-leitor" id="mapa-titulo">Mapa do ano</h2>
+      <p class="linha-ano"><strong class="ano"></strong><span><span id="ano-total"></span><span class="de-ano"> de <span class="ano"></span></span></span></p>
+      <div class="trilho" id="trilho" role="group" aria-label="Marcos"></div>
+      <div class="meses" id="meses" role="group" aria-label="Meses"></div>
+      <p class="linha-mes"><strong id="mes"></strong><span id="mes-total"></span></p>
+      <div class="grade" id="grade"></div>
+      <p class="legenda" aria-hidden="true">
+        <span class="legenda-revisao"><i data-m="0" data-a="1"></i> só revisão</span>
+        <span>menos <i data-m="0" data-a="0"></i><i data-m="1" data-a="1"></i><i data-m="2" data-a="2"></i><i data-m="3" data-a="3"></i><i data-m="4" data-a="4"></i> mais</span>
+      </p>
+    </section>
+
+    <div id="lugar">
+      <section class="periodo-corpo" id="periodo-corpo" aria-labelledby="periodo-titulo"></section>
+      <section class="dia" id="dia" aria-labelledby="dia-titulo">
+        <button type="button" class="passo" id="anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span></span></button>
+        <h2 id="dia-titulo" aria-live="polite"></h2>
+        <button type="button" class="passo" id="seguinte"><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        <button type="button" class="fechar" id="fechar" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        <div class="dia-corpo" id="dia-corpo"></div>
+      </section>
+    </div>
+  </main>
+
+  <dialog class="folha" id="folha" aria-labelledby="dia-titulo"></dialog>
+  <div class="dica" id="dica" aria-hidden="true" hidden><strong></strong><span></span></div>
+  <p class="aviso" id="aviso" role="status"></p>
+
+  <script src="dados-1.js"></script>
+  <script src="dados-2.js"></script>
+  <script src="dados-3.js"></script>
+  <script src="dados-4.js"></script>
+  <script src="dados-5.js"></script>
+  <script src="ano.js"></script>
+  <script src="mapa.js"></script>
+  <script src="detalhe.js"></script>
+  <script src="imagem.js"></script>
+  <script src="progresso.js"></script>
+</body>
+</html>

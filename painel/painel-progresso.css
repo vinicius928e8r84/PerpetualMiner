@@ -1,0 +1,204 @@
+.progresso-historico,
+.progresso-comparacao,
+.progresso-pe {
+  color: var(--veio-muted);
+  font-size: var(--veio-tam-apoio);
+}
+
+.progresso-corpo {
+  display: grid;
+  gap: 14px;
+}
+
+.progresso-controles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}
+
+.progresso-navegacao {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.progresso-seta[aria-disabled="true"] {
+  opacity: .4;
+  cursor: default;
+}
+
+.progresso-periodo {
+  min-width: 0;
+  padding-left: 6px;
+  font-size: var(--veio-tam-hero);
+  font-weight: var(--veio-peso-display);
+  letter-spacing: var(--veio-tracking-display);
+  line-height: 1.2;
+}
+
+.progresso-mapa {
+  padding: 14px 18px 12px;
+  border: 1px solid var(--veio-border);
+  border-radius: var(--veio-raio-card);
+  background: var(--veio-bg);
+}
+
+.progresso-largo {
+  display: grid;
+  gap: 6px;
+}
+
+.progresso-meses,
+.progresso-semanas {
+  display: grid;
+  grid-template-columns: repeat(var(--progresso-semanas), minmax(0, 1fr));
+  gap: 3px;
+}
+
+.progresso-mes,
+.progresso-mes-inteiro,
+.progresso-semana {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--veio-muted);
+  font-family: var(--veio-fonte-mono);
+  font-size: var(--veio-tam-legenda);
+  font-weight: var(--veio-peso-num);
+  text-align: left;
+  cursor: pointer;
+}
+
+.progresso-mes {
+  grid-row: 1;
+  padding: 3px 0;
+  border-radius: var(--veio-raio-tecla);
+}
+
+.progresso-semana {
+  display: grid;
+  gap: 3px;
+  border-radius: var(--veio-raio-losango);
+}
+
+.progresso-mapa button:disabled {
+  cursor: default;
+}
+
+.progresso-mes:hover:enabled {
+  color: var(--veio-text);
+}
+
+.progresso-mes[aria-pressed="true"],
+.progresso-mes-inteiro[aria-pressed="true"] {
+  color: var(--veio-accent-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.progresso-semana:hover:enabled {
+  outline: 2px solid var(--veio-border-strong);
+  outline-offset: 1px;
+}
+
+.progresso-semana[aria-pressed="true"] {
+  outline: 2px solid var(--veio-text);
+  outline-offset: 1px;
+}
+
+.progresso-mapa button:focus-visible {
+  outline: 2px solid var(--veio-accent);
+  outline-offset: 3px;
+}
+
+.progresso-dia {
+  display: block;
+  aspect-ratio: 1;
+  border-radius: var(--veio-raio-losango);
+  background: var(--veio-surface-2);
+  box-shadow: inset 0 0 0 1px var(--veio-border);
+}
+
+.progresso-dia[data-nivel="1"] { background: color-mix(in srgb, var(--veio-accent) 35%, var(--veio-surface-2)); }
+.progresso-dia[data-nivel="2"] { background: color-mix(in srgb, var(--veio-accent) 55%, var(--veio-surface-2)); }
+.progresso-dia[data-nivel="3"] { background: color-mix(in srgb, var(--veio-accent) 78%, var(--veio-surface-2)); }
+.progresso-dia[data-nivel="4"] { background: var(--veio-accent); }
+
+.progresso-dia[data-futuro] { background: transparent; }
+
+.progresso-dia[data-fora-do-ano] { visibility: hidden; }
+
+.progresso-pe,
+.progresso-escala {
+  display: flex;
+  align-items: center;
+}
+
+.progresso-pe {
+  justify-content: space-between;
+  margin-top: 10px;
+}
+
+.progresso-escala { gap: 4px; }
+
+.progresso-escala .progresso-dia { width: 12px; }
+
+.progresso-numeros {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 8px;
+}
+
+.progresso-numeros .veio-azulejo { align-content: start; }
+
+.progresso-total {
+  font-size: var(--veio-tam-display);
+  line-height: 1.1;
+}
+
+.progresso-vazio .veio-botao { margin-top: 14px; }
+
+.progresso-estreito { display: none; }
+
+@media (max-width: 860px) {
+  .progresso-largo { display: none; }
+
+  .progresso-numeros { order: -1; }
+
+  .progresso-controles { order: -2; }
+
+  .progresso-mapa {
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+
+  .progresso-estreito {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(106px, 1fr));
+    gap: 18px 14px;
+  }
+
+  .progresso-mes-inteiro {
+    display: grid;
+    align-content: start;
+    gap: 6px;
+    border-radius: var(--veio-raio-tecla);
+  }
+
+  .progresso-dias {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 2px;
+  }
+
+  .progresso-mes-inteiro[aria-pressed="true"] {
+    outline: 2px solid var(--veio-text);
+    outline-offset: 4px;
+  }
+
+  .progresso-dia[data-na-semana] { box-shadow: 0 0 0 2px var(--veio-text); }
+}

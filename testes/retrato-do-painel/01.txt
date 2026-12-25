@@ -11,6 +11,7 @@
   <link href="painel.css" rel="stylesheet">
   <link href="painel-configuracoes.css" rel="stylesheet">
   <link href="painel-frases.css" rel="stylesheet">
+  <link href="painel-progresso.css" rel="stylesheet">
   <link href="painel-envio.css" rel="stylesheet">
   <link href="painel-boas-vindas.css" rel="stylesheet">
   <link href="painel-relato.css" rel="stylesheet">

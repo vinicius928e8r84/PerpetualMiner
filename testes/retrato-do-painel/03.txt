@@ -32,6 +32,8 @@
   <script src="/lib/mineracao-automatica.js">
   <script src="/lib/contexto.js">
   <script src="/lib/filtro-das-frases.js">
+  <script src="/lib/contas-do-historico.js">
+  <script src="/lib/mapa-do-ano.js">
   <script src="/lib/atalhos.js">
   <script src="/lib/pedido-ao-anki.js">
   <script src="/lib/voz-do-google.js">
@@ -55,7 +57,11 @@
   <script src="esqueleto-anki.js">
   <script src="esqueleto-configuracoes.js">
   <script src="esqueleto-frases.js">
+  <script src="progresso-ligado.js">
+  <script src="esqueleto-progresso.js">
   <script src="painel-shell.js">
+  <script src="painel-progresso-mapa.js">
+  <script src="painel-progresso.js">
   <script src="painel-conta.js">
   <script src="/lib/relato-reportar.js">
   <script src="painel-relato.js">

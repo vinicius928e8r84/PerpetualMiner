@@ -1,0 +1,252 @@
+/* ---------- Janela média: sem barra lateral ---------- */
+
+@media (max-width: 1279px) {
+  body { grid-template-columns: minmax(0, 1fr); }
+  .lateral { display: none; }
+  .topo .gema { display: block; margin-right: 2px; }
+}
+
+
+/* ---------- Celular e telas de toque ----------
+   O ano inteiro em 12 meses pequenos; o mês escolhido, em quadradinhos do tamanho do dedo;
+   o dia abre numa folha por cima. A mesma condição está em ano.js. */
+
+@media (max-width: 999px), (pointer: coarse) and (max-width: 1399px) {
+  .mapa {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "ano" "meses" "mes" "grade" "legenda";
+    padding: 12px;
+  }
+
+  .de-ano { display: none; }
+
+  .linha-ano, .linha-mes {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0;
+    color: var(--apagado);
+    font-size: 13px;
+    text-align: right;
+  }
+
+  .linha-ano strong, .linha-mes strong {
+    display: inline;
+    color: var(--texto);
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -.02em;
+  }
+
+  .linha-mes { margin-top: 14px; }
+
+  .meses {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  .mini {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    align-content: start;
+    gap: 2px;
+    padding: 5px;
+    background: none;
+    border: 1px solid var(--linha);
+    border-radius: 9px;
+  }
+
+  .mini b {
+    grid-column: 1 / -1;
+    padding: 1px 0 4px;
+    color: var(--apagado);
+    font: 600 11.5px/1 var(--mono);
+    text-align: left;
+  }
+
+  .mini i {
+    position: relative;
+    aspect-ratio: 1;
+    border-radius: 2px;
+    background: var(--cor);
+  }
+
+  .mini i.fora { background: none; border: 1px solid var(--linha); }
+  body[data-metrica="mineracao"] .mini [data-m="0"]:not([data-a="0"])::after { width: 2px; height: 2px; }
+
+  .mini[aria-pressed="true"], .mini[aria-pressed="true"]:hover { border-color: var(--ambar); box-shadow: 0 0 0 1px var(--ambar); }
+  .mini[aria-pressed="true"] b { color: var(--ambar); }
+
+  .grade { grid-template-columns: repeat(7, minmax(0, 1fr)); grid-template-rows: none; margin: 4px -2px 0; }
+  .mes-dias:not(.aberto), .mes-curto { display: none; }
+
+  .semana, .semana:nth-child(even) {
+    grid-area: auto;
+    justify-self: center;
+    padding: 4px 0 6px;
+    font-size: 11px;
+    visibility: visible;
+  }
+
+  .d { grid-area: auto; aspect-ratio: 1; }
+  .d.primeiro { grid-column-start: calc(var(--l) + 1); }
+  .d::before { inset: 2px; border-radius: 9px; }
+
+  .d .num {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: var(--tinta);
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .d.fora .num { color: #635b4e; }
+  .hoje .num { font-weight: 700; }
+
+  body[data-metrica="mineracao"] .d[data-m="0"]:not([data-a="0"])::after { margin-bottom: 8px; }
+
+  .legenda { margin-top: 10px; }
+  .legenda-revisao { margin-right: auto; }
+
+  .folha[open] {
+    position: fixed;
+    inset: auto 0 0;
+    display: block;
+    width: 100%;
+    max-width: 560px;
+    height: min(696px, 88vh);
+    height: min(696px, 88dvh);
+    max-height: none;
+    margin: 0 auto;
+    padding: 0;
+    color: inherit;
+    background: var(--painel);
+    border: solid var(--linha);
+    border-width: 1px 0 0;
+    border-radius: 20px 20px 0 0;
+  }
+
+  /* Dia quieto pede pouco espaço: a folha baixa deixa o mapa à vista, e as setas não saem do lugar. */
+  .folha:has(.quieto) { height: auto; }
+
+  .folha::backdrop { background: rgb(8 7 6 / .68); }
+  html:has(.folha[open]) { overflow: hidden; }
+
+  .dia {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-areas: "titulo titulo" "corpo corpo" "anterior seguinte";
+    height: 100%;
+    margin: 0;
+  }
+
+  .dia h2 { min-width: 0; padding: 20px 60px 14px 18px; font-size: 21px; text-align: left; }
+
+  .fechar {
+    position: absolute;
+    top: 9px;
+    right: 8px;
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    padding: 0;
+    color: var(--apagado);
+    background: none;
+    border: 0;
+    border-radius: 14px;
+  }
+
+  .fechar svg { width: 22px; height: 22px; }
+
+  .dia-corpo {
+    align-self: stretch;
+    align-content: start;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 0;
+    padding: 2px 16px 16px;
+    border-bottom: 1px solid var(--linha);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  #anterior, #seguinte {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: auto;
+    height: 52px;
+    margin: 10px 4px 12px 16px;
+    padding: 0 14px;
+    color: var(--texto);
+    font-weight: 600;
+    border: 1px solid var(--linha-forte);
+    border-radius: 16px;
+  }
+
+  #seguinte { justify-content: flex-end; margin: 10px 16px 12px 4px; }
+  .passo span { display: inline; }
+  #anterior[aria-disabled="true"], #seguinte[aria-disabled="true"] { color: var(--linha-forte); border-color: var(--linha); }
+
+  .bloco { padding: 13px 15px 14px; }
+  .falas { padding-block: 1px; }
+  .bloco h3 { font-size: 11px; letter-spacing: .04em; }
+  .valor { margin-bottom: 4px; padding-top: 5px; font-size: 36px; }
+  .palavras { grid-column: 1 / -1; }
+  .palavras ul { gap: 1px 20px; margin-top: 5px; font-size: 20px; }
+
+  .quieto { column-gap: 16px; min-height: 0; padding: 20px 15px; }
+  .quieto strong { font-size: 17px; line-height: 1.3; }
+  .quieto span { font-size: 13px; }
+  .numero + .quieto { grid-column: span 1; grid-template-columns: 1fr; padding-block: 13px; }
+  .numero + .quieto i { display: none; }
+
+  .fala {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "frase hora" "fonte fonte";
+    padding: 11px 0;
+  }
+
+  .fala time { grid-area: hora; }
+  .fala .frase { grid-area: frase; padding-right: 14px; font-size: 17px; }
+  .fonte { grid-area: fonte; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; margin-top: 3px; }
+  .fala .video { padding: 0; }
+}
+
+@media (max-width: 699px) {
+  html { background: var(--painel); }
+  body { min-height: 0; padding: 0; }
+  .painel { padding: 0 16px 24px; border: 0; border-radius: 0; }
+
+  .topo { flex-wrap: wrap; height: auto; padding: 12px 0 0; border: 0; }
+  .baixar { gap: 6px; min-height: 44px; padding: 0 12px; }
+  .metrica { order: 1; width: 100%; }
+  .metrica button { flex: 1; min-height: 44px; }
+  .mapa { margin-top: 12px; }
+}
+
+/* Tablet: o ano à esquerda, o mês à direita. */
+@media (min-width: 700px) and (max-width: 999px), (min-width: 700px) and (pointer: coarse) and (max-width: 1399px) {
+  .metrica button, .baixar { min-height: 44px; }
+
+  .mapa {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto auto 1fr auto;
+    grid-template-areas: "ano mes" "meses grade" "meses grade" "legenda legenda";
+    column-gap: 28px;
+    align-items: start;
+    padding: 18px;
+  }
+
+  .linha-mes { margin-top: 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .folha[open] { animation: subir .14s ease-out; }
+  @keyframes subir { from { opacity: 0; translate: 0 10px; } }
+}
