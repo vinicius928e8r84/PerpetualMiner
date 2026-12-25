@@ -1,0 +1,101 @@
+{
+  "idioma": "pt-BR",
+  "titulo": "Como passar palavras de um livro de papel para o Anki",
+  "descricao": "Marque a frase a caneta, tire uma foto da página e escolha o que vira cartão. Veja quais marcas funcionam, o que guardar e como não juntar cartões demais.",
+  "h1": "Como passar para o Anki as palavras novas de um livro de papel",
+  "resposta": "Marque a frase inteira a lápis ou caneta e fotografe a página. O PerpetualMiner lê só o que você marcou, sem você digitar nada. Você confere as frases, escolhe a palavra nova de cada uma e envia ao Anki.",
+  "notaDoBotao": "Para livros em inglês ou russo. A extensão é grátis e ainda não está na loja do Chrome. O botão abre o guia de instalação no GitHub.",
+  "secoes": [
+    {
+      "titulo": "Terminei o livro e sobraram palavras demais",
+      "partes": [
+        { "tipo": "texto", "paragrafos": [
+          "A pergunta veio [do fórum do Anki](https://forums.ankiweb.net/t/how-to-you-create-a-card-to-learn-new-vocabulary-after-you-finish-reading-a-book/64370): a pessoa termina um livro com muitas palavras novas e não tem tempo de criar todos os cartões. Nas respostas, dois conselhos ajudam: não tente aprender tudo e faça os cartões enquanto lê, não só no fim.",
+          "Um filtro simples para cada palavra:"
+        ] },
+        { "tipo": "tabela", "cabecalho": ["Aconteceu isto", "Faça isto"], "linhas": [
+          ["A palavra apareceu mais de uma vez", "Marque a frase mais clara"],
+          ["Sem ela, você não entende a cena", "Marque a frase"],
+          ["É rara, e deu para seguir sem ela", "Deixe passar"],
+          ["A frase tem três palavras novas", "Espere uma frase mais fácil"]
+        ] }
+      ]
+    },
+    {
+      "titulo": "Marque de um jeito que a foto entenda",
+      "partes": [
+        { "tipo": "folha", "lang": "en", "paragrafos": [
+          "The harbor was quiet that morning. /She had never seen so many gulls in one place./ The boats were still tied to the pier.",
+          "“Will it rain?” she asked. __The captain shrugged and looked at the sky.__ Nobody said a word after that."
+        ], "legenda": "Página inventada para o exemplo. Só saem as duas frases marcadas: a que está entre barras e a sublinhada." },
+        { "tipo": "lista", "itens": [
+          "**Barras** no começo e no fim: /assim/.",
+          "**Traços baixos** no começo e no fim: _assim_.",
+          "**Sublinhado** feito à mão.",
+          "**Colchetes, círculo ou traço na margem.**"
+        ] },
+        { "tipo": "texto", "paragrafos": ["Marque a **frase inteira**, não só a palavra. A leitura traz apenas o que está marcado. Se você circular uma palavra, chega uma palavra sozinha, sem a frase que ajuda a lembrar."] }
+      ]
+    },
+    {
+      "titulo": "Da página ao cartão",
+      "partes": [
+        { "tipo": "passos", "itens": [
+          { "titulo": "Fotografe e passe para o computador", "texto": "Use luz boa e a página reta. As marcas precisam aparecer na foto. Vale JPG, PNG, WEBP ou HEIC, o formato do iPhone." },
+          { "titulo": "Abra Minerar de uma foto", "texto": "No painel da extensão, clique em **Minerar frases** e em **Foto**. Na primeira vez, ponha uma chave do Gemini, a IA do Google que lê a imagem. Ela é criada no Google AI Studio." },
+          { "titulo": "Escreva o nome do livro e solte as fotos", "texto": "Pode soltar várias páginas de uma vez. Elas são lidas uma por uma, e as frases ficam separadas por foto." },
+          { "titulo": "Confira antes de guardar", "texto": "Compare com o livro e corrija o que a leitura errou. Desmarque o que não quer e clique em **Minerar**." },
+          { "titulo": "Escolha a palavra e envie", "texto": "Na lista de frases, clique na palavra nova e depois em **Enviar ao Anki**. Esta parte pede o Anki aberto, já ligado à extensão, e uma chave da OpenAI ou o ChatGPT Plus ou Pro." }
+        ] },
+        { "tipo": "cartao", "lang": "en", "frente": "The captain [[shrugged]] and looked at the sky.", "verso": [
+          ["Contexto da cena", "O capitão não sabe se vai chover."],
+          ["Palavra", "shrugged – /ʃrʌɡd/", "en"],
+          ["Definição", "Levantar os ombros para mostrar que não sabe ou não se importa."],
+          ["Outro exemplo", "I asked him why, but he just shrugged.", "en"]
+        ], "legenda": "Exemplo ilustrativo, com as partes do nível Intermediário de inglês. No Anki o cartão também tem áudio." }
+      ]
+    },
+    {
+      "titulo": "E se o texto já estiver na tela?",
+      "partes": [
+        { "tipo": "texto", "paragrafos": ["Aí a foto não é necessária. Num site, selecione a frase e aperte `Alt+S`. Num PDF aberto no Chrome, selecione, clique com o botão direito e escolha **Minerar com PerpetualMiner**. Isso não pede a chave do Gemini."] }
+      ]
+    },
+    {
+      "titulo": "O que ele não faz",
+      "partes": [
+        { "tipo": "limites", "itens": [
+          "Não escolhe as palavras difíceis da página por você. Sem marca, a frase fica de fora.",
+          "Não tira a foto pelo celular. A extensão roda no Chrome do computador.",
+          "Não lê a foto sem internet nem sem a chave do Gemini. A foto é enviada ao Google para ser lida.",
+          "Não acerta sempre. Letra pequena, sombra e marca fraca atrapalham, por isso há uma conferência antes de guardar.",
+          "Não faz cartões de livros em português, espanhol ou outro idioma além de inglês e russo."
+        ] }
+      ]
+    }
+  ],
+  "perguntas": {
+    "titulo": "Antes de riscar o livro",
+    "itens": [
+      { "pergunta": "Posso marcar a lápis?", "resposta": "Pode. O que importa é a marca aparecer bem na foto. Um traço na margem, ao lado da frase, também serve e risca menos o livro." },
+      { "pergunta": "Preciso do Anki para ler a foto?", "resposta": "Não. As frases ficam guardadas no painel da extensão. O Anki só entra na hora de criar os cartões." },
+      { "pergunta": "Por que são duas chaves diferentes?", "resposta": "A do Gemini lê a foto. A da OpenAI escreve o cartão, e no lugar dela você pode usar o ChatGPT Plus ou Pro. O uso de cada uma segue o preço de quem a oferece; a extensão em si é grátis." },
+      { "pergunta": "O cartão guarda de qual livro veio a frase?", "resposta": "A frase guarda o nome que você escreveu no campo Livro. Preencha antes de guardar: esse nome também ajuda a IA a explicar a cena." }
+    ]
+  },
+  "leia": ["cartoes-anki-youtube", "anki-russo"],
+  "provas": [
+    { "afirma": "Lê só o que foi marcado", "arquivo": "bookreader/leitura-do-gemini.js", "trecho": "transcreva APENAS os trechos que foram marcados manualmente pelo leitor" },
+    { "afirma": "As marcas aceitas", "arquivo": "bookreader/leitura-do-gemini.js", "trecho": "4. Texto circulado, entre colchetes [] ou com marcação lateral" },
+    { "afirma": "Os formatos de foto", "arquivo": "lib/voz/catalogo.js", "trecho": "formatos: 'JPG, PNG, HEIC ou WEBP'" },
+    { "afirma": "Precisa da chave do Gemini", "arquivo": "lib/voz/catalogo.js", "trecho": "Para ler fotos, adicione sua chave do Gemini em Configurações." },
+    { "afirma": "A chave vem do Google AI Studio", "arquivo": "lib/voz/catalogo-boas-vindas.js", "trecho": "No Google AI Studio, em “Get API key”." },
+    { "afirma": "Várias fotos, uma por vez", "arquivo": "lib/voz/catalogo.js", "trecho": "arraste mais para ler em seguida" },
+    { "afirma": "As frases aparecem por foto", "arquivo": "lib/voz/catalogo.js", "trecho": "As frases aparecem aqui, agrupadas por foto." },
+    { "afirma": "O botão Foto fica em Minerar frases", "arquivo": "lib/voz/catalogo-envio.js", "trecho": "fotoAjuda: 'Abre Minerar de uma foto numa aba nova'" },
+    { "afirma": "PDF pelo botão direito", "arquivo": "lib/voz/catalogo-boas-vindas.js", "trecho": "Num PDF, use o botão direito › Minerar com PerpetualMiner." },
+    { "afirma": "A cena usa o contexto da frase", "arquivo": "engine/prompts/en_intermediario.txt", "trecho": "Context" },
+    { "afirma": "A frase guarda o livro", "arquivo": "bookreader/bookreader.js", "trecho": "porId('foto-livro').value.trim()" },
+    { "afirma": "A extensão ainda não está na loja do Chrome", "arquivo": "README.md", "trecho": "A Chrome Web Store ainda não lista a extensão." }
+  ]
+}

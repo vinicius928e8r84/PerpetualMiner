@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cartões do Anki a partir de vídeos do YouTube</title>
+<meta name="description" content="Veja como transformar a legenda de um vídeo do YouTube em cartão do Anki, com tradução, áudio e imagem. Passo a passo para quem estuda inglês ou russo.">
+<link rel="canonical" href="https://perpetualminer.com/guias/cartoes-anki-youtube.html">
+<link rel="alternate" hreflang="pt-BR" href="https://perpetualminer.com/guias/cartoes-anki-youtube.html">
+<link rel="alternate" hreflang="en" href="https://perpetualminer.com/guias/anki-cards-from-youtube.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Cartões do Anki a partir de vídeos do YouTube">
+<meta property="og:description" content="Veja como transformar a legenda de um vídeo do YouTube em cartão do Anki, com tradução, áudio e imagem. Passo a passo para quem estuda inglês ou russo.">
+<meta property="og:url" content="https://perpetualminer.com/guias/cartoes-anki-youtube.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20128%20128%22%3E%3Crect%20width%3D%22128%22%20height%3D%22128%22%20rx%3D%2228%22%20fill%3D%22%231B1A17%22%2F%3E%3Cpolygon%20points%3D%2264%2C14%2064%2C114%2038%2C92%2038%2C36%22%20fill%3D%22%23FFD27A%22%2F%3E%3Cpolygon%20points%3D%2264%2C14%2090%2C36%2090%2C92%2064%2C114%22%20fill%3D%22%23D9901A%22%2F%3E%3Cpolygon%20points%3D%2264%2C14%2090%2C36%2064%2C46%2038%2C36%22%20fill%3D%22%23FFE3A6%22%2F%3E%3Crect%20x%3D%2230%22%20y%3D%2268%22%20width%3D%2268%22%20height%3D%2210%22%20fill%3D%22%231B1A17%22%2F%3E%3C%2Fsvg%3E">
+<style>:root{color-scheme:dark;--veio-accent:#F5B83D;--veio-accent-ink:#1A1204;--veio-accent-soft:rgba(245, 184, 61, .14);--veio-accent-text:#F5B83D;--veio-bg:#121110;--veio-border:#302D27;--veio-border-strong:#736B5D;--veio-danger:#FF7A66;--veio-fonte-mono:'JetBrains Mono', ui-monospace, monospace;--veio-fonte-ui:'Manrope', system-ui, sans-serif;--veio-kw-bg:rgba(245, 184, 61, .40);--veio-kw-fg:#F2EEE6;--veio-muted:#A89F90;--veio-peso-display:800;--veio-peso-titulo:700;--veio-raio-card:14px;--veio-raio-icone:10px;--veio-raio-input:12px;--veio-raio-tecla:5px;--veio-surface:#1B1A17;--veio-surface-2:#262420;--veio-tam-corpo:13.5px;--veio-tam-destaque:16px;--veio-tam-display:32px;--veio-tam-hero:24px;--veio-tam-modal:20px;--veio-tam-pagina:22px;--veio-text:#F2EEE6;--veio-tracking-display:-0.02em}
+* { box-sizing: border-box; } body { margin: 0; background: var(--veio-bg); color: var(--veio-text); font-family: var(--veio-fonte-ui); font-size: var(--veio-tam-destaque); line-height: 1.65; } .topo, main, .rodape { max-width: 760px; margin: 0 auto; padding: 0 20px; } .topo { padding-top: 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; } .marca { display: flex; align-items: center; gap: 12px; color: var(--veio-text); text-decoration: none; font-size: var(--veio-tam-pagina); } .marca b { font-weight: var(--veio-peso-display); } .topo nav { display: flex; gap: 20px; font-size: var(--veio-tam-corpo); } .topo nav a, .rodape, .rodape a { color: var(--veio-muted); } main { padding-top: 32px; padding-bottom: 56px; } h1 { font-size: var(--veio-tam-display); font-weight: var(--veio-peso-display); letter-spacing: var(--veio-tracking-display); line-height: 1.2; margin: 0 0 16px; text-wrap: balance; } h2 { font-size: var(--veio-tam-hero); line-height: 1.3; margin: 48px 0 12px; text-wrap: balance; } h3 { font-size: var(--veio-tam-destaque); margin: 0 0 4px; } p, ul, ol { margin: 0 0 14px; } li { margin-bottom: 6px; } a { color: var(--veio-accent-text); text-underline-offset: 3px; } a:hover { color: var(--veio-text); } .resposta { font-size: var(--veio-tam-modal); line-height: 1.5; } .botao { display: inline-block; margin: 8px 0 10px; padding: 12px 22px; border-radius: var(--veio-raio-input); background: var(--veio-accent); color: var(--veio-accent-ink); font-weight: var(--veio-peso-titulo); text-decoration: none; } .botao:hover { color: var(--veio-accent-ink); filter: brightness(1.08); } .nota { color: var(--veio-muted); font-size: var(--veio-tam-corpo); } kbd { font-family: var(--veio-fonte-mono); font-size: .85em; padding: 1px 6px; border: 1px solid var(--veio-border-strong); border-radius: var(--veio-raio-tecla); background: var(--veio-surface-2); white-space: nowrap; } mark { background: var(--veio-kw-bg); color: var(--veio-kw-fg); border-radius: 4px; padding: 0 3px; } .passos { list-style: none; padding: 0; counter-reset: passo; } .passos > li { counter-increment: passo; position: relative; padding: 0 0 20px 48px; margin: 0; } .passos > li::before { content: counter(passo); position: absolute; left: 0; top: 0; width: 30px; height: 30px; line-height: 30px; text-align: center; border-radius: var(--veio-raio-icone); background: var(--veio-accent-soft); color: var(--veio-accent-text); font-weight: var(--veio-peso-titulo); } .passos > li:not(:last-child)::after { content: ""; position: absolute; left: 14px; top: 36px; bottom: 6px; width: 2px; background: var(--veio-border); } .passos p { margin: 0; } figure { margin: 24px 0; } figcaption { margin-top: 8px; color: var(--veio-muted); font-size: var(--veio-tam-corpo); } .cartao, .video, .folha, .limites, details { background: var(--veio-surface); border: 1px solid var(--veio-border); border-radius: var(--veio-raio-card); } .frente { padding: 24px 20px; text-align: center; font-size: var(--veio-tam-hero); line-height: 1.4; border-bottom: 1px solid var(--veio-border); } .verso { margin: 0; padding: 14px 20px; } .verso div { display: grid; grid-template-columns: 150px 1fr; gap: 2px 16px; padding: 7px 0; } .verso dt { color: var(--veio-muted); font-size: var(--veio-tam-corpo); } .verso dd { margin: 0; overflow-wrap: anywhere; } .video { overflow: hidden; } .cena { min-height: 210px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 14px; padding: 20px; background: radial-gradient(circle at 50% 20%, var(--veio-surface-2), var(--veio-bg)); } .fala { margin: 0; padding: 4px 12px; background: var(--veio-bg); font-size: var(--veio-tam-modal); text-align: center; } .tempo { width: 100%; height: 4px; background: var(--veio-border-strong); } .tempo i { display: block; width: 38%; height: 100%; background: var(--veio-accent); } .aviso { margin: 0; padding: 12px 20px; border-top: 1px solid var(--veio-border); font-size: var(--veio-tam-corpo); } .folha { padding: 24px; background: var(--veio-text); color: var(--veio-bg); font-family: Georgia, serif; } .folha p:last-child { margin: 0; } .folha u { text-decoration-thickness: 2px; text-underline-offset: 4px; } .tabela { overflow-x: auto; margin: 0 0 14px; } table { width: 100%; border-collapse: collapse; } th, td { text-align: left; vertical-align: top; padding: 10px 12px 10px 0; border-bottom: 1px solid var(--veio-border); } th { color: var(--veio-muted); font-size: var(--veio-tam-corpo); } .limites { padding: 18px 20px; list-style: none; } .limites li { position: relative; padding-left: 26px; } .limites li::before { content: "×"; position: absolute; left: 0; color: var(--veio-danger); font-weight: var(--veio-peso-titulo); } .limites li:last-child { margin: 0; } details { margin: 0 0 10px; padding: 14px 18px; } summary { cursor: pointer; font-weight: var(--veio-peso-titulo); } details p { margin: 10px 0 0; } .rodape { padding-bottom: 48px; font-size: var(--veio-tam-corpo); } :focus-visible { outline: 2px solid var(--veio-accent); outline-offset: 2px; } @media (max-width: 520px) { h1 { font-size: 28px; } h2 { font-size: var(--veio-tam-pagina); margin-top: 40px; } .resposta { font-size: 18px; } .verso div { grid-template-columns: 1fr; } .folha { padding: 18px; } }</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://perpetualminer.com/guias/cartoes-anki-youtube.html","url":"https://perpetualminer.com/guias/cartoes-anki-youtube.html","name":"Cartões do Anki a partir de vídeos do YouTube","description":"Veja como transformar a legenda de um vídeo do YouTube em cartão do Anki, com tradução, áudio e imagem. Passo a passo para quem estuda inglês ou russo.","inLanguage":"pt-BR","about":{"@id":"https://perpetualminer.com/sobre/#app"}},{"@type":"SoftwareApplication","@id":"https://perpetualminer.com/sobre/#app","name":"PerpetualMiner","url":"https://perpetualminer.com/sobre/","applicationCategory":"EducationalApplication","operatingSystem":"Chrome","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"BRL"}},{"@type":"FAQPage","@id":"https://perpetualminer.com/guias/cartoes-anki-youtube.html#faq","inLanguage":"pt-BR","mainEntity":[{"@type":"Question","name":"É grátis?","acceptedAnswer":{"@type":"Answer","text":"A extensão e o complemento do Anki são grátis. O texto do cartão é escrito por uma IA da OpenAI, e quem paga é a sua chave ou o seu plano do ChatGPT Plus ou Pro. A imagem criada por IA também tem custo, sempre pela chave. O painel mostra os gastos com a chave e deixa você pôr um teto por mês."}},{"@type":"Question","name":"Funciona com a legenda automática do YouTube?","acceptedAnswer":{"@type":"Answer","text":"Funciona se ela estiver ligada, porque a extensão lê o que aparece na tela. Os erros da legenda vêm juntos, e a frase pode vir cortada. Dá para corrigir o texto no painel antes de enviar."}},{"@type":"Question","name":"Funciona no celular?","acceptedAnswer":{"@type":"Answer","text":"Não. A extensão foi feita para o Chrome do computador. Depois que o cartão está no Anki, a sincronização do próprio Anki o leva para os seus outros aparelhos."}},{"@type":"Question","name":"Preciso criar uma conta no PerpetualMiner?","acceptedAnswer":{"@type":"Answer","text":"Não. Sem conta, as frases ficam guardadas no seu navegador. Entrar com o Google é opcional e serve para ver as mesmas frases em outro computador."}},{"@type":"Question","name":"E se eu enviar a mesma frase duas vezes?","acceptedAnswer":{"@type":"Answer","text":"O cartão não é duplicado. O resumo do envio avisa quando a frase já estava no baralho."}}]}]}</script>
+</head>
+<body>
+<header class="topo">
+<a class="marca" href="https://perpetualminer.com/sobre/"><svg width="40" height="40" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="28" fill="#1B1A17"/><polygon points="64,14 64,114 38,92 38,36" fill="#FFD27A"/><polygon points="64,14 90,36 90,92 64,114" fill="#D9901A"/><polygon points="64,14 90,36 64,46 38,36" fill="#FFE3A6"/><rect x="30" y="68" width="68" height="10" fill="#1B1A17"/></svg><span>Perpetual<b>Miner</b></span></a>
+<nav><a href="https://perpetualminer.com/sobre/">Sobre</a><a href="https://perpetualminer.com/privacidade/">Privacidade</a><a href="anki-cards-from-youtube.html" hreflang="en" lang="en">English</a></nav>
+</header>
+<main>
+<h1>Como fazer cartões do Anki a partir de vídeos do YouTube</h1>
+<p class="resposta">Ligue a legenda do vídeo e aperte <kbd>Alt+S</kbd> quando ouvir uma frase boa. O PerpetualMiner guarda a frase que está na tela. Depois você escolhe a palavra nova e envia ao Anki: o cartão chega com explicação, áudio e, quando há uma, imagem.</p>
+<a class="botao" href="https://github.com/vinicius928e8r84/PerpetualMiner#instalar">Instalar no Chrome</a>
+<p class="nota">Para quem estuda inglês ou russo. A extensão é grátis e de código aberto. Ela ainda não está na loja do Chrome: o botão abre o guia de instalação no GitHub.</p>
+<section>
+<h2>Da legenda ao cartão</h2>
+<figure>
+<div class="video"><div class="cena"><p class="fala" lang="en">She <mark>gave up</mark> smoking last year.</p><div class="tempo"><i></i></div></div>
+<p class="aviso"><kbd>Alt+S</kbd> → <strong>Frase minerada e copiada</strong></p></div>
+<figcaption>Desenho ilustrativo. A extensão lê a fala que está escrita na tela naquele momento.</figcaption>
+</figure>
+<figure>
+<div class="cartao"><div class="frente" lang="en">She <mark>gave up</mark> smoking last year.</div>
+<dl class="verso">
+<div><dt>Pronúncia</dt><dd>shi GUÊIV âp SMÔU-kin lést iâr</dd></div>
+<div><dt>Tradução literal</dt><dd>Ela desistiu fumando último ano</dd></div>
+<div><dt>Tradução natural</dt><dd>Ela parou de fumar ano passado.</dd></div>
+<div><dt>Contexto da cena</dt><dd>Alguém conta que largou o cigarro.</dd></div>
+<div><dt>Palavra</dt><dd lang="en">gave up – /ɡeɪv ʌp/</dd></div>
+</dl></div>
+<figcaption>Exemplo de cartão no nível Iniciante. No Anki ele também tem o áudio da frase e o da palavra.</figcaption>
+</figure>
+</section>
+<section>
+<h2>Prepare uma vez</h2>
+<ol class="passos">
+<li><h3>Ponha a extensão no Chrome</h3><p>No GitHub, clique em <strong>Code</strong>, depois em <strong>Download ZIP</strong>, e descompacte o arquivo. Abra <kbd>chrome://extensions</kbd>, ligue o <strong>Modo do desenvolvedor</strong>, clique em <strong>Carregar sem compactação</strong> e escolha a pasta que tem o arquivo <kbd>manifest.json</kbd>.</p></li>
+<li><h3>Ligue a extensão ao seu Anki</h3><p>No painel, abra <strong>Conexão com o Anki</strong> e baixe o complemento. Abra o arquivo, responda <strong>Sim</strong> e reinicie o Anki. De volta ao painel, clique em <strong>Conectar</strong> e digite o código que o Anki mostrar.</p></li>
+<li><h3>Diga quem escreve os cartões</h3><p>Em <strong>Configurações</strong>, no quadro <strong>IA dos cartões</strong>, ponha a sua chave da OpenAI ou entre com a sua conta do ChatGPT Plus ou Pro. Só guardar frases não precisa disso.</p></li>
+</ol>
+</section>
+<section>
+<h2>Faça a cada vídeo</h2>
+<ol class="passos">
+<li><h3>Ligue a legenda no idioma que você estuda</h3><p>Use o botão de legendas do próprio YouTube. Se o vídeo tiver legenda feita por uma pessoa, prefira essa à automática.</p></li>
+<li><h3>Aperte <kbd>Alt+S</kbd> na frase que interessa</h3><p>Você também pode clicar em <strong>Minerar legenda</strong>, o botão que aparece sobre o vídeo. A frase é guardada com o nome do vídeo e do canal.</p></li>
+<li><h3>Confira a frase no painel</h3><p>Clique no ícone da extensão e em <strong>Abrir painel</strong>. Corrija o texto se a legenda errou. Clique na palavra que o cartão vai ensinar.</p></li>
+<li><h3>Envie</h3><p>Com o Anki aberto, selecione as frases e clique em <strong>Enviar ao Anki</strong>. Você pode fechar o painel: o trabalho continua dentro do Anki.</p></li>
+</ol>
+</section>
+<section>
+<h2>Qual frase vale um cartão?</h2>
+<ul>
+<li><strong>Uma novidade por frase.</strong> Se você entende tudo menos uma palavra, o resto da frase ajuda a lembrar dela.</li>
+<li><strong>Frase que faz sentido sozinha.</strong> “Então ele fez isso” não diz nada daqui a um mês.</li>
+<li><strong>Pouca coisa por vídeo.</strong> Todo cartão novo volta como revisão. Guarde o que você quer mesmo usar.</li>
+</ul>
+<p>Se preferir não apertar nada, ligue a <strong>Mineração automática</strong> no ícone da extensão. Ela guarda sozinha a legenda que tem só uma palavra nova para você, até o limite por dia que você escolher. Para saber o que é novo, ela olha as palavras do seu baralho no Anki.</p>
+</section>
+<section>
+<h2>O que o PerpetualMiner não faz</h2>
+<ul class="limites">
+<li>Não usa o som do vídeo. O áudio do cartão é uma voz de computador, a do Google Tradutor.</li>
+<li>Não tira foto da cena. A imagem vem de um banco de fotos livres ou é criada por IA.</li>
+<li>Não funciona em vídeo sem legenda: ele lê o que está escrito, não o que é falado.</li>
+<li>Não transforma o vídeo inteiro em baralho a partir do link. As frases saem enquanto você assiste.</li>
+<li>Não atende outros idiomas. Hoje são só inglês e russo.</li>
+</ul>
+</section>
+<section>
+<h2>Perguntas frequentes</h2>
+<details><summary>É grátis?</summary><p>A extensão e o complemento do Anki são grátis. O texto do cartão é escrito por uma IA da OpenAI, e quem paga é a sua chave ou o seu plano do ChatGPT Plus ou Pro. A imagem criada por IA também tem custo, sempre pela chave. O painel mostra os gastos com a chave e deixa você pôr um teto por mês.</p></details>
+<details><summary>Funciona com a legenda automática do YouTube?</summary><p>Funciona se ela estiver ligada, porque a extensão lê o que aparece na tela. Os erros da legenda vêm juntos, e a frase pode vir cortada. Dá para corrigir o texto no painel antes de enviar.</p></details>
+<details><summary>Funciona no celular?</summary><p>Não. A extensão foi feita para o Chrome do computador. Depois que o cartão está no Anki, a sincronização do próprio Anki o leva para os seus outros aparelhos.</p></details>
+<details><summary>Preciso criar uma conta no PerpetualMiner?</summary><p>Não. Sem conta, as frases ficam guardadas no seu navegador. Entrar com o Google é opcional e serve para ver as mesmas frases em outro computador.</p></details>
+<details><summary>E se eu enviar a mesma frase duas vezes?</summary><p>O cartão não é duplicado. O resumo do envio avisa quando a frase já estava no baralho.</p></details>
+</section>
+<section>
+<h2>Leia também</h2>
+<ul><li><a href="anki-russo.html">Como montar um baralho de russo no Anki</a></li><li><a href="palavras-de-livro-no-anki.html">Como passar para o Anki as palavras novas de um livro de papel</a></li></ul>
+</section>
+</main>
+<footer class="rodape"><p>PerpetualMiner · <a href="https://perpetualminer.com/privacidade/">Política de privacidade</a> · <a href="https://github.com/vinicius928e8r84/PerpetualMiner">Código</a></p></footer>
+</body>
+</html>
