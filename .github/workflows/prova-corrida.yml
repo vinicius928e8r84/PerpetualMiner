@@ -1,0 +1,56 @@
+name: Prova da instalação com Envio em andamento
+
+on:
+  push:
+    branches: [prova/conexao-0459]
+    paths: ['.github/workflows/prova-corrida.yml', 'prova/maquinas/corrida.py']
+
+permissions:
+  contents: read
+
+jobs:
+  atualizar:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, windows-latest, macos-15-intel]
+        anki: ['26.09.4']
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install --quiet psutil==7.0.0
+      - uses: ./.github/actions/anki-real
+        with:
+          versao: ${{ matrix.anki }}
+      - name: Instalar com Envio em andamento
+        shell: bash
+        env:
+          PM_PROVA_SAIDA: ${{ github.workspace }}/saida-da-prova
+        run: |
+          set -euo pipefail
+          git show d9775492:conexao/perpetualminer.ankiaddon > "$RUNNER_TEMP/perpetualminer-0.4.57.ankiaddon"
+          git show 1aef66a6:conexao/perpetualminer.ankiaddon > "$RUNNER_TEMP/perpetualminer-0.4.58.ankiaddon"
+          python - "$RUNNER_TEMP/perpetualminer-0.4.58.ankiaddon" conexao/perpetualminer.ankiaddon <<'PY'
+          import hashlib, sys
+          esperados = ("c70d470576247b3c7c5e6288a88ed6b3b37c817b1b933a6e774e43332e4ebd4f", "7ad843eaea6cb8414afdb491a61878a580af3ceaa72d093fbedb3a99480de246")
+          for caminho, esperado in zip(sys.argv[1:], esperados):
+              obtido = hashlib.sha256(open(caminho, "rb").read()).hexdigest()
+              print(caminho, obtido)
+              assert obtido == esperado, "pacote diferente do revisado"
+          PY
+          python prova/maquinas/corrida.py "$RUNNER_TEMP/perpetualminer-0.4.57.ankiaddon" "$RUNNER_TEMP/perpetualminer-0.4.58.ankiaddon"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: corrida-${{ matrix.os }}
+          path: saida-da-prova
+          if-no-files-found: warn
