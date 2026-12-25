@@ -5,15 +5,21 @@ import generate_audio
 import parser as mining_parser
 
 
-def falado(linha, ru=False, card_text=None, profiles=None, lang=None):
-    config = config_loader.base_config()
-    if lang:
-        config["lang"] = lang
-    if profiles:
-        config["tts"]["profiles"].update(profiles)
+def vozes_da_linha(config, linha, ru=False, card_text=None):
     entrada = (mining_parser.parse_mining_line_ru if ru else mining_parser.parse_mining_line)(linha)
     palavra, frase = generate_audio.voices(mining_parser.get_card_jobs(entrada)[0], card_text, config)
     return [palavra, frase]
+
+
+def falado(linha, ru=False, card_text=None, profiles=None):
+    config = config_loader.base_config()
+    if profiles:
+        config["tts"]["profiles"].update(profiles)
+    return vozes_da_linha(config, linha, ru, card_text)
+
+
+def falado_no_idioma(lang, linha):
+    return vozes_da_linha(dict(config_loader.base_config(), lang=lang), linha, ru=lang == "ru")
 
 
 class WhatACardSays(unittest.TestCase):
@@ -62,16 +68,16 @@ class WhatACardSays(unittest.TestCase):
         for lang, codigo, linha in casos:
             with self.subTest(lang=lang):
                 palavra, frase = linha.split(" : ")
-                self.assertEqual(falado(linha, lang=lang), [(palavra, codigo, "com"), (frase, codigo, "com")])
+                self.assertEqual(falado_no_idioma(lang, linha), [(palavra, codigo, "com"), (frase, codigo, "com")])
 
     def test_a_cyrillic_word_inside_a_card_of_a_new_language_does_not_change_its_voice(self):
-        self.assertEqual(falado("мир : Le mot мир veut dire paix", lang="fr"),
+        self.assertEqual(falado_no_idioma("fr", "мир : Le mot мир veut dire paix"),
                          [("мир", "fr", "com"), ("Le mot мир veut dire paix", "fr", "com")])
 
     def test_the_english_and_russian_cards_keep_the_voice_of_the_alphabet_of_each_text(self):
-        self.assertEqual(falado("give up : She gave up smoking", lang="en"), [("give up", "en", "com"), ("She gave up smoking", "en", "co.uk")])
-        self.assertEqual(falado("Я не мальчик!", ru=True, lang="ru"), [("Я не", "ru", "ru"), ("Я не мальчик!", "ru", "ru")])
-        self.assertEqual(falado("iPhone : Мой iPhone сломался", ru=True, lang="ru"), [("iPhone", "en", "com"), ("Мой iPhone сломался", "ru", "ru")])
+        self.assertEqual(falado_no_idioma("en", "give up : She gave up smoking"), [("give up", "en", "com"), ("She gave up smoking", "en", "co.uk")])
+        self.assertEqual(falado_no_idioma("ru", "Я не мальчик!"), [("Я не", "ru", "ru"), ("Я не мальчик!", "ru", "ru")])
+        self.assertEqual(falado_no_idioma("ru", "iPhone : Мой iPhone сломался"), [("iPhone", "en", "com"), ("Мой iPhone сломался", "ru", "ru")])
 
 
 if __name__ == "__main__":
