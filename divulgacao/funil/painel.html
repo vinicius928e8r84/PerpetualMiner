@@ -213,7 +213,6 @@ thead th { color: var(--muted); font-size: 12.5px; font-weight: 600; vertical-al
     primeiro_cartao: 'Criou o primeiro Cartão no Anki. Só conta quem aceitou ser contado: o número real é maior, e a perda até aqui, menor.',
     pagamento: 'Pagou pela primeira vez. Hoje o PerpetualMiner não cobra nada.',
   };
-  const UNIDADES = { visita: 'visitas', instalacao: 'instalações', primeiro_cartao: 'primeiros Cartões', pagamento: 'pagamentos' };
   const ORIGEM = { loja: 'Busca na loja', landing: 'Site', ankiweb: 'AnkiWeb', github: 'GitHub', youtube: 'YouTube', reddit: 'Reddit', indicacao: 'Indicação', outra: 'Outra', desconhecida: 'Não se sabe' };
   const FAIXA = {
     exemplo: 'EXEMPLO. Nenhum destes números é real.',
@@ -272,7 +271,7 @@ thead th { color: var(--muted); font-size: 12.5px; font-weight: 600; vertical-al
   function mostrarAManchete(totais, { maiorPerda, maisDificil }) {
     na('manchete').textContent = maiorPerda ? `A maior perda está ${entre(maiorPerda)}.` : 'Ainda não dá para dizer onde se perde mais gente.';
     na('apoio').textContent = maiorPerda
-      ? `De ${numero(totais[maiorPerda.de])} ${UNIDADES[maiorPerda.de]} para ${numero(totais[maiorPerda.para])} ${UNIDADES[maiorPerda.para]}: ${numero(maiorPerda.perda)} a menos.`
+      ? `${NOMES[maiorPerda.de]}: ${numero(totais[maiorPerda.de])}. ${NOMES[maiorPerda.para]}: ${numero(totais[maiorPerda.para])}. Diferença: ${numero(maiorPerda.perda)}.`
       : 'Faltam números em duas etapas seguidas, ou ninguém se perdeu entre elas.';
     const outra = maisDificil && maisDificil !== maiorPerda;
     na('dificil').textContent = outra ? `A passagem mais difícil é ${entre(maisDificil)}: só ${porcento(maisDificil.taxa)} passam.` : '';
