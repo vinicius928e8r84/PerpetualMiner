@@ -132,6 +132,19 @@ test('a única russa apagada enquanto o pedido em inglês espera resposta: nenhu
   assert.deepStrictEqual(mundo.armazenamento.guardado().envios.map(e => e.lang), ['en']);
 });
 
+test('a russa apagada no meio do Envio sem aviso para esta aba também fica de fora: a conferência não confia só na lista da tela', async () => {
+  const pedidas = [INGLESA, ...RUSSAS];
+  const mundo = await envioComFrasesQueSomem(pedidas);
+  mundo.doPainel.frasesPorId = lista => pedidas.filter(f => lista.includes(f.id));
+  mundo.anki.responderSempre('/jobs', ({ jobId }) => {
+    mundo.apagar(2);
+    return { status: 201, texto: JSON.stringify({ jobId, status: 'queued' }) };
+  });
+  await mundo.remessa.enviar(pedidas);
+  await adiante();
+  assert.deepStrictEqual(frasesDosPedidos(mundo), [['en', [1]], ['ru', [4]]]);
+});
+
 test('uma de duas russas apagada enquanto o pedido em inglês espera resposta: o Envio em russo não conta a apagada como a que não entrou', async () => {
   const mundo = await enviarEApagarDuranteOPrimeiroPedido([INGLESA, ...RUSSAS], [2]);
   assert.deepStrictEqual(frasesDosPedidos(mundo), [['en', [1]], ['ru', [4]]]);
