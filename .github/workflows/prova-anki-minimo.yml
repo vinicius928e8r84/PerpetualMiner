@@ -1,0 +1,56 @@
+name: Prova dos cliques do Anki
+
+on:
+  push:
+    branches: [prova/anki-minimo]
+    paths: ['prototipo/anki-minimo/**', '.github/workflows/prova-anki-minimo.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: prova-anki-minimo
+  cancel-in-progress: true
+
+jobs:
+  mac:
+    runs-on: macos-15
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - run: |
+          curl -sSfL --retry 3 -o "$RUNNER_TEMP/anki.dmg" https://github.com/ankitects/anki/releases/download/26.11/anki-26.11-mac-apple.dmg
+          echo "961b20790f26f1f82bd33fb8250071dd9ed4b718bbf110a45c7163a2996cdda0  $RUNNER_TEMP/anki.dmg" | shasum -a 256 -c
+          cp conexao/perpetualminer.ankiaddon "$RUNNER_TEMP/"
+          python3 prototipo/anki-minimo/medir.py "$RUNNER_TEMP/anki.dmg" "$RUNNER_TEMP/perpetualminer.ankiaddon" "$PWD/saidas"
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v6
+        with:
+          name: cliques-mac
+          path: saidas
+
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 35
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - shell: pwsh
+        run: |
+          python -m pip install -q pywinauto==0.6.9 psutil pillow
+          $msi = Join-Path $env:RUNNER_TEMP 'anki.msi'
+          curl.exe -sSfL --retry 3 -o $msi https://github.com/ankitects/anki/releases/download/26.11/anki-26.11-win-x64.msi
+          if ((Get-FileHash $msi).Hash -ne '198418d3356e232533d7bb80c3881fb1b82c20bffc1abe26afcadc17eb5f08d8') { throw 'o Anki baixado não confere' }
+          Copy-Item conexao/perpetualminer.ankiaddon $env:RUNNER_TEMP
+          python prototipo/anki-minimo/medir.py $msi (Join-Path $env:RUNNER_TEMP 'perpetualminer.ankiaddon') "$PWD\saidas"
+          exit $LASTEXITCODE
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v6
+        with:
+          name: cliques-windows
+          path: saidas
