@@ -89,7 +89,8 @@ function trancas(mundo) {
   return {
     request(nome, ...resto) {
       const fazer = AsyncResource.bind(resto.at(-1));
-      return new Promise((ok, falha) => mundo.passo('pede a tranca', () => {
+      const pedir = nome === 'pm-historico' ? efeito => mundo.passo('pede a tranca', efeito) : efeito => efeito();
+      return new Promise((ok, falha) => pedir(() => {
         if (!filas.has(nome)) filas.set(nome, []);
         filas.get(nome).push({ fazer, ok, falha });
         if (filas.get(nome).length === 1) conceder(nome);
@@ -136,6 +137,7 @@ function montar(mundo) {
   const pagina = contexto(mundo, locks);
   fonte('lib/historico.js').script.runInContext(pagina);
   fonte('lib/nuvem-do-firestore.js').script.runInContext(pagina);
+  fonte('lib/ja-na-nuvem.js').script.runInContext(pagina);
   fonte('lib/sincronizacao.js').script.runInContext(pagina);
   return { sw, pagina, painel: pagina.PerpetualMiner };
 }

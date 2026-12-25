@@ -52,6 +52,7 @@
   }
 
   async function apagarFrases(ids, { toast = ids.length > 1 } = {}) {
+    await raiz.FrasesNuvem.sincronizacao().anotarParaApagar(ids);
     await lista.apagar(ids);
     if (toast) mostrarToastDeSucesso(textoDaVoz('PAI-14', { n: ids.length }));
     await apagarDaNuvem(ids);

@@ -45,6 +45,9 @@ pre-glossary name), and “Ocultar enviadas” hides it. The list has no export 
 For the cloud merge of these marks, see the `carregar` contract in `lib/sincronizacao.js`.
 An edit (text, Palavras, Contexto) goes up through `FrasesNuvem.salvarNaNuvem(frase, campos)`, always with the edited
 fields: `lib/edicoes-pendentes.js` keeps it until the cloud confirms.
+Apagar notes the ids in `pm_deleted_ids` before the Frases leave this computer, so closing the panel midway does not
+bring them back. `lib/ja-na-nuvem.js` tells a Frase deleted elsewhere (even past the 30 days of the tombstone) from one
+that never went up; when in doubt the Frase goes up.
 
 ### Minerar frases (`painel-minerar-frases.js`, ADD-01…12)
 
