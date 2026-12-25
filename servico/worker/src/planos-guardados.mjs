@@ -1,5 +1,7 @@
 import { diaDe } from './dia.mjs';
 
+const INSTALACOES_POR_CONTA = 5;
+
 const HMAC = /^[0-9a-f]{64}$/;
 
 const chaveDaConta = pessoa => `teste-da-conta:${pessoa}`;
@@ -17,12 +19,16 @@ export class PlanosGuardados {
 
   comecarTeste({ pessoa, instalacao, dias }) {
     exigirHmac(pessoa, instalacao);
-    const daConta = this.kv.get(chaveDaConta(pessoa));
-    const daInstalacao = this.kv.get(chaveDaInstalacao(instalacao));
-    if (!daConta && !daInstalacao) this.kv.put(chaveDaConta(pessoa), { ultimoDia: diaDe(this.agora()) + dias - 1 });
-    const plano = this.lerPlano({ pessoa });
-    if (plano === 'teste' && !daInstalacao) this.kv.put(chaveDaInstalacao(instalacao), { usada: true });
-    return plano;
+    if (!this.kv.get(chaveDaInstalacao(instalacao))) this.usarOTeste({ pessoa, instalacao, dias });
+    return this.lerPlano({ pessoa });
+  }
+
+  usarOTeste({ pessoa, instalacao, dias }) {
+    const hoje = diaDe(this.agora());
+    const daConta = this.kv.get(chaveDaConta(pessoa)) ?? { ultimoDia: hoje + dias - 1, instalacoes: 0 };
+    if (hoje > daConta.ultimoDia || daConta.instalacoes >= INSTALACOES_POR_CONTA) return;
+    this.kv.put(chaveDaConta(pessoa), { ...daConta, instalacoes: daConta.instalacoes + 1 });
+    this.kv.put(chaveDaInstalacao(instalacao), { usada: true });
   }
 
   lerPlano({ pessoa }) {

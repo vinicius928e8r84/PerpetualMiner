@@ -68,7 +68,7 @@ O pedido à fal leva sempre `X-Fal-Store-IO: 0` e `sync_mode: true`: sem eles a 
 
 O Durable Object `ContadorDoServico` guarda só contadores (gasto do dia por grupo e por rede, Cartões, tentativas e gasto da pessoa, pedidos de cada `cartao`, reservas abertas) e o HMAC de cada credencial. A rede é o IPv4, ou o /64 do IPv6 (um aparelho troca de endereço dentro do seu /64), também só como HMAC. A pessoa é o identificador da conta Google que vem no token (`firebase.identities["google.com"]`), e entra como HMAC-SHA-256 com `SEGREDO_DA_PESSOA`. Cada `cartao` guarda também um HMAC do pedido inteiro, só para recusar o mesmo identificador com outra Frase. Frase, Termo e Contexto não são gravados nem vão para log. Um alarme apaga cada contador no fim do dia seguinte; o HMAC da credencial e o da conta ficam até a credencial ser revogada ou cair pelo limite de 5.
 
-O plano da conta é pedido pelo HMAC da pessoa, nunca pelo identificador da conta Google. O teste de cada conta e de cada instalação (esta também como HMAC) fica sem prazo, para não recomeçar.
+O plano da conta é pedido pelo HMAC da pessoa, nunca pelo identificador da conta Google. O teste de cada conta e de cada instalação (esta também como HMAC) fica sem prazo, para não recomeçar. Cada conta marca até 5 instalações; em outras, ela segue no mesmo teste, sem gravar nada. O alarme só lê os contadores que têm prazo.
 
 ## Configuração
 

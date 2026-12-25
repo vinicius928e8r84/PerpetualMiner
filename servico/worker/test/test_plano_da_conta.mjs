@@ -20,7 +20,7 @@ function kvDeMentira(mapa, escritas = []) {
     get: chave => structuredClone(mapa.get(chave)),
     put: (chave, valor) => { escritas.push(chave); mapa.set(chave, structuredClone(valor)); },
     delete: chave => mapa.delete(chave),
-    list: () => [...mapa],
+    list: ({ prefix = '' } = {}) => [...mapa].filter(([chave]) => chave.startsWith(prefix)),
   };
 }
 
