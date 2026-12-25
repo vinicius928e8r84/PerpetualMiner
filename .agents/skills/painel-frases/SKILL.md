@@ -23,6 +23,8 @@ row: one Fonte select (the Fontes in the history), language, order, the search (
 and the “Ocultar enviadas” toggle. Below it, the **Selecionar página** checkbox (PAI-31) marks the whole
 page, and shows the mixed state when part of it is selected (`refletirSelecao`). Changing a filter or the search clears
 the selection, so no action lands on a phrase that is not on screen; reordering keeps it.
+A phrase that leaves the filtered list some other way (sent with “Ocultar enviadas” on, or edited out of the search) leaves
+the selection too (`recalcular`, `painel-frases-selecao-visivel.spec`).
 
 With a selection, that same row becomes the **contextual bar** (PAI-32), sticky at the top of the island: × Desmarcar
 todas, the count (PAI-06), “Selecionar todas as N frases” once the whole page is marked (N is what the filters show,
