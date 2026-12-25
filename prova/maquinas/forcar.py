@@ -126,6 +126,10 @@ def caso(de, para, natural, com_outro):
         anotar(nome, "Conexão carrega ao reabrir o Anki", saude or "NÃO")
         if not saude:
             depois_da_quebra(mundo, nome, (para, com_outro), antes)
+        else:
+            mundo.fechar(limite=160)
+            mundo.abrir()
+            conferir_a_volta(mundo, nome, antes)
     except Exception as erro:
         anotar(nome, "a prova parou", repr(erro)[:600])
     finally:
