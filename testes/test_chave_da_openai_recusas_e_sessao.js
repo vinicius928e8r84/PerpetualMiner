@@ -10,6 +10,14 @@ const MARCA = 'pm_chave_openai';
 const MOTIVO = { SEM_RESPOSTA: 'sem_resposta', A_PAREAR: 'a_parear' };
 const DONO = { configurada: true, ultimos4: 'abcd', conta: 'A', versao: 2, naoEnviada: false };
 const SEM_CHAVE = { configurada: false, versao: 3, conta: '', naoEnviada: false };
+// Promessa que nunca resolve encerra o Node com código 0: sem isto o teste passaria calado.
+let terminou = false;
+process.on('exit', () => {
+  if (terminou) return;
+  console.error('o teste parou no meio: uma promessa nunca resolveu');
+  process.exitCode = 1;
+});
+
 const depois = () => new Promise(resolver => setTimeout(resolver, 2));
 
 const aceita = extra => ({ status: 200, dados: { ok: true, ...extra } });
@@ -264,6 +272,7 @@ async function cadaPedidoTemOSeuPrazo() {
   await duasLeiturasAoMesmoTempoSaoUmaSo();
   await apagarDevolveOQueSobrou();
   await cadaPedidoTemOSeuPrazo();
+  terminou = true;
   console.log('test_chave_da_openai_recusas_e_sessao: ok');
 })().catch(falha => {
   console.error(falha);
