@@ -34,7 +34,8 @@ jobs:
           hdiutil detach "$RUNNER_TEMP/dmg"
       - name: SSH para a própria máquina
         run: |
-          brew install -q bash > /dev/null
+          brew install -q bash coreutils > /dev/null
+          mkdir -p "$RUNNER_TEMP/bin" && ln -s "$(brew --prefix)/bin/gtimeout" "$RUNNER_TEMP/bin/timeout"
           sudo launchctl enable system/com.openssh.sshd || true
           sudo launchctl bootstrap system /System/Library/LaunchDaemons/ssh.plist || true
           mkdir -p ~/.ssh && chmod 700 ~/.ssh
@@ -48,7 +49,7 @@ jobs:
         run: |
           git config --global user.name prova
           git config --global user.email prova@localhost
-          PATH="$(brew --prefix)/bin:$PATH" bash prototipo/nas-maquinas/rodar.sh mac
+          PATH="$RUNNER_TEMP/bin:$(brew --prefix)/bin:$PATH" bash prototipo/nas-maquinas/rodar.sh mac
       - if: ${{ !cancelled() }}
         run: screencapture -x saidas/tela.png || true
       - if: ${{ !cancelled() }}

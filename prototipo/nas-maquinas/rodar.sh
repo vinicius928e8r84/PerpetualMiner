@@ -20,6 +20,48 @@ rodada() {
   echo; echo "== Inventário feito por fora, antes e depois"
   "$PY" "$AQUI/inventario.py" comparar "$PROVA_SAIDAS/antes-$1.json" "$PROVA_SAIDAS/depois-$1.json" | tee "$PROVA_SAIDAS/inventario-$1.txt"; [ "${PIPESTATUS[0]}" = 0 ] || RUIM=1
 }
+ficou() {  # o que ainda há da prova, visto por fora
+  if [ "$MAQUINA" = mac ]; then
+    ls -d "$HOME/Library/Application Support/PerpetualMiner Prova 1132" "$HOME/Library/LaunchAgents/com.perpetualminer.prova-1132.plist" 2>/dev/null
+    launchctl print "gui/$(id -u)/com.perpetualminer.prova-1132" >/dev/null 2>&1 && echo "registro no launchd"
+    curl -s -m 2 http://127.0.0.1:18732/health
+  else
+    ls -d "$(cygpath "$LOCALAPPDATA")/PerpetualMiner Prova 1133" "$(cygpath "$APPDATA")/Microsoft/Windows/Start Menu/Programs/Startup/PerpetualMiner Prova 1133.lnk" 2>/dev/null
+    curl -s -m 2 http://127.0.0.1:18733/health
+  fi
+}
+esperar_sumir() {  # nome, segundos
+  local i; for i in $(seq "$2"); do [ -z "$(ficou)" ] && { echo "ok     $1: sumiu sozinha em até $i s, sem ninguém desfazer"; return; }; sleep 1; done
+  echo "FALHOU $1: ficou"; ficou; RUIM=1
+}
+entrar_na_sessao() {  # Windows: faz o que a entrada na sessão faz com a pasta Inicializar
+  powershell -NoProfile -Command 'Get-ChildItem ([Environment]::GetFolderPath("Startup")) -Filter "PerpetualMiner Prova 1133.lnk" | ForEach-Object { Start-Process $_.FullName }'
+}
+matar_no_meio() {  # validade, texto que dispara a morte, arquivo onde procurar
+  rm -rf "$PROVA_SAIDAS/queda"; mkdir -p "$PROVA_SAIDAS/queda"
+  PROVA_SAIDAS="$PROVA_SAIDAS/queda" VALIDADE_S="$1" PAUSA=300 bash "$AQUI/../prova.sh" "$MAQUINA" > "$PROVA_SAIDAS/queda.txt" 2>&1 &
+  local pid=$! i
+  for i in $(seq 1500); do grep -qs "$2" "$PROVA_SAIDAS"/queda/*/001-instalar.txt && break; sleep 0.2; done
+  [ -n "${3:-}" ] && sleep "$3"
+  kill -9 "$pid"; if [ "$MAQUINA" = mac ]; then pkill -9 -x ssh; else taskkill //F //IM ssh.exe >/dev/null 2>&1; fi; wait "$pid" 2>/dev/null
+  echo "       prova.sh e ssh mortos com SIGKILL depois de [$2]; ficou agora: $(ficou | tr '\n' ';')"
+}
+quedas() {
+  echo; echo "######## quedas: ninguém roda o desfazer"
+  "$PY" "$AQUI/inventario.py" tirar "$PROVA_SAIDAS/antes-quedas.json"
+  local corte
+  if [ "$MAQUINA" = mac ]; then
+    matar_no_meio 60 '^INSTALADA' 15; esperar_sumir "prova.sh morto depois de instalar, vence rodando" 90
+    for corte in '^macOS' '^registrando' '^1ª subida'; do matar_no_meio 86400 "$corte"; esperar_sumir "ssh cai no instalar, em $corte" 60; done
+  else
+    matar_no_meio 90 '^INSTALADA' 15; entrar_na_sessao; sleep 5; echo "       entrou antes de vencer: $(curl -s -m 2 http://127.0.0.1:18733/health)"; esperar_sumir "prova.sh morto depois de instalar, vence rodando" 150
+    matar_no_meio 40 '^INSTALADA' 15; sleep 30; entrar_na_sessao; esperar_sumir "vence com a sessão fechada, e some ao entrar" 60
+    for corte in 'build' '^pythonw' '^1ª subida'; do matar_no_meio 86400 "$corte"; sleep 20; echo "       20 s depois: $(ficou | tr '\n' ';')"; entrar_na_sessao; esperar_sumir "ssh cai no instalar, em $corte, e some ao entrar" 60; done
+  fi
+  bash "$AQUI/../prova.sh" "$MAQUINA" desfazer || RUIM=1
+  "$PY" "$AQUI/inventario.py" tirar "$PROVA_SAIDAS/depois-quedas.json"
+  "$PY" "$AQUI/inventario.py" comparar "$PROVA_SAIDAS/antes-quedas.json" "$PROVA_SAIDAS/depois-quedas.json" | tee "$PROVA_SAIDAS/inventario-quedas.txt"; [ "${PIPESTATUS[0]}" = 0 ] || RUIM=1
+}
 "$PY" "$AQUI/anki.py" preparar && abrir_o_anki || exit 1
 sleep 30
 rodada aberto
@@ -27,6 +69,7 @@ fechar_o_anki || exit 1
 rodada fechado
 echo; echo "######## desfazer de novo, sem nada instalado"
 bash "$AQUI/../prova.sh" "$MAQUINA" desfazer || RUIM=1
+quedas
 for f in $(find "$PROVA_SAIDAS" -name '0*.txt' | sort); do echo "::group::$(basename "$(dirname "$f")")/$(basename "$f")"; cat "$f"; echo "::endgroup::"; done
 echo "RESULTADO $MAQUINA: $([ "$RUIM" = 0 ] && echo PASSOU || echo NÃO PASSOU)"
 exit "$RUIM"
