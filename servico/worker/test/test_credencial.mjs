@@ -64,6 +64,12 @@ for (const [caso, argumentos] of Object.entries(RUINS)) {
   });
 }
 
+test('token com null no lugar do cabecalho ou dos dados e recusado sem erro', async () => {
+  const { conferir } = verificador();
+  const [cabecalho, corpo] = (await token()).split('.');
+  for (const ruim of [`${emBase64('null')}.${corpo}.AA`, `${cabecalho}.${emBase64('null')}.AA`, `${emBase64('null')}.${emBase64('null')}.AA`]) assert.equal(await conferir(ruim), null);
+});
+
 test('o que nao e um token nao vale', async () => {
   for (const lixo of ['', 'abc', 'a.b.c', `${await token()}.a`]) assert.equal(await verificador().conferir(lixo), null);
 });

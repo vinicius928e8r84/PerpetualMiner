@@ -55,13 +55,15 @@ Quando há hora para voltar, ela vem em `voltaEm` e no cabeçalho `Retry-After`.
 
 ## A imagem
 
-`POST /cartoes/imagem`, com `{ "cartao", "cena" }` e mais nada: `cena` é a descrição da imagem, até 300 caracteres. **Não há campo para a Frase**; quem chama não pode copiá-la na `cena`. A resposta é `200` com `{ "imagem": "data:image/jpeg;base64,…" }`. Só sai para um `cartao` com texto entregue, no máximo 3 pedidos, e não conta outro Cartão nem outra tentativa. A fal não devolve o uso, então cada imagem conta US$ 0,0016 fixos (512×512 a US$ 0,006 por megapixel, arredondado para cima).
+`POST /cartoes/imagem`, com `{ "cartao", "cena" }` e mais nada: `cena` é a descrição da imagem, até 300 caracteres. **Não há campo para a Frase**; quem chama não pode copiá-la na `cena`. A resposta é `200` com `{ "imagem": "data:image/jpeg;base64,…" }`. Só sai para um `cartao` com texto entregue, no máximo 3 pedidos (a `cena` pode mudar de um para o outro, para tentar outro conceito), e não conta outro Cartão nem outra tentativa. A fal não devolve o uso, então cada imagem conta US$ 0,0016 fixos (512×512 a US$ 0,006 por megapixel, arredondado para cima).
 
 O pedido à fal leva sempre `X-Fal-Store-IO: 0` e `sync_mode: true`: sem eles a fal guarda o pedido por 90 dias e deixa a imagem em endereço público. Há teste que falha se faltarem.
 
 ## O que ele guarda
 
-O Durable Object `ContadorDoServico` guarda só contadores (gasto do dia por grupo e por rede, Cartões, tentativas e gasto da pessoa, pedidos de cada `cartao`, reservas abertas) e o HMAC de cada credencial. A rede é o IPv4, ou o /64 do IPv6 (um aparelho troca de endereço dentro do seu /64), também só como HMAC. A pessoa entra como HMAC-SHA-256 com `SEGREDO_DA_PESSOA`. Cada `cartao` guarda também um HMAC do pedido inteiro, só para recusar o mesmo identificador com outra Frase. Frase, Termo e Contexto não são gravados nem vão para log. Um alarme apaga cada registro no fim do dia seguinte.
+O Durable Object `ContadorDoServico` guarda só contadores (gasto do dia por grupo e por rede, Cartões, tentativas e gasto da pessoa, pedidos de cada `cartao`, reservas abertas) e o HMAC de cada credencial. A rede é o IPv4, ou o /64 do IPv6 (um aparelho troca de endereço dentro do seu /64), também só como HMAC. A pessoa entra como HMAC-SHA-256 com `SEGREDO_DA_PESSOA`. Cada `cartao` guarda também um HMAC do pedido inteiro, só para recusar o mesmo identificador com outra Frase. Frase, Termo e Contexto não são gravados nem vão para log. Um alarme apaga cada contador no fim do dia seguinte; o HMAC da credencial e o da conta ficam até a credencial ser revogada ou cair pelo limite de 5.
+
+O plano da conta é pedido pelo HMAC da pessoa, nunca pelo identificador da conta Google.
 
 ## Configuração
 

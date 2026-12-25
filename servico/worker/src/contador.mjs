@@ -14,10 +14,13 @@ const chaveDoCartao = (pessoa, cartao) => `cartao:${pessoa}:${cartao}`;
 const chaveDaImagem = (pessoa, cartao) => `imagem:${pessoa}:${cartao}`;
 const chaveDaReserva = reserva => `reserva:${reserva}`;
 
-function recusaDoCartao(cartao, resumo, agora) {
-  if (cartao.resumo !== resumo) return { recusa: 'cartao_de_outro_pedido' };
+function recusaDosPedidos(cartao, agora) {
   if (cartao.aberto && cartao.aberto.ate > agora) return { recusa: 'cartao_em_andamento', volta: cartao.aberto.ate };
   return cartao.pedidos >= PEDIDOS_POR_CARTAO ? { recusa: 'pedidos_do_cartao_acabaram' } : null;
+}
+
+function recusaDoCartao(cartao, resumo, agora) {
+  return cartao.resumo === resumo ? recusaDosPedidos(cartao, agora) : { recusa: 'cartao_de_outro_pedido' };
 }
 
 function recusaDaPessoa(pessoa, cartao, limites, nanos) {
@@ -54,12 +57,12 @@ export class Contador {
     return pedido.operacao === 'imagem' ? this.reservarAImagem(pedido) : this.reservarOTexto(pedido);
   }
 
-  reservarAImagem({ pessoa, rede, grupo, cartao, resumo, limites, tetos, nanos }) {
+  reservarAImagem({ pessoa, rede, grupo, cartao, limites, tetos, nanos }) {
     const agora = this.agora();
     const dia = diaDe(agora);
     if (!this.ler(chaveDoCartao(pessoa, cartao), CARTAO_NOVO).entregue) return { recusa: 'cartao_sem_texto' };
-    const daImagem = this.ler(chaveDaImagem(pessoa, cartao), { ...CARTAO_NOVO, resumo });
-    const doCartaoOuNada = recusaDoCartao(daImagem, resumo, agora);
+    const daImagem = this.ler(chaveDaImagem(pessoa, cartao), CARTAO_NOVO);
+    const doCartaoOuNada = recusaDosPedidos(daImagem, agora);
     if (doCartaoOuNada) return doCartaoOuNada;
     const daPessoa = this.ler(chaveDaPessoa(pessoa, dia), PESSOA_NOVA);
     const semDinheiro = daPessoa.nanos + nanos > (limites.nanos ?? Infinity) ? { recusa: 'dia_da_pessoa_acabou' } : null;

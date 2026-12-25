@@ -10,7 +10,7 @@ function abrir(token) {
   try {
     const [cabecalho, corpo, assinatura, ...sobra] = token.split('.');
     if (sobra.length > 0) return null;
-    return { cabecalho: jsonDe(cabecalho), dados: jsonDe(corpo), assinatura: bytesDe(assinatura), assinado: new TextEncoder().encode(`${cabecalho}.${corpo}`) };
+    return { cabecalho: { ...jsonDe(cabecalho) }, dados: { ...jsonDe(corpo) }, assinatura: bytesDe(assinatura), assinado: new TextEncoder().encode(`${cabecalho}.${corpo}`) };
   } catch {
     return null;
   }
