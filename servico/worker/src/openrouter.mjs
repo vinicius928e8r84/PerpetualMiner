@@ -10,7 +10,7 @@ const FORA_SEM_SABER_SE_COBROU = Object.freeze({ falha: 'fornecedor_fora', nanos
 export const custoMaximoDaPergunta = tokensDaEntrada => (tokensDaEntrada * NANOS_POR_TOKEN.entrada) + (TETO_DA_SAIDA * NANOS_POR_TOKEN.saida);
 
 function custoCobrado(uso) {
-  const nanos = Math.round(uso?.cost * NANOS_POR_DOLAR);
+  const nanos = typeof uso?.cost === 'number' ? Math.round(uso.cost * NANOS_POR_DOLAR) : null;
   return Number.isSafeInteger(nanos) && nanos > 0 ? nanos : null;
 }
 
@@ -34,7 +34,7 @@ function pedidoDaOpenRouter({ instrucao, conteudo, formato }, chave, prazoEmMs) 
 
 function lerARecusa(status, dados) {
   const falha = RECUSAS_ANTES_DE_GERAR[status];
-  return falha && dados.error ? { falha, nanos: 0 } : FORA_SEM_SABER_SE_COBROU;
+  return falha && dados.error ? { falha, nanos: custoCobrado(dados.usage) ?? 0 } : FORA_SEM_SABER_SE_COBROU;
 }
 
 function lerOTexto(dados) {
