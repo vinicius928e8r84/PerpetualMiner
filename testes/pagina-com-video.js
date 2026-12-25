@@ -16,7 +16,8 @@ function videoDaPagina(pagina) {
     get paused() { return !pagina.tocando; },
     ended: false,
     get textTracks() { return pagina.faixas; },
-    parentElement: { querySelectorAll: () => [] },
+    parentElement: { querySelectorAll: () => pagina.elementos },
+    closest: () => null,
     getBoundingClientRect: () => ({ width: 640, height: 360, top: 0, left: 0, bottom: 360, right: 640 }),
   };
 }
@@ -25,8 +26,8 @@ function documentoDaPagina(pagina) {
   const video = videoDaPagina(pagina);
   return {
     title: '',
-    querySelectorAll: seletor => (seletor === 'video' ? [video] : seletor === '.ytp-caption-segment' ? pagina.segmentos : []),
-    querySelector: () => null,
+    querySelectorAll: seletor => (seletor === 'video' ? [video] : seletor === '.ytp-caption-segment' ? pagina.segmentos : seletor === 'span, div' ? pagina.elementos : seletor === '.caption-text' ? pagina.legendas : []),
+    querySelector: seletor => (seletor === 'video' ? video : null),
     addEventListener: (tipo, ouvinte) => pagina.escutas.push({ tipo, ouvinte }),
     createRange: () => ({ setStartBefore: () => undefined, setEndAfter: () => undefined }),
   };
@@ -50,6 +51,7 @@ function chromeDaPagina(pagina, { estado, aoMandar }) {
 function overlayDaPagina(pagina, { haBotao, falhaNaTela }) {
   return {
     aoClicar: minerar => { pagina.aoClicar = minerar; },
+    ehOHost: () => false,
     aoReportar: () => undefined,
     definirRotulo: () => undefined,
     mostrarBotao: () => undefined,
@@ -73,7 +75,7 @@ const ATALHOS_DA_PAGINA = {
 };
 
 function contextoDaPagina(pagina, hostname, portas) {
-  const janela = { location: { hostname, href: `https://${hostname}/watch?v=1` }, getSelection: () => pagina.selecao, innerHeight: 800, innerWidth: 1200, frames: [] };
+  const janela = { location: { hostname, href: `https://${hostname}/watch?v=1` }, getSelection: () => pagina.selecao, getComputedStyle: () => ({}), innerHeight: 800, innerWidth: 1200, frames: [] };
   janela.top = janela;
   class RelogioDaPagina extends Date { static now() { return pagina.agora; } }
   const contexto = {
@@ -91,8 +93,11 @@ function contextoDaPagina(pagina, hostname, portas) {
   return contexto;
 }
 
+const CAIXA_EMBAIXO = { width: 300, height: 30, top: 300, bottom: 330, left: 200, right: 500 };
+const elementoComTexto = texto => ({ innerText: texto, isConnected: true, children: [], closest: () => null, checkVisibility: () => true, getClientRects: () => [CAIXA_EMBAIXO], getBoundingClientRect: () => CAIXA_EMBAIXO });
+
 function montarPagina({ hostname = 'www.youtube.com', estado = null, aoMandar = () => undefined, haBotao = true, falhaNaTela = false } = {}) {
-  const pagina = { segmentos: [], tocando: true, agora: INICIO, mensagens: [], avisos: [], contadores: [], intervalos: [], ouvintes: [], escutas: [], selecao: null };
+  const pagina = { segmentos: [], elementos: [], legendas: [], tocando: true, agora: INICIO, mensagens: [], avisos: [], contadores: [], intervalos: [], ouvintes: [], escutas: [], selecao: null };
   const contexto = contextoDaPagina(pagina, hostname, { estado, aoMandar, haBotao, falhaNaTela });
   const rodar = ms => pagina.intervalos.filter(i => i.ms === ms).forEach(i => i.funcao());
   return {
@@ -100,6 +105,8 @@ function montarPagina({ hostname = 'www.youtube.com', estado = null, aoMandar = 
     pagina,
     voz: (id, dados) => contexto.PerpetualMiner.textoDaVoz(id, dados),
     legenda: (...textos) => { pagina.segmentos = textos.map(texto => ({ innerText: texto, isConnected: true })); },
+    textosEmbaixoDoVideo: (...textos) => { pagina.elementos = textos.map(elementoComTexto); },
+    legendasNaPagina: (...textos) => { pagina.legendas = textos.map(elementoComTexto); },
     olhar: depoisDe => { pagina.agora = INICIO + depoisDe; rodar(700); },
     selo: () => rodar(1000),
     mudarEstado: novo => pagina.ouvintes.forEach(ouvinte => ouvinte({ type: contexto.PerpetualMiner.MineracaoDoDia.MENSAGEM_ESTADO_MUDOU, state: novo })),

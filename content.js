@@ -1,4 +1,4 @@
-const { detectarIdioma, acompanharIdiomaPorVideo, idiomaDaCaptura, Atalhos, Overlay, textoDaVoz, codigoDoIdioma, IDIOMAS, Mineracao, ContextoDoSite, LegendaDaPagina, LegendaDaAmazon, MineracaoAutomaticaNaPagina, CaixinhaDeRelato, RelatoGravado, RelatoAviso, RelatoDoVideo, RelatoCaptura, LogRecenteDoContexto, ProcuraDaLegenda } = PerpetualMiner;
+const { detectarIdioma, acompanharIdiomaPorVideo, idiomaDaCaptura, temEscritaAsiatica, Atalhos, Overlay, textoDaVoz, codigoDoIdioma, IDIOMAS, Mineracao, ContextoDoSite, LegendaDaPagina, LegendaDaAmazon, MineracaoAutomaticaNaPagina, CaixinhaDeRelato, RelatoGravado, RelatoAviso, RelatoDoVideo, RelatoCaptura, LogRecenteDoContexto, ProcuraDaLegenda } = PerpetualMiner;
 const { lugarDaLegenda, normalizarTexto, obterVideoAtivo, videoVisivel } = LegendaDaPagina;
 const POR_SITE_SEM_SUPORTE = 'site-sem-suporte';
 
@@ -31,7 +31,10 @@ const procuraDaLegenda = ProcuraDaLegenda.criar({
 });
 
 const estaTocando = video => Boolean(video && !video.paused && !video.ended);
-const temTextoParaMinerar = legenda => Boolean(legenda?.texto && legenda.texto.length > 2);
+const MENOR_LEGENDA = 3;
+const MENOR_LEGENDA_ASIATICA = 2;
+const menorLegenda = texto => (temEscritaAsiatica(texto) ? MENOR_LEGENDA_ASIATICA : MENOR_LEGENDA);
+const temTextoParaMinerar = legenda => Boolean(legenda?.texto && legenda.texto.length >= menorLegenda(legenda.texto));
 const achouFonteDeLegenda = legenda => temTextoParaMinerar(legenda) || LegendaDaPagina.temFaixaLigada();
 
 function lerSemMinerar() {
