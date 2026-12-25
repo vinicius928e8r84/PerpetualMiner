@@ -20,6 +20,9 @@ A regra `indice-de-arquivos` exige uma linha, aqui ou nas outras tabelas de `doc
 | `painel/painel-boas-vindas-ranking.js` | The ranking under the quiz result. |
 | `painel/painel-chave.js` | The Chave do Gemini card (skill `configuracoes`). |
 | `painel/painel-ia.js`, `painel/painel-ia-chatgpt.js`, `painel/painel-ia-modelo.js/css`, `painel/painel-ia-estado.js` | The IA dos cartões card: the OpenAI key column, the ChatGPT sign-in column and the model choice (skill `configuracoes`). |
+| `painel/painel-comeco-ia.js` | The IA screen of the new start (`ComecoDaIA.montar`): ChatGPT sign-in, OpenAI key, go on without paying and every error of the step. No page loads it yet. |
+| `painel/painel-comeco-ia-estado.js` | The decisions of that screen, without DOM: what the sign-in state means, the error table with its buttons, and the prices with the date they were checked (`testes/test_comeco_ia.js`). |
+| `painel/painel-comeco-ia.css` | The styles of that screen. |
 | `painel/painel-minerar-frases.js` | The Minerar frases menu and modal of the Frases area (skill `painel-frases`). |
 | `painel/painel-frases-lista.js` | The one owner of the Frases list state: the Frases, the selection, the Palavras, the criterion and the page, with the operations on them (delete, mark as Enviada, edit text, Palavras and Contexto, select, filter) and a change notice (`assinar`). It writes only through `lib/historico.js` and has no DOM (`testes/test_lista_de_frases.js`). `painel/painel.js` makes it and hands it to the files below. |
 | `painel/painel-frases-cartao.js` | The card of one Frase in the list: the drawing, the Palavra (word click, chip, new group) and the in-place text edit. It reads the list and asks it to change through `FrasesCartao.iniciar({ lista })`. The count of the last Palavra group is `Mineracao.palavrasAposMarcar` (`testes/test_marcar_palavra.js`). |
