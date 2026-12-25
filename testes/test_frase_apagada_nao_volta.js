@@ -174,3 +174,27 @@ test('com o Painel fechado entre anotar e tirar, a que está na Nuvem sai dos do
   await abrir(A);
   assert.deepStrictEqual(tudoDe(A), emTodoLugar());
 });
+
+test('apagada enquanto o Painel a sobe, com o Painel fechado logo depois, não volta', async () => {
+  const { mundo, A, fazer, minerar, abrir, semRede, tudoDe } = comDoisComputadores();
+  await semRede(async () => {
+    await minerar(A, 'apagada');
+    await abrir(A);
+  });
+  const tirar = p => p.nome.startsWith('set frases');
+  await fazer(() => { A.apagar([A.comOTexto('apagada').id]); }, { segurar: tirar });
+  let leuAsDaqui = false;
+  const ateLerAsDaqui = p => {
+    if (leuAsDaqui || tirar(p)) return true;
+    leuAsDaqui = p.nome === 'get frases';
+    return false;
+  };
+  await fazer(() => { A.recarregar(); }, { segurar: ateLerAsDaqui });
+  await mundo.correr({ segurar: p => !tirar(p) });
+  assert.deepStrictEqual(A.local.frases, []);
+  await mundo.correr({ segurar: p => p.nome.includes('pm_del_') || p.nome === 'get ' });
+  A.fecharOPainel();
+  await mundo.correr();
+  await abrir(A);
+  assert.deepStrictEqual(tudoDe(A), emTodoLugar());
+});
