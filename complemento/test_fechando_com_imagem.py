@@ -66,6 +66,17 @@ os.rmdir = o_envio_para_antes_de_a_pasta_sair
 fechar_como_o_anki(escolher_entre_as_fotos(lambda pasta: (pasta / "real_0.png").write_bytes(b"x")))
 """
 
+COM_UMA_PASTA_QUE_NAO_ACEITA_OUTRO_NOME = FECHAR_COMO_O_ANKI + ESCOLHER_ENTRE_AS_FOTOS + """
+def recusar(de, para, **kwargs):
+    raise PermissionError(13, "em uso", de)
+os.rename = recusar
+def escolher(pasta):
+    (pasta / "real_0.png").write_bytes(b"x")
+    trabalhando.set()
+    threading.Event().wait()
+fechar_como_o_anki(escolher_entre_as_fotos(escolher))
+"""
+
 NO_MEIO_DE_UMA_CONVERSAO = FECHAR_COMO_O_ANKI + ESCOLHER_ENTRE_AS_FOTOS + """
 import atexit, time
 from complemento.motor import google_images
@@ -115,6 +126,9 @@ class FecharOAnkiNoMeioDaImagem(unittest.TestCase):
 
     def test_fechar_enquanto_o_envio_apaga_a_propria_pasta_nao_deixa_a_pasta_renomeada(self):
         self.fechar(COM_O_ENVIO_JA_APAGANDO_A_PASTA)
+
+    def test_fechar_quando_a_pasta_nao_aceita_outro_nome_apaga_a_pasta_mesmo_assim(self):
+        self.fechar(COM_UMA_PASTA_QUE_NAO_ACEITA_OUTRO_NOME)
 
     def test_fechar_no_meio_de_uma_conversao_so_apaga_a_pasta_depois_que_ela_termina(self):
         self.fechar(NO_MEIO_DE_UMA_CONVERSAO, saida="a pasta espera a foto")
