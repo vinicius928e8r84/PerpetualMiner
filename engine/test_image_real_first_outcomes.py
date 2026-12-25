@@ -247,7 +247,7 @@ class RealFirstOutcomes(unittest.TestCase):
         self.assertEqual(searched, [("dinosaur bone", 5), ("fossil", 5), ("bone", 5)])
 
     def test_with_the_limits_the_engine_ships_the_last_three_queries_are_searched_only_when_no_photo_of_the_first_three_fits(self):
-        first, last = [f"mock://{query}/{i}" for query in SIX_QUERIES[:3] for i in range(4)], [f"mock://{query}/{i}" for query in SIX_QUERIES[3:] for i in range(4)]
+        first, last = [f"mock://{query}/{i}" for query in SIX_QUERIES[:2] for i in range(4)], [f"mock://{query}/{i}" for query in SIX_QUERIES[3:5] for i in range(4)]
         for judge_cfg in (shipped_judge(), {"real_candidate_limit": None, "max_queries": None, "first_queries": None, "real_min_score": 55}):
             for scores, judged in (([55], [first]), ([54, 55], [first, last]), ([54, 54], [first, last])):
                 with self.subTest(judge_cfg=judge_cfg, scores=scores):
@@ -274,7 +274,7 @@ class RealFirstOutcomes(unittest.TestCase):
 
         judge = JudgeByRounds([70])
         self.choose(Scenario(card_text=SIX_QUERIES_CARD, search=search, judge=judge, judge_cfg=shipped_judge()))
-        self.assertEqual(judge.judged, [[f"mock://{query}/{i}" for query in SIX_QUERIES[3:] for i in range(4)]])
+        self.assertEqual(judge.judged, [[f"mock://{query}/{i}" for query in SIX_QUERIES[3:5] for i in range(4)]])
 
     def test_a_judge_that_fails_does_not_spend_the_other_searches(self):
         judge = JudgeByRounds([0], error="timeout")

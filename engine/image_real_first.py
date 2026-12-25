@@ -8,11 +8,13 @@ from typing import Optional
 
 if __package__:
     from . import generate_images, google_images, image_judge
+    from .image_order import most_query_words_first
     from .image_queries import _card_phrase_and_context_from_text
 else:
     import generate_images
     import google_images
     import image_judge
+    from image_order import most_query_words_first
     from image_queries import _card_phrase_and_context_from_text
 
 PHOTOS_AT_ONCE = 6
@@ -116,7 +118,8 @@ class RealFirst:
         downloaded = self._download(tmpdir, already_seen)
         self.real_candidates += downloaded
         if downloaded and self.pipeline.judge_enabled:
-            self._rank_the_photos(downloaded)
+            ordered = most_query_words_first(downloaded, self.queries)
+            self._rank_the_photos(ordered[:self.pipeline.judge_candidate_limit])
 
     def _no_need_to_search_more(self) -> bool:
         if not self.pipeline.judge_enabled:
