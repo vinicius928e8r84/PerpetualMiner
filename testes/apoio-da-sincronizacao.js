@@ -150,7 +150,6 @@ const daNuvem = log => feitas(log).filter(linha => linha.startsWith('nuvem.') &&
 const escritas = log => feitas(log).filter(linha => !/\.get|listar|ler|sync\.remove/.test(linha));
 
 function rodarCasos(nome, casos) {
-  // Promessa que nunca resolve encerra o Node com código 0: sem isto o teste passaria calado.
   let terminou = false;
   process.on('exit', () => {
     if (terminou) return;

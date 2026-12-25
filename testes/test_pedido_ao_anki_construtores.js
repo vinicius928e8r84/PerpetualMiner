@@ -42,7 +42,6 @@ assert.deepStrictEqual(PedidoAoAnki.criarEnvio(ENVIO).corpo, ENVIO, 'o que a pes
 const ESCOLHIDOS = { nivel: 'avancado', tipoProprio: 'Meu tipo', teste: true, conta: 'uid' };
 assert.deepStrictEqual(PedidoAoAnki.criarEnvio({ ...ENVIO, ...ESCOLHIDOS }).corpo, { ...ENVIO, ...ESCOLHIDOS });
 
-// Promessa que nunca resolve encerra o Node com código 0: sem isto o teste passaria calado.
 let terminou = false;
 process.on('exit', () => {
   if (terminou) return;

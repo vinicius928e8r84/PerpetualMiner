@@ -11,7 +11,6 @@ const { NAVEGADORES, provaDaRevogacao } = require('../e2e/pareamento-de-teste');
 
 const FONTES = ['pedido-ao-anki.js', 'pareamento.js'].map(arquivo => fs.readFileSync(path.join(__dirname, '..', 'lib', arquivo), 'utf8'));
 
-// Promessa que nunca resolve encerra o Node com código 0: sem isto o teste passaria calado.
 let terminou = false;
 process.on('exit', () => {
   if (terminou) return;
@@ -19,7 +18,6 @@ process.on('exit', () => {
   process.exitCode = 1;
 });
 
-// Recusa o que o IndexedDB de verdade recusa: modo desconhecido e recriar uma loja que já existe.
 function criarBanco({ instalado = false } = {}) {
   const banco = { versao: instalado ? 1 : 0, lojas: new Map(instalado ? [['conexao', new Map()]] : []), abertas: 0, falha: null };
   const depois = fazer => setTimeout(fazer, 1);

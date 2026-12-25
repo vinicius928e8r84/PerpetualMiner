@@ -10,7 +10,6 @@ const MARCA = 'pm_chave_openai';
 const MOTIVO = { SEM_RESPOSTA: 'sem_resposta', A_PAREAR: 'a_parear' };
 const DONO = { configurada: true, ultimos4: 'abcd', conta: 'A', versao: 2, naoEnviada: false };
 const SEM_CHAVE = { configurada: false, versao: 3, conta: '', naoEnviada: false };
-// Promessa que nunca resolve encerra o Node com código 0: sem isto o teste passaria calado.
 let terminou = false;
 process.on('exit', () => {
   if (terminou) return;
@@ -24,10 +23,37 @@ const aceita = extra => ({ status: 200, dados: { ok: true, ...extra } });
 const comDono = dono => ({ status: 200, dados: { openai: dono } });
 const recusada = (status, error) => ({ status, codigo: error, dados: { ok: false, error } });
 
-// `estados` responde a /ia/estado em ordem (o último se repete); `respostas`, às outras rotas.
-function carregar({ estados = [comDono(DONO)], respostas = {}, legado = {}, armazenado = {}, uid = 'A', logado = true, ligada = true, limpezaFalha = false } = {}) {
-  const mundo = { pedidos: [], aberturas: 0, ouvidos: 0, uidDaSessao: uid, legado: new Map(Object.entries(legado)) };
+const PADRAO = { estados: [comDono(DONO)], respostas: {}, legado: {}, armazenado: {}, uid: 'A', logado: true, ligada: true, limpezaFalha: false };
+
+const oProximo = fila => (fila.length > 1 ? fila.shift() : fila[0]);
+
+function conexaoDeMentira(mundo, estados, respostas) {
   const filaDeEstados = [...estados];
+  return async (pedido, { prazoMs }) => {
+    mundo.pedidos.push({ ...pedido, prazoMs });
+    await depois();
+    if (pedido.caminho === '/ia/estado') return oProximo(filaDeEstados);
+    const fila = respostas[pedido.caminho];
+    if (!fila) throw new Error(`sem resposta combinada para ${pedido.caminho}`);
+    return oProximo(fila);
+  };
+}
+
+function storageDeMentira(armazenamento) {
+  return {
+    get: async padrao => {
+      await depois();
+      if (typeof padrao === 'string') return padrao in armazenamento ? { [padrao]: armazenamento[padrao] } : {};
+      return Object.fromEntries(Object.entries(padrao).map(([chave, valor]) => [chave, chave in armazenamento ? armazenamento[chave] : valor]));
+    },
+    set: async valores => { await depois(); Object.assign(armazenamento, valores); },
+    remove: async chave => { await new Promise(ok => setTimeout(ok, 5)); delete armazenamento[chave]; },
+  };
+}
+
+function carregar(opcoes = {}) {
+  const { estados, respostas, legado, armazenado, uid, logado, ligada, limpezaFalha } = { ...PADRAO, ...opcoes };
+  const mundo = { pedidos: [], aberturas: 0, ouvidos: 0, uidDaSessao: uid, legado: new Map(Object.entries(legado)) };
   const armazenamento = { ...(logado ? { pm_user_info: { uid } } : {}), ...armazenado };
   mundo.armazenamento = armazenamento;
   mundo.fechamentos = 0;
@@ -51,14 +77,7 @@ function carregar({ estados = [comDono(DONO)], respostas = {}, legado = {}, arma
   const raiz = {
     ConversaComOAnki: {
       MOTIVO,
-      pedir: async (pedido, { prazoMs }) => {
-        mundo.pedidos.push({ ...pedido, prazoMs });
-        await depois();
-        if (pedido.caminho === '/ia/estado') return filaDeEstados.length > 1 ? filaDeEstados.shift() : filaDeEstados[0];
-        const fila = respostas[pedido.caminho];
-        if (!fila) throw new Error(`sem resposta combinada para ${pedido.caminho}`);
-        return fila.length > 1 ? fila.shift() : fila[0];
-      },
+      pedir: conexaoDeMentira(mundo, estados, respostas),
     },
     PedidoAoAnki: {
       estadoDaIA: () => ({ caminho: '/ia/estado' }),
@@ -84,19 +103,7 @@ function carregar({ estados = [comDono(DONO)], respostas = {}, legado = {}, arma
         return pedido;
       },
     },
-    chrome: {
-      storage: {
-        local: {
-          get: async padrao => {
-            await depois();
-            if (typeof padrao === 'string') return padrao in armazenamento ? { [padrao]: armazenamento[padrao] } : {};
-            return Object.fromEntries(Object.entries(padrao).map(([chave, valor]) => [chave, chave in armazenamento ? armazenamento[chave] : valor]));
-          },
-          set: async valores => { await depois(); Object.assign(armazenamento, valores); },
-          remove: async chave => { await new Promise(ok => setTimeout(ok, 5)); delete armazenamento[chave]; },
-        },
-      },
-    },
+    chrome: { storage: { local: storageDeMentira(armazenamento) } },
     PerpetualMiner: raiz,
   });
   contexto.globalThis = contexto;

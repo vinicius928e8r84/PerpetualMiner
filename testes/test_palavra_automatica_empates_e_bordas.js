@@ -32,7 +32,6 @@ const comTermos = ({ words = [], terms = {}, wordInfo = {} }) => ({
 
 const escolher = (texto, vocab = vocabulario(), lang = 'en', options = {}) => plano(PalavraAutomatica.escolher(texto, lang, vocab, options));
 
-// Quem vence quando duas coisas disputam a vaga: [frase, conhecidas, estados, escolhida]
 const DISPUTAS = [
   ['cup of tea, gruel', [], {}, ['cup@0', 'of@2', 'tea@4']],
   ['gruel, cup of tea', [], {}, ['gruel@0']],

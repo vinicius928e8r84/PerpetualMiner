@@ -217,7 +217,6 @@ async function semNadaGravadoOProgressoNasce() {
   igual(mundo.ultimo().estado.progresso, { agoraNao: ['chave'], concluida: false });
 }
 
-// Promessa que nunca resolve encerra o Node com código 0: sem isto o teste passaria calado.
 let terminou = false;
 process.on('exit', () => {
   if (terminou) return;

@@ -68,7 +68,6 @@ const jpeg = bytes => {
 };
 assert.strictEqual(privado({ captura: jpeg(DOIS_MIB - 2) }).captura, jpeg(DOIS_MIB - 2));
 assert.strictEqual(privado({ captura: jpeg(DOIS_MIB + 1) }).captura, undefined);
-// `bytesDoBase64` conta o enchimento, então o limite é o do texto em base64, não o dos bytes.
 const noLimite = letras => `data:image/jpeg;base64,${'A'.repeat(letras)}`;
 const LETRAS_NO_LIMITE = Math.floor((DOIS_MIB * 4 + 3) / 3);
 assert.ok(privado({ captura: noLimite(LETRAS_NO_LIMITE) }).captura, 'o maior texto aceito');
