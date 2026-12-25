@@ -17,7 +17,7 @@
           ["Tradução natural", "Ela parou de fumar ano passado."],
           ["Contexto da cena", "Alguém conta que largou o cigarro."],
           ["Palavra", "gave up – /ɡeɪv ʌp/", "en"]
-        ], "legenda": "Exemplo de cartão no nível Iniciante. No Anki ele também tem o áudio da frase e o da palavra." }
+        ], "legenda": "Exemplo do nível Iniciante, em um desenho nosso: os nomes à esquerda não aparecem no cartão. No Anki há também o áudio da frase e o da palavra, e cores que ligam cada pedaço à sua tradução." }
       ]
     },
     {
@@ -92,6 +92,8 @@
     { "afirma": "Instalação do complemento: baixar, Sim, reiniciar", "arquivo": "lib/voz/catalogo-boas-vindas.js", "trecho": "Quando o Anki perguntar se você quer instalar, responda Sim." },
     { "afirma": "A extensão ainda não está na loja do Chrome", "arquivo": "README.md", "trecho": "A Chrome Web Store ainda não lista a extensão." },
     { "afirma": "Sem conta, as frases ficam no computador", "arquivo": "lib/voz/catalogo-boas-vindas.js", "trecho": "Sem conta, elas ficam só neste." },
-    { "afirma": "Repetida não duplica", "arquivo": "README.md", "trecho": "Enviar a mesma frase de novo não duplica o cartão." }
+    { "afirma": "Repetida não duplica", "arquivo": "README.md", "trecho": "Enviar a mesma frase de novo não duplica o cartão." },
+    { "afirma": "O envio continua com o painel fechado", "arquivo": "README.md", "trecho": "Você pode fechar o painel, porque o envio continua dentro do Anki" },
+    { "afirma": "O Vocabulário do baralho diz o que é novo", "arquivo": "glossary.md", "trecho": "É por ele que a Mineração automática sabe o que a pessoa já conhece" }
   ]
 }

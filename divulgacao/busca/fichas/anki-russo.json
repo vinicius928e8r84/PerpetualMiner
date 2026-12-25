@@ -7,14 +7,14 @@
   "notaDoBotao": "Não é um baralho pronto: você monta o seu. A extensão é grátis e ainda não está na loja do Chrome. O botão abre o guia de instalação no GitHub.",
   "secoes": [
     {
-      "titulo": "Um cartão que dá para ler no primeiro mês",
+      "titulo": "Um cartão feito para quem está começando",
       "partes": [
         { "tipo": "cartao", "lang": "ru", "frente": "Я не [[мальчик]]!", "verso": [
           ["Pronúncia", "ia ni MAL-tchik"],
           ["Palavra por palavra", "Eu não menino"],
           ["Em português", "Eu não sou um menino!"],
           ["Contexto", "Alguém corrige uma suposição errada sobre si."]
-        ], "legenda": "Exemplo do nível Iniciante. No Anki, cada pedaço da frase tem a mesma cor da sua tradução." },
+        ], "legenda": "Exemplo do nível Iniciante, em um desenho nosso: os nomes à esquerda não aparecem no cartão. No Anki há o áudio da frase, e cada pedaço tem a mesma cor da sua tradução." },
         { "tipo": "texto", "paragrafos": ["Repare na segunda linha: “Eu não menino”. O russo não usa o verbo “ser” nessa frase. A tradução ao pé da letra mostra isso sem aula de gramática, e a tradução natural diz o que a pessoa quis dizer."] }
       ]
     },
@@ -22,9 +22,9 @@
       "titulo": "Preciso decorar todas as formas de cada palavra?",
       "partes": [
         { "tipo": "texto", "paragrafos": [
-          "Essa dúvida é comum. Uma pessoa perguntou [no fórum de russo do Stack Exchange](https://russian.stackexchange.com/questions/13992/how-best-to-learn-all-forms-of-a-new-russian-word-as-well-as-where-the-stress-ne) se devia aprender as 12 formas de cada palavra, com a sílaba forte de cada uma, ou só a primeira.",
+          "Uma pessoa perguntou [no fórum de russo do Stack Exchange](https://russian.stackexchange.com/questions/13992/how-best-to-learn-all-forms-of-a-new-russian-word-as-well-as-where-the-stress-ne) se devia aprender as 12 formas de cada palavra, com a sílaba forte de cada uma, ou só a primeira.",
           "Nossa sugestão: comece pela forma que apareceu na frase. Ela já vem com um motivo para estar ali. Quando outra forma da mesma palavra aparecer em outra frase, faça outro cartão.",
-          "Quando o básico ficar fácil, mude para o nível Intermediário. Ele mostra a sílaba forte com acento e separa a palavra em pedaços coloridos. Veja **приходи́ла**, “ela vinha”:"
+          "Quando o básico ficar fácil, mude para o nível Intermediário. Ele mostra a sílaba forte com acento e separa a palavra em pedaços coloridos. Veja **приходи́ла**, “ela vinha”, com a explicação passada para o português:"
         ] },
         { "tipo": "tabela", "cabecalho": ["Pedaço", "O que ele diz"], "linhas": [
           ["**при-**", "chegada, movimento até um lugar"],
@@ -53,7 +53,7 @@
           { "titulo": "Instale e ligue ao Anki", "texto": "Siga o guia do botão lá em cima. Para criar cartões, você também precisa de uma chave da OpenAI ou de uma conta do ChatGPT Plus ou Pro." },
           { "titulo": "Guarde frases em russo", "texto": "Num vídeo do YouTube ou do Kinopoisk com legenda **em russo**, aperte `Alt+S`. Num site, selecione a frase e aperte o mesmo atalho. Se já tem uma lista, cole uma frase por linha em **Minerar frases**." },
           { "titulo": "Marque a palavra nova", "texto": "No painel, clique na palavra que o cartão vai ensinar. Se quiser aprender duas da mesma frase, saem dois cartões." },
-          { "titulo": "Envie e ouça", "texto": "Com o Anki aberto, clique em **Enviar ao Anki**. O russo entra em um baralho separado do inglês. O cartão toca a frase inteira e a palavra sozinha." }
+          { "titulo": "Envie e ouça", "texto": "Com o Anki aberto, selecione as frases e clique em **Enviar ao Anki**. O russo entra em um baralho separado do inglês. O cartão toca a frase inteira. No Intermediário e no Avançado, toca também a palavra sozinha." }
         ] }
       ]
     },
@@ -92,6 +92,7 @@
     { "afirma": "Duas palavras viram dois cartões", "arquivo": "README.md", "trecho": "Uma frase com duas Palavras vira dois cartões." },
     { "afirma": "Baralho próprio do russo", "arquivo": "engine/estilos.json", "trecho": "PerpetualMiner::Russo" },
     { "afirma": "A voz é a do Google Tradutor", "arquivo": "complemento/configuracao.py", "trecho": "https://translate.google.{tld}" },
-    { "afirma": "A extensão ainda não está na loja do Chrome", "arquivo": "README.md", "trecho": "A Chrome Web Store ainda não lista a extensão." }
+    { "afirma": "A extensão ainda não está na loja do Chrome", "arquivo": "README.md", "trecho": "A Chrome Web Store ainda não lista a extensão." },
+    { "afirma": "A palavra sozinha toca junto da sílaba forte", "arquivo": "complemento/tipo_de_nota.py", "trecho": "_parte(\"silaba\", nomes[\"silaba_forte\"], audio=(nomes[\"audio_da_palavra\"],))" }
   ]
 }

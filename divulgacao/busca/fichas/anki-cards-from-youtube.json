@@ -16,7 +16,7 @@
           ["Definition", "To come or to arrive on foot; here it is the habitual or repeated past, “she used to come”."],
           ["Simple meaning", "It is when a person walks to a place to be there. She did this again and again, many days."],
           ["Another example", "Мама приходила домой поздно.", "ru"]
-        ], "legenda": "Sample Russian card at the Intermediate level, which explains the word in English. In Anki it also has audio and shows the parts of each word in color." }
+        ], "legenda": "Sample Russian card at the Intermediate level, which explains the word in English. This is our own drawing: the labels on the left don’t appear on the card. In Anki it also has audio and shows the parts of the word in color." }
       ]
     },
     {
@@ -90,6 +90,8 @@
     { "afirma": "Monthly cap", "arquivo": "lib/voz/catalogo-anki.js", "trecho": "titulo: 'Teto do mês'" },
     { "afirma": "OpenAI key or ChatGPT Plus or Pro", "arquivo": "lib/voz/catalogo-configuracoes.js", "trecho": "chatgptSelo: 'Plus ou Pro'" },
     { "afirma": "Not in the Chrome Web Store yet", "arquivo": "README.md", "trecho": "A Chrome Web Store ainda não lista a extensão." },
-    { "afirma": "The sending settings hold the level", "arquivo": "lib/voz/catalogo.js", "trecho": "ajustes: 'Ajustes de envio'" }
+    { "afirma": "The sending settings hold the level", "arquivo": "lib/voz/catalogo.js", "trecho": "ajustes: 'Ajustes de envio'" },
+    { "afirma": "The panel can be closed", "arquivo": "README.md", "trecho": "Você pode fechar o painel, porque o envio continua dentro do Anki" },
+    { "afirma": "The Advanced English prompt explains in English", "arquivo": "engine/prompts/en_avancado.txt", "trecho": "All fields (Definition, Other example, Gist) MUST be" }
   ]
 }

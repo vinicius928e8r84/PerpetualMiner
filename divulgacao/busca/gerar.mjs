@@ -43,7 +43,7 @@ export function dadosEstruturados(ficha) {
       },
       {
         '@type': 'SoftwareApplication', '@id': `${site.inicio}#app`, name: 'PerpetualMiner', url: site.inicio,
-        applicationCategory: 'EducationalApplication', operatingSystem: 'Chrome', isAccessibleForFree: true,
+        applicationCategory: 'EducationalApplication', operatingSystem: 'Google Chrome', isAccessibleForFree: true,
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
       },
       {
@@ -129,6 +129,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   fs.mkdirSync(path.join(AQUI, 'paginas'), { recursive: true });
   for (const ficha of fichas) {
     fs.writeFileSync(path.join(AQUI, 'paginas', `${ficha.slug}.html`), montarPagina(ficha, fichas));
-    console.log(`divulgacao/busca/paginas/${ficha.slug}.html`);
+    process.stdout.write(`divulgacao/busca/paginas/${ficha.slug}.html\n`);
   }
 }

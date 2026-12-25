@@ -3,7 +3,7 @@
   "titulo": "Como passar palavras de um livro de papel para o Anki",
   "descricao": "Marque a frase a caneta, tire uma foto da página e escolha o que vira cartão. Veja quais marcas funcionam, o que guardar e como não juntar cartões demais.",
   "h1": "Como passar para o Anki as palavras novas de um livro de papel",
-  "resposta": "Marque a frase inteira a lápis ou caneta e fotografe a página. O PerpetualMiner lê só o que você marcou, sem você digitar nada. Você confere as frases, escolhe a palavra nova de cada uma e envia ao Anki.",
+  "resposta": "Marque a frase inteira a lápis ou caneta e fotografe a página. O PerpetualMiner lê só o que você marcou, sem você copiar nada à mão. Você confere as frases, escolhe a palavra nova de cada uma e envia ao Anki.",
   "notaDoBotao": "Para livros em inglês ou russo. A extensão é grátis e ainda não está na loja do Chrome. O botão abre o guia de instalação no GitHub.",
   "secoes": [
     {
@@ -41,18 +41,18 @@
       "titulo": "Da página ao cartão",
       "partes": [
         { "tipo": "passos", "itens": [
-          { "titulo": "Fotografe e passe para o computador", "texto": "Use luz boa e a página reta. As marcas precisam aparecer na foto. Vale JPG, PNG, WEBP ou HEIC, o formato do iPhone." },
+          { "titulo": "Fotografe e passe para o computador", "texto": "Use luz boa e a página reta. As marcas precisam aparecer na foto. Vale JPG, PNG, WEBP ou HEIC." },
           { "titulo": "Abra Minerar de uma foto", "texto": "No painel da extensão, clique em **Minerar frases** e em **Foto**. Na primeira vez, ponha uma chave do Gemini, a IA do Google que lê a imagem. Ela é criada no Google AI Studio." },
           { "titulo": "Escreva o nome do livro e solte as fotos", "texto": "Pode soltar várias páginas de uma vez. Elas são lidas uma por uma, e as frases ficam separadas por foto." },
           { "titulo": "Confira antes de guardar", "texto": "Compare com o livro e corrija o que a leitura errou. Desmarque o que não quer e clique em **Minerar**." },
-          { "titulo": "Escolha a palavra e envie", "texto": "Na lista de frases, clique na palavra nova e depois em **Enviar ao Anki**. Esta parte pede o Anki aberto, já ligado à extensão, e uma chave da OpenAI ou o ChatGPT Plus ou Pro." }
+          { "titulo": "Escolha a palavra e envie", "texto": "Na lista de frases, clique na palavra nova, selecione a frase e clique em **Enviar ao Anki**. Esta parte pede o Anki aberto, já ligado à extensão, e uma chave da OpenAI ou o ChatGPT Plus ou Pro." }
         ] },
         { "tipo": "cartao", "lang": "en", "frente": "The captain [[shrugged]] and looked at the sky.", "verso": [
           ["Contexto da cena", "O capitão não sabe se vai chover."],
           ["Palavra", "shrugged – /ʃrʌɡd/", "en"],
           ["Definição", "Levantar os ombros para mostrar que não sabe ou não se importa."],
           ["Outro exemplo", "I asked him why, but he just shrugged.", "en"]
-        ], "legenda": "Exemplo ilustrativo, com as partes do nível Intermediário de inglês. No Anki o cartão também tem áudio." }
+        ], "legenda": "Exemplo inventado, com as partes do nível Intermediário de inglês. Os nomes à esquerda não aparecem no cartão. No Anki ele também tem áudio." }
       ]
     },
     {
