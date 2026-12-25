@@ -212,7 +212,9 @@
   function editarTextoFrase(id) {
     const frase = lista.frase(id);
     if (!frase) return;
+    const anterior = edicaoDeTexto?.id;
     edicaoDeTexto = { id, rascunho: frase.texto };
+    if (anterior !== undefined && anterior !== id) atualizarCartao(anterior);
     atualizarCartao(id);
     const campo = cartaoNaLista(id)?.querySelector('textarea[data-edicao]');
     if (!campo) return;
