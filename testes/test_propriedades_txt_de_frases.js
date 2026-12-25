@@ -77,10 +77,13 @@ function qualquerLinha(g, anotar) {
   if (lida.palavras) conferirAsPalavras(plano(lida));
 }
 
+let comSeparadorConferidas = 0;
+
 function linhaSemMarcacaoEntraInteira(g, anotar) {
   const linha = anotar(g.texto());
   if (!linha.trim() || linha.includes(':')) return;
   assert.strictEqual(TxtDeFrases.ler(linha).texto, linha.trim());
+  if (linha.includes(' : ')) comSeparadorConferidas++;
 }
 
 function osTokensNaoPerdemTexto(g, anotar) {
@@ -103,5 +106,6 @@ const casos = propriedade('ida e volta do TXT não perde texto', 6000, idaEVolta
   + propriedade('linha sem marcação entra inteira', 4000, linhaSemMarcacaoEntraInteira)
   + propriedade('os tokens somados são o texto', 4000, osTokensNaoPerdemTexto);
 nadaTravaCom100MilLetras();
+assert.ok(comSeparadorConferidas >= casos / 200, `só ${comSeparadorConferidas} linhas com " : " conferidas`);
 
 console.log(`ok: ${casos} casos do TXT de Frases e ${Object.keys(LINHAS_DE_100_MIL_LETRAS).length} linhas de 100 mil letras`);
