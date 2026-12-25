@@ -1,15 +1,17 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { lerAConfiguracaoDoTeste, planoDaConta } from '../src/plano-da-conta.mjs';
+import { lerAConfiguracaoDoPlano, limitesDaConta, planoDaConta, STATUS_DO_PLANO } from '../src/plano-da-conta.mjs';
 import { PlanosGuardados } from '../src/planos-guardados.mjs';
 import { Contador } from '../src/contador.mjs';
+import { lerOsPlanos } from '../src/configuracao.mjs';
+import { quemPaga } from '../src/planos.mjs';
 import { resumoDaPessoa } from '../src/resumo.mjs';
-import { HORA, MEIO_DIA_EM_BRASILIA, MINUTO } from './falsos.mjs';
+import { AMBIENTE, cartao, HORA, MEIO_DIA_EM_BRASILIA, MINUTO } from './falsos.mjs';
 
 const SEGREDO = 'segredo-so-dos-testes';
 const DIA = 24 * HORA;
-const SETE_DIAS_SEM_CARTAO = { TESTE_EM_DIAS: '7', TESTE_PEDE_CARTAO_DE_CREDITO: 'nao' };
-const SETE_DIAS_COM_CARTAO = { TESTE_EM_DIAS: '7', TESTE_PEDE_CARTAO_DE_CREDITO: 'sim' };
+const SETE_DIAS_SEM_CARTAO = { TESTE_EM_DIAS: '7', TESTE_PEDE_CARTAO_DE_CREDITO: 'nao', GRATUITO_EM_CARTOES_POR_DIA: '0' };
+const SETE_DIAS_COM_CARTAO = { ...SETE_DIAS_SEM_CARTAO, TESTE_PEDE_CARTAO_DE_CREDITO: 'sim' };
 
 const instalacao = numero => `99999999-2222-4333-8444-${String(numero).padStart(12, '0')}`;
 
@@ -48,7 +50,7 @@ function umServico(env = SETE_DIAS_SEM_CARTAO) {
   const kv = kvDeMentira(mapa, escritas);
   const entrada = porta();
   const guardados = remoto(new PlanosGuardados(kv, () => agora), entrada);
-  const comConfiguracao = ambiente => planoDaConta({ guardados, segredo: SEGREDO, configuracao: lerAConfiguracaoDoTeste(ambiente) });
+  const comConfiguracao = ambiente => planoDaConta({ guardados, segredo: SEGREDO, configuracao: lerAConfiguracaoDoPlano(ambiente) });
   let plano = comConfiguracao(env);
   return {
     mapa,
@@ -203,11 +205,45 @@ test('mudar a quantidade de dias vale so para o teste que ainda vai comecar', as
   assert.equal(await servico.ler('uid-da-bia'), 'gratuito');
 });
 
-test('sem a quantidade de dias, ou sem dizer se pede cartao de credito, nao ha configuracao', () => {
-  assert.deepEqual(lerAConfiguracaoDoTeste(SETE_DIAS_SEM_CARTAO), { dias: 7, pedeCartaoDeCredito: false });
-  assert.deepEqual(lerAConfiguracaoDoTeste(SETE_DIAS_COM_CARTAO), { dias: 7, pedeCartaoDeCredito: true });
-  for (const dias of [undefined, '', '0', '-7', '7.5', 'sete']) assert.equal(lerAConfiguracaoDoTeste({ ...SETE_DIAS_SEM_CARTAO, TESTE_EM_DIAS: dias }), null);
-  for (const pede of [undefined, '', 'talvez', 'toString']) assert.equal(lerAConfiguracaoDoTeste({ ...SETE_DIAS_SEM_CARTAO, TESTE_PEDE_CARTAO_DE_CREDITO: pede }), null);
+test('a configuracao completa e lida, com zero Cartoes no gratuito', () => {
+  assert.deepEqual(lerAConfiguracaoDoPlano(SETE_DIAS_SEM_CARTAO), { dias: 7, pedeCartaoDeCredito: false, cartoesDoGratuito: 0 });
+  assert.deepEqual(lerAConfiguracaoDoPlano({ ...SETE_DIAS_COM_CARTAO, GRATUITO_EM_CARTOES_POR_DIA: '2' }), { dias: 7, pedeCartaoDeCredito: true, cartoesDoGratuito: 2 });
+});
+
+const NAO_SERVEM = {
+  TESTE_EM_DIAS: [undefined, '', '0', '-7', '7.5', 'sete'],
+  TESTE_PEDE_CARTAO_DE_CREDITO: [undefined, '', 'talvez', 'toString', true],
+  GRATUITO_EM_CARTOES_POR_DIA: [undefined, '', ' ', '-1', '1.5', 'zero'],
+};
+
+for (const [nome, valores] of Object.entries(NAO_SERVEM)) {
+  test(`sem ${nome} que sirva o servico nao sobe, e a mensagem diz o nome`, () => {
+    for (const valor of valores) {
+      assert.throws(() => lerAConfiguracaoDoPlano({ ...SETE_DIAS_SEM_CARTAO, [nome]: valor }), { message: new RegExp(`^o serviço não sobe: ${nome} falta ou não serve; use `) });
+    }
+  });
+}
+
+const planos = lerOsPlanos(AMBIENTE.PLANOS);
+
+test('com zero Cartoes no gratuito a recusa tem motivo e status proprios, e o teste segue com os seus', async () => {
+  const servico = umServico();
+  const { cartoesDoGratuito } = lerAConfiguracaoDoPlano(SETE_DIAS_SEM_CARTAO);
+  const saida = limitesDaConta(await servico.ler('uid-da-ana'), { planos, cartoesDoGratuito });
+  assert.deepEqual(saida, { recusa: 'gratuito_sem_cartoes' });
+  assert.equal(STATUS_DO_PLANO[saida.recusa], 403);
+  const doTeste = limitesDaConta(await servico.comecar('uid-da-ana', 1), { planos, cartoesDoGratuito });
+  assert.deepEqual(doTeste, { limites: planos.get('teste') });
+});
+
+test('com Cartoes no gratuito, o contador de verdade entrega a quota e recusa o seguinte', () => {
+  const { cartoesDoGratuito } = lerAConfiguracaoDoPlano({ ...SETE_DIAS_SEM_CARTAO, GRATUITO_EM_CARTOES_POR_DIA: '2' });
+  const { limites } = limitesDaConta('gratuito', { planos, cartoesDoGratuito });
+  assert.deepEqual(limites, { cartoes: 2, tentativas: 6, pago: false });
+  const contador = new Contador(kvDeMentira(new Map()), () => MEIO_DIA_EM_BRASILIA);
+  const tetos = { teste: 1000, pagantes: 1000, rede: 1000 };
+  const reservar = numero => contador.reservar({ ...quemPaga(limites, tetos), pessoa: 'p', rede: 'r', cartao: cartao(numero), resumo: 'x', limites, nanos: 1 }).recusa;
+  assert.deepEqual([1, 2, 3].map(reservar), [undefined, undefined, 'dia_da_pessoa_acabou']);
 });
 
 test('a limpeza do dia nao apaga o teste usado', async () => {
