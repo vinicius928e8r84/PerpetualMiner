@@ -21,6 +21,27 @@ test('o mesmo cartao ate 3 vezes: conta um Cartao so, e cada pedido paga o propr
   assert.equal(servico.openai.chamadas.length, 3);
 });
 
+const OUTROS_PEDIDOS = { frase: 'He gave up the search.', termo: 'search', contexto: 'Livro - O farol - cap. 3', idioma: 'ru' };
+
+for (const [campo, valor] of Object.entries(OUTROS_PEDIDOS)) {
+  test(`o mesmo cartao com outro ${campo} e recusado sem chamar a OpenAI, sem gastar e sem contar`, async () => {
+    const servico = umServico();
+    await servico.pedir(umPedido(1), { quem: 'ana:curto' });
+    recusado(await servico.pedir(umPedido(1, { [campo]: valor }), { quem: 'ana:curto' }), 409, 'cartao_de_outro_pedido');
+    assert.equal(servico.openai.chamadas.length, 1);
+    assert.deepEqual(servico.gastoPorDia(), [NANOS_DO_USO]);
+    assert.deepEqual(servico.pessoas(), [{ cartoes: 1, tentativas: 1 }]);
+    assert.equal((await servico.pedir(umPedido(1), { quem: 'ana:curto' })).status, 200, 'o pedido de verdade ainda repete');
+  });
+}
+
+test('o cartao que falhou e voltou continua preso ao primeiro pedido', async () => {
+  const servico = umServico({ respostas: [foraDoAr, textoPronto()] });
+  await servico.pedir(umPedido(1));
+  recusado(await servico.pedir(umPedido(1, { frase: OUTROS_PEDIDOS.frase })), 409, 'cartao_de_outro_pedido');
+  assert.equal((await servico.pedir(umPedido(1))).status, 200);
+});
+
 test('cada pedido do mesmo cartao reserva antes de chamar: a repeticao tambem para no teto do servico', async () => {
   const semLimite = umServico({ respostas: semResposta });
   await semLimite.pedir(umPedido());
@@ -73,7 +94,7 @@ test('o teto de tentativas do dia nunca volta: cartoes novos depois do tempo esg
 });
 
 test('o erro que nao foi cobrado tambem gasta a tentativa', async () => {
-  const servico = umServico({ respostas: foraDoAr });
+  const servico = umServico({ respostas: responder({ error: { code: 'rate_limit_exceeded' } }, 429) });
   for (const numero of [1, 2]) await servico.pedir(umPedido(numero), { quem: 'ana:vigiado' });
   recusado(await servico.pedir(umPedido(3), { quem: 'ana:vigiado' }), 429, 'tentativas_do_dia_acabaram');
 });

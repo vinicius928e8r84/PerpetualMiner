@@ -1,7 +1,0 @@
-const codificar = texto => new TextEncoder().encode(texto);
-const emHexadecimal = bytes => [...bytes].map(byte => byte.toString(16).padStart(2, '0')).join('');
-
-export async function resumoDaPessoa(uid, segredo) {
-  const chave = await crypto.subtle.importKey('raw', codificar(segredo), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
-  return emHexadecimal(new Uint8Array(await crypto.subtle.sign('HMAC', chave, codificar(`conta:${uid}`))));
-}

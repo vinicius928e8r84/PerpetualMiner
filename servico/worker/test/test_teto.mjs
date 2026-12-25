@@ -7,7 +7,7 @@ const recusado = (saida, status, erro) => {
   assert.equal(saida.corpo.erro, erro);
 };
 
-const foraDoAr = responder({ error: { code: 'server_error' } }, 503);
+const comErro = (status, code) => responder({ error: { code } }, status);
 
 async function reservaDeUmPedido() {
   const servico = umServico({ respostas: semResposta });
@@ -100,8 +100,8 @@ test('dois pedidos ao mesmo tempo no fim do teto do servico: so um passa', async
 });
 
 test('o erro que a OpenAI nao cobrou devolve o Cartao e o dinheiro', async () => {
-  for (const [resposta, erro] of [[foraDoAr, 'fornecedor_fora'], [responder({ error: { code: 'rate_limit_exceeded' } }, 429), 'fornecedor_fora'], [responder({ error: { code: 'invalid_api_key' } }, 401), 'texto_nao_saiu']]) {
-    const servico = umServico({ respostas: resposta });
+  for (const [status, erro] of [[400, 'texto_nao_saiu'], [401, 'texto_nao_saiu'], [403, 'texto_nao_saiu'], [404, 'texto_nao_saiu'], [429, 'fornecedor_fora']]) {
+    const servico = umServico({ respostas: comErro(status, 'recusado') });
     recusado(await servico.pedir(umPedido()), 503, erro);
     assert.deepEqual(servico.gastoPorDia(), [0]);
     assert.deepEqual(servico.pessoas(), [{ cartoes: 0, tentativas: 1 }]);
@@ -125,6 +125,7 @@ const INCERTOS = {
   'tempo esgotado': semResposta,
   'conexao que cai': async () => { throw new TypeError('rede'); },
   'erro de quem fica no meio, sem o recado da OpenAI': async () => new Response('<html>Bad gateway</html>', { status: 502 }),
+  ...Object.fromEntries([408, 500, 502, 503, 504].map(status => [`erro ${status} dito pela OpenAI`, comErro(status, 'server_error')])),
   'resposta 200 que nao da para ler': async () => new Response('{"status":'),
 };
 
@@ -152,7 +153,7 @@ test('a conta acerta no dia da reserva, mesmo se a resposta chega depois da meia
 });
 
 test('a falha depois da meia-noite devolve o Cartao ao dia em que ele contou', async () => {
-  const espera = comEspera(foraDoAr);
+  const espera = comEspera(comErro(503, 'server_error'));
   const servico = umServico({ respostas: [espera.responder, textoPronto()] });
   servico.irPara(Date.parse(MEIA_NOITE_SEGUINTE) - 1000);
   const pedido = servico.pedir(umPedido(1));

@@ -29,11 +29,12 @@ O pedido não escolhe o modelo nem manda a instrução: ela mora em `instrucoes/
 | 400 | `pedido_invalido` | um campo não serve; `campo` diz qual |
 | 401 | `sem_credencial` | |
 | 409 | `cartao_em_andamento` | o mesmo `cartao` já está sendo feito |
+| 409 | `cartao_de_outro_pedido` | o mesmo `cartao` já veio com outra Frase, ou com outro campo diferente |
 | 429 | `pedidos_do_cartao_acabaram` | o mesmo `cartao` já teve 3 pedidos |
 | 429 | `dia_da_pessoa_acabou` | acabaram os Cartões do dia |
 | 429 | `tentativas_do_dia_acabaram` | acabaram as tentativas do dia |
 | 503 | `servico_cheio` | acabou o dinheiro do dia para todos |
-| 503 | `fornecedor_fora` | a OpenAI não respondeu, ou está sem vaga |
+| 503 | `fornecedor_fora` | a OpenAI não respondeu, falhou ou está sem vaga |
 | 503 | `texto_nao_saiu` | a OpenAI respondeu, sem um texto que sirva |
 | 503 | `desligado` | falta uma chave, um segredo, um teto ou quem confira a credencial |
 
@@ -41,7 +42,7 @@ Quando há hora para voltar, ela vem em `voltaEm` e no cabeçalho `Retry-After`.
 
 ## O que ele guarda
 
-O Durable Object `ContadorDoServico` guarda só contadores: gasto do dia, Cartões e tentativas da pessoa, pedidos de cada `cartao` e reservas abertas. A pessoa entra como HMAC-SHA-256 com `SEGREDO_DA_PESSOA`. Frase, Termo e Contexto não são gravados nem vão para log. Um alarme apaga cada registro no fim do dia seguinte.
+O Durable Object `ContadorDoServico` guarda só contadores: gasto do dia, Cartões e tentativas da pessoa, pedidos de cada `cartao` e reservas abertas. A pessoa entra como HMAC-SHA-256 com `SEGREDO_DA_PESSOA`. Cada `cartao` guarda também um HMAC do pedido inteiro, só para recusar o mesmo identificador com outra Frase. Frase, Termo e Contexto não são gravados nem vão para log. Um alarme apaga cada registro no fim do dia seguinte.
 
 ## Configuração
 

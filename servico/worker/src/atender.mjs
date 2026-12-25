@@ -5,6 +5,7 @@ const CAMINHO = '/cartoes/texto';
 const STATUS_DA_RECUSA = {
   sem_credencial: 401,
   cartao_em_andamento: 409,
+  cartao_de_outro_pedido: 409,
   pedidos_do_cartao_acabaram: 429,
   tentativas_do_dia_acabaram: 429,
   dia_da_pessoa_acabou: 429,

@@ -1,7 +1,7 @@
 import { custoDoUso, MODELO_DO_TEXTO, TETO_DA_SAIDA } from './custo.mjs';
 
 const ENDERECO = 'https://api.openai.com/v1/responses';
-const PASSAGEIROS = [408, 409, 429];
+const RECUSAS_ANTES_DE_GERAR = { 400: 'texto_nao_saiu', 401: 'texto_nao_saiu', 403: 'texto_nao_saiu', 404: 'texto_nao_saiu', 429: 'fornecedor_fora' };
 
 const FORA_SEM_SABER_SE_COBROU = Object.freeze({ falha: 'fornecedor_fora', nanos: null });
 
@@ -11,8 +11,8 @@ function textoDaResposta(dados) {
 }
 
 function lerARecusa(status, dados) {
-  if (!dados.error) return FORA_SEM_SABER_SE_COBROU;
-  return { falha: status >= 500 || PASSAGEIROS.includes(status) ? 'fornecedor_fora' : 'texto_nao_saiu', nanos: 0 };
+  const falha = RECUSAS_ANTES_DE_GERAR[status];
+  return falha && dados.error ? { falha, nanos: 0 } : FORA_SEM_SABER_SE_COBROU;
 }
 
 function lerOTexto(dados) {

@@ -12,7 +12,8 @@ const chaveDaPessoa = (pessoa, dia) => `pessoa:${pessoa}:${dia}`;
 const chaveDoCartao = (pessoa, cartao) => `cartao:${pessoa}:${cartao}`;
 const chaveDaReserva = reserva => `reserva:${reserva}`;
 
-function recusaDoCartao(cartao, agora) {
+function recusaDoCartao(cartao, resumo, agora) {
+  if (cartao.resumo !== resumo) return { recusa: 'cartao_de_outro_pedido' };
   if (cartao.aberto && cartao.aberto.ate > agora) return { recusa: 'cartao_em_andamento', volta: cartao.aberto.ate };
   return cartao.pedidos >= PEDIDOS_POR_CARTAO ? { recusa: 'pedidos_do_cartao_acabaram' } : null;
 }
@@ -36,13 +37,13 @@ export class Contador {
     this.kv.put(chave, { ...valor, ate: fimDoDia(dia + 1) });
   }
 
-  reservar({ pessoa, cartao, limites, tetoGlobal, nanos }) {
+  reservar({ pessoa, cartao, resumo, limites, tetoGlobal, nanos }) {
     const agora = this.agora();
     const dia = diaDe(agora);
     const daPessoa = this.ler(chaveDaPessoa(pessoa, dia), PESSOA_NOVA);
-    const doCartao = this.ler(chaveDoCartao(pessoa, cartao), CARTAO_NOVO);
+    const doCartao = this.ler(chaveDoCartao(pessoa, cartao), { ...CARTAO_NOVO, resumo });
     const doDia = this.ler(chaveDoGasto(dia), GASTO_NOVO);
-    const recusaDoCartaoOuNada = recusaDoCartao(doCartao, agora);
+    const recusaDoCartaoOuNada = recusaDoCartao(doCartao, resumo, agora);
     if (recusaDoCartaoOuNada) return recusaDoCartaoOuNada;
     const cheio = doDia.nanos + nanos > tetoGlobal ? { recusa: 'servico_cheio' } : null;
     const recusa = recusaDaPessoa(daPessoa, doCartao, limites) ?? cheio;

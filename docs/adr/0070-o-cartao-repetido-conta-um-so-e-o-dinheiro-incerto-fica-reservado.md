@@ -7,6 +7,7 @@ Um Envio repete pedidos: a rede cai, o Anki fecha, a OpenAI demora. Contar cada 
 ## Decisão
 
 - **O mesmo Cartão repetido conta um só.** A Conexão dá um identificador a cada Cartão. Ele aceita até 3 pedidos, contando os que falham, e conta um Cartão no dia do primeiro. A regra vale até o fim do dia seguinte, quando o registro some.
+- **O identificador só vale para o mesmo pedido.** Com outra Frase, ou outro campo diferente, é recusado sem chamar o fornecedor, sem gastar e sem contar. Para comparar, o contador guarda um HMAC do pedido, feito com o segredo do serviço: o texto não fica guardado.
 - **Cada pedido reserva o próprio dinheiro.** O Cartão conta uma vez; o dólar conta sempre, no dia de cada pedido.
 - **Um pedido de cada vez por Cartão.** Com um em andamento, o segundo é recusado sem chamar o fornecedor. A trava vence em 1 minuto, o dobro do prazo que o fornecedor tem para responder.
 - **As tentativas do dia têm teto por pessoa e nunca voltam**, nem quando o Cartão volta. É a terceira conta, ao lado dos Cartões e dos dólares; no começo, 3 vezes os Cartões do plano.
@@ -15,9 +16,10 @@ Um Envio repete pedidos: a rede cai, o Anki fecha, a OpenAI demora. Contar cada 
   | O que houve | O Cartão | O dinheiro |
   |---|---|---|
   | texto entregue | conta | acerta pelo `usage` |
-  | o fornecedor recusou e disse o erro | volta | volta |
+  | o fornecedor recusou antes de gerar (400, 401, 403, 404 ou 429) e disse o erro | volta | volta |
   | texto cortado ou vazio | volta | acerta pelo `usage` |
-  | sem resposta, ou resposta que não dá para ler | volta | **fica reservado**, porque pode ter sido cobrado |
+  | o fornecedor falhou (5xx, 408 ou outro status), mesmo dizendo o erro | volta | **fica reservado**, porque pode ter sido cobrado |
+| sem resposta, ou resposta que não dá para ler | volta | **fica reservado**, porque pode ter sido cobrado |
   | o Worker morreu entre reservar e acertar | fica contado, e o mesmo identificador pode repetir | **fica reservado** |
   | texto entregue sem `usage` que dê para ler | conta | **fica reservado** |
 
