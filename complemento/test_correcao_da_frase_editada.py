@@ -60,6 +60,11 @@ class AFraseEditadaNoAnki:
         self.assertEqual(self.correcoes_pagas_em_tres_envios(colecao, lambda escrita: "outra"), [])
         self.assertEqual(colecao.nota_gravada("g-0")["campos"]["Correção"], CORRIGIDA)
 
+    def test_a_frase_ja_corrigida_e_depois_apagada_no_anki_nao_e_paga(self):
+        apagadas = ("", "<br>")
+        colecao = self.colecao_com(*[{"Frase escrita": apagada, "Escrito antes": LIDA, "Correção": CORRIGIDA} for apagada in apagadas])
+        self.assertEqual(self.correcoes_pagas_em_tres_envios(colecao, lambda escrita: "outra"), [])
+
     def test_a_frase_que_ganhou_outras_palavras_no_anki_e_corrigida_de_novo(self):
         colecao = self.colecao_com({"Frase escrita": "I gave up&nbsp;<b>coffe</b>", "Escrito antes": LIDA, "Correção": CORRIGIDA})
         self.assertEqual(self.correcoes_pagas_em_tres_envios(colecao, lambda escrita: "I gave up coffee."), ["I gave up\xa0coffe"])
