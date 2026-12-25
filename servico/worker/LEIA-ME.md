@@ -72,7 +72,7 @@ O plano da conta é pedido pelo HMAC da pessoa, nunca pelo identificador da cont
 
 ## Configuração
 
-Em `wrangler.toml`: `PLANOS` (Cartões e tentativas por dia de cada plano, se é pago e, se houver, o teto em dólares da pessoa), `TETO_DO_TESTE_EM_DOLARES`, `TETO_DOS_PAGANTES_EM_DOLARES` e `TETO_POR_REDE_EM_DOLARES`. Segredos: `OPENAI_CHAVE`, `SEGREDO_DA_PESSOA` e `FAL_CHAVE` (sem ela só a imagem fica desligada). Para ligar faltam `PROJETO_DO_FIREBASE`, `TESTE_PEDE_CARTAO_DE_CREDITO` (`sim` ou `nao`) e `GRATUITO_EM_CARTOES_POR_DIA`: os dois últimos esperam a decisão do dono, e com o projeto posto e um deles faltando o serviço não sobe. Os preços do modelo estão em `src/custo.mjs`.
+Em `wrangler.toml`: `PLANOS` (Cartões e tentativas por dia de cada plano, se é pago e, se houver, o teto em dólares da pessoa; o plano `teste` é obrigatório), `TETO_DO_TESTE_EM_DOLARES`, `TETO_DOS_PAGANTES_EM_DOLARES` e `TETO_POR_REDE_EM_DOLARES`. Segredos: `OPENAI_CHAVE`, `SEGREDO_DA_PESSOA` e `FAL_CHAVE` (sem ela só a imagem fica desligada). Para ligar faltam `PROJETO_DO_FIREBASE`, `TESTE_PEDE_CARTAO_DE_CREDITO` (`sim` ou `nao`) e `GRATUITO_EM_CARTOES_POR_DIA`: os dois últimos esperam a decisão do dono, e com o projeto posto e um deles faltando o serviço não sobe. Os preços do modelo estão em `src/custo.mjs`.
 
 ## Testes
 

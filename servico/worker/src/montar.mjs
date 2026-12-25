@@ -17,7 +17,8 @@ const aFalOuNada = (chave, buscar, prazoEmMs) => (chave ? criarAFal({ buscar, ch
 
 const oPlanoDeFora = planoDe => ({ planoDe, comecarOTeste: null, cartoesDoGratuito: 0 });
 
-function oPlanoGuardado(env, guardados) {
+function oPlanoGuardado(env, planos, guardados) {
+  if (!planos.has('teste')) throw new Error('o serviço não sobe: falta o plano "teste" em PLANOS');
   const configuracao = lerAConfiguracaoDoPlano(env);
   return { ...planoDaConta({ guardados, segredo: env.SEGREDO_DA_PESSOA, configuracao }), cartoesDoGratuito: configuracao.cartoesDoGratuito };
 }
@@ -28,7 +29,7 @@ export function montarDependencias(env, { instrucoes, conferirCredencial = null,
   const temCredencial = conferirCredencial ?? conferirConta;
   if (![env.OPENAI_CHAVE, env.SEGREDO_DA_PESSOA, temCredencial, planos, ...Object.values(tetos)].every(Boolean)) return { ligado: false };
   const oContador = contador ?? contadorRemoto(env.CONTADOR);
-  const plano = conferirConta && !planoDe ? oPlanoGuardado(env, oContador) : oPlanoDeFora(planoDe);
+  const plano = conferirConta && !planoDe ? oPlanoGuardado(env, planos, oContador) : oPlanoDeFora(planoDe);
   return {
     ligado: true,
     instrucoes,
