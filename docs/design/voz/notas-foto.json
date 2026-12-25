@@ -153,5 +153,11 @@
     "categoria": "status",
     "hoje": "Marcar todas · Desmarcar todas · Analisar Marcações",
     "nota": "“Selecionar todas” é o checkbox único (misto se parcial). “Foto 2” abre o grupo das frases daquela foto. Uma frase já minerada fica com o selo `--ok` “Minerada” (o ✓ sai: V5) e sai do botão. “Ler marcações” é o botão da prévia de 1 foto. “As frases aparecem aqui…” continua o subtítulo do FOT-01 no mesmo parágrafo, por isso leva ponto (V7)."
+  },
+  "FOT-26": {
+    "estado": "Arquivo que o navegador não consegue abrir",
+    "categoria": "erro",
+    "hoje": "(não existe)",
+    "nota": "A foto que sumiu do disco, está sem permissão ou mudou depois de escolhida. Os nomes ficam em Detalhes. Separado do FOT-04: o formato pode estar certo."
   }
 }

@@ -35,7 +35,8 @@ click or a new photo never saves it twice; the click is ignored while a save is 
 part or none → aviso FOT-15/16 whose “Tentar de novo” mines again exactly the phrases that failed. Photo status changes are announced (the queue is a polite live region).
 
 Formats: the picker's `accept` and the check take JPG, PNG, WEBP and HEIC — exactly what FOT-02 announces — by type or, with no type (HEIC on
-Windows), by extension, and send Gemini the real MIME type; a file that is not a photo, or that the browser cannot read (it left the disk), gets the FOT-04 aviso, and the rest of the batch goes on. A HEIC
+Windows), by extension, and send Gemini the real MIME type; a file that is not a photo gets the FOT-04 aviso at once; one that the browser cannot read (it left the disk, has no
+permission, or changed after being chosen) gets the FOT-26 aviso, and the rest of the batch goes on. A HEIC
 thumbnail Chrome cannot draw falls back to the photo icon. The key lives only in Configurações: with none, the FOT-05
 card, whose button (like the key-refused aviso) opens `painel/painel.html#configuracoes/chave`, and a key saved there frees
 the page through `chrome.storage.onChanged`. “Voltar ao painel” and that button focus the panel tab already open

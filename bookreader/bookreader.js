@@ -145,21 +145,21 @@
   async function receberArquivos(arquivos) {
     if (!estado.chaveGemini || !arquivos.length) return;
 
+    avisarDosArquivos(textoDaVoz('FOT-04'), arquivos.filter(arquivo => !tipoDaFoto(arquivo)));
+
     const aceitos = arquivos.filter(arquivo => tipoDaFoto(arquivo));
     const lidos = await lerNaMesmaSessao(aceitos);
     if (!lidos) return;
 
-    avisarDosRecusados(arquivos.filter(arquivo => !lidos[aceitos.indexOf(arquivo)]));
+    const naoAbriram = aceitos.filter((_, posicao) => !lidos[posicao]);
+    avisarDosArquivos(textoDaVoz('FOT-26', { n: naoAbriram.length }), naoAbriram);
     const novas = lidos.filter(Boolean);
     if (novas.length) entrarNaFila(novas);
   }
 
-  function avisarDosRecusados(recusados) {
-    if (!recusados.length) return;
-    mostrarAviso({
-      texto: textoDaVoz('FOT-04'),
-      detalhes: recusados.map(arquivo => arquivo.name).join('\n'),
-    });
+  function avisarDosArquivos(texto, arquivos) {
+    if (!arquivos.length) return;
+    mostrarAviso({ texto, detalhes: arquivos.map(arquivo => arquivo.name).join('\n') });
   }
 
   async function lerNaMesmaSessao(arquivos) {
