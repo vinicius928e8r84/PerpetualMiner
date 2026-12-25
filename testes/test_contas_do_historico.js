@@ -224,11 +224,11 @@ testeEmBrasilia('escolhidas contra automáticas', () => {
 });
 
 testeEmBrasilia('as Frases de um dia são as da lista, na ordem dela, e as mesmas que a conta do dia', () => {
-  const frases = [frase('2026-03-09T00:00'), russa('2026-03-09T23:59'), frase('2026-03-08T23:59'), frase('2026-03-10T00:00')];
+  const frases = [frase('2026-03-09T00:00'), russa('2026-03-09T23:59'), frase('2026-03-08T23:59'), frase('2026-03-10T00:00'), frase('2026-03-09T12:00')];
   const agora = hora('2026-03-10T12:00');
   const doDia = frasesDoDia(frases, agora, '2026-03-09');
 
-  assert.deepStrictEqual(doDia, [frases[1], frases[0]]);
+  assert.deepStrictEqual(doDia, [frases[1], frases[4], frases[0]]);
   assert.strictEqual(doDia.length, contar(frases, agora).periodos.dia.anterior.total);
   assert.deepStrictEqual(frasesDoDia(frases, agora, '2026-03-07'), []);
 });
