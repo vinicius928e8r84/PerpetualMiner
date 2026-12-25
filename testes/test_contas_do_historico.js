@@ -9,20 +9,28 @@ require('../lib/contexto.js');
 require('../lib/filtro-das-frases.js');
 require('../lib/mineracao-do-dia.js');
 require('../lib/contas-do-historico.js');
+const { cenario, salvarFoto } = require('./apoio-do-historico');
 const { ContasDoHistorico, FiltroDasFrases, MineracaoDoDia } = globalThis.PerpetualMiner;
 const { contar, frasesDoDia } = ContasDoHistorico;
 
 const BRASILIA = 'America/Sao_Paulo';
 const NOVA_YORK = 'America/New_York';
 
-function noFuso(fuso, fazer) {
+function trocarDeFuso(fuso) {
   const antes = process.env.TZ;
   process.env.TZ = fuso;
+  return function voltar() {
+    if (antes === undefined) delete process.env.TZ;
+    else process.env.TZ = antes;
+  };
+}
+
+function noFuso(fuso, fazer) {
+  const voltar = trocarDeFuso(fuso);
   try {
     return fazer();
   } finally {
-    if (antes === undefined) delete process.env.TZ;
-    else process.env.TZ = antes;
+    voltar();
   }
 }
 
@@ -174,6 +182,47 @@ testeEmBrasilia('id escrito como texto vale como hora', () => {
 testeEmBrasilia('id pouco à frente do relógio, como na importação em massa, ainda conta hoje', () => {
   const contas = contar([frase('2026-03-10T12:00:00.500')], hora('2026-03-10T12:00'));
   assert.strictEqual(contas.periodos.dia.atual.total, 1);
+});
+
+async function minerarComORelogioEm(t, momentos) {
+  t.mock.timers.enable({ apis: ['Date'] });
+  const { sw, dados } = cenario([]);
+  for (const momento of momentos) {
+    t.mock.timers.setTime(momento);
+    await salvarFoto(sw, 'The ferry left the harbour.');
+  }
+  return dados.frases;
+}
+
+test('uma Frase minerada com o relógio adiantado não tira as seguintes do dia em que foram mineradas', async t => {
+  t.after(trocarDeFuso(BRASILIA));
+  const comORelogioAdiantado = hora('2026-03-13T09:00');
+  const comORelogioCerto = ['2026-03-10', '2026-03-11', '2026-03-12']
+    .flatMap(dia => [10, 11, 12, 13, 14].map(h => hora(`${dia}T${h}:00`)));
+  const frases = await minerarComORelogioEm(t, [comORelogioAdiantado, ...comORelogioCerto]);
+  const noDia12 = contar(frases, hora('2026-03-12T20:00'));
+  const noDia14 = contar(frases, hora('2026-03-14T20:00'));
+
+  assert.deepStrictEqual([noDia12.total, noDia12.semHora], [16, 1]);
+  assert.deepStrictEqual(totais(noDia12.periodos.dia.serie), [['2026-03-10', 5], ['2026-03-11', 5], ['2026-03-12', 5]]);
+  assert.strictEqual(MineracaoDoDia.diaDe(new Date(noDia12.desde)), '2026-03-10');
+  assert.strictEqual(noDia14.semHora, 0);
+  assert.deepStrictEqual(totais(noDia14.periodos.dia.serie),
+    [['2026-03-10', 5], ['2026-03-11', 5], ['2026-03-12', 5], ['2026-03-13', 1], ['2026-03-14', 0]]);
+  assert.deepStrictEqual(frasesDoDia(frases, hora('2026-03-14T20:00'), '2026-03-11').map(({ data }) => data), Array(5).fill('11/03/2026'));
+});
+
+testeEmBrasilia('Frase com a data igual ao dia do id: a hora do id fica em desde', () => {
+  const boa = frase('2026-03-10T10:00', { data: '10/03/2026' });
+  assert.strictEqual(contar([boa], hora('2026-03-10T12:00')).desde, boa.id);
+});
+
+testeEmBrasilia('Frase com a data que não é um dia conta no dia do id', () => {
+  const datas = [undefined, null, '', 'abc', '2026-03-08', '31/02/2026', '08/13/2026', '00/03/2026', 'em 08/03/2026'];
+  const contas = contar(datas.map(data => frase('2026-03-10T10:00', { data })), hora('2026-03-10T12:00'));
+
+  assert.strictEqual(contas.semHora, 0);
+  assert.deepStrictEqual(totais(contas.periodos.dia.serie), [['2026-03-10', datas.length]]);
 });
 
 testeEmBrasilia('só Frases sem hora: o total existe e as contas de tempo são ausência', () => {
