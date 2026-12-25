@@ -14,6 +14,7 @@ from ponte.colecao_fechada import ColecaoEmUso, ColecaoFechada
 from ponte.copia_da_colecao import CopiaDaColecao
 from ponte.respostas_da_leitura import respostas
 
+ESPERA_DA_LEITURA_S = 20
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PROGRAMA_DO_ANKI = os.path.join(os.path.dirname(sys.executable), "anki.exe") if os.name == "nt" else sys.executable
 
@@ -80,12 +81,13 @@ class ComOAnkiDeVerdade(unittest.TestCase):
         self.assertEqual(respostas(self.fechada), self.do_anki)
 
     def _lendo_sem_parar(self, acao):
-        parar, lidas, fora_do_esperado = threading.Event(), [], []
+        parar, leu, fora_do_esperado = threading.Event(), threading.Event(), []
 
         def ler_sem_parar():
             while not parar.is_set():
                 try:
-                    lidas.append(self.fechada.nomes_dos_baralhos())
+                    self.fechada.nomes_dos_baralhos()
+                    leu.set()
                 except ColecaoEmUso:
                     pass
                 except Exception as erro:
@@ -96,10 +98,12 @@ class ComOAnkiDeVerdade(unittest.TestCase):
         try:
             for _ in range(5):
                 self._rodar(acao)
+                leu.clear()
+                voltou_a_ler = leu.wait(ESPERA_DA_LEITURA_S)
+                self.assertTrue(voltou_a_ler, fora_do_esperado)
         finally:
             parar.set()
             leitor.join()
-        self.assertTrue(lidas)
         self.assertEqual([erro for erro in fora_do_esperado if "collection_changing" not in erro], [])
 
 
