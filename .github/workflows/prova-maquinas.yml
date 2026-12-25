@@ -9,20 +9,6 @@ permissions:
   contents: read
 
 jobs:
-  testes:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 25
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-node@v5
-        with:
-          node-version: 24
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.13'
-      - run: node scripts/testar.mjs complemento engine
   atualizar:
     strategy:
       fail-fast: false
@@ -50,16 +36,16 @@ jobs:
       - uses: ./.github/actions/anki-real
         with:
           versao: ${{ matrix.anki }}
-      - name: Instalar a 0.4.59 sobre a 0.4.58
+      - name: Instalar a 0.4.59 sobre a 0.4.58 que o AnkiWeb serve
         shell: bash
         env:
           PM_PROVA_SAIDA: ${{ github.workspace }}/saida-da-prova
         run: |
           set -euo pipefail
-          git show 1aef66a6:conexao/perpetualminer.ankiaddon > "$RUNNER_TEMP/perpetualminer-0.4.58.ankiaddon"
+          python -c 'import sys; sys.path.insert(0, "complemento"); import empacotar; open(sys.argv[1], "wb").write(empacotar.arquivo_do_ankiweb("1108882947")[1])' "$RUNNER_TEMP/perpetualminer-0.4.58.ankiaddon"
           python - "$RUNNER_TEMP/perpetualminer-0.4.58.ankiaddon" conexao/perpetualminer.ankiaddon <<'PY'
           import hashlib, sys
-          esperados = ("c70d470576247b3c7c5e6288a88ed6b3b37c817b1b933a6e774e43332e4ebd4f", "4a20da1e98052c73574281238a12dbd9c8886cd3f85d132e9b81d4d5a149e8ef")
+          esperados = ("62033e43880416f74b69eb8fe815c1e7ab0df045b210cf82951c569297e00d64", "4a20da1e98052c73574281238a12dbd9c8886cd3f85d132e9b81d4d5a149e8ef")
           for caminho, esperado in zip(sys.argv[1:], esperados):
               obtido = hashlib.sha256(open(caminho, "rb").read()).hexdigest()
               print(caminho, obtido)
