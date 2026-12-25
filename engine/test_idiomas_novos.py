@@ -40,6 +40,32 @@ REGRAS_DE_TODOS = (
     "nothing before or after, no code fences",
     "Write exactly six English queries",
 )
+ONDE_O_IDIOMA_E_DITO = ("learner of %s whose", "one %s phrase,", "stays in %s.", "grammar of %s even")
+DO_INGLES_AO_PORTUGUES = (
+    ("native language is English.", "native language is Brazilian Portuguese."),
+    ("Gist are in English. No Portuguese allowed in any explanation line.", "Gist are in Brazilian Portuguese. Never write an explanation line in English."),
+    ("line are also in English.", "line are in English."),
+    ("the phrase in English word by word", "the phrase in Portuguese word by word"),
+    ("how an English speaker would", "how a Brazilian would"),
+    ("one short sentence in English about", "one short sentence in Portuguese about"),
+    ("a different English sentence", "a different Portuguese sentence"),
+    ('("anything-at-all", not "nothing",', '("qualquer-coisa", not "nada",'),
+    ("the English words that gloss", "the Portuguese words that gloss"),
+    ("The English chunk of each pair", "The Portuguese chunk of each pair"),
+    ("map to several English words", "map to several Portuguese words"),
+    ("[word-by-word English,", "[word-by-word Portuguese,"),
+    ("[natural English]", "[natural Portuguese]"),
+    ("[one short English sentence]", "[one short Portuguese sentence]"),
+    ("1 | [chunk of the phrase] | [Literal English chunk]", "1 | [chunk of the phrase] | [Literal Portuguese chunk]"),
+    ("2 | [chunk of the phrase] | [Literal English chunk]", "2 | [chunk of the phrase] | [Literal Portuguese chunk]"),
+    ("Pronunciation: ya nee MAHL-cheek", "Pronunciation: ia ni MAL-tchik"),
+    ("Literal: I not boy!", "Literal: Eu não menino!"),
+    ("Natural: I'm not a boy!", "Natural: Eu não sou um menino!"),
+    ("Gist: Someone corrects a person who took them for a boy.", "Gist: Alguém corrige quem achou que era um menino."),
+    ("1 | Я | I 2 | не | not 3 | мальчик | boy", "1 | Я | Eu 2 | не | não 3 | мальчик | menino"),
+    ("The explanation lines are in English.", "The explanation lines are in Brazilian Portuguese."),
+    ("with the English chunks copied", "with the Portuguese chunks copied"),
+)
 
 
 def variantes():
@@ -50,6 +76,29 @@ def variantes():
 
 def texto_do_prompt(variante):
     return (RAIZ / variante["prompt"]).read_text(encoding="utf-8")
+
+
+def trocar_uma_vez(texto, de, para):
+    if texto.count(de) != 1:
+        raise AssertionError("%r aparece %d vezes na instrução" % (de, texto.count(de)))
+    return texto.replace(de, para)
+
+
+def regras_comuns(lang, variante):
+    regras = " ".join(texto_do_prompt(variante).split())
+    for parte_do_idioma in (r"- Pronunciation: .+?(?= - Literal: )", r"NOTES ON .+?(?=ALIGNMENT \()"):
+        regras, cortes = re.subn(parte_do_idioma, "", regras)
+        if cortes != 1:
+            raise AssertionError("%r aparece %d vezes na instrução" % (parte_do_idioma, cortes))
+    for trecho in ONDE_O_IDIOMA_E_DITO:
+        regras = trocar_uma_vez(regras, trecho % NOME_NO_PROMPT[lang], trecho % "IDIOMA")
+    return regras
+
+
+def em_portugues(regras):
+    for ingles, portugues in DO_INGLES_AO_PORTUGUES:
+        regras = trocar_uma_vez(regras, ingles, portugues)
+    return regras
 
 
 def com_os_novos(explicacao):
@@ -124,6 +173,16 @@ class AsInstrucoesDosIdiomasNovos(unittest.TestCase):
                     self.assertIn(regra, prompt)
                 pedidas = {parte for parte in estilos.DADOS["rotulos"] if "%s: [" % estilos.rotulo(parte) in prompt}
                 self.assertEqual(pedidas, {parte for parte in NOVOS[lang]["ordem_do_verso"] if estilos.rotulo(parte)})
+
+    def test_as_regras_comuns_das_quinze_instrucoes_sao_iguais(self):
+        em_ingles = regras_comuns("es", NOVOS["es"]["niveis"]["iniciante"]["explicacoes"]["en"])
+        esperadas = {"en": em_ingles, "pt": em_portugues(em_ingles)}
+        conferidas = 0
+        for lang, explicacao, variante in variantes():
+            with self.subTest(lang=lang, explicacao=explicacao):
+                self.assertEqual(regras_comuns(lang, variante).split(" - "), esperadas[explicacao].split(" - "))
+                conferidas += 1
+        self.assertEqual(conferidas, 15)
 
     def test_o_alinhamento_copia_os_pedacos_da_linha_literal_na_lingua_da_explicacao(self):
         for lang, explicacao, variante in variantes():
