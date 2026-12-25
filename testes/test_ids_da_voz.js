@@ -5,7 +5,7 @@ const fs = require('fs');
 const path = require('path');
 
 const CATALOGOS = ['lib/voz/catalogo.js', 'lib/voz/catalogo-configuracoes.js', 'lib/voz/catalogo-anki.js', 'lib/voz/catalogo-boas-vindas.js', 'lib/voz/catalogo-envio.js', 'lib/voz/catalogo-nivel.js', 'lib/voz/catalogo-relato.js'];
-const ESTENDE = /^\s*Object\.assign\(\s*raiz\.CATALOGO_DA_VOZ\[/;
+const ESTENDE = /^\s*Object\.assign\(\s*raiz\.CATALOGO_DA_VOZ(?:_EM_INGLES)?\[/;
 const CHAVE_DE_ID = /'([A-Z]{3}-\d+)'\s*:/g;
 
 function definicoesDosIds(fontes) {
@@ -25,12 +25,20 @@ function definicoesDosIds(fontes) {
 const repetidos = achados => Object.entries(achados).filter(([, lugares]) => lugares.length > 1)
   .map(([id, lugares]) => `${id} definido ${lugares.length} vezes: ${lugares.join(' e ')}`);
 
-const fontes = Object.fromEntries(CATALOGOS.map(a => [a, fs.readFileSync(path.join(__dirname, '..', a), 'utf8')]));
-const achados = definicoesDosIds(fontes);
+const ler = arquivo => fs.readFileSync(path.join(__dirname, '..', arquivo), 'utf8');
+const fontesDe = (arquivos, lerFonte) => Object.fromEntries(arquivos.map(a => [a, lerFonte(a)]));
+const EM_INGLES = CATALOGOS.map(a => a.replace(/\.js$/, '.en.js')).filter(a => fs.existsSync(path.join(__dirname, '..', a)));
+const repetidosNosCatalogos = lerFonte => [CATALOGOS, EM_INGLES].flatMap(daLingua => repetidos(definicoesDosIds(fontesDe(daLingua, lerFonte))));
 
-assert(Object.keys(achados).length > 100, 'não li os IDs dos catálogos da Voz');
-assert.deepStrictEqual(repetidos(achados), [],
+assert(Object.keys(definicoesDosIds(fontesDe(CATALOGOS, ler))).length > 100, 'não li os IDs dos catálogos da Voz');
+assert.deepStrictEqual(repetidosNosCatalogos(ler), [],
   'um ID da Voz está definido mais de uma vez; renumere um deles ou junte os textos (veja os dois lugares acima)');
+
+const comRepetidoEmIngles = arquivo => (arquivo === 'lib/voz/catalogo-relato.en.js'
+  ? `${ler(arquivo)}\nObject.assign(raiz.CATALOGO_DA_VOZ_EM_INGLES, { 'ONB-02': { pular: 'Banana', comecar: 'Banana' } });`
+  : ler(arquivo));
+assert.match(repetidosNosCatalogos(comRepetidoEmIngles).join('\n'), /^ONB-02 definido 2 vezes: lib\/voz\/catalogo-boas-vindas\.en\.js:\d+ e lib\/voz\/catalogo-relato\.en\.js:\d+$/,
+  'um ID repetido nos catálogos em inglês passou');
 
 assert.deepStrictEqual(repetidos(definicoesDosIds({
   'a.js': "const c = { 'ENV-22': { demora: 'x' } };",
