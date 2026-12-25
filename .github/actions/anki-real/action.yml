@@ -22,7 +22,7 @@ runs:
         gh release download "$VERSAO" -R ankitects/anki -p "$arquivo" -D "$RUNNER_TEMP/anki"
         esperado=$(gh api "repos/ankitects/anki/releases/tags/$VERSAO" --jq ".assets[] | select(.name == \"$arquivo\") | .digest" | tr -d '\r')
         if command -v sha256sum >/dev/null; then soma=sha256sum; else soma="shasum -a 256"; fi
-        obtido="sha256:$($soma "$RUNNER_TEMP/anki/$arquivo" | cut -d' ' -f1)"
+        obtido="sha256:$($soma < "$RUNNER_TEMP/anki/$arquivo" | cut -d' ' -f1)"
         echo "$arquivo esperado=$esperado obtido=$obtido"
         [ "$esperado" = "$obtido" ]
         echo "PM_INSTALADOR=$arquivo" >> "$GITHUB_ENV"
