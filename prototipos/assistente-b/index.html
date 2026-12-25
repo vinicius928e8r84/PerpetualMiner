@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>O farol</title>
+<link rel="icon" href="data:,">
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; touch-action: manipulation; }
+  .player { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+  .imagem { position: relative; width: min(100vw, calc(100dvh * 16 / 9)); aspect-ratio: 16 / 9; }
+  video { display: block; width: 100%; height: 100%; cursor: pointer; }
+  .legenda { position: absolute; left: 4%; right: 4%; bottom: 7%; text-align: center; pointer-events: none; }
+  .caption-text { padding: 2px 8px; background: rgb(0 0 0 / .72); box-decoration-break: clone; -webkit-box-decoration-break: clone; color: #fff; font: 600 clamp(18px, 2.3vw, 34px)/1.45 system-ui, sans-serif; cursor: pointer; pointer-events: auto; }
+  .caption-text:empty { display: none; }
+  .comecar { position: absolute; inset: 0; margin: auto; width: 76px; height: 76px; border: 0; border-radius: 50%; background: rgb(18 16 13 / .8); cursor: pointer; }
+  .comecar svg { display: block; width: 30px; margin: auto; fill: #fff; translate: 3px 0; }
+  .comecar[hidden] { display: none; }
+</style>
+</head>
+<body>
+<div class="player">
+  <div class="imagem">
+    <video playsinline preload="auto"><source src="video/farol.mp4" type="video/mp4"><source src="video/farol.webm" type="video/webm"></video>
+    <div class="legenda" lang="en"><span class="caption-text"></span></div>
+    <button class="comecar" type="button" aria-label="Tocar o vídeo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l16 9-16 9z"/></svg></button>
+  </div>
+</div>
+<script src="gravadas.js"></script>
+<script src="player.js"></script>
+<script src="na-pausa.js"></script>
+<script>
+  if (!document.documentElement.dataset.semAssistente) {
+    const elemento = document.querySelector('.caption-text');
+    window.assistente = NaPausa.ligar({ video: document.querySelector('video'), lerLegenda: () => ({ texto: elemento.textContent, elemento }), estilo: 'na-pausa.css', foraDaImagem: true });
+  }
+</script>
+</body>
+</html>

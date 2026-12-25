@@ -1,0 +1,20 @@
+:host { all: initial; position: fixed; inset: 0; z-index: 2147483000; pointer-events: none; font: 500 16px/1.4 Manrope, system-ui, sans-serif; color: #f6f1e7; -webkit-font-smoothing: antialiased; }
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+.caixa { position: fixed; width: max-content; padding: 10px 14px; border-radius: 12px; background: rgb(18 16 13 / .88); text-align: left; text-wrap: pretty; pointer-events: auto; overflow: auto; }
+.caixa.so-dica { padding: 0; border-radius: 9px; }
+.dica { display: block; width: 100%; border: 0; padding: 6px 0 0; background: none; color: #c9c0b0; font: 500 12px/1.35 Manrope, system-ui, sans-serif; text-align: left; cursor: pointer; }
+.so-dica .dica { padding: 6px 10px; }
+kbd { display: inline-block; min-width: 18px; padding: 0 5px; border: 1px solid #75695a; border-radius: 5px; color: #f6f1e7; font: 700 11px/16px ui-monospace, monospace; text-align: center; }
+ol { list-style: none; padding: 0; }
+li button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 34px; border: 0; border-radius: 8px; padding: 2px 8px 2px 4px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+li button:hover, li button:focus-visible { background: rgb(255 255 255 / .12); }
+button:focus-visible, input:focus-visible { outline: 2px solid #f0b352; outline-offset: 1px; }
+.titulo { font-weight: 700; margin-bottom: 4px; }
+input { width: min(520px, 100%); min-width: 240px; height: 40px; border: 1px solid #75695a; border-radius: 8px; padding: 0 10px; background: #0d0c0a; color: inherit; font: inherit; }
+form { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+form button { height: 40px; border: 0; border-radius: 8px; padding: 0 14px; background: #f0b352; color: #1c140a; font: inherit; font-weight: 700; cursor: pointer; }
+dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; }
+dt { font-weight: 700; } dd { color: #ddd4c5; }
+.marca { position: fixed; border-bottom: 3px solid #f0b352; border-radius: 2px; }
+@media (pointer: coarse) { li button { min-height: 44px; } .dica { padding-top: 10px; min-height: 32px; } .so-dica .dica { min-height: 44px; padding: 8px 12px; } input, form button { height: 44px; } }
