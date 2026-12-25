@@ -121,8 +121,9 @@ class AListaDosModelos(unittest.TestCase):
         self.assertEqual(lista.aviso_da_saida("gpt-4.1-mini"), {"modelo": "gpt-4.1-mini", "saida": "2026-12-01"})
         self.assertEqual([lista.aviso_da_saida(modelo) for modelo in ("gpt-velho", "gpt-4o", "gpt-4.1", "gpt-desconhecido")], [None] * 4)
 
-    def test_a_lista_diz_se_o_modelo_do_motor_saiu(self):
-        self.assertEqual([self.lista(do_motor=modelo).o_do_motor_saiu() for modelo in ("gpt-velho", "gpt-4o")], [True, False])
+    def test_a_lista_diz_se_o_modelo_do_motor_esta_na_oferta(self):
+        oferta = ["gpt-4o", "gpt-4.1"]
+        self.assertEqual([self.lista(do_motor=modelo).o_do_motor_esta_em(oferta) for modelo in ("gpt-4o", "gpt-6-luna")], [True, False])
 
     def test_uma_data_que_nao_e_um_dia_e_avisada_no_log_e_o_modelo_nao_sai(self):
         with self.assertLogs(LOGGER, "WARNING") as registro:

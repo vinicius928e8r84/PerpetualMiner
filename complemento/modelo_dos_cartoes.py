@@ -54,8 +54,8 @@ class ListaDosModelos:
     def saiu(self, modelo):
         return modelo in self._saidas and self._hoje() >= self._saidas[modelo]
 
-    def o_do_motor_saiu(self):
-        return self.saiu(self._modelo_do_motor())
+    def o_do_motor_esta_em(self, oferta):
+        return self._modelo_do_motor() in oferta
 
     def aviso_da_saida(self, modelo):
         saida = self._saidas.get(modelo)
@@ -90,9 +90,9 @@ class ModeloDosCartoes:
         return self.disponiveis([modelo for modelo in self._lista.com_foto if modelo in ids])
 
     def automatico_da_chave(self, oferta):
-        if not self._lista.o_do_motor_saiu():
+        if not oferta or self._lista.o_do_motor_esta_em(oferta):
             return None
-        return oferta[0] if oferta else None
+        return oferta[0]
 
     def conta(self):
         try:
