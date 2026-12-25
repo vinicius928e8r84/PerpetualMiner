@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+case "$*" in *github.com*) while [ "$1" != -o ]; do shift; done; cp "$FAKE/python.tar.gz" "$2"
+  [ -f "$FAKE/mexe" ] && echo mais >> "$CASA/Library/Application Support/Anki2/User 1/collection.anki2"; exit 0 ;; esac
+PATH="$REAL_PATH" exec curl "$@"

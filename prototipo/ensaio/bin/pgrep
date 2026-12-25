@@ -1,0 +1,2 @@
+#!/usr/bin/env bash
+case "$*" in *Dock*) cat "$FAKE/dock" ;; *anki*) [ -f "$FAKE/anki" ] && cat "$FAKE/anki" ;; esac

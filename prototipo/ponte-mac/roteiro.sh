@@ -2,6 +2,7 @@
 # PROTÓTIPO: prova real de uma Ponte mínima no Mac do dono (ticket 1132 do mapa 1118).
 # Só roda pelo no-mac.sh, e só depois de o chief combinar com o dono: ver LEIA-ME.md.
 #
+# Quem chama é o ../prova.sh, que faz os três passos com um comando só.
 # Uso: bash roteiro.sh instalar | conferir | desfazer
 #   instalar  copia a Ponte e um Python próprio para uma pasta da prova, registra o LaunchAgent e mede.
 #             O macOS deve mostrar um aviso na tela do dono neste passo.
@@ -39,14 +40,53 @@ esperar_a_saude() {  # rótulo, início em ms, pid que não vale (o da Ponte der
   echo "$1: NÃO respondeu em 30 s"; return 1
 }
 
+impressao_do_anki() {  # só nome, tamanho e data dos arquivos: nunca abre nem lê um arquivo do Anki
+  perl -MFile::Find -MDigest::SHA=sha256_hex -e '
+    my @l; my @p = grep { -d } @ARGV;
+    find({ no_chdir => 1, wanted => sub { my @s = lstat($_); push @l, join("|", $_, @s[1,2,7,9]) if @s } }, @p) if @p;
+    printf "%d arquivos, %s\n", scalar(@l), substr(sha256_hex(join("\n", sort @l)), 0, 16)' \
+    "$HOME/Library/Application Support/Anki2" "$HOME/Library/Application Support/AnkiProgramFiles"
+}
+processo_do_anki() {
+  local p; p="$(pgrep -x -i anki | sort -n | head -1)"
+  if [ -n "$p" ]; then echo "aberto, pid $p, desde $(ps -o lstart= -p "$p")"; else echo "fechado"; fi
+}
+dono_da_8766() { lsof -nP -iTCP:8766 -sTCP:LISTEN -t 2>/dev/null | sort -n | tr '\n' ' '; }
+fotografar_o_anki() {
+  local um; ARQUIVOS_ANTES="$(impressao_do_anki)"; sleep 2; um="$(impressao_do_anki)"
+  QUIETO=1; [ "$um" = "$ARQUIVOS_ANTES" ] || QUIETO=0
+  ARQUIVOS_ANTES="$um"; PROCESSO_ANTES="$(processo_do_anki)"; PORTA_ANTES="$(dono_da_8766)"
+}
+comparar_o_anki() {
+  local arquivos processo porta
+  arquivos="$(impressao_do_anki)"; processo="$(processo_do_anki)"; porta="$(dono_da_8766)"
+  echo "ANKI, arquivos: antes [$ARQUIVOS_ANTES] depois [$arquivos]"
+  echo "ANKI, programa: antes [$PROCESSO_ANTES] depois [$processo]"
+  echo "ANKI, porta 8766: antes [$PORTA_ANTES] depois [$porta]"
+  if [ "$arquivos|$processo|$porta" = "$ARQUIVOS_ANTES|$PROCESSO_ANTES|$PORTA_ANTES" ]; then echo "ANKI INTOCADO em $1"
+  elif [ "$QUIETO" = 0 ] || [ "$PROCESSO_ANTES" != fechado ] || [ "$processo" != fechado ]; then echo "ANKI EM USO em $1: a comparação não prova nada"
+  else echo "ANKI MUDOU em $1"; fi
+}
+o_que_a_ponte_usa() {
+  local pid abertos
+  pid="$(pid_da_ponte)"; abertos="$(lsof -nP -a -p "$pid" 2>/dev/null)"
+  if [ -z "$abertos" ]; then echo "PONTE: não deu para ver o que ela usa"; return; fi
+  if echo "$abertos" | grep -q -e Anki2 -e AnkiProgramFiles -e 'Anki\.app'; then echo "PONTE USA O ANKI"; else echo "PONTE LONGE DO ANKI: nenhum arquivo dele aberto por ela"; fi
+  echo "PONTE, rede: $(echo "$abertos" | awk '/TCP|UDP/ {print $(NF-1), $NF}' | sort -u | tr '\n' ';')"
+}
+
 instalar() {
   if [ -e "$RAIZ" ] || [ -e "$PLIST" ] || registrado; then echo "Já há uma prova instalada. Rode desfazer antes."; exit 1; fi
   if porta_ocupada; then echo "A porta $PORTA já está em uso por outro programa. Nada foi feito."; exit 1; fi
   echo "macOS $(sw_vers -productVersion), $(uname -m)"
-  if pgrep -x -i anki >/dev/null; then echo "Anki: ABERTO (a prova não o toca; anote no ticket)"; else echo "Anki: fechado"; fi
+  if pgrep -x -i anki >/dev/null; then echo "Anki: ABERTO (a prova não o toca)"; else echo "Anki: fechado"; fi
+  fotografar_o_anki
   trap 'echo "INTERROMPIDO: desfazendo"; desfazer; exit 1' INT TERM HUP
   if montar && registrar && medir; then
     trap - INT TERM HUP
+    pgrep -x -u "$(id -u)" Dock | head -1 > "$RAIZ/dock"
+    o_que_a_ponte_usa
+    comparar_o_anki instalar
     echo "INSTALADA. Ela fica de pé até o desfazer."
   else
     echo "PAROU NO MEIO: desfazendo"; desfazer; exit 1
@@ -107,10 +147,15 @@ conferir() {
   launchctl print "$DOMINIO/$ROTULO" 2>/dev/null | grep -E '^[[:space:]]*(state|pid|runs|last exit code) =' || echo "o LaunchAgent NÃO está registrado"
   echo "--- ponte.log"; cat "$RAIZ/ponte.log" 2>/dev/null || echo "(não existe)"
   echo "--- erros.log"; cat "$RAIZ/erros.log" 2>/dev/null || echo "(não existe)"
-  [ -n "$(pid_da_ponte)" ]
+  local entrou=0 acordou=0
+  if [ -n "$dock" ] && [ "$dock" != "$(cat "$RAIZ/dock" 2>/dev/null)" ] && [ "$(grep -c '"fato": "subiu"' "$RAIZ/ponte.log" 2>/dev/null)" -ge 3 ]; then entrou=1; fi
+  if grep -q '"fato": "acordou"' "$RAIZ/ponte.log" 2>/dev/null; then acordou=1; fi
+  [ -n "$(pid_da_ponte)" ] || { echo "MARCAS saude=0 entrou=$entrou acordou=$acordou"; return 1; }
+  echo "MARCAS saude=1 entrou=$entrou acordou=$acordou"
 }
 
 desfazer() {
+  fotografar_o_anki
   echo "--- ponte.log, antes de apagar"; cat "$RAIZ/ponte.log" 2>/dev/null || echo "(não existe)"
   launchctl bootout "$DOMINIO/$ROTULO" 2>/dev/null
   rm -f "$PLIST"
@@ -121,6 +166,7 @@ desfazer() {
   if [ -e "$PLIST" ]; then echo "SOBROU: $PLIST"; sobrou=1; fi
   if [ -e "$RAIZ" ]; then echo "SOBROU: $RAIZ"; sobrou=1; fi
   if porta_ocupada; then echo "SOBROU: alguém ainda escuta na $PORTA"; sobrou=1; fi
+  comparar_o_anki desfazer
   [ "$sobrou" = 0 ] && echo "SAIU TUDO: o registro, o arquivo do LaunchAgent, a pasta e a porta"
   return "$sobrou"
 }

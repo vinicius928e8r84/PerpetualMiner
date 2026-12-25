@@ -1,5 +1,6 @@
 ﻿# PROTÓTIPO: prova real de uma Ponte mínima no PC Windows do dono (ticket 1133 do mapa 1118).
 # Quem roda é o chief, e só depois de combinar com o dono: ver LEIA-ME.md. Nenhum worker roda isto.
+# Quem chama é o ../prova.sh, que faz os três passos com um comando só.
 #
 # Uso (Windows PowerShell comum, sem administrador):
 #   powershell -NoProfile -ExecutionPolicy Bypass -File roteiro.ps1 instalar | conferir | desfazer
@@ -13,6 +14,7 @@ param([Parameter(Mandatory = $true)][ValidateSet('instalar', 'conferir', 'desfaz
 
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
+[Console]::OutputEncoding = [Text.Encoding]::UTF8
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 $porta = 18733
 $raiz = Join-Path $env:LOCALAPPDATA 'PerpetualMiner Prova 1133'
@@ -40,7 +42,7 @@ function Mostrar-Registro {
     if (Test-Path -LiteralPath $registro) { Get-Content -LiteralPath $registro -Encoding UTF8 } else { '(não existe)' }
 }
 function Mostrar-Anki {
-    if (Get-Process -Name anki -ErrorAction SilentlyContinue) { 'Anki: ABERTO (a prova não o toca; anote no ticket)' } else { 'Anki: fechado' }
+    if (Get-Process -Name anki -ErrorAction SilentlyContinue) { 'Anki: ABERTO (a prova não o toca)' } else { 'Anki: fechado' }
 }
 function Mostrar-Arquivo($arquivo) {
     $a = Get-AuthenticodeSignature -LiteralPath $arquivo
@@ -58,6 +60,44 @@ function Mostrar-Bloqueios {
         Get-WinEvent -FilterHashtable @{ LogName = 'Microsoft-Windows-CodeIntegrity/Operational'; StartTime = $desde; Id = 3076, 3077 } -ErrorAction Stop |
             Format-List TimeCreated, Id, Message | Out-String
     } catch { "Controle Inteligente de Aplicativos, bloqueios desde a instalação: $($_.Exception.Message)" }
+}
+
+function Impressao-Do-Anki {  # só nome, tamanho e data dos arquivos: nunca abre nem lê um arquivo do Anki
+    $pastas = @((Join-Path $env:APPDATA 'Anki2'), (Join-Path $env:LOCALAPPDATA 'AnkiProgramFiles'), (Join-Path $env:LOCALAPPDATA 'Programs\Anki')) | Where-Object { Test-Path -LiteralPath $_ }
+    $linhas = @(foreach ($p in $pastas) {
+        Get-ChildItem -LiteralPath $p -Recurse -Force -ErrorAction SilentlyContinue | ForEach-Object {
+            '{0}|{1}|{2}' -f $_.FullName, $(if ($_.PSIsContainer) { 0 } else { $_.Length }), $_.LastWriteTimeUtc.Ticks
+        }
+    })
+    $sha256 = [Security.Cryptography.SHA256]::Create()
+    $soma = $sha256.ComputeHash([Text.Encoding]::UTF8.GetBytes((($linhas | Sort-Object) -join "`n")))
+    '{0} arquivos, {1}' -f $linhas.Count, ([BitConverter]::ToString($soma) -replace '-').Substring(0, 16).ToLower()
+}
+function Processo-Do-Anki {
+    $a = @(Get-Process -Name anki -ErrorAction SilentlyContinue | Sort-Object Id)
+    if ($a.Count) { ($a | ForEach-Object { 'aberto, pid {0}, desde {1}' -f $_.Id, $_.StartTime }) -join '; ' } else { 'fechado' }
+}
+function Dono-Da-8766 {
+    (Get-NetTCPConnection -LocalPort 8766 -State Listen -ErrorAction SilentlyContinue | ForEach-Object { $_.OwningProcess } | Sort-Object -Unique) -join ' '
+}
+function Foto-Do-Anki {
+    $um = Impressao-Do-Anki; Start-Sleep -Seconds 2; $dois = Impressao-Do-Anki
+    @{ Quieto = ($um -eq $dois); Arquivos = $dois; Programa = (Processo-Do-Anki); Porta = (Dono-Da-8766) }
+}
+function Comparar-O-Anki($antes, $passo) {
+    $arquivos = Impressao-Do-Anki; $programa = Processo-Do-Anki; $dono = Dono-Da-8766
+    "ANKI, arquivos: antes [$($antes.Arquivos)] depois [$arquivos]"
+    "ANKI, programa: antes [$($antes.Programa)] depois [$programa]"
+    "ANKI, porta 8766: antes [$($antes.Porta)] depois [$dono]"
+    if ($arquivos -eq $antes.Arquivos -and $programa -eq $antes.Programa -and $dono -eq $antes.Porta) { "ANKI INTOCADO em $passo" }
+    elseif (-not $antes.Quieto -or $antes.Programa -ne 'fechado' -or $programa -ne 'fechado') { "ANKI EM USO em ${passo}: a comparação não prova nada" }
+    else { "ANKI MUDOU em $passo" }
+}
+function O-Que-A-Ponte-Usa {
+    foreach ($p in Processos-Da-Prova) {
+        $rede = Get-NetTCPConnection -OwningProcess $p.Id -ErrorAction SilentlyContinue | ForEach-Object { '{0}:{1} {2}' -f $_.LocalAddress, $_.LocalPort, $_.State } | Sort-Object -Unique
+        "PONTE, rede: $($rede -join '; ')"
+    }
 }
 
 function Montar {
@@ -110,11 +150,13 @@ function Instalar {
     $ci = Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\CI\Policy' -ErrorAction SilentlyContinue
     "Controle Inteligente de Aplicativos: '$($ci.VerifiedAndReputablePolicyState)' (0 desligado, 1 bloqueando, 2 avaliação)"
     Mostrar-Anki
+    $anki = Foto-Do-Anki
     $completa = $false
     try {
-        Montar; Registrar; Medir; Mostrar-Bloqueios
+        Montar; Registrar; Medir; O-Que-A-Ponte-Usa; Mostrar-Bloqueios
         Soltar-A-Porta-Se-For-Por-SSH ([Diagnostics.Process]::GetCurrentProcess().SessionId)
         $completa = $true
+        Comparar-O-Anki $anki 'instalar'
         'INSTALADA. O atalho fica na pasta Inicializar até o desfazer.'
     } catch {
         "ERRO: $($_.Exception.Message)"
@@ -129,12 +171,16 @@ function Conferir {
     if ($explorer) { "entrada na sessão (início do Explorer): $($explorer.StartTime.ToString('yyyy-MM-dd HH:mm:ss'))" }
     Mostrar-Anki
     "atalho na pasta Inicializar: $(Test-Path -LiteralPath $atalho)"
-    "resposta do /health: [$(Saude)]"
+    $saude = Saude
+    "resposta do /health: [$saude]"
     Mostrar-Registro
     Mostrar-Bloqueios
+    $naTela = @(Processos-Da-Prova | Where-Object { $_.SessionId -ne 0 }).Count -gt 0
+    "MARCAS saude=$([int][bool]$saude) entrou=$([int]($naTela -and [bool]$saude)) acordou=0"
 }
 
 function Desfazer {
+    $anki = Foto-Do-Anki
     Mostrar-Registro
     Remove-Item -LiteralPath $atalho -Force -ErrorAction SilentlyContinue
     Processos-Da-Prova | Stop-Process -Force -ErrorAction SilentlyContinue
@@ -147,6 +193,7 @@ function Desfazer {
     if (Test-Path -LiteralPath $raiz) { $sobrou += $raiz }
     if (Processos-Da-Prova) { $sobrou += 'o processo da Ponte' }
     if (Porta-Ocupada) { $sobrou += "alguém ainda escuta na $porta" }
+    Comparar-O-Anki $anki 'desfazer'
     if ($sobrou) { $sobrou | ForEach-Object { "SOBROU: $_" } } else { 'SAIU TUDO: o atalho, a pasta, o processo e a porta' }
 }
 

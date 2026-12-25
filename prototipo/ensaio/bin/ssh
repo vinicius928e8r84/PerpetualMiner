@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+while [ "${1#-}" != "$1" ]; do shift 2; done
+host="$1"; shift
+if [ "$host" = mac ]; then HOME="$CASA" SHELL=/bin/bash exec bash -c "$*"; fi
+HOME=/tmp exec bash -c "$*"

@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+PIDF="$FAKE/agente"
+case "$1" in
+  bootstrap) setsid nohup python3 "$ENSAIO/launchd.py" "$3" >/dev/null 2>&1 & echo $! > "$PIDF" ;;
+  bootout) [ -f "$PIDF" ] || exit 3; kill -TERM "$(cat "$PIDF")"; rm -f "$PIDF" ;;
+  print) [ -f "$PIDF" ] || exit 113; echo "	state = running" ;;
+  sair_e_entrar) [ -f "$PIDF" ] || exit 0; kill -USR1 "$(cat "$PIDF")"; sleep 2
+    echo '{"fato": "acordou", "segundos_parada": 60}' >> "$CASA/Library/Application Support/PerpetualMiner Prova 1132/ponte.log" ;;
+esac
