@@ -5,12 +5,12 @@ import os
 PASTA = os.path.dirname(os.path.abspath(__file__))
 
 
-def _ler():
-    with open(os.path.join(PASTA, "estilos.json"), encoding="utf-8") as arquivo:
+def _ler(nome):
+    with open(os.path.join(PASTA, nome), encoding="utf-8") as arquivo:
         return json.load(arquivo)
 
 
-DADOS = _ler()
+DADOS = _ler("estilos.json")
 
 
 class Estilos:
@@ -52,6 +52,21 @@ class Estilos:
 
 _PADRAO = Estilos(DADOS)
 NIVEL_PADRAO = _PADRAO.NIVEL_PADRAO
+
+
+def _explicado_em(idioma, explicacao):
+    niveis = {}
+    for nome, nivel in idioma["niveis"].items():
+        comum = {chave: valor for chave, valor in nivel.items() if chave != "explicacoes"}
+        niveis[nome] = dict(comum, explicacao=explicacao, **nivel["explicacoes"][explicacao])
+    return dict(idioma, niveis=niveis)
+
+
+def carregar(pedidos):
+    global _PADRAO
+    novos = _ler("estilos_dos_idiomas_novos.json") if pedidos else {}
+    escolhidos = {lang: _explicado_em(novos[lang], explicacao) for lang, explicacao in pedidos.items()}
+    _PADRAO = Estilos(dict(DADOS, idiomas=dict(DADOS["idiomas"], **escolhidos)))
 
 
 def idiomas():

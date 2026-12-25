@@ -1,8 +1,12 @@
-import copy
 import json
 import re
+import shutil
+import subprocess
+import sys
 import tempfile
 import unittest
+import zipfile
+from contextlib import contextmanager
 from pathlib import Path
 from unittest import mock
 
@@ -15,6 +19,10 @@ from parser import get_card_jobs, parse_line
 from send_to_anki import _COLOR_PALETTE, _extract_alignments
 
 RAIZ = Path(__file__).resolve().parent
+sys.path.append(str(RAIZ.parent))
+
+from complemento import empacotar
+
 NOVOS = json.loads((RAIZ / "estilos_dos_idiomas_novos.json").read_text(encoding="utf-8"))
 NOME_NO_PROMPT = {
     "es": "Spanish", "pt": "Portuguese", "fr": "French", "de": "German", "it": "Italian",
@@ -40,6 +48,32 @@ REGRAS_DE_TODOS = (
     "nothing before or after, no code fences",
     "Write exactly six English queries",
 )
+ONDE_O_IDIOMA_E_DITO = ("learner of %s whose", "one %s phrase,", "stays in %s.", "grammar of %s even")
+DO_INGLES_AO_PORTUGUES = (
+    ("native language is English.", "native language is Brazilian Portuguese."),
+    ("Gist are in English. No Portuguese allowed in any explanation line.", "Gist are in Brazilian Portuguese. Never write an explanation line in English."),
+    ("line are also in English.", "line are in English."),
+    ("the phrase in English word by word", "the phrase in Portuguese word by word"),
+    ("how an English speaker would", "how a Brazilian would"),
+    ("one short sentence in English about", "one short sentence in Portuguese about"),
+    ("a different English sentence", "a different Portuguese sentence"),
+    ('("anything-at-all", not "nothing",', '("qualquer-coisa", not "nada",'),
+    ("the English words that gloss", "the Portuguese words that gloss"),
+    ("The English chunk of each pair", "The Portuguese chunk of each pair"),
+    ("map to several English words", "map to several Portuguese words"),
+    ("[word-by-word English,", "[word-by-word Portuguese,"),
+    ("[natural English]", "[natural Portuguese]"),
+    ("[one short English sentence]", "[one short Portuguese sentence]"),
+    ("1 | [chunk of the phrase] | [Literal English chunk]", "1 | [chunk of the phrase] | [Literal Portuguese chunk]"),
+    ("2 | [chunk of the phrase] | [Literal English chunk]", "2 | [chunk of the phrase] | [Literal Portuguese chunk]"),
+    ("Pronunciation: ya nee MAHL-cheek", "Pronunciation: ia ni MAL-tchik"),
+    ("Literal: I not boy!", "Literal: Eu não menino!"),
+    ("Natural: I'm not a boy!", "Natural: Eu não sou um menino!"),
+    ("Gist: Someone corrects a person who took them for a boy.", "Gist: Alguém corrige quem achou que era um menino."),
+    ("1 | Я | I 2 | не | not 3 | мальчик | boy", "1 | Я | Eu 2 | не | não 3 | мальчик | menino"),
+    ("The explanation lines are in English.", "The explanation lines are in Brazilian Portuguese."),
+    ("with the English chunks copied", "with the Portuguese chunks copied"),
+)
 
 
 def variantes():
@@ -52,15 +86,45 @@ def texto_do_prompt(variante):
     return (RAIZ / variante["prompt"]).read_text(encoding="utf-8")
 
 
+def trocar_uma_vez(texto, de, para):
+    if texto.count(de) != 1:
+        raise AssertionError("%r aparece %d vezes na instrução" % (de, texto.count(de)))
+    return texto.replace(de, para)
+
+
+def regras_comuns(lang, variante):
+    regras = " ".join(texto_do_prompt(variante).split())
+    for parte_do_idioma in (r"- Pronunciation: .+?(?= - Literal: )", r"NOTES ON .+?(?=ALIGNMENT \()"):
+        regras, cortes = re.subn(parte_do_idioma, "", regras)
+        if cortes != 1:
+            raise AssertionError("%r aparece %d vezes na instrução" % (parte_do_idioma, cortes))
+    for trecho in ONDE_O_IDIOMA_E_DITO:
+        regras = trocar_uma_vez(regras, trecho % NOME_NO_PROMPT[lang], trecho % "IDIOMA")
+    return regras
+
+
+def em_portugues(regras):
+    for ingles, portugues in DO_INGLES_AO_PORTUGUES:
+        regras = trocar_uma_vez(regras, ingles, portugues)
+    return regras
+
+
+@contextmanager
+def com_os_pedidos(pedidos):
+    with mock.patch.object(estilos, "_PADRAO", estilos._PADRAO):
+        estilos.carregar(pedidos)
+        yield
+
+
 def com_os_novos(explicacao):
-    dados = copy.deepcopy(estilos.DADOS)
-    for lang, idioma in copy.deepcopy(NOVOS).items():
-        nivel = idioma["niveis"]["iniciante"]
-        variante = nivel.pop("explicacoes").get(explicacao)
-        if variante:
-            idioma["niveis"]["iniciante"] = dict(nivel, explicacao=explicacao, **variante)
-            dados["idiomas"][lang] = idioma
-    return mock.patch.object(estilos, "_PADRAO", estilos.Estilos(dados))
+    return com_os_pedidos({lang: explicacao for lang, idioma in NOVOS.items() if explicacao in idioma["niveis"]["iniciante"]["explicacoes"]})
+
+
+def o_que_o_motor_da(langs):
+    return {
+        lang: (estilos.idioma(lang), [(estilos.estilo(lang, nivel), estilos.exemplo(lang, nivel)) for nivel in estilos.niveis(lang)])
+        for lang in langs
+    }
 
 
 def cartao_escrito(lang, frase, resposta):
@@ -124,6 +188,14 @@ class AsInstrucoesDosIdiomasNovos(unittest.TestCase):
                     self.assertIn(regra, prompt)
                 pedidas = {parte for parte in estilos.DADOS["rotulos"] if "%s: [" % estilos.rotulo(parte) in prompt}
                 self.assertEqual(pedidas, {parte for parte in NOVOS[lang]["ordem_do_verso"] if estilos.rotulo(parte)})
+
+    def test_as_regras_comuns_das_quinze_instrucoes_sao_iguais(self):
+        em_ingles = regras_comuns("es", NOVOS["es"]["niveis"]["iniciante"]["explicacoes"]["en"])
+        esperadas = {"en": em_ingles, "pt": em_portugues(em_ingles)}
+        self.assertEqual(len(list(variantes())), 15)
+        for lang, explicacao, variante in variantes():
+            with self.subTest(lang=lang, explicacao=explicacao):
+                self.assertEqual(regras_comuns(lang, variante).split(" - "), esperadas[explicacao].split(" - "))
 
     def test_o_alinhamento_copia_os_pedacos_da_linha_literal_na_lingua_da_explicacao(self):
         for lang, explicacao, variante in variantes():
@@ -203,6 +275,62 @@ class AsEntradasDosIdiomasNovos(unittest.TestCase):
                 for rotulo in ("Literal: ", "Natural: ", "Gist: "):
                     ingles, portugues = ([linha for linha in texto if linha.startswith(rotulo)] for texto in textos)
                     self.assertNotEqual(ingles, portugues)
+
+
+class OsIdiomasNovosSoQuandoPedidos(unittest.TestCase):
+    def test_sem_pedido_o_motor_so_tem_ingles_e_russo_e_nem_le_o_arquivo_dos_novos(self):
+        with tempfile.TemporaryDirectory() as pasta:
+            for nome in ("estilos.py", "estilos.json"):
+                shutil.copy(str(RAIZ / nome), pasta)
+            programa = "import estilos; estilos.carregar({}); print(estilos.idiomas())"
+            saiu = subprocess.run([sys.executable, "-c", programa], cwd=pasta, capture_output=True, text=True)
+        self.assertEqual((saiu.stdout.strip(), saiu.stderr), ("('en', 'ru')", ""))
+
+    def test_so_o_idioma_pedido_entra_na_lingua_pedida_e_sai_quando_deixa_de_ser_pedido(self):
+        for lang, explicacao, variante in variantes():
+            with self.subTest(lang=lang, explicacao=explicacao), com_os_pedidos({lang: explicacao}):
+                self.assertEqual(estilos.idiomas(), ("en", "ru", lang))
+                self.assertEqual(estilos.niveis(lang), ("iniciante",))
+                estilo = estilos.estilo(lang)
+                self.assertEqual((estilo["explicacao"], estilo["prompt"]), (explicacao, variante["prompt"]))
+                self.assertNotIn("explicacoes", estilo)
+                estilos.carregar({})
+                self.assertEqual(estilos.idiomas(), ("en", "ru"))
+
+    def test_ingles_e_russo_ficam_iguais_com_os_oito_novos_carregados(self):
+        antes = o_que_o_motor_da(("en", "ru"))
+        for explicacao in ("en", "pt"):
+            with self.subTest(explicacao=explicacao), com_os_novos(explicacao):
+                self.assertGreater(len(estilos.idiomas()), 2)
+                self.assertEqual(o_que_o_motor_da(("en", "ru")), antes)
+
+    def test_um_pedido_que_nao_existe_falha_e_nao_troca_o_que_estava_carregado(self):
+        with com_os_pedidos({"es": "en"}):
+            for pedido in ({"fr": "pt", "xx": "en"}, {"pt": "pt"}, {"en": "pt"}):
+                with self.subTest(pedido=pedido), self.assertRaises(KeyError):
+                    estilos.carregar(pedido)
+                self.assertEqual(estilos.idiomas(), ("en", "ru", "es"))
+
+
+class OPacoteDaConexao(unittest.TestCase):
+    def test_o_pacote_leva_os_dados_e_as_quinze_instrucoes_e_so_as_usa_quando_pedidas(self):
+        programa = "\n".join((
+            "import json, os, sys",
+            "from conexao.motor import PASTA, estilos",
+            "saida = [estilos.idiomas()]",
+            "for lang, explicacao in json.loads(sys.argv[1]):",
+            "    estilos.carregar({lang: explicacao})",
+            "    with open(os.path.join(PASTA, estilos.estilo(lang)['prompt']), encoding='utf-8') as arquivo:",
+            "        saida.append([lang, arquivo.read()])",
+            "print(json.dumps(saida))",
+        ))
+        pedidos = [(lang, explicacao) for lang, explicacao, _ in variantes()]
+        with tempfile.TemporaryDirectory() as pasta:
+            with zipfile.ZipFile(empacotar.empacotar(str(Path(pasta) / "conexao.ankiaddon"), mod=1)) as pacote:
+                pacote.extractall(str(Path(pasta) / "conexao"))
+            saiu = subprocess.run([sys.executable, "-c", programa, json.dumps(pedidos)], cwd=pasta, capture_output=True, text=True)
+        self.assertEqual(saiu.stderr, "")
+        self.assertEqual(json.loads(saiu.stdout), [["en", "ru"]] + [[lang, texto_do_prompt(variante)] for lang, _, variante in variantes()])
 
 
 if __name__ == "__main__":
