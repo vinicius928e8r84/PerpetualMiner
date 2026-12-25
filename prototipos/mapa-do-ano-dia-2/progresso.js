@@ -52,8 +52,8 @@
   }
 
   function manterOFoco(focado) {
-    if (focado === document.body || (focado.isConnected && !focado.disabled && focado.offsetParent)) return;
-    $('titulo').focus({ preventScroll: true });
+    const perdeuOFoco = [!focado.isConnected, focado.disabled, !focado.offsetParent].some(Boolean);
+    if (focado !== document.body && perdeuOFoco) $('titulo').focus({ preventScroll: true });
   }
 
   function trazerOConteudo() {

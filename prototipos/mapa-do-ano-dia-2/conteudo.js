@@ -81,7 +81,8 @@
       if (!frases.length) return [...avisos, diaSemFrases(dia, revisados)];
       const resumo = contas.resumo({ de: dia, ate: dia });
       const emOrdem = [...frases].sort((a, b) => a.hora.localeCompare(b.hora));
-      return [...avisos, azulejos(resumo), el('div', 'videos', ...resumo.ranking.map(video => cartaoDoVideo(video, emOrdem)))];
+      const videos = [...new Set(emOrdem.map(({ video }) => video))].map(nome => resumo.ranking.find(({ video }) => video === nome));
+      return [...avisos, azulejos(resumo), el('div', 'videos', ...videos.map(video => cartaoDoVideo(video, emOrdem)))];
     }
 
     function nomeDaParte(tipo, parte) {

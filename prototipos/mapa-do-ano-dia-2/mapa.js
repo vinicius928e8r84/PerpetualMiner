@@ -36,6 +36,8 @@
   function criarMapa(contas, textos, { aoAbrirDia, aoAbrirMes, aoTocarNoMarco }) {
     const { hoje, desde, abre, somarDias, diaDaSemana, distancia, mesDe } = contas;
     const ano = hoje.slice(0, 4);
+    const primeiroDia = `${ano}-01-01`;
+    const ultimoDia = `${ano}-12-31`;
     const faixas = [];
     const largo = document.getElementById('largo');
     const calendario = document.getElementById('mes');
@@ -82,56 +84,67 @@
       return botao;
     }
 
-    function criarFaixa(de, ate, celula) {
-      const colunaDe = dia => Math.floor((distancia(de, dia) + diaDaSemana(de)) / LINHAS);
-      const colunas = colunaDe(ate) + 1;
-      const trilho = el('div', 'trilho');
-      const meses = el('div', 'meses');
-      const grade = el('div', 'grade');
-      const contorno = criarContorno();
-      const primeiraColuna = dia => (dia === de ? 0 : Math.ceil((distancia(de, dia) + diaDaSemana(de)) / LINHAS));
+    function semanasDe(de, ate) {
+      const recuo = diaDaSemana(de);
+      const colunaDe = dia => Math.floor((distancia(de, dia) + recuo) / LINHAS);
+      return {
+        de, ate, colunaDe,
+        colunas: colunaDe(ate) + 1,
+        primeiraColunaDoMes: dia => (dia === de ? 0 : Math.ceil((distancia(de, dia) + recuo) / LINHAS)),
+        contem: dia => dia >= de && dia <= ate,
+      };
+    }
 
-      for (const dia of contas.cadaDia({ de, ate })) {
-        if (dia.endsWith('-01')) {
-          const proximo = somarDias(contas.periodo('mes', dia).ate, 1);
-          meses.append(botaoDoMes(dia, primeiraColuna(dia), proximo > ate ? colunas : primeiraColuna(proximo)));
-        }
-        if (dia < desde) continue;
+    function botoesDosMeses(semanas) {
+      const primeiros = contas.cadaDia(semanas).filter(dia => dia.endsWith('-01'));
+      const colunas = [...primeiros.map(semanas.primeiraColunaDoMes), semanas.colunas];
+      return primeiros.map((dia, i) => botaoDoMes(dia, colunas[i], colunas[i + 1]));
+    }
+
+    function botoesDosMarcos(semanas) {
+      const depoisDoAno = marco => marco.dia > ultimoDia && semanas.contem(ultimoDia);
+      return contas.marcos
+        .filter(marco => semanas.contem(marco.dia) || depoisDoAno(marco))
+        .map(marco => botaoDoMarco(marco, depoisDoAno(marco) ? semanas.colunas - 1 : semanas.colunaDe(marco.dia)));
+    }
+
+    function criarFaixa(semanas, celula) {
+      const { colunas, colunaDe, contem } = semanas;
+      const contorno = criarContorno();
+      const celulas = contas.cadaDia(semanas).filter(dia => dia >= desde).map(dia => {
         const q = celula(dia);
         q.style.gridArea = `${diaDaSemana(dia) + 1} / ${colunaDe(dia) + 1}`;
-        grade.append(q);
-      }
-      for (const marco of contas.marcos) {
-        const depoisDoAno = marco.dia > ate && ate.endsWith('12-31');
-        if (depoisDoAno || (marco.dia >= de && marco.dia <= ate)) trilho.append(botaoDoMarco(marco, depoisDoAno ? colunas - 1 : colunaDe(marco.dia)));
-      }
-      grade.append(contorno);
-      const faixa = el('div', 'faixa', trilho, meses, grade);
+        return q;
+      });
+      const grade = el('div', 'grade', ...celulas, contorno);
+      const faixa = el('div', 'faixa', el('div', 'trilho', ...botoesDosMarcos(semanas)), el('div', 'meses', ...botoesDosMeses(semanas)), grade);
       faixa.style.setProperty('--colunas', colunas);
       faixas.push({
         contornarDias(dias) {
-          const celulas = dias.filter(dia => dia >= de && dia <= ate).map(dia => ({ coluna: colunaDe(dia), linha: diaDaSemana(dia) }));
-          contornar(contorno, celulas, { colunas, linhas: LINHAS });
+          const lugares = dias.filter(contem).map(dia => ({ coluna: colunaDe(dia), linha: diaDaSemana(dia) }));
+          contornar(contorno, lugares, { colunas, linhas: LINHAS });
         },
       });
-      return { faixa, grade, colunas };
+      return { faixa, grade };
     }
 
     function montarLargo() {
-      const { faixa } = criarFaixa(`${ano}-01-01`, `${ano}-12-31`, quadradinho);
+      const { faixa, grade } = criarFaixa(semanasDe(primeiroDia, ultimoDia), quadradinho);
       const dias = el('div', 'dias-da-semana', ...['seg', '', 'qua', '', 'sex', '', 'dom'].map(nome => el('span', '', nome)));
       dias.setAttribute('aria-hidden', 'true');
-      largo.append(dias, faixa);
+      grade.append(dias);
+      largo.append(faixa);
     }
 
     function montarSemestre(de, ate) {
-      const { faixa, grade, colunas } = criarFaixa(de, ate, dia => el('span', classe(dia)));
+      const semanas = semanasDe(de, ate);
+      const { faixa, grade } = criarFaixa(semanas, dia => el('span', classe(dia)));
       grade.onclick = ({ clientX, clientY }) => {
         const { left, top, width, height } = grade.getBoundingClientRect();
-        const coluna = Math.floor((clientX - left) / width * colunas);
+        const coluna = Math.floor((clientX - left) / width * semanas.colunas);
         const linha = Math.floor((clientY - top) / height * LINHAS);
         const dia = somarDias(de, coluna * LINHAS + linha - diaDaSemana(de));
-        if (dia >= de && dia <= ate && abre(dia)) aoAbrirDia(dia);
+        if (semanas.contem(dia) && abre(dia)) aoAbrirDia(dia);
       };
       document.getElementById('semestres').append(faixa);
     }
@@ -156,21 +169,28 @@
       contornar(contornoDoCalendario, doMes.filter(dia => visiveis.has(dia)).map(lugar), { colunas: LINHAS, linhas: lugar(doMes.at(-1)).linha + 1 });
     }
 
-    function marcar({ tipo, dia, marco }) {
+    function marcarDia({ tipo, dia }) {
       for (const q of document.querySelectorAll('[data-dia]')) {
         const atual = q.dataset.dia === dia;
         q.tabIndex = atual ? 0 : -1;
-        if (atual && tipo === 'dia') q.setAttribute('aria-current', 'date');
-        else q.removeAttribute('aria-current');
+        q.setAttribute('aria-current', atual && tipo === 'dia' ? 'date' : 'false');
       }
+    }
+
+    function marcarMes({ tipo, dia }) {
       for (const botao of document.querySelectorAll('.nome-do-mes')) {
         botao.setAttribute('aria-pressed', String(tipo === 'mes' && Number(botao.dataset.mes) === mesDe(dia)));
       }
-      for (const botao of document.querySelectorAll('.marco')) {
-        const { chave, dia: diaDoMarco } = contas.marcos.find(m => m.chave === botao.dataset.marco);
-        const escolhido = tipo === 'marco' ? chave === marco.chave : tipo === 'dia' && diaDoMarco === dia;
-        botao.setAttribute('aria-pressed', String(escolhido));
-      }
+    }
+
+    function marcoEscolhido({ tipo, dia, marco }) {
+      if (tipo === 'marco') return marco;
+      return tipo === 'dia' ? contas.marcos.find(outro => outro.dia === dia) : undefined;
+    }
+
+    function marcarMarco(estado) {
+      const escolhido = marcoEscolhido(estado)?.chave;
+      for (const botao of document.querySelectorAll('.marco')) botao.setAttribute('aria-pressed', String(botao.dataset.marco === escolhido));
     }
 
     function diasEscolhidos({ tipo, dia, marco }) {
@@ -183,7 +203,9 @@
       for (const faixa of faixas) faixa.contornarDias(dias);
       document.getElementById('calendario').hidden = ['ano', 'marco'].includes(estado.tipo);
       mostrarMes(estado.dia, dias);
-      marcar(estado);
+      marcarDia(estado);
+      marcarMes(estado);
+      marcarMarco(estado);
     }
 
     for (const grade of [largo, calendario]) {
@@ -204,8 +226,8 @@
     }
 
     montarLargo();
-    montarSemestre(`${ano}-01-01`, `${ano}-06-30`);
-    montarSemestre(`${ano}-07-01`, `${ano}-12-31`);
+    montarSemestre(primeiroDia, `${ano}-06-30`);
+    montarSemestre(`${ano}-07-01`, ultimoDia);
     return { mostrar };
   }
 

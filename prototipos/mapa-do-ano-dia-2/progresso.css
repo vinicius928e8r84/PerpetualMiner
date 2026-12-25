@@ -12,7 +12,8 @@ body {
 }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 button:disabled { cursor: default; }
-:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+:focus-visible { outline: 3px solid #86bdf2; outline-offset: 2px; z-index: 1; }
+html { scroll-padding: 150px 0 16px; }
 .cartao { background: var(--cartao); border: 1px solid var(--linha); border-radius: 14px; }
 
 .lateral { padding: 14px 16px 0; }
@@ -28,7 +29,6 @@ h1 { font-size: 22px; line-height: 1.3; margin: 0 4px 4px; }
 .periodo { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; }
 .periodo-nome { min-width: 0; text-align: center; }
 .periodo-nome h2 { font-size: 21px; line-height: 1.25; }
-.periodo-nome h2:focus { outline: none; }
 .periodo-nome p { color: var(--suave); font-size: 14px; }
 
 .mapa { padding: 12px; }
@@ -75,7 +75,7 @@ h1 { font-size: 22px; line-height: 1.3; margin: 0 4px 4px; }
 .seta:disabled { opacity: .3; border-color: transparent; }
 
 .numeros { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.numeros div { padding: 8px 12px; display: flex; flex-direction: column-reverse; }
+.numeros div { padding: 8px 12px; display: flex; flex-direction: column-reverse; justify-content: flex-end; }
 .numeros dt { font-size: 13px; color: var(--suave); }
 .numeros dd { font: 700 26px/1.2 var(--mono); }
 .numeros .forte { background: #1f1911; border-color: #86642a; }
@@ -154,17 +154,17 @@ h1 { font-size: 22px; line-height: 1.3; margin: 0 4px 4px; }
   #estreito { display: none; }
   .controles { position: static; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; margin: 0 0 10px; padding: 0; background: none; }
   .tipos { justify-self: start; }
-  .tipos button { min-height: 38px; padding: 0 14px; }
-  .periodo { gap: 12px; margin: 0; }
-  .periodo-nome { width: 330px; }
+  .tipos button { min-height: 38px; padding: 0 11px; font-size: 14px; }
+  .periodo { gap: 8px; margin: 0; }
+  .periodo-nome { width: 300px; }
   .periodo-nome h2 { font-size: 24px; }
-  #largo { display: grid; grid-template-columns: 28px minmax(0, 1fr); align-items: end; max-width: 1240px; margin: 0 auto; }
+  #largo { display: block; max-width: 1240px; margin: 0 auto; padding-left: 30px; }
   .faixa { --vao: 3px; }
   .trilho { height: 26px; }
   .marco { width: 30px; height: 26px; }
   .nome-do-mes { line-height: 24px; text-align: left; }
   .faixa .q { border-radius: 3px; }
-  .dias-da-semana { display: grid; grid-template-rows: repeat(7, 1fr); align-self: end; font-size: 11px; line-height: 1; color: var(--suave); }
+  .dias-da-semana { position: absolute; inset: 0 auto 0 -30px; display: grid; grid-template-rows: repeat(7, 1fr); font-size: 11px; line-height: 1; color: var(--suave); }
   .dias-da-semana span { display: flex; align-items: center; }
   .legenda { justify-content: flex-start; gap: 18px; margin-top: 10px; }
   .legenda .empurra { margin-left: auto; }

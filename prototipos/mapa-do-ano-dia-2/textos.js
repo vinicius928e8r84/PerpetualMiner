@@ -4,7 +4,6 @@
   const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
   const SEMANA = ['segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado', 'domingo'];
   const PERTO_DE_HOJE = { 0: ' · hoje', 1: ' · ontem' };
-  const PERIODO_DE_HOJE = { semana: 'esta semana · ', mes: 'este mês · ', ano: '' };
 
   function criarTextos(contas) {
     const { mesDe, diaDaSemana, distancia, hoje } = contas;
@@ -38,7 +37,7 @@
       const fim = ate > hoje ? hoje : ate;
       const decorridos = distancia(de, fim) + 1;
       const { diasComRegistro: comRegistro } = contas.resumo({ de, ate: fim });
-      return `${ate >= hoje ? PERIODO_DE_HOJE[tipo] : ''}${comRegistro} de ${contar(decorridos, 'dia', 'dias')} com registro`;
+      return `${comRegistro} de ${contar(decorridos, 'dia', 'dias')} com registro`;
     }
 
     const apoioDoDia = dia => nomeDaSemana(dia) + (PERTO_DE_HOJE[distancia(dia, hoje)] || '');

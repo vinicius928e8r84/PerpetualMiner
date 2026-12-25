@@ -1,46 +1,45 @@
 'use strict';
 
-const ANO = (() => {
-  const EXEMPLOS = [
-    ['Дождись меня у причала.', 'причала', 'Северный порт · Серия 7', 'Russo'],
-    ['Я тебе не верю.', 'верю', 'Северный порт · Серия 7', 'Russo'],
-    ['It dawned on me too late.', 'dawned on', 'Last Ferry Home', 'Inglês'],
-    ['He never spoke of the wreck.', 'wreck', 'Last Ferry Home', 'Inglês'],
-    ['Груз пропал ночью.', 'груз', 'Северный порт · Серия 6', 'Russo'],
-    ['Hold on to the rail.', 'rail', 'Last Ferry Home', 'Inglês'],
-    ['The engine is about to give out.', 'give out', 'Last Ferry Home', 'Inglês'],
-    ['She waved from the pier.', 'pier', 'Last Ferry Home', 'Inglês'],
-    ['I can\'t make out the shore.', 'make out', 'Last Ferry Home', 'Inglês'],
-    ['The tide is coming in fast.', 'tide', 'Last Ferry Home', 'Inglês'],
-    ['We missed the last ferry by a minute.', 'missed', 'Last Ferry Home', 'Inglês'],
-    ['This knife is too dull.', 'dull', 'The Quiet Kitchen · Ep. 19', 'Inglês'],
-    ['Leave the skins on for flavor.', 'skins', 'The Quiet Kitchen · Ep. 18', 'Inglês'],
-    ['It should be crisp on the edges.', 'crisp', 'The Quiet Kitchen · Ep. 17', 'Inglês'],
-    ['Whisk the eggs before you pour.', 'whisk', 'The Quiet Kitchen · Ep. 15', 'Inglês'],
-    ['Don\'t let the butter burn.', 'burn', 'The Quiet Kitchen · Ep. 14', 'Inglês'],
-    ['Она узнала его по голосу.', 'узнала', 'Северный порт · Серия 6', 'Russo'],
-    ['Add a pinch of salt.', 'pinch', 'The Quiet Kitchen · Ep. 14', 'Inglês'],
-    ['Ветер усиливается.', 'усиливается', 'Северный порт · Серия 5', 'Russo'],
-    ['Не трогай эту верёвку.', 'верёвку', 'Северный порт · Серия 5', 'Russo'],
-    ['Мы опоздали на целый час.', 'опоздали', 'Северный порт · Серия 4', 'Russo'],
-    ['Корабль уходит на рассвете.', 'рассвете', 'Северный порт · Серия 4', 'Russo'],
-    ['Он скрывает правду.', 'скрывает', 'Северный порт · Серия 3', 'Russo'],
-    ['Суд вынес приговор.', 'приговор', 'Северный порт · Серия 3', 'Russo'],
-    ['Simmer it until it thickens.', 'simmer', 'The Quiet Kitchen · Ep. 12', 'Inglês'],
-    ['Let the dough rest for an hour.', 'dough', 'The Quiet Kitchen · Ep. 12', 'Inglês'],
-    ['You\'re bluffing, and we both know it.', 'bluffing', 'Harbor Nine · T2 E3', 'Inglês'],
-    ['That\'s quite an accusation.', 'accusation', 'Harbor Nine · T2 E2', 'Inglês'],
-    ['He\'s been laying low since March.', 'laying low', 'Harbor Nine · T2 E1', 'Inglês'],
-    ['Keep an eye on the back door.', 'keep an eye on', 'Harbor Nine · T2 E1', 'Inglês'],
-    ['The case fell apart in court.', 'fell apart', 'Harbor Nine · T1 E7', 'Inglês'],
-    ['Somebody tipped him off.', 'tipped off', 'Harbor Nine · T1 E6', 'Inglês'],
-    ['She decided to plead guilty.', 'plead guilty', 'Harbor Nine · T1 E6', 'Inglês'],
-    ['We don\'t have enough for a warrant.', 'warrant', 'Harbor Nine · T1 E5', 'Inglês'],
-    ['He had a solid alibi for that night.', 'alibi', 'Harbor Nine · T1 E4', 'Inglês'],
-    ['The witness refused to testify against him.', 'testify', 'Harbor Nine · T1 E4', 'Inglês'],
-  ];
+const EXEMPLOS = [
+  ['Дождись меня у причала.', 'причала', 'Северный порт · Серия 7', 'Russo'],
+  ['Я тебе не верю.', 'верю', 'Северный порт · Серия 7', 'Russo'],
+  ['It dawned on me too late.', 'dawned on', 'Last Ferry Home', 'Inglês'],
+  ['He never spoke of the wreck.', 'wreck', 'Last Ferry Home', 'Inglês'],
+  ['Груз пропал ночью.', 'груз', 'Северный порт · Серия 6', 'Russo'],
+  ['Hold on to the rail.', 'rail', 'Last Ferry Home', 'Inglês'],
+  ['The engine is about to give out.', 'give out', 'Last Ferry Home', 'Inglês'],
+  ['She waved from the pier.', 'pier', 'Last Ferry Home', 'Inglês'],
+  ['I can\'t make out the shore.', 'make out', 'Last Ferry Home', 'Inglês'],
+  ['The tide is coming in fast.', 'tide', 'Last Ferry Home', 'Inglês'],
+  ['We missed the last ferry by a minute.', 'missed', 'Last Ferry Home', 'Inglês'],
+  ['This knife is too dull.', 'dull', 'The Quiet Kitchen · Ep. 19', 'Inglês'],
+  ['Leave the skins on for flavor.', 'skins', 'The Quiet Kitchen · Ep. 18', 'Inglês'],
+  ['It should be crisp on the edges.', 'crisp', 'The Quiet Kitchen · Ep. 17', 'Inglês'],
+  ['Whisk the eggs before you pour.', 'whisk', 'The Quiet Kitchen · Ep. 15', 'Inglês'],
+  ['Don\'t let the butter burn.', 'burn', 'The Quiet Kitchen · Ep. 14', 'Inglês'],
+  ['Она узнала его по голосу.', 'узнала', 'Северный порт · Серия 6', 'Russo'],
+  ['Add a pinch of salt.', 'pinch', 'The Quiet Kitchen · Ep. 14', 'Inglês'],
+  ['Ветер усиливается.', 'усиливается', 'Северный порт · Серия 5', 'Russo'],
+  ['Не трогай эту верёвку.', 'верёвку', 'Северный порт · Серия 5', 'Russo'],
+  ['Мы опоздали на целый час.', 'опоздали', 'Северный порт · Серия 4', 'Russo'],
+  ['Корабль уходит на рассвете.', 'рассвете', 'Северный порт · Серия 4', 'Russo'],
+  ['Он скрывает правду.', 'скрывает', 'Северный порт · Серия 3', 'Russo'],
+  ['Суд вынес приговор.', 'приговор', 'Северный порт · Серия 3', 'Russo'],
+  ['Simmer it until it thickens.', 'simmer', 'The Quiet Kitchen · Ep. 12', 'Inglês'],
+  ['Let the dough rest for an hour.', 'dough', 'The Quiet Kitchen · Ep. 12', 'Inglês'],
+  ['You\'re bluffing, and we both know it.', 'bluffing', 'Harbor Nine · T2 E3', 'Inglês'],
+  ['That\'s quite an accusation.', 'accusation', 'Harbor Nine · T2 E2', 'Inglês'],
+  ['He\'s been laying low since March.', 'laying low', 'Harbor Nine · T2 E1', 'Inglês'],
+  ['Keep an eye on the back door.', 'keep an eye on', 'Harbor Nine · T2 E1', 'Inglês'],
+  ['The case fell apart in court.', 'fell apart', 'Harbor Nine · T1 E7', 'Inglês'],
+  ['Somebody tipped him off.', 'tipped off', 'Harbor Nine · T1 E6', 'Inglês'],
+  ['She decided to plead guilty.', 'plead guilty', 'Harbor Nine · T1 E6', 'Inglês'],
+  ['We don\'t have enough for a warrant.', 'warrant', 'Harbor Nine · T1 E5', 'Inglês'],
+  ['He had a solid alibi for that night.', 'alibi', 'Harbor Nine · T1 E4', 'Inglês'],
+  ['The witness refused to testify against him.', 'testify', 'Harbor Nine · T1 E4', 'Inglês'],
+];
 
-  const DIAS = `
+const DIAS = `
 2026-01-03 0 0+
 2026-01-10 77
 2026-01-12 44
@@ -319,17 +318,16 @@ const ANO = (() => {
 2026-12-12 88 20+ 8+ 35+ 0+
 `;
 
-  const HORAS = ['18:07', '18:20', '18:33', '18:46', '19:59', '19:12', '19:25', '19:38', '20:51', '20:04'];
+const HORAS = ['18:07', '18:20', '18:33', '18:46', '19:59', '19:12', '19:25', '19:38', '20:51', '20:04'];
 
-  function fraseDoDia(codigo, ordem) {
-    const [frase, termo, video, idioma] = EXEMPLOS[parseInt(codigo, 10)];
-    return { hora: HORAS[ordem], frase, termo, video, idioma, cartao: codigo.endsWith('+') };
-  }
+function fraseDoDia(codigo, ordem) {
+  const [frase, termo, video, idioma] = EXEMPLOS[parseInt(codigo, 10)];
+  return { hora: HORAS[ordem], frase, termo, video, idioma, cartao: codigo.endsWith('+') };
+}
 
-  const dias = Object.fromEntries(DIAS.trim().split('\n').map(linha => {
-    const [dia, revisados, ...codigos] = linha.split(' ');
-    return [dia, { frases: codigos.map(fraseDoDia), revisados: Number(revisados) }];
-  }));
+const dias = Object.fromEntries(DIAS.trim().split('\n').map(linha => {
+  const [dia, revisados, ...codigos] = linha.split(' ');
+  return [dia, { frases: codigos.map(fraseDoDia), revisados: Number(revisados) }];
+}));
 
-  return { hoje: '2026-12-13', desde: '2026-01-03', dias };
-})();
+const ANO = { hoje: '2026-12-13', desde: '2026-01-03', dias };
