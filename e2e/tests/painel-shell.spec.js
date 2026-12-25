@@ -276,7 +276,7 @@ test('uma Fonte com marcação no nome aparece literal no filtro, e a sidebar n�
 
   await filtroDeFonte(page).selectOption({ label: fonteHostil });
   await expect(page.getByText('A quiet morning.')).toBeVisible();
-  await expect(cartao(page, 'A quiet morning.').locator('.veio-selo')).toHaveText(fonteHostil);
+  await expect(cartao(page, 'A quiet morning.').locator('.veio-selo:not(.frases-idioma)')).toHaveText(fonteHostil);
 
   await expect(page.locator('.shell-lateral')).not.toContainText('fonte');
   await expect(page.locator('img[src="x"]')).toHaveCount(0);

@@ -78,7 +78,7 @@ test('filtros esconderam tudo (PAI-03)', async ({ page, extensao }) => {
 test('busca sem resultado com filtro ligado (PAI-04)', async ({ page, extensao }) => {
   await extensao.gravarStorage({ frases: FRASES });
   await abrirFrases(page, extensao);
-  await page.getByRole('combobox', { name: 'Idioma', exact: true }).selectOption({ label: 'Russo' });
+  await page.getByRole('combobox', { name: 'Idioma', exact: true }).selectOption('Russo');
   await page.getByRole('searchbox', { name: 'Buscar nas frases' }).fill('zebra');
   await expect(page.locator('#frases-lista .veio-vazio')).toBeVisible();
 

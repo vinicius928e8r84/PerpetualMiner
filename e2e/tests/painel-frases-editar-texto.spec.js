@@ -55,7 +55,7 @@ test('o texto editado para outro idioma muda o idioma da frase: ela aparece no f
   const novo = 'Она рано легла спать.';
   await trocarOTexto(page, COM_PALAVRA.texto, novo);
 
-  await page.getByRole('combobox', { name: 'Idioma', exact: true }).selectOption({ label: 'Russo' });
+  await page.getByRole('combobox', { name: 'Idioma', exact: true }).selectOption('Russo');
   await expect(cartao(page, novo)).toBeVisible();
   await expect.poll(() => guardada(extensao)).toMatchObject({ texto: novo, idioma: 'Russo', keywords: [] });
 });

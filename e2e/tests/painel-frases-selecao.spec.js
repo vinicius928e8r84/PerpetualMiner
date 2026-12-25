@@ -91,7 +91,7 @@ test('“Selecionar todas” conta só as frases dos filtros atuais', async ({ p
   });
   await abrirFrases(page, extensao);
 
-  await filtro(page, 'Idioma').selectOption({ label: 'Inglês' });
+  await filtro(page, 'Idioma').selectOption('Inglês');
   await selecionarPagina(page).check();
   await naBarra(page, 'Selecionar todas as 11 frases').click();
   await expect(barra(page)).toContainText('11 selecionadas');
@@ -109,7 +109,7 @@ test('trocar o filtro ou a busca limpa a seleção (bug de #9)', async ({ page, 
 
   await marcar(page, 'harbour').check();
   await expect(barra(page)).toContainText('1 selecionada');
-  await filtro(page, 'Idioma').selectOption({ label: 'Inglês' });
+  await filtro(page, 'Idioma').selectOption('Inglês');
   await expect(barra(page)).toBeHidden();
   await expect(marcadas(page)).toHaveCount(0);
 
@@ -140,7 +140,7 @@ test('a Fonte, o toggle de ocultar, Limpar filtros e Limpar busca também limpam
   await expect(barra(page)).toBeHidden();
   await expect(marcadas(page)).toHaveCount(0);
 
-  await filtro(page, 'Idioma').selectOption({ label: 'Russo' });
+  await filtro(page, 'Idioma').selectOption('Russo');
   await expect(lista(page).locator('.veio-vazio')).toBeVisible();
   await page.getByRole('button', { name: 'Limpar filtros' }).click();
   await marcar(page, 'harbour').check();
