@@ -28,6 +28,7 @@ const FORMAS = {
 };
 
 const IDIOMAS = ['en', 'ru'];
+const IDIOMAS_DA_FRASE = [...IDIOMAS, 'es', 'fr', 'ja', 'de', 'ko', 'it', 'zh', 'pt'];
 const SISTEMAS = ['Windows', 'macOS', 'Linux', 'ChromeOS', 'Android', 'outro'];
 const TEMAS = ['escuro', 'claro'];
 const POR_ONDE = ['lugar-fixo', 'aviso-de-erro', 'frase-errada', 'frase-da-lista', 'atalho', 'site-sem-suporte'];
@@ -83,13 +84,13 @@ const video = objeto({
   videos: contagem,
   telaCheia: logico,
   tocando: logico,
-  idiomaDaCaptura: opcao(IDIOMAS),
+  idiomaDaCaptura: opcao(IDIOMAS_DA_FRASE),
   ultimaTentativa: opcao([FORMAS.codigoDaVoz, ...RESULTADOS_SEM_CODIGO]),
   botao: opcao(BOTOES),
   tentado: objeto({ tabela: logico, haviaTrack: logico, candidatosVisuais: contagem }),
 });
 
-const frase = objeto({ fonte: opcao(FONTES), idioma: opcao(IDIOMAS), palavra: opcao(PALAVRAS_DA_FRASE), estado: opcao(ESTADOS_DA_FRASE), termos: contagem });
+const frase = objeto({ fonte: opcao(FONTES), idioma: opcao(IDIOMAS_DA_FRASE), palavra: opcao(PALAVRAS_DA_FRASE), estado: opcao(ESTADOS_DA_FRASE), termos: contagem });
 
 const fotos = objeto({
   quantas: contagem,
