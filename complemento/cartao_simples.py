@@ -2,8 +2,9 @@ import html
 import re
 from dataclasses import dataclass
 
-from .motor import estilos, generate_audio, nota_do_cartao, send_to_anki
+from .motor import estilos, generate_audio, generate_cards, nota_do_cartao, send_to_anki
 from .motor.parser import CardJob, MiningEntry
+from .normalizacao import extract_bold_texts
 from .nota_a_gravar import FrenteDoCartao
 
 CARTAO_SIMPLES_LIGADO = False
@@ -76,6 +77,19 @@ def _nota(minerada, da_frase, da_palavra):
 class FrenteDoCartaoSimples(FrenteDoCartao):
     def __init__(self, campos, nota, lang):
         super().__init__(campos, nota["frente_normalizada"], lambda valor: send_to_anki.normalize_front(valor, lang))
+        self._campo_da_palavra = estilos.idioma(lang)["campos"]["palavra"]
+        self._termos = self._termos_marcados(nota["campos"])
+
+    def esta_em(self, cartao):
+        return super().esta_em(cartao) and not self._ensina_outro_termo(dict(cartao["campos"]))
+
+    def _termos_marcados(self, campos):
+        return {self.normalizar(marcado) for nome in self.campos for marcado in extract_bold_texts(campos.get(nome))}
+
+    def _ensina_outro_termo(self, campos):
+        marcados = self._termos_marcados(campos)
+        palavra = self.normalizar(generate_cards._strip_back_headword_separator(campos.get(self._campo_da_palavra)))
+        return bool(self._termos and marcados) and self._termos.isdisjoint(marcados | {palavra})
 
 
 class CartaoSimples:
