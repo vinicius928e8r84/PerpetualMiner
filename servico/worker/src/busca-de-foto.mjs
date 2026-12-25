@@ -68,10 +68,20 @@ function fotoDoCommons(pagina) {
   };
 }
 
+function soAQueServe(item, lerAFoto) {
+  try {
+    const foto = lerAFoto(item);
+    return estaCompleta(foto) ? [foto] : [];
+  } catch {
+    return [];
+  }
+}
+
 const FONTES = [
   {
     endereco: consulta => `${OPENVERSE}?${new URLSearchParams({ q: consulta, page_size: FOTOS_POR_BUSCA, license: Object.keys(LICENCAS_DO_OPENVERSE).join(','), mature: 'false' })}`,
-    ler: dados => dados.results.map(fotoDoOpenverse),
+    itens: dados => dados.results,
+    lerAFoto: fotoDoOpenverse,
   },
   {
     endereco: consulta => `${COMMONS}?${new URLSearchParams({
@@ -79,16 +89,17 @@ const FONTES = [
       generator: 'search', gsrsearch: `${consulta} filetype:bitmap`, gsrnamespace: 6, gsrlimit: FOTOS_POR_BUSCA,
       prop: 'imageinfo', iiprop: 'url|extmetadata', iiurlwidth: 500, iiextmetadatafilter: 'LicenseShortName|LicenseUrl|Artist',
     })}`,
-    ler: dados => [...(dados.query?.pages ?? [])].sort((a, b) => a.index - b.index).map(fotoDoCommons),
+    itens: dados => (dados.query?.pages ?? []).filter(Boolean).sort((a, b) => a.index - b.index),
+    lerAFoto: fotoDoCommons,
   },
 ];
 
 export function criarABuscaDeFoto({ buscar, prazoEmMs }) {
-  async function pedirA({ endereco, ler }, consulta) {
+  async function pedirA({ endereco, itens, lerAFoto }, consulta) {
     const resposta = await buscar(endereco(consulta), { headers: CABECALHOS_DA_BUSCA, signal: AbortSignal.timeout(prazoEmMs) });
     const dados = await resposta.json();
     if (!resposta.ok || dados.error) return BUSCA_FORA;
-    const fotos = ler(dados).filter(estaCompleta);
+    const fotos = itens(dados).flatMap(item => soAQueServe(item, lerAFoto));
     return fotos.length > 0 ? { fotos, nanos: 0 } : NADA_ACHADO;
   }
 
