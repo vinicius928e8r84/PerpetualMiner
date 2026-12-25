@@ -12,6 +12,10 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .abrir svg { color: #F5B83D; }
 .chat { position: absolute; display: flex; flex-direction: column; gap: 10px; padding: 12px; background: rgba(18,17,16,.94); color: #F2EEE6; border-radius: 14px; pointer-events: auto; font: 500 15px/1.45 Manrope, system-ui, sans-serif; overflow: hidden; }
 .chat.embaixo { border-radius: 0; background: #121110; }
+.chat.apertado { gap: 8px; }
+.apertado .resposta .meu { display: none; }
+.apertado .pedidos { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -12px; padding: 2px 12px; }
+.apertado .pedidos > * { flex: none; }
 .topo { display: flex; align-items: flex-start; gap: 6px; flex: none; }
 .fala { flex: 1; min-width: 0; padding-top: 5px; font-size: 15px; font-weight: 600; line-height: 1.7; }
 .fala button { border: 0; background: none; padding: 5px 1px; margin: -5px 0; border-radius: 4px; font-weight: 600; text-decoration: underline dotted #A89F90; text-underline-offset: 4px; }

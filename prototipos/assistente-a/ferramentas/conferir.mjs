@@ -9,7 +9,7 @@ const PASTA = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const FOTOS = process.argv[2];
 const servidor = await servir(0);
 const ORIGENS = { arquivo: pathToFileURL(path.join(PASTA, 'index.html')).href, servidor: `http://127.0.0.1:${servidor.address().port}/` };
-const TELAS = { 390: { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }, 1366: { viewport: { width: 1366, height: 768 } } };
+const TELAS = { 844: { viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }, 390: { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }, 1366: { viewport: { width: 1366, height: 768 } } };
 
 const coberto = pagina => pagina.evaluate(() => {
   const v = document.getElementById('video').getBoundingClientRect(), s = document.getElementById('pm-assistente').shadowRoot;

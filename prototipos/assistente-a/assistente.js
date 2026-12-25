@@ -80,14 +80,16 @@ globalThis.Assistente = (() => {
       abrir.style.top = `${Math.max(q.topo, 0) + 6}px`;
       if (!aberto) return;
       const embaixo = q.largura < 600 && altura - q.pe >= 230;
+      const apertado = !embaixo && q.altura < 460;
       chat.classList.toggle('embaixo', embaixo);
+      chat.classList.toggle('apertado', apertado);
       if (embaixo) {
         Object.assign(chat.style, { left: `${q.esquerda}px`, top: `${q.pe}px`, width: `${q.largura}px`, maxHeight: `${altura - q.pe}px` });
         return;
       }
       const largura = Math.min(352, q.largura - 16), topo = Math.max(q.topo, 0) + 8;
       const teto = Math.min(q.pe, altura) - topo - 8, atéALegenda = (lerFala()?.topo ?? Infinity) - topo - 12;
-      Object.assign(chat.style, { left: `${q.direita - largura - 8}px`, top: `${topo}px`, width: `${largura}px`, maxHeight: `${atéALegenda >= 300 ? Math.min(teto, atéALegenda) : teto}px` });
+      Object.assign(chat.style, { left: `${(apertado ? innerWidth : q.direita) - largura - 8}px`, top: `${topo}px`, width: `${largura}px`, maxHeight: `${atéALegenda >= (apertado ? 220 : 300) ? Math.min(teto, atéALegenda) : teto}px` });
     }
 
     function pintarFala() {
