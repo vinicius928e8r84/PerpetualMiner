@@ -5,14 +5,14 @@ from typing import Dict, List, Optional, Tuple
 
 if __package__:
     from . import estilos
-    from .frente_da_frase import como_no_texto
     from .send_to_anki import (
         _BACK_RE, _apply_chunk_colors, _build_front, _extract_alignments, _extract_tags_from_card, _md_to_html, normalize_front)
+    from .frente_da_frase import como_no_texto
 else:
     import estilos
-    from frente_da_frase import como_no_texto
     from send_to_anki import (
         _BACK_RE, _apply_chunk_colors, _build_front, _extract_alignments, _extract_tags_from_card, _md_to_html, normalize_front)
+    from frente_da_frase import como_no_texto
 
 _FONTE_RE = re.compile(r"^[^\S\n]*Source\s+Context:\s*(.+)$", re.IGNORECASE | re.MULTILINE)
 _NEGRITO_RE = re.compile(r"<b>.*?</b>", re.DOTALL)
