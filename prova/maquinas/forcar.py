@@ -98,7 +98,8 @@ def conferir_a_volta(mundo, nome, antes):
     anotar(nome, "arquivos de dados que sumiram", sorted(set(arquivos) - set(arquivos_em(mundo.dados))))
 
 
-def depois_da_quebra(mundo, nome, para, antes, com_outro):
+def depois_da_quebra(mundo, nome, caso_pedido, antes):
+    para, com_outro = caso_pedido
     reserva = os.path.join(mundo.addons, "files_backup")
     anotar(nome, "files_backup existe", os.path.isdir(reserva))
     anotar(nome, "arquivos de antes que faltam em files_backup",
@@ -124,7 +125,7 @@ def caso(de, para, natural, com_outro):
         saude = saude_em(mundo, 40)
         anotar(nome, "Conexão carrega ao reabrir o Anki", saude or "NÃO")
         if not saude:
-            depois_da_quebra(mundo, nome, para, antes, com_outro)
+            depois_da_quebra(mundo, nome, (para, com_outro), antes)
     except Exception as erro:
         anotar(nome, "a prova parou", repr(erro)[:600])
     finally:
