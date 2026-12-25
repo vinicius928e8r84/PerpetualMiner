@@ -214,12 +214,16 @@ function documentoComAMascara(anterior, fields, mascara) {
   return novo;
 }
 
+const exigeDocumentoNovo = url => url.searchParams.get('currentDocument.exists') === 'false';
 const exigeDocumentoExistente = url => url.searchParams.get('currentDocument.exists') === 'true';
 
 function atualizarDocumento(estado, { route, req, url, caminho }) {
   if (estado.recusarEscritas) return recusarPorIndisponivel(route);
   if (exigeDocumentoExistente(url) && !estado.documentos.has(caminho)) {
     return responderJson(route, 404, { error: { status: 'NOT_FOUND', message: 'NOT_FOUND' } });
+  }
+  if (exigeDocumentoNovo(url) && estado.documentos.has(caminho)) {
+    return responderJson(route, 409, { error: { status: 'ALREADY_EXISTS', message: 'Document already exists' } });
   }
   const fields = req.postDataJSON().fields || {};
   const mascara = mascaraDoPedido(url);
