@@ -4,12 +4,15 @@ import os
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from complemento.test_custos_por_anotar import sem_onde_anotar
+from complemento import voz_da_openai
+from complemento.test_custos_por_anotar import sem_onde_anotar, tentar_de_novo
 from complemento.test_envio import FIM, ID, chats, pedido
 from complemento.test_envio_imagem import FOTOS, FRASE, juiz_que_prefere, so_a_imagem
+from complemento.test_envio_retomada import TRES_FRASES
 from complemento.test_imagens_de_mentira import png_de
 from complemento.test_teto_do_mes import DIA_20, EnvioNoTetoDoMes, esperando_o_teto, teto_de
 
@@ -108,6 +111,37 @@ class AImagemPagaQuandoOCustoNaoPodeSerAnotado(unittest.TestCase):
                 conexao.conexao.ia.por_anotar.guardar(custos_do_envio, do_pipeline)
                 travado = gasto(conexao)
             self.assertEqual((travado, gasto(conexao)), (0.05, 0.05))
+
+
+class AVozDeReservaPagaQuandoOCustoNaoPodeSerAnotado(unittest.TestCase):
+    def enviar(self, travado, tentativas=0):
+        with tempfile.TemporaryDirectory() as pasta, EnvioNoTetoDoMes(pasta) as conexao:
+            conexao.voz.recusar("com", 400)
+            with custo_travado(conexao) if travado else contextlib.nullcontext():
+                conexao.criar(pedido(ID, *TRES_FRASES))
+                estado = conexao.esperar(ID)
+                for _ in range(tentativas):
+                    estado = tentar_de_novo(conexao, ID)
+                durante = gasto(conexao)
+            pagos = len(chats(conexao.openai)), len(conexao.openai.falas)
+            return estado["status"], len(conexao.conexao.colecao.gravadas), pagos, [durante, gasto(conexao)], tipos_anotados(conexao)
+
+    def test_tres_frases_e_quatro_tentar_de_novo_pagam_tres_vozes_e_o_teto_ve_as_tres(self):
+        sadio, travado = self.enviar(travado=False), self.enviar(travado=True, tentativas=4)
+        self.assertEqual(sadio[:3], ("completed", 3, (3, 3)))
+        self.assertEqual(sadio[4].count("tts"), 3)
+        self.assertEqual(travado, sadio)
+
+    def test_a_fala_que_passou_do_prazo_conta_no_teto_e_o_cartao_falha_pelo_google(self):
+        with tempfile.TemporaryDirectory() as pasta, EnvioNoTetoDoMes(pasta) as conexao, mock.patch.object(voz_da_openai, "TEMPO_DA_FALA_DO_CARTAO", 0.2):
+            conexao.voz.recusar("com", 400)
+            conexao.openai.demora_da_fala = 1
+            with custo_travado(conexao):
+                conexao.criar(pedido(ID, FRASE))
+                estado = conexao.esperar(ID)
+            gasto(conexao)
+            anotados = tipos_anotados(conexao)
+        self.assertEqual((estado["lastError"], anotados), ("tts_rejected", ["tokens", "tts"]))
 
 
 if __name__ == "__main__":
