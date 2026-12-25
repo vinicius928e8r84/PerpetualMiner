@@ -4,12 +4,13 @@ import os
 import stat
 import sys
 import tempfile
+import time
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from complemento.test_colecao_em_memoria import ColecaoEmMemoria
-from complemento.test_envio import ID, INGLES, OUTRO_ID, EnvioNoTeste, pedido
+from complemento.test_envio import ID, INGLES, OUTRO_ID, EnvioNoTeste, chats, pedido
 
 TERCEIRO_ID = "99999999-aaaa-4bbb-8ccc-dddddddddddd"
 PRIMEIRO = pedido(ID, "give up : She gave up smoking")
@@ -59,6 +60,15 @@ def sem_permissao(caminho, modo=0):
         os.chmod(caminho, antes)
 
 
+def esperar_no_log(conexao, trecho, limite=10):
+    fim = time.monotonic() + limite
+    while time.monotonic() < fim:
+        if trecho in conexao.log():
+            return
+        time.sleep(0.02)
+    raise AssertionError("o log não disse %r" % trecho)
+
+
 def dois_envios_parados(pasta):
     with EnvioNoTeste(pasta, trabalhando=False) as conexao:
         conexao.criar(PRIMEIRO)
@@ -90,6 +100,32 @@ class SemPermissaoDeLerAFila(NaPasta):
         self.assertEqual((recusado, gravados, aceito[0]), (RECUSA, [], 201))
         self.assertEqual((fins, ids_na_fila(self.pasta)), (["completed"] * 3, [ID, OUTRO_ID, TERCEIRO_ID]))
         self.assertEqual(copias_guardadas(self.pasta), [])
+
+    def test_a_conexao_sobe_e_o_envio_interrompido_anda_quando_a_fila_volta(self):
+        colecao = ColecaoEmMemoria(INGLES)
+        colecao.fechar()
+        with EnvioNoTeste(self.pasta, colecao=colecao) as conexao:
+            conexao.criar(PRIMEIRO)
+            conexao.esperar(ID, lambda estado: estado["stage"] == "wait_anki")
+        colecao.abrir()
+        with sem_permissao(arquivo_da_fila(self.pasta)):
+            conexao = EnvioNoTeste(self.pasta, colecao=colecao)
+            conexao.__enter__()
+            self.addCleanup(conexao.__exit__, None, None, None)
+            esperar_no_log(conexao, "não deu para ler o arquivo fila.json")
+        self.assertEqual(conexao.esperar(ID)["status"], "completed")
+
+    def test_o_envio_que_anda_espera_a_fila_voltar_e_nao_paga_de_novo(self):
+        with EnvioNoTeste(self.pasta) as conexao:
+            fila = arquivo_da_fila(self.pasta)
+            conexao.openai.antes_de_responder = lambda *_: os.chmod(fila, 0)
+            conexao.criar(pedido(ID, "give up : She gave up smoking", "keep running : They keep running"))
+            esperar_no_log(conexao, "não deu para ler o arquivo fila.json")
+            conexao.openai.antes_de_responder = lambda *_: None
+            os.chmod(fila, 0o600)
+            fim = conexao.esperar(ID)
+            pagos = len(chats(conexao.openai))
+        self.assertEqual((fim["status"], fim["lastError"], pagos), ("completed", None, 2))
 
     def test_a_fila_corrompida_que_nao_da_para_copiar_fica_como_esta_e_o_envio_e_recusado(self):
         dois_envios_parados(self.pasta)
