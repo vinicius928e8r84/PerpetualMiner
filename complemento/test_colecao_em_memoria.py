@@ -193,6 +193,12 @@ class ColecaoEmMemoria(PreviaEmMemoria, ModelosEmMemoria):
         self._exigir_aberta()
         return list(self._baralhos)
 
+    def baralhos_a_oferecer(self):
+        return self.nomes_dos_baralhos()
+
+    def conferir_o_baralho(self, nome):
+        self._exigir_gravavel()
+
     def cartoes_do_baralho(self, nome):
         self._exigir_aberta()
         return [

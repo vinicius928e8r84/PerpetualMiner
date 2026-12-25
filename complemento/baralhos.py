@@ -76,7 +76,7 @@ def _cartoes_para_leitura(colecao, nome):
 
 
 def nomes_dos_baralhos(colecao):
-    limpos = {str(nome or "").strip() for nome in colecao.nomes_dos_baralhos()}
+    limpos = {str(nome or "").strip() for nome in colecao.baralhos_a_oferecer()}
     return sorted((nome for nome in limpos if nome and nome != "Default"), key=str.casefold)
 
 

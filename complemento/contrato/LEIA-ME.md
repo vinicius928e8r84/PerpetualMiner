@@ -121,7 +121,7 @@ sem responder, é `503` com o `error` da rota e o `detail` (`collection_not_open
 
 | Rota | Corpo | Resposta |
 |---|---|---|
-| `POST /anki/decks` | `{}` | `{ decks: [nome, …] }`: os Baralhos, com `::` entre os níveis, em ordem alfabética, sem o “Default”. `error`: `anki_decks_unavailable` |
+| `POST /anki/decks` | `{}` | `{ decks: [nome, …] }`, com `::` entre os níveis, em ordem alfabética, sem o “Default” nem os filtrados. `error`: `anki_decks_unavailable` |
 | `POST /anki/stats/decks` | `{ decks: [{ deckName, lang }, …], refresh?, launch? }` | `{ generatedAt, decks: [linha por Baralho, na ordem pedida], totals, source }`. Um Baralho que o Anki não tem volta com `missing: true` e tudo zerado. Sem `decks`, `400` (`decks_required`). `refresh` e `launch` são aceitos e ignorados: a Conexão lê sempre ao vivo e nunca abre o Anki. `error`: `anki_stats_unavailable` |
 | `POST /anki/vocabulary` | `{ deck, lang, status?, type?, q?, limit?, offset? }` | `{ generatedAt, deckName, lang, source, totalCards, filters, totalWords, words }`. Um Baralho que o Anki não tem tem `words: []`. `400`: `deck_required`, `invalid_lang` (só `en` e `ru`). `error`: `anki_vocabulary_unavailable` |
 

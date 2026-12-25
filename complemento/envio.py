@@ -5,6 +5,7 @@ from dataclasses import dataclass
 
 from . import baralhos, voz
 from .audio_do_cartao import FRASE_APAGADA
+from .baralho_filtrado import BaralhoFiltrado
 from .correcao_da_criacao import CorrecaoDaCriacao
 from .fila_do_envio import ADICIONADO, DUPLICADO, FALHOU, NO_ANKI, TEXTO, Fila, frase_inteira_no_anki, id_do_cartao
 from .gravacao_de_json import apagar as _apagar, gravar_json as _gravar_json
@@ -191,9 +192,13 @@ class Trabalho:
             return
         config = configuracao_do_motor(self.motor, self.fila, pedido)
         try:
+            self._com_a_colecao(job_id, lambda: self.colecao.conferir_o_baralho(pedido["deckName"]))
             tipo = TipoDoEnvio.conferir(self.colecao, pedido, lambda leitura: self._com_a_colecao(job_id, leitura))
         except Apagado:
             return
+        except BaralhoFiltrado as parada:
+            self.logger.warning("Envio %s: o Baralho escolhido é filtrado, e o Anki não grava Cartão nele", job_id)
+            return self._terminar(job_id, pedido, parada.codigo)
         if not tipo.serve:
             self.logger.warning("Envio %s: o tipo de nota %r não tem os campos do Cartão", job_id, tipo.nome)
             return self._terminar(job_id, pedido, SEM_TIPO_DE_NOTA)
@@ -304,7 +309,7 @@ class Trabalho:
             resultado = self._com_a_colecao(job_id, lambda: self.colecao.gravar_cartao(a_gravar, frente))
         except baralhos.TipoDeNotaAusente:
             return self._cartao(job_id, cartao_id, status=FALHOU, error=SEM_TIPO_DE_NOTA)
-        except (Interrompido, Apagado):
+        except (Interrompido, Apagado, BaralhoFiltrado):
             raise
         except Exception as erro:
             self.logger.error("Envio %s: o Anki não gravou o Cartão %s (%s)", job_id, cartao_id, type(erro).__name__)

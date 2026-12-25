@@ -102,8 +102,7 @@ class ColecaoDoAnkiDeMentira:
         self.atualizacoes_de_tipo = []
         self.tipos_criados = {}
         self.decks = types.SimpleNamespace(
-            all_names_and_ids=self._conferido(lambda include_filtered=True: [baralho for baralho in self._baralhos if include_filtered or not baralho.filtrado]),
-            id=self._conferido(self._id_do_baralho), by_name=self._conferido(self._baralho_por_nome))
+            all_names_and_ids=self._conferido(self._os_baralhos), id=self._conferido(self._id_do_baralho), by_name=self._conferido(self._baralho_por_nome))
         self.models = types.SimpleNamespace(
             get=self._conferido(self._modelo), by_name=self._conferido(self._modelo_por_nome), new=self._conferido(self._novo_tipo),
             new_field=lambda nome: {"name": nome}, add_field=self._conferido(self._juntar_campo), new_template=lambda nome: {"name": nome, "qfmt": "", "afmt": ""},
@@ -150,6 +149,9 @@ class ColecaoDoAnkiDeMentira:
             existente = types.SimpleNamespace(id=max([baralho.id for baralho in self._baralhos] + [1]) + 1, name=nome, filtrado=False)
             self._baralhos.append(existente)
         return existente.id
+
+    def _os_baralhos(self, include_filtered=True):
+        return [baralho for baralho in self._baralhos if include_filtered or not baralho.filtrado]
 
     def _baralho_por_nome(self, nome):
         achado = next((baralho for baralho in self._baralhos if baralho.name.casefold() == nome.casefold()), None)
