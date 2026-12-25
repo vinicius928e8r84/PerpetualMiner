@@ -19,7 +19,9 @@ async function oPrimeiroEnvioDeTesteComecaEMostraEnviando() {
     jobId: 'uuid-1', lang: 'en', deckName: 'Inglês::Frases', imageSource: 'openverse', nivel: 'intermediario', teste: true,
     entries: [{ phraseId: AGORA, line: 'give up : She gave up smoking last year. [Contexto: Teste - Boas-vindas - Primeiro cartão]' }],
   });
-  assert.deepStrictEqual(registro.envios[0].opcoes, { intervaloMs: 1000 });
+  const { intervaloMs, naVezDeCriar } = registro.envios[0].opcoes;
+  assert.strictEqual(intervaloMs, 1000);
+  assert.strictEqual(await naVezDeCriar?.(async () => 'criou'), 'criou depois de limpar');
   passo.desenhar(retratoComAutomatica(EM), true);
   assert.strictEqual(registro.envios.length, 1, 'desenhar de novo à vista não recomeça');
   return passo;
