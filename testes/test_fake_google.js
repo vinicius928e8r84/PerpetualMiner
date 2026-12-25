@@ -74,7 +74,25 @@ async function oCaminhoDeCampoMalFormadoEhRecusado() {
   }
 }
 
+async function aConsultaDasFrasesAchaSoOTextoIgualDaPropriaConta() {
+  const fake = criarFakeGoogle();
+  fake.gravarFrases('u1', [{ id: 1, texto: 'igual' }, { id: 2, texto: 'Igual' }]);
+  fake.gravarFrases('u2', [{ id: 3, texto: 'de outra Conta' }]);
+  const consultar = async texto => {
+    const corpo = { structuredQuery: {
+      from: [{ collectionId: 'frases' }],
+      where: { fieldFilter: { field: { fieldPath: 'texto' }, op: 'EQUAL', value: { stringValue: texto } } },
+      limit: 1,
+    } };
+    const { json } = await pedirAoFirestore(fake, { metodo: 'POST', caminho: 'usuarios/u1:runQuery', corpo });
+    return json.filter(achado => achado.document).map(achado => achado.document.name.split('/').at(-1));
+  };
+  assert.deepStrictEqual(await consultar('igual'), ['1']);
+  assert.deepStrictEqual(await consultar('de outra Conta'), []);
+}
+
 const CASOS = [
+  ['a consulta das frases acha só o texto igual da própria Conta', aConsultaDasFrasesAchaSoOTextoIgualDaPropriaConta],
   ['cada tipo de campo vai e volta do Firestore', osTiposDeCampoIdaEVolta],
   ['a máscara mexe só nos campos dela', aMascaraMexeSoNosCamposDela],
   ['o nome entre crases cria o mapa inteiro', oNomeEntreCrasesCriaOMapaInteiro],

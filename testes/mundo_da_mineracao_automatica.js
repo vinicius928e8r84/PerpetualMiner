@@ -54,13 +54,13 @@ function criarMundoComVideo() {
     mundo.prazos.add(marcado);
     return marcado;
   };
-  mundo.vencerOsPrazos = async () => {
+  mundo.vencerOsPrazos = async opcoes => {
     for (const marcado of [...mundo.prazos]) {
       mundo.prazos.delete(marcado);
       mundo.tempo = Math.max(mundo.tempo, marcado.vence);
       marcado.fazer();
     }
-    await mundo.correr();
+    await mundo.correr(opcoes);
   };
   return { mundo, computador: nome => ligarOVideo(mundo, mundo.computador(nome)) };
 }
