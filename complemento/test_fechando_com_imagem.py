@@ -9,10 +9,30 @@ sys.path.insert(0, RAIZ)
 
 from complemento.motor.google_images import image_folder
 
-UMA_GRAVACAO_CHEGA_QUANDO_A_PASTA_VAI_SER_APAGADA = """
+FECHAR_COMO_O_ANKI = """
 import os, sys, threading
 sys.path.insert(0, sys.argv[1])
-apagando, gravou, trabalhando = threading.Event(), threading.Event(), threading.Event()
+trabalhando = threading.Event()
+def fechar_como_o_anki(trabalho):
+    threading.Thread(target=trabalho, daemon=True).start()
+    if not trabalhando.wait(10):
+        sys.exit(3)
+    sys.excepthook = None
+"""
+
+ESCOLHER_ENTRE_AS_FOTOS = """
+from complemento.motor import image_real_first
+def escolher_entre_as_fotos(trabalho):
+    escolha = image_real_first.RealFirst.__new__(image_real_first.RealFirst)
+    escolha.policy = image_real_first.GenerationPolicy()
+    escolha.collected = [{}]
+    escolha._search = lambda: None
+    escolha._choose_among_downloads = trabalho
+    return escolha.choose
+"""
+
+UMA_GRAVACAO_CHEGA_QUANDO_A_PASTA_VAI_SER_APAGADA = FECHAR_COMO_O_ANKI + """
+apagando, gravou = threading.Event(), threading.Event()
 apagar_a_pasta = os.rmdir
 def a_gravacao_chega_antes_de_a_pasta_sair(caminho, *args, **kwargs):
     if os.path.basename(os.fsdecode(caminho)).startswith(("anki_imgjudge_", "perpetualminer_imagem_")):
@@ -29,21 +49,21 @@ def gravar_uma_foto_atrasada(pasta):
         pass
     gravou.set()
     threading.Event().wait()
-def fechar_como_o_anki(trabalho):
-    threading.Thread(target=trabalho, daemon=True).start()
-    if not trabalhando.wait(10):
-        sys.exit(3)
-    sys.excepthook = None
 """
 
-NA_ESCOLHA_ENTRE_AS_FOTOS = UMA_GRAVACAO_CHEGA_QUANDO_A_PASTA_VAI_SER_APAGADA + """
-from complemento.motor import image_real_first
-escolha = image_real_first.RealFirst.__new__(image_real_first.RealFirst)
-escolha.policy = image_real_first.GenerationPolicy()
-escolha.collected = [{}]
-escolha._search = lambda: None
-escolha._choose_among_downloads = gravar_uma_foto_atrasada
-fechar_como_o_anki(escolha.choose)
+NA_ESCOLHA_ENTRE_AS_FOTOS = UMA_GRAVACAO_CHEGA_QUANDO_A_PASTA_VAI_SER_APAGADA + ESCOLHER_ENTRE_AS_FOTOS + """
+fechar_como_o_anki(escolher_entre_as_fotos(gravar_uma_foto_atrasada))
+"""
+
+COM_O_ENVIO_JA_APAGANDO_A_PASTA = FECHAR_COMO_O_ANKI + ESCOLHER_ENTRE_AS_FOTOS + """
+apagar_a_pasta = os.rmdir
+def o_envio_para_antes_de_a_pasta_sair(caminho, *args, **kwargs):
+    if threading.current_thread() is not threading.main_thread():
+        trabalhando.set()
+        threading.Event().wait()
+    return apagar_a_pasta(caminho, *args, **kwargs)
+os.rmdir = o_envio_para_antes_de_a_pasta_sair
+fechar_como_o_anki(escolher_entre_as_fotos(lambda pasta: (pasta / "real_0.png").write_bytes(b"x")))
 """
 
 NA_IMAGEM_DO_CARTAO = UMA_GRAVACAO_CHEGA_QUANDO_A_PASTA_VAI_SER_APAGADA + """
@@ -69,6 +89,9 @@ class FecharOAnkiNoMeioDaImagem(unittest.TestCase):
 
     def test_fechar_enquanto_a_imagem_do_cartao_e_gravada_nao_deixa_traceback_nem_pasta(self):
         self.fechar(NA_IMAGEM_DO_CARTAO)
+
+    def test_fechar_enquanto_o_envio_apaga_a_propria_pasta_nao_deixa_a_pasta_renomeada(self):
+        self.fechar(COM_O_ENVIO_JA_APAGANDO_A_PASTA)
 
     def test_sem_fechar_o_anki_a_pasta_sai_assim_que_a_imagem_termina(self):
         with image_folder("perpetualminer_imagem_") as pasta:
