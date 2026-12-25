@@ -1,10 +1,9 @@
 import { custoMaximo } from './custo.mjs';
 import { montarAPergunta } from './pergunta.mjs';
-import { limitesDe, quemPaga } from './planos.mjs';
+import { quemPaga } from './planos.mjs';
 import { resumoDaPessoa, resumoDaRede, resumoDoPedido } from './resumo.mjs';
 
-export async function fazerOTextoDoCartao(pedido, { uid, plano }, rede, d) {
-  const limites = limitesDe(plano, d.planos);
+export async function fazerOTextoDoCartao(pedido, { uid, limites }, rede, d) {
   const pergunta = montarAPergunta(pedido, d.instrucoes);
   const pessoa = await resumoDaPessoa(uid, d.segredoDaPessoa);
   const resumo = await resumoDoPedido(pedido, d.segredoDaPessoa);

@@ -2,13 +2,17 @@
 
 Um Cloudflare Worker, separado do Worker do relato. A decisão está na [ADR 0069](../../docs/adr/0069-o-servico-do-perpetualminer-paga-os-modelos-do-cartao-com-teto-por-pessoa-e-por-dia.md); o que conta quando um Cartão se repete ou falha, na [ADR 0070](../../docs/adr/0070-o-cartao-repetido-conta-um-so-e-o-dinheiro-incerto-fica-reservado.md).
 
-**Ele não está publicado, e nada o chama.** Não há workflow de publicação, chave nem de onde ler o plano da conta: `src/index.mjs` monta o Worker sem verificador e sem plano, então ele responde `desligado` a todo pedido.
+**Ele não está publicado, e nada o chama.** Não há workflow de publicação nem chave, e o `wrangler.toml` não diz o projeto do Firebase: sem `PROJETO_DO_FIREBASE` não há quem confira a conta, então ele responde `desligado` a todo pedido.
 
 ## A credencial
 
 Só vale conta Google: conta de e-mail e senha ou anônima se cria aos montes.
 
 `POST /credencial`, com o token da conta Google (Firebase) no cabeçalho `Authorization: Bearer`, responde `201` com `{ "credencial": "pm_…" }`, uma por computador, até 5 por conta (a mais velha cai). Os outros pedidos levam `Authorization: Bearer pm_…`. `DELETE /credencial` com a credencial revoga só ela; com o token da conta, todas. As duas respondem `204`.
+
+## O plano
+
+`POST /plano/teste`, com a credencial e `{ "instalacao" }` (um UUID que a extensão cria uma vez), responde `200` com `{ "plano": "teste" }` ou `{ "plano": "gratuito" }`. O teste vale `TESTE_EM_DIAS` dias, o de começar incluído, e sai um por conta Google e um por instalação; pedir de novo não recomeça. Com `TESTE_PEDE_CARTAO_DE_CREDITO = "sim"` ninguém começa o teste por aqui: não há ainda quem confirme o cartão de crédito. No plano gratuito valem `GRATUITO_EM_CARTOES_POR_DIA` Cartões, com 3 tentativas cada, no teto de quem não paga; com `0` o pedido é recusado. A credencial é conferida antes de o corpo do pedido ser lido e de novo quando ele termina de chegar: o plano que vale é o dessa hora.
 
 ## O pedido do texto
 
@@ -38,6 +42,7 @@ O pedido não escolhe o modelo nem manda a instrução: ela mora em `instrucoes/
 |---|---|---|
 | 400 | `pedido_invalido` | um campo não serve; `campo` diz qual |
 | 401 | `sem_credencial` | |
+| 403 | `gratuito_sem_cartoes` | o teste acabou ou não começou, e o plano gratuito não tem Cartões com IA |
 | 409 | `cartao_em_andamento` | o mesmo `cartao` já está sendo feito |
 | 409 | `cartao_sem_texto` | pediram a imagem de um `cartao` cujo texto não foi entregue |
 | 409 | `cartao_de_outro_pedido` | o mesmo `cartao` já veio com outra Frase, ou com outro campo diferente |
@@ -61,13 +66,13 @@ O pedido à fal leva sempre `X-Fal-Store-IO: 0` e `sync_mode: true`: sem eles a 
 
 ## O que ele guarda
 
-O Durable Object `ContadorDoServico` guarda só contadores (gasto do dia por grupo e por rede, Cartões, tentativas e gasto da pessoa, pedidos de cada `cartao`, reservas abertas) e o HMAC de cada credencial. A rede é o IPv4, ou o /64 do IPv6 (um aparelho troca de endereço dentro do seu /64), também só como HMAC. A pessoa entra como HMAC-SHA-256 com `SEGREDO_DA_PESSOA`. Cada `cartao` guarda também um HMAC do pedido inteiro, só para recusar o mesmo identificador com outra Frase. Frase, Termo e Contexto não são gravados nem vão para log. Um alarme apaga cada contador no fim do dia seguinte; o HMAC da credencial e o da conta ficam até a credencial ser revogada ou cair pelo limite de 5.
+O Durable Object `ContadorDoServico` guarda só contadores (gasto do dia por grupo e por rede, Cartões, tentativas e gasto da pessoa, pedidos de cada `cartao`, reservas abertas) e o HMAC de cada credencial. A rede é o IPv4, ou o /64 do IPv6 (um aparelho troca de endereço dentro do seu /64), também só como HMAC. A pessoa é o identificador da conta Google que vem no token (`firebase.identities["google.com"]`), e entra como HMAC-SHA-256 com `SEGREDO_DA_PESSOA`. Cada `cartao` guarda também um HMAC do pedido inteiro, só para recusar o mesmo identificador com outra Frase. Frase, Termo e Contexto não são gravados nem vão para log. Um alarme apaga cada contador no fim do dia seguinte; o HMAC da credencial e o da conta ficam até a credencial ser revogada ou cair pelo limite de 5.
 
-O plano da conta é pedido pelo HMAC da pessoa, nunca pelo identificador da conta Google.
+O plano da conta é pedido pelo HMAC da pessoa, nunca pelo identificador da conta Google. O teste de cada conta e de cada instalação (esta também como HMAC) fica sem prazo, para não recomeçar. Cada conta marca até 5 instalações; em outras, ela segue no mesmo teste, sem gravar nada. O alarme só lê os contadores que têm prazo.
 
 ## Configuração
 
-Em `wrangler.toml`: `PLANOS` (Cartões e tentativas por dia de cada plano, se é pago e, se houver, o teto em dólares da pessoa), `TETO_DO_TESTE_EM_DOLARES`, `TETO_DOS_PAGANTES_EM_DOLARES` e `TETO_POR_REDE_EM_DOLARES`. Segredos: `OPENAI_CHAVE`, `SEGREDO_DA_PESSOA` e `FAL_CHAVE` (sem ela só a imagem fica desligada). Os preços do modelo estão em `src/custo.mjs`.
+Em `wrangler.toml`: `PLANOS` (Cartões e tentativas por dia de cada plano, se é pago e, se houver, o teto em dólares da pessoa; o plano `teste` é obrigatório), `TETO_DO_TESTE_EM_DOLARES`, `TETO_DOS_PAGANTES_EM_DOLARES` e `TETO_POR_REDE_EM_DOLARES`. Segredos: `OPENAI_CHAVE`, `SEGREDO_DA_PESSOA` e `FAL_CHAVE` (sem ela só a imagem fica desligada). Para ligar faltam `PROJETO_DO_FIREBASE`, `TESTE_PEDE_CARTAO_DE_CREDITO` (`sim` ou `nao`) e `GRATUITO_EM_CARTOES_POR_DIA`: os dois últimos esperam a decisão do dono, e com o projeto posto e um deles faltando o serviço não sobe. Os preços do modelo estão em `src/custo.mjs`.
 
 ## Testes
 

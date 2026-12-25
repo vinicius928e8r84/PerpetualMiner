@@ -1,6 +1,7 @@
 import { criarACredencial, revogar } from './credencial.mjs';
 import { fazerAImagemDoCartao } from './imagem-do-cartao.mjs';
-import { lerOCorpo, lerOPedido, lerOPedidoDaImagem, PedidoInvalido } from './pedido.mjs';
+import { lerOCorpo, lerOPedido, lerOPedidoDaImagem, lerOPedidoDoTeste, PedidoInvalido } from './pedido.mjs';
+import { limitesDaConta, STATUS_DO_PLANO } from './plano-da-conta.mjs';
 import { redeDe } from './rede.mjs';
 import { fazerOTextoDoCartao } from './texto-do-cartao.mjs';
 
@@ -18,6 +19,7 @@ const STATUS_DA_RECUSA = {
   texto_nao_saiu: 503,
   imagem_nao_saiu: 503,
   desligado: 503,
+  ...STATUS_DO_PLANO,
 };
 
 const responder = (status, corpo, cabecalhos = {}) => Response.json(corpo, { status, headers: { 'Cache-Control': 'no-store', ...cabecalhos } });
@@ -30,20 +32,27 @@ function recusar(recusa, volta, agora) {
 
 const vazio = status => new Response(null, { status, headers: { 'Cache-Control': 'no-store' } });
 
+async function quemPede(requisicao, lerDoCorpo, d) {
+  if (!await d.conferirCredencial(requisicao)) return { recusa: 'sem_credencial' };
+  const pedido = lerDoCorpo(await lerOCorpo(requisicao));
+  const aoFimDoCorpo = await d.conferirCredencial(requisicao);
+  if (!aoFimDoCorpo) return { recusa: 'sem_credencial' };
+  const { limites, recusa } = limitesDaConta(aoFimDoCorpo.plano, d);
+  return recusa ? { recusa } : { pedido, conta: { uid: aoFimDoCorpo.uid, limites } };
+}
+
 async function fazerOTexto(requisicao, d) {
-  const credencial = await d.conferirCredencial(requisicao);
-  if (!credencial) return recusar('sem_credencial');
-  const pedido = lerOPedido(await lerOCorpo(requisicao));
-  const { recusa, volta, texto, restam } = await fazerOTextoDoCartao(pedido, credencial, redeDe(requisicao), d);
+  const { pedido, conta, recusa: daConta } = await quemPede(requisicao, lerOPedido, d);
+  if (daConta) return recusar(daConta);
+  const { recusa, volta, texto, restam } = await fazerOTextoDoCartao(pedido, conta, redeDe(requisicao), d);
   return recusa ? recusar(recusa, volta, d.agora()) : responder(200, { texto, restam });
 }
 
 async function fazerAImagem(requisicao, d) {
   if (!d.fal) return recusar('desligado');
-  const credencial = await d.conferirCredencial(requisicao);
-  if (!credencial) return recusar('sem_credencial');
-  const pedido = lerOPedidoDaImagem(await lerOCorpo(requisicao));
-  const { recusa, volta, imagem } = await fazerAImagemDoCartao(pedido, credencial, redeDe(requisicao), d);
+  const { pedido, conta, recusa: daConta } = await quemPede(requisicao, lerOPedidoDaImagem, d);
+  if (daConta) return recusar(daConta);
+  const { recusa, volta, imagem } = await fazerAImagemDoCartao(pedido, conta, redeDe(requisicao), d);
   return recusa ? recusar(recusa, volta, d.agora()) : responder(200, { imagem });
 }
 
@@ -58,10 +67,19 @@ async function tirarACredencial(requisicao, d) {
   return await revogar(requisicao, d) ? vazio(204) : recusar('sem_credencial');
 }
 
+async function comecarOTeste(requisicao, d) {
+  if (!d.comecarOTeste) return recusar('desligado');
+  const credencial = await d.conferirCredencial(requisicao);
+  if (!credencial) return recusar('sem_credencial');
+  const { instalacao } = lerOPedidoDoTeste(await lerOCorpo(requisicao));
+  return responder(200, { plano: await d.comecarOTeste({ pessoa: credencial.uid, instalacao }) });
+}
+
 const ROTAS = {
   '/cartoes/texto': { POST: fazerOTexto },
   '/cartoes/imagem': { POST: fazerAImagem },
   '/credencial': { POST: darACredencial, DELETE: tirarACredencial },
+  '/plano/teste': { POST: comecarOTeste },
 };
 
 export async function atender(requisicao, dependencias) {

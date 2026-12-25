@@ -31,6 +31,7 @@ const CAMPOS = {
   correcao: umaDas(['termo_errado', 'frase_alterada']),
 };
 const CAMPOS_DA_IMAGEM = { cartao: umIdentificador, cena: ateOTamanho(300) };
+const CAMPOS_DO_TESTE = { instalacao: umIdentificador };
 const OPCIONAIS = ['contexto', 'termo_secundario', 'correcao'];
 
 function lerOCampo(corpo, campo, campos) {
@@ -61,6 +62,7 @@ export function lerOPedido(corpo) {
   return pedido;
 }
 export const lerOPedidoDaImagem = corpo => lerPeloEsquema(corpo, CAMPOS_DA_IMAGEM);
+export const lerOPedidoDoTeste = corpo => lerPeloEsquema(corpo, CAMPOS_DO_TESTE);
 
 export async function lerOCorpo(requisicao) {
   if (Number(requisicao.headers.get('content-length')) > TETO_DO_CORPO) throw new PedidoInvalido('corpo');

@@ -106,9 +106,9 @@ export function umServico({ respostas = [textoPronto()], respostasDaFal = [image
   const dependencias = montarDependencias({ ...AMBIENTE, ...env }, { instrucoes: INSTRUCOES, conferirCredencial, conferirConta, planoDe, buscar, contador, prazoEmMs, agora: () => agora });
 
   async function pedir(corpo, { quem = 'ana', portador, metodo = 'POST', caminho = '/cartoes/texto', ip = '203.0.113.7' } = {}) {
-    const bruto = typeof corpo === 'string' ? corpo : JSON.stringify(corpo);
+    const bruto = typeof corpo === 'string' || corpo instanceof ReadableStream ? corpo : JSON.stringify(corpo);
     const headers = { 'cf-connecting-ip': ip, ...(portador ?? quem ? { authorization: `Bearer ${portador ?? quem}` } : {}) };
-    const saida = await atender(new Request(`https://servico.invalid${caminho}`, { method: metodo, body: metodo === 'POST' ? bruto : undefined, headers }), dependencias);
+    const saida = await atender(new Request(`https://servico.invalid${caminho}`, { method: metodo, body: metodo === 'POST' ? bruto : undefined, headers, duplex: 'half' }), dependencias);
     const texto = await saida.text();
     return { status: saida.status, corpo: texto ? JSON.parse(texto) : null, cabecalhos: saida.headers };
   }

@@ -7,6 +7,8 @@ const PESSOA_NOVA = Object.freeze({ cartoes: 0, tentativas: 0, nanos: 0 });
 const CARTAO_NOVO = Object.freeze({ pedidos: 0, contadoNoDia: null, entregue: false, aberto: null });
 const GASTO_NOVO = Object.freeze({ nanos: 0 });
 
+const PREFIXOS_COM_PRAZO = ['gasto:', 'rede:', 'pessoa:', 'cartao:', 'imagem:', 'reserva:'];
+
 const chaveDoGasto = (grupo, dia) => `gasto:${grupo}:${dia}`;
 const chaveDaRede = (rede, dia) => `rede:${rede}:${dia}`;
 const chaveDaPessoa = (pessoa, dia) => `pessoa:${pessoa}:${dia}`;
@@ -145,7 +147,7 @@ export class Contador {
 
   limpar() {
     const agora = this.agora();
-    const guardados = [...this.kv.list()];
+    const guardados = PREFIXOS_COM_PRAZO.flatMap(prefix => [...this.kv.list({ prefix })]);
     for (const [chave, { ate }] of guardados) if (ate <= agora) this.kv.delete(chave);
     const prazos = guardados.map(([, { ate }]) => ate).filter(ate => ate > agora);
     return prazos.length > 0 ? Math.min(...prazos) : null;
