@@ -24,7 +24,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        parte: [testes, video-na-pr, video-na-base]
+        parte: [unidade, e2e, video-na-pr, video-na-base]
     steps:
       - uses: actions/checkout@v5
         with:
@@ -51,25 +51,20 @@ jobs:
           echo "PRODUTO=$RUNNER_TEMP/base" >> "$GITHUB_ENV"
           echo "PM_PRODUTO=base" >> "$GITHUB_ENV"
       - name: Playwright e Chromium
+        if: matrix.parte != 'unidade'
         run: |
           set -euo pipefail
           cd "$PRODUTO/e2e"
           npm ci --ignore-scripts --no-audit --no-fund
           npx playwright install chromium
-      - name: Testes do Idioma e da página, no Node do Mac
-        if: matrix.parte == 'testes'
-        run: |
-          set -euo pipefail
-          node testes/test_identificar_idioma.js
-          node testes/test_mineracao_automatica_na_pagina.js
+      - name: Grupo node inteiro, com os testes do Idioma e da página
+        if: matrix.parte == 'unidade'
+        run: node scripts/testar.mjs node
       - name: Todos os e2e da Mineração automática, com janela
-        if: matrix.parte == 'testes'
-        run: |
-          set -euo pipefail
-          cd e2e
-          npx playwright test tests/mineracao-automatica --workers=1 --retries=0 --reporter=list
+        if: matrix.parte == 'e2e'
+        run: node scripts/testar.mjs e2e -- tests/mineracao-automatica --workers=1 --retries=0 --reporter=list
       - name: As duas legendas públicas do vídeo
-        if: matrix.parte != 'testes'
+        if: startsWith(matrix.parte, 'video')
         run: |
           set -euo pipefail
           for lang in en fr; do
@@ -79,11 +74,9 @@ jobs:
           done
           wc -l "$PM_LEGENDAS"/*.srt
       - name: Vídeo público real, com janela
-        if: matrix.parte != 'testes'
-        run: |
-          set -euo pipefail
-          cd "$PRODUTO/e2e"
-          npx playwright test --config "$PRODUTO/prova/mac-1232/playwright.config.js"
+        if: startsWith(matrix.parte, 'video')
+        working-directory: ${{ env.PRODUTO }}
+        run: node scripts/testar.mjs e2e -- --config ../prova/mac-1232/playwright.config.js
       - if: always()
         uses: actions/upload-artifact@v4
         with:
