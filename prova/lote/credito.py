@@ -73,6 +73,17 @@ def enderecos():
     return achados
 
 
+def esperar_o_navegador(antes):
+    fim = time.time() + 90
+    while True:
+        novas = [t for t in titulos() if t not in antes]
+        achados = enderecos()
+        abriu = any("fotos.exemplo" in x for x in achados + [t for _, t in novas])
+        if abriu or time.time() > fim:
+            return novas, achados
+        time.sleep(2)
+
+
 def deixar_a_previa_na_frente(a):
     for janela in tela.janelas("chrome"):
         janela.minimize()
@@ -90,11 +101,9 @@ def clique(a):
     antes = titulos()
     tela.foto("19-antes")
     tela.clicar_no_ponto(*ponto)
-    time.sleep(8)
+    novas, achados = esperar_o_navegador(antes)
     tela.foto("19-navegador")
-    novas = [t for t in titulos() if t not in antes]
     diga("janelas novas:", novas)
-    achados = enderecos()
     linha(19, "o clique do mouse no autor abre a página da foto no navegador", any("fotos.exemplo" in x for x in achados + [t for _, t in novas]), (ponto, novas, achados))
     linha(19, "o Cartão continua no Anki", js(a, LER))
 
