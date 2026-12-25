@@ -170,15 +170,17 @@
   }
 
   function salvarContextoDeVarias(ids, contexto) {
+    const antes = new Map(ids.map(id => [id, lista.frase(id)]));
     const { editadas, pronta } = lista.mudarContextoDeVarias(ids, contexto);
     pronta.then(() => mostrarToastDeSucesso(textoDaVoz('PAI-22', { n: editadas.length })));
     const campos = contexto.fonte ? CAMPOS_DO_CONTEXTO : ['contexto'];
-    editadas.forEach(f => raiz.FrasesNuvem.salvarNaNuvem(f, campos));
+    editadas.forEach(f => raiz.FrasesNuvem.salvarNaNuvem(f, campos, antes.get(f.id)));
   }
 
   function salvarContextoDeUmaFrase(id, contexto) {
+    const antes = lista.frase(id);
     const alterada = lista.mudarContextoDeUma(id, contexto);
-    if (alterada) raiz.FrasesNuvem.salvarNaNuvem(alterada.frase, CAMPOS_DO_CONTEXTO);
+    if (alterada) raiz.FrasesNuvem.salvarNaNuvem(alterada.frase, CAMPOS_DO_CONTEXTO, antes);
   }
 
   raiz.FrasesAcoes = { iniciar, pedirParaApagar, apagarFrases, apagarTudo, abrirEditarContexto };

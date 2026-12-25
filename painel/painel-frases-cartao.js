@@ -186,8 +186,9 @@
   }
 
   function gravarPalavras(id, palavras) {
+    const antes = lista.frase(id);
     const frase = lista.definirPalavras(id, palavras);
-    if (frase) salvarNaNuvem(frase, ['keywords', 'autoKeyword']);
+    if (frase) salvarNaNuvem(frase, ['keywords', 'autoKeyword'], antes);
   }
 
   function marcarPalavra(id, indice, palavra) {
@@ -277,8 +278,9 @@
 
   function salvarTextoFrase(id, novoTexto) {
     const palavras = Mineracao.palavrasQueFicam(lista.palavras(id), novoTexto);
+    const antes = lista.frase(id);
     const frase = lista.mudarTexto(id, novoTexto, detectarIdioma(novoTexto), palavras);
-    if (frase) salvarNaNuvem(frase, ['texto', 'idioma', 'keywords']);
+    if (frase) salvarNaNuvem(frase, ['texto', 'idioma', 'keywords'], antes);
   }
 
   raiz.FrasesCartao = {

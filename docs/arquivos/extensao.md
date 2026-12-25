@@ -12,7 +12,7 @@ A regra `indice-de-arquivos` exige uma linha, aqui ou em [testes-e-ferramentas.m
 | `overlay/geometria-do-texto.js` | The geometry of the text the overlay marks: the text pieces of a `Range`, their boxes joined by line, the Palavra's boxes. |
 | `background.js` | The service worker: saves Frases, the context menu, the toolbar badge, the day rollover. |
 | `lib/nuvem-do-firestore.js` | The conversation with Firestore: the field codec, the cloud errors and the HTTP calls. Loaded before `lib/sincronizacao.js`. |
-| `lib/edicoes-pendentes.js` | The edits of a Frase the cloud has not confirmed (`pm_edicoes_pendentes`, per Conta): keeps the edited fields, puts them back on each load, sends only them, one write at a time per Frase. It wraps the object `lib/sincronizacao.js` creates. |
+| `lib/edicoes-pendentes.js` | The edits of a Frase the cloud has not confirmed (`pm_edicoes_pendentes`, per Conta): keeps the edited fields, puts them back on each load, sends only them, one write at a time per Frase, and drops the ones another computer changed later. It wraps the object `lib/sincronizacao.js` creates. |
 | `lib/sincronizacao.js` | Cloud sync of the Histórico. |
 | `popup/popup.html/js/css` | The popup (skill `popup`). |
 | `popup/popup-relato.js` + `popup/popup-relato.css` | Reportar in the popup header (hands `lib/relato-reportar.js` the tiles and the line warning): the relato box inside the popup, the relato that carries the state of the Mineração automática tiles and the line warning (POP-16, POP-17) and no capture, the seal with the number of saved relatos and the "N relatos guardados · Tentar agora" line. |

@@ -167,8 +167,8 @@
     mostrarEstadoDasFrases(SITUACOES.PARCIAL, { n: naNuvem, total: desteComputador, detalhes });
   }
 
-  function salvarNaNuvem(frase, campos) {
-    sincronizacao.salvarEdicao(frase, campos).catch(err => {
+  function salvarNaNuvem(frase, campos, antes) {
+    sincronizacao.salvarEdicao(frase, campos, antes).catch(err => {
       console.error('[Firestore] patch:', frase.id, err.message);
       mostrarFalhaNaNuvem(err);
     });
