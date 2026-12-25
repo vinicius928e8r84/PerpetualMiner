@@ -9,7 +9,11 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: fabrica-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   fabrica:
     name: Fábrica
-    uses: vinicius928e8r84/home-repo/.github/workflows/fabrica.yml@1c986afe887f06224fed8f4790db268eeca31cc6
+    uses: vinicius928e8r84/home-repo/.github/workflows/fabrica.yml@c60888c4a801ac9b584e6ac7b8581d81ae54560d
