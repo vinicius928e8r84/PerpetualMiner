@@ -80,7 +80,7 @@ test('dois pedidos ao mesmo tempo no ultimo Cartao: so um passa', async () => {
 
 test('o teto do dia do servico inteiro: quem passaria dele e recusado com a hora em que volta', async () => {
   const reserva = await reservaDeUmPedido();
-  const servico = umServico({ env: { TETO_GLOBAL_EM_DOLARES: emDolares(reserva + NANOS_DO_USO) } });
+  const servico = umServico({ env: { TETO_DO_TESTE_EM_DOLARES: emDolares(reserva + NANOS_DO_USO) } });
   assert.equal((await servico.pedir(umPedido(1), { quem: 'ana' })).status, 200);
   assert.equal((await servico.pedir(umPedido(2), { quem: 'bia' })).status, 200);
   const saida = await servico.pedir(umPedido(3), { quem: 'caio' });
@@ -92,7 +92,7 @@ test('o teto do dia do servico inteiro: quem passaria dele e recusado com a hora
 
 test('dois pedidos ao mesmo tempo no fim do teto do servico: so um passa', async () => {
   const espera = comEspera();
-  const servico = umServico({ respostas: espera.responder, env: { TETO_GLOBAL_EM_DOLARES: emDolares(await reservaDeUmPedido()) } });
+  const servico = umServico({ respostas: espera.responder, env: { TETO_DO_TESTE_EM_DOLARES: emDolares(await reservaDeUmPedido()) } });
   const pedidos = ['ana', 'bia'].map(quem => servico.pedir(umPedido(), { quem }));
   await ateChamar(servico, 1);
   espera.soltar();

@@ -97,9 +97,13 @@ const DESLIGADO = {
   'sem o segredo da pessoa': { env: { SEGREDO_DA_PESSOA: '' } },
   'sem os planos': { env: { PLANOS: undefined } },
   'com os planos quebrados': { env: { PLANOS: '{' } },
-  'com um plano sem teto de tentativas': { env: { PLANOS: '{"teste":{"cartoes":5}}' } },
-  'sem o teto do dia': { env: { TETO_GLOBAL_EM_DOLARES: undefined } },
-  'com o teto do dia quebrado': { env: { TETO_GLOBAL_EM_DOLARES: 'muito' } },
+  'com um plano sem teto de tentativas': { env: { PLANOS: '{"teste":{"cartoes":5,"pago":false}}' } },
+  'com um plano sem dizer se paga': { env: { PLANOS: '{"teste":{"cartoes":5,"tentativas":15}}' } },
+  'com o teto em dolares do plano quebrado': { env: { PLANOS: '{"teste":{"cartoes":5,"tentativas":15,"pago":false,"dolares":"muito"}}' } },
+  'sem o teto dos pagantes': { env: { TETO_DOS_PAGANTES_EM_DOLARES: undefined } },
+  'sem o teto por rede': { env: { TETO_POR_REDE_EM_DOLARES: undefined } },
+  'sem o teto do dia': { env: { TETO_DO_TESTE_EM_DOLARES: undefined } },
+  'com o teto do dia quebrado': { env: { TETO_DO_TESTE_EM_DOLARES: 'muito' } },
 };
 
 for (const [caso, { semCredencial, ...opcoes }] of Object.entries(DESLIGADO)) {

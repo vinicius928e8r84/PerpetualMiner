@@ -1,39 +1,38 @@
+import { lerOsPlanos, lerOTeto } from './configuracao.mjs';
 import { contadorRemoto } from './contador-do-servico.mjs';
-import { emNanos } from './custo.mjs';
+import { conferirPelaCredencial } from './credencial.mjs';
+import { criarAFal } from './fal.mjs';
 import { criarAOpenAI } from './openai.mjs';
 
-const PRAZO_DA_OPENAI_EM_MS = 30_000;
+const PRAZO_DO_FORNECEDOR_EM_MS = 30_000;
 
-const ehTeto = valor => Number.isSafeInteger(valor) && valor > 0;
-const ehPlano = plano => ehTeto(plano?.cartoes) && ehTeto(plano?.tentativas);
+const lerOsTetos = env => ({
+  teste: lerOTeto(env.TETO_DO_TESTE_EM_DOLARES),
+  pagantes: lerOTeto(env.TETO_DOS_PAGANTES_EM_DOLARES),
+  rede: lerOTeto(env.TETO_POR_REDE_EM_DOLARES),
+});
 
-function lerOsPlanos(bruto) {
-  try {
-    const planos = new Map(Object.entries(JSON.parse(bruto)));
-    return planos.size > 0 && [...planos.values()].every(ehPlano) ? planos : null;
-  } catch {
-    return null;
-  }
-}
+const temComoConferir = ({ conferirCredencial, conferirConta, planoDe }) => Boolean(conferirCredencial ?? (conferirConta && planoDe));
 
-function lerOTetoGlobal(bruto) {
-  const nanos = emNanos(Number(bruto));
-  return ehTeto(nanos) ? nanos : null;
-}
+const aFalOuNada = (chave, buscar, prazoEmMs) => (chave ? criarAFal({ buscar, chave, prazoEmMs }) : null);
 
-export function montarDependencias(env, { instrucoes, conferirCredencial, contador = null, buscar = (...pedido) => fetch(...pedido), prazoEmMs = PRAZO_DA_OPENAI_EM_MS, agora = Date.now }) {
+export function montarDependencias(env, { instrucoes, conferirCredencial = null, conferirConta = null, planoDe = null, contador = null, buscar = (...pedido) => fetch(...pedido), prazoEmMs = PRAZO_DO_FORNECEDOR_EM_MS, agora = Date.now }) {
   const planos = lerOsPlanos(env.PLANOS);
-  const tetoGlobal = lerOTetoGlobal(env.TETO_GLOBAL_EM_DOLARES);
-  if (![env.OPENAI_CHAVE, env.SEGREDO_DA_PESSOA, conferirCredencial, planos, tetoGlobal].every(Boolean)) return { ligado: false };
+  const tetos = lerOsTetos(env);
+  const temCredencial = temComoConferir({ conferirCredencial, conferirConta, planoDe });
+  if (![env.OPENAI_CHAVE, env.SEGREDO_DA_PESSOA, temCredencial, planos, ...Object.values(tetos)].every(Boolean)) return { ligado: false };
+  const oContador = contador ?? contadorRemoto(env.CONTADOR);
   return {
     ligado: true,
     instrucoes,
-    conferirCredencial,
+    conferirConta,
+    conferirCredencial: conferirCredencial ?? conferirPelaCredencial({ contador: oContador, segredo: env.SEGREDO_DA_PESSOA, planoDe }),
     agora,
     planos,
-    tetoGlobal,
+    tetos,
     segredoDaPessoa: env.SEGREDO_DA_PESSOA,
-    contador: contador ?? contadorRemoto(env.CONTADOR),
+    contador: oContador,
     openai: criarAOpenAI({ buscar, chave: env.OPENAI_CHAVE, prazoEmMs }),
+    fal: aFalOuNada(env.FAL_CHAVE, buscar, prazoEmMs),
   };
 }

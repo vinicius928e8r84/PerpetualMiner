@@ -46,7 +46,7 @@ test('cada pedido do mesmo cartao reserva antes de chamar: a repeticao tambem pa
   const semLimite = umServico({ respostas: semResposta });
   await semLimite.pedir(umPedido());
   const [reserva] = semLimite.gastoPorDia();
-  const servico = umServico({ env: { TETO_GLOBAL_EM_DOLARES: String((reserva + NANOS_DO_USO - 1) / 1e9) } });
+  const servico = umServico({ env: { TETO_DO_TESTE_EM_DOLARES: String((reserva + NANOS_DO_USO - 1) / 1e9) } });
   assert.equal((await servico.pedir(umPedido(1))).status, 200);
   recusado(await servico.pedir(umPedido(1)), 503, 'servico_cheio');
   assert.equal(servico.openai.chamadas.length, 1);
@@ -128,7 +128,7 @@ test('o Worker que morre entre reservar e acertar deixa a reserva contando como 
   servico.passar(10 * MINUTO);
   assert.equal((await servico.pedir(umPedido(2), { quem: 'bia' })).status, 200);
   assert.deepEqual(servico.gastoPorDia(), [reserva + NANOS_DO_USO]);
-  const justo = await umServicoQueMorreNoMeio({ env: { TETO_GLOBAL_EM_DOLARES: String((reserva + NANOS_DO_USO) / 1e9) } });
+  const justo = await umServicoQueMorreNoMeio({ env: { TETO_DO_TESTE_EM_DOLARES: String((reserva + NANOS_DO_USO) / 1e9) } });
   justo.passar(10 * MINUTO);
   recusado(await justo.pedir(umPedido(2), { quem: 'bia' }), 503, 'servico_cheio');
 });

@@ -63,6 +63,8 @@ export function comEspera(resposta = textoPronto()) {
   return { soltar, responder: async (...argumentos) => { await solta; return resposta(...argumentos); } };
 }
 
+export const imagemPronta = (url = 'data:image/jpeg;base64,AAAA', nsfw = false) => responder({ images: [{ url }], has_nsfw_concepts: [nsfw] });
+
 function umaOpenAI(respostas) {
   const chamadas = [];
   const buscar = (url, opcoes) => {
@@ -75,9 +77,17 @@ function umaOpenAI(respostas) {
 
 export const AMBIENTE = {
   OPENAI_CHAVE: 'chave-de-mentira',
+  FAL_CHAVE: 'fal-de-mentira',
   SEGREDO_DA_PESSOA: 'segredo-so-dos-testes',
-  PLANOS: JSON.stringify({ teste: { cartoes: 5, tentativas: 15 }, curto: { cartoes: 1, tentativas: 15 }, vigiado: { cartoes: 5, tentativas: 2 } }),
-  TETO_GLOBAL_EM_DOLARES: '1',
+  PLANOS: JSON.stringify({
+    teste: { cartoes: 5, tentativas: 15, pago: false },
+    curto: { cartoes: 1, tentativas: 15, pago: false },
+    vigiado: { cartoes: 5, tentativas: 2, pago: false },
+    pago: { cartoes: 15, tentativas: 45, pago: true },
+  }),
+  TETO_DO_TESTE_EM_DOLARES: '1',
+  TETO_DOS_PAGANTES_EM_DOLARES: '1',
+  TETO_POR_REDE_EM_DOLARES: '1',
 };
 
 const credencialDeMentira = async requisicao => {
@@ -85,18 +95,20 @@ const credencialDeMentira = async requisicao => {
   return uid ? { uid, plano } : null;
 };
 
-export function umServico({ respostas = [textoPronto()], env = {}, conferirCredencial = credencialDeMentira, prazoEmMs = 20 } = {}) {
+export function umServico({ respostas = [textoPronto()], respostasDaFal = [imagemPronta()], env = {}, conferirCredencial = credencialDeMentira, conferirConta = null, planoDe = null, prazoEmMs = 20 } = {}) {
   let agora = MEIO_DIA_EM_BRASILIA;
   const armazenamento = new Armazenamento();
   const objeto = new ContadorDoServico({ storage: armazenamento }, {}, () => agora);
   const contador = contadorRemoto({ idFromName: nome => nome, get: () => ({ fetch: (url, opcoes) => objeto.fetch(new Request(url, opcoes)) }) });
   const openai = umaOpenAI([].concat(respostas));
-  const dependencias = montarDependencias({ ...AMBIENTE, ...env }, { instrucoes: INSTRUCOES, conferirCredencial, buscar: openai.buscar, contador, prazoEmMs, agora: () => agora });
+  const fal = umaOpenAI([].concat(respostasDaFal));
+  const buscar = (url, opcoes) => (url.startsWith('https://fal.run/') ? fal : openai).buscar(url, opcoes);
+  const dependencias = montarDependencias({ ...AMBIENTE, ...env }, { instrucoes: INSTRUCOES, conferirCredencial, conferirConta, planoDe, buscar, contador, prazoEmMs, agora: () => agora });
 
-  async function pedir(corpo, { quem = 'ana', metodo = 'POST', caminho = '/cartoes/texto' } = {}) {
+  async function pedir(corpo, { quem = 'ana', portador, metodo = 'POST', caminho = '/cartoes/texto', ip = '203.0.113.7' } = {}) {
     const bruto = typeof corpo === 'string' ? corpo : JSON.stringify(corpo);
-    const headers = quem ? { authorization: `Bearer ${quem}` } : {};
-    const saida = await atender(new Request(`https://servico.invalid${caminho}`, { method: metodo, body: metodo === 'GET' ? undefined : bruto, headers }), dependencias);
+    const headers = { 'cf-connecting-ip': ip, ...(portador ?? quem ? { authorization: `Bearer ${portador ?? quem}` } : {}) };
+    const saida = await atender(new Request(`https://servico.invalid${caminho}`, { method: metodo, body: metodo === 'POST' ? bruto : undefined, headers }), dependencias);
     const texto = await saida.text();
     return { status: saida.status, corpo: texto ? JSON.parse(texto) : null, cabecalhos: saida.headers };
   }
@@ -105,6 +117,7 @@ export function umServico({ respostas = [textoPronto()], env = {}, conferirCrede
   return {
     pedir,
     openai,
+    fal,
     contador,
     armazenamento,
     objeto,
@@ -116,6 +129,7 @@ export function umServico({ respostas = [textoPronto()], env = {}, conferirCrede
 }
 
 export async function ateChamar(servico, vezes) {
-  for (let volta = 0; volta < 2000 && servico.openai.chamadas.length < vezes; volta += 1) await new Promise(resolver => { setImmediate(resolver); });
+  const limite = Date.now() + 10_000;
+  while (servico.openai.chamadas.length < vezes && Date.now() < limite) await new Promise(resolver => { setTimeout(resolver, 1); });
   assert.equal(servico.openai.chamadas.length, vezes, 'chamadas à OpenAI');
 }

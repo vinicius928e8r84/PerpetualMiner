@@ -27,24 +27,40 @@ const CAMPOS = {
   idioma: umaDas(['en', 'ru']),
   nivel: umaDas(['iniciante']),
   explicacao: umaDas(['pt']),
+  termo_secundario: umaDas([true]),
+  correcao: umaDas(['termo_errado', 'frase_alterada']),
 };
-const OPCIONAIS = ['contexto'];
+const CAMPOS_DA_IMAGEM = { cartao: umIdentificador, cena: ateOTamanho(300) };
+const OPCIONAIS = ['contexto', 'termo_secundario', 'correcao'];
 
-function lerOCampo(corpo, campo) {
+function lerOCampo(corpo, campo, campos) {
   if (corpo[campo] === undefined && OPCIONAIS.includes(campo)) return undefined;
-  const valor = CAMPOS[campo](corpo[campo]);
+  const valor = campos[campo](corpo[campo]);
   if (valor === null) throw new PedidoInvalido(campo);
   return valor;
 }
 
 const ehObjeto = corpo => Object.prototype.toString.call(corpo) === '[object Object]';
 
-export function lerOPedido(corpo) {
+function lerPeloEsquema(corpo, campos) {
   if (!ehObjeto(corpo)) throw new PedidoInvalido('corpo');
-  const desconhecido = Object.keys(corpo).find(campo => !Object.hasOwn(CAMPOS, campo));
+  const desconhecido = Object.keys(corpo).find(campo => !Object.hasOwn(campos, campo));
   if (desconhecido !== undefined) throw new PedidoInvalido('campo desconhecido');
-  return Object.fromEntries(Object.keys(CAMPOS).map(campo => [campo, lerOCampo(corpo, campo)]));
+  return Object.fromEntries(Object.keys(campos).map(campo => [campo, lerOCampo(corpo, campo, campos)]));
 }
+
+function aCorrecaoCabe({ correcao, idioma, termo_secundario: secundario }) {
+  if (correcao === undefined) return true;
+  if (idioma !== 'en') return false;
+  return !(secundario && correcao === 'frase_alterada');
+}
+
+export function lerOPedido(corpo) {
+  const pedido = lerPeloEsquema(corpo, CAMPOS);
+  if (!aCorrecaoCabe(pedido)) throw new PedidoInvalido('correcao');
+  return pedido;
+}
+export const lerOPedidoDaImagem = corpo => lerPeloEsquema(corpo, CAMPOS_DA_IMAGEM);
 
 export async function lerOCorpo(requisicao) {
   if (Number(requisicao.headers.get('content-length')) > TETO_DO_CORPO) throw new PedidoInvalido('corpo');
