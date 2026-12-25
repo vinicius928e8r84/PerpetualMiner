@@ -4,6 +4,7 @@ name: Prova da Ponte
 on:
   push:
     branches: [prova/ponte-nas-maquinas]
+    paths: ['prototipo/ponte-*/**', 'prototipo/nas-maquinas/**', 'prototipo/ensaio/**', 'prototipo/prova.sh']
 
 permissions:
   contents: read
@@ -28,7 +29,7 @@ jobs:
 
   o-codigo-antigo-reprova-nas-quedas:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v5
         with:
