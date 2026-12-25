@@ -118,5 +118,24 @@ class OsTextosProntosDeUmEnvioAntigo(unittest.TestCase):
         self.assertEqual((envio_.fazer()[:2], len(envio_.colecao.gravadas)), (("completed", None), 2))
 
 
+class OsSeguintesDepoisDaParada(unittest.TestCase):
+    PRIMEIRO, SEGUNDO = "%d-0" % FRASE, "%d-1" % FRASE
+
+    def test_com_a_chave_recusada_no_primeiro_o_texto_pronto_do_segundo_ainda_chega(self):
+        envio_ = UmEnvioDeDoisCartoes(self)
+        envio_.motor.escrever(Cartao(self.SEGUNDO, "", "", {}, {}, ID), None)
+        envio_.motor.escrever = lambda cartao, ia: "openai_key_rejected"
+        fim = envio_.fazer()
+        self.assertEqual((fim[1], fim[2][self.SEGUNDO], len(envio_.colecao.gravadas)), ("openai_key_rejected", ("added", None), 1))
+
+    def test_depois_da_recusa_o_seguinte_que_ja_estava_no_anki_conta_como_added(self):
+        envio_ = UmEnvioDeDoisCartoes(self)
+        guid, procurar = envio.guid_do_cartao(ID, self.SEGUNDO), envio_.colecao.guids_existentes
+        envio_.colecao.guids_existentes = lambda guids: {guid} & set(guids) or procurar(guids)
+        with mock.patch.object(envio_.colecao, "gravar_cartao", side_effect=DISCO_CHEIO):
+            fim = envio_.fazer()
+        self.assertEqual(fim[2], {self.PRIMEIRO: ("failed", "anki_write_failed"), self.SEGUNDO: ("added", None)})
+
+
 if __name__ == "__main__":
     unittest.main()
