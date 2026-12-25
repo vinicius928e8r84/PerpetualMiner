@@ -4,7 +4,7 @@ const assert = require('assert');
 
 require('../lib/idioma.js');
 require('../lib/trigramas-dos-idiomas.js');
-const { identificarIdioma, podeHerdarIdioma } = globalThis.PerpetualMiner;
+const { identificarIdioma, acompanharIdiomaDoVideo } = globalThis.PerpetualMiner;
 
 const PELO_TEXTO = [
   ['en', 'She went to the other side.'],
@@ -45,11 +45,38 @@ for (const [codigo, texto] of [['de', 'Für über Müller.'], ['pt', 'Não, não
   assert.strictEqual(identificarIdioma(texto.normalize('NFD')), codigo, 'acento decomposto');
 }
 
-for (const texto of ['Okay.', 'Come on, man.', 'Me too, me too, me too.']) assert.strictEqual(podeHerdarIdioma(texto, 'en'), true, texto);
-const NAO_HERDAM = ['Me too, me too, me too, me.', 'Televisio on auki.', 'Děkuji.', 'Δεν ξέρω', 'Ναι', '2024!'];
-for (const texto of NAO_HERDAM) assert.strictEqual(podeHerdarIdioma(texto, 'en'), false, texto);
-assert.strictEqual(podeHerdarIdioma('Okay.', null), false);
-assert.strictEqual(podeHerdarIdioma('Ага.', 'ru'), true);
-assert.strictEqual(podeHerdarIdioma('Добре дякую.', 'ru'), false, 'letra que o russo não tem');
+const INGLESA = 'Where are you going?';
+const depoisDe = (antes, texto, declarado) => {
+  const idiomaDaFala = acompanharIdiomaDoVideo();
+  antes.forEach(fala => idiomaDaFala(fala));
+  return idiomaDaFala(texto, declarado);
+};
+
+const SEGUEM_O_VIDEO = [
+  'Okay.', 'Come on, man.', 'Me too, me too, me too, me.', 'INTERNATIONAL SPACE STATION', 'DEPARTMENT.',
+  "It's open enrollment season.", 'to help protect our astronauts for future exploration missions.',
+];
+for (const texto of SEGUEM_O_VIDEO) assert.strictEqual(depoisDe([INGLESA], texto), 'en', texto);
+
+const FICAM_DE_FORA = ['Je ne sais pas ce que tu veux.', 'Televisio on auki tänään.', 'Děkuji.', 'Δεν ξέρω', 'Ναι', '2024!'];
+for (const texto of FICAM_DE_FORA) assert.notStrictEqual(depoisDe([INGLESA], texto), 'en', texto);
+assert.strictEqual(depoisDe([], 'Okay.'), null, 'sem fala certa nem declarado não há Idioma do vídeo');
+assert.strictEqual(depoisDe(['Я не знаю, что делать.'], 'Ага.'), 'ru');
+assert.notStrictEqual(depoisDe(['Я не знаю, что делать.'], 'Він прийшов.'), 'ru', 'letra que o russo não tem');
+assert.strictEqual(depoisDe([INGLESA], 'Okay.', 'da'), null, 'a faixa que declara outro Idioma vale mais que o vídeo');
+
+const FRANCESA = 'Je ne sais pas ce que tu veux.';
+assert.strictEqual(depoisDe([INGLESA, FRANCESA, FRANCESA], 'Okay.'), null, 'o Francês passou a ser o Idioma do vídeo');
+assert.strictEqual(depoisDe([INGLESA, INGLESA, FRANCESA], 'INTERNATIONAL SPACE STATION'), 'en', 'uma fala de fora não muda o Idioma do vídeo');
+assert.strictEqual(depoisDe([INGLESA, INGLESA, FRANCESA], 'Okay.'), null, 'a incerta logo depois de uma de fora fica de fora');
+assert.strictEqual(depoisDe([INGLESA, FRANCESA, INGLESA], 'Okay.'), 'en');
+const SETE_FRANCESAS = Array(7).fill(FRANCESA);
+assert.strictEqual(depoisDe([...Array(8).fill(INGLESA), ...SETE_FRANCESAS.slice(0, 4)], 'INTERNATIONAL SPACE STATION'), 'it', 'só as últimas falas decidem');
+
+assert.strictEqual(depoisDe([], 'Okay.', 'en-GB'), 'en', 'o declarado vale enquanto não há fala certa');
+assert.strictEqual(depoisDe([], 'DEPARTMENT.', 'en'), 'en', 'o declarado decide a dúvida');
+assert.strictEqual(depoisDe([], FRANCESA, 'en'), 'fr');
+assert.strictEqual(depoisDe([], 'Okay.', 'fr'), 'fr');
+assert.strictEqual(depoisDe([], 'Okay.', 'da'), null);
 
 console.log('identificar o idioma: tudo certo');
