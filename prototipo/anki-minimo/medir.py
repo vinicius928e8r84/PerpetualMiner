@@ -321,7 +321,7 @@ def arrastar_do_dmg():
 def ligar_pelo_arquivo():
     clique("Abrir o perpetualminer.ankiaddon que o navegador baixou")
     abrir(CONEXAO)
-    if not seguir(responde, 200, parado=45) and not responde():
+    if not seguir(responde, 300, parado=150) and not responde():
         print("  a Conexão não subiu sem reiniciar; reiniciando")
         clique("Fechar o Anki")
         fechar_o_anki()
