@@ -4,6 +4,7 @@ import os
 from .audio_do_cartao import AudioDoCartao, VozDeReserva, VozDoGoogle
 from .gravacao_de_json import gravar_json
 from .imagem_do_cartao import FotosGratis, ImagemDoCartao
+from .midia_paga import FalaGuardada
 from .motor_do_cartao import EsperasDaOpenai, MotorDoCartao
 
 
@@ -29,6 +30,7 @@ def cota_guardada(fila, folga):
 
 def motor_do_cartao(fila, servicos, esperas, adaptador_de_imagem=None):
     da_openai = EsperasDaOpenai(esperas.parar, esperas.da_openai)
-    audio = AudioDoCartao(fila.motor, fila.logger, VozDoGoogle(servicos.voz, da_openai), VozDeReserva(servicos.openai, fila.tranca, fila.logger))
+    reserva = FalaGuardada(fila, VozDeReserva(servicos.openai, fila.tranca, fila.logger))
+    audio = AudioDoCartao(fila.motor, fila.logger, VozDoGoogle(servicos.voz, da_openai), reserva)
     cota = cota_guardada(fila, esperas.folga_das_fotos)
     return MotorDoCartao(fila.motor, da_openai, audio, ImagemDoCartao(fila.motor, fila.logger, FotosGratis(servicos.openverse, cota), adaptador_de_imagem))
