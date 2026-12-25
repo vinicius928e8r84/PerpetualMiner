@@ -1,0 +1,95 @@
+const OPENVERSE = 'https://api.openverse.org/v1/images/';
+const COMMONS = 'https://commons.wikimedia.org/w/api.php';
+const LICENCAS_DO_OPENVERSE = { cc0: 'CC0', by: 'CC BY', 'by-sa': 'CC BY-SA' };
+const LICENCA_DO_COMMONS = /^(?:CC0|CC BY(?:-SA)? \d\.\d)(?: |$)/;
+const MINIATURAS = [
+  /^https:\/\/api\.openverse\.org\/v1\/images\/[0-9a-f-]{36}\/thumb\/$/,
+  /^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\/thumb\/[^?#]+\/[^/?#]*500px-[^/?#]+$/,
+];
+const FOTOS_POR_BUSCA = 8;
+const TETO_DA_CONSULTA = 100;
+const PALAVRAS_SEGUIDAS_QUE_JA_SAO_A_FRASE = 5;
+const CARACTERES_DO_HTML = { '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#039;': "'", '&#39;': "'", '&nbsp;': ' ', '&#160;': ' ', '&amp;': '&' };
+const NADA_ACHADO = Object.freeze({ falha: 'foto_nao_achada', nanos: 0 });
+const BUSCA_FORA = Object.freeze({ falha: 'fornecedor_fora', nanos: 0 });
+
+export const CABECALHOS_DA_BUSCA = Object.freeze({ 'User-Agent': 'PerpetualMiner/1.0 (https://github.com/vinicius928e8r84/PerpetualMiner)' });
+export const ehMiniatura = endereco => typeof endereco === 'string' && MINIATURAS.some(forma => forma.test(endereco));
+
+const palavras = texto => String(texto ?? '').normalize('NFC').toLowerCase().replaceAll('’', "'").match(/[\p{L}\p{M}\p{N}']+/gu) ?? [];
+const ehDaWeb = endereco => /^https?:\/\//.test(endereco);
+const semHtml = texto => String(texto ?? '').replace(/<[^>]*>/g, ' ').replace(/&(?:lt|gt|quot|nbsp|amp|#0?39|#160);/g, sinal => CARACTERES_DO_HTML[sinal]).replace(/\s+/g, ' ').trim();
+const estaCompleta = foto => ehMiniatura(foto.miniatura) && Boolean(foto.autor && foto.licenca) && [foto.original, foto.pagina, foto.paginaDaLicenca].every(ehDaWeb);
+
+function levaAFrase(consulta, frase) {
+  const daFrase = palavras(frase);
+  const seguidas = Math.min(PALAVRAS_SEGUIDAS_QUE_JA_SAO_A_FRASE, daFrase.length);
+  const trechos = daFrase.slice(0, daFrase.length - seguidas + 1).map((_, inicio) => daFrase.slice(inicio, inicio + seguidas).join(' '));
+  return trechos.length === 0 || trechos.some(trecho => ` ${consulta} `.includes(` ${trecho} `));
+}
+
+function fotoDoOpenverse(item) {
+  const nome = Object.hasOwn(LICENCAS_DO_OPENVERSE, item.license) ? LICENCAS_DO_OPENVERSE[item.license] : '';
+  return {
+    miniatura: item.thumbnail,
+    original: item.url,
+    pagina: item.foreign_landing_url,
+    titulo: semHtml(item.title),
+    autor: semHtml(item.creator),
+    licenca: nome && `${nome} ${item.license_version ?? ''}`.trim(),
+    paginaDaLicenca: item.license_url,
+  };
+}
+
+function fotoDoCommons(pagina) {
+  const [informacao = {}] = pagina.imageinfo ?? [];
+  const valor = campo => semHtml(informacao.extmetadata?.[campo]?.value);
+  const licenca = valor('LicenseShortName');
+  return {
+    miniatura: informacao.thumburl?.split('?')[0],
+    original: informacao.url,
+    pagina: informacao.descriptionurl,
+    titulo: String(pagina.title ?? '').replace(/^File:/, ''),
+    autor: valor('Artist'),
+    licenca: LICENCA_DO_COMMONS.test(licenca) ? licenca : '',
+    paginaDaLicenca: valor('LicenseUrl'),
+  };
+}
+
+const FONTES = [
+  {
+    endereco: consulta => `${OPENVERSE}?${new URLSearchParams({ q: consulta, page_size: FOTOS_POR_BUSCA, license: Object.keys(LICENCAS_DO_OPENVERSE).join(','), mature: 'false' })}`,
+    ler: dados => dados.results.map(fotoDoOpenverse),
+  },
+  {
+    endereco: consulta => `${COMMONS}?${new URLSearchParams({
+      action: 'query', format: 'json', formatversion: 2,
+      generator: 'search', gsrsearch: `${consulta} filetype:bitmap`, gsrnamespace: 6, gsrlimit: FOTOS_POR_BUSCA,
+      prop: 'imageinfo', iiprop: 'url|extmetadata', iiurlwidth: 500, iiextmetadatafilter: 'LicenseShortName|LicenseUrl|Artist',
+    })}`,
+    ler: dados => [...(dados.query?.pages ?? [])].sort((a, b) => a.index - b.index).map(fotoDoCommons),
+  },
+];
+
+export function criarABuscaDeFoto({ buscar, prazoEmMs }) {
+  async function pedirA({ endereco, ler }, consulta) {
+    const resposta = await buscar(endereco(consulta), { headers: CABECALHOS_DA_BUSCA, signal: AbortSignal.timeout(prazoEmMs) });
+    const dados = await resposta.json();
+    if (!resposta.ok || dados.error) return BUSCA_FORA;
+    const fotos = ler(dados).filter(estaCompleta);
+    return fotos.length > 0 ? { fotos, nanos: 0 } : NADA_ACHADO;
+  }
+
+  async function procurar({ consulta, frase }) {
+    const limpa = palavras(consulta).join(' ');
+    if (limpa === '' || limpa.length > TETO_DA_CONSULTA || levaAFrase(limpa, frase)) return NADA_ACHADO;
+    let achado = NADA_ACHADO;
+    for (const fonte of FONTES) {
+      achado = await pedirA(fonte, limpa).catch(() => BUSCA_FORA);
+      if (achado.fotos) return achado;
+    }
+    return achado;
+  }
+
+  return { procurar };
+}
