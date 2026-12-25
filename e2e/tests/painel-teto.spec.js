@@ -83,12 +83,27 @@ test('o teto digitado com vírgula vale o mesmo que com ponto, seja qual for o i
   await estadoFinalEm('o teto escolhido na Conexão', () => fakes.anki.teto.guardado(), 12.5);
 });
 
-test('um número que não é simples (milhar, expoente, sinal) não é enviado', async ({ page, extensao, fakes }) => {
+for (const digitado of ['1,500', '1.500', '1.500,00', '1,500.00']) {
+  test(`o teto digitado como ${digitado} vale mil e quinhentos`, async ({ page, extensao, fakes }) => {
+    fakes.anki.teto.definir({ gasto: 1 });
+    await extensao.gravarStorage({ pm_anki_ja_conectou: true });
+    await abrirPainel(page, extensao, '#anki/custos');
+
+    await campo(page).fill(digitado);
+    await card(page).getByRole('button', { name: 'Salvar teto' }).click();
+
+    await expect(card(page)).toContainText('US$ 1,00 de US$ 1.500,00 este mês');
+    await expect(campo(page)).toHaveValue('1500');
+    await estadoFinalEm('o teto escolhido na Conexão', () => fakes.anki.teto.guardado(), 1500);
+  });
+}
+
+test('um número mal escrito (milhar fora do lugar, expoente, sinal) não é enviado', async ({ page, extensao, fakes }) => {
   fakes.anki.teto.definir({ limite: 12, gasto: 1 });
   await extensao.gravarStorage({ pm_anki_ja_conectou: true });
   await abrirPainel(page, extensao, '#anki/custos');
 
-  for (const digitado of ['1.250,50', '1e3', '-5', 'dez']) {
+  for (const digitado of ['1.25,50', '1e3', '-5', 'dez']) {
     await campo(page).fill(digitado);
     await card(page).getByRole('button', { name: 'Salvar teto' }).click();
     await expect(card(page)).toContainText('Digite um valor maior que zero.');

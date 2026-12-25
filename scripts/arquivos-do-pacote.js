@@ -4,7 +4,7 @@ const fs = require('fs');
 const path = require('path');
 
 const PASTAS_DA_EXTENSAO = ['lib', 'veio', 'popup', 'bookreader', 'overlay', 'abridor', 'painel'];
-const PASTAS_DE_RUNTIME = [...PASTAS_DA_EXTENSAO, 'conexao'];
+const PASTAS_DE_RUNTIME = [...PASTAS_DA_EXTENSAO, 'conexao', '_locales'];
 const FORA_DO_PACOTE = [/^veio\/README\.md$/, /^test_.*\.js$/];
 
 const PASTAS_QUE_NAO_SAO_RUNTIME = [

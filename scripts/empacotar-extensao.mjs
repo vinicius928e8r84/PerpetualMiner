@@ -45,8 +45,22 @@ const REGRAS_DO_MANIFESTO = [
   [semIconeDe128, 'falta o ícone de 128 px em icons'],
 ];
 
+function textoNaLingua(texto, mensagens) {
+  const chave = /^__MSG_(\w+)__$/.exec(texto)?.[1];
+  return chave ? mensagens[chave]?.message : texto;
+}
+
+function manifestoNaLingua(manifesto, lingua) {
+  const mensagens = JSON.parse(fs.readFileSync(path.join(RAIZ, '_locales', lingua, 'messages.json'), 'utf8'));
+  return { ...manifesto, name: textoNaLingua(manifesto.name, mensagens), description: textoNaLingua(manifesto.description, mensagens) };
+}
+
 function errosDoManifesto(manifesto) {
-  return REGRAS_DO_MANIFESTO.filter(([falha]) => falha(manifesto)).map(([, erro]) => erro);
+  const linguas = fs.readdirSync(path.join(RAIZ, '_locales'));
+  return REGRAS_DO_MANIFESTO.flatMap(([falha, erro]) => {
+    const comErro = linguas.filter(lingua => falha(manifestoNaLingua(manifesto, lingua)));
+    return comErro.length === linguas.length ? [erro] : comErro.map(lingua => `${erro} (em ${lingua})`);
+  });
 }
 
 function errosDeReferencia(referenciados, arquivos) {
@@ -189,6 +203,6 @@ const destino = path.join(saida, `perpetualminer-${versao}.zip`);
 const zip = montarZip(arquivos, versao);
 fs.writeFileSync(destino, zip);
 
-console.log(`${manifesto.name} ${versao}: ${arquivos.length} arquivos`);
+console.log(`${manifestoNaLingua(manifesto, manifesto.default_locale).name} ${versao}: ${arquivos.length} arquivos`);
 for (const arquivo of arquivos) console.log(`  ${arquivo}`);
 console.log(`\n${destino}\n${formatarTamanho(zip.length)}`);
