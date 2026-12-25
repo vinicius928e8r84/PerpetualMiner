@@ -5,7 +5,7 @@
   "descricao": "Turn a YouTube caption into an Anki card with audio, a definition and an image. A step-by-step guide for Russian and English learners, limits included.",
   "h1": "How to make Anki cards from YouTube videos",
   "resposta": "Turn on captions and press `Alt+S` when you hear a sentence worth keeping. PerpetualMiner saves the line on screen. Then pick the new word and send it to Anki, where it becomes a card with an explanation, audio and, when there is one, an image.",
-  "notaDoBotao": "For people learning Russian or English. Free and open source. It is not in the Chrome Web Store yet, so the button opens the install guide on GitHub. The app and the guide are in Brazilian Portuguese; the steps below translate every button you need.",
+  "notaDoBotao": "For people learning Russian or English. Free and open source. It is not in the Chrome Web Store yet, so the button opens the install guide on GitHub. The app and the guide are in Brazilian Portuguese; the steps below translate the main buttons.",
   "secoes": [
     {
       "titulo": "What you end up with",
