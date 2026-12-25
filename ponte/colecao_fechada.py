@@ -18,7 +18,7 @@ class ColecaoEmUso(ColecaoIndisponivel):
         self.pids = tuple(pids)
 
 
-class _MudouNoMeio(Exception):
+class _TentarDeNovo(Exception):
     pass
 
 
@@ -50,8 +50,8 @@ class ColecaoFechada:
                 time.sleep(self._pausa_s)
             try:
                 return self._ler_uma_vez(leitura)
-            except _MudouNoMeio:
-                motivo = "collection_changing"
+            except _TentarDeNovo as erro:
+                motivo = str(erro)
             except arquivo_da_colecao.EsquemaDesconhecido as erro:
                 raise ColecaoIndisponivel("collection_unknown_schema") from erro
             except (sqlite3.Error, OSError, arquivo_da_colecao.ArquivoIlegivel):
@@ -63,7 +63,7 @@ class ColecaoFechada:
         with self._arquivo_inteiro(antes) as arquivo, arquivo_da_colecao.aberto(arquivo) as colecao:
             lido = leitura(colecao)
         if self._livre() != antes:
-            raise _MudouNoMeio()
+            raise _TentarDeNovo("collection_changing")
         return lido
 
     def _livre(self):
@@ -78,15 +78,14 @@ class ColecaoFechada:
             raise ColecaoEmUso(pids)
         diario = _retrato(self._caminho + "-journal")
         if diario and diario[0]:
-            raise ColecaoIndisponivel("collection_unfinished_write")
+            raise _TentarDeNovo("collection_unfinished_write")
         return _retrato(self._caminho), _retrato(self._caminho + "-wal")
 
     @contextlib.contextmanager
     def _arquivo_inteiro(self, retratos):
-        wal = retratos[1]
-        if not wal or not wal[0]:
+        if not self._copia.precisa(retratos):
             self._copia.descartar()
             yield self._caminho
             return
-        with self._copia.com_o_wal_junto(self._caminho, retratos) as copia:
+        with self._copia.aberta(self._caminho, retratos) as copia:
             yield copia

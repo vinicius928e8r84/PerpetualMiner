@@ -10,7 +10,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from complemento import baralhos
 from complemento.test_colecao_em_memoria import ColecaoEmMemoria
-from ponte import arquivo_da_colecao, colecao_inventada, respostas_da_leitura
+from ponte import arquivo_da_colecao, colecao_inventada, copia_da_colecao, copiar_sem_prender, respostas_da_leitura
 from ponte.colecao_fechada import ColecaoEmUso, ColecaoFechada
 from ponte.copia_da_colecao import CopiaDaColecao
 
@@ -160,7 +160,46 @@ class ArquivoQueMudaOuEstaEmUso(ComArquivo):
         criar_o_arquivo(self.caminho)
         with open(self.caminho + "-journal", "wb") as diario:
             diario.write(b"x")
-        self.assertEqual(self.falha(self.fechada()), "collection_unfinished_write")
+        self.assertEqual(self.falha(self.fechada(pausa_s=0)), "collection_unfinished_write")
+
+    def test_um_diario_que_so_existiu_por_um_instante_nao_impede_a_leitura(self):
+        criar_o_arquivo(self.caminho)
+        diario, conferencias = self.caminho + "-journal", []
+
+        def ninguem(_):
+            conferencias.append(1)
+            if len(conferencias) == 1:
+                with open(diario, "wb") as arquivo:
+                    arquivo.write(b"x")
+            elif os.path.exists(diario):
+                os.remove(diario)
+            return []
+
+        self.assertIn("Inglês", self.fechada(outros_processos=ninguem, pausa_s=0).nomes_dos_baralhos())
+
+
+class OndeLerPrendeOArquivo(ComArquivo):
+    def test_a_leitura_vem_da_copia_que_se_refaz_quando_o_original_muda(self):
+        criar_o_arquivo(self.caminho)
+        fechada = ColecaoFechada(self.caminho, CopiaDaColecao(self.dados, sempre=True))
+        with mock.patch("ponte.colecao_fechada.arquivo_da_colecao.aberto", wraps=arquivo_da_colecao.aberto) as abrir:
+            self.assertEqual(respostas(fechada), respostas(ColecaoEmMemoria(DESCRICAO)))
+        self.assertNotIn(mock.call(os.path.realpath(self.caminho)), abrir.call_args_list)
+        with colecao_inventada.abrir_para_escrever(self.caminho) as db:
+            db.execute("insert into decks (name) values (?)", ("Novo" + "x" * 5000,))
+            db.commit()
+        self.assertTrue([nome for nome in fechada.nomes_dos_baralhos() if nome.startswith("Novo")])
+
+    def test_enquanto_a_ponte_copia_o_anki_pode_trocar_o_arquivo(self):
+        criar_o_arquivo(self.caminho)
+        novo = os.path.join(self.pasta, "novo")
+        with open(novo, "wb") as arquivo:
+            arquivo.write(b"trocado")
+        with copiar_sem_prender.aberto(self.caminho) as lido:
+            os.replace(novo, self.caminho)
+            self.assertTrue(lido.read(16).startswith(b"SQLite format 3"))
+        with open(self.caminho, "rb") as arquivo:
+            self.assertEqual(arquivo.read(), b"trocado")
 
 
 class WalQueUmAnkiMortoDeixou(ComArquivo):
@@ -182,7 +221,7 @@ class WalQueUmAnkiMortoDeixou(ComArquivo):
         return [nome for nome in os.listdir(self.dados) if nome.startswith("copia")]
 
     def test_varias_leituras_da_mesma_colecao_copiam_uma_vez_so(self):
-        with mock.patch("ponte.copia_da_colecao.shutil.copyfile", wraps=shutil.copyfile) as copiar:
+        with mock.patch("ponte.copia_da_colecao.copiar", wraps=copia_da_colecao.copiar) as copiar:
             respostas(self.fechada())
             respostas(self.fechada())
         self.assertEqual(copiar.call_count, 2)
@@ -194,6 +233,7 @@ class WalQueUmAnkiMortoDeixou(ComArquivo):
         self.assertEqual(self.copias(), [])
 
     def test_a_copia_some_quando_o_wal_e_juntado_ou_o_anki_abre(self):
+        self.copia = CopiaDaColecao(self.dados, sempre=False)
         self.fechada().nomes_dos_baralhos()
         with self.assertRaises(ColecaoEmUso):
             self.fechada(outros_processos=lambda _: [4321]).nomes_dos_baralhos()

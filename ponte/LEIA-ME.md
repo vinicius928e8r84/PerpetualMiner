@@ -12,13 +12,14 @@ Esta pasta é a construção da [spec](https://github.com/vinicius928e8r84/Perpe
 |---|---|
 | O Anki está com a coleção aberta | Recusa com `collection_in_use`. Quem lê então é o complemento. |
 | O arquivo mudou no meio | Joga fora o que leu e tenta de novo, até 3 vezes. |
+| No Windows, sempre | Lê uma cópia, na pasta de dados da Ponte. Lá, um arquivo aberto pelo SQLite não pode ser trocado, e o Anki falharia ao restaurar um backup. |
 | O Anki caiu e deixou dados por juntar (`-wal`) | Lê uma cópia dos dois arquivos, na pasta de dados da Ponte. |
-| Outra ferramenta deixou uma gravação pela metade (`-journal`) | Recusa com `collection_unfinished_write`. |
+| Outra ferramenta deixou uma gravação pela metade (`-journal`) | Tenta de novo, até 3 vezes; se continuar, recusa com `collection_unfinished_write`. |
 | Arquivo estragado ou vazio por dentro | Recusa com `collection_unreadable`. |
 | Coleção rebaixada pelo Anki (esquema 11) | Lê os Baralhos do formato antigo. |
 | Esquema que este código não conhece | Recusa com `collection_unknown_schema`. |
 
-A cópia (`copia_da_colecao.py`) é feita uma vez e serve a todas as leituras enquanto o original não muda. Ela é apagada quando o `-wal` some, quando o Anki abre e quando a Ponte sai. Se a Ponte morrer antes disso, a próxima apaga ao começar.
+A cópia (`copia_da_colecao.py`, por `copiar_sem_prender.py`, que deixa outro programa gravar no original e trocá-lo enquanto copia) é feita uma vez e serve a todas as leituras enquanto o original não muda. Ela é apagada quando o `-wal` some (menos no Windows), quando o Anki abre e quando a Ponte sai. Se a Ponte morrer antes disso, a próxima apaga ao começar.
 
 ## O processo
 
