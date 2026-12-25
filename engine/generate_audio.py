@@ -7,12 +7,23 @@ else:
     from parser import CardJob
 
 
+IDIOMAS_DA_VOZ_PELO_ALFABETO = ("en", "ru")
+CODIGO_DA_VOZ = {"zh": "zh-CN"}
+
+
 def _has_cyrillic(text: str) -> bool:
     return bool(re.search(r"[\u0400-\u04FF]", text))
 
 
+def _voice_language(text: str, config: dict) -> str:
+    lang = config.get("lang")
+    if lang and lang not in IDIOMAS_DA_VOZ_PELO_ALFABETO:
+        return lang
+    return "ru" if _has_cyrillic(text) else "en"
+
+
 def _pick_profile(text: str, config: dict, field: str) -> dict:
-    lang_key = "ru" if _has_cyrillic(text) else "en"
+    lang_key = _voice_language(text, config)
     profile = (
         config.get("tts", {})
         .get("profiles", {})
@@ -20,7 +31,7 @@ def _pick_profile(text: str, config: dict, field: str) -> dict:
         .get(field, {})
     ) or {}
     return {
-        "lang": profile.get("lang", "ru" if lang_key == "ru" else "en"),
+        "lang": profile.get("lang", CODIGO_DA_VOZ.get(lang_key, lang_key)),
         "tld": profile.get("tld", "ru" if lang_key == "ru" else "com"),
     }
 
