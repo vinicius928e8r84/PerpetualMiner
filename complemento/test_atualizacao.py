@@ -1,6 +1,7 @@
 import json
 import logging
 import os
+import shutil
 import sys
 import tempfile
 import time
@@ -341,6 +342,48 @@ class PeloAnkiDeMentira(unittest.TestCase):
         logger.info("depois do erro")
         with open(os.path.join(logs, "complemento.log"), encoding="utf-8") as lido:
             self.assertIn("depois do erro", lido.read())
+
+    def _instalar_como_o_anki_com_gravacoes_no_meio(self, vezes_que_gravam):
+        reserva = os.path.join(self._pasta.name, "files_backup")
+        dados = os.path.join(self.complemento, "user_files")
+        os.makedirs(dados)
+        with open(os.path.join(dados, "pareamento.json"), "w", encoding="utf-8") as escrito:
+            escrito.write("o que a pessoa ligou")
+        tentativas = []
+
+        def instalar(gerente, cliente, id_):
+            tentativas.append(id_)
+            if os.path.exists(self.complemento):
+                os.rename(dados, reserva)
+                shutil.rmtree(self.complemento)
+            if len(tentativas) <= vezes_que_gravam:
+                os.makedirs(os.path.join(dados, "estado"))
+            os.mkdir(self.complemento)
+            os.rename(reserva, dados)
+            with open(os.path.join(self.complemento, "configuracao.py"), "w", encoding="utf-8") as escrito:
+                escrito.write('VERSAO = "0.9.1"\n')
+            return id_, self.aqt_addons.resultado
+
+        sys.modules["aqt.addons"].download_and_install_addon = instalar
+        return tentativas
+
+    def test_uma_gravacao_entre_o_apagar_e_o_recriar_da_pasta_nao_deixa_a_pessoa_sem_conexao(self):
+        tentativas = self._instalar_como_o_anki_com_gravacoes_no_meio(1)
+        self.assertTrue(self.anki.instalar(12345678))
+        self.assertEqual(len(tentativas), 2)
+        self.assertEqual(self.anki.versao_instalada(), "0.9.1")
+        with open(os.path.join(self.complemento, "user_files", "pareamento.json"), encoding="utf-8") as lido:
+            self.assertEqual(lido.read(), "o que a pessoa ligou")
+        sobras = [nome for nome in os.listdir(self._pasta.name) if nome.startswith("12345678-sobra-")]
+        self.assertEqual(len(sobras), 1)
+        self.assertTrue(os.path.isdir(os.path.join(self._pasta.name, sobras[0], "user_files", "estado")))
+
+    def test_se_a_gravacao_insiste_os_dados_ficam_na_reserva_do_anki(self):
+        tentativas = self._instalar_como_o_anki_com_gravacoes_no_meio(9)
+        with self.assertRaises(FileExistsError):
+            self.anki.instalar(12345678)
+        self.assertEqual(len(tentativas), 3)
+        self.assertTrue(os.path.isfile(os.path.join(self._pasta.name, "files_backup", "pareamento.json")))
 
     def test_uma_instalacao_que_o_anki_recusou_nao_conta(self):
         sys.modules["aqt.addons"].download_and_install_addon = lambda *a: (12345678, "erro do Anki")
