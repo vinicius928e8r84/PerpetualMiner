@@ -1,0 +1,223 @@
+/* Semana, Mês, Ano e Marcos em cima do mapa, e o período escolhido dentro dele. */
+
+[hidden] { display: none !important; }
+
+.controles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 26px;
+  margin-top: 16px;
+}
+
+.navegacao { display: flex; align-items: center; gap: 4px; min-width: 0; }
+
+.navegacao h2 {
+  min-width: 11.5em;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -.02em;
+  text-align: center;
+}
+
+.navegacao h2::first-letter { text-transform: uppercase; }
+
+.seta {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  color: var(--apagado);
+  background: none;
+  border: 0;
+  border-radius: 12px;
+}
+
+.seta svg { width: 20px; height: 20px; }
+.seta[aria-disabled="true"] { color: #453f35; }
+.periodo-resumo { display: none; }
+
+
+/* ---------- Marcos: a linha acima dos meses ---------- */
+
+.mapa { grid-template-areas: "trilho trilho" "grade grade" "ano legenda"; }
+
+.trilho {
+  position: relative;
+  grid-area: trilho;
+  height: 32px;
+  margin-left: 24px;
+  border-bottom: 1px dashed var(--linha);
+}
+
+.marco {
+  position: absolute;
+  top: 0;
+  left: calc(var(--onde) * 100%);
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  translate: -50%;
+  background: none;
+  border: 0;
+  border-radius: 9px;
+}
+
+.losango {
+  display: block;
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--ambar);
+  border-radius: 2px;
+  background: var(--ambar);
+  rotate: 45deg;
+}
+
+[data-futuro] .losango { background: none; border-color: var(--linha-forte); }
+.marco[aria-pressed="true"] { background: var(--ambar-fundo); }
+.marco[aria-pressed="true"] .losango { scale: 1.3; }
+
+
+/* ---------- Período no mapa ---------- */
+
+.grade { grid-template-rows: 25px repeat(7, var(--lado)) 16px; }
+
+.contorno {
+  position: relative;
+  z-index: 1;
+  grid-row: 2 / span 7;
+  grid-column: 2 / -1;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  translate: -.5px -.5px;
+  pointer-events: none;
+}
+
+.contorno path { stroke: var(--ambar); stroke-width: 2px; vector-effect: non-scaling-stroke; }
+
+.mes-curto {
+  padding: 3px 6px 6px;
+  background: none;
+  border: 0;
+  border-radius: 7px;
+}
+
+.mes-curto[aria-pressed="true"] { color: var(--ambar); }
+
+.s { padding: 0; background: none; border: 0; }
+.s-linha { display: none; }
+
+.s-coluna {
+  display: grid;
+  grid-row: 9;
+  grid-column: calc(var(--c) + 2);
+  place-items: end center;
+  border-radius: 4px;
+}
+
+.s-coluna span { width: calc(100% - 5px); height: 5px; margin: 0 1px 2px 0; border-radius: 3px; background: var(--linha); }
+.s-coluna:disabled span { opacity: .4; }
+.s-coluna[aria-pressed="true"] span { background: var(--ambar); }
+
+
+/* ---------- Embaixo do mapa ---------- */
+
+.periodo-corpo { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.metade { grid-column: span 2; }
+.sobe { color: var(--verde); }
+.sobra { color: var(--apagado); font-size: 14px; align-self: center; }
+.periodo-corpo .palavras ul { font-size: 18px; }
+
+.fontes { display: grid; gap: 11px; margin-top: 12px; }
+.fontes li { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) 2.4em; align-items: center; gap: 14px; }
+.fonte-nome { display: grid; line-height: 1.3; }
+.fonte-nome small { color: var(--apagado); font-size: 12.5px; }
+.barra { height: 6px; border-radius: 3px; background: var(--alto); }
+.barra i { display: block; height: 100%; border-radius: 3px; background: var(--ambar); }
+.fonte-total { font: 600 14px var(--mono); text-align: right; }
+
+.cartao-do-marco { text-align: left; }
+.cartao-do-marco[data-futuro] { border-style: dashed; }
+.cartao-do-marco[data-futuro] .valor { color: var(--apagado); }
+.cartao-do-marco.escolhido { background: var(--ambar-cartao); border-color: var(--ambar-linha); }
+.marco-nome { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+.ver-dia { margin-top: 8px; color: var(--ambar); font-size: 13px; font-weight: 600; }
+
+.faixa-do-marco { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; grid-column: 1 / -1; padding-block: 12px; border-color: var(--ambar-linha); }
+.faixa-do-marco span { color: var(--apagado); font-size: 13px; }
+
+@media (hover: hover) {
+  .seta:not([aria-disabled="true"]):hover { color: var(--texto); background: var(--alto); }
+  .marco:hover .losango { scale: 1.3; }
+  .mes-curto:enabled:hover { color: var(--texto); }
+  .s-coluna:enabled:not([aria-pressed="true"]):hover span { background: var(--apagado); }
+  button.cartao-do-marco:hover { border-color: var(--linha-forte); }
+}
+
+/* No computador, o título e as setas do dia são os de cima do mapa. */
+@media (min-width: 1000px) and (pointer: fine), (min-width: 1400px) {
+  .dia > :not(.dia-corpo) { display: none; }
+  .dia-corpo { margin-top: 0; }
+}
+
+
+/* ---------- Celular e telas de toque: a mesma condição de responsivo.css ---------- */
+
+@media (max-width: 999px), (pointer: coarse) and (max-width: 1399px) {
+  .tipos button { min-height: 44px; }
+  .mapa { grid-template-areas: "ano" "trilho" "meses" "mes" "grade" "legenda"; }
+
+  .trilho { height: 44px; margin: 0 8px; }
+  .marco { width: 38px; height: 44px; }
+
+  .grade { grid-template-columns: 42px repeat(7, minmax(0, 1fr)); grid-template-rows: none; }
+  .semana:first-child { grid-column-start: 2 !important; }
+  .contorno, .s-coluna { display: none; }
+  .mini b { display: flex; align-items: center; justify-content: space-between; }
+  .mini .losango { aspect-ratio: auto; width: 7px; height: 7px; margin-right: 2px; border-radius: 1px; background: var(--ambar); }
+  .mini.aberto { border-color: var(--linha-forte); }
+  .mini.aberto b { color: var(--texto); }
+
+  .mes-dias.aberto .s-linha {
+    display: grid;
+    grid-column: 1;
+    place-items: center;
+    margin: 2px 2px 2px 0;
+    color: var(--apagado);
+    font: 600 11px/1 var(--mono);
+    letter-spacing: -.04em;
+    border: 1px solid var(--linha);
+    border-radius: 9px;
+  }
+
+  .s-linha:disabled { opacity: .4; }
+  .s-linha[aria-pressed="true"] { color: var(--ambar); background: var(--ambar-fundo); border-color: var(--ambar) !important; }
+  .d.primeiro { grid-column-start: calc(var(--l) + 2); }
+  .d.na-semana::before { box-shadow: 0 0 0 1.5px var(--ambar); }
+  .d[data-marco]::before { outline: 0; }
+
+  .periodo-corpo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .metade { grid-column: 1 / -1; }
+}
+
+@media (max-width: 699px) {
+  .controles { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; margin-top: 10px; }
+  .tipos { order: 0; }
+  .tipos button { padding: 0 4px; font-size: 13.5px; }
+  .navegacao { justify-content: space-between; }
+  .navegacao h2 { min-width: 0; font-size: 20px; }
+  .periodo-resumo { display: block; color: var(--apagado); font-size: 13px; text-align: center; }
+}
+
+/* Tablet: o ano à esquerda, o mês à direita. */
+@media (min-width: 700px) and (max-width: 999px), (min-width: 700px) and (pointer: coarse) and (max-width: 1399px) {
+  .mapa { grid-template-areas: "trilho trilho" "ano mes" "meses grade" "meses grade" "legenda legenda"; grid-template-rows: auto auto auto 1fr auto; }
+  .trilho { margin-bottom: 14px; }
+}

@@ -1,0 +1,117 @@
+/* ---------- Mapa do ano ---------- */
+
+.mapa {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: auto auto;
+  grid-template-areas: "grade grade" "ano legenda";
+  justify-content: center; /* os quadradinhos têm lado inteiro: o que sobra vai metade para cada margem */
+  align-items: center;
+  margin-top: 14px;
+  padding: 13px 14px 11px;
+  background: var(--cartao);
+  border: 1px solid var(--linha);
+  border-radius: 16px;
+}
+
+.linha-ano { grid-area: ano; }
+.meses { grid-area: meses; }
+.linha-mes { grid-area: mes; }
+.grade { grid-area: grade; }
+.legenda { grid-area: legenda; }
+
+.meses, .linha-mes { display: none; }
+
+.linha-ano, .legenda {
+  margin-top: 7px;
+  color: var(--apagado);
+  font-size: 12.5px;
+}
+
+.linha-ano strong { display: none; }
+
+.legenda { display: flex; justify-content: flex-end; gap: 22px; }
+.legenda span { display: flex; align-items: center; gap: 4px; }
+
+.legenda i {
+  position: relative;
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  background: var(--cor);
+}
+
+.legenda-revisao i { margin-right: 2px; }
+.legenda span:last-child i:first-of-type { margin-left: 2px; }
+.legenda span:last-child i:last-of-type { margin-right: 2px; }
+
+/* Cada quadradinho guarda o nível das duas medidas; o botão do topo só troca qual vale. */
+.mapa [data-m] { --cor: var(--n0); --tinta: var(--apagado); }
+.mapa .hoje { --tinta: var(--texto); }
+
+body[data-metrica="mineracao"] [data-m="1"], body[data-metrica="anki"] [data-a="1"] { --cor: var(--n1); --tinta: var(--texto); }
+body[data-metrica="mineracao"] [data-m="2"], body[data-metrica="anki"] [data-a="2"] { --cor: var(--n2); --tinta: #000; }
+body[data-metrica="mineracao"] [data-m="3"], body[data-metrica="anki"] [data-a="3"] { --cor: var(--n3); --tinta: #000; }
+body[data-metrica="mineracao"] [data-m="4"], body[data-metrica="anki"] [data-a="4"] { --cor: var(--n4); --tinta: #000; }
+
+/* Dia só com revisão não é dia vazio: leva um ponto. */
+body[data-metrica="mineracao"] [data-m="0"]:not([data-a="0"])::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 4px;
+  height: 4px;
+  margin: auto;
+  border-radius: 50%;
+  background: var(--ponto);
+}
+
+body[data-metrica="anki"] .legenda-revisao { display: none; }
+
+.grade {
+  --lado: calc((100cqw - 24px) / var(--semanas));
+  display: grid;
+  grid-template-columns: 24px repeat(var(--semanas), var(--lado));
+  grid-template-rows: 25px repeat(7, var(--lado));
+}
+
+@supports (width: round(down, 3px, 1px)) {
+  .grade { --lado: round(down, calc((100cqw - 24px) / var(--semanas)), 1px); }
+}
+
+.mes-dias { display: contents; }
+
+.semana, .mes-curto {
+  color: var(--apagado);
+  font: 600 11.5px/1 var(--mono);
+}
+
+.semana { align-self: center; grid-column: 1; grid-row: calc(var(--l) + 2); font-size: 10.5px; }
+.semana:nth-child(even) { visibility: hidden; }
+.mes-curto { grid-row: 1; justify-self: center; padding-top: 3px; }
+
+.d {
+  position: relative;
+  grid-column: calc(var(--c) + 2);
+  grid-row: calc(var(--l) + 2);
+  padding: 0;
+  background: none;
+  border: 0;
+}
+
+.d::before {
+  content: "";
+  position: absolute;
+  inset: 1px 2px 2px 1px;
+  border-radius: 4px;
+  background: var(--cor);
+}
+
+.d::before, .mapa i { forced-color-adjust: none; } /* no alto contraste do sistema, a cor é o dado */
+.d.fora::before { background: none; border: 1px solid var(--linha); }
+.d .num { display: none; }
+.d.hoje::before { box-shadow: inset 0 0 0 1.5px var(--linha-forte); }
+.d[aria-current] { z-index: 1; }
+.d[aria-current]::before { box-shadow: 0 0 0 2px var(--cartao), 0 0 0 4px var(--texto); }
+
+.d:focus-visible { z-index: 2; outline-offset: 1px; border-radius: 5px; }
