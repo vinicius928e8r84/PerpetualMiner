@@ -198,7 +198,7 @@ class Trabalho:
             return
         except BaralhoFiltrado as parada:
             self.logger.warning("Envio %s: o Baralho escolhido é filtrado, e o Anki não grava Cartão nele", job_id)
-            return self._terminar(job_id, pedido, parada.codigo)
+            return self._terminar_sem_gravar(job_id, pedido, parada.codigo)
         if not tipo.serve:
             self.logger.warning("Envio %s: o tipo de nota %r não tem os campos do Cartão", job_id, tipo.nome)
             return self._terminar(job_id, pedido, SEM_TIPO_DE_NOTA)
@@ -207,6 +207,22 @@ class Trabalho:
             self._os_cartoes(EnvioEmAndamento(job_id, pedido, config, ia, tipo))
         except Apagado:
             self.logger.info("Envio %s: parou, as Frases foram apagadas", job_id)
+
+    def _terminar_sem_gravar(self, job_id, pedido, codigo):
+        try:
+            faltam = [cartao_id for cartao_id in self.fila.estado(job_id)["cards"] if not self._ja_esta_no_anki(job_id, cartao_id)]
+        except Apagado:
+            return
+        self._terminar(job_id, pedido, codigo if faltam else None)
+
+    def _ja_esta_no_anki(self, job_id, cartao_id):
+        guid = guid_do_cartao(job_id, cartao_id)
+        if self.fila.estado(job_id)["cards"][cartao_id]["status"] not in NO_ANKI:
+            if guid not in self._com_a_colecao(job_id, lambda: self.colecao.guids_existentes([guid])):
+                return False
+            self._cartao(job_id, cartao_id, status=ADICIONADO, error=None, guid=guid)
+        self.fila.cartao_chegou(job_id, cartao_id)
+        return True
 
     def _os_cartoes(self, envio):
         job_id = envio.job_id
@@ -229,11 +245,9 @@ class Trabalho:
 
     def _um_cartao(self, envio, cartao_id, cartao, parada):
         job_id = envio.job_id
-        guid = guid_do_cartao(job_id, cartao_id)
-        if guid in self._com_a_colecao(job_id, lambda: self.colecao.guids_existentes([guid])):
-            self._cartao(job_id, cartao_id, status=ADICIONADO, error=None, guid=guid)
-            self.fila.cartao_chegou(job_id, cartao_id)
+        if self._ja_esta_no_anki(job_id, cartao_id):
             return None
+        guid = guid_do_cartao(job_id, cartao_id)
         envio.ia.conferir_o_teto()
         arquivo = self.fila.arquivo_do_texto(job_id, cartao_id)
         if not os.path.exists(arquivo):
