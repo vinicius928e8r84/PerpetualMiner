@@ -184,6 +184,15 @@ test('mudar o Contexto de uma Frase não apaga da Nuvem a marca Enviada feita no
   assert.deepStrictEqual({ streaming, titulo: contexto?.titulo, status }, { streaming: 'livro', titulo: 'Dark', status: 'exported' });
 });
 
+test('sem espaço para guardar a edição pendente, a edição sobe do mesmo jeito', async () => {
+  const { mundo, A, minerar, abrir, editar, naNuvem } = comDoisComputadores();
+  await minerar(A, 'antes');
+  await abrir(A);
+  mundo.recusaGuardar = chave => chave === 'pm_edicoes_pendentes';
+  await editar(A, 'antes', 'depois');
+  assert.deepStrictEqual(naNuvem(), ['depois']);
+});
+
 test('a Frase apagada neste computador com edição pendente não volta', async () => {
   const { A, fazer, minerar, abrir, semRede, editar, tudoDe } = comDoisComputadores();
   await minerar(A, 'antes');

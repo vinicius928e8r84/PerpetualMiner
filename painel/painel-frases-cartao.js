@@ -278,7 +278,7 @@
   function salvarTextoFrase(id, novoTexto) {
     const palavras = Mineracao.palavrasQueFicam(lista.palavras(id), novoTexto);
     const frase = lista.mudarTexto(id, novoTexto, detectarIdioma(novoTexto), palavras);
-    if (frase) salvarNaNuvem(frase);
+    if (frase) salvarNaNuvem(frase, ['texto', 'idioma', 'keywords']);
   }
 
   raiz.FrasesCartao = {

@@ -1,7 +1,7 @@
 'use strict';
 
 (function (raiz) {
-  const { textoDaVoz, Sincronizacao, ChaveDaOpenAI } = raiz;
+  const { textoDaVoz, Sincronizacao, EdicoesPendentes, ChaveDaOpenAI } = raiz;
   const { Conta } = raiz;
   const { SITUACOES } = Conta;
   const { mostrarToastDeSucesso } = raiz.Veio;
@@ -23,11 +23,10 @@
   }
 
   function novaSincronizacao() {
-    return Sincronizacao.criarSincronizacao({
-      nuvem,
-      armazenamento: Sincronizacao.armazenamentoDoChrome(chrome.storage),
-      aviso: (mensagem, erro) => console.warn('[Firestore]', mensagem + ':', erro?.message),
-    });
+    const armazenamento = Sincronizacao.armazenamentoDoChrome(chrome.storage);
+    const aviso = (mensagem, erro) => console.warn('[Firestore]', mensagem + ':', erro?.message);
+    const semEdicoes = Sincronizacao.criarSincronizacao({ nuvem, armazenamento, aviso });
+    return EdicoesPendentes.comEdicoesPendentes({ sincronizacao: semEdicoes, nuvem, local: armazenamento.local, aviso });
   }
 
   function conectar(credenciais) {
@@ -119,7 +118,7 @@
     if (frases.length > 0) {
       mostrarEstadoDasFrases(SITUACOES.PRIMEIRA_SUBIDA, { n: frases.length });
       try {
-        await nuvem.gravarFrases(frases);
+        await nuvem.gravarFrases(await sincronizacao.faltamNaNuvem(frases));
         mostrarToastDeSucesso(textoDaVoz('CFG-09.sucesso', { n: frases.length }));
       } catch (err) {
         console.error('[Firestore] migração falhou:', err);
@@ -141,12 +140,13 @@
     mostrarEstadoDasFrases(SITUACOES.SINCRONIZANDO);
     await sincronizarAChave();
     try {
-      const { frases, desteComputador, falhaNasOrfas } = await sincronizacao.carregar({ atuais: lista.frases });
+      const { frases, desteComputador, falhaNasOrfas, edicoes } = await sincronizacao.carregar({ atuais: lista.frases });
       if (falhaNasOrfas) {
         console.error('[Firestore] orphans com falha:', falhaNasOrfas.quantas, falhaNasOrfas.causas[0]?.message);
         mostrarSyncIncompleto(falhaNasOrfas, desteComputador, semSincronizar);
       } else {
         mostrarSincronizado();
+        edicoes.then(erro => { if (erro) mostrarFalhaNaNuvem(erro, semSincronizar); });
       }
       lista.carregou(frases);
     } catch (err) {
@@ -167,9 +167,8 @@
     mostrarEstadoDasFrases(SITUACOES.PARCIAL, { n: naNuvem, total: desteComputador, detalhes });
   }
 
-  function salvarNaNuvem(frase, campos = null) {
-    if (!nuvem) return;
-    nuvem.gravarFrase(frase, campos).catch(err => {
+  function salvarNaNuvem(frase, campos) {
+    sincronizacao.salvarEdicao(frase, campos).catch(err => {
       console.error('[Firestore] patch:', frase.id, err.message);
       mostrarFalhaNaNuvem(err);
     });

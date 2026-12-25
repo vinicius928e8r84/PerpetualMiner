@@ -11,8 +11,10 @@ const respirar = () => new Promise(resolve => setImmediate(resolve));
 
 const paginaDoPainel = fs.readFileSync(path.join(RAIZ, 'painel/painel.html'), 'utf8');
 const daSincronizacao = [...paginaDoPainel.matchAll(/<script src="\/(lib\/[^"]+)"/g)].map(m => m[1]);
-const DO_SERVICE_WORKER = ['lib/historico.js', 'lib/nuvem-do-firestore.js', 'lib/sincronizacao.js'];
-const DO_PAINEL = ['lib/idioma.js', 'lib/contexto.js', 'lib/filtro-das-frases.js', 'lib/mineracao.js',
+const MAIOR_ID = 'lib/maior-id.js';
+const antesDoHistorico = fs.existsSync(path.join(RAIZ, MAIOR_ID)) ? [MAIOR_ID] : [];
+const DO_SERVICE_WORKER = [...antesDoHistorico, 'lib/historico.js', 'lib/nuvem-do-firestore.js', 'lib/sincronizacao.js'];
+const DO_PAINEL = ['lib/idioma.js', 'lib/contexto.js', 'lib/filtro-das-frases.js', 'lib/mineracao.js', ...antesDoHistorico,
   ...daSincronizacao.slice(daSincronizacao.indexOf('lib/historico.js'), daSincronizacao.indexOf('lib/sincronizacao.js') + 1),
   'painel/painel-frases-lista.js', 'painel/painel-frases-cartao.js', 'painel/painel-frases-nuvem.js', 'painel/painel-frases-acoes.js'];
 
@@ -24,7 +26,7 @@ function roteiro(arquivo) {
 
 function criarMundo() {
   const google = criarFakeGoogle();
-  const mundo = { tempo: Date.UTC(2026, 10, 18, 12), pendentes: [], google, falhaDaRede: () => null };
+  const mundo = { tempo: Date.UTC(2026, 10, 18, 12), pendentes: [], google, falhaDaRede: () => null, recusaGuardar: () => false };
 
   mundo.pedir = (processo, nome, efeito) => new Promise((resolve, reject) => {
     if (processo.vivo) mundo.pendentes.push({ processo, nome, efeito, resolve, reject });
@@ -104,12 +106,17 @@ function areaDo(mundo, processo, { dados, aoGravar = () => {} }) {
   const vez = (metodo, depois = () => {}) => (arg, pronto) => {
     const copia = clone(arg);
     const promessa = mundo.pedir(processo, `${metodo} ${Object.keys(copia || {})}`, async () => {
+      if (metodo === 'set' && Object.keys(copia).some(chave => mundo.recusaGuardar(chave))) throw new Error('QUOTA_BYTES');
       const lido = await area[metodo](copia);
       depois(copia);
       return lido;
     });
     if (!pronto) return promessa;
-    promessa.then(pronto);
+    promessa.then(pronto, erro => {
+      processo.chrome.runtime.lastError = erro;
+      pronto();
+      delete processo.chrome.runtime.lastError;
+    });
     return undefined;
   };
   return { get: vez('get'), set: vez('set', aoGravar), remove: vez('remove') };
@@ -141,15 +148,16 @@ const pecasDaTela = () => ({
 });
 
 function abrirContexto(mundo, pc, { processo, arquivos, documento, pecas = {} }) {
+  processo.chrome = { runtime: {}, storage: {
+    local: areaDo(mundo, processo, { dados: pc.local, aoGravar: pc.avisarOPainel }),
+    sync: areaDo(mundo, processo, { dados: pc.sync }),
+  } };
   const contexto = vm.createContext({
     console: { log() {}, warn() {}, error() {} },
     navigator: { locks: { request: (nome, fazer) => pc.trancas.pedir(processo, nome, fazer) } },
     fetch: buscarDo(mundo, processo),
     document: documento,
-    chrome: { storage: {
-      local: areaDo(mundo, processo, { dados: pc.local, aoGravar: pc.avisarOPainel }),
-      sync: areaDo(mundo, processo, { dados: pc.sync }),
-    } },
+    chrome: processo.chrome,
     PerpetualMiner: pecas,
     URL,
     setTimeout,
