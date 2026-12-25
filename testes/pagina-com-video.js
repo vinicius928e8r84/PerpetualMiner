@@ -53,6 +53,7 @@ function overlayDaPagina(pagina, { haBotao, falhaNaTela }) {
     aoReportar: () => undefined,
     definirRotulo: () => undefined,
     mostrarBotao: () => undefined,
+    mostrarSemSuporte: () => undefined,
     temBotao: () => haBotao,
     mostrandoFalha: () => falhaNaTela,
     mostrar: aviso => pagina.avisos.push(plano(aviso)),
