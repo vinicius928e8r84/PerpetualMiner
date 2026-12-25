@@ -68,12 +68,14 @@ const sortearValor = (g, fundo = 0) => g.um([
 ])();
 
 const respostas = [];
+let termosLidos = 0;
 
 function respostaTortaViraNull(g, anotar) {
   const corpo = anotar(g.chance(0.2) ? g.texto(8) : JSON.stringify(g.chance(0.7) ? { termos: g.vezes(3, () => sortearValor(g)) } : sortearValor(g)));
   const { termos } = montar(() => ({ status: g.um([200, 200, 400, 502]), texto: corpo }));
   respostas.push(termos.perguntar('en', 'a b').then(lidos => {
     if (lidos === null) return;
+    termosLidos += lidos.length;
     for (const termo of plano(lidos)) assert.deepStrictEqual(Object.keys(termo), ['posicoes', 'tipo', 'comum'], corpo);
   }));
 }
@@ -118,6 +120,7 @@ async function nadaTravaCom100MilLetras() {
   for (let i = 0; i < sequencias; i++) await aMemoriaDeLinhasSegueOModelo((primeira + i) >>> 0);
   const tortas = propriedade('resposta torta vira null', 1500, respostaTortaViraNull);
   await Promise.all(respostas);
+  assert.ok(termosLidos >= tortas / 30, `só ${termosLidos} Termos conferidos em ${tortas} respostas tortas`);
   const linhas = asDuasPontasContamAsMesmasPalavras();
   await nadaTravaCom100MilLetras();
   console.log(`ok: ${sequencias} sequências de 30 perguntas, ${tortas} respostas tortas e ${linhas} linhas divididas pelas duas pontas`);
