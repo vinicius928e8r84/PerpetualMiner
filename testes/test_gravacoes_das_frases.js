@@ -8,7 +8,8 @@ const vm = require('vm');
 const OPERACOES = ['apagar', 'editar', 'editarVarias', 'marcarEnviadas'];
 
 function abrir() {
-  const contexto = vm.createContext({});
+  const errosDaPagina = [];
+  const contexto = vm.createContext({ reportError: erro => errosDaPagina.push(erro.message) });
   contexto.globalThis = contexto;
   vm.runInContext(fs.readFileSync('painel/painel-frases-gravacoes.js', 'utf8'), contexto);
   const pendentes = [];
@@ -16,7 +17,7 @@ function abrir() {
   const gravacoes = contexto.PerpetualMiner.GravacoesDasFrases.acompanhar(Object.fromEntries(OPERACOES.map(nome => [nome, gravar(nome)])));
   const aplicados = [];
   const chegou = aviso => gravacoes.quandoTerminarem(() => aplicados.push(aviso));
-  return { historico: gravacoes.historico, pendentes, aplicados, chegou };
+  return { gravacoes, historico: gravacoes.historico, pendentes, aplicados, chegou, errosDaPagina };
 }
 
 test('sem gravação em andamento, o aviso do disco vale na hora', () => {
@@ -72,4 +73,15 @@ test('a gravação que falha solta o aviso segurado e a falha chega a quem gravo
   pendentes[0].reject(new Error('disco cheio'));
   await assert.rejects(pronta, /disco cheio/);
   assert.deepStrictEqual(aplicados, ['A']);
+});
+
+test('um erro ao desenhar o aviso segurado vai para os erros da página, e quem gravou recebe o resultado', async () => {
+  const { gravacoes, historico, pendentes, aplicados, chegou, errosDaPagina } = abrir();
+  const pronta = historico.apagar([1]);
+  gravacoes.quandoTerminarem(() => { throw new Error('não desenhou'); });
+  pendentes[0].resolve(1);
+  assert.strictEqual(await pronta, 1);
+  assert.deepStrictEqual(errosDaPagina, ['não desenhou']);
+  chegou('B');
+  assert.deepStrictEqual(aplicados, ['B']);
 });
