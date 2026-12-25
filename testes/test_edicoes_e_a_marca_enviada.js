@@ -56,3 +56,22 @@ test('a Frase que ainda não está na Nuvem sobe inteira com a marca Enviada, ju
   const vistas = mundo.google.frasesDe('u1').map(f => [f.texto, f.status, f.streaming]);
   assert.deepStrictEqual(vistas, [['uma do B', 'exported', 'netflix'], ['outra', 'exported', 'netflix']]);
 });
+
+test('a Frase que a marca Enviada ia criar na Nuvem não apaga a edição que a criou antes', async () => {
+  const { mundo, A, fazer, minerar, abrir, semRede, editar, naNuvem, marcasNaNuvem } = comDoisComputadores();
+  await minerar(A, 'outra');
+  await abrir(A);
+  await semRede(() => minerar(A, 'antes'));
+  const gravacoes = [];
+  const segurarACriacao = p => {
+    if (p.nome.startsWith('→ PATCH') && !gravacoes.includes(p)) gravacoes.push(p);
+    return p === gravacoes[1];
+  };
+  await fazer(() => { A.marcarEnviadas([A.comOTexto('antes').id]); }, { segurar: segurarACriacao });
+  assert.strictEqual(mundo.pendentes.includes(gravacoes[1]), true, 'a criação ainda viaja');
+  await editar(A, 'antes', 'depois', { segurar: segurarACriacao });
+  await mundo.correr();
+  await abrir(A);
+  assert.deepStrictEqual({ naTela: textos(A.naTela()), naNuvem: naNuvem(), marca: marcasNaNuvem()[1] },
+    { naTela: ['depois', 'outra'], naNuvem: ['depois', 'outra'], marca: 'exported' });
+});
