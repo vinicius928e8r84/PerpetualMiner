@@ -19,3 +19,12 @@ test('os três pontos do cartão têm em inglês os nomes que o Anki usa', () =>
   assert.deepStrictEqual([vocabulario.novos, vocabulario.recentes, vocabulario.maduros], ['New', 'Young', 'Mature']);
   assert.deepStrictEqual([vocabulario.novo, vocabulario.recente, vocabulario.maduro], ['New', 'Young', 'Mature']);
 });
+
+test('a tabela de arquivos diz qual página já carrega o inglês', () => {
+  const ingleses = fs.readdirSync(path.join(RAIZ, 'lib/voz')).filter(nome => nome.endsWith('.en.js'));
+  const superficies = ['background.js', 'manifest.json', 'popup/popup.html', 'painel/painel.html', 'bookreader/bookreader.html'];
+  const cargas = superficies.flatMap(superficie => ingleses.filter(nome => ler(superficie).includes(`lib/voz/${nome}`)).map(nome => `\`${superficie}\` already loads \`${nome}\``));
+  const linha = ler('docs/arquivos/extensao.md').split('\n').find(texto => texto.includes('`lib/voz/catalogo-anki.en.js`'));
+  assert.deepStrictEqual(cargas.filter(carga => !linha.includes(carga)), []);
+  assert.strictEqual(linha.includes('No page loads them yet'), cargas.length === 0);
+});
