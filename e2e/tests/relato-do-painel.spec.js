@@ -262,6 +262,7 @@ test.describe('Reportar bug no Painel', () => {
   test('o relato leva a captura da tela na parte privada, abaixo do teto e sem a caixinha na imagem', async ({ page, extensao, fakes }) => {
     await jaConsentiu(extensao);
     await abrirOPainel(page, extensao, '#frases');
+    await expect(page.getByText('Nenhuma frase ainda.')).toBeVisible();
     await page.mouse.move(0, 0);
     const semACaixinha = await page.screenshot({ animations: 'disabled' });
     await abrirACaixinha(page);
