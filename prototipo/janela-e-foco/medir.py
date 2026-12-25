@@ -5,6 +5,7 @@
 """
 import ctypes
 import os
+import shutil
 import subprocess
 import sys
 import time
@@ -13,6 +14,7 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 MAC = sys.platform == "darwin"
 ANKI = os.path.join(AQUI, "..", "nas-maquinas", "anki.py")
 RUIM = []
+PELA_PONTE = "complemento que segura a janela"
 if os.environ.get("RUNNER_ENVIRONMENT") != "github-hosted":
     sys.exit("só nas máquinas do GitHub")
 sys.stdout.reconfigure(encoding="utf-8", line_buffering=True)
@@ -125,12 +127,14 @@ def janela(python, pasta):
 
 
 def abrir_o_anki(jeito):
+    if MAC and jeito == PELA_PONTE:
+        return subprocess.Popen(["open", "-g", "--env", "PM_ABERTO_PELA_PONTE=1", "/Applications/Anki.app"])
     if MAC:
         return subprocess.Popen(["open", *{"comum": [], "-g": ["-g"], "-g -j": ["-g", "-j"]}[jeito], "/Applications/Anki.app"])
     como = subprocess.STARTUPINFO()
     como.dwFlags = subprocess.STARTF_USESHOWWINDOW
-    como.wShowWindow = {"comum": 1, "minimizado sem ativar": 7, "escondido": 0}[jeito]
-    return subprocess.Popen([os.path.join(os.environ["PASTA_DO_ANKI"], "anki.exe")], startupinfo=como)
+    como.wShowWindow = {"comum": 1, "minimizado sem ativar": 7, "escondido": 0, PELA_PONTE: 7}[jeito]
+    return subprocess.Popen([os.path.join(os.environ["PASTA_DO_ANKI"], "anki.exe")], startupinfo=como, env={**os.environ, **({"PM_ABERTO_PELA_PONTE": "1"} if jeito == PELA_PONTE else {})})
 
 
 def fechar_o_anki():
@@ -145,11 +149,14 @@ def fechar_o_anki():
 
 def foco(pasta):
     subprocess.run([sys.executable, ANKI, "preparar"], check=True)
+    addons = os.path.expanduser("~/Library/Application Support/Anki2/addons21") if MAC else os.path.join(os.environ["APPDATA"], "Anki2", "addons21")
+    os.makedirs(os.path.join(addons, "prova_sem_tela"))
+    shutil.copy(os.path.join(AQUI, "sem_tela.py"), os.path.join(addons, "prova_sem_tela", "__init__.py"))
     abrir_o_anki("comum")
     subprocess.run([sys.executable, ANKI, "esperar"], check=True)
     time.sleep(20)
     fechar_o_anki()
-    for jeito in ("comum", "-g", "-g -j") if MAC else ("comum", "minimizado sem ativar", "escondido"):
+    for jeito in ("comum", *(("-g", "-g -j") if MAC else ("minimizado sem ativar", "escondido")), PELA_PONTE):
         editor = por_o_editor_na_frente()
         conferir("%s: o editor começou na frente" % jeito, na_frente() == editor, na_frente())
         abrir_o_anki(jeito)
@@ -166,6 +173,16 @@ def foco(pasta):
         foto(os.path.join(pasta, "anki-%s.png" % jeito.replace(" ", "")))
         if jeito == "comum":
             conferir("comum: a medição enxerga o Anki tomando a frente", roubou, passagem)
+        elif jeito == PELA_PONTE:
+            conferir("%s: ninguém tomou a frente" % jeito, not roubou, passagem)
+            abrir_o_anki("comum")
+            for _ in range(150):
+                if na_frente().lower().startswith("anki"):
+                    break
+                time.sleep(0.2)
+            time.sleep(3)
+            conferir("%s: a pessoa abre o Anki e ele aparece" % jeito, na_frente().lower().startswith("anki"), na_frente())
+            foto(os.path.join(pasta, "anki-pela-pessoa.png"))
         else:
             print("%s Anki aberto com %s: %s" % ("ROUBOU" if roubou else "ok    ", jeito, passagem))
         fechar_o_anki()
