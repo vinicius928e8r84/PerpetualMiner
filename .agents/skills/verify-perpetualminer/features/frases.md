@@ -12,6 +12,7 @@ The panel's default area (`painel/painel.html#frases`, "Frases mineradas") lists
 - `frases-select` `Selecionar página`, the selection bar (count, Desmarcar todas, Editar contexto, Apagar, Enviar ao Anki).
 - `frases-edit` Editar texto swaps the text for a field in place: Enter saves, Esc/Cancelar discards, no toast. Saving reviews what depended on the old text: a Palavra group that left the text leaves the phrase (and does not go in the Envio), one that stayed is highlighted at its new place, and the language becomes the new text's.
 - `frases-delete` Apagar asks "Apagar esta frase?" (PAI-12), Cancelar keeps, confirming removes without a toast.
+- `frases-delete-other-tab` with an account, a phrase deleted in one panel tab leaves the other tab and is never sent to Anki from it; a phrase that exists only in the cloud stays.
 - `frases-empty` first-run empty state teaches the caption shortcut (Alt+S) with Minerar frases.
 
 ## How to get to it (user POV)
@@ -31,6 +32,7 @@ Preconditions:
 - **Paging (`frases-paging`).** Run `drive.sh frases-pag painel-frases.spec -g "10 por página"`. Observable: `1–10 de 24`, ‹ › walk the pages.
 - **Cards and Palavra (`frases-cards`, `frases-word`).** Run `drive.sh frases-cartoes painel-frases.spec -g "cada frase é um cartão"` and `-g "clicar numa palavra grava a Palavra"`. Observable: day headings and, after the click, `termo:` chip and a highlighted word that survives `page.reload()`.
 - **Selection and delete (`frases-select`, `frases-delete`).** Run `drive.sh frases-selecao painel-frases-selecao.spec -g "Apagar 1 frase pede confirmação"` and `-g "sem seleção, só"`. Observable: modal `Apagar esta frase?` with Cancelar focused and no mention of "outros computadores" (no account); Cancelar leaves 3 cards; confirming leaves 2 and `frases()` has exactly those 2 texts; no `.veio-toast`.
+- **Delete with two tabs (`frases-delete-other-tab`).** Run `drive.sh frases-duas-abas painel-apagada-na-outra-aba.spec`. Observable: the card leaves the other tab with no reload, the cloud-only one stays, and the `POST /jobs` entries do not have the deleted phrase.
 - **Edit (`frases-edit`).** `drive.sh frases-editar painel-frases-selecao.spec -g "Editar texto troca o texto"`. Observable: a field replaces the text, Enter saves, the card shows the new text, no toast. `drive.sh frases-editar-palavra painel-frases-editar-texto.spec`. Observable: stored `keywords` is `[]` after the Palavra left the text and the Envio's line has no Palavra; `['sack@9']` when it moved; `idioma` is `Russo` after a Russian text, and the Idioma filter shows the card.
 - **Entry from the popup.** `drive.sh frases-popup popup.spec -g "Ver todas leva"` (the open panel tab goes to Frases) and `-g "sem painel aberto, Abrir painel"` (a new panel tab opens).
 - **Entry by address.** `drive.sh frases-endereco painel-shell.spec -g "sem endereço, o painel abre em Frases"` and `-g "um endereço desconhecido abre Frases"`. Observable: heading `Frases mineradas`, sidebar with Frases and the Conexão on top, Configurações at the foot. These two open by address only; they do not click the sidebar.

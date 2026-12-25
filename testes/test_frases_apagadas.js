@@ -4,6 +4,7 @@ const assert = require('assert');
 const fs = require('fs');
 const test = require('node:test');
 const vm = require('vm');
+const { montar, adiante, frases: frasesDoEnvio } = require('./remessa_em_memoria.js');
 
 const json = valor => JSON.parse(JSON.stringify(valor));
 const AGORA = Date.now();
@@ -83,4 +84,16 @@ test('antes do Envio, a apagada fica de fora e sai da tela; a do computador e a 
 test('com o sync do Chrome fora do ar, vale a marca deste computador', async () => {
   const { lista, apagadas } = abrir({ local: { frases: [frase(3), frase(1)], pm_deleted_ids: ['2'] }, falhaDoSync: new Error('sync fora') });
   assert.deepStrictEqual(ids(await apagadas.queExistem(lista.frases())), [4, 3, 1]);
+});
+
+test('o Envio leva só as que ainda existem; sem nenhuma, não começa', async () => {
+  const mundo = await montar();
+  mundo.doPainel.queExistem = async pedidas => pedidas.slice(1);
+  const [apagada, fica] = frasesDoEnvio(1, 2);
+  mundo.remessa.enviar([apagada]);
+  await adiante();
+  assert.deepStrictEqual(mundo.remessa.foto().envios.length, 0);
+  mundo.remessa.enviar([apagada, fica]);
+  await adiante();
+  assert.deepStrictEqual(json(mundo.remessa.foto().envios.map(item => item.envio.ids)), [[fica.id]]);
 });
