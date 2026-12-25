@@ -1,4 +1,3 @@
-"""Complemento auxiliar da prova: corta a rede de fora, aponta para os fornecedores falsos e aceita comandos."""
 import json
 import os
 import re

@@ -1,4 +1,3 @@
-"""O lado da extensão: parear, pedir, enviar um Cartão, atualizar pelo botão e fotografar os dados."""
 import hashlib
 import http.client
 import json
@@ -150,7 +149,6 @@ class Conexao(Mundo):
 
 
 def perguntar_ao_abridor():
-    """Faz o que o Chrome faz: lê o registro do host de Native Messaging e manda {"acao":"conferir"}."""
     nome = "com.perpetualminer.abridor"
     if sys.platform == "win32":
         import winreg

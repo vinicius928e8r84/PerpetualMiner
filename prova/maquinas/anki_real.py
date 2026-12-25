@@ -1,8 +1,3 @@
-"""Base comum: um Anki instalado, com pasta própria, rede de fora cortada, fornecedores falsos e controle remoto.
-
-Uso: PM_ANKI_CMD = lista JSON com o comando que abre o Anki (a ação .github/actions/anki-real a define).
-    mundo = Mundo("nome"); mundo.instalar(pacote); mundo.abrir(); mundo.no_anki("resultado = 1"); mundo.fechar(); mundo.acabar()
-"""
 import http.client
 import json
 import os
@@ -58,7 +53,6 @@ class Tudo(dict):
 
 
 def _semear_preferencias(base):
-    """Sem isto a primeira abertura para no diálogo de idioma, e o Anki procura atualização na internet."""
     meta = {"ver": 0, "updates": False, "check_for_updates": False, "created": int(time.time()), "id": random.randrange(2 ** 63),
             "lastMsg": 0, "suppressUpdate": True, "firstRun": True, "defaultLang": "en_US", "check_for_addon_updates": False}
     banco = sqlite3.connect(os.path.join(base, "prefs21.db"))
