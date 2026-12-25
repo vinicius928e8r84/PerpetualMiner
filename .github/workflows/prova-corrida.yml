@@ -3,7 +3,7 @@ name: Prova da instalação com Envio em andamento
 on:
   push:
     branches: [prova/conexao-0459]
-    paths: ['.github/workflows/prova-corrida.yml', 'prova/maquinas/corrida.py']
+    paths: ['.github/workflows/prova-corrida.yml', 'prova/maquinas/corrida.py', 'prova/maquinas/controle.py']
 
 permissions:
   contents: read
@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15, windows-latest, macos-15-intel]
+        os: [macos-15, windows-latest, macos-15-intel, macos-26-intel]
         anki: ['26.09.4']
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
@@ -47,6 +47,7 @@ jobs:
               print(caminho, obtido)
               assert obtido == esperado, "pacote diferente do revisado"
           PY
+          python prova/maquinas/controle.py
           python prova/maquinas/corrida.py "$RUNNER_TEMP/perpetualminer-0.4.57.ankiaddon" "$RUNNER_TEMP/perpetualminer-0.4.58.ankiaddon"
       - if: always()
         uses: actions/upload-artifact@v4

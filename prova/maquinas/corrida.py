@@ -5,16 +5,21 @@ import time
 
 from anki_real import SAIDA, Mundo, diga
 from conexao import CHAVE, PACOTES, Conexao
+from ida_e_volta import enviar_com_o_download_preso
 
 PAUSA_S = 10
 ALARGAR = """
-import time, aqt.addons
+import os, time, aqt.addons
 original = aqt.addons.AddonManager.deleteAddon
 def apagar_e_demorar(gerente, module):
+    base = gerente.addonsFolder(module)
     original(gerente, module)
     time.sleep(%d)
+    achado = [os.path.relpath(os.path.join(p, n), base) for p, _, ns in os.walk(base) for n in ns]
+    with open(%r, "w", encoding="utf-8") as a:
+        a.write("pasta recriada: %%s; arquivos: %%s" %% (os.path.isdir(base), achado[:12]))
 aqt.addons.AddonManager.deleteAddon = apagar_e_demorar
-""" % PAUSA_S
+"""
 REINSTALAR = """
 r = mw.addonManager.install(%r, manifest={"package": "1108882947", "name": "PerpetualMiner"})
 resultado = repr(r)
@@ -64,14 +69,16 @@ def caso(de, para, com_envio):
         mundo.pedir("POST", "/custos/teto/definir", {"limitUsd": 7})
         mundo.enviar("gave up : She gave up smoking")
         config, notas = mundo.configuracoes(), mundo.notas()
-        mundo.no_anki(ALARGAR)
+        mundo.no_anki(ALARGAR % (PAUSA_S, mundo.arquivo("janela.txt")))
         if com_envio:
-            mundo.openverse.baixados.atraso = 4
-            mundo.enviar("bring up : Please bring up the topic", esperar=False)
+            enviar_com_o_download_preso(mundo, "bring up : Please bring up the topic", 6)
         publicado = mundo.arquivo("ankiweb.json")
         with open(publicado, "w", encoding="utf-8") as a:
             json.dump({"pacote": PACOTES[para], "mtime": int(time.time())}, a)
+        inicio = time.monotonic()
         anotar(nome, "resposta ao botão", tentar(lambda: mundo.pedir("POST", "/atualizacao/agora", {})))
+        anotar(nome, "a instalação levou (s)", round(time.monotonic() - inicio, 1))
+        anotar(nome, "dentro da janela", tentar(lambda: open(mundo.arquivo("janela.txt"), encoding="utf-8").read()))
         os.remove(publicado)
         time.sleep(8)
         mundo.openverse.baixados.atraso = 0
