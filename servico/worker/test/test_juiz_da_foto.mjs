@@ -32,7 +32,7 @@ function umJuiz({ resposta = comEscolha('1'), fotos = {} } = {}) {
       baixadas.push({ url, opcoes });
       return (fotos[url] ?? osBytes())(url, opcoes);
     }
-    julgamentos.push({ cabecalhos: opcoes.headers, corpo: JSON.parse(opcoes.body) });
+    julgamentos.push({ prazo: opcoes.signal, cabecalhos: opcoes.headers, corpo: JSON.parse(opcoes.body) });
     return resposta(url, opcoes);
   };
   return { ...criarOJuizDaFoto({ buscar, chave: 'openrouter-de-mentira', prazoEmMs: 20 }), julgamentos, baixadas };
@@ -51,7 +51,8 @@ test('nenhuma foto serve e uma resposta, com o custo dela', async () => {
 test('o pedido vai fixado na Alibaba, sem guardar dado, sem raciocinio e com a resposta tipada', async () => {
   const juiz = umJuiz();
   await juiz.escolher(oPedido());
-  const [{ cabecalhos, corpo }] = juiz.julgamentos;
+  const [{ prazo, cabecalhos, corpo }] = juiz.julgamentos;
+  assert.ok(prazo instanceof AbortSignal, 'o pedido ao juiz tem prazo');
   assert.equal(cabecalhos.Authorization, 'Bearer openrouter-de-mentira');
   assert.equal(corpo.model, 'qwen/qwen3.8-flash');
   assert.deepEqual(corpo.provider, { only: ['alibaba'], allow_fallbacks: false, data_collection: 'deny', require_parameters: true });
