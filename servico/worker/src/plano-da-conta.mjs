@@ -3,6 +3,8 @@ import { PedidoInvalido } from './pedido.mjs';
 const IDENTIFICADOR = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const PEDE_CARTAO_DE_CREDITO = new Map([['sim', true], ['nao', false]]);
 
+const ehQuantidadeDeDias = dias => Number.isSafeInteger(dias) && dias > 0;
+
 const codificar = texto => new TextEncoder().encode(texto);
 
 async function resumoDaInstalacao(instalacao, segredo) {
@@ -14,7 +16,7 @@ async function resumoDaInstalacao(instalacao, segredo) {
 export function lerAConfiguracaoDoTeste(env) {
   const dias = Number(env.TESTE_EM_DIAS);
   const pedeCartaoDeCredito = PEDE_CARTAO_DE_CREDITO.get(env.TESTE_PEDE_CARTAO_DE_CREDITO);
-  return Number.isSafeInteger(dias) && dias > 0 && pedeCartaoDeCredito !== undefined ? { dias, pedeCartaoDeCredito } : null;
+  return ehQuantidadeDeDias(dias) && pedeCartaoDeCredito !== undefined ? { dias, pedeCartaoDeCredito } : null;
 }
 
 export function planoDaConta({ guardados, segredo, configuracao: { dias, pedeCartaoDeCredito } }) {
