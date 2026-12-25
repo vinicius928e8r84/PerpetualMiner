@@ -91,8 +91,9 @@ def dois_envios_com_o_que_foi_pago(conexao, pasta):
                 arquivo.write(b"{}")
 
 
-def pagos_no_disco(conexao):
-    return sorted(nome for nome in conexao.arquivos() if nome.startswith("estado" + os.sep) and CARTAO in os.path.basename(nome))
+def pagos_no_disco(pasta):
+    estado = os.path.join(pasta, "estado")
+    return sorted(os.path.join(os.path.relpath(raiz, estado), nome) for raiz, _, nomes in os.walk(estado) for nome in nomes if CARTAO in nome)
 
 
 class QuedaNoMeioDaGravacao:
@@ -146,11 +147,11 @@ class OQueFoiPagoNaoSobraNemAtrapalha(unittest.TestCase):
                 dois_envios_com_o_que_foi_pago(conexao, pasta)
                 with sem_poder_apagar(os.path.join(ID, preso)):
                     recusa, _ = apagar_as_frases(conexao)
-                sobrou = pagos_no_disco(conexao)
+                sobrou = pagos_no_disco(pasta)
                 situacoes = [conexao.estado(job_id)["lastError"] for job_id in (ID, OUTRO_ID)]
                 repetido, _ = apagar_as_frases(conexao)
-                self.assertEqual((recusa, sobrou, situacoes), (500, [os.path.join("estado", ID, preso)], ["frases_apagadas"] * 2))
-                self.assertEqual((repetido, pagos_no_disco(conexao)), (200, []))
+                self.assertEqual((recusa, sobrou, situacoes), (500, [os.path.join(ID, preso)], ["frases_apagadas"] * 2))
+                self.assertEqual((repetido, pagos_no_disco(pasta)), (200, []))
 
     def test_a_imagem_que_chega_depois_do_apagar_tudo_nao_fica_no_disco(self):
         with tempfile.TemporaryDirectory() as pasta, EnvioNoTeste(pasta) as conexao:
