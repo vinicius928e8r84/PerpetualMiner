@@ -34,9 +34,16 @@ class CustosPorAnotar:
 
     def guardar(self, pasta, registro):
         with self._tranca:
-            self._guardados.append((pasta, registro))
+            self._guardados.append((os.path.normpath(pasta), registro))
 
     def anotar_o_que_der(self):
         with self._tranca:
             self._guardados = [guardado for guardado in self._guardados if not _anotou(*guardado)]
             return [registro for _, registro in self._guardados]
+
+    def por_pasta(self):
+        separados = {}
+        with self._tranca:
+            for pasta, registro in self._guardados:
+                separados.setdefault(pasta, []).append(registro)
+        return separados

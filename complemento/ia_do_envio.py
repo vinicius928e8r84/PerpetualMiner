@@ -35,6 +35,9 @@ class IaDoEnvio:
     def para_a_fala(self):
         return self.ia.para_a_fala()
 
+    def guardar_o_gasto(self, pasta, registro):
+        self.ia.guardar_o_gasto(pasta, registro)
+
     def teto_chegou(self):
         return self.esperas.teto is not None and self.esperas.teto.chegou()
 

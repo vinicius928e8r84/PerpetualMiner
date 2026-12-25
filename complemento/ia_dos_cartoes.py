@@ -164,3 +164,7 @@ class IaDosCartoes:
 
     def para_a_fala(self):
         return self._conta.chave()
+
+    def guardar_o_gasto(self, pasta, registro):
+        self.por_anotar.guardar(pasta, registro)
+        self._logger.warning("Um custo não pôde ser anotado (%s); fica guardado para anotar depois", registro["type"])

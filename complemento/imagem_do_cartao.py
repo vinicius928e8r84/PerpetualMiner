@@ -50,7 +50,7 @@ class ImagemDoCartao:
         configurada = dict(config, pela_chave=chave, juiz_da_imagem=juiz, openverse_base=self.openverse_base, image_records_by_card=True)
         pipeline = motor.image_pipeline.build(configurada, Path(config["paths"]["output_dir"]), pedido["imageSource"], chave, config["paths"]["log_dir"])
         prompt = motor.extract_prompts.card_prompt(texto)
-        with tempfile.TemporaryDirectory(prefix="perpetualminer_imagem_") as pasta:
+        with motor.cost_tracker.unrecorded_costs_go_to(ia.guardar_o_gasto), tempfile.TemporaryDirectory(prefix="perpetualminer_imagem_") as pasta:
             destino = Path(pasta) / "imagem.png"
             if _a_foto_real_vem_primeiro(pedido):
                 feita = pipeline.real_first(cartao.id, prompt, destino, generation_policy="normal" if chave else "free_only")

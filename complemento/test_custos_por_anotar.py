@@ -45,8 +45,8 @@ class OTextoPagoFicaQuandoOCustoNaoPodeSerAnotado(unittest.TestCase):
         self.assertEqual((pagos, estado["status"]), (3, "completed"))
         self.assertGreater(sem_anotar, 0)
         self.assertEqual(anotado, [sem_anotar, sem_anotar])
-        self.assertEqual([registro["type"] for registro in registros], ["tokens"] * 3)
-        self.assertAlmostEqual(sum(registro["cost_usd"] for registro in registros), sem_anotar, places=6)
+        self.assertEqual([registro["type"] for registro in registros], ["tokens", "image", "image_pipeline"] * 3)
+        self.assertAlmostEqual(sum(registro.get("cost_usd", 0) for registro in registros), sem_anotar, places=6)
 
     def test_o_gasto_que_nao_foi_anotado_segura_o_envio_no_teto(self):
         with tempfile.TemporaryDirectory() as pasta, EnvioNoTetoDoMes(pasta) as conexao:

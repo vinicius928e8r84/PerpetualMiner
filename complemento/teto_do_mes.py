@@ -53,17 +53,23 @@ class TetoDoMes:
         desde = datetime(primeiro.year, primeiro.month, 1).timestamp()
         ultimo = seguinte - timedelta(days=1)
         with self.fila.tranca:
-            total = custos.resumir(self.por_anotar.anotar_o_que_der(), None, primeiro, ultimo)["costs"]["totalUsd"]
+            self.por_anotar.anotar_o_que_der()
+            guardados = self.por_anotar.por_pasta()
+            total = 0.0
             for item in self.fila.envios_dos_custos():
-                arquivo = os.path.join(self.fila.pasta_dos_custos(item["jobId"]), "costs.jsonl")
-                try:
-                    if os.path.getmtime(arquivo) < desde:
-                        continue
-                except OSError:
-                    continue
-                registros = self.fila.registros_de_custo(item["jobId"])
+                registros = self._anotados_desde(desde, item["jobId"]) + guardados.pop(os.path.normpath(self.fila.pasta_dos_custos(item["jobId"])), [])
                 total += custos.resumir(registros, custos.dia(item.get("createdAt")), primeiro, ultimo)["costs"]["totalUsd"]
+            for registros in guardados.values():
+                total += custos.resumir(registros, None, primeiro, ultimo)["costs"]["totalUsd"]
         return round(total, 6)
+
+    def _anotados_desde(self, desde, job_id):
+        try:
+            if os.path.getmtime(os.path.join(self.fila.pasta_dos_custos(job_id), "costs.jsonl")) < desde:
+                return []
+        except OSError:
+            return []
+        return self.fila.registros_de_custo(job_id)
 
     def estado(self):
         hoje = self.hoje()
