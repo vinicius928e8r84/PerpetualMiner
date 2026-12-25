@@ -64,9 +64,9 @@ def _status_do_fim(no_anki, falharam):
     return _status_da_parada(no_anki)
 
 
-def _progresso(estado):
+def _contar_o_progresso(estado):
     cartoes = estado["cards"].values()
-    return {"done": sum(1 for cartao in cartoes if cartao["status"] in NO_ANKI), "total": len(cartoes)}
+    estado["progress"] = {"done": sum(1 for cartao in cartoes if cartao["status"] in NO_ANKI), "total": len(cartoes)}
 
 
 @dataclass(frozen=True)
@@ -218,9 +218,7 @@ class Trabalho:
         self.logger.warning("Envio %s: o tipo de nota %r não tem os campos do Cartão", envio.job_id, tipo.nome)
         self._terminar(envio.job_id, envio.pedido, SEM_TIPO_DE_NOTA)
 
-    def _cada_cartao(self, envio):
-        job_id = envio.job_id
-        parada = None
+    def _os_que_faltam(self, job_id):
         for cartao_id in list(self.fila.estado(job_id)["cards"]):
             estado = self.fila.estado(job_id)
             if estado.get("wiped"):
@@ -229,7 +227,13 @@ class Trabalho:
             if cartao["status"] in NO_ANKI:
                 self.fila.cartao_chegou(job_id, cartao_id)
                 continue
-            self._etapa(job_id, "generate_cards", progress=_progresso(estado))
+            self.fila.mudar(job_id, _contar_o_progresso)
+            yield cartao_id, cartao
+
+    def _cada_cartao(self, envio):
+        parada = None
+        for cartao_id, cartao in self._os_que_faltam(envio.job_id):
+            self._etapa(envio.job_id, "generate_cards")
             parada = self._um_cartao(envio, cartao_id, cartao, parada) or parada
         return parada
 
@@ -239,26 +243,34 @@ class Trabalho:
         self._etapa(job_id, "send_to_anki", concluida=True)
         self._terminar(job_id, envio.pedido, parada)
 
-    def _ja_esta_no_anki(self, job_id, guid):
-        return guid in self._com_a_colecao(job_id, lambda: self.colecao.guids_existentes([guid]))
+    def _ja_estava_no_anki(self, job_id, cartao_id, guid):
+        if guid not in self._com_a_colecao(job_id, lambda: self.colecao.guids_existentes([guid])):
+            return False
+        self._cartao(job_id, cartao_id, status=ADICIONADO, error=None, guid=guid)
+        self.fila.cartao_chegou(job_id, cartao_id)
+        return True
 
     def _um_cartao(self, envio, cartao_id, cartao, parada):
         job_id = envio.job_id
         guid = guid_do_cartao(job_id, cartao_id)
-        if self._ja_esta_no_anki(job_id, guid):
-            self._cartao(job_id, cartao_id, status=ADICIONADO, error=None, guid=guid)
-            self.fila.cartao_chegou(job_id, cartao_id)
+        if self._ja_estava_no_anki(job_id, cartao_id, guid):
             return None
+        tem_o_texto, codigo = self._ter_o_texto(envio, cartao_id, cartao, parada)
+        if not tem_o_texto:
+            return codigo
+        return self._ate_a_parada(job_id, cartao_id, lambda: self._gravar_a_nota(envio, cartao_id, guid))
+
+    def _ter_o_texto(self, envio, cartao_id, cartao, parada):
         envio.ia.conferir_o_teto()
-        arquivo = self.fila.arquivo_do_texto(job_id, cartao_id)
-        if not os.path.exists(arquivo):
-            if parada:
-                return None
-            pronto, codigo = self._escrever_o_texto(envio, cartao_id, cartao["phraseId"], guid)
-            if not pronto:
-                return codigo
+        if os.path.exists(self.fila.arquivo_do_texto(envio.job_id, cartao_id)):
+            return True, None
+        if parada:
+            return False, None
+        return self._escrever_o_texto(envio, cartao_id, cartao["phraseId"], guid_do_cartao(envio.job_id, cartao_id))
+
+    def _ate_a_parada(self, job_id, cartao_id, passo):
         try:
-            self._gravar_a_nota(envio, cartao_id, guid, arquivo)
+            passo()
         except ParaOEnvio as parada:
             self._cartao(job_id, cartao_id, status=FALHOU, error=parada.codigo)
             return parada.codigo
@@ -289,31 +301,28 @@ class Trabalho:
         self._cartao(job_id, cartao_id, status=TEXTO, error=None)
         return True, None
 
-    def _gravar_a_nota(self, envio, cartao_id, guid, arquivo):
-        montada = self._montar_a_nota(envio, cartao_id, guid, arquivo)
+    def _gravar_a_nota(self, envio, cartao_id, guid):
+        montada = self._montar_a_nota(envio, cartao_id, guid)
         if montada is not None:
             self._enviar_a_nota(envio, cartao_id, guid, montada)
 
-    def _ao_montar(self, job_id, etapa):
+    def _ao_montar(self, job_id, cartao_id, etapa):
         self._etapa(job_id, etapa)
 
-    def _montar_a_nota(self, envio, cartao_id, guid, arquivo):
+    def _montar_a_nota(self, envio, cartao_id, guid):
         job_id = envio.job_id
-        with open(arquivo, encoding="utf-8") as texto:
+        with open(self.fila.arquivo_do_texto(job_id, cartao_id), encoding="utf-8") as texto:
             conteudo = texto.read()
         linha = self.fila.linha_do_cartao(job_id, int(cartao_id.rsplit("-", 1)[0]))
         if linha is None:
             return self._cartao(job_id, cartao_id, status=FALHOU, error=FRASE_APAGADA)
         try:
-            montada = self.motor_do_cartao.montar(envio.cartao(cartao_id, guid, linha), conteudo, envio.ia, lambda etapa: self._ao_montar(job_id, etapa))
+            montada = self.motor_do_cartao.montar(envio.cartao(cartao_id, guid, linha), conteudo, envio.ia, lambda etapa: self._ao_montar(job_id, cartao_id, etapa))
         except voz.ErroDaVoz as erro:
             return self._cartao(job_id, cartao_id, status=FALHOU, error=erro.codigo)
         if self.fila.estado(job_id).get("wiped"):
             raise Apagado()
         return montada
-
-    def _entregar(self, job_id, cartao_id, gravar):
-        return gravar()
 
     def _enviar_a_nota(self, envio, cartao_id, guid, montada):
         job_id, pedido = envio.job_id, envio.pedido
@@ -327,7 +336,7 @@ class Trabalho:
         a_gravar = NotaAGravar(baralho, nome, nota["campos"], etiquetas, guid, arquivos)
         frente = FrenteDoCartao(frentes, nota["frente_normalizada"], lambda valor: send_to_anki.normalize_front(valor, lang), lang)
         try:
-            resultado = self._com_a_colecao(job_id, lambda: self._entregar(job_id, cartao_id, functools.partial(self.colecao.gravar_cartao, a_gravar, frente)))
+            resultado = self._com_a_colecao(job_id, lambda: self.colecao.gravar_cartao(a_gravar, frente))
         except baralhos.TipoDeNotaAusente:
             return self._cartao(job_id, cartao_id, status=FALHOU, error=SEM_TIPO_DE_NOTA)
         except (Interrompido, Apagado):
