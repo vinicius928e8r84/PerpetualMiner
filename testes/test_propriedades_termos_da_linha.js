@@ -67,16 +67,29 @@ const sortearValor = (g, fundo = 0) => g.um([
   () => (fundo > 1 ? {} : { posicoes: sortearValor(g, fundo + 1), tipo: sortearValor(g, fundo + 1), comum: sortearValor(g, fundo + 1) }),
 ])();
 
+const TIPOS = Object.freeze(['palavra', 'phrasal_verb', 'expressao', 'giria', 'nome']);
+const quaseCerto = (g, certo) => (g.chance(0.15) ? sortearValor(g) : certo());
+const sortearTermo = g => ({
+  posicoes: quaseCerto(g, () => g.vezes(3, () => quaseCerto(g, () => g.inteiro(4)))),
+  tipo: quaseCerto(g, () => g.um(TIPOS)),
+  comum: quaseCerto(g, () => g.chance(0.5)),
+});
+
 const respostas = [];
 let termosLidos = 0;
 
 function respostaTortaViraNull(g, anotar) {
-  const corpo = anotar(g.chance(0.2) ? g.texto(8) : JSON.stringify(g.chance(0.7) ? { termos: g.vezes(3, () => sortearValor(g)) } : sortearValor(g)));
+  const corpo = anotar(g.chance(0.2) ? g.texto(8) : JSON.stringify(g.chance(0.7) ? { termos: g.vezes(3, () => quaseCerto(g, () => sortearTermo(g))) } : sortearValor(g)));
   const { termos } = montar(() => ({ status: g.um([200, 200, 400, 502]), texto: corpo }));
   respostas.push(termos.perguntar('en', 'a b').then(lidos => {
     if (lidos === null) return;
     termosLidos += lidos.length;
-    for (const termo of plano(lidos)) assert.deepStrictEqual(Object.keys(termo), ['posicoes', 'tipo', 'comum'], corpo);
+    for (const termo of plano(lidos)) {
+      assert.deepStrictEqual(Object.keys(termo), ['posicoes', 'tipo', 'comum'], corpo);
+      assert.ok(Array.isArray(termo.posicoes) && termo.posicoes.every(Number.isInteger), corpo);
+      assert.ok(TIPOS.includes(termo.tipo), corpo);
+      assert.strictEqual(typeof termo.comum, 'boolean', corpo);
+    }
   }));
 }
 
