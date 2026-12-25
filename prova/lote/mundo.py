@@ -19,6 +19,7 @@ from anki_real import SAIDA, FirestoreDeMentira, Mundo, OpenAIDeMentira, VozDeMe
 from servicos import GERADA, Openverse  # noqa: E402
 
 PLACAR = {}
+OBSERVACOES = []
 JANELAS = """
 from aqt.qt import QApplication, QLabel, QPushButton
 resultado = [[type(w).__name__, w.windowTitle(), [x.text() for x in w.findChildren(QLabel) if x.isVisible()],
@@ -46,6 +47,11 @@ def linha(numero, nome, passou, extra=""):
     if not passou:
         tela.foto("falhou-%s-%d" % (numero, len(PLACAR[str(numero)])))
     return bool(passou)
+
+
+def observar(*partes):
+    OBSERVACOES.append(" ".join(map(str, partes)))
+    diga("OBSERVAÇÃO:", *partes)
 
 
 def imagem(nota):

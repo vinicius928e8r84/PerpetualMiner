@@ -27,6 +27,7 @@ def permissoes():
 
 def foto(nome):
     os.makedirs(SAIDA, exist_ok=True)
+    nome = re.sub(r"[^\w.-]+", "-", nome)
     r = subprocess.run(["screencapture", "-x", os.path.join(SAIDA, nome + ".png")], capture_output=True, text=True)
     if r.returncode:
         diga("sem foto da tela", nome, r.stderr)
@@ -103,8 +104,12 @@ def ler(programa="anki"):
     return titulos_das_janelas + [(p.tipo, t) for _, p in dentro(programa, ("Window", "Text", "Button", "List")) for t in [p.texto()] if t]
 
 
-def achar(programa, nomes):
-    return next(((j, p) for j, p in dentro(programa, ("Button",)) if p.texto().replace("&", "") in nomes), None)
+def _tem(janela, trecho):
+    return not trecho or any(trecho in p.texto() for p in _descer(janela) if p.tipo == "Text")
+
+
+def achar(programa, nomes, com=None):
+    return next(((j, p) for j, p in dentro(programa, ("Button",)) if p.texto().replace("&", "") in nomes and _tem(j, com)), None)
 
 
 def _para_a_frente(janela):
@@ -114,10 +119,10 @@ def _para_a_frente(janela):
     AS.AXUIElementPerformAction(janela.elemento, "AXRaise")
 
 
-def clicar(programa, nomes, limite=20):
+def clicar(programa, nomes, limite=20, com=None):
     fim = time.time() + limite
     while time.time() < fim:
-        achado = achar(programa, nomes)
+        achado = achar(programa, nomes, com)
         if achado:
             janela, peca = achado
             nome = peca.texto()

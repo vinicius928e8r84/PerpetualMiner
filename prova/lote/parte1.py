@@ -6,7 +6,7 @@ import time
 
 import tela
 from anki_real import diga
-from mundo import linha
+from mundo import linha, observar
 from navegador import baixados, botao, clicar_no_texto, esperar_o_download, texto, visivel
 
 HOST = r"Software\Google\Chrome\NativeMessagingHosts\com.perpetualminer.abridor"
@@ -51,6 +51,55 @@ def instalar(a, pacote):
     tela.foto("04-instalado")
     diga("depois do Sim:", tela.ler()[:30])
     tela.clicar("anki", ("OK",))
+
+
+PERGUNTA = "perpetualminer.ankiaddon"
+
+
+def perguntou(limite=45):
+    return tela.esperar("anki", lambda t: any(PERGUNTA in x for _, x in t), limite)
+
+
+def escolher_portugues():
+    lido = tela.esperar("anki", lambda t: ("Text", "Language") in t, 120)
+    tela.foto("04-idioma")
+    linha(4, "abrir o arquivo baixado abre o Anki, que pede o idioma", lido, tela.ler()[:20])
+    diga("idioma:", tela.escolher_o_idioma("Português Brasileiro"))
+    tela.foto("04-idioma-escolhido")
+    tela.clicar("anki", ("OK",))
+    tela.clicar("anki", ("Yes", "Sim"))
+
+
+def abrir_de_novo(a, pacote):
+    tela.foto("04-sem-pergunta")
+    diga("avisos do macOS:", tela.ler("usernotificationcenter"))
+    observar("no primeiro uso do Anki, abrir o arquivo só abriu o Anki: a pergunta da instalação não veio em 45 s")
+    a.esperar_aberto()
+    tela.clicar("anki", ("Não",), 3, com="Atualizado")
+    a.abrir_o_pacote(pacote)
+    com_o_anki_aberto = perguntou()
+    observar("abrir o arquivo outra vez, com o Anki aberto: a pergunta", "veio" if com_o_anki_aberto else "não veio")
+    tela.foto("04-anki-aberto")
+    if com_o_anki_aberto:
+        tela.clicar("anki", ("Não",), com=PERGUNTA)
+    time.sleep(2)
+    a.sair()
+    a.abrir_o_pacote(pacote)
+    com_o_anki_fechado = perguntou()
+    observar("abrir o arquivo com o Anki fechado, já usado uma vez: a pergunta", "veio" if com_o_anki_fechado else "não veio")
+    return com_o_anki_fechado
+
+
+def instalar_no_mac(a, pacote):
+    a.abrir_o_pacote(pacote)
+    escolher_portugues()
+    linha(4, "o Anki pergunta se instala o arquivo", perguntou() or abrir_de_novo(a, pacote), tela.ler()[:25])
+    tela.foto("04-instalar")
+    tela.clicar("anki", ("Sim",), com=PERGUNTA)
+    time.sleep(4)
+    tela.foto("04-instalado")
+    diga("depois do Sim:", tela.ler()[:30])
+    tela.clicar("anki", ("OK",), com="Instalou")
 
 
 def codigo(a, p):
@@ -132,7 +181,7 @@ def rodar(a, n):
 
 
 def instalar_e_conectar(a, n, p):
-    instalar(a, baixar(n, p))
+    (instalar_no_mac if sys.platform == "darwin" else instalar)(a, baixar(n, p))
     codigo(a, p)
     dispensar_a_versao_nova(a)
     return visivel(p, "Abrir o Anki sozinho", 5)

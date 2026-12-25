@@ -57,8 +57,9 @@ def resumo():
     diga("passaram:", [k for k in mundo.PLACAR if k not in falharam])
     diga("FALTAM:", faltam)
     diga("FALHAS:", falhas)
+    diga("OBSERVAÇÕES:", *("\n  - " + x for x in mundo.OBSERVACOES))
     with open(os.path.join(SAIDA, "placar.json"), "w", encoding="utf-8") as arquivo:
-        json.dump(mundo.PLACAR, arquivo, ensure_ascii=False, indent=1)
+        json.dump({"linhas": mundo.PLACAR, "observações": mundo.OBSERVACOES}, arquivo, ensure_ascii=False, indent=1)
     return bool(faltam or falhas)
 
 
