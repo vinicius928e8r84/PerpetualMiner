@@ -47,6 +47,41 @@ test('a imagem de quem ficou sem plano tambem e recusada, sem chamar a fal', asy
   assert.equal(servico.fal.chamadas.length, 0);
 });
 
+const quandoOCorpoChega = (acontecer, corpo) => new ReadableStream({
+  pull(controle) {
+    acontecer();
+    controle.enqueue(new TextEncoder().encode(JSON.stringify(corpo)));
+    controle.close();
+  },
+}, { highWaterMark: 0 });
+
+const DOS_CARTOES = {
+  texto: umPedido(2),
+  imagem: { cartao: cartao(1), cena: 'a lighthouse' },
+};
+
+for (const [rota, corpo] of Object.entries(DOS_CARTOES)) {
+  test(`o plano que vale no pedido de ${rota} e o da hora em que o corpo termina de chegar`, async () => {
+    const servico = comPlano({ TESTE_EM_DIAS: '1' });
+    const credencial = await nova(servico);
+    await comecar(servico, credencial);
+    await servico.pedir(umPedido(1), { portador: credencial });
+    const saida = await servico.pedir(quandoOCorpoChega(() => servico.passar(24 * HORA), corpo), { caminho: `/cartoes/${rota}`, portador: credencial });
+    assert.equal(saida.status, 403);
+    assert.equal(saida.corpo.erro, 'gratuito_sem_cartoes');
+    assert.equal(servico.openai.chamadas.length, 1);
+    assert.equal(servico.fal.chamadas.length, 0);
+  });
+
+  test(`sem credencial o corpo do pedido de ${rota} nem e lido`, async () => {
+    const servico = comPlano();
+    let lido = false;
+    const saida = await servico.pedir(quandoOCorpoChega(() => { lido = true; }, corpo), { caminho: `/cartoes/${rota}`, portador: 'token-da-ana' });
+    assert.equal(saida.status, 401);
+    assert.equal(lido, false);
+  });
+}
+
 test('uma instalacao da um teste so, mesmo com outra conta', async () => {
   const servico = comPlano();
   assert.deepEqual((await comecar(servico, await nova(servico))).corpo, { plano: 'teste' });
