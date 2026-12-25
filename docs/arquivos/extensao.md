@@ -59,6 +59,7 @@ A regra `indice-de-arquivos` exige uma linha, aqui ou em [testes-e-ferramentas.m
 | `lib/palavras-frequentes.js` | Asks whether a word is on the frequent list of an Idioma. |
 | `lib/palavra-automatica.js` | The choice of the Termo for the Mineração automática and for saving a Frase, as a pure function. |
 | `lib/palavra-em-duvida.js` | When the Mineração automática is in doubt and may ask the AI, how the Termos the AI answers join the loose words, and the one table of which type of Termo each Nível accepts as the new thing (`TIPOS_POR_NIVEL`), as pure functions. |
+| `lib/palavras-da-frase.js` | Splits a Japanese, Chinese or Korean Frase into words with `Intl.Segmenter`, as a pure function: the fields of `Mineracao.tokenizar` plus where each part starts; `null` where `Intl.Segmenter` does not exist. Nothing loads it yet. |
 | `lib/palavras-gramaticais.js` | The grammar words (English and Russian) that count as known in the Mineração automática. |
 | `lib/termos-da-linha.js` | Asks the Conexão for the Termos of a caption line, with a deadline, the answer checked and kept by the text of the line. |
 | `lib/mineracao-automatica-decisao.js` | The Mineração automática's decision, through ports. |
