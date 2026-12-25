@@ -79,6 +79,15 @@ class OPedidoRepetido(unittest.TestCase):
                     self.assertEqual(verificar(mais_novo), (401, "pairing_invalid"))
 
 
+class ONonceForaDoFormato(unittest.TestCase):
+    def test_o_pedido_assinado_com_nonce_curto_e_recusado_como_invalido(self):
+        with tempfile.TemporaryDirectory() as pasta:
+            semear(os.path.join(pasta, "pareamento.json"))
+            p = Cenario(pasta).p
+            resposta = p.verificar("POST", "/jobs", b"{}", PRIMEIRO.com_nonce("curto").assinar(p.sessao, "POST", "/jobs", b"{}"))
+        self.assertEqual((resposta.status, resposta.erro), (401, "pairing_invalid"))
+
+
 class OsCabecalhosQueAExtensaoManda(unittest.TestCase):
     def test_o_pedido_com_os_nomes_de_lib_pareamento_js_entra_e_a_resposta_leva_a_prova(self):
         with tempfile.TemporaryDirectory() as pasta, ConexaoNoTeste(pasta) as conexao:
