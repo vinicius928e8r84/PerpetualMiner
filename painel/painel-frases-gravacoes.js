@@ -1,6 +1,14 @@
 'use strict';
 
 (function (raiz) {
+  function semAtingirQuemGravou(aplicar) {
+    try {
+      aplicar();
+    } catch (erro) {
+      reportError(erro);
+    }
+  }
+
   function acompanhar(historico) {
     let emAndamento = 0;
     let avisoSegurado = null;
@@ -10,7 +18,7 @@
       if (emAndamento > 0 || !avisoSegurado) return;
       const aplicar = avisoSegurado;
       avisoSegurado = null;
-      aplicar();
+      semAtingirQuemGravou(aplicar);
     }
 
     const acompanhada = operacao => (...args) => {
