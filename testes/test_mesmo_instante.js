@@ -101,7 +101,28 @@ test('a edição que chega à Nuvem antes de ser gravada no computador não cria
   assert.deepStrictEqual([naNuvem(), A.dados.frases.map(f => f.id)], [['depois'], [INICIO]]);
 });
 
-test('a Frase antiga, sem número de nascimento, nunca troca de id', async () => {
+test('tentar de novo leva à Nuvem a edição feita depois de a resposta se perder', async () => {
+  const { A, naNuvem } = doisComputadores();
+  const mineradas = await noMesmoInstante(async () => [await A.minerar('antes')]);
+  const [editada] = await A.historico.editarVarias([[mineradas[0].id, { texto: 'depois' }]]);
+  assert.strictEqual(await A.sincronizacao().subirFrases([editada]), null);
+  assert.deepStrictEqual(naNuvem(), ['depois']);
+});
+
+test('a Frase do outro computador que sobe enquanto o Painel abre não tira a daqui da tela', async () => {
+  const { A, nuvem, naNuvem } = doisComputadores();
+  await minerarSemRede(A, nuvem, 'do A');
+  const { listarFrases } = nuvem;
+  nuvem.listarFrases = async () => {
+    const lidas = await listarFrases();
+    await nuvem.gravarFrase({ ...novaFrase(INICIO, 'do B'), nascimento: 7 });
+    return lidas;
+  };
+  assert.ok((await A.naTela()).some(f => f.texto === 'do A'));
+  assert.deepStrictEqual(naNuvem(), AS_DUAS);
+});
+
+test('a Frase antiga, editada no outro computador, não troca de id', async () => {
   const antiga = novaFrase(INICIO, 'texto de antes');
   const { A, nuvem, naNuvem } = doisComputadores({ deA: [antiga] });
   await nuvem.gravarFrase({ ...antiga, texto: 'editada no outro' });
