@@ -15,7 +15,11 @@ runs:
         set -euo pipefail
         case "$RUNNER_OS" in
           Windows) arquivo="anki-$VERSAO-win-x64.msi" ;;
-          macOS) arquivo="anki-$VERSAO-mac-apple.dmg" ;;
+          macOS)
+            case "$(uname -m)" in
+              arm64) arquivo="anki-$VERSAO-mac-apple.dmg" ;;
+              *) arquivo="anki-$VERSAO-mac-intel.dmg" ;;
+            esac ;;
           *) echo "sem instalador para $RUNNER_OS"; exit 1 ;;
         esac
         mkdir -p "$RUNNER_TEMP/anki"
