@@ -4,7 +4,7 @@ const { expect } = require('@playwright/test');
 
 const CICLO_MS = 16_000;
 const ASSENTAR_MS = 300;
-const POST_QUE_SO_LE = new Set(['/ia/estado', '/ia/chatgpt/estado', '/ia/modelo/estado', '/abrir-com-o-computador/estado', '/anki/decks', '/custos/teto']);
+const POST_QUE_SO_LE = new Set(['/ia/estado', '/ia/chatgpt/estado', '/ia/modelo/estado', '/abrir-com-o-computador/estado', '/anki/decks', '/anki/profiles', '/custos/teto']);
 
 const muda = r => r.metodo !== 'GET' && !POST_QUE_SO_LE.has(r.caminho);
 
