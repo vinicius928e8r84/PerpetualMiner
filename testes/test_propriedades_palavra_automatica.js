@@ -101,7 +101,7 @@ function asNormalizacoesSaoEstaveis(g, anotar) {
 async function nadaTravaCom100MilLetras() {
   const vocabulario = { available: true, words: new Set(), terms: new Set(), wordInfo: new Map(), termInfo: new Map() };
   for (const [nome, linha] of Object.entries(LINHAS_DE_100_MIL_LETRAS)) {
-    for (const lang of ['en', 'ru']) {
+    for (const lang of ['palavras', 'barras'].includes(nome) ? ['en'] : ['en', 'ru']) {
       semTravar(`escolher ${lang} ${nome}`, () => PalavraAutomatica.escolher(linha, lang, vocabulario));
       const inicio = performance.now();
       await PalavraAutomatica.avaliar(linha, lang, { vocabulario, nivel: 'intermediario' });

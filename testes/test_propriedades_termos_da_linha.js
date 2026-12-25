@@ -21,31 +21,43 @@ function montar(responder, teto) {
 
 const TERMO = Object.freeze({ posicoes: [0], tipo: 'palavra', comum: true });
 
+function memoriaEsperada(teto) {
+  const guardadas = [];
+  return (chave, fica) => {
+    if (guardadas.includes(chave)) return false;
+    guardadas.push(chave);
+    if (guardadas.length > teto) guardadas.shift();
+    if (!fica) guardadas.pop();
+    return true;
+  };
+}
+
+function sortearPergunta(g, linhas) {
+  const lang = g.um(['en', 'ru']);
+  const base = g.um(linhas);
+  return { lang, texto: g.chance(0.5) ? ` ${base.replace(/ /g, '  \t')}\n` : base };
+}
+
+const vaiAoAnki = texto => texto.trim() !== '' && texto.length <= 500;
+
 async function aMemoriaDeLinhasSegueOModelo(semente) {
   const g = gerador(semente);
   const teto = 1 + g.inteiro(4);
   const linhas = g.vezes(5, () => g.texto(6)).concat('Put it up');
   let falha = false;
   const { idas, termos } = montar(() => (falha ? { status: 502, texto: '{}' } : { status: 200, texto: JSON.stringify({ termos: [TERMO] }) }), teto);
-  const guardadas = [];
+  const perguntaNova = memoriaEsperada(teto);
   for (let passo = 0; passo < 30; passo++) {
-    const lang = g.um(['en', 'ru']);
-    const base = g.um(linhas);
-    const texto = g.chance(0.5) ? ` ${base.replace(/ /g, '  \t')}\n` : base;
-    const chave = chaveDaLinha(lang, texto);
-    const nova = !guardadas.includes(chave);
+    const { lang, texto } = sortearPergunta(g, linhas);
     falha = g.chance(0.3);
-    const vai = texto.trim() !== '' && texto.length <= 500;
+    const vai = vaiAoAnki(texto);
+    const respondida = vai && !falha;
+    const nova = perguntaNova(chaveDaLinha(lang, texto), respondida);
     const antes = idas.length;
     const resposta = plano(await termos.perguntar(lang, texto));
     const onde = `semente ${semente}, passo ${passo}, linha ${JSON.stringify(texto)}`;
-    const semTermos = nova && (falha || !vai);
-    assert.strictEqual(idas.length - antes, nova && vai ? 1 : 0, `${onde}: idas ao Anki`);
-    assert.deepStrictEqual(resposta, semTermos ? null : [TERMO], onde);
-    if (!nova) continue;
-    guardadas.push(chave);
-    if (guardadas.length > teto) guardadas.shift();
-    if (semTermos && guardadas.includes(chave)) guardadas.splice(guardadas.indexOf(chave), 1);
+    assert.strictEqual(idas.length - antes, Number(nova && vai), `${onde}: idas ao Anki`);
+    assert.deepStrictEqual(resposta, nova && !respondida ? null : [TERMO], onde);
   }
 }
 
@@ -76,7 +88,6 @@ def da_linha(linha):
 json.dump([da_linha(linha) for linha in json.load(sys.stdin.buffer)], sys.stdout)
 `;
 
-// O servidor numera as palavras e a extensão marca pela posição: as duas têm de dividir a linha igual.
 function asDuasPontasContamAsMesmasPalavras() {
   const g = gerador(Number(process.env.PM_SEMENTE || 1));
   const linhas = Array.from({ length: Math.ceil(3000 * Math.min(100, Number(process.env.PM_CASOS || 1))) }, () => g.texto());
@@ -85,7 +96,6 @@ function asDuasPontasContamAsMesmasPalavras() {
   const doServidor = JSON.parse(python.stdout);
   let comparadas = 0;
   linhas.forEach((linha, i) => {
-    // Uma letra mais nova que o Unicode do Python não é letra para o servidor.
     if (doServidor[i] === null) return;
     const daExtensao = plano(Mineracao.tokenizar(linha).filter(token => token.isWord).map(token => token.text));
     assert.deepStrictEqual(doServidor[i], daExtensao, JSON.stringify(linha));

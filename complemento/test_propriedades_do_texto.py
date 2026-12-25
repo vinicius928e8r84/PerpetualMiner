@@ -233,8 +233,7 @@ class PropriedadesDoTexto(unittest.TestCase):
         self.conferir(1000, propriedade)
 
     def test_nada_trava_com_100_mil_letras(self):
-        # Ficam de fora "<", "[", "<b>" repetidos e uma longa sequência de espaços: são quadráticos (defeito conhecido).
-        pedacos = ("a", "A", "put it up ", "не мальчик ", "😀", "👨‍👩‍👧", "‮שלום مرحبا ", "é", "́", "!?.,-", "a-", "а-", "a'", "a_", "&nbsp;", "<br>")
+        sem_os_quadraticos_conhecidos = ("a", "A", "put it up ", "не мальчик ", "😀", "👨‍👩‍👧", "‮שלום مرحبا ", "é", "́", "!?.,-", "a-", "а-", "a'", "a_", "&nbsp;", "<br>")
         chamadas = {
             "strip_anki_field": normalizacao.strip_anki_field,
             "extract_bold_texts": normalizacao.extract_bold_texts,
@@ -245,7 +244,7 @@ class PropriedadesDoTexto(unittest.TestCase):
         for idioma in ("en", "ru"):
             chamadas["literal_target_terms " + idioma] = lambda linha, idioma=idioma: normalizacao.literal_target_terms(linha, linha, idioma)
             chamadas["extract_target_term " + idioma] = lambda linha, idioma=idioma: normalizacao.extract_target_term(linha, linha, idioma, normalizacao.normalizar_frase_ru)
-        for pedaco in pedacos:
+        for pedaco in sem_os_quadraticos_conhecidos:
             linha = pedaco * math.ceil(100000 / len(pedaco))
             for nome, chamada in chamadas.items():
                 inicio = time.monotonic()

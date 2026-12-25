@@ -68,7 +68,6 @@ function propriedade(nome, casos, fazer) {
   return total;
 }
 
-// Sem uma sequência longa de espaços no meio: ler e normalizar_frase_ru são quadráticos nela (defeito conhecido).
 const LINHAS_DE_100_MIL_LETRAS = Object.freeze(Object.fromEntries(Object.entries({
   uma_palavra: 'a',
   maiusculas: 'A',

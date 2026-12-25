@@ -8,12 +8,11 @@ const { TxtDeFrases, Mineracao } = carregar(['lib/idioma.js', 'lib/mineracao.js'
 const plano = valor => JSON.parse(JSON.stringify(valor));
 const juntar = texto => texto.replace(/\s+/g, ' ').trim();
 
-// O que a ida e volta perde hoje fica fora do gerador: são defeitos conhecidos, não regras.
-const dividiriaSemPalavraMarcada = texto => /^:( |$)| :( |$)/.test(texto);
-const confundeOContexto = texto => texto.includes('[Contexto:');
-const quebraALinha = campo => /[\n\r\u2028\u2029]/.test(campo);
-const vazioNaVolta = campo => /^(desconhecido|null|undefined)$/i.test(campo.trim());
-const campoQueVolta = campo => !quebraALinha(campo) && !vazioNaVolta(campo);
+const defeitoDivideSemPalavraMarcada = texto => /^:( |$)| :( |$)/.test(texto);
+const defeitoDoContextoNoTexto = texto => texto.includes('[Contexto:');
+const defeitoDaQuebraNoContexto = campo => /[\n\r\u2028\u2029]/.test(campo);
+const defeitoDoCampoQueSomeNaVolta = campo => /^(desconhecido|null|undefined)$/i.test(campo.trim());
+const campoQueVolta = campo => !defeitoDaQuebraNoContexto(campo) && !defeitoDoCampoQueSomeNaVolta(campo);
 const tituloQueVolta = titulo => campoQueVolta(titulo) && !/(^|\s)-$/.test(titulo.trim());
 const detalheQueVolta = detalhe => campoQueVolta(detalhe) && !/(^|\s)-(\s|$)/.test(detalhe.trim());
 
@@ -51,9 +50,9 @@ function conferirAsPalavras(lida) {
 }
 
 function idaEVolta(g, anotar) {
-  const texto = anotar(ateServir(() => g.texto(), t => juntar(t) && !confundeOContexto(juntar(t)), 'a'));
+  const texto = anotar(ateServir(() => g.texto(), t => juntar(t) && !defeitoDoContextoNoTexto(juntar(t)), 'a'));
   const marcadas = anotar(sortearMarcas(g, juntar(texto)));
-  if (marcadas.length === 0 && dividiriaSemPalavraMarcada(juntar(texto))) return;
+  if (marcadas.length === 0 && defeitoDivideSemPalavraMarcada(juntar(texto))) return;
   const contexto = anotar({
     fonte: g.um(['web', 'netflix', 'youtube', 'pdf', 'manual', 'foto', 'importado']),
     titulo: ateServir(() => g.texto(8), tituloQueVolta, 'S - 1'),
