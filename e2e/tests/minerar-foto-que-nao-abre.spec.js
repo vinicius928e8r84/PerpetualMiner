@@ -5,7 +5,8 @@ const { test, expect } = require('../fixtures');
 
 const FRASE_DA_PRIMEIRA = 'The ferry left without a single passenger.';
 const FRASE_DA_SEGUNDA = 'The orchard smelled of bruised apples.';
-const RECUSADO = 'Esse arquivo não é uma foto. Use JPG, PNG, HEIC ou WEBP.';
+const NAO_ABRIU = 'Não deu para abrir esse arquivo. Confira no computador e escolha de novo.';
+const NAO_E_FOTO = 'Esse arquivo não é uma foto';
 
 const PNG_1X1 = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
@@ -49,9 +50,10 @@ test('um arquivo que sumiu do disco vai para o aviso, e as outras fotos do lote 
   await expect(fotoNaFila(page, 'a.png')).toContainText('1 frase');
   await expect(fotoNaFila(page, 'c.png')).toContainText('1 frase');
   await expect(fotoNaFila(page, 'sumida.png')).toHaveCount(0);
-  const aviso = page.getByRole('alert').filter({ hasText: RECUSADO });
+  const aviso = page.getByRole('alert').filter({ hasText: NAO_ABRIU });
   await aviso.getByText('Detalhes', { exact: true }).click();
   await expect(aviso.getByText('sumida.png', { exact: true })).toBeVisible();
+  await expect(page.getByText(NAO_E_FOTO)).toHaveCount(0);
 
   await page.getByRole('button', { name: 'Minerar 2 frases' }).click();
   await expect(page.locator('.veio-toast')).toHaveText('2 frases mineradas');
