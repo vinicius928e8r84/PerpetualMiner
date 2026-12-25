@@ -106,6 +106,23 @@ class OBaralhoFiltrado(ComOBaralhoFiltrado):
         fim = self.enviar(ID, FRASE, OUTRA_FRASE)
         self.assertEqual((fim, self.pagos()[0], self.onde_ficaram()), (("failed", "anki_write_failed"), 1, []))
 
+    def test_depois_da_parada_os_cartoes_com_o_texto_pronto_nao_sao_montados(self):
+        self.filtrar(FILTRADO, False)
+        self.conexao.voz.recusar("*", 400)
+        corpo = pedido(ID, FRASE, OUTRA_FRASE, TERCEIRA_FRASE, baralho=FILTRADO)
+        corpo["tts"]["reserva"] = []
+        self.conexao.criar(corpo)
+        self.assertEqual(self.fim(ID)[0], "failed")
+        antes = self.pagos()
+        self.conexao.voz.recusar("*", None)
+        self.conexao.voz.pedidos.clear()
+        self.conexao.voz.antes_de_responder = lambda: self.filtrar(FILTRADO, True)
+        self.pedir("/jobs/retry", {"jobId": ID})
+        fim = self.fim(ID)
+        textos, imagens = (depois - ja for depois, ja in zip(self.pagos(), antes))
+        self.assertEqual((antes[0], fim, self.onde_ficaram()), (3, ("failed", "anki_write_failed"), []))
+        self.assertEqual((textos, imagens, len(self.conexao.voz.pedidos)), (0, 1, 2))
+
     def test_quem_ja_tinha_um_filtrado_escolhido_continua_vendo_os_numeros_e_o_vocabulario_dele(self):
         numeros = self.pedir("/anki/stats/decks", {"decks": [{"deckName": FILTRADO, "lang": "en"}]})
         vocabulario = self.pedir("/anki/vocabulary", {"deck": FILTRADO, "lang": "en"})
