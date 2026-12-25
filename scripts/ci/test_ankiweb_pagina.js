@@ -49,6 +49,8 @@ function oQueOAnkiWebMudaNaoEDiferenca() {
   assert.deepStrictEqual(diferencas(NO_REPO, comoServeOAnkiWeb(NO_REPO)), [], 'rel nos links, quebra de linha no começo e espaços nas tags são do AnkiWeb, não do repositório');
   assert.deepStrictEqual(diferencas({ ...NO_REPO, tags: 'mining english russian' }, comoServeOAnkiWeb(NO_REPO)), [], 'a ordem das tags não importa');
   assert.deepStrictEqual(diferencas({ ...NO_REPO, descricao: `<!-- do repositório -->\n${NO_REPO.descricao}` }, comoServeOAnkiWeb(NO_REPO)), [], 'comentário HTML só do repositório');
+  const lerComComentario = caminho => (caminho.endsWith('.html') ? `<!-- do repositório -->\n${lerDoRepo(caminho)}` : lerDoRepo(caminho));
+  assert.strictEqual(camposDoRepositorio(lerComComentario).descricao, NO_REPO.descricao, 'o comentário HTML do repositório não vai para o formulário');
   const servida = comoServeOAnkiWeb(NO_REPO);
   assert.deepStrictEqual(diferencas(NO_REPO, { ...servida, descricao: servida.descricao.split('\n').join('\n\n') }), [], 'linhas em branco entre os blocos: o AnkiWeb no ar serve a descrição com outras quebras de linha que o pagina.html');
 }
