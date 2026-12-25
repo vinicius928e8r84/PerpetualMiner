@@ -35,11 +35,10 @@ const vazio = status => new Response(null, { status, headers: { 'Cache-Control':
 async function quemPede(requisicao, lerDoCorpo, d) {
   if (!await d.conferirCredencial(requisicao)) return { recusa: 'sem_credencial' };
   const pedido = lerDoCorpo(await lerOCorpo(requisicao));
-  // O corpo pode demorar horas: a credencial e o plano que valem são os de quando ele acaba de chegar.
-  const credencial = await d.conferirCredencial(requisicao);
-  if (!credencial) return { recusa: 'sem_credencial' };
-  const { limites, recusa } = limitesDaConta(credencial.plano, d);
-  return recusa ? { recusa } : { pedido, conta: { uid: credencial.uid, limites } };
+  const aoFimDoCorpo = await d.conferirCredencial(requisicao);
+  if (!aoFimDoCorpo) return { recusa: 'sem_credencial' };
+  const { limites, recusa } = limitesDaConta(aoFimDoCorpo.plano, d);
+  return recusa ? { recusa } : { pedido, conta: { uid: aoFimDoCorpo.uid, limites } };
 }
 
 async function fazerOTexto(requisicao, d) {

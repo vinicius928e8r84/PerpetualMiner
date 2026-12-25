@@ -12,7 +12,7 @@ Só vale conta Google: conta de e-mail e senha ou anônima se cria aos montes.
 
 ## O plano
 
-`POST /plano/teste`, com a credencial e `{ "instalacao" }` (um UUID que a extensão cria uma vez), responde `200` com `{ "plano": "teste" }` ou `{ "plano": "gratuito" }`. O teste vale `TESTE_EM_DIAS` dias, o de começar incluído, e sai um por conta Google e um por instalação; pedir de novo não recomeça. Com `TESTE_PEDE_CARTAO_DE_CREDITO = "sim"` ninguém começa o teste por aqui: não há ainda quem confirme o cartão de crédito. No plano gratuito valem `GRATUITO_EM_CARTOES_POR_DIA` Cartões, com 3 tentativas cada, no teto de quem não paga; com `0` o pedido é recusado.
+`POST /plano/teste`, com a credencial e `{ "instalacao" }` (um UUID que a extensão cria uma vez), responde `200` com `{ "plano": "teste" }` ou `{ "plano": "gratuito" }`. O teste vale `TESTE_EM_DIAS` dias, o de começar incluído, e sai um por conta Google e um por instalação; pedir de novo não recomeça. Com `TESTE_PEDE_CARTAO_DE_CREDITO = "sim"` ninguém começa o teste por aqui: não há ainda quem confirme o cartão de crédito. No plano gratuito valem `GRATUITO_EM_CARTOES_POR_DIA` Cartões, com 3 tentativas cada, no teto de quem não paga; com `0` o pedido é recusado. A credencial é conferida antes de o corpo do pedido ser lido e de novo quando ele termina de chegar: o plano que vale é o dessa hora.
 
 ## O pedido do texto
 

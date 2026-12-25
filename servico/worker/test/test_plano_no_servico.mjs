@@ -48,8 +48,8 @@ test('a imagem de quem ficou sem plano tambem e recusada, sem chamar a fal', asy
 });
 
 const quandoOCorpoChega = (acontecer, corpo) => new ReadableStream({
-  pull(controle) {
-    acontecer();
+  async pull(controle) {
+    await acontecer();
     controle.enqueue(new TextEncoder().encode(JSON.stringify(corpo)));
     controle.close();
   },
@@ -81,6 +81,16 @@ for (const [rota, corpo] of Object.entries(DOS_CARTOES)) {
     assert.equal(lido, false);
   });
 }
+
+test('a credencial revogada enquanto o corpo chega nao vale mais', async () => {
+  const servico = comPlano();
+  const credencial = await nova(servico);
+  await comecar(servico, credencial);
+  const revogar = () => servico.pedir('', { caminho: '/credencial', metodo: 'DELETE', portador: credencial });
+  const saida = await servico.pedir(quandoOCorpoChega(revogar, umPedido(1)), { portador: credencial });
+  assert.equal(saida.status, 401);
+  assert.equal(servico.openai.chamadas.length, 0);
+});
 
 test('uma instalacao da um teste so, mesmo com outra conta', async () => {
   const servico = comPlano();
