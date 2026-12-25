@@ -61,19 +61,15 @@ class AnkiWebDoAnki:
     def _instalar_retomando(self, id_):
         if os.path.isdir(self._reserva()):
             return self._pedir_a_instalacao(id_)
-        for _ in range(TENTATIVAS_DE_INSTALAR - 1):
-            resultado = self._instalar_se_nada_gravou_no_meio(id_)
-            if resultado is not None:
-                return resultado
-        return self._instalar_pela_ultima_vez(id_)
-
-    def _instalar_pela_ultima_vez(self, id_):
         try:
+            for _ in range(TENTATIVAS_DE_INSTALAR - 1):
+                resultado = self._instalar_se_nada_gravou_no_meio(id_)
+                if resultado is not None:
+                    return resultado
             return self._pedir_a_instalacao(id_)
-        except OSError:
+        finally:
             if self._so_os_dados_ficaram_para_tras():
                 self._devolver_os_dados()
-            raise
 
     def _devolver_os_dados(self):
         self._afastar_a_pasta_recriada()
