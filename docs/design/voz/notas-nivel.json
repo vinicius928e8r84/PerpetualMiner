@@ -53,7 +53,7 @@
     "categoria": "status",
     "hoje": "(não existe)",
     "marca": "novo",
-    "nota": "Sob o resultado do quiz (ONB-22), para quem tem conta Google. “Você foi melhor que X% de quem fez o quiz” conta quem topou aparecer, sem contar a própria pessoa; sem ninguém, vale “Você é a primeira pessoa…”. Aparecer é uma escolha que começa desmarcada: nada da pessoa sai do computador sem ela marcar, e desmarcar apaga o registro. A lista mostra só nome, foto, nível e melhor sequência de quem topou. “Chamar um amigo” copia o convite. Sem conta, só o aviso. O ranking “meio multiplayer” (global, grupos, média) fica fora."
+    "nota": "Sob o resultado do quiz (ONB-22), para quem tem conta Google. “Você foi melhor que X% das pessoas do ranking” conta quem topou aparecer, sem contar a própria pessoa; sem ninguém, vale “Ainda não há mais ninguém no ranking…”. Aparecer é uma escolha que começa desmarcada: nada da pessoa sai do computador sem ela marcar, e desmarcar apaga o registro. A lista mostra só nome, foto, nível e melhor sequência de quem topou. “Chamar um amigo” copia o convite. Sem conta, só o aviso. O ranking “meio multiplayer” (global, grupos, média) fica fora."
   },
   "BRG-50": {
     "estado": "A Conexão com o Anki atualizada",

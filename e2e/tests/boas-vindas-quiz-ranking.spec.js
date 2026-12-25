@@ -27,7 +27,7 @@ test.describe('o ranking do grupo', () => {
     const ranking = await ateOResultado({ page, extensao, fakes, relogioParado });
 
     await expect(ranking.getByRole('heading', { name: 'Ranking do grupo' })).toBeVisible();
-    await expect(ranking).toContainText('Você foi melhor que 33% de quem fez o quiz');
+    await expect(ranking).toContainText('Você foi melhor que 33% das pessoas do ranking');
     await expect(ranking.getByRole('checkbox', { name: 'Aparecer no ranking do grupo' })).not.toBeChecked();
     await expect(ranking).toContainText('Sem marcar, nada seu sai deste computador.');
     await expect(ranking.getByRole('listitem')).toHaveText([
@@ -43,7 +43,7 @@ test.describe('o ranking do grupo', () => {
     await ranking.getByRole('checkbox', { name: 'Aparecer no ranking do grupo' }).check();
 
     await expect(ranking.getByRole('listitem').filter({ hasText: '(você)' })).toHaveText('Pessoa de Teste (você) · Iniciante · melhor sequência: 2');
-    await expect(ranking).toContainText('Você foi melhor que 33% de quem fez o quiz');
+    await expect(ranking).toContainText('Você foi melhor que 33% das pessoas do ranking');
     await expect(ranking).toContainText('Seu nome, sua foto, seu nível e sua melhor sequência aparecem para quem usa o PerpetualMiner com conta Google.');
     await estadoFinalEm('o registro dela', () => registrosDe(fakes).find(r => r.uid === 'uid-teste'), {
       uid: 'uid-teste', idioma: 'en', nome: 'Pessoa de Teste', foto: '', nivel: 'iniciante', melhorSequencia: 2, nota: 67, acertos: 2, perguntas: 3, grupos: [], topou: true,
@@ -64,10 +64,10 @@ test.describe('o ranking do grupo', () => {
     await estadoFinalEm('o ranking do inglês', () => registrosDe(fakes).map(r => r.uid).sort(), ['ana', 'bia', 'caio']);
   });
 
-  test('sem ninguém mais no ranking, a pessoa é a primeira e não há porcentagem', async ({ page, extensao, fakes, relogioParado }) => {
+  test('sem ninguém mais no ranking, a tela diz isso e não há porcentagem', async ({ page, extensao, fakes, relogioParado }) => {
     const ranking = await ateOResultado({ page, extensao, fakes, relogioParado });
 
-    await expect(ranking).toContainText('Você é a primeira pessoa a fazer o quiz.');
+    await expect(ranking).toContainText('Ainda não há mais ninguém no ranking.');
     await expect(ranking).not.toContainText('Você foi melhor que');
     await expect(ranking).toContainText('Ninguém topou aparecer ainda.');
     expect(registrosDe(fakes)).toEqual([]);
@@ -100,7 +100,7 @@ test.describe('o ranking do grupo', () => {
     fakes.google.recusarAcesso(false);
     await ranking.getByRole('button', { name: 'Tentar de novo' }).click();
 
-    await expect(ranking).toContainText('Você foi melhor que 33% de quem fez o quiz');
+    await expect(ranking).toContainText('Você foi melhor que 33% das pessoas do ranking');
     await estadoFinalEm('o ranking do inglês', () => registrosDe(fakes).map(r => r.uid).sort(), ['ana', 'bia', 'caio']);
   });
 
