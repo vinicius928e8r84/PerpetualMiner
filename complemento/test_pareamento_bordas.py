@@ -9,8 +9,9 @@ from unittest import mock
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from complemento import pareamento
+from complemento.test_harness import ConexaoNoTeste
 from complemento.test_pareamento_concluir import Cenario, gastar_um_codigo
-from complemento.test_pareamento_de_mentira import CODIGO, PRIMEIRO, UM_CLIENTE_NOVO, semear
+from complemento.test_pareamento_de_mentira import CLIENTE, CODIGO, PRIMEIRO, SEGREDO, UM_CLIENTE_NOVO, semear
 
 CODIGO_ERRADO = "AAA-AAA"
 
@@ -76,6 +77,22 @@ class OPedidoRepetido(unittest.TestCase):
                 self.assertEqual([verificar(pedido) for pedido in pedidos], [(200, None)] * 3)
                 for mais_novo in (pedidos[2], pedidos[1]):
                     self.assertEqual(verificar(mais_novo), (401, "pairing_invalid"))
+
+
+class OsCabecalhosQueAExtensaoManda(unittest.TestCase):
+    def test_o_pedido_com_os_nomes_de_lib_pareamento_js_entra_e_a_resposta_leva_a_prova(self):
+        with tempfile.TemporaryDirectory() as pasta, ConexaoNoTeste(pasta) as conexao:
+            sessao, nonce = conexao.conexao.pareamento.sessao, "nonce-literal-0001"
+            selo = pareamento.Selo(SEGREDO, sessao, nonce)
+            status, cabecalhos, _ = conexao.pedir("POST", "/custos/teto", corpo_bruto="{}", assinar=False, cabecalhos={
+                "Content-Type": "application/json",
+                "X-PerpetualMiner-Cliente": CLIENTE,
+                "X-PerpetualMiner-Sessao": sessao,
+                "X-PerpetualMiner-Nonce": nonce,
+                "X-PerpetualMiner-Assinatura": pareamento.assinatura_do_pedido(selo, "POST", "/custos/teto", b"{}"),
+            })
+        self.assertEqual(status, 200)
+        self.assertIn("X-PerpetualMiner-Prova", cabecalhos)
 
 
 if __name__ == "__main__":
