@@ -66,7 +66,7 @@ test('busca sem resultado mostra PAI-04 com Limpar busca, e Limpar filtros só s
   await expect(vazio.getByRole('button', { name: 'Limpar busca' })).toBeVisible();
   await expect(vazio.getByRole('button', { name: 'Limpar filtros' })).toHaveCount(0);
 
-  await filtro(page, 'Idioma').selectOption({ label: 'Russo' });
+  await filtro(page, 'Idioma').selectOption('Russo');
   await expect(vazio.getByRole('button', { name: 'Limpar filtros' })).toBeVisible();
 
   await vazio.getByRole('button', { name: 'Limpar busca' }).click();
@@ -83,7 +83,7 @@ test('Fonte, idioma, ordem e “Ocultar enviadas” filtram a lista', async ({ p
   await filtro(page, 'Fonte').selectOption({ label: 'YouTube' });
   await expect(cartoes(page)).toHaveText([/перезвоню/, /call it a day/]);
 
-  await filtro(page, 'Idioma').selectOption({ label: 'Inglês' });
+  await filtro(page, 'Idioma').selectOption('Inglês');
   await expect(cartoes(page)).toHaveText([/call it a day/]);
 
   await filtro(page, 'Fonte').selectOption({ label: 'Todas as fontes' });
@@ -105,7 +105,7 @@ test('o filtro de Fonte escolhe pela mesma Fonte que o selo do cartão mostra', 
   });
   await abrirFrases(page, extensao);
 
-  await expect(cartao(page, 'on a roll').locator('.veio-selo').first()).toHaveText('Prime Video');
+  await expect(cartao(page, 'on a roll').locator('.veio-selo:not(.frases-idioma)').first()).toHaveText('Prime Video');
   await expect(filtro(page, 'Fonte').locator('option')).toHaveText(['Todas as fontes', 'YouTube', 'Prime Video']);
 
   await filtro(page, 'Fonte').selectOption({ label: 'Prime Video' });

@@ -17,7 +17,7 @@ const minerarPeloMenu = (extensao, { selecao, pageUrl, titulo }) => extensao.ser
 async function conferirContextoNaTela(page, extensao, texto, { selo, origem }) {
   if (page.url() !== extensao.url('painel.html#frases')) await page.goto(extensao.url('painel.html#frases'));
   const contexto = page.locator('.veio-frase').filter({ hasText: texto }).locator('.veio-frase__contexto');
-  await expect(contexto.locator('.veio-selo').first()).toHaveText(selo);
+  await expect(contexto.locator('.veio-selo:not(.frases-idioma)').first()).toHaveText(selo);
   if (origem) await expect(contexto.locator('.frase-origem')).toHaveText(origem);
   else await expect(contexto.locator('.frase-origem')).toHaveCount(0);
 }
@@ -43,7 +43,7 @@ test('a seleção minerada pelo atalho e pelo menu numa página web grava a mesm
 
   await page.goto(extensao.url('painel.html#frases'));
   await expect(page.locator('#frases-lista .veio-frase')).toHaveCount(2);
-  await expect(page.locator('.veio-frase__contexto .veio-selo')).toHaveText(['Web', 'Web']);
+  await expect(page.locator('.veio-frase__contexto .veio-selo:not(.frases-idioma)')).toHaveText(['Web', 'Web']);
   await expect(page.locator('.veio-frase__contexto .frase-origem')).toHaveText([
     'Página comum · Artigo de teste', 'Página comum · Artigo de teste',
   ]);
@@ -107,7 +107,7 @@ test('a seleção de um PDF grava a Fonte PDF, com o título sem o sufixo do vis
   ]);
 
   await page.goto(extensao.url('painel.html#frases'));
-  await expect(page.locator('.veio-frase__contexto .veio-selo')).toHaveText('PDF');
+  await expect(page.locator('.veio-frase__contexto .veio-selo:not(.frases-idioma)')).toHaveText('PDF');
   await expect(page.locator('.frase-origem')).toHaveText('ferry.pdf');
   await fotografar(page, 'c1-menu-pdf.png');
   await registrarEstado(extensao, 'c1-menu-pdf.json');

@@ -311,6 +311,9 @@ textarea {
 }
 
 .popup-ultima {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 8px;
   min-width: 0;
   padding: 7px 11px;
   border-top: 1px solid var(--veio-border);
@@ -320,8 +323,15 @@ textarea {
   border-top: 0;
 }
 
+.popup-ultima__idioma {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+}
+
 .popup-ultima__texto,
 .popup-ultima__contexto {
+  grid-column: 1;
   margin: 0;
   overflow: hidden;
   white-space: nowrap;

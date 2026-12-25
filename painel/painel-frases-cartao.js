@@ -4,7 +4,7 @@
   const { codigoDaFrase, idiomaAposEditar, textoDaVoz, Mineracao } = raiz;
   const { fonteDaFrase, nomeDaFonte } = raiz.Contexto;
   const { iconeVeio, montarChipDaPalavra, escreverFraseClicavel, andarEntrePalavras, focarPalavra, criar } = raiz.Veio;
-  const { foiEnviadaAoAnki } = raiz.FiltroDasFrases;
+  const { foiEnviadaAoAnki, idiomaDaFrase, IDIOMA_EM_DUVIDA } = raiz.FiltroDasFrases;
 
   const ICONE_DE_VIDEO = 'netflix';
 
@@ -96,6 +96,8 @@
 
   function montarContexto(f) {
     const linha = criar('div', 'veio-frase__contexto');
+    const idioma = idiomaDaFrase(f);
+    linha.append(criar('span', 'veio-selo frases-idioma', idioma === IDIOMA_EM_DUVIDA ? textoDaVoz('PAI-10.emDuvida') : textoDaVoz('PAI-10.idioma', { idioma })));
     const fonte = fonteDaFrase(f);
     if (fonte) {
       const selo = criar('span', 'veio-selo');

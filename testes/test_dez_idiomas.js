@@ -41,8 +41,19 @@ global.document = {
 };
 globalThis.PerpetualMiner.textoDaVoz = chave => chave;
 globalThis.PerpetualMiner.Contexto = { nomeDaFonte: fonte => fonte };
+globalThis.PerpetualMiner.Contexto.fonteDaFrase = () => null;
+require('../lib/filtro-das-frases.js');
 require('../painel/painel-frases-filtros.js');
-globalThis.PerpetualMiner.FrasesFiltros.iniciar({ lista: { fontesConferidas: () => [], criterio: () => ({ fonte: 'all' }) } });
-assert.deepStrictEqual(opcoes['filtro-idioma'], ['all', 'Inglês', 'Russo'], 'a tela só oferece os Idiomas que o motor atende');
+const { FiltroDasFrases, FrasesFiltros } = globalThis.PerpetualMiner;
+const frases = [
+  { idioma: 'Japonês' }, {}, { idioma: 'Francês' }, { idioma: 'Francês' }, { idioma: 'Inglês', idiomaIncerto: true },
+];
+const contagem = FiltroDasFrases.contarPorIdioma(frases);
+assert.deepStrictEqual(contagem, [['Inglês', 1], ['Francês', 2], ['Japonês', 1], ['incerto', 1]], 'a Frase em dúvida não conta como Inglês');
+FrasesFiltros.iniciar({ lista: { fontesConferidas: () => [], contagemPorIdioma: () => contagem, criterio: () => ({ fonte: 'all', idioma: 'all' }) } });
+assert.deepStrictEqual(opcoes['filtro-idioma'], ['all', 'Inglês', 'Francês', 'Japonês', 'incerto'], 'o filtro só oferece os Idiomas que a pessoa tem');
+const pedidos = [];
+FrasesFiltros.iniciar({ lista: { fontesConferidas: () => [], contagemPorIdioma: () => contagem, criterio: () => ({ fonte: 'all', idioma: 'Russo' }), mudarCriterio: campos => pedidos.push(campos) } });
+assert.deepStrictEqual(pedidos, [{ idioma: 'all' }], 'o Idioma que sumiu da lista não segue filtrando');
 
 console.log('os dez idiomas: tudo certo');

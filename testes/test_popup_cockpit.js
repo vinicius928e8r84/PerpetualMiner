@@ -15,7 +15,7 @@ const CHAVES_DO_VOCABULARIO = { en: 'pm_vocab_en', ru: 'pm_vocab_ru' };
 const PAGINA = [
   ['button', 'abrir-painel'], ['button', 'lembrete'], ['span', 'lembrete-anel', 'lembrete'], ['b', 'lembrete-titulo', 'lembrete'],
   ['span', 'lembrete-corpo', 'lembrete'], ['span', 'lembrete-continuar', 'lembrete'], ['span', 'titulo-automatica-texto'],
-  ['span', 'automatica-por-dia'], ['div', 'azulejos'], ['p', 'selo-vocabulario'], ['span', 'selo-vocabulario-texto', 'selo-vocabulario'],
+  ['span', 'automatica-por-dia'], ['div', 'azulejos'], ['p', 'nota-outros-idiomas'], ['p', 'selo-vocabulario'], ['span', 'selo-vocabulario-texto', 'selo-vocabulario'],
   ['form', 'mineracao-rapida'], ['textarea', 'frase-rapida', 'mineracao-rapida'], ['button', 'minerar-rapida', 'mineracao-rapida'],
   ['div', 'erro-rapida'], ['span', 'titulo-ultimas-texto'], ['button', 'ver-todas'], ['div', 'ultimas'], ['footer', 'rodape'],
 ];
