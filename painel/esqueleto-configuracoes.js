@@ -29,11 +29,22 @@
       no('div', 'cfg-corpo', { id: `${id}-corpo`, hidden: '' }, ...conteudo));
   }
 
-  const opcaoDeTema = valor => no('label', 'veio-segmentado__opcao', {},
-    no('input', '', { type: 'radio', name: 'tema', value: valor }), no('span', '', voz(`CFG-30.${valor}`)));
+  const opcao = (nome, valor, rotulo) => no('label', 'veio-segmentado__opcao', {},
+    no('input', '', { type: 'radio', name: nome, value: valor }), rotulo);
+
+  const opcaoDeTema = valor => opcao('tema', valor, no('span', '', voz(`CFG-30.${valor}`)));
 
   const temaDaAparencia = () => no('div', 'veio-segmentado', { id: 'cfg-tema', role: 'radiogroup', 'data-voz-aria': 'CFG-30.rotulo' },
     opcaoDeTema('escuro'), opcaoDeTema('claro'));
+
+  function cartaoDaLingua() {
+    const { LinguaDaInterface } = raiz;
+    if (!LinguaDaInterface?.bilingue) return [];
+    const nomes = Object.entries(LinguaDaInterface.NOMES).map(([valor, nome]) => opcao('lingua', valor, elemento('span', '', nome)));
+    return [cartao({ id: 'cfg-lingua', icone: 'web', titulo: 'CFG-48.titulo', descricao: voz('CFG-48.descricao') },
+      no('div', 'veio-segmentado', { id: 'cfg-lingua-opcoes', role: 'radiogroup', 'data-voz-aria': 'CFG-48.titulo' },
+        opcao('lingua', LinguaDaInterface.AUTOMATICA, no('span', '', voz('CFG-48.automatica'))), ...nomes))];
+  }
 
   const cartoes = () => [
     cartao({ id: 'cfg-conta', icone: 'conta', titulo: 'SHL-04.conta', descricao: voz('CFG-25') }),
@@ -42,6 +53,7 @@
     cartao({ id: 'cfg-chave', icone: 'chave', titulo: 'CFG-15.titulo', descricao: voz('CFG-15.descricao') }),
     cartao({ id: 'cfg-anki', icone: 'anki', titulo: 'SHL-04.anki', descricao: voz('CFG-40') }),
     cartao({ id: 'cfg-aparencia', icone: 'tema', titulo: 'CFG-29.titulo', descricao: voz('CFG-29.descricao') }, temaDaAparencia()),
+    ...cartaoDaLingua(),
     cartao({ id: 'cfg-perigo', perigo: true, icone: 'perigo', titulo: 'SHL-04.perigo', descricao: { id: 'cfg-perigo-descricao' } }),
   ];
 

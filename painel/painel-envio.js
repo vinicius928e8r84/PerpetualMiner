@@ -1,7 +1,7 @@
 'use strict';
 
 (function (raiz) {
-  const { textoDaVoz, Veio, Shell, ConexaoAnki, ConversaComOAnki, AjustesDeEnvio, CartaoDoEnvio, SituacaoDoEnvio, EnvioComOAnkiFechado, FaseDaRemessa, ResumoDoEnvio, Remessa, LogRecenteDoContexto } = raiz;
+  const { textoDaVoz, Formato, Veio, Shell, ConexaoAnki, ConversaComOAnki, AjustesDeEnvio, CartaoDoEnvio, SituacaoDoEnvio, EnvioComOAnkiFechado, FaseDaRemessa, ResumoDoEnvio, Remessa, LogRecenteDoContexto } = raiz;
   const { nomeDoIdioma, nomeDaEtapa } = CartaoDoEnvio;
   const { MUDANCA } = Remessa;
   const { AREAS_DO_PAINEL } = Shell;
@@ -114,8 +114,7 @@
   }
 
   function desenharOResumoDaRemessa(foto) {
-    const idiomas = new Intl.ListFormat('pt-BR', { type: 'conjunction' })
-      .format([...new Set(foto.envios.map(item => nomeDoIdioma(item.envio.lang)))]);
+    const idiomas = Formato.lista([...new Set(foto.envios.map(item => nomeDoIdioma(item.envio.lang)))]);
     porId('modal-envio-detalhe').textContent = textoDaVoz('ENV-06.detalhe', { n: foto.envios.length, idiomas });
     porId('modal-envio-sem-noticia').hidden = !foto.semNoticia || conexaoCaiu;
   }

@@ -14,7 +14,7 @@
     { chave: 'novos', rotulo: 'BRG-34.novos' },
   ];
 
-  const { textoDaVoz, Veio, Shell, ConexaoAnki, IDIOMAS } = raiz;
+  const { textoDaVoz, Formato, Veio, Shell, ConexaoAnki, IDIOMAS } = raiz;
   const { elemento } = Veio;
   const { haQuanto } = raiz.Contexto;
   const { esqueleto, linhaDeEspera, seloDoDadoAntigo } = raiz.Anki.pecas;
@@ -376,7 +376,7 @@
   }
 
   function formatar(valor, casas = 0) {
-    return valor.toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas });
+    return Formato.numero(valor, { minimumFractionDigits: casas, maximumFractionDigits: casas });
   }
 
   function nomeDoIdioma(idioma) {

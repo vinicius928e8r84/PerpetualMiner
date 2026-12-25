@@ -4,8 +4,9 @@ const assert = require('assert');
 const { carregarCatalogo } = require('../scripts/voz-do-catalogo.js');
 const { carregarORelato } = require('./apoio-do-relato');
 
+const catalogo = carregarCatalogo();
 const { RelatoAviso, RelatoEnvio, RelatoFila } = carregarORelato(['relato-envio', 'relato-fila', 'relato-guardado', 'relato-aviso']);
-globalThis.PerpetualMiner.CATALOGO_DA_VOZ = carregarCatalogo();
+globalThis.PerpetualMiner.CATALOGO_DA_VOZ = catalogo;
 delete globalThis.PerpetualMiner.textoDaVoz;
 require('../lib/voz/texto.js');
 const { textoDaVoz } = globalThis.PerpetualMiner;

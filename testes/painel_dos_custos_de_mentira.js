@@ -262,6 +262,8 @@ async function abrirOsCustos({ situacao = 'ligada', respondeu = true, area = 'an
   const shell = { area, entradas: {}, aoEntrarNaArea: (nome, ouvinte) => { shell.entradas[nome] = ouvinte; }, areaAtual: () => shell.area };
   const continuados = { documento };
   const { contexto, baixados } = painelComAsPecas(documento, { conexao, conversa, shell, armazenamento, continuados });
+  vm.runInContext(fs.readFileSync(path.join(RAIZ, 'lib/voz/texto.js'), 'utf8'), contexto);
+  contexto.PerpetualMiner.textoDaVoz = textoDaVoz;
   for (const arquivo of arquivos) vm.runInContext(fs.readFileSync(path.join(RAIZ, arquivo), 'utf8'), contexto, { filename: arquivo });
   contexto.PerpetualMiner.Veio.montarAviso = opcoes => avisoDeMentira(documento, opcoes);
   await documento.ouvintes.DOMContentLoaded();

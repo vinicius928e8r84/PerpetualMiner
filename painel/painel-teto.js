@@ -1,7 +1,7 @@
 'use strict';
 
 (function (raiz) {
-  const { textoDaVoz, Veio, ConexaoAnki, ConversaComOAnki, PedidoAoAnki } = raiz;
+  const { textoDaVoz, Formato, Veio, ConexaoAnki, ConversaComOAnki, PedidoAoAnki } = raiz;
   const { elemento } = Veio;
   const { SITUACAO } = ConexaoAnki;
   const AVISO_A_PARTIR_DE = 0.8;
@@ -10,8 +10,8 @@
   let dados = null;
   let assinaturaDoAviso = '';
 
-  const dinheiro = valor => textoDaVoz('BRG-03.valor', { valor: valor.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) });
-  const numero = valor => valor.toLocaleString('pt-BR', { maximumFractionDigits: 2, useGrouping: false });
+  const dinheiro = valor => textoDaVoz('BRG-03.valor', { valor: Formato.numero(valor, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) });
+  const numero = valor => Formato.numero(valor, { maximumFractionDigits: 2, useGrouping: false });
   const lerNumero = texto => (/^\d+(?:[.,]\d+)?$/.test(texto.trim()) ? Number(texto.trim().replace(',', '.')) : NaN);
   const usado = () => (dados && dados.limitUsd > 0 ? dados.spentUsd / dados.limitUsd : 0);
 

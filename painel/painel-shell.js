@@ -14,7 +14,7 @@
   const ouvintesDeSecao = new Map();
   const fimDosDestaques = new Map();
 
-  const { textoDaVoz, Atalhos, Veio, ConexaoAnki, ConexaoNaTela } = raiz;
+  const { textoDaVoz, Formato, Atalhos, Veio, ConexaoAnki, ConexaoNaTela } = raiz;
   const { elemento } = Veio;
   const { SITUACAO } = ConexaoAnki;
   const $ = seletor => document.querySelector(seletor);
@@ -32,6 +32,7 @@
     for (const radio of $$('#cfg-tema input[name="tema"]')) {
       radio.addEventListener('change', () => { if (radio.checked) raiz.Tema.gravarTema(radio.value); });
     }
+    ligarALingua();
     for (const cabeca of $$('.shell-area[data-area="configuracoes"] .cfg-cabeca')) {
       cabeca.addEventListener('click', () => alternarCard(cabeca.closest('.cfg-card')));
     }
@@ -177,7 +178,7 @@
   }
 
   function mostrarTotalDeFrases(n) {
-    porId('shell-total').textContent = n.toLocaleString('pt-BR');
+    porId('shell-total').textContent = Formato.numero(n);
     porId('shell-total-descricao').textContent = textoDaVoz('PAI-05', { n });
     porId('cfg-perigo-resumo').replaceChildren(
       elemento('span', null, n ? textoDaVoz('PAI-05', { n }) : textoDaVoz('CFG-28.nenhumaFrase')));
@@ -201,6 +202,14 @@
     for (const radio of $$('#cfg-tema input[name="tema"]')) radio.checked = radio.value === escolhido;
     porId('cfg-aparencia-resumo').replaceChildren(
       elemento('span', null, textoDaVoz(`CFG-31.${escolhido}`)));
+  }
+
+  function ligarALingua() {
+    for (const radio of $$('#cfg-lingua input[name="lingua"]')) {
+      radio.checked = radio.value === raiz.LinguaDaInterface.escolha();
+      if (radio.checked) porId('cfg-lingua-resumo').replaceChildren(elemento('span', null, radio.nextElementSibling.textContent));
+      radio.addEventListener('change', () => raiz.LinguaDaInterface.escolher(radio.value).then(() => location.reload()));
+    }
   }
 
   function mostrarResumoDaChave(chave) {

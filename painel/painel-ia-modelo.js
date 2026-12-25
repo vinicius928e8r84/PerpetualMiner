@@ -33,7 +33,7 @@
   }
   const botao = (rotulo, aoUsar) => Object.assign(elemento('button', 'veio-botao veio-botao--contorno', rotulo), { type: 'button', onclick: aoUsar });
 
-  const dia = saida => new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${saida}T12:00:00Z`));
+  const dia = saida => raiz.Formato.data(`${saida}T12:00:00Z`, { day: 'numeric', month: 'long', timeZone: 'UTC' });
 
   function seletor(lugar, { escolha, modelos }) {
     const campo = elemento('select', 'veio-campo');

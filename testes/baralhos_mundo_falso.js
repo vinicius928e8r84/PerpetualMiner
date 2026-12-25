@@ -95,6 +95,8 @@ class MundoDosBaralhos {
     contexto.globalThis = contexto;
     contexto.PerpetualMiner = this.raiz();
     vm.runInContext('(relogio) => { Date.now = relogio; }', contexto)(() => this.agora);
+    vm.runInContext(fs.readFileSync(path.join(RAIZ, 'lib/voz/texto.js'), 'utf8'), contexto);
+    contexto.PerpetualMiner.textoDaVoz = textoDaVoz;
     for (const arquivo of ARQUIVOS_DO_PAINEL) {
       vm.runInContext(fs.readFileSync(path.join(RAIZ, arquivo), 'utf8'), contexto, { filename: arquivo });
     }
