@@ -138,6 +138,11 @@ test('comecar o teste pede credencial, nao o token da conta, e uma instalacao va
   assert.equal(saida.corpo.campo, 'instalacao');
 });
 
+test('com PLANOS sem o plano teste o servico nao sobe, e a mensagem diz o que falta', () => {
+  const PLANOS = JSON.stringify({ menor: { cartoes: 15, tentativas: 45, pago: true } });
+  assert.throws(() => comPlano({ PLANOS }), { message: 'o serviço não sobe: falta o plano "teste" em PLANOS' });
+});
+
 test('o plano que vem de fora nao abre a rota do teste', async () => {
   const servico = umServico({ conferirCredencial: null, conferirConta: async () => 'uid', planoDe: async () => 'curto' });
   const saida = await comecar(servico, await nova(servico));
