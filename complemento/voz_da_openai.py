@@ -52,16 +52,23 @@ def _corpo_do_pedido(texto):
     }
 
 
+def _corpo_da_resposta(resposta, texto):
+    try:
+        return json.loads(resposta.read(LIMITE_DA_RESPOSTA).decode("utf-8"))
+    except (http.client.HTTPException, OSError, ValueError):
+        raise FalaTalvezCobrada(_custo(None, texto))
+
+
 def _responder(base, chave, texto, tempo):
     pedido = urllib.request.Request(base + "/v1/chat/completions", data=json.dumps(_corpo_do_pedido(texto)).encode("utf-8"), method="POST", headers={
         "Authorization": "Bearer " + chave, "Content-Type": "application/json"})
     try:
         with urllib.request.urlopen(pedido, timeout=tempo, context=openai_api.contexto_tls()) as resposta:
-            return json.loads(resposta.read(LIMITE_DA_RESPOSTA).decode("utf-8"))
+            return _corpo_da_resposta(resposta, texto)
     except urllib.error.HTTPError as erro:
         erro.close()
         raise ErroDaVoz(_codigo_da_recusa(erro.code))
-    except (socket.timeout, http.client.IncompleteRead, json.JSONDecodeError, UnicodeDecodeError):
+    except socket.timeout:
         raise FalaTalvezCobrada(_custo(None, texto))
     except (http.client.HTTPException, urllib.error.URLError, OSError, ValueError):
         raise ErroDaVoz(FORA_DO_AR)

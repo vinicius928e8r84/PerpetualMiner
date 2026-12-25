@@ -1,3 +1,4 @@
+import io
 import json
 import os
 import sys
@@ -210,6 +211,16 @@ class OCustoDaVozDeReserva(unittest.TestCase):
                 corta_a_fala = lambda _caminho, corpo: jeito if (corpo or {}).get("model") == voz_da_openai.MODELO else None
                 estado, custo = self.custo_da_voz(lambda openai: setattr(openai, "corte", corta_a_fala))
                 self.assertEqual((estado["status"], estado["lastError"], custo), ("failed", "tts_rejected", round(len("gave up") * 0.1 / 1000, 6)))
+
+    def test_a_conexao_que_cai_no_meio_da_fala_leva_a_estimativa_porque_a_openai_pode_cobrar(self):
+        class Derrubada(io.BytesIO):
+            def read(self, *_):
+                raise ConnectionResetError
+
+        with mock.patch.object(voz_da_openai.urllib.request, "urlopen", lambda *_, **__: Derrubada()):
+            with self.assertRaises(voz_da_openai.FalaTalvezCobrada) as recusa:
+                voz_da_openai.pedir_a_fala("http://openai.test", CHAVE, "gave up", 1)
+        self.assertAlmostEqual(recusa.exception.dolares, len("gave up") * 0.1 / 1000)
 
     def test_a_openai_que_recusa_o_pedido_nao_entra_nos_custos(self):
         _, custo = self.custo_da_voz(lambda openai: setattr(openai, "recusa_da_fala", (503, "x")))
