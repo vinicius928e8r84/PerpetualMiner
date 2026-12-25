@@ -255,7 +255,8 @@ class PeloAnkiDeMentira(unittest.TestCase):
         self.addCleanup(self._pasta.cleanup)
         self.complemento = os.path.join(self._pasta.name, "12345678")
         os.makedirs(self.complemento)
-        with open(os.path.join(self.complemento, "configuracao.py"), "w", encoding="utf-8") as escrito:
+        self.arquivo_da_versao = os.path.join(self.complemento, "configuracao.py")
+        with open(self.arquivo_da_versao, "w", encoding="utf-8") as escrito:
             escrito.write('"""x"""\n\nVERSAO = "0.9.0"\n')
         self.aqt_addons = AqtAddonsDeMentira()
         modulo = type(sys)("aqt.addons")
@@ -360,7 +361,7 @@ class PeloAnkiDeMentira(unittest.TestCase):
                 os.makedirs(os.path.join(dados, "estado"))
             os.mkdir(self.complemento)
             os.rename(reserva, dados)
-            with open(os.path.join(self.complemento, "configuracao.py"), "w", encoding="utf-8") as escrito:
+            with open(self.arquivo_da_versao, "w", encoding="utf-8") as escrito:
                 escrito.write('VERSAO = "0.9.1"\n')
             return id_, self.aqt_addons.resultado
 
