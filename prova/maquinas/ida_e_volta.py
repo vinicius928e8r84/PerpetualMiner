@@ -5,6 +5,7 @@ import time
 
 from anki_real import diga
 from conexao import CHAVE, Conexao, perguntar_ao_abridor
+from conteudo import jsons_que_voltaram_atras, ler_os_jsons
 from placar import conferir
 
 SERIE = "[Context: Série - The Office - S0%dE0%d]"
@@ -69,15 +70,21 @@ def usar_a_0458(mundo):
 
 
 def retrato(mundo):
-    return {"config": mundo.configuracoes(), "notas": mundo.notas(), "envios": mundo.jobs(), "arquivos": mundo.fotografia()}
+    return {"config": mundo.configuracoes(), "notas": mundo.notas(), "envios": mundo.jobs(), "arquivos": mundo.fotografia(), "jsons": ler_os_jsons(mundo.dados)}
 
 
 def conferir_que_nada_sumiu(quando, antes, mundo):
     sumiram = sorted(a for a in set(antes["arquivos"]) - set(mundo.fotografia()) if not a.endswith(".novo"))
     conferir("%s: nenhum arquivo de dados sumiu" % quando, not sumiram, "%d arquivos antes; sumiram %s" % (len(antes["arquivos"]), sumiram))
+    conferir_o_conteudo(quando, antes, mundo)
     depois = mundo.configuracoes()
     detalhe = "" if depois == antes["config"] else "antes %s depois %s" % (json.dumps(antes["config"]), json.dumps(depois))
     conferir("%s: configuração igual (teto, modelo, chave, perfil, item de login)" % quando, depois == antes["config"], detalhe)
+
+
+def conferir_o_conteudo(quando, antes, mundo):
+    ruins = jsons_que_voltaram_atras(antes["jsons"], ler_os_jsons(mundo.dados))
+    conferir("%s: nenhum .json voltou atrás no conteúdo" % quando, not ruins, "%d .json comparados; ruins %s" % (len(antes["jsons"]), ruins))
 
 
 def instalar_por_cima(mundo):
@@ -127,6 +134,7 @@ def voltar_para_a_0458(mundo):
     conferir_que_nada_sumiu("volta à 0.4.58", antes, mundo)
     conferir("volta à 0.4.58: Cartões feitos na 0.4.59 intactos", all(n in mundo.notas() for n in antes["notas"]), len(antes["notas"]))
     conferir("volta à 0.4.58: o Envio interrompido pela 0.4.59 termina", terminar(mundo, pendente) == "completed")
+    conferir_o_conteudo("depois do Envio retomado", antes, mundo)
     _, status = mundo.enviar("called off : They called off the game " + SERIE % (3, 2))
     conferir("volta à 0.4.58: cria Cartão novo", status == "completed", status)
 
