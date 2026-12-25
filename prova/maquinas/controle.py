@@ -5,27 +5,41 @@ from anki_real import SAIDA, Mundo, diga
 
 PERGUNTAS = 60
 INTERVALO_S = 4
+LENTA_S = 10
 
 
-def principal():
+def perguntar(mundo):
+    inicio = time.monotonic()
+    try:
+        mundo.no_anki("resultado = 1")
+    except Exception as erro:
+        diga("sem resposta:", repr(erro))
+        return None
+    return time.monotonic() - inicio
+
+
+def resumo(demoras):
+    respondidas = [d for d in demoras if d is not None]
+    lentas = [round(d, 1) for d in respondidas if d > LENTA_S]
+    return "Anki SEM a Conexão: %d perguntas à thread principal; sem resposta %d; acima de 10 s %d %s; maior %.1f s" % (
+        len(demoras), len(demoras) - len(respondidas), len(lentas), lentas, max(respondidas, default=0))
+
+
+def medir():
     mundo = Mundo("controle")
-    demoras, mudas = [], 0
+    demoras = []
     try:
         mundo.abrir()
         for _ in range(PERGUNTAS):
-            inicio = time.monotonic()
-            try:
-                mundo.no_anki("resultado = 1")
-                demoras.append(time.monotonic() - inicio)
-            except Exception as erro:
-                diga("sem resposta:", repr(erro))
-                mudas += 1
+            demoras.append(perguntar(mundo))
             time.sleep(INTERVALO_S)
     finally:
         mundo.acabar()
-    lentas = [round(d, 1) for d in demoras if d > 10]
-    linha = "Anki SEM a Conexão: %d perguntas à thread principal; sem resposta %d; acima de 10 s %d %s; maior %.1f s" % (
-        PERGUNTAS, mudas, len(lentas), lentas, max(demoras or [0]))
+    return demoras
+
+
+def principal():
+    linha = resumo(medir())
     diga(linha)
     os.makedirs(SAIDA, exist_ok=True)
     with open(os.path.join(SAIDA, "controle.md"), "w", encoding="utf-8") as a:
