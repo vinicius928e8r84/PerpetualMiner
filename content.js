@@ -1,4 +1,4 @@
-const { detectarIdioma, Atalhos, Overlay, textoDaVoz, IDIOMAS, Mineracao, ContextoDoSite, LegendaDaPagina, LegendaDaAmazon, MineracaoAutomaticaNaPagina, CaixinhaDeRelato, RelatoGravado, RelatoAviso, RelatoDoVideo, RelatoCaptura, LogRecenteDoContexto, ProcuraDaLegenda } = PerpetualMiner;
+const { detectarIdioma, Atalhos, Overlay, textoDaVoz, codigoDoIdioma, IDIOMAS, Mineracao, ContextoDoSite, LegendaDaPagina, LegendaDaAmazon, MineracaoAutomaticaNaPagina, CaixinhaDeRelato, RelatoGravado, RelatoAviso, RelatoDoVideo, RelatoCaptura, LogRecenteDoContexto, ProcuraDaLegenda } = PerpetualMiner;
 const { lugarDaLegenda, normalizarTexto, obterVideoAtivo, videoVisivel } = LegendaDaPagina;
 const POR_SITE_SEM_SUPORTE = 'site-sem-suporte';
 
@@ -165,10 +165,6 @@ function haVideoEmOutroFrame() {
 
 function origemDaPagina() {
   return window.location.hostname.replace('www.', '').split('.')[0];
-}
-
-function codigoDoIdioma(idioma) {
-  return idioma === IDIOMAS.RUSSO ? 'ru' : 'en';
 }
 
 async function copiar(texto) {
