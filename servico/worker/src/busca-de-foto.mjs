@@ -17,6 +17,7 @@ export const CABECALHOS_DA_BUSCA = Object.freeze({ 'User-Agent': 'PerpetualMiner
 export const ehMiniatura = endereco => typeof endereco === 'string' && MINIATURAS.some(forma => forma.test(endereco));
 
 const palavras = texto => String(texto ?? '').normalize('NFC').toLowerCase().replaceAll('’', "'").match(/[\p{L}\p{M}\p{N}']+/gu) ?? [];
+const cabeNaBusca = consulta => consulta !== '' && consulta.length <= TETO_DA_CONSULTA;
 const ehDaWeb = endereco => /^https?:\/\//.test(endereco);
 const semHtml = texto => String(texto ?? '').replace(/<[^>]*>/g, ' ').replace(/&(?:lt|gt|quot|nbsp|amp|#0?39|#160);/g, sinal => CARACTERES_DO_HTML[sinal]).replace(/\s+/g, ' ').trim();
 const estaCompleta = foto => ehMiniatura(foto.miniatura) && Boolean(foto.autor && foto.licenca) && [foto.original, foto.pagina, foto.paginaDaLicenca].every(ehDaWeb);
@@ -82,7 +83,7 @@ export function criarABuscaDeFoto({ buscar, prazoEmMs }) {
 
   async function procurar({ consulta, frase }) {
     const limpa = palavras(consulta).join(' ');
-    if (limpa === '' || limpa.length > TETO_DA_CONSULTA || levaAFrase(limpa, frase)) return NADA_ACHADO;
+    if (!cabeNaBusca(limpa) || levaAFrase(limpa, frase)) return NADA_ACHADO;
     let achado = NADA_ACHADO;
     for (const fonte of FONTES) {
       achado = await pedirA(fonte, limpa).catch(() => BUSCA_FORA);
