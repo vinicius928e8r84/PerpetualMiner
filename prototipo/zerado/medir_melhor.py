@@ -12,7 +12,7 @@ import pareada
 from diario import Diario
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
-PROCESSOS_DO_CHROME = ("Google Chrome for Testing", "Chromium")
+DONOS_DO_CHROME = ("chrome", "chromium")
 PERMITIR = ("Allow", "Permitir")
 JANELA_NO_MAC = '''
 tell application "System Events"
@@ -74,11 +74,13 @@ def tocar_na_tela(diario, texto):
 
 def botoes_do_chrome():
     if maquina.MAC:
-        return [b for nome in PROCESSOS_DO_CHROME for b in maquina.botoes_no_mac(nome)]
+        import rato
+        return rato.permitir_na_pergunta(DONOS_DO_CHROME)
     return [("Chrome", b.window_text(), b.click_input) for j in janelas_do_chrome() for b in j.descendants(control_type="Button")]
 
 
 def permitir_no_chrome(diario):
+    time.sleep(2)
     for _ in range(15):
         achado = next((b for b in botoes_do_chrome() if b[1] in PERMITIR), None)
         if achado:
@@ -86,7 +88,7 @@ def permitir_no_chrome(diario):
             achado[2]()
             return
         time.sleep(1)
-    diario.nota("Não achei a pergunta de permissão do Chrome")
+    diario.nota("Não achei a pergunta de permissão do Chrome: %s" % [b[1] for b in botoes_do_chrome()][:20])
 
 
 def esperar_a_fase(diario, quer, limite):

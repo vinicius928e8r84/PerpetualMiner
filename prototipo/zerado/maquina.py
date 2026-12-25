@@ -13,7 +13,7 @@ BASE = os.path.expanduser("~/Library/Application Support/Anki2") if MAC else os.
 APP = "/Applications/Anki.app"
 SEM_INTERESSE = ("Minimize", "Maximize", "Close", "")
 PROCESSOS_NO_WINDOWS = ("msiexec.exe", "anki.exe", "consent.exe", "openwith.exe", "smartscreen.exe")
-PROCESSOS_NO_MAC = ("Anki", "anki", "python3.13")
+DONOS_NO_MAC = ("anki", "python")
 SIM = ["I accept the terms in the License Agreement", "Agree", "Open", "Yes", "Sim", "OK", "Next", "Install", "Finish", "Close"]
 FORMA_DO_CODIGO = re.compile(r"\b[A-Z0-9]{3}-[A-Z0-9]{3}\b")
 
@@ -32,54 +32,6 @@ def foto(caminho):
         return
     from PIL import ImageGrab
     ImageGrab.grab(all_screens=True).save(caminho)
-
-
-NO_MAC = '''
-on run argv
-  set alvo to item 1 of argv
-  set clicar to item 2 of argv
-  set saida to ""
-  tell application "System Events"
-    if not (exists process alvo) then return ""
-    tell process alvo
-      repeat with j in windows
-        set titulo to ""
-        try
-          set titulo to name of j
-        end try
-        if titulo is missing value then set titulo to ""
-        if titulo does not end with "- Anki" then
-          repeat with b in (entire contents of j)
-            try
-              if role of b is "AXButton" then
-                set n to name of b
-                if n is missing value then set n to description of b
-                set saida to saida & titulo & "|" & n & linefeed
-                if n is clicar then
-                  click b
-                  return "CLICADO|" & titulo & "|" & n
-                end if
-              end if
-            end try
-          end repeat
-        end if
-      end repeat
-    end tell
-  end tell
-  return saida
-end run
-'''
-
-
-def botoes_no_mac(processo):
-    achados = []
-    for linha in rodar("osascript", "-e", NO_MAC, processo, "", limite=40).splitlines():
-        if linha.count("|") == 1:
-            titulo, nome = linha.split("|")
-            achados.append(("%s: %s" % (processo, titulo), nome, lambda n=nome: rodar("osascript", "-e", NO_MAC, processo, n, limite=40)))
-        elif "error" in linha:
-            print("  osascript:", linha[:200])
-    return achados
 
 
 def serve_para_clicar(botao):
@@ -113,10 +65,18 @@ def tentar_ler(janela):
         return []
 
 
+def botoes_no_mac():
+    import acesso
+    import rato
+    achados = rato.botoes_do_aviso() or acesso.botoes(DONOS_NO_MAC)
+    if not achados:
+        print("  nada a apertar:", acesso.estado(DONOS_NO_MAC)[:300], rato.donos())
+    return achados
+
+
 def botoes():
     if MAC:
-        import rato
-        return rato.botoes_do_aviso() + [b for processo in PROCESSOS_NO_MAC for b in botoes_no_mac(processo)]
+        return botoes_no_mac()
     from pywinauto import Desktop
     return [b for janela in Desktop(backend="uia").windows() for b in tentar_ler(janela)]
 
@@ -251,21 +211,9 @@ def instalar(diario, instalador):
     return achar_o_anki()
 
 
-TEXTOS_NO_MAC = '''
-tell application "System Events"
-  set saida to ""
-  repeat with p in (processes whose name is "Anki" or name is "anki" or name is "python3.13")
-    repeat with j in windows of p
-      repeat with t in (entire contents of j)
-        try
-          if role of t is "AXStaticText" then set saida to saida & (value of t) & linefeed
-        end try
-      end repeat
-    end repeat
-  end repeat
-  return saida
-end tell
-'''
+def textos_do_mac():
+    import acesso
+    return acesso.textos(DONOS_NO_MAC)
 
 
 def textos_do_windows():
@@ -278,7 +226,7 @@ def textos_do_windows():
 def ler_o_codigo(limite=60):
     fim = time.time() + limite
     while time.time() < fim:
-        achado = FORMA_DO_CODIGO.search(rodar("osascript", "-e", TEXTOS_NO_MAC, limite=40) if MAC else textos_do_windows())
+        achado = FORMA_DO_CODIGO.search(textos_do_mac() if MAC else textos_do_windows())
         if achado:
             return achado.group(0)
         time.sleep(1)
