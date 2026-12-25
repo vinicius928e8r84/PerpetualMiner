@@ -1,0 +1,94 @@
+name: Prova da 1232 no Mac
+
+on:
+  push:
+    branches: [prova/lote-mac-1232]
+
+concurrency:
+  group: prova-mac-1232
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  HEAD_DA_PR: 30ab90ab95a2d3bc84321b681591a77ab41096db
+  BASE_DA_PR: 69f40206ff0a05e1f4d27287b6c31f6e38afe56e
+  HEADED: '1'
+
+jobs:
+  mac:
+    name: ${{ matrix.parte }}
+    runs-on: macos-15
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [testes, video-na-pr, video-na-base]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: O produto é o head da PR, sem mudança
+        run: |
+          set -euo pipefail
+          git diff --exit-code --stat "$HEAD_DA_PR" HEAD -- . ':!prova' ':!.github'
+          sw_vers
+          uname -m
+          mkdir -p "$RUNNER_TEMP/evidencias" "$RUNNER_TEMP/legendas"
+          echo "PM_EVIDENCE_DIR=$RUNNER_TEMP/evidencias" >> "$GITHUB_ENV"
+          echo "PM_LEGENDAS=$RUNNER_TEMP/legendas" >> "$GITHUB_ENV"
+          echo "PRODUTO=$GITHUB_WORKSPACE" >> "$GITHUB_ENV"
+      - name: Árvore da base, para o controle
+        if: matrix.parte == 'video-na-base'
+        run: |
+          set -euo pipefail
+          git worktree add --detach "$RUNNER_TEMP/base" "$BASE_DA_PR"
+          cp -R prova "$RUNNER_TEMP/base/"
+          echo "PRODUTO=$RUNNER_TEMP/base" >> "$GITHUB_ENV"
+          echo "PM_PRODUTO=base" >> "$GITHUB_ENV"
+      - name: Playwright e Chromium
+        run: |
+          set -euo pipefail
+          cd "$PRODUTO/e2e"
+          npm ci --ignore-scripts --no-audit --no-fund
+          npx playwright install chromium
+      - name: Testes do Idioma e da página, no Node do Mac
+        if: matrix.parte == 'testes'
+        run: |
+          set -euo pipefail
+          node testes/test_identificar_idioma.js
+          node testes/test_mineracao_automatica_na_pagina.js
+      - name: Todos os e2e da Mineração automática, com janela
+        if: matrix.parte == 'testes'
+        run: |
+          set -euo pipefail
+          cd e2e
+          npx playwright test tests/mineracao-automatica --workers=1 --retries=0 --reporter=list
+      - name: As duas legendas públicas do vídeo
+        if: matrix.parte != 'testes'
+        run: |
+          set -euo pipefail
+          for lang in en fr; do
+            curl -fsS --retry 5 --retry-all-errors -A 'prova-e2e/1.0' -o "$PM_LEGENDAS/$lang.srt" -G https://commons.wikimedia.org/w/api.php \
+              --data-urlencode action=timedtext --data-urlencode 'title=File:Will Wikipedia exist in 20 years-.webm' \
+              --data-urlencode "lang=$lang" --data-urlencode trackformat=srt
+          done
+          wc -l "$PM_LEGENDAS"/*.srt
+      - name: Vídeo público real, com janela
+        if: matrix.parte != 'testes'
+        run: |
+          set -euo pipefail
+          cd "$PRODUTO/e2e"
+          npx playwright test --config "$PRODUTO/prova/mac-1232/playwright.config.js"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mac-1232-${{ matrix.parte }}
+          path: |
+            ${{ runner.temp }}/evidencias
+            e2e/test-results
+          if-no-files-found: warn
