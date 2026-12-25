@@ -6,6 +6,7 @@ import socket
 import urllib.request
 from collections import namedtuple
 from urllib.error import HTTPError
+from urllib.parse import urlsplit
 
 if __package__:
     from .openai_http import ErroDaOpenAI, contexto_tls
@@ -148,8 +149,18 @@ def _cabe_no_cabecalho(credencial):
     return credencial.isascii() and credencial.isprintable()
 
 
+def _endereco(cred):
+    return cred.get("base") or SERVICO_BASE
+
+
+def _protege_a_credencial(endereco):
+    partes = urlsplit(endereco)
+    return partes.scheme == "https" or (partes.scheme, partes.hostname) == ("http", "127.0.0.1")
+
+
 def _impedimento(cred):
-    if not (cred.get("base") or SERVICO_BASE):
+    endereco = _endereco(cred)
+    if not (endereco and _protege_a_credencial(endereco)):
         return DESLIGADO
     if not cred.get("segredo"):
         return SEM_CREDENCIAL
@@ -163,7 +174,7 @@ def _pedido(cred, rota, dados):
     if dados is not None:
         cabecalhos["Content-Type"] = "application/json"
         corpo = json.dumps({campo: valor for campo, valor in dados.items() if valor is not None}).encode("utf-8")
-    return urllib.request.Request((cred.get("base") or SERVICO_BASE) + caminho, data=corpo, method=metodo, headers=cabecalhos)
+    return urllib.request.Request(_endereco(cred) + caminho, data=corpo, method=metodo, headers=cabecalhos)
 
 
 def _pedir(cred, rota, dados=None, tempo=TEMPO_DO_CARTAO):
