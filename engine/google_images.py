@@ -56,7 +56,7 @@ def _remove_image_folder(folder: str) -> None:
     try:
         os.rename(folder, doomed)
     except OSError:
-        doomed = folder
+        shutil.rmtree(folder, ignore_errors=True)
     shutil.rmtree(doomed, ignore_errors=True)
 
 
