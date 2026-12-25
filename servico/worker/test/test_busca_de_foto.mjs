@@ -81,6 +81,10 @@ const COPIAS_DA_FRASE = {
   'a Frase com outra pontuacao e outras maiusculas': ['SHE gave up -- the search, after an hour!', umPedido().frase],
   'a Frase no meio de outras palavras': [`photo of ${umPedido().frase}`, umPedido().frase],
   'cinco palavras seguidas da Frase': ['up the search after an', umPedido().frase],
+  'quase toda a Frase curta': ['mother has breast cancer', 'My mother has breast cancer.'],
+  'a Frase com uma palavra enfiada no meio': ['she gave up the x search after an hour', umPedido().frase],
+  'a Frase em outra ordem': ['after an hour the search she gave up', umPedido().frase],
+  'tres quartos das palavras da Frase': ['mother has cancer', 'Mother has breast cancer.'],
   'uma Frase curta': ['he runs park', 'He runs.'],
   'uma Frase em russo': ['Мы опоздали на поезд', 'Мы опоздали на поезд.'],
   'uma Frase com outro apostrofo': ["i don't know", 'I don’t know'],
@@ -99,6 +103,12 @@ for (const [caso, [consulta, frase]] of Object.entries(COPIAS_DA_FRASE)) {
     assert.equal(busca.chamadas.length, 0);
   });
 }
+
+test('ate menos de tres quartos das palavras da Frase ainda sao uma consulta', async () => {
+  const saiu = async (consulta, frase) => Boolean((await umaBusca().procurar({ consulta, frase })).fotos);
+  assert.equal(await saiu('dog sleeping on a sofa', 'The dog sleeps on the sofa.'), true);
+  assert.equal(await saiu('breast cancer patient mother', 'My mother has breast cancer.'), true);
+});
 
 test('a consulta sai sem aspas e sem hifen invisivel, e guarda o apostrofo de dentro da palavra', async () => {
   const busca = umaBusca();
