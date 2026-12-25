@@ -152,7 +152,7 @@ h1 { font-size: 22px; line-height: 1.3; margin: 0 4px 4px; }
   h1 { font-size: 23px; margin: 0 0 10px; }
   .mapa { padding: 14px 18px; }
   #estreito { display: none; }
-  .controles { position: static; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; margin: 0 0 10px; padding: 0; background: none; }
+  .controles { position: static; display: flex; justify-content: space-between; align-items: center; margin: 0 0 10px; padding: 0; background: none; }
   .tipos { justify-self: start; }
   .tipos button { min-height: 38px; padding: 0 11px; font-size: 14px; }
   .periodo { gap: 8px; margin: 0; }
@@ -180,6 +180,10 @@ h1 { font-size: 22px; line-height: 1.3; margin: 0 4px 4px; }
   .marco-cartao { grid-template-columns: auto minmax(0, 1fr); align-content: start; }
   .marco-cartao b { font-size: 32px; }
   .marco-cartao .ver { grid-area: auto / 2; margin-top: 8px; }
+}
+
+@media (min-width: 1340px) {
+  .controles { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
 }
 
 @media (max-height: 520px) {
