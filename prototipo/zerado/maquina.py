@@ -13,9 +13,9 @@ BASE = os.path.expanduser("~/Library/Application Support/Anki2") if MAC else os.
 APP = "/Applications/Anki.app"
 SEM_INTERESSE = ("Minimize", "Maximize", "Close", "")
 PROCESSOS_NO_WINDOWS = ("msiexec.exe", "anki.exe", "consent.exe", "openwith.exe", "smartscreen.exe")
-PROCESSOS_NO_MAC = ("CoreServicesUIAgent", "Anki", "anki", "python3.13")
+PROCESSOS_NO_MAC = ("Anki", "anki", "python3.13")
 SIM = ["I accept the terms in the License Agreement", "Agree", "Open", "Yes", "Sim", "OK", "Next", "Install", "Finish", "Close"]
-FORMA_DO_CODIGO = re.compile(r"\b[A-Z0-9]{3}-[A-Z0-9]{4}\b")
+FORMA_DO_CODIGO = re.compile(r"\b[A-Z0-9]{3}-[A-Z0-9]{3}\b")
 
 
 def rodar(*comando, limite=60):
@@ -115,7 +115,8 @@ def tentar_ler(janela):
 
 def botoes():
     if MAC:
-        return [b for processo in PROCESSOS_NO_MAC for b in botoes_no_mac(processo)]
+        import rato
+        return rato.botoes_do_aviso() + [b for processo in PROCESSOS_NO_MAC for b in botoes_no_mac(processo)]
     from pywinauto import Desktop
     return [b for janela in Desktop(backend="uia").windows() for b in tentar_ler(janela)]
 
@@ -207,7 +208,7 @@ def achar_o_anki():
 
 def abrir(caminho):
     if MAC:
-        print("  open:", rodar("open", caminho))
+        subprocess.Popen(["open", caminho])
         return
     try:
         os.startfile(caminho)

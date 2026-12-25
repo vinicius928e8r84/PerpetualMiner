@@ -40,7 +40,7 @@ jobs:
           persist-credentials: false
       - run: |
           python3 -m venv "$RUNNER_TEMP/py"
-          "$RUNNER_TEMP/py/bin/pip" install -q playwright==1.63.0
+          "$RUNNER_TEMP/py/bin/pip" install -q playwright==1.63.0 pyobjc-framework-Quartz
           "$RUNNER_TEMP/py/bin/playwright" install chromium
       - run: '"$RUNNER_TEMP/py/bin/python" prototipo/zerado/medir_melhor.py saidas'
       - if: ${{ !cancelled() }}

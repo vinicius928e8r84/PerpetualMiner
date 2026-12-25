@@ -68,7 +68,8 @@ def tocar_na_tela(diario, texto):
         janela.click_input()
         return
     nome, x, y = maquina.rodar("osascript", "-e", JANELA_NO_MAC).split("|")
-    print("  toque em", nome, maquina.rodar("osascript", "-e", 'tell application "System Events" to click at {%s, %s}' % (x, y))[:120])
+    import rato
+    print("  toque em", nome, rato.clicar(float(x), float(y)))
 
 
 def botoes_do_chrome():
@@ -85,7 +86,7 @@ def permitir_no_chrome(diario):
             achado[2]()
             return
         time.sleep(1)
-    diario.nota("O Chrome não mostrou pergunta de permissão")
+    diario.nota("Não achei a pergunta de permissão do Chrome")
 
 
 def esperar_a_fase(diario, quer, limite):

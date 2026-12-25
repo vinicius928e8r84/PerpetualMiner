@@ -7,7 +7,6 @@ import tempfile
 import threading
 import time
 
-from playwright.sync_api import TimeoutError as Demorou
 from playwright.sync_api import sync_playwright
 
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -70,7 +69,7 @@ class Navegador:
         alvo.click()
 
     def minerar(self, entrada):
-        self.painel.wait_for_function("document.querySelector('#bv-titulo')?.textContent")
+        self.painel.locator("#bv-titulo").filter(has_text=re.compile(r"\S")).wait_for()
         self.diario.viu("A extensão abriu sozinha: " + self.painel.locator("#bv-titulo").inner_text())
         self.video = self.contexto.new_page()
         self.video.goto(servir())
@@ -168,14 +167,17 @@ class Navegador:
         self.tocar(self.painel.get_by_role("button", name="Confirmar", exact=True), "Confirmar")
         return self.conectou()
 
+    def pareamento(self):
+        return self.painel.evaluate("PerpetualMiner.ConexaoAnki.pareamento()")
+
     def conectou(self):
-        try:
-            self.painel.wait_for_function("PerpetualMiner.ConexaoAnki.pareamento() === 'pareada'", timeout=30000)
-        except Demorou:
-            self.diario.travou("Não conectou: %s" % self.painel.evaluate("PerpetualMiner.ConexaoAnki.pareamento()"))
-            return False
-        self.diario.viu("Conectado")
-        return True
+        for _ in range(60):
+            if self.pareamento() == "pareada":
+                self.diario.viu("Conectado")
+                return True
+            self.painel.wait_for_timeout(500)
+        self.diario.travou("Não conectou: %s" % self.pareamento())
+        return False
 
     def fechar(self):
         self.contexto.close()
