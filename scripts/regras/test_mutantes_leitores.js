@@ -50,15 +50,16 @@ confere(regra['indice-de-arquivos'].seAplica('lib/contest_a.js'), true, '`test_`
 
 const SPEC_VISUAL = 'e2e/tests/a-visual.spec.js';
 const png = nome => [`${SPEC_VISUAL}-snapshots/${nome}-linux.png`, 'x'];
-const livro = entradas => ({ 'e2e/aprovacoes-visuais/a-visual.json': JSON.stringify(entradas) });
+const livro = entradas => ({ 'e2e/aprovados-visuais/a-visual.json': JSON.stringify(entradas) });
 const aprovacoes = (arquivos, fonte) => emRepositorio({ [SPEC_VISUAL]: fonte, ...arquivos }, raiz => regra['aprovacao-visual'].verificar(SPEC_VISUAL, fonte, raiz));
 const comFoto = nome => linhas("test('a', async ({ page }) => {", `  await expect(page).toHaveScreenshot('${nome}.png');`, '});');
 
 confere(aprovacoes(Object.fromEntries([png('foto')]), linhas("test('a', async ({ page }) => {", "  test.fixme(true, 'espera');", "  await expect(page).toHaveScreenshot('foto.png');", '});')), [],
   'o fixme no corpo do teste, como nas specs do repositório');
-for (const [entrada, porque] of [[{ data: '2026-01-01' }, 'sem a resposta'], [{ data: '2026-01-01', resposta: '  ' }, 'resposta em branco']]) {
-  confere(aprovacoes({ ...Object.fromEntries([png('foto')]), ...livro({ 'foto-linux.png': entrada, 'foto.png': entrada }) }, comFoto('foto')).length, 1, `aprovação ${porque}`);
-}
+const comLivro = entrada => aprovacoes({ ...Object.fromEntries([png('foto')]), ...livro({ 'foto.png': entrada }) }, comFoto('foto')).length;
+confere(comLivro({ data: '2026-01-01', resposta: 'sim' }), 0, 'aprovação completa');
+confere(comLivro({ data: '2026-01-01' }), 1, 'aprovação sem a resposta');
+confere(comLivro({ data: '2026-01-01', resposta: '  ' }), 1, 'aprovação com a resposta em branco');
 confere(aprovacoes({ [`${SPEC_VISUAL}-snapshots/LEIAME.txt`]: 'x' }, comFoto('foto')), [], 'só os .png são referências');
 
 const arquivoDeLinhas = quantas => regra['limite-de-linhas'].verificar('a.js', 'x\n'.repeat(quantas)).length;
