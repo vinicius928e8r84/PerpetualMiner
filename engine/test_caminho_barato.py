@@ -98,6 +98,12 @@ class AFoto(ComMundo):
         self.assertEqual(mundo.escolher().origem, FOTO)
         self.assertEqual(mundo.julgadas, [["foto1"]])
 
+    def test_foto_sem_endereco_nenhum_nao_vai_ao_juiz(self):
+        mundo = Mundo()
+        mundo.buscar = lambda consulta: [{"path": "foto1.png", "meta": {}}]
+        mundo.escolher()
+        self.assertEqual(mundo.julgadas, [["barata1"], ["barata2"]])
+
     def test_rodada_sem_foto_nao_chama_o_juiz(self):
         mundo = Mundo(fotos={"pomar": ["foto4"]}, aprovadas=("foto4",))
         self.assertEqual(mundo.escolher().origem, FOTO)
