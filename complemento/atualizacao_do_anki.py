@@ -65,7 +65,20 @@ class AnkiWebDoAnki:
             resultado = self._instalar_se_nada_gravou_no_meio(id_)
             if resultado is not None:
                 return resultado
-        return self._pedir_a_instalacao(id_)
+        return self._instalar_pela_ultima_vez(id_)
+
+    def _instalar_pela_ultima_vez(self, id_):
+        try:
+            return self._pedir_a_instalacao(id_)
+        except OSError:
+            if self._so_os_dados_ficaram_para_tras():
+                self._devolver_os_dados()
+            raise
+
+    def _devolver_os_dados(self):
+        self._afastar_a_pasta_recriada()
+        os.makedirs(self._pasta, exist_ok=True)
+        os.rename(self._reserva(), os.path.join(self._pasta, "user_files"))
 
     def _instalar_se_nada_gravou_no_meio(self, id_):
         try:
