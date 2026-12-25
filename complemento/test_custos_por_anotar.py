@@ -3,9 +3,13 @@ import os
 import sys
 import tempfile
 import unittest
+from datetime import date
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+from complemento import custos, envio
+from complemento.custos_por_anotar import CustosDoEnvio, CustosPorAnotar
+from complemento.ia_dos_cartoes import CORRECAO, PedidosDoTexto
 from complemento.test_envio import ID, EnvioNoTeste, chats, pedido
 from complemento.test_envio_retomada import TRES_FRASES
 from complemento.test_teto_do_mes import EnvioNoTetoDoMes, esperando_o_teto, teto_de
@@ -53,6 +57,46 @@ class OTextoPagoFicaQuandoOCustoNaoPodeSerAnotado(unittest.TestCase):
                 parado = conexao.estado(ID)
                 pagos = len(chats(conexao.openai))
         self.assertEqual((parado.get("waiting"), pagos), ({"reason": "monthly_cap"}, 1))
+
+    def test_a_correcao_paga_pela_chave_tambem_volta_e_o_custo_dela_fica_guardado(self):
+        class Provedores:
+            @staticmethod
+            def texto(cred, sistema, mensagem, **opcoes):
+                return "She gave up smoking", {"entrada": 1000, "saida": 200}
+
+        motor = type("Motor", (), {"provedores": Provedores, "cost_tracker": envio.motor_do_complemento().cost_tracker})
+        with tempfile.TemporaryDirectory() as raiz:
+            pasta, por_anotar = os.path.join(raiz, "envio"), CustosPorAnotar()
+            with open(pasta, "w", encoding="utf-8"):
+                pass
+            pedidos = PedidosDoTexto(motor, {"modelo": "gpt-4o"}, CustosDoEnvio(pasta, por_anotar), "gpt-4o")
+            texto = pedidos.do_caso(CORRECAO, False)("s", "m", "1-0")
+            guardados = por_anotar.anotar_o_que_der()
+        self.assertEqual(texto, "She gave up smoking")
+        self.assertEqual([(registro["type"], registro["cost_usd"]) for registro in guardados], [("correction_tokens", 0.0045)])
+
+
+class OQueFicouPorAnotar(unittest.TestCase):
+    REGISTRO = {"date": "2026-10-12", "type": "tokens", "cost_usd": 0.5, "keyword": "1-0"}
+
+    def test_a_linha_que_o_disco_cheio_cortou_nao_estraga_a_que_vem_depois(self):
+        por_anotar = CustosPorAnotar()
+        with tempfile.TemporaryDirectory() as pasta:
+            with open(os.path.join(pasta, "costs.jsonl"), "w", encoding="utf-8") as arquivo:
+                arquivo.write('{"date": "2026-10-12", "ty')
+            por_anotar.guardar(pasta, self.REGISTRO)
+            restantes = por_anotar.anotar_o_que_der()
+            lidos = custos.registros(pasta)
+        self.assertEqual((restantes, lidos), ([], [self.REGISTRO]))
+
+    def test_o_que_foi_pago_no_mes_passado_nao_conta_no_teto_deste_mes(self):
+        with tempfile.TemporaryDirectory() as pasta, EnvioNoTeste(pasta, hoje=lambda: date(2026, 11, 1)) as conexao:
+            with sem_onde_anotar(conexao, ID):
+                conexao.conexao.ia.por_anotar.guardar(os.path.join(pasta, "custos", ID), self.REGISTRO)
+                novembro = teto_de(conexao)[1]["spentUsd"]
+                conexao.conexao.teto.hoje = lambda: date(2026, 10, 31)
+                outubro = teto_de(conexao)[1]["spentUsd"]
+        self.assertEqual((novembro, outubro), (0.0, 0.5))
 
 
 if __name__ == "__main__":

@@ -146,11 +146,20 @@ def record_terms(log_dir: str | Path, usage: TokenUsage, key_model: str, paid: b
     return cost
 
 
+class CostNotRecorded(OSError):
+    def __init__(self, record: dict):
+        super().__init__("cost_not_recorded")
+        self.record = record
+
+
 def _append(log_dir: str | Path, record: dict) -> None:
     p = _log_path(log_dir)
-    p.parent.mkdir(exist_ok=True)
-    with p.open("a", encoding="utf-8") as f:
-        f.write(json.dumps(record, ensure_ascii=False) + "\n")
+    try:
+        p.parent.mkdir(exist_ok=True)
+        with p.open("a", encoding="utf-8") as f:
+            f.write(json.dumps(record, ensure_ascii=False) + "\n")
+    except OSError as error:
+        raise CostNotRecorded(record) from error
 
 
 def _load(log_dir: str | Path) -> list[dict]:

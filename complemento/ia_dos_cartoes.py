@@ -2,6 +2,7 @@ import logging
 from collections import namedtuple
 
 from .configuracao import NOME_DO_LOGGER
+from .custos_por_anotar import CustosDoEnvio, CustosPorAnotar
 from .modelo_dos_cartoes import CHAVE, PARADO, PLANO, PROVEDOR, SEM_CHAVE, Pagador, credencial, credencial_da_imagem, quem_paga
 
 TEXTO, CORRECAO, JUIZ, TERMOS, IMAGEM, VOZ, OUVIR = "texto", "correcao", "juiz", "termos", "imagem", "voz", "ouvir"
@@ -51,9 +52,10 @@ class JuizDaImagem:
 
 
 class PedidosDoTexto:
-    def __init__(self, motor, cred, pasta, modelo_da_chave):
+    def __init__(self, motor, cred, custos_do_envio, modelo_da_chave):
         self._provedores, self._custos = motor.provedores, motor.cost_tracker
-        self._cred, self._pasta, self._modelo_da_chave = cred, pasta, modelo_da_chave
+        self._cred, self._modelo_da_chave = cred, modelo_da_chave
+        self._pasta, self._por_anotar = custos_do_envio
 
     def do_caso(self, etapa, pelo_plano):
         return {
@@ -66,6 +68,13 @@ class PedidosDoTexto:
     def _gasto(self, uso):
         return self._custos.TokenUsage.from_usage(self._cred["modelo"], uso)
 
+    def _anotar_o_que_foi_pago(self, registrar, uso, **campos):
+        try:
+            registrar(self._pasta, self._gasto(uso), **campos)
+        except self._custos.CostNotRecorded as erro:
+            self._por_anotar.guardar(self._pasta, erro.record)
+            logging.getLogger(NOME_DO_LOGGER).warning("O custo de um texto pago não pôde ser anotado (%s); fica guardado para anotar depois", type(erro.__cause__).__name__)
+
     def _correcao_pelo_plano(self, sistema, mensagem, rotulo):
         texto, uso = self._provedores.texto(self._cred, sistema, mensagem)
         self._custos.record_correction(self._pasta, self._gasto(uso), paid=False)
@@ -73,7 +82,7 @@ class PedidosDoTexto:
 
     def _correcao_pela_chave(self, sistema, mensagem, rotulo):
         texto, uso = self._provedores.texto(self._cred, sistema, mensagem, temperatura=0.2)
-        self._custos.record_correction(self._pasta, self._gasto(uso), paid=True)
+        self._anotar_o_que_foi_pago(self._custos.record_correction, uso, paid=True)
         return texto
 
     def _texto_pelo_plano(self, sistema, mensagem, rotulo):
@@ -85,7 +94,7 @@ class PedidosDoTexto:
     def _texto_pela_chave(self, sistema, mensagem, rotulo):
         texto, uso = self._provedores.texto(self._cred, sistema, mensagem, temperatura=0.2)
         if uso:
-            self._custos.record_tokens(self._pasta, self._gasto(uso), keyword=rotulo)
+            self._anotar_o_que_foi_pago(self._custos.record_tokens, uso, keyword=rotulo)
         return texto
 
 
@@ -95,13 +104,14 @@ class IaDosCartoes:
         self._motor, self._openai_base = motor
         self._logger = logger or logging.getLogger(NOME_DO_LOGGER)
         self._do_envio = {}
+        self.por_anotar = CustosPorAnotar()
 
     def novo_envio(self):
         self._do_envio = {}
 
     def da_conta(self, uid):
         vista = IaDosCartoes(self._conta.da_conta(uid), self._modelos, MotorNaOpenAI(self._motor, self._openai_base), self._logger)
-        vista._do_envio = self._do_envio
+        vista._do_envio, vista.por_anotar = self._do_envio, self.por_anotar
         return vista
 
     def pagador(self, etapa, pela_chave=False):
@@ -118,7 +128,7 @@ class IaDosCartoes:
         cred["modelo"] = cred["modelo"] or modelo_do_motor
         pelo_plano = pagador.quem == PLANO
         modelo_da_chave = modelo_do_motor if pelo_plano else cred["modelo"]
-        pedidos = PedidosDoTexto(self._motor, cred, config["paths"]["log_dir"], modelo_da_chave)
+        pedidos = PedidosDoTexto(self._motor, cred, CustosDoEnvio(config["paths"]["log_dir"], self.por_anotar), modelo_da_chave)
         return pedidos.do_caso(etapa, pelo_plano)
 
     def para_os_termos(self, modelo_da_chave):

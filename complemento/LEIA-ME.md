@@ -35,7 +35,7 @@ Ela sobe em `127.0.0.1:8766`, numa thread, e responde a saúde
 | `chaves.py` | O cofre das chaves: `user_files/chaves/openai.json`, só do dono (0600), gravado de uma vez; a chave inteira só sai daqui para o pedido que a gasta |
 | `login_do_chatgpt.py`, `rotas_do_chatgpt.py`, `paginas_do_navegador.py`, `chatgpt_oficial.py` | O login do ChatGPT (#155): tokens só em `chaves/chatgpt.json` (0600), PKCE |
 | `termos_da_linha.py`, `rotas_dos_termos.py`, `custos_dos_termos.py` | Os Termos da linha (#905): `POST /ia/termos` |
-| `teto_do_mes.py`, `rotas_do_teto.py` | O teto do mês (#160): US$ 10 por padrão, em `user_files/teto-do-mes.json`; o Envio pausa antes do próximo Cartão no teto. |
+| `teto_do_mes.py`, `rotas_do_teto.py`, `custos_por_anotar.py` | O teto do mês (#160): US$ 10 por padrão, em `user_files/teto-do-mes.json`; nele o Envio pausa |
 | `modelo_dos_cartoes.py`, `rotas_do_modelo.py`, `modelos_da_ia.json` | O modelo dos cartões (#157): a escolha em `user_files/modelo-dos-cartoes.json`, a lista da conta e a troca antes da saída; `modelos_da_ia.json` (a lista nossa) traz o dia de cada saída. |
 | `openai_api.py` | Conferir uma chave da OpenAI (`GET /v1/models` e um `POST /v1/embeddings` de uma palavra, só com a biblioteca padrão): recusada, sem crédito, organização não verificada ou a OpenAI fora do ar. Nunca copia o que a OpenAI diz ao recusar para o log nem para a resposta |
 | `item_de_login.py` | O item de login de “Abrir o Anki com o computador”: um LaunchAgent no Mac, um atalho na pasta Inicializar no Windows (o `.lnk` escrito byte a byte). Ligar escreve, desligar apaga; desligado por padrão |

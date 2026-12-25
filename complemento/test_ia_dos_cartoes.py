@@ -12,6 +12,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from complemento import envio
 from complemento.chaves import Cofre
+from complemento.custos_por_anotar import CustosDoEnvio, CustosPorAnotar
 from complemento.ia_dos_cartoes import CORRECAO, ETAPAS, IMAGEM, JUIZ, OUVIR, TERMOS, TEXTO, VOZ, IaDosCartoes, MotorNaOpenAI, PedidosDoTexto, Situacao, quem_paga_a_etapa
 from complemento.login_do_chatgpt import ACABOU, CONECTADA, SAIU, SEM_LOGIN, ErroDoPlano, LoginDoChatGPT
 from complemento.modelo_dos_cartoes import CHAVE, PARADO, PLANO, Conta, ListaDosModelos, ModeloDosCartoes, lista_nossa
@@ -166,7 +167,7 @@ class OTextoPelaChaveDescontaOCache(unittest.TestCase):
                     return "Front: oi", {"entrada": 1000, "saida": 200, "em_cache": 600}
 
             motor_com_cache = type("MotorComCache", (), {"provedores": ProvedoresComCache, "cost_tracker": motor.cost_tracker})
-            pedidos = PedidosDoTexto(motor_com_cache, {"modelo": "gpt-4o"}, pasta, "gpt-4o")
+            pedidos = PedidosDoTexto(motor_com_cache, {"modelo": "gpt-4o"}, CustosDoEnvio(pasta, CustosPorAnotar()), "gpt-4o")
             pedidos.do_caso(TEXTO, False)("s", "m", "olho")
             with open(os.path.join(pasta, "costs.jsonl"), encoding="utf-8") as arquivo:
                 [registro] = [json.loads(linha) for linha in arquivo]
