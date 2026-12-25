@@ -68,6 +68,19 @@ test('Apagar tudo sem rede, com uma Frase do computador adiantado: a minerada de
   assert.deepStrictEqual(mundo.tudoDe(pc), emTodoLugar('nova'));
 });
 
+test('depois do Apagar tudo, este computador e o que voltou à hora certa não dão o mesmo id', async () => {
+  const mundo = criarMundo();
+  const adiantado = mundo.computador({ desvio: 3 * HORA });
+  await adiantado.minerar('do adiantado');
+  adiantado.desvio = 0;
+  const pc = mundo.computador();
+  await pc.abrirOPainel();
+  await pc.apagarTudo();
+  const ids = [await adiantado.minerar('de lá'), await pc.minerar('daqui')].map(f => f.id);
+  assert.notStrictEqual(ids[0], ids[1]);
+  assert.deepStrictEqual(mundo.naNuvem(), ['daqui', 'de lá']);
+});
+
 test('apagar a Frase de maior id logo depois de atualizar não libera o id dela', async () => {
   const mundo = criarMundo();
   const pc = mundo.computador({ local: { frases: [novaFrase(ID_DA_APAGADA, 'errada'), PRIMEIRA] } });
