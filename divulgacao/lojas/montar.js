@@ -29,7 +29,7 @@ function tabelaDeTrechos(provas) {
 }
 
 function paginaDoAnkiWeb(porId) {
-  return `<!-- O corpo da página do AnkiWeb (campo “Description” do formulário de upload). PT e EN no mesmo corpo. -->\n<p><b>Português primeiro. English version below.</b></p>\n\n<h2>Português</h2>\n${descricaoDe(porId['ankiweb-pt'].pagina, porId['ankiweb-pt'].fonte)}\n`
+  return `<p><b>Português primeiro. English version below.</b></p>\n\n<h2>Português</h2>\n${descricaoDe(porId['ankiweb-pt'].pagina, porId['ankiweb-pt'].fonte)}\n`
     + `<h2>English</h2>\n${descricaoDe(porId['ankiweb-en'].pagina, porId['ankiweb-en'].fonte)}`;
 }
 
