@@ -92,18 +92,18 @@ const credencialDeMentira = async requisicao => {
   return uid ? { uid, plano } : null;
 };
 
-export function umServico({ respostas = [textoPronto()], env = {}, conferirCredencial = credencialDeMentira, prazoEmMs = 20 } = {}) {
+export function umServico({ respostas = [textoPronto()], env = {}, conferirCredencial = credencialDeMentira, conferirConta = null, planoDe = null, prazoEmMs = 20 } = {}) {
   let agora = MEIO_DIA_EM_BRASILIA;
   const armazenamento = new Armazenamento();
   const objeto = new ContadorDoServico({ storage: armazenamento }, {}, () => agora);
   const contador = contadorRemoto({ idFromName: nome => nome, get: () => ({ fetch: (url, opcoes) => objeto.fetch(new Request(url, opcoes)) }) });
   const openai = umaOpenAI([].concat(respostas));
-  const dependencias = montarDependencias({ ...AMBIENTE, ...env }, { instrucoes: INSTRUCOES, conferirCredencial, buscar: openai.buscar, contador, prazoEmMs, agora: () => agora });
+  const dependencias = montarDependencias({ ...AMBIENTE, ...env }, { instrucoes: INSTRUCOES, conferirCredencial, conferirConta, planoDe, buscar: openai.buscar, contador, prazoEmMs, agora: () => agora });
 
-  async function pedir(corpo, { quem = 'ana', metodo = 'POST', caminho = '/cartoes/texto', ip = '203.0.113.7' } = {}) {
+  async function pedir(corpo, { quem = 'ana', portador, metodo = 'POST', caminho = '/cartoes/texto', ip = '203.0.113.7' } = {}) {
     const bruto = typeof corpo === 'string' ? corpo : JSON.stringify(corpo);
-    const headers = { 'cf-connecting-ip': ip, ...(quem ? { authorization: `Bearer ${quem}` } : {}) };
-    const saida = await atender(new Request(`https://servico.invalid${caminho}`, { method: metodo, body: metodo === 'GET' ? undefined : bruto, headers }), dependencias);
+    const headers = { 'cf-connecting-ip': ip, ...(portador ?? quem ? { authorization: `Bearer ${portador ?? quem}` } : {}) };
+    const saida = await atender(new Request(`https://servico.invalid${caminho}`, { method: metodo, body: metodo === 'POST' ? bruto : undefined, headers }), dependencias);
     const texto = await saida.text();
     return { status: saida.status, corpo: texto ? JSON.parse(texto) : null, cabecalhos: saida.headers };
   }

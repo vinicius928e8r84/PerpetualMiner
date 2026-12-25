@@ -8,4 +8,5 @@ async function resumir(texto, segredo) {
 
 export const resumoDaPessoa = (uid, segredo) => resumir(`conta:${uid}`, segredo);
 export const resumoDaRede = (rede, segredo) => resumir(`rede:${rede}`, segredo);
+export const resumoDaCredencial = (credencial, segredo) => resumir(`credencial:${credencial}`, segredo);
 export const resumoDoPedido = (pedido, segredo) => resumir(`pedido:${JSON.stringify(pedido)}`, segredo);
