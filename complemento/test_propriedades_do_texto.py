@@ -58,10 +58,10 @@ class _IaDeMentira:
     def __init__(self, gerador):
         self.g = gerador
         self.mensagens = []
+        self.quem = gerador.choice((PARADO, PLANO, "chave"))
 
     def para_os_termos(self, modelo):
-        quem = self.g.choice((PARADO, PLANO, "chave"))
-        return SimpleNamespace(quem=quem, motivo="ai_limit")
+        return SimpleNamespace(quem=self.quem, motivo="ai_limit")
 
     def ler_os_termos(self, pagador, sistema, mensagem):
         self.mensagens.append(mensagem)
@@ -73,8 +73,13 @@ class _IaDeMentira:
         pass
 
 
+def quase_sempre(g, certo, tortos):
+    return g.choice(tortos) if g.random() < 0.05 else certo
+
+
 def termo_da_ia(g, total):
-    return {"words": [g.randrange(total) for _ in range(g.randint(1, 4))], "type": g.choice(termos_da_linha.TIPOS), "common": g.random() < 0.5}
+    words = [quase_sempre(g, g.randrange(total), (-1, total, True, 1.5)) for _ in range(g.randint(1, 4))]
+    return {"words": words, "type": quase_sempre(g, g.choice(termos_da_linha.TIPOS), ("verbo", None)), "common": g.random() < 0.5}
 
 
 def valor_torto(g, fundo=0):
@@ -97,6 +102,12 @@ def resposta_da_ia(g, total):
 class PropriedadesDoTexto(unittest.TestCase):
     def setUp(self):
         self.feitos = 0
+
+    def conferir_os_termos(self, termos, palavras, contexto):
+        for termo in termos:
+            self.assertTrue(all(type(posicao) is int and 0 <= posicao < len(palavras) for posicao in termo["posicoes"]), contexto)
+            self.assertIn(termo["tipo"], termos_da_linha.TIPOS, contexto)
+            self.assertIsInstance(termo["comum"], bool, contexto)
 
     def casos(self, quantos):
         for caso in range(math.ceil(quantos * MULTIPLICADOR)):
@@ -205,6 +216,7 @@ class PropriedadesDoTexto(unittest.TestCase):
                 termos = termos_da_linha.termos_da_resposta(resposta, palavras)
             except termos_da_linha.RespostaInvalida:
                 return
+            self.conferir_os_termos(termos, palavras, resposta)
             for termo in termos:
                 self.assertEqual(termo["posicoes"], sorted(set(termo["posicoes"])), resposta)
                 self.assertEqual(termo["texto"], " ".join(palavras[posicao] for posicao in termo["posicoes"]), resposta)
@@ -219,14 +231,22 @@ class PropriedadesDoTexto(unittest.TestCase):
         def propriedade(g):
             ia = _IaDeMentira(g)
             conexao = SimpleNamespace(ia=ia, logger=logging.getLogger("de-mentira"), fila=None)
-            lang = g.choice(("en", "ru", "xx", "", None, 3, ["en"]))
-            texto = g.choice((g.texto(), g.texto() * 40, None, 3, ["a"]))
+            lang = g.choice(("en", "ru") if g.random() < 0.8 else ("xx", "", None, 3, ["en"]))
+            texto = g.texto() if g.random() < 0.8 else g.choice((g.texto() * 40, None, 3, ["a"]))
             status, corpo = termos_da_linha.ler_os_termos(conexao, lang, texto)
             vistos.append(status)
             self.assertIn(status, (200, 400, 409, 502), ascii((lang, texto)))
             self.assertIsInstance(corpo, dict)
             if status == 400:
                 self.assertEqual(ia.mensagens, [])
+            if isinstance(texto, str) and len(texto) > 500:
+                self.assertEqual(status, 400, ascii(texto))
+            if ia.quem == PARADO:
+                self.assertIn(status, (400, 409), ascii((lang, texto)))
+                self.assertEqual(ia.mensagens, [])
+            if status == 200:
+                self.assertEqual(corpo["pagou"], "plano" if ia.quem == PLANO else "chave")
+                self.conferir_os_termos(corpo["termos"], termos_da_linha.palavras_da_linha(" ".join(texto.split())), ascii((texto, corpo)))
 
         silencio = logging.getLogger("de-mentira")
         silencio.disabled = True
