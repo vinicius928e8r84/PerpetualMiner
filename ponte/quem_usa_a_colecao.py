@@ -2,6 +2,8 @@ import os
 import struct
 import sys
 
+from . import anki_rodando
+
 BYTE_DAS_TRAVAS_DO_SQLITE = 0x40000000
 TAMANHO_DAS_TRAVAS_DO_SQLITE = 512
 FALTA_ESPACO_NA_LISTA = 234
@@ -96,6 +98,14 @@ def _pelo_restart_manager(caminho):
         rm.RmEndSession(sessao)
 
 
+def _no_windows(caminho):
+    try:
+        rodando = anki_rodando.pids()
+    except OSError as erro:
+        raise NaoDeuParaSaber(str(erro)) from erro
+    return rodando or _pelo_restart_manager(caminho)
+
+
 def outros_processos(caminho):
-    pids = _pelo_restart_manager(caminho) if os.name == "nt" else _pela_trava(caminho)
+    pids = _no_windows(caminho) if os.name == "nt" else _pela_trava(caminho)
     return [pid for pid in pids if pid != os.getpid()]

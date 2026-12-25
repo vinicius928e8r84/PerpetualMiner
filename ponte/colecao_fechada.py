@@ -83,9 +83,10 @@ class ColecaoFechada:
 
     @contextlib.contextmanager
     def _arquivo_inteiro(self, retratos):
-        if not self._copia.precisa(retratos):
+        wal = retratos[1]
+        if not wal or not wal[0]:
             self._copia.descartar()
             yield self._caminho
             return
-        with self._copia.aberta(self._caminho, retratos) as copia:
+        with self._copia.com_o_wal_junto(self._caminho, retratos) as copia:
             yield copia

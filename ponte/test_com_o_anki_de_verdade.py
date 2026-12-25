@@ -15,10 +15,17 @@ from ponte.copia_da_colecao import CopiaDaColecao
 from ponte.respostas_da_leitura import respostas
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PROGRAMA_DO_ANKI = os.path.join(os.path.dirname(sys.executable), "anki.exe") if os.name == "nt" else sys.executable
 
 
 @unittest.skipUnless(os.environ.get("PM_EXIGE_ANKI") or importlib.util.find_spec("anki"), "precisa da biblioteca anki (o workflow da Ponte a instala)")
 class ComOAnkiDeVerdade(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        if PROGRAMA_DO_ANKI != sys.executable:
+            shutil.copyfile(sys.executable, PROGRAMA_DO_ANKI)
+            cls.addClassCleanup(os.remove, PROGRAMA_DO_ANKI)
+
     def setUp(self):
         self.pasta = tempfile.mkdtemp(prefix="pm-ponte-")
         self.addCleanup(shutil.rmtree, self.pasta, ignore_errors=True)
@@ -27,7 +34,7 @@ class ComOAnkiDeVerdade(unittest.TestCase):
         self.fechada = ColecaoFechada(self.caminho, CopiaDaColecao(self.pasta))
 
     def _comando(self, acao):
-        return [sys.executable, "-m", "ponte.anki_de_verdade", acao, self.caminho]
+        return [PROGRAMA_DO_ANKI, "-m", "ponte.anki_de_verdade", acao, self.caminho]
 
     def _rodar(self, acao):
         return subprocess.run(self._comando(acao), cwd=RAIZ, check=True, stdout=subprocess.PIPE, timeout=120).stdout
