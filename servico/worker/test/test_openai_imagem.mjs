@@ -52,9 +52,10 @@ const USOS_QUE_NAO_DAO_PARA_LER = {
 };
 
 for (const [caso, usage] of Object.entries(USOS_QUE_NAO_DAO_PARA_LER)) {
-  test(`imagem pronta ${caso}: e entregue, e o custo desconhecido e null`, async () => {
+  test(`imagem pronta ${caso}: e entregue com um pedido so, e o custo desconhecido e null`, async () => {
     const openai = umaImagemDaOpenAI(responder({ ...PRONTA, usage }));
     assert.deepEqual(await openai.pedirAImagem(CENA), { imagem: 'data:image/jpeg;base64,AAAA', nanos: null });
+    assert.equal(openai.chamadas.length, 1);
   });
 }
 
@@ -96,9 +97,10 @@ const cortadaNoMeio = async (url, { signal }) => new Response(new ReadableStream
 }));
 
 for (const [caso, resposta] of Object.entries({ 'antes da resposta': semResposta, 'no meio da resposta': cortadaNoMeio })) {
-  test(`tempo esgotado ${caso}: o pedido e cortado no prazo, e o custo e null`, { timeout: 2000 }, async () => {
+  test(`tempo esgotado ${caso}: o pedido e cortado no prazo, sem outro no lugar, e o custo e null`, { timeout: 2000 }, async () => {
     const openai = umaImagemDaOpenAI(resposta);
     assert.deepEqual(await openai.pedirAImagem(CENA), { falha: 'fornecedor_fora', nanos: null });
+    assert.equal(openai.chamadas.length, 1);
     assert.equal(openai.chamadas[0].opcoes.signal.reason?.name, 'TimeoutError');
   });
 }
