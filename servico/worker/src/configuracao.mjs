@@ -13,6 +13,15 @@ export function lerOsPlanos(bruto) {
   }
 }
 
+export function lerAsBuscas(bruto) {
+  try {
+    const { teto, sinais } = JSON.parse(bruto);
+    return ehTeto(teto) && sinais.every(ehTeto) ? { teto, sinais } : null;
+  } catch {
+    return null;
+  }
+}
+
 export function lerOTeto(bruto) {
   const nanos = emNanos(Number(bruto));
   return ehTeto(nanos) ? nanos : null;

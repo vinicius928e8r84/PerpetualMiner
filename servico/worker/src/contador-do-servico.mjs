@@ -1,24 +1,27 @@
+import { BuscasDoDia } from './buscas-do-dia.mjs';
 import { Contador } from './contador.mjs';
 import { Credenciais } from './credenciais.mjs';
 import { diaDe, fimDoDia } from './dia.mjs';
 
 const DO_DINHEIRO = ['reservar', 'acertar'];
 const DA_CREDENCIAL = ['guardarCredencial', 'lerCredencial', 'revogarCredencial', 'revogarCredenciais'];
-const OPERACOES = [...DO_DINHEIRO, ...DA_CREDENCIAL];
+const DA_BUSCA = ['contarABusca'];
+const OPERACOES = [...DO_DINHEIRO, ...DA_CREDENCIAL, ...DA_BUSCA];
 
 export class ContadorDoServico {
-  constructor(state, env, agora = Date.now) {
+  constructor(state, env, agora = Date.now, registrar = console.warn) {
     this.armazenamento = state.storage;
     this.agora = agora;
     this.contador = new Contador(state.storage.kv, agora);
-    this.credenciais = new Credenciais(state.storage.kv);
+    const credenciais = new Credenciais(state.storage.kv);
+    const buscas = new BuscasDoDia(state.storage.kv, agora, registrar);
+    this.donos = new Map([[DO_DINHEIRO, this.contador], [DA_CREDENCIAL, credenciais], [DA_BUSCA, buscas]].flatMap(([operacoes, dono]) => operacoes.map(operacao => [operacao, dono])));
   }
 
   async fetch(requisicao) {
     const { operacao, dados } = await requisicao.json();
-    if (!OPERACOES.includes(operacao)) return new Response(null, { status: 404 });
-    const dono = DA_CREDENCIAL.includes(operacao) ? this.credenciais : this.contador;
-    const resultado = dono[operacao](dados);
+    if (!this.donos.has(operacao)) return new Response(null, { status: 404 });
+    const resultado = this.donos.get(operacao)[operacao](dados);
     if (await this.armazenamento.getAlarm() === null) await this.armazenamento.setAlarm(fimDoDia(diaDe(this.agora())));
     return Response.json(resultado);
   }

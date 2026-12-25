@@ -88,6 +88,7 @@ export const AMBIENTE = {
   TETO_DO_TESTE_EM_DOLARES: '1',
   TETO_DOS_PAGANTES_EM_DOLARES: '1',
   TETO_POR_REDE_EM_DOLARES: '1',
+  BUSCAS_DO_OPENVERSE_POR_DIA: '{"teto":5,"sinais":[2,4]}',
 };
 
 const credencialDeMentira = async requisicao => {
@@ -98,7 +99,8 @@ const credencialDeMentira = async requisicao => {
 export function umServico({ respostas = [textoPronto()], respostasDaFal = [imagemPronta()], env = {}, conferirCredencial = credencialDeMentira, conferirConta = null, planoDe = null, prazoEmMs = 20 } = {}) {
   let agora = MEIO_DIA_EM_BRASILIA;
   const armazenamento = new Armazenamento();
-  const objeto = new ContadorDoServico({ storage: armazenamento }, {}, () => agora);
+  const sinais = [];
+  const objeto = new ContadorDoServico({ storage: armazenamento }, {}, () => agora, sinal => { sinais.push(JSON.parse(sinal)); });
   const contador = contadorRemoto({ idFromName: nome => nome, get: () => ({ fetch: (url, opcoes) => objeto.fetch(new Request(url, opcoes)) }) });
   const openai = umaOpenAI([].concat(respostas));
   const fal = umaOpenAI([].concat(respostasDaFal));
@@ -121,6 +123,7 @@ export function umServico({ respostas = [textoPronto()], respostasDaFal = [image
     contador,
     armazenamento,
     objeto,
+    sinais,
     passar: ms => { agora += ms; },
     irPara: quando => { agora = quando; },
     gastoPorDia: () => guardados('gasto:').map(gasto => gasto.nanos),
