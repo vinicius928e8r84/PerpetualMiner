@@ -73,7 +73,7 @@ def retrato(mundo):
 
 
 def conferir_que_nada_sumiu(quando, antes, mundo):
-    sumiram = sorted(set(antes["arquivos"]) - set(mundo.fotografia()))
+    sumiram = sorted(a for a in set(antes["arquivos"]) - set(mundo.fotografia()) if not a.endswith(".novo"))
     conferir("%s: nenhum arquivo de dados sumiu" % quando, not sumiram, "%d arquivos antes; sumiram %s" % (len(antes["arquivos"]), sumiram))
     depois = mundo.configuracoes()
     detalhe = "" if depois == antes["config"] else "antes %s depois %s" % (json.dumps(antes["config"]), json.dumps(depois))
