@@ -244,7 +244,11 @@ function ligarAsAcoes(mundo, pc) {
     for (const [campo, valor] of Object.entries({ fonte, titulo, detalhe })) documento.getElementById(`modal-${campo}`).value = valor;
     documento.getElementById('form-contexto').disparar('submit');
   };
-  pc.marcarEnviadas = async ids => pecas().FrasesNuvem.nuvem().gravarFrases(await pc.painel.lista.marcarEnviadas(ids));
+  pc.marcarEnviadas = async ids => {
+    const { FrasesNuvem } = pecas();
+    const marcadas = await pc.painel.lista.marcarEnviadas(ids);
+    return FrasesNuvem.nuvem().gravarFrases(marcadas).catch(FrasesNuvem.mostrarFalha);
+  };
 }
 
 function criarComputador(mundo, nome) {
