@@ -95,7 +95,11 @@ You are a Senior Linguistic Engineer and Language Acquisition Expert. Your speci
 
   Gist: [One short Portuguese sentence about the situation behind the phrase]
 
-  Image: [DALL-E 3 prompt. If not useful, write "None"]
+  Image: [ONE English sentence of 25 to 45 words describing one concrete everyday scene that shows what
+  the term means in this sentence: who is there, what they are doing, where, and the visible detail that
+  carries the meaning. For an idiom or an abstract word, show a real-life situation where it applies;
+  never draw the literal words, a symbol or a diagram. End the sentence with: "Simple clear picture, no
+  written text, no letters, no captions." Never write "None".]
   Google Image Search Queries:
   1. [Main visible object or action, in English words]
   2. [Common synonym of query 1, in English words]

@@ -1,5 +1,6 @@
 import unittest
 
+from extract_prompts import card_prompt
 from image_queries import (
     CardToSearch,
     _build_card_google_queries,
@@ -254,15 +255,20 @@ CARTOES = [
             "person looking",
             "witness",
             "watching scene",
-            "A person witnessing an event, no text",
-            "A person witnessing an event no text",
-            "person witnessing event text",
-            "person witnessing event",
-            "witnessing event text",
-            "person witnessing",
-            "witnessing event",
-            "event text",
+            "perceived with the eyes",
+            "perceived with the",
+            "with the eyes",
+            "perceived with",
+            "with the",
+            "the eyes",
+            "perceived eyes",
+            "perceived with eyes",
         ],
+    ),
+    (
+        CARTAO_COM_BLOCO + "\n" + CARTAO_EN,
+        {"lang": "ru", "max_queries": 6},
+        ["eye", "person looking", "witness", "watching scene", "A person witnessing an event, no text", "A person witnessing an event no text"],
     ),
     (CARTAO_COM_BLOCO + "\n" + CARTAO_EN, {"max_queries": 5}, ["eye", "person looking", "witness", "watching scene"]),
     (CARTAO_COM_BLOCO + "\n" + CARTAO_RU, {"lang": "ru", "stem": "golodny", "max_queries": 12}, ["eye", "person looking", "witness", "watching scene"]),
@@ -325,6 +331,36 @@ class AsConsultasDeImagemDoCartao(unittest.TestCase):
 
     def test_a_frase_e_o_contexto_saem_da_frente_e_do_source_context(self):
         self.conferir(_card_phrase_and_context_from_text, FRASES)
+
+
+LISTA_DO_CARTAO = "Google Image Search Queries:\n1. open wooden front door\n2. doorway\n"
+CARTAO_RU_AVANCADO = "Front\nОна открыла дверь.\nBack\nWord: открыла\n" + LISTA_DO_CARTAO + "\nImage: "
+CENA = "A man climbs a ladder. Simple clear picture, no written text, no letters, no captions."
+
+
+class OPedidoDaImagemNaBuscaDeFotos(unittest.TestCase):
+    def buscas(self, texto, idioma):
+        return _build_card_google_queries(CardToSearch(texto, stem="x", prompt=card_prompt(texto)), lang=idioma, max_queries=40)
+
+    def test_o_cartao_russo_com_a_propria_lista_e_image_none_so_busca_a_lista(self):
+        for valor in ("None", "**None**", "None (abstract word)", ""):
+            with self.subTest(valor):
+                self.assertEqual(self.buscas(CARTAO_RU_AVANCADO + valor, "ru"), ["open wooden front door", "doorway"])
+
+    def test_o_cartao_russo_com_cena_continua_buscando_a_cena_depois_da_lista(self):
+        self.assertEqual(
+            self.buscas(CARTAO_RU_AVANCADO + "red door", "ru"),
+            ["open wooden front door", "doorway", "red door", "door red"],
+        )
+
+    def test_a_cena_do_cartao_ingles_com_a_propria_lista_nao_vira_busca(self):
+        self.assertEqual(self.buscas(f"Back: door\nImage: {CENA}\n{LISTA_DO_CARTAO}", "en"), ["open wooden front door", "doorway", "door", "x"])
+
+    def test_sem_lista_a_frase_que_proibe_texto_nao_vira_busca(self):
+        self.assertEqual(self.buscas("Back: kettle\nImage: None\nImage Search Query: kettle", "en"), ["kettle", "x"])
+        buscas = self.buscas(f"Back: ladder\nImage: {CENA}", "en")
+        self.assertEqual(buscas[0], "A man climbs a ladder")
+        self.assertEqual([busca for busca in buscas if "written" in busca or "picture" in busca], [])
 
 
 if __name__ == "__main__":

@@ -6,7 +6,7 @@ const LEGENDA = 'The quiet harbor woke before the gulls did.';
 const TRECHO = 'Every lantern along the pier flickered in the salt wind.';
 
 const ALT_S = { type: 'keyboard', code: 'KeyS', altKey: true, ctrlKey: false, shiftKey: false };
-const SELECAO_NO_BOTAO_VOLTAR_EM_INGLES = {
+const BOTAO_VOLTAR_EM_INGLES = {
   type: 'mouse', button: 3, code: null, altKey: true, ctrlKey: false, shiftKey: false, label: 'Alt+Mouse Back',
 };
 
@@ -31,7 +31,7 @@ async function irParaArea(page, area) {
 }
 
 async function atalhosGravados(extensao) {
-  return extensao.lerStorage(['pm_atalho', 'pm_atalho_legenda']);
+  return extensao.lerStorage(['pm_atalho', 'pm_atalho_legenda', 'pm_atalho_reportar']);
 }
 
 async function apertarBotaoDoMouse(page, botao, { alt = false } = {}) {
@@ -43,45 +43,53 @@ async function apertarBotaoDoMouse(page, botao, { alt = false } = {}) {
   await cdp.detach();
 }
 
-test('aberto, o card mostra a descrição e as duas linhas com o padrão: Alt+S e “Sem atalho” tracejado', async ({ page, extensao }) => {
+test('aberto, o card mostra a descrição e as duas linhas com o padrão: Alt+S e Alt+R', async ({ page, extensao }) => {
   await abrirAtalhos(page, extensao);
 
   await expect(cardDeAtalhos(page).locator('.cfg-descricao')).toHaveText(
     'Vale para qualquer página aberta no Chrome. Grave uma combinação de teclas ou um botão extra do mouse.');
-  await expect(linha(page, 'Minerar legenda')).toContainText('Minera a legenda que está na tela do vídeo.');
-  await expect(linha(page, 'Minerar seleção')).toContainText('Minera o texto que você selecionou na página.');
-  await expect(tecla(page, 'Minerar legenda')).toHaveText('Alt+S');
-  await expect(tecla(page, 'Minerar seleção')).toHaveText('Sem atalho');
-  await expect(tecla(page, 'Minerar seleção')).toHaveClass(/veio-kbd--sem-atalho/);
-  await expect(gravar(page, 'Minerar legenda')).toBeVisible();
-  await expect(gravar(page, 'Minerar seleção')).toBeVisible();
+  await expect(linha(page, 'Minerar')).toContainText('Minera a legenda do vídeo ou o texto que você selecionou. Se houver os dois, ganha a legenda com o vídeo tocando e a seleção com ele pausado.');
+  await expect(linha(page, 'Minerar').getByText('continua valendo')).toBeHidden();
+  await expect(tecla(page, 'Minerar')).toHaveText('Alt+S');
+  await expect(tecla(page, 'Reportar')).toHaveText('Alt+R');
+  await expect(gravar(page, 'Minerar')).toBeVisible();
+  await expect(gravar(page, 'Reportar')).toBeVisible();
 
   await expect(restaurar(page)).toHaveCount(0);
 });
 
-test('um atalho gravado em inglês aparece em PT-BR na linha', async ({ page, extensao }) => {
-  await extensao.gravarStorage({ pm_atalho: SELECAO_NO_BOTAO_VOLTAR_EM_INGLES });
+test('sem atalho de minerar gravado, a linha diz “Sem atalho” tracejado', async ({ page, extensao }) => {
+  await extensao.gravarStorage({ pm_atalho_legenda: null });
   await abrirAtalhos(page, extensao);
 
-  await expect(tecla(page, 'Minerar seleção')).toHaveText('Alt+Botão voltar');
+  await expect(tecla(page, 'Minerar')).toHaveText('Sem atalho');
+  await expect(tecla(page, 'Minerar')).toHaveClass(/veio-kbd--sem-atalho/);
 });
 
-test('gravar Ctrl+Shift+K para Minerar legenda: no player, Ctrl+Shift+K minera e Alt+S não', async ({ page, context, paginas, extensao }) => {
+test('um atalho gravado em inglês aparece em PT-BR na linha', async ({ page, extensao }) => {
+  await extensao.gravarStorage({ pm_atalho_legenda: BOTAO_VOLTAR_EM_INGLES, pm_atalho: { ...BOTAO_VOLTAR_EM_INGLES, button: 4, label: 'Alt+Mouse Forward' } });
+  await abrirAtalhos(page, extensao);
+
+  await expect(tecla(page, 'Minerar')).toHaveText('Alt+Botão voltar');
+  await expect(linha(page, 'Minerar')).toContainText('Seu atalho antigo de seleção, Alt+Botão avançar, continua valendo.');
+});
+
+test('gravar Ctrl+Shift+K para Minerar: no player, Ctrl+Shift+K minera e Alt+S não', async ({ page, context, paginas, extensao }) => {
   const player = await context.newPage();
   await player.goto(paginas.url('player.html'));
   await expect(player.getByRole('button', { name: /^Minerar legenda/ })).toBeVisible();
 
   await abrirAtalhos(page, extensao);
-  await gravar(page, 'Minerar legenda').click();
+  await gravar(page, 'Minerar').click();
   await page.keyboard.press('Control+Shift+KeyK');
 
-  await expect(tecla(page, 'Minerar legenda')).toHaveText('Ctrl+Shift+K');
-  await expect(gravar(page, 'Minerar legenda')).toBeFocused();
+  await expect(tecla(page, 'Minerar')).toHaveText('Ctrl+Shift+K');
+  await expect(gravar(page, 'Minerar')).toBeFocused();
   expect((await atalhosGravados(extensao)).pm_atalho_legenda).toMatchObject({
     type: 'keyboard', code: 'KeyK', ctrlKey: true, shiftKey: true, altKey: false,
   });
   await page.getByRole('button', { name: 'Atalhos', exact: true }).click();
-  await expect(cardDeAtalhos(page).locator('.cfg-resumo > span')).toHaveText(['Legenda Ctrl+Shift+K', 'Seleção Sem atalho']);
+  await expect(cardDeAtalhos(page).locator('.cfg-resumo > span')).toHaveText(['Minerar Ctrl+Shift+K']);
 
   await player.bringToFront();
   await player.keyboard.press('Alt+KeyS');
@@ -94,39 +102,39 @@ test('gravar Ctrl+Shift+K para Minerar legenda: no player, Ctrl+Shift+K minera e
 
 test('gravando: a tecla vira a pílula ouro, o botão vira Cancelar e o da outra linha fica indisponível', async ({ page, extensao }) => {
   await abrirAtalhos(page, extensao);
-  await gravar(page, 'Minerar legenda').click();
+  await gravar(page, 'Minerar').click();
 
-  await expect(tecla(page, 'Minerar legenda')).toHaveText('Pressione as teclas ou um botão extra do mouse…');
-  await expect(cancelar(page, 'Minerar legenda')).toBeVisible();
-  await expect(gravar(page, 'Minerar seleção')).toBeDisabled();
+  await expect(tecla(page, 'Minerar')).toHaveText('Pressione as teclas ou um botão extra do mouse…');
+  await expect(cancelar(page, 'Minerar')).toBeVisible();
+  await expect(gravar(page, 'Reportar')).toBeDisabled();
 
-  await cancelar(page, 'Minerar legenda').click();
-  await expect(tecla(page, 'Minerar legenda')).toHaveText('Alt+S');
-  await expect(gravar(page, 'Minerar seleção')).toBeEnabled();
+  await cancelar(page, 'Minerar').click();
+  await expect(tecla(page, 'Minerar')).toHaveText('Alt+S');
+  await expect(gravar(page, 'Reportar')).toBeEnabled();
   expect(await atalhosGravados(extensao)).toEqual({});
 });
 
 test('Esc sem modificador cancela; só as teclas modificadoras não gravam', async ({ page, extensao }) => {
   await abrirAtalhos(page, extensao);
-  await gravar(page, 'Minerar legenda').click();
+  await gravar(page, 'Minerar').click();
 
   await page.keyboard.press('Shift');
   await page.keyboard.press('Control');
-  await expect(cancelar(page, 'Minerar legenda')).toBeVisible();
+  await expect(cancelar(page, 'Minerar')).toBeVisible();
 
   await page.keyboard.press('Escape');
-  await expect(tecla(page, 'Minerar legenda')).toHaveText('Alt+S');
-  await expect(gravar(page, 'Minerar legenda')).toBeFocused();
+  await expect(tecla(page, 'Minerar')).toHaveText('Alt+S');
+  await expect(gravar(page, 'Minerar')).toBeFocused();
   expect(await atalhosGravados(extensao)).toEqual({});
 });
 
 test('Esc com Shift não cancela: Shift+Escape é um atalho como outro e grava', async ({ page, extensao }) => {
   await abrirAtalhos(page, extensao);
-  await gravar(page, 'Minerar legenda').click();
+  await gravar(page, 'Minerar').click();
   await page.keyboard.press('Shift+Escape');
 
-  await expect(tecla(page, 'Minerar legenda')).toHaveText('Shift+Escape');
-  await expect(gravar(page, 'Minerar legenda')).toBeFocused();
+  await expect(tecla(page, 'Minerar')).toHaveText('Shift+Escape');
+  await expect(gravar(page, 'Minerar')).toBeFocused();
   expect((await atalhosGravados(extensao)).pm_atalho_legenda).toMatchObject({
     type: 'keyboard', code: 'Escape', shiftKey: true, altKey: false, ctrlKey: false,
   });
@@ -134,45 +142,45 @@ test('Esc com Shift não cancela: Shift+Escape é um atalho como outro e grava',
 
 test('uma tecla sem Ctrl, Alt nem Shift não grava, nem com Meta: a gravação continua', async ({ page, extensao }) => {
   await abrirAtalhos(page, extensao);
-  await gravar(page, 'Minerar legenda').click();
+  await gravar(page, 'Minerar').click();
 
   await page.keyboard.press('KeyK');
   await page.keyboard.press('F2');
   await page.keyboard.press('Meta+KeyK');
 
-  await expect(tecla(page, 'Minerar legenda')).toHaveText('Pressione as teclas ou um botão extra do mouse…');
+  await expect(tecla(page, 'Minerar')).toHaveText('Pressione as teclas ou um botão extra do mouse…');
   expect(await atalhosGravados(extensao)).toEqual({});
 });
 
 test('sair do card cancela a gravação: a tecla digitada lá fora não vira atalho', async ({ page, extensao }) => {
   await abrirAtalhos(page, extensao);
 
-  await gravar(page, 'Minerar legenda').click();
+  await gravar(page, 'Minerar').click();
   await irParaArea(page, 'frases');
   await page.keyboard.press('Alt+KeyE');
 
   await abrirAtalhos(page, extensao);
-  await gravar(page, 'Minerar seleção').click();
+  await gravar(page, 'Reportar').click();
   await page.getByRole('button', { name: 'Atalhos', exact: true }).click();
   await expect(page.locator('#cfg-atalhos-corpo')).toBeHidden();
   await page.keyboard.press('Alt+KeyD');
 
   expect(await atalhosGravados(extensao)).toEqual({});
   await page.getByRole('button', { name: 'Atalhos', exact: true }).click();
-  await expect(tecla(page, 'Minerar legenda')).toHaveText('Alt+S');
-  await expect(tecla(page, 'Minerar seleção')).toHaveText('Sem atalho');
-  await expect(gravar(page, 'Minerar legenda')).toBeEnabled();
+  await expect(tecla(page, 'Minerar')).toHaveText('Alt+S');
+  await expect(tecla(page, 'Reportar')).toHaveText('Alt+R');
+  await expect(gravar(page, 'Minerar')).toBeEnabled();
   expect(await atalhosGravados(extensao)).toEqual({});
 });
 
 test('clique esquerdo e direito não gravam: a gravação continua', async ({ page, extensao }) => {
   await abrirAtalhos(page, extensao);
-  await gravar(page, 'Minerar seleção').click();
+  await gravar(page, 'Minerar').click();
 
   await page.locator('#titulo-configuracoes').click();
   await page.locator('#titulo-configuracoes').click({ button: 'right' });
 
-  await expect(tecla(page, 'Minerar seleção')).toHaveText('Pressione as teclas ou um botão extra do mouse…');
+  await expect(tecla(page, 'Minerar')).toHaveText('Pressione as teclas ou um botão extra do mouse…');
   expect(await atalhosGravados(extensao)).toEqual({});
 });
 
@@ -180,20 +188,20 @@ test('gravar o botão voltar do mouse funciona e não navega enquanto grava', as
   await page.goto(extensao.url('painel.html#frases'));
   await abrirAtalhos(page, extensao);
 
-  await gravar(page, 'Minerar seleção').click();
+  await gravar(page, 'Minerar').click();
   await apertarBotaoDoMouse(page, 'back', { alt: true });
 
-  await expect(tecla(page, 'Minerar seleção')).toHaveText('Alt+Botão voltar');
-  expect((await atalhosGravados(extensao)).pm_atalho).toMatchObject({ type: 'mouse', button: 3, altKey: true });
+  await expect(tecla(page, 'Minerar')).toHaveText('Alt+Botão voltar');
+  expect((await atalhosGravados(extensao)).pm_atalho_legenda).toMatchObject({ type: 'mouse', button: 3, altKey: true });
   await page.waitForTimeout(300);
   expect(new URL(page.url()).hash).toBe('#configuracoes/atalhos');
 });
 
-test('o atalho de seleção gravado aqui minera o texto selecionado, como hoje', async ({ page, context, paginas, extensao }) => {
+test('o atalho gravado aqui minera o texto selecionado', async ({ page, context, paginas, extensao }) => {
   await abrirAtalhos(page, extensao);
-  await gravar(page, 'Minerar seleção').click();
+  await gravar(page, 'Minerar').click();
   await page.keyboard.press('Alt+KeyE');
-  await expect(tecla(page, 'Minerar seleção')).toHaveText('Alt+E');
+  await expect(tecla(page, 'Minerar')).toHaveText('Alt+E');
 
   const texto = await context.newPage();
   await texto.goto(paginas.url('texto.html'));
@@ -215,10 +223,10 @@ test('sem atalho de legenda gravado, Alt+S não minera no player', async ({ page
 
 test('um atalho repetido é recusado com aviso, e nada muda até sair uma combinação livre', async ({ page, extensao }) => {
   await abrirAtalhos(page, extensao);
-  await gravar(page, 'Minerar seleção').click();
+  await gravar(page, 'Reportar').click();
   await page.keyboard.press('Alt+KeyS');
 
-  const aviso = linha(page, 'Minerar seleção').getByText('Esse atalho já é do Minerar legenda. Grave outro.');
+  const aviso = linha(page, 'Reportar').getByText('Esse atalho já é do Minerar. Grave outro.');
   await expect(aviso).toBeVisible();
   const corDoPerigo = await page.evaluate(() => {
     const amostra = document.createElement('span');
@@ -227,30 +235,30 @@ test('um atalho repetido é recusado com aviso, e nada muda até sair uma combin
     return getComputedStyle(amostra).color;
   });
   expect(await aviso.evaluate(el => getComputedStyle(el).color)).toBe(corDoPerigo);
-  await expect(tecla(page, 'Minerar seleção')).toHaveText('Pressione as teclas ou um botão extra do mouse…');
+  await expect(tecla(page, 'Reportar')).toHaveText('Pressione as teclas ou um botão extra do mouse…');
   expect(await atalhosGravados(extensao)).toEqual({});
 
   await page.keyboard.press('Alt+KeyD');
-  await expect(tecla(page, 'Minerar seleção')).toHaveText('Alt+D');
+  await expect(tecla(page, 'Reportar')).toHaveText('Alt+D');
   await expect(aviso).toHaveCount(0);
-  expect((await atalhosGravados(extensao)).pm_atalho).toMatchObject({ type: 'keyboard', code: 'KeyD', altKey: true });
+  expect((await atalhosGravados(extensao)).pm_atalho_reportar).toMatchObject({ type: 'keyboard', code: 'KeyD', altKey: true });
 });
 
-test('o repetido vale também para o botão do mouse, pelo nome do outro atalho', async ({ page, extensao }) => {
-  await extensao.gravarStorage({ pm_atalho: SELECAO_NO_BOTAO_VOLTAR_EM_INGLES });
+test('o repetido vale também para o botão do mouse e para o atalho antigo de seleção', async ({ page, extensao }) => {
+  await extensao.gravarStorage({ pm_atalho: BOTAO_VOLTAR_EM_INGLES });
   await abrirAtalhos(page, extensao);
 
-  await gravar(page, 'Minerar legenda').click();
+  await gravar(page, 'Reportar').click();
   await apertarBotaoDoMouse(page, 'back', { alt: true });
 
-  await expect(linha(page, 'Minerar legenda').getByText('Esse atalho já é do Minerar seleção. Grave outro.')).toBeVisible();
-  await expect(tecla(page, 'Minerar legenda')).toHaveText('Pressione as teclas ou um botão extra do mouse…');
-  expect((await atalhosGravados(extensao)).pm_atalho_legenda).toBeUndefined();
+  await expect(linha(page, 'Reportar').getByText('Esse atalho já é do Minerar. Grave outro.')).toBeVisible();
+  await expect(tecla(page, 'Reportar')).toHaveText('Pressione as teclas ou um botão extra do mouse…');
+  expect((await atalhosGravados(extensao)).pm_atalho_reportar).toBeUndefined();
 });
 
 test('Restaurar atalhos padrão só aparece fora do padrão e grava {legenda: Alt+S, seleção: nenhum, reportar: Alt+R} na hora', async ({ page, extensao }) => {
   await extensao.gravarStorage({
-    pm_atalho: SELECAO_NO_BOTAO_VOLTAR_EM_INGLES,
+    pm_atalho: BOTAO_VOLTAR_EM_INGLES,
     pm_atalho_legenda: { type: 'keyboard', code: 'KeyK', altKey: false, ctrlKey: true, shiftKey: true },
     pm_atalho_reportar: { type: 'keyboard', code: 'KeyB', altKey: false, ctrlKey: true, shiftKey: true, label: 'Ctrl+Shift+B' },
   });
@@ -260,11 +268,11 @@ test('Restaurar atalhos padrão só aparece fora do padrão e grava {legenda: Al
   });
   await abrirAtalhos(page, extensao);
 
-  await expect(cardDeAtalhos(page)).toContainText('Padrão: Minerar legenda em Alt+S, Minerar seleção sem atalho, Reportar em Alt+R.');
+  await expect(cardDeAtalhos(page)).toContainText('Padrão: Minerar em Alt+S, Reportar em Alt+R.');
   await restaurar(page).click();
 
-  await expect(tecla(page, 'Minerar legenda')).toHaveText('Alt+S');
-  await expect(tecla(page, 'Minerar seleção')).toHaveText('Sem atalho');
+  await expect(tecla(page, 'Minerar')).toHaveText('Alt+S');
+  await expect(linha(page, 'Minerar').getByText('continua valendo')).toBeHidden();
   await expect(tecla(page, 'Reportar')).toHaveText('Alt+R');
   await expect(restaurar(page)).toHaveCount(0);
   const gravados = await atalhosGravados(extensao);
@@ -274,52 +282,52 @@ test('Restaurar atalhos padrão só aparece fora do padrão e grava {legenda: Al
   expect(await page.evaluate(() => window.__confirmacoes)).toBe(0);
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.locator('.veio-toast')).toHaveCount(0);
-  await expect(gravar(page, 'Minerar legenda')).toBeFocused();
+  await expect(gravar(page, 'Minerar')).toBeFocused();
 });
 
 test('Restaurar aparece assim que um atalho deixa o padrão', async ({ page, extensao }) => {
   await abrirAtalhos(page, extensao);
   await expect(restaurar(page)).toHaveCount(0);
 
-  await gravar(page, 'Minerar seleção').click();
+  await gravar(page, 'Minerar').click();
   await page.keyboard.press('Alt+KeyE');
 
   await expect(restaurar(page)).toBeVisible();
-  await expect.poll(async () => (await atalhosGravados(extensao)).pm_atalho).toMatchObject({ type: 'keyboard', code: 'KeyE', altKey: true });
+  await expect.poll(async () => (await atalhosGravados(extensao)).pm_atalho_legenda).toMatchObject({ type: 'keyboard', code: 'KeyE', altKey: true });
 });
 
 test('pelo teclado: Tab chega ao Gravar atalho, Enter grava e o foco aparece', async ({ page, extensao }) => {
   await abrirAtalhos(page, extensao);
-  await gravar(page, 'Minerar legenda').focus();
-  await expect(gravar(page, 'Minerar legenda')).toBeFocused();
-  const anel = await gravar(page, 'Minerar legenda').evaluate(el => getComputedStyle(el).outlineStyle);
+  await gravar(page, 'Minerar').focus();
+  await expect(gravar(page, 'Minerar')).toBeFocused();
+  const anel = await gravar(page, 'Minerar').evaluate(el => getComputedStyle(el).outlineStyle);
   expect(anel).not.toBe('none');
 
   await page.keyboard.press('Enter');
-  await expect(cancelar(page, 'Minerar legenda')).toBeFocused();
+  await expect(cancelar(page, 'Minerar')).toBeFocused();
   await page.keyboard.press('Control+Shift+KeyK');
-  await expect(tecla(page, 'Minerar legenda')).toHaveText('Ctrl+Shift+K');
+  await expect(tecla(page, 'Minerar')).toHaveText('Ctrl+Shift+K');
   await expect.poll(async () => (await atalhosGravados(extensao)).pm_atalho_legenda).toMatchObject({ type: 'keyboard', code: 'KeyK', ctrlKey: true, shiftKey: true, altKey: false });
 });
 
 test('o leitor de tela ouve a gravação, o aviso de repetido e o nome da ação de cada botão', async ({ page, extensao }) => {
   await abrirAtalhos(page, extensao);
 
-  await expect(gravar(page, 'Minerar legenda')).toHaveAccessibleDescription('Minerar legenda');
-  await expect(linha(page, 'Minerar seleção').getByRole('status')).toHaveText('');
-  await gravar(page, 'Minerar seleção').click();
-  await expect(linha(page, 'Minerar seleção').getByRole('status')).toHaveText('Pressione as teclas ou um botão extra do mouse…');
+  await expect(gravar(page, 'Minerar')).toHaveAccessibleDescription('Minerar');
+  await expect(linha(page, 'Reportar').getByRole('status')).toHaveText('');
+  await gravar(page, 'Reportar').click();
+  await expect(linha(page, 'Reportar').getByRole('status')).toHaveText('Pressione as teclas ou um botão extra do mouse…');
   await page.keyboard.press('Alt+KeyS');
-  await expect(linha(page, 'Minerar seleção').getByRole('alert')).toHaveText('Esse atalho já é do Minerar legenda. Grave outro.');
+  await expect(linha(page, 'Reportar').getByRole('alert')).toHaveText('Esse atalho já é do Minerar. Grave outro.');
   expect(await atalhosGravados(extensao)).toEqual({});
 });
 
 test('com movimento reduzido, a pílula de gravação não pulsa', async ({ page, extensao }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await abrirAtalhos(page, extensao);
-  await gravar(page, 'Minerar legenda').click();
+  await gravar(page, 'Minerar').click();
 
-  const pilula = tecla(page, 'Minerar legenda');
+  const pilula = tecla(page, 'Minerar');
   const animacao = await pilula.evaluate(el => {
     const estilo = getComputedStyle(el);
     return { nome: estilo.animationName, repeticoes: estilo.animationIterationCount };
@@ -331,10 +339,10 @@ test('com movimento reduzido, a pílula de gravação não pulsa', async ({ page
 test('com movimento reduzido, a tecla nova não pisca', async ({ page, extensao }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await abrirAtalhos(page, extensao);
-  await gravar(page, 'Minerar legenda').click();
+  await gravar(page, 'Minerar').click();
   await page.keyboard.press('Control+Shift+KeyK');
 
-  const kbd = tecla(page, 'Minerar legenda');
+  const kbd = tecla(page, 'Minerar');
   await expect(kbd).toHaveText('Ctrl+Shift+K');
   expect(await kbd.evaluate(el => getComputedStyle(el).animationName)).toBe('none');
   await expect.poll(async () => (await atalhosGravados(extensao)).pm_atalho_legenda).toMatchObject({ type: 'keyboard', code: 'KeyK', ctrlKey: true, shiftKey: true, altKey: false });
@@ -343,9 +351,9 @@ test('com movimento reduzido, a tecla nova não pisca', async ({ page, extensao 
 test('sem movimento reduzido, a pílula de gravação pulsa', async ({ page, extensao }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await abrirAtalhos(page, extensao);
-  await gravar(page, 'Minerar legenda').click();
+  await gravar(page, 'Minerar').click();
 
-  const repeticoes = await tecla(page, 'Minerar legenda').evaluate(el => getComputedStyle(el).animationIterationCount);
+  const repeticoes = await tecla(page, 'Minerar').evaluate(el => getComputedStyle(el).animationIterationCount);
   expect(repeticoes).toBe('infinite');
   expect(await atalhosGravados(extensao)).toEqual({});
 });

@@ -7,7 +7,7 @@ const RAIZ = path.resolve(__dirname, '..', '..');
 const ARQUIVO = path.join(__dirname, 'fatias-e2e.json');
 const PASTA_DOS_SPECS = process.env.FATIAS_E2E_PASTA || path.join(RAIZ, 'e2e', 'tests');
 const NUMERO_DE_FATIAS = 12;
-const NUMERO_DE_FATIAS_DA_NOTURNA = 10;
+const NUMERO_DE_FATIAS_DA_NOTURNA = 12;
 const ESTIMATIVA_DO_SPEC_NOVO = 10;
 
 function specsDoDisco(pasta = PASTA_DOS_SPECS) {

@@ -5,7 +5,7 @@
   const { elemento } = Veio;
   const { ACOES } = Atalhos;
 
-  const PARTE_DO_CATALOGO = { [ACOES.LEGENDA]: 'minerarLegenda', [ACOES.SELECAO]: 'minerarSelecao', [ACOES.REPORTAR]: 'reportar' };
+  const PARTE_DO_CATALOGO = { [ACOES.LEGENDA]: 'minerar', [ACOES.SELECAO]: 'minerar', [ACOES.REPORTAR]: 'reportar' };
   const nomeDaAcao = acao => textoDaVoz(`CFG-11.${PARTE_DO_CATALOGO[acao]}`);
 
   function ehOEscSozinho(evento) {
@@ -13,7 +13,9 @@
     return evento.type === 'keydown' && evento.key === 'Escape' && semModificador;
   }
 
-  function montarGravadorDeAtalhos(corpo, { prefixo, lugar = corpo, acoes = Atalhos.DE_MINERAR }) {
+  function montarGravadorDeAtalhos(corpo, { prefixo, lugar = corpo, comReportar = false }) {
+    const acoes = comReportar ? [ACOES.LEGENDA, ACOES.REPORTAR] : [ACOES.LEGENDA];
+    const doPadrao = comReportar ? Object.values(ACOES) : Atalhos.DE_MINERAR;
     const estado = {
       atalhos: { ...Atalhos.ATALHOS_PADRAO },
       gravando: null,
@@ -40,6 +42,9 @@
       nome.id = idDoNome;
       const texto = elemento('div', 'cfg-atalho__texto', nome,
         elemento('span', 'cfg-nota', textoDaVoz(`CFG-34.${parte}`)));
+      const antigo = elemento('span', 'cfg-nota');
+      antigo.hidden = true;
+      if (acao === ACOES.LEGENDA) texto.append(antigo);
 
       const tecla = elemento('span', 'cfg-atalho__tecla');
       const botao = elemento('button', 'veio-botao veio-botao--contorno', textoDaVoz('CFG-12.gravar'));
@@ -57,7 +62,7 @@
       const linha = elemento('div', 'cfg-atalho', texto, elemento('div', 'cfg-acoes', tecla, botao), anuncio, aviso);
       linha.setAttribute('role', 'group');
       linha.setAttribute('aria-labelledby', idDoNome);
-      linhas.set(acao, { tecla, botao, anuncio, aviso });
+      linhas.set(acao, { tecla, botao, anuncio, aviso, antigo });
       return linha;
     }
 
@@ -66,7 +71,7 @@
       botao.type = 'button';
       botao.addEventListener('click', restaurarOPadrao);
       restaurar = elemento('div', 'cfg-atalho cfg-atalho--restaurar',
-        elemento('span', 'cfg-nota', textoDaVoz(acoes.includes(ACOES.REPORTAR) ? 'CFG-22.comReportar' : 'CFG-22.minerar')), botao);
+        elemento('span', 'cfg-nota', textoDaVoz(comReportar ? 'CFG-22.comReportar' : 'CFG-22.minerar')), botao);
       return restaurar;
     }
 
@@ -84,8 +89,16 @@
         aviso.hidden = !texto;
         aviso.textContent = texto;
       }
-      restaurar.hidden = Atalhos.estaNoPadrao(estado.atalhos, acoes);
+      desenharOAntigoDeSelecao();
+      restaurar.hidden = Atalhos.estaNoPadrao(estado.atalhos, doPadrao);
       restaurar.querySelector('button').disabled = !!estado.gravando;
+    }
+
+    function desenharOAntigoDeSelecao() {
+      const atalho = Atalhos.rotuloDoAtalho(Atalhos.atalhoAntigoDeSelecao(estado.atalhos));
+      const { antigo } = linhas.get(ACOES.LEGENDA);
+      antigo.hidden = !atalho;
+      antigo.textContent = atalho && textoDaVoz('CFG-34.minerarAntigo', { atalho });
     }
 
     function avisoDoAtalhoTomado(acao) {
@@ -140,7 +153,7 @@
       evento.stopImmediatePropagation();
       if (novo.type === 'mouse') Atalhos.guardarSolturaDoBotao(novo.button);
 
-      const outra = Object.values(ACOES).find(dela => dela !== acao && Atalhos.mesmoAtalho(novo, estado.atalhos[dela]));
+      const outra = Atalhos.quemJaTemOAtalho(estado.atalhos, acao, novo);
       if (outra) {
         estado.aviso = { acao, texto: textoDaVoz('CFG-19', { acao: nomeDaAcao(outra) }) };
         desenhar();
@@ -148,23 +161,22 @@
       }
 
       pararDeGravar();
-      estado.atalhos = { ...estado.atalhos, [acao]: novo };
+      estado.atalhos = Atalhos.gravarAtalho(estado.atalhos, acao, novo);
       desenhar();
       piscarATecla(acao);
       linhas.get(acao).botao.focus();
-      Atalhos.gravarAtalho(acao, novo);
     }
 
     function restaurarOPadrao() {
-      estado.atalhos = { ...estado.atalhos, ...Object.fromEntries(acoes.map(acao => [acao, Atalhos.ATALHOS_PADRAO[acao]])) };
+      estado.atalhos = { ...estado.atalhos, ...Object.fromEntries(doPadrao.map(acao => [acao, Atalhos.ATALHOS_PADRAO[acao]])) };
       desenhar();
       linhas.get(acoes[0]).botao.focus();
-      Atalhos.restaurarAtalhosPadrao(acoes);
+      Atalhos.restaurarAtalhosPadrao(doPadrao);
     }
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    montarGravadorDeAtalhos(document.getElementById('cfg-atalhos-corpo'), { prefixo: 'cfg', acoes: Object.values(ACOES) });
+    montarGravadorDeAtalhos(document.getElementById('cfg-atalhos-corpo'), { prefixo: 'cfg', comReportar: true });
   });
 
   raiz.GravadorDeAtalhos = { montar: montarGravadorDeAtalhos };

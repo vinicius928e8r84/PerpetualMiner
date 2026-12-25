@@ -103,7 +103,7 @@ test('captura 4: Configurações com Atalhos aberto', async ({ page, extensao })
   await page.setViewportSize(JANELA);
   await page.goto(extensao.url('painel.html#configuracoes/atalhos'));
   await expect(page.getByRole('navigation', { name: 'Navegação do painel' })).toBeVisible();
-  await expect(page.locator('#cfg-atalhos').getByRole('group', { name: 'Minerar legenda' })).toBeVisible();
+  await expect(page.locator('#cfg-atalhos').getByRole('group', { name: 'Minerar', exact: true })).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
   await page.mouse.move(0, 0);
   await salvar(page, IMAGENS.captura4, { animations: 'disabled' });
