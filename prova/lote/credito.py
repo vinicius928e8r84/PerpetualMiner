@@ -1,0 +1,97 @@
+import os
+import re
+import time
+
+import tela
+from anki_real import SAIDA, diga
+from mundo import linha
+
+LER = """(()=>{const l=document.querySelector('a[href*="fotos.exemplo"]');if(!l)return null;const d=l.parentElement,s=getComputedStyle(d),i=document.querySelector('img'),r=l.getBoundingClientRect();
+return {texto:d.innerText,corDoLink:getComputedStyle(l).color,opacidade:s.opacity,fundo:getComputedStyle(document.body).backgroundColor,abaixo:d.getBoundingClientRect().top>=i.getBoundingClientRect().bottom-1,foto:i.naturalWidth,x:r.x+r.width/2,y:r.y+r.height/2}})()"""
+VER = "(()=>{document.querySelector('a[href*=\"fotos.exemplo\"]').scrollIntoView({block:'center'});return 1})()"
+
+
+def js(a, codigo):
+    a.no_anki("aqt._r = None\naqt._previa._web.page().runJavaScript(%r, lambda r: setattr(aqt, '_r', [r]))" % codigo)
+    fim = time.time() + 15
+    while time.time() < fim:
+        r = a.no_anki("resultado = aqt._r")
+        if r:
+            return r[0]
+        time.sleep(0.3)
+    return None
+
+
+def abrir_a_previa(a):
+    a.no_anki("aqt._nav = aqt.dialogs.open('Browser', mw)\naqt._nav.search_for('deck:*')")
+    time.sleep(3)
+    a.no_anki("aqt._nav.table.select_all()")
+    time.sleep(2)
+    a.no_anki("aqt._nav.onTogglePreview()")
+    time.sleep(4)
+    a.no_anki("p = aqt._previa = aqt._nav._previewer\np.move(200, 0)\np.resize(560, 700)\np._state = 'answer'\np.render_card()\np.raise_()\np.activateWindow()")
+    time.sleep(4)
+
+
+def contraste(v):
+    def numeros(c):
+        return [float(x) for x in re.findall(r"[\d.]+", c)][:3]
+
+    def canal(x):
+        return x / 3294.6 if x <= 10.31 else ((x / 255 + .055) / 1.055) ** 2.4
+
+    def luz(c):
+        return sum(peso * canal(x) for peso, x in zip((.2126, .7152, .0722), c))
+    fundo, opaco = numeros(v["fundo"]), float(v["opacidade"])
+    cor = [x * opaco + y * (1 - opaco) for x, y in zip(numeros(v["corDoLink"]), fundo)]
+    claro, escuro = sorted((luz(cor), luz(fundo)), reverse=True)
+    return round((claro + .05) / (escuro + .05), 1)
+
+
+def nos_temas(a):
+    for nome, tema in (("claro", "LIGHT"), ("escuro", "DARK")):
+        a.no_anki("from aqt.theme import Theme\nmw.set_theme(Theme.%s)" % tema)
+        time.sleep(4)
+        js(a, VER)
+        v = js(a, LER)
+        if nome == "claro":
+            linha(17, "embaixo da foto há autor e licença", v and v["abaixo"] and v["foto"] > 0 and v["texto"] == "Foto: Maria <b>Exemplo</b> · CC BY-SA 2.0", v)
+        linha(18, "contraste do crédito no tema %s" % nome, v and contraste(v) >= 4.5, v and contraste(v))
+        tela.foto("18-" + nome)
+        a.no_anki("resultado = aqt._previa.grab().save(%r)" % os.path.join(SAIDA, "18-cartao-%s.png" % nome))
+
+
+def titulos():
+    return [(tela.processo(j), j.window_text()) for j in tela.Desktop(backend="uia").windows()]
+
+
+def enderecos():
+    achados = []
+    for programa in ("msedge", "chrome"):
+        achados += [p.get_value() for _, p in tela.dentro(programa, ("Edit",)) if "fotos.exemplo" in (p.get_value() or "")]
+    return achados
+
+
+def clique(a):
+    js(a, VER)
+    v = js(a, LER)
+    ponto = a.no_anki("from aqt.qt import QPoint\nw = aqt._previa._web\nz = w.zoomFactor()\ng = w.mapToGlobal(QPoint(int(%r * z), int(%r * z)))\nr = w.devicePixelRatioF()\nresultado = [g.x() * r, g.y() * r]" % (v["x"], v["y"]))
+    antes = titulos()
+    tela.clicar_no_ponto(*ponto)
+    time.sleep(8)
+    tela.foto("19-navegador")
+    novas = [t for t in titulos() if t not in antes]
+    diga("janelas novas:", novas)
+    achados = enderecos()
+    linha(19, "o clique do mouse no autor abre a página da foto no navegador", any("fotos.exemplo" in x for x in achados + [t for _, t in novas]), (ponto, novas, achados))
+    linha(19, "o Cartão continua no Anki", js(a, LER))
+
+
+def rodar(a):
+    abrir_a_previa(a)
+    try:
+        nos_temas(a)
+        clique(a)
+    finally:
+        a.no_anki("aqt._nav.close()")
+        tela.foto("19-fim")
