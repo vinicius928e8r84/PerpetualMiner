@@ -203,6 +203,15 @@ caso('a legenda de um idioma sem Mineração não é mandada como Inglês nem co
   }
 });
 
+caso('a linha longa ou em outra escrita não herda o Inglês da linha anterior', () => {
+  for (const linha of ['Δεν ξέρω τι θέλεις να κάνεις σήμερα.', 'אני לא יודע מה אתה רוצה.', 'Tôi không biết bạn muốn gì.', 'Nevím, co chceš dneska večer dělat.', 'En tiedä, mitä haluat tehdä tänään.', 'Ναι']) {
+    const p = montarPagina({ estado: estadoLigado() });
+    p.legenda('Where are you going?'); p.olhar(0); p.olhar(700);
+    p.legenda(linha); p.olhar(800); p.olhar(1500);
+    assert.deepStrictEqual(p.candidatas().map(c => c.texto), ['Where are you going?'], linha);
+  }
+});
+
 caso('a linha incerta segue o idioma da última linha certa, e sem nenhuma não é mandada', () => {
   const p = montarPagina({ estado: estadoLigado() });
   p.legenda('Okay.'); p.olhar(0); p.olhar(700);

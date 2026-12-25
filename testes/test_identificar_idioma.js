@@ -4,7 +4,7 @@ const assert = require('assert');
 
 require('../lib/idioma.js');
 require('../lib/trigramas-dos-idiomas.js');
-const { identificarIdioma } = globalThis.PerpetualMiner;
+const { identificarIdioma, podeHerdarIdioma } = globalThis.PerpetualMiner;
 
 const PELO_TEXTO = [
   ['en', 'She went to the other side.'],
@@ -31,5 +31,25 @@ assert.strictEqual(identificarIdioma('Okay.', 'en-US'), 'en', 'o declarado decid
 assert.strictEqual(identificarIdioma('大丈夫', 'ja'), 'ja');
 assert.strictEqual(identificarIdioma('Je ne sais pas ce que tu veux.', 'en'), 'fr', 'o texto claro vence o declarado errado');
 assert.strictEqual(identificarIdioma('Я не знаю, что делать.', 'en'), 'ru', 'o declarado de outra escrita não vale');
+
+const NO_LIMITE = [
+  'Internacional, nacional, regional, municipal, federal.',
+  'Me too.',
+  'Die hard.',
+  'Мы співаємо пісні щовечора.',
+];
+for (const texto of NO_LIMITE) assert.strictEqual(identificarIdioma(texto), null, texto);
+assert.strictEqual(identificarIdioma('Він сказав «мы» і пішов додому.'), 'uk', 'com letras das duas, os trigramas decidem');
+
+for (const [codigo, texto] of [['de', 'Für über Müller.'], ['pt', 'Não, não são não.']]) {
+  assert.strictEqual(identificarIdioma(texto.normalize('NFD')), codigo, 'acento decomposto');
+}
+
+for (const texto of ['Okay.', 'Come on, man.', 'Me too, me too, me too.']) assert.strictEqual(podeHerdarIdioma(texto, 'en'), true, texto);
+const NAO_HERDAM = ['Me too, me too, me too, me.', 'Televisio on auki.', 'Děkuji.', 'Δεν ξέρω', 'Ναι', '2024!'];
+for (const texto of NAO_HERDAM) assert.strictEqual(podeHerdarIdioma(texto, 'en'), false, texto);
+assert.strictEqual(podeHerdarIdioma('Okay.', null), false);
+assert.strictEqual(podeHerdarIdioma('Ага.', 'ru'), true);
+assert.strictEqual(podeHerdarIdioma('Добре дякую.', 'ru'), false, 'letra que o russo não tem');
 
 console.log('identificar o idioma: tudo certo');

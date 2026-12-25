@@ -68,8 +68,24 @@ A última tabela são Idiomas para os quais não há trigramas. Eles quase nunca
 ## O que a medida não diz
 
 - Frase do Tatoeba não é fala de legenda: não há gíria de player, nome de personagem repetido, linha cortada ao meio nem duas falas juntas.
-- Linha de uma ou duas palavras fica incerta na maioria das vezes. Na Mineração automática ela herda o Idioma da última linha certa do mesmo vídeo.
+- Linha de uma ou duas palavras fica incerta na maioria das vezes. O que a Mineração automática faz com ela está em Linha incerta.
 - O idioma declarado só chega hoje pela faixa nativa (`<track>`). Os leitores do YouTube, da Netflix, do Max, do Prime Video e do Kinopoisk leem o texto da tela e não o informam.
+
+## Linha incerta
+
+Na Mineração automática a linha incerta só segue o Idioma da última linha certa do mesmo vídeo quando é curta: não tem letra fora do alfabeto daquele Idioma (a-z no Inglês) e tem uma palavra, ou até seis palavras parecidas com ele. A faixa nativa que declara o idioma dispensa essa herança.
+
+Medido em 533 legendas em inglês do Wikimedia Commons (espaço `TimedText`, arquivos `.webm.en.srt` com 20 falas ou mais, metade ou mais delas certas), 114.999 falas, lidas em 25/12/2026:
+
+- **Começo do vídeo**, antes da primeira fala certa, quando ainda não há o que herdar: em média 0,38 fala por vídeo deixa de ser mandada (0,23 de até três palavras). Em 73% dos vídeos nenhuma, em 90% no máximo uma, no pior vídeo seis.
+- **Vídeo inteiro**: 5,2% das falas não são mandadas, e 8,6% das de até seis palavras. Herdando qualquer linha incerta seriam 1,8%.
+
+Antes desta detecção todas essas falas eram mandadas como Inglês. O que a herança deixa passar de outro Idioma, sobre as frases ímpares do Tatoeba e supondo que a fala certa anterior foi em inglês:
+
+| Idioma | rom | fin | hun | ces | vie | dan | cat |
+|---|---|---|---|---|---|---|---|
+| Passa como Inglês | 2,4% | 3,6% | 2,0% | 1,2% | 0,0% | 4,9% | 3,3% |
+| Passaria herdando tudo | 85,6% | 89,7% | 95,4% | 92,1% | 99,4% | 49,8% | 65,1% |
 
 ## Onde isto já vale e onde ainda não
 
