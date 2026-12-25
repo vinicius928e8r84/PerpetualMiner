@@ -2,7 +2,7 @@
 
 const assert = require('assert');
 const test = require('node:test');
-const { criarMundo, novaFrase, INICIO, MINUTO, HORA } = require('./computador_de_relogio_errado.js');
+const { criarMundo, novaFrase, textos, INICIO, MINUTO, HORA } = require('./computador_de_relogio_errado.js');
 const { cenario, salvarFoto } = require('./apoio-do-historico.js');
 const { PREFIXO_DO_TOMBSTONE } = require('../lib/sincronizacao.js');
 
@@ -81,6 +81,32 @@ test('depois do Apagar tudo, este computador e o que voltou à hora certa não d
   assert.deepStrictEqual(mundo.naNuvem(), ['daqui', 'de lá']);
 });
 
+const COMO_A_DO_FUTURO_FOI_APAGADA = [
+  ['por Apagar tudo', pc => pc.apagarTudo()],
+  ['sozinha', pc => pc.apagar('do futuro')],
+];
+
+for (const [como, apagarADoFuturo] of COMO_A_DO_FUTURO_FOI_APAGADA) {
+  test(`Apagar tudo sem rede, com a Frase do futuro já apagada ${como}: a que o outro computador minera depois fica`, async () => {
+    const mundo = criarMundo();
+    const [A, B] = [mundo.computador({ desvio: 3 * HORA }), mundo.computador()];
+    await A.minerar('do futuro');
+    A.desvio = 0;
+    await A.abrirOPainel();
+    await apagarADoFuturo(A);
+    await A.minerar('mais uma');
+    await A.abrirOPainel();
+    mundo.comRede = false;
+    await A.apagarTudo();
+    mundo.comRede = true;
+    await B.minerar('do B');
+    await A.abrirOPainel();
+    await B.abrirOPainel();
+    assert.deepStrictEqual(mundo.tudoDe(B), emTodoLugar('do B'));
+    assert.deepStrictEqual(textos(A.tela), ['do B']);
+  });
+}
+
 test('apagar a Frase de maior id logo depois de atualizar não libera o id dela', async () => {
   const mundo = criarMundo();
   const pc = mundo.computador({ local: { frases: [novaFrase(ID_DA_APAGADA, 'errada'), PRIMEIRA] } });
@@ -108,6 +134,27 @@ for (const [onde, { local = {}, sync = {} }] of ONDE_A_APAGADA_ERA_CONHECIDA) {
     assert.deepStrictEqual(mundo.tudoDe(pc), emTodoLugar('nova', 'primeira'));
   });
 }
+
+test('Apagar tudo pendente de antes de atualizar, feito com o relógio adiantado: a minerada depois não vai junto', async () => {
+  const mundo = criarMundo();
+  const contada = novaFrase(INICIO - MINUTO, 'contada');
+  await mundo.nuvem.gravarFrase(contada);
+  const corte = INICIO + HORA;
+  const pc = mundo.computador({
+    local: {
+      frases: [],
+      pm_listas_pendentes_uid: mundo.nuvem.uid,
+      pm_deleted_ids: [String(contada.id)],
+      pm_tombstone_pendente: [String(contada.id)],
+      pm_apagar_tudo: { uid: mundo.nuvem.uid, ate: corte },
+    },
+    sync: { [`${PREFIXO_DO_TOMBSTONE}${contada.id}`]: corte },
+  });
+  const nova = await pc.minerar('nova');
+  await pc.abrirOPainel();
+  assert.ok(nova.id > corte, `${nova.id} não passa de ${corte}`);
+  assert.deepStrictEqual(mundo.tudoDe(pc), emTodoLugar('nova'));
+});
 
 test('sem Conta, a apagada de antes da atualização também conta', async () => {
   const mundo = criarMundo();
