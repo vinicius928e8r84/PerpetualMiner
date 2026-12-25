@@ -112,7 +112,7 @@
       const { titulo, tipo: tipoDaParte } = PARTES[tipo];
       const partes = contas.partes(tipo, dia);
       const maior = Math.max(...partes.map(parte => contas.resumo(parte).frases));
-      const topo = el('div', 'partes-topo', el('h3', '', titulo), el('span', '', 'Frases'), el('span', '', 'Cartões'));
+      const topo = el('div', 'partes-topo', el('h3', '', titulo), el('span', '', 'Frases'), el('span', '', 'Revisados'));
       return el('section', 'cartao bloco', topo, el('ul', '', ...partes.map(parte => linhaDaParte(tipoDaParte, parte, maior))));
     }
 

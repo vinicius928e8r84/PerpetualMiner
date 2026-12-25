@@ -89,7 +89,7 @@ h1 { font-size: 22px; line-height: 1.3; margin: 0 4px 4px; }
 .bloco { padding: 14px 14px 8px; min-width: 0; }
 .bloco h3 { font-size: 15px; }
 .bloco ul { list-style: none; padding: 0; margin-top: 4px; }
-.partes-topo, .parte, .do-ranking { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) 46px 54px; gap: 10px; align-items: center; }
+.partes-topo, .parte, .do-ranking { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) 46px 62px; gap: 10px; align-items: center; }
 .partes-topo h3 { grid-column: span 2; }
 .partes-topo span { font-size: 12px; color: var(--suave); text-align: right; }
 .partes-topo.dois, .do-ranking { grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr) 46px; }
