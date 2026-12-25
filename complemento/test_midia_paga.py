@@ -9,12 +9,14 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from complemento import baralhos, midia_paga
 from complemento.test_colecao_em_memoria import ColecaoEmMemoria
-from complemento.test_envio import ID, INGLES, EnvioNoTeste, apagar_as_frases, pedido
+from complemento.test_envio import ID, INGLES, OUTRO_ID, EnvioNoTeste, apagar_as_frases, pedido
 from complemento.test_envio_fila import na_pasta
 from complemento.test_envio_imagem import FRASE, so_a_imagem
 from complemento.test_envio_retomada import esperar_ate
 from complemento.test_fala_de_mentira import audio_da_openai
 from complemento.test_imagens_de_mentira import JPEG_DE_MENTIRA, png_de
+
+CARTAO = "1760000000000-0"
 
 
 class AnkiSincronizando(ColecaoEmMemoria):
@@ -69,6 +71,30 @@ def com_a_nota_a_espera_e_o_arquivo_trocado(sufixo, dados):
     return estado["status"], pagas, colecao.gravadas[0]["midia"]
 
 
+def sem_poder_apagar(*finais):
+    remover = os.remove
+
+    def remover_menos_os_presos(caminho, *argumentos, **nomeados):
+        if os.fspath(caminho).endswith(finais):
+            raise PermissionError(13, "Permission denied")
+        return remover(caminho, *argumentos, **nomeados)
+
+    return mock.patch("os.remove", remover_menos_os_presos)
+
+
+def dois_envios_com_o_que_foi_pago(conexao, pasta):
+    for job_id in (ID, OUTRO_ID):
+        conexao.criar(pedido(job_id, FRASE))
+        os.makedirs(os.path.join(pasta, "estado", job_id), exist_ok=True)
+        for sufixo in (".falas.json", ".falas.json.a1.novo", ".png", ".txt"):
+            with open(os.path.join(pasta, "estado", job_id, CARTAO + sufixo), "wb") as arquivo:
+                arquivo.write(b"{}")
+
+
+def pagos_no_disco(conexao):
+    return sorted(nome for nome in conexao.arquivos() if nome.startswith("estado" + os.sep) and CARTAO in os.path.basename(nome))
+
+
 class QuedaNoMeioDaGravacao:
     def __init__(self, *argumentos, **nomeados):
         self.arquivo = open(*argumentos, **nomeados)
@@ -113,6 +139,18 @@ class OQueFoiPagoNaoSobraNemAtrapalha(unittest.TestCase):
             apagar_as_frases(conexao)
             depois = do_cartao(conexao)
         self.assertEqual((len(antes), depois), (3, []))
+
+    def test_o_arquivo_preso_nao_impede_o_apagar_tudo_de_levar_o_resto_e_a_resposta_continua_erro_ate_ele_sair(self):
+        for preso in (CARTAO + ".falas.json", CARTAO + ".falas.json.a1.novo"):
+            with self.subTest(preso=preso), tempfile.TemporaryDirectory() as pasta, EnvioNoTeste(pasta, trabalhando=False) as conexao:
+                dois_envios_com_o_que_foi_pago(conexao, pasta)
+                with sem_poder_apagar(os.path.join(ID, preso)):
+                    recusa, _ = apagar_as_frases(conexao)
+                sobrou = pagos_no_disco(conexao)
+                situacoes = [conexao.estado(job_id)["lastError"] for job_id in (ID, OUTRO_ID)]
+                repetido, _ = apagar_as_frases(conexao)
+                self.assertEqual((recusa, sobrou, situacoes), (500, [os.path.join("estado", ID, preso)], ["frases_apagadas"] * 2))
+                self.assertEqual((repetido, pagos_no_disco(conexao)), (200, []))
 
     def test_a_imagem_que_chega_depois_do_apagar_tudo_nao_fica_no_disco(self):
         with tempfile.TemporaryDirectory() as pasta, EnvioNoTeste(pasta) as conexao:
@@ -169,15 +207,8 @@ class OQueFoiPagoNaoSobraNemAtrapalha(unittest.TestCase):
                          {audio_da_openai("alloy", "gave up"), audio_da_openai("alloy", "She gave up smoking")})
 
     def test_a_midia_presa_no_disco_nao_derruba_o_envio_cujo_cartao_ja_esta_no_anki(self):
-        remover = os.remove
-
-        def remover_menos_a_imagem(caminho, *argumentos, **nomeados):
-            if os.fspath(caminho).endswith("0-0.png"):
-                raise PermissionError(13, "Permission denied")
-            return remover(caminho, *argumentos, **nomeados)
-
         with tempfile.TemporaryDirectory() as pasta, EnvioNoTeste(pasta) as conexao:
-            with mock.patch("os.remove", remover_menos_a_imagem):
+            with sem_poder_apagar("0-0.png"):
                 conexao.criar(pedido(ID, FRASE))
                 estado = conexao.esperar(ID)
             log = conexao.log()
