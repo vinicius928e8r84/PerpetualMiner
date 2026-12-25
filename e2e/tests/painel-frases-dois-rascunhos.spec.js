@@ -89,3 +89,51 @@ test('apagar uma Frase em edição não joga fora o texto escrito na outra', asy
   await campo(page, TREM).press('Enter');
   await expect.poll(() => guardados(extensao)).toEqual(textos({ ...TREM, texto: TREM_NOVO }, BALSA));
 });
+
+async function mudarEmOutraAba(context, extensao) {
+  const outra = await context.newPage();
+  await abrirPainel(outra, extensao);
+  await escreverEm(outra, TREM, TREM_NOVO);
+  await campo(outra, TREM).press('Enter');
+  await expect.poll(() => guardados(extensao)).toEqual(textos({ ...TREM, texto: TREM_NOVO }, PADEIRO, BALSA));
+  await outra.close();
+}
+
+for (const [caso, abrir, salvar] of [
+  ['só ela aberta, e Enter', () => {}, page => campo(page, TREM).press('Enter')],
+  ['só ela aberta, Editar texto de novo e Enter', () => {}, async page => {
+    await botao(page, TREM, 'Editar texto').click();
+    await campo(page, TREM).press('Enter');
+  }],
+  ['outra edição também aberta, e Salvar texto', page => botao(page, PADEIRO, 'Editar texto').click(), page => botao(page, TREM, 'Salvar texto').click()],
+]) {
+  test(`salvar uma edição em que ninguém escreveu não desfaz o que outra aba gravou: ${caso}`, async ({ page, extensao, context }) => {
+    await botao(page, TREM, 'Editar texto').click();
+    await abrir(page);
+    await mudarEmOutraAba(context, extensao);
+
+    await expect.soft(campo(page, TREM)).toHaveValue(TREM_NOVO);
+    await salvar(page);
+    await expect(campo(page, TREM)).toHaveCount(0);
+    await expect(cartao(page, TREM)).toContainText(TREM_NOVO);
+    expect(await guardados(extensao)).toEqual(textos({ ...TREM, texto: TREM_NOVO }, PADEIRO, BALSA));
+  });
+}
+
+test('salvar uma edição em que ninguém escreveu não desfaz, na nuvem, o que outro computador gravou', async ({ page, extensao, fakes }) => {
+  const uid = 'uid-dois-computadores';
+  await extensao.semearSessao({ uid, displayName: 'Ana' });
+  fakes.google.gravarFrases(uid, [TREM, PADEIRO, BALSA]);
+  await page.reload();
+  await botao(page, TREM, 'Editar texto').click();
+  await botao(page, PADEIRO, 'Editar texto').click();
+
+  fakes.google.gravarFrases(uid, [{ ...TREM, texto: TREM_NOVO }, PADEIRO, BALSA]);
+  await page.evaluate(() => globalThis.PerpetualMiner.FrasesNuvem.carregarDaNuvem());
+
+  await expect.soft(campo(page, TREM)).toHaveValue(TREM_NOVO);
+  await campo(page, TREM).press('Enter');
+  await expect(campo(page, TREM)).toHaveCount(0);
+  await expect(cartao(page, TREM)).toContainText(TREM_NOVO);
+  expect(fakes.google.frasesDe(uid).find(f => f.id === TREM.id).texto).toBe(TREM_NOVO);
+});
