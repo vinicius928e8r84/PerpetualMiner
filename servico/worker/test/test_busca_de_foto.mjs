@@ -192,6 +192,22 @@ test('do Commons so saem fotos de licenca comercial, com autor, na ordem da busc
   assert.deepEqual(fotos.map(({ titulo, licenca }) => [titulo, licenca]), [['Primeira.jpg', 'CC BY-SA 3.0 de'], ['Segunda.jpg', 'CC0']]);
 });
 
+for (const estragado of [null, 'x', { license: 'by', title: { toString: 1 } }]) {
+  test(`o item estragado ${JSON.stringify(estragado)} do Openverse nao derruba a foto boa`, async () => {
+    const busca = umaBusca({ openverse: openverseCom(estragado, doOpenverse()) });
+    assert.deepEqual((await busca.procurar(umaConsulta())).fotos.map(foto => foto.titulo), ['Empty drawer']);
+    assert.deepEqual(busca.hosts(), ['api.openverse.org']);
+  });
+}
+
+for (const estragada of [null, { index: 0, imageinfo: [null] }, doCommons({ miniatura: 7 })]) {
+  test(`a pagina estragada ${JSON.stringify(estragada)?.slice(0, 40)} do Commons nao derruba as fotos boas`, async () => {
+    const commons = commonsCom(doCommons({ titulo: 'Segunda', index: 2 }), estragada, doCommons({ titulo: 'Primeira', index: 1 }));
+    const { fotos } = await umaBusca({ openverse: openverseCom(), commons }).procurar(umaConsulta());
+    assert.deepEqual(fotos.map(foto => foto.titulo), ['Primeira.jpg', 'Segunda.jpg']);
+  });
+}
+
 const RESERVA_SEM_FOTO = {
   'nao acha nada': [responder({ batchcomplete: true }), 'foto_nao_achada'],
   'esta ocupado e responde 200 com erro': [responder({ error: { code: 'cirrussearch-too-busy-error' } }), 'fornecedor_fora'],
