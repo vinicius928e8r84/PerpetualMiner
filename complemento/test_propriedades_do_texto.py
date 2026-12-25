@@ -214,12 +214,15 @@ class PropriedadesDoTexto(unittest.TestCase):
         self.conferir(1500, propriedade)
 
     def test_a_rota_dos_termos_responde_qualquer_pedido(self):
+        vistos = []
+
         def propriedade(g):
             ia = _IaDeMentira(g)
             conexao = SimpleNamespace(ia=ia, logger=logging.getLogger("de-mentira"), fila=None)
             lang = g.choice(("en", "ru", "xx", "", None, 3, ["en"]))
             texto = g.choice((g.texto(), g.texto() * 40, None, 3, ["a"]))
             status, corpo = termos_da_linha.ler_os_termos(conexao, lang, texto)
+            vistos.append(status)
             self.assertIn(status, (200, 400, 409, 502), ascii((lang, texto)))
             self.assertIsInstance(corpo, dict)
             if status == 400:
@@ -231,6 +234,7 @@ class PropriedadesDoTexto(unittest.TestCase):
         termos_da_linha.pasta_do_mes = lambda fila, lang: None
         self.addCleanup(setattr, termos_da_linha, "pasta_do_mes", original)
         self.conferir(1000, propriedade)
+        self.assertGreaterEqual(vistos.count(200), len(vistos) // 20, "poucos pedidos chegam a uma resposta com Termos")
 
     def test_nada_trava_com_100_mil_letras(self):
         sem_os_quadraticos_conhecidos = ("a", "A", "put it up ", "не мальчик ", "😀", "👨‍👩‍👧", "‮שלום مرحبا ", "é", "́", "!?.,-", "a-", "а-", "a'", "a_", "&nbsp;", "<br>")
