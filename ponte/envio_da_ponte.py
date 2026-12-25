@@ -1,9 +1,11 @@
 import os
 
+from complemento.baralhos import ColecaoIndisponivel
 from complemento.envio import Trabalho, guid_do_cartao
 from complemento.fila_do_envio import NO_ANKI, TEXTO
 from complemento.gravacao_de_json import gravar_bytes
 from complemento.paradas_do_envio import Apagado
+from complemento.tipo_do_envio import TipoDoEnvio
 
 
 class GuardaEmDisco:
@@ -30,7 +32,17 @@ class TrabalhoDaPonte(Trabalho):
     def __init__(self, pecas, motor_do_cartao):
         super().__init__(pecas, motor_do_cartao.com_a_guarda(GuardaEmDisco(pecas.fila)))
 
+    def _tipo_que_nao_serve(self, envio):
+        try:
+            tipo = TipoDoEnvio.conferir(self.colecao, envio.pedido, lambda leitura: leitura())
+        except ColecaoIndisponivel:
+            return None
+        return None if tipo.serve else tipo
+
     def _os_cartoes(self, envio):
+        recusado = self._tipo_que_nao_serve(envio)
+        if recusado is not None:
+            return self._parar_sem_o_tipo(envio, recusado)
         parada = self._preparar_os_cartoes(envio)
         if not self._ha_o_que_guardar(envio.job_id):
             return self._terminar(envio.job_id, envio.pedido, parada)

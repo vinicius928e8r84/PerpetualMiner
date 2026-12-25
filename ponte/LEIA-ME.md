@@ -61,7 +61,7 @@ Ainda falta: usar a última leitura guardada quando o complemento não responde,
 
 - **Não paga de novo:** o que já chegou fica em disco até o Anki confirmar. Um pedido que ainda estava no ar quando a Ponte morreu é feito outra vez.
 - **Apagar tudo** leva o áudio e a imagem junto com o texto.
-- **O tipo de nota só é conferido na hora de gravar.** Se ele não serve, o Envio para com `note_type_missing` depois de já ter feito os Cartões, e eles ficam prontos para a nova tentativa.
+- **O tipo de nota** é conferido antes de gastar quando o Anki está aberto. Com ele fechado, só na hora de gravar: se não serve, o Envio para com `note_type_missing`, e os Cartões ficam prontos para a nova tentativa.
 - A imagem é convertida pelo Pillow (`imagem_pelo_pillow.py`), que a instalação da Ponte terá de trazer. Sem ele, a foto que precisa de conversão não entra.
 
 ## Testes

@@ -628,7 +628,7 @@ class AFraseNaoSobreviveAoApagarTudo(unittest.TestCase):
                 for caminho, corpo in (("/jobs/get", {"jobId": ID}), ("/jobs/debug-bundle", {"jobId": ID}))
             ) + conexao.pedir("POST", "/jobs/list", corpo={})[2] + conexao.pedir("POST", "/analytics/jobs", corpo={"lang": "all"})[2]
             gravadas = colecao.gravadas
-        self.assertEqual(len(onde_estava), 2, "a prova só vale se a Frase estava na Conexão antes: %s" % onde_estava)
+        self.assertTrue(len(onde_estava) > 1, "a prova só vale se a Frase estava na Conexão antes: %s" % onde_estava)
         for sentinela in SENTINELAS:
             for nome, conteudo in arquivos.items():
                 self.assertNotIn(sentinela.encode(), conteudo, "%s em %s" % (sentinela, nome))

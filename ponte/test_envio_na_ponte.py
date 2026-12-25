@@ -129,6 +129,23 @@ class PreparaComOAnkiFechado(unittest.TestCase):
         self.assertEqual((estado["status"], [c["status"] for c in estado["cards"].values()]), ("failed", ["failed"]))
 
 
+class OTipoDeNotaQueNaoServe(unittest.TestCase):
+    def test_com_o_anki_fechado_os_cartoes_ficam_prontos_e_a_nova_tentativa_nao_paga_de_novo(self):
+        colecao = ColecaoEmMemoria(dict(INGLES, tiposDeNota={"PerpetualMiner Inglês": ["Frase", "Meu campo"]}))
+        colecao.fechar()
+        with tempfile.TemporaryDirectory() as pasta, NaPonte(pasta, colecao=colecao) as conexao:
+            esperar_os_prontos(conexao)
+            antes = gastos(conexao)
+            colecao.abrir()
+            parou = conexao.esperar(ID)
+            conexao.conexao.colecao = conexao.conexao._trabalhador.trabalho.colecao = certa = ColecaoEmMemoria(INGLES)
+            conexao.pedir("POST", "/jobs/retry", corpo={"jobId": ID})
+            estado = conexao.esperar(ID)
+            self.assertEqual(gastos(conexao), antes)
+        self.assertEqual((parou["status"], parou["lastError"], estado["status"]), ("failed", "note_type_missing", "completed"))
+        self.assertEqual(len(certa.gravadas), 2)
+
+
 class AMorteEmCadaPasso(unittest.TestCase):
     def rodar(self, morrer_em):
         colecao, passos = ColecaoEmMemoria(INGLES), []
