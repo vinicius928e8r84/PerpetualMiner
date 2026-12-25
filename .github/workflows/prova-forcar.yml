@@ -1,0 +1,49 @@
+name: Gravação forçada na instalação, sem e com o conserto
+
+on:
+  push:
+    branches: [prova/conexao-0459]
+    paths: ['.github/workflows/prova-forcar.yml', 'prova/maquinas/forcar.py', 'complemento/atualizacao_do_anki.py']
+
+permissions:
+  contents: read
+
+jobs:
+  forcar:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install --quiet psutil==7.0.0
+      - uses: ./.github/actions/anki-real
+        with:
+          versao: '26.09.4'
+      - name: Forçar a gravação
+        shell: bash
+        env:
+          PM_PROVA_SAIDA: ${{ github.workspace }}/saida-da-prova
+          PM_COMMIT_VERDE: avisar
+        run: |
+          set -euo pipefail
+          git show d9775492:conexao/perpetualminer.ankiaddon > "$RUNNER_TEMP/p57.ankiaddon"
+          git show 1aef66a6:conexao/perpetualminer.ankiaddon > "$RUNNER_TEMP/p58.ankiaddon"
+          python complemento/empacotar.py "$RUNNER_TEMP/pfix.ankiaddon"
+          python prova/maquinas/forcar.py "$RUNNER_TEMP/p57.ankiaddon" "$RUNNER_TEMP/p58.ankiaddon" "$RUNNER_TEMP/pfix.ankiaddon"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: forcar-${{ matrix.os }}
+          path: saida-da-prova
+          if-no-files-found: warn

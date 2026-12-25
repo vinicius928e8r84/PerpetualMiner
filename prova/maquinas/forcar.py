@@ -137,9 +137,9 @@ def caso(de, para, natural, com_outro):
 
 
 def principal():
-    PACOTES["0.4.57"], PACOTES["0.4.58"] = (os.path.abspath(a) for a in sys.argv[1:3])
-    for de, para, natural, com_outro in (("0.4.58", "0.4.59", False, True), ("0.4.58", "0.4.59", True, False),
-                                         ("0.4.58", "0.4.57", False, False)):
+    PACOTES["0.4.57"], PACOTES["0.4.58"], PACOTES["conserto"] = (os.path.abspath(a) for a in sys.argv[1:4])
+    for de, para, natural, com_outro in (("0.4.58", "0.4.59", False, True), ("0.4.58", "0.4.57", False, False),
+                                         ("conserto", "0.4.58", False, False)):
         caso(de, para, natural, com_outro)
     os.makedirs(SAIDA, exist_ok=True)
     with open(os.path.join(SAIDA, "forcar.md"), "w", encoding="utf-8") as a:

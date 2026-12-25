@@ -3,7 +3,7 @@ name: Prova em máquinas
 on:
   push:
     branches: [prova/conexao-0459]
-    paths-ignore: ['.github/workflows/prova-janela.yml', 'prova/maquinas/janela.py', 'prova/maquinas/forcar.py', 'prova/maquinas/gancho/**', '.github/workflows/prova-corrida.yml', 'prova/maquinas/corrida.py', 'prova/maquinas/controle.py']
+    paths-ignore: ['.github/workflows/prova-forcar.yml', 'complemento/**', '.github/workflows/prova-janela.yml', 'prova/maquinas/janela.py', 'prova/maquinas/forcar.py', 'prova/maquinas/gancho/**', '.github/workflows/prova-corrida.yml', 'prova/maquinas/corrida.py', 'prova/maquinas/controle.py']
 
 permissions:
   contents: read
