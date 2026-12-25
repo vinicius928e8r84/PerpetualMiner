@@ -41,6 +41,7 @@ A regra `indice-de-arquivos` exige uma linha, aqui ou em [testes-e-ferramentas.m
 | `lib/conexao-anki.js` | The shared owner of `/health` and the connection state across Painel and popup. |
 | `lib/conexao-na-tela.js` | The shared presentation of the Conexão in the first-connection strip, card and step. |
 | `lib/configuracao.js` | The first-run setup: the steps of Boas-vindas and the "Configuração pela metade" reminder. |
+| `lib/comeco-caminho.js` | The rules of the new first-run path, with no screen: each step's situation by the real state, where to open, Voltar, the Painel reminder and the writer of `pm_comeco`. |
 | `lib/ajustes-de-envio.js` | The Ajustes de envio of each Idioma: defaults, stored shape and the save that refuses a stale version. |
 | `lib/txt-de-frases.js` | The format of the Frases `.txt` (`[Contexto: …]`, the Palavras before ` : `): read a line, write a line. Pure, no screen. |
 | `lib/mineracao.js` | Shared mining requests and selection context. |
