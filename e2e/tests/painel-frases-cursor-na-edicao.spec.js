@@ -5,6 +5,7 @@ const { frase, abrirPainel, cartao } = require('../apoio-do-envio');
 
 const PADEIRO = frase(1_700_000_000_002, 'The baker opened at dawn.');
 const TREM = frase(1_700_000_000_003, 'The train arrived late again.');
+const CHEGOU = 'A new line was mined meanwhile.';
 
 const campo = page => page.getByRole('textbox', { name: 'Texto da frase' });
 
@@ -15,12 +16,13 @@ async function editarOPadeiro(page, extensao) {
   await expect(campo(page)).toBeFocused();
 }
 
+const textosGuardados = async extensao => (await extensao.frases()).map(f => f.texto).sort();
+
 async function chegaUmaFrase(page) {
-  const texto = 'A new line was mined meanwhile.';
   await page.evaluate(t => chrome.runtime.sendMessage({
     type: 'MINERAR', texto: t, origem: 'manual', idioma: 'Inglês',
-  }), texto);
-  await expect(cartao(page, texto)).toBeVisible();
+  }), CHEGOU);
+  await expect(cartao(page, CHEGOU)).toBeVisible();
 }
 
 test('chega uma Frase no meio da edição: o cursor e o texto digitado ficam onde estavam', async ({ page, extensao }) => {
@@ -33,6 +35,8 @@ test('chega uma Frase no meio da edição: o cursor e o texto digitado ficam ond
   await expect(campo(page)).toHaveValue(`Yesterday${PADEIRO.texto}`);
   await page.keyboard.type(' morning ');
   await expect(campo(page)).toHaveValue(`Yesterday morning ${PADEIRO.texto}`);
+  await page.keyboard.press('Enter');
+  await expect.poll(() => textosGuardados(extensao)).toEqual([CHEGOU, TREM.texto, `Yesterday morning ${PADEIRO.texto}`].sort());
 });
 
 test('chega uma Frase com um pedaço do texto selecionado: a seleção continua e o que se digita a troca', async ({ page, extensao }) => {
@@ -47,4 +51,6 @@ test('chega uma Frase com um pedaço do texto selecionado: a seleção continua 
   await page.keyboard.press('Shift+ArrowLeft');
   await page.keyboard.type('florist');
   await expect(campo(page)).toHaveValue('The florist opened at dawn.');
+  await page.keyboard.press('Enter');
+  await expect.poll(() => textosGuardados(extensao)).toEqual([CHEGOU, TREM.texto, 'The florist opened at dawn.'].sort());
 });
