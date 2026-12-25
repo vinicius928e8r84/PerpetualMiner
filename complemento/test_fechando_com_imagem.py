@@ -66,6 +66,25 @@ os.rmdir = o_envio_para_antes_de_a_pasta_sair
 fechar_como_o_anki(escolher_entre_as_fotos(lambda pasta: (pasta / "real_0.png").write_bytes(b"x")))
 """
 
+NO_MEIO_DE_UMA_CONVERSAO = FECHAR_COMO_O_ANKI + ESCOLHER_ENTRE_AS_FOTOS + """
+import atexit, time
+from complemento.motor import google_images
+fechando = threading.Event()
+atexit.register(fechando.set)
+def escolher(pasta):
+    def converter(dados, target_format):
+        trabalhando.set()
+        fechando.wait(10)
+        time.sleep(0.5)
+        os.write(1, b"a pasta espera a foto" if pasta.exists() else b"a pasta saiu antes da foto")
+        return dados, "image/png"
+    google_images._ler = lambda url, limite: b"x" * 32
+    google_images.normalize_image_bytes = converter
+    google_images.download_candidate({"url": "mock://foto"}, pasta / "real_0.png")
+    threading.Event().wait()
+fechar_como_o_anki(escolher_entre_as_fotos(escolher))
+"""
+
 NA_IMAGEM_DO_CARTAO = UMA_GRAVACAO_CHEGA_QUANDO_A_PASTA_VAI_SER_APAGADA + """
 from types import SimpleNamespace as N
 from complemento.imagem_do_cartao import ImagemDoCartao
@@ -78,11 +97,15 @@ fechar_como_o_anki(lambda: ImagemDoCartao(motor, None, "", object())._escolher_a
 
 
 class FecharOAnkiNoMeioDaImagem(unittest.TestCase):
-    def fechar(self, programa):
+    def fechar(self, programa, de_outro_anki=(), saida=""):
         with tempfile.TemporaryDirectory() as pasta:
+            for nome in de_outro_anki:
+                os.mkdir(os.path.join(pasta, nome))
+                open(os.path.join(pasta, nome, "imagem.png"), "wb").close()
             fechado = subprocess.run([sys.executable, "-c", programa, RAIZ], env=dict(os.environ, TMPDIR=pasta, TEMP=pasta, TMP=pasta),
-                                     timeout=60, stderr=subprocess.PIPE, text=True)
-            self.assertEqual((fechado.returncode, fechado.stderr, os.listdir(pasta)), (0, "", []))
+                                     timeout=60, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+            ficou = {nome: os.listdir(os.path.join(pasta, nome)) for nome in os.listdir(pasta)}
+            self.assertEqual((fechado.returncode, fechado.stderr, fechado.stdout, ficou), (0, "", saida, {nome: ["imagem.png"] for nome in de_outro_anki}))
 
     def test_fechar_enquanto_uma_foto_candidata_e_gravada_nao_deixa_traceback_nem_pasta(self):
         self.fechar(NA_ESCOLHA_ENTRE_AS_FOTOS)
@@ -92,6 +115,12 @@ class FecharOAnkiNoMeioDaImagem(unittest.TestCase):
 
     def test_fechar_enquanto_o_envio_apaga_a_propria_pasta_nao_deixa_a_pasta_renomeada(self):
         self.fechar(COM_O_ENVIO_JA_APAGANDO_A_PASTA)
+
+    def test_fechar_no_meio_de_uma_conversao_so_apaga_a_pasta_depois_que_ela_termina(self):
+        self.fechar(NO_MEIO_DE_UMA_CONVERSAO, saida="a pasta espera a foto")
+
+    def test_fechar_no_meio_de_uma_imagem_nao_apaga_as_pastas_de_outro_anki_aberto(self):
+        self.fechar(NA_IMAGEM_DO_CARTAO, de_outro_anki=("anki_imgjudge_outro", "perpetualminer_imagem_outro", "perpetualminer_imagem_outro.removing"))
 
     def test_sem_fechar_o_anki_a_pasta_sai_assim_que_a_imagem_termina(self):
         with image_folder("perpetualminer_imagem_") as pasta:
