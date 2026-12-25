@@ -29,25 +29,28 @@ class AListaQueViajaComAExtensao(unittest.TestCase):
         self.assertIn(modelo_do_motor(), [m["modelo"] for m in lista if m["texto"] and m["foto"]])
 
     def test_o_que_o_motor_chama_sozinho_nao_tem_dia_para_sair_do_ar(self):
-        saidas = {modelo["modelo"]: modelo["saida"] for modelo in lista_nossa()}
+        saidas = saidas_da_lista()
         chamados = {modelo_do_motor(), motor_config()["openai"]["image_judge_model"], image_guard._MODEL, termos_da_linha.MODELO_DA_CHAVE}
         self.assertEqual({modelo: saidas.get(modelo, "fora da lista") for modelo in chamados}, dict.fromkeys(chamados))
 
     def test_quem_guardou_um_modelo_antigo_o_mantem_ate_a_vespera_e_no_dia_passa_para_o_motor_sem_perder_o_envio(self):
-        saidas = {modelo["modelo"]: modelo["saida"] for modelo in lista_nossa() if modelo["saida"]}
-        conta = ["gpt-4o", "gpt-6-luna"]
-        vistos = {}
-        for hoje in ("2027-01-13", "2027-01-14"):
-            guardou = cenario("Automático", escolha="gpt-4o", saidas=saidas, hoje=hoje, conta=conta)
-            with tempfile.TemporaryDirectory() as pasta, EnvioNoTeste(pasta, modelo=guardou) as conexao:
-                fim = enviar(conexao)
-                visto = estado(conexao)[1]
-                vistos[hoje] = (fim["status"], modelos_pedidos(conexao), visto["escolha"], visto["aviso"], visto["trocou"])
-        self.assertEqual(vistos, {
-            "2027-01-13": ("completed", ["gpt-4o"], "gpt-4o", {"modelo": "gpt-4o", "saida": "2027-01-14"}, None),
-            "2027-01-14": ("completed", ["gpt-6-luna"], "automatico", None, {"de": "gpt-4o"}),
-        })
+        self.assertEqual(envio_de_quem_guardou_o_antigo("2027-01-13"),
+                         ("completed", ["gpt-4o"], "gpt-4o", {"modelo": "gpt-4o", "saida": "2027-01-14"}, None))
+        self.assertEqual(envio_de_quem_guardou_o_antigo("2027-01-14"),
+                         ("completed", ["gpt-6-luna"], "automatico", None, {"de": "gpt-4o"}))
 
+
+def saidas_da_lista():
+    return {modelo["modelo"]: modelo["saida"] for modelo in lista_nossa()}
+
+
+def envio_de_quem_guardou_o_antigo(hoje):
+    saidas = dict(filter(lambda par: par[1], saidas_da_lista().items()))
+    guardou = cenario("Automático", escolha="gpt-4o", saidas=saidas, hoje=hoje, conta=["gpt-4o", "gpt-6-luna"])
+    with tempfile.TemporaryDirectory() as pasta, EnvioNoTeste(pasta, modelo=guardou) as conexao:
+        fim = enviar(conexao)
+        visto = estado(conexao)[1]
+        return fim["status"], modelos_pedidos(conexao), visto["escolha"], visto["aviso"], visto["trocou"]
 
 
 if __name__ == "__main__":
