@@ -1,7 +1,7 @@
 'use strict';
 
-importScripts('lib/log-recente.js', 'lib/log-recente-gravado.js', 'lib/log-recente-do-contexto.js', 'lib/voz/catalogo.js', 'lib/voz/catalogo-configuracoes.js', 'lib/voz/catalogo-anki.js', 'lib/voz/catalogo-boas-vindas.js', 'lib/voz/catalogo-envio.js', 'lib/voz/texto.js', 'lib/idioma.js', 'lib/mineracao.js', 'lib/ajustes-de-envio.js', 'lib/mineracao-do-dia.js', 'lib/vocabulario-da-mineracao.js', 'lib/palavras-frequentes-en.js', 'lib/palavras-frequentes-ru.js', 'lib/palavras-frequentes.js', 'lib/palavras-gramaticais.js', 'lib/palavra-em-duvida.js', 'lib/palavra-automatica.js', 'lib/mineracao-automatica-decisao.js', 'lib/pedido-ao-anki.js', 'lib/termos-da-linha.js', 'lib/pareamento.js', 'lib/envio-gravado.js', 'lib/apagar-frases-pendente.js', 'lib/historico.js', 'lib/nuvem-do-firestore.js', 'lib/sincronizacao.js', 'lib/atalhos.js', 'lib/relato-filtro.js', 'lib/relato-do-log.js', 'lib/relato-anexos.js', 'lib/relato-montagem.js', 'lib/relato-gravado.js', 'lib/relato-envio.js', 'lib/relato-fila.js', 'lib/relato-captura.js');
-const { textoDaVoz, detectarIdioma, idiomaDe, IDIOMAS, MineracaoDoDia, Mineracao, MineracaoAutomatica, VocabularioDaMineracao, PalavraAutomatica, AjustesDeEnvio, TermosDaLinha, ConversaComOAnki, Sincronizacao, LogRecenteDoContexto } = PerpetualMiner;
+importScripts('lib/log-recente.js', 'lib/log-recente-gravado.js', 'lib/log-recente-do-contexto.js', 'lib/voz/catalogo.js', 'lib/voz/catalogo-configuracoes.js', 'lib/voz/catalogo-anki.js', 'lib/voz/catalogo-boas-vindas.js', 'lib/voz/catalogo-envio.js', 'lib/voz/texto.js', 'lib/idioma.js', 'lib/trigramas-dos-idiomas.js', 'lib/mineracao.js', 'lib/ajustes-de-envio.js', 'lib/mineracao-do-dia.js', 'lib/vocabulario-da-mineracao.js', 'lib/palavras-frequentes-en.js', 'lib/palavras-frequentes-ru.js', 'lib/palavras-frequentes.js', 'lib/palavras-gramaticais.js', 'lib/palavra-em-duvida.js', 'lib/palavra-automatica.js', 'lib/mineracao-automatica-decisao.js', 'lib/pedido-ao-anki.js', 'lib/termos-da-linha.js', 'lib/pareamento.js', 'lib/envio-gravado.js', 'lib/apagar-frases-pendente.js', 'lib/historico.js', 'lib/nuvem-do-firestore.js', 'lib/sincronizacao.js', 'lib/atalhos.js', 'lib/relato-filtro.js', 'lib/relato-do-log.js', 'lib/relato-anexos.js', 'lib/relato-montagem.js', 'lib/relato-gravado.js', 'lib/relato-envio.js', 'lib/relato-fila.js', 'lib/relato-captura.js');
+const { textoDaVoz, detectarIdioma, idiomaDaCaptura, idiomaDe, IDIOMAS, MineracaoDoDia, Mineracao, MineracaoAutomatica, VocabularioDaMineracao, PalavraAutomatica, AjustesDeEnvio, TermosDaLinha, ConversaComOAnki, Sincronizacao, LogRecenteDoContexto } = PerpetualMiner;
 
 if (chrome.storage.local.setAccessLevel) {
   chrome.storage.local.setAccessLevel({ accessLevel: 'TRUSTED_CONTEXTS' })
@@ -53,7 +53,7 @@ function minerarSelecaoDoMenu(info, tab) {
 
   const contexto = Mineracao.contextoDaSelecao({ url: info.pageUrl || tab?.url, titulo: tab?.title });
 
-  salvarComPalavraAutomatica({ texto: selecao, origem: contexto.fonte, contexto, idioma: detectarIdioma(selecao) });
+  salvarComPalavraAutomatica({ texto: selecao, origem: contexto.fonte, contexto, ...idiomaDaCaptura(selecao) });
 }
 
 function veioDeUmaAbaDestaExtensao(remetente) {
@@ -85,6 +85,7 @@ const capturaDoPedido = (request, palavras) => ({
   origem: request.origem,
   contexto: request.contexto || null,
   idioma: request.idioma || IDIOMAS.INGLES,
+  idiomaIncerto: request.idiomaIncerto === true,
   extras: extrasDasPalavras(palavras),
 });
 
@@ -192,12 +193,13 @@ chrome.runtime.onMessage.addListener(aoReceberMensagem);
 
 const historico = PerpetualMiner.Historico.criar({ armazenamento: { get: chromeGet, set: chromeSet } });
 
-const novaFraseDaCaptura = ({ texto, origem, contexto, idioma, extras }) => ({
+const novaFraseDaCaptura = ({ texto, origem, contexto, idioma, idiomaIncerto, extras }) => ({
   texto,
   data:      new Date().toLocaleDateString('pt-BR'),
   streaming: origem,
   id:        0,
   idioma,
+  ...(idiomaIncerto && { idiomaIncerto }),
   ...(contexto && { contexto }),
   ...extras,
 });

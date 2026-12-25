@@ -29,7 +29,7 @@
 
     idioma.replaceChildren(
       new Option(textoDaVoz('PAI-10.todosOsIdiomas'), 'all'),
-      ...Object.values(IDIOMAS).map(i => new Option(textoDaVoz('PAI-10.idioma', { idioma: i }), i)));
+      ...[IDIOMAS.INGLES, IDIOMAS.RUSSO].map(i => new Option(textoDaVoz('PAI-10.idioma', { idioma: i }), i)));
     construirFiltroDeFonte();
     busca.placeholder = textoDaVoz('PAI-23');
 

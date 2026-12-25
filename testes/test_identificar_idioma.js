@@ -4,7 +4,7 @@ const assert = require('assert');
 
 require('../lib/idioma.js');
 require('../lib/trigramas-dos-idiomas.js');
-const { identificarIdioma, acompanharIdiomaDoVideo } = globalThis.PerpetualMiner;
+const { identificarIdioma, acompanharIdiomaDoVideo, idiomaDaCaptura, idiomaAposEditar } = globalThis.PerpetualMiner;
 
 const PELO_TEXTO = [
   ['en', 'She went to the other side.'],
@@ -67,18 +67,47 @@ assert.strictEqual(depoisDe([INGLESA], 'Okay.', 'da'), null, 'a faixa que declar
 
 const FRANCESA = 'Je ne sais pas ce que tu veux.';
 assert.strictEqual(depoisDe([INGLESA, FRANCESA, FRANCESA], 'Okay.'), null, 'o Francês passou a ser o Idioma do vídeo');
-assert.strictEqual(depoisDe([INGLESA, INGLESA, FRANCESA], 'INTERNATIONAL SPACE STATION'), 'en', 'uma fala de fora não muda o Idioma do vídeo');
+assert.strictEqual(depoisDe([INGLESA, INGLESA, FRANCESA], 'Lo siento.'), 'en', 'uma fala de fora não muda o Idioma do vídeo');
 assert.strictEqual(depoisDe([INGLESA, INGLESA, FRANCESA], 'Okay.'), null, 'a incerta logo depois de uma de fora fica de fora');
 assert.strictEqual(depoisDe([INGLESA, FRANCESA, INGLESA], 'Okay.'), 'en');
 assert.strictEqual(depoisDe([FRANCESA, INGLESA], 'Okay.'), 'en', 'metade das falas certas basta');
 assert.strictEqual(depoisDe([INGLESA], 'Ja, genau so.'), 'en', 'pouca evidência não contraria o vídeo');
 const SETE_FRANCESAS = Array(7).fill(FRANCESA);
-assert.strictEqual(depoisDe([...Array(8).fill(INGLESA), ...SETE_FRANCESAS.slice(0, 4)], 'INTERNATIONAL SPACE STATION'), 'it', 'só as últimas falas decidem');
+assert.strictEqual(depoisDe([...Array(8).fill(INGLESA), ...SETE_FRANCESAS.slice(0, 4)], 'Lo siento.'), 'es', 'só as últimas falas decidem');
 
 assert.strictEqual(depoisDe([], 'Okay.', 'en-GB'), 'en', 'o declarado vale enquanto não há fala certa');
 assert.strictEqual(depoisDe([], 'DEPARTMENT.', 'en'), 'en', 'o declarado decide a dúvida');
 assert.strictEqual(depoisDe([], FRANCESA, 'en'), 'fr');
 assert.strictEqual(depoisDe([], 'Okay.', 'fr'), 'fr');
 assert.strictEqual(depoisDe([], 'Okay.', 'da'), null);
+
+const COM_TRECHO_ASIATICO = [
+  ['en', 'Kawaii (かわいい) is the culture of cuteness in Japan.'],
+  ['en', 'BTS (방탄소년단) is a South Korean boy band formed in 2010.'],
+  ['en', "China, officially the People's Republic of China (中华人民共和国), is a country in East Asia."],
+  ['en', 'He said ありがとう to me yesterday.'],
+  ['en', 'The word コーヒー means that you want a cup of coffee.'],
+  ['ru', 'Караоке (カラオケ) — вид развлечения.'],
+  ['ja', 'YouTubeで見た'],
+  ['ja', 'iPhoneを買いました'],
+  ['ko', 'Samsung (삼성)'],
+];
+assert.deepStrictEqual(COM_TRECHO_ASIATICO.map(([, texto]) => [identificarIdioma(texto), texto]), COM_TRECHO_ASIATICO);
+assert.notStrictEqual(identificarIdioma('Hello ツ'), 'ja', 'um só sinal não decide a linha');
+assert.strictEqual(depoisDe([INGLESA], 'Say ありがとう, okay?'), 'en', 'a citação não tira a linha do vídeo');
+
+const INGLESAS_PARECIDAS_COM_OUTRO = [
+  'Our politicians are criminals.',
+  'Cookies are delicious.',
+  'He has no moral values.',
+  'Salt dissolves in water.',
+];
+assert.deepStrictEqual(INGLESAS_PARECIDAS_COM_OUTRO.filter(texto => idiomaDaCaptura(texto).idioma !== 'Inglês'), []);
+assert.strictEqual(idiomaAposEditar({ idioma: 'Francês' }, 'I think the cookies are delicious today.'), 'Inglês', 'o texto claro em inglês corrige o Idioma errado');
+
+assert.strictEqual(identificarIdioma('Salt dissolves in water.', 'en'), 'en', 'o declarado decide abaixo da margem larga');
+assert.strictEqual(identificarIdioma('Das klingt sehr interessant.', 'de'), 'de');
+
+assert.deepStrictEqual(['eng', 'English', 'und'].map(declarado => depoisDe([INGLESA], 'Okay.', declarado)), ['en', 'en', 'en']);
 
 console.log('identificar o idioma: tudo certo');

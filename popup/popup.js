@@ -1,6 +1,6 @@
 'use strict';
 
-const { IDIOMAS, textoDaVoz, Atalhos, minerarFraseManual, Configuracao, ConexaoAnki, AbrirOAnki, MineracaoAutomatica, MineracaoDoDia, AjustesDeEnvio, VocabularioDaMineracao } = PerpetualMiner;
+const { IDIOMAS, codigoDoIdioma, textoDaVoz, Atalhos, minerarFraseManual, Configuracao, ConexaoAnki, AbrirOAnki, MineracaoAutomatica, MineracaoDoDia, AjustesDeEnvio, VocabularioDaMineracao } = PerpetualMiner;
 const { iconeVeio, escreverFrase, montarTeclas, montarAnelDeProgresso, criar } = PerpetualMiner.Veio;
 const { fonteDaFrase, nomeDaFonte, rotuloDoDia, diaEHora } = PerpetualMiner.Contexto;
 
@@ -443,7 +443,7 @@ function marcarSeEstaChegando(linha, f) {
 function montarUltima(f) {
   const linha = criar('li', 'popup-ultima');
   const texto = criar('p', 'popup-ultima__texto');
-  texto.lang = f.idioma === IDIOMAS.RUSSO ? 'ru' : 'en';
+  texto.lang = codigoDoIdioma(f.idioma);
   escreverFrase(texto, String(f.texto || ''), palavraDaFrase(f));
   texto.title = String(f.texto || '');
 

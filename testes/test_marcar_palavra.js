@@ -33,7 +33,7 @@ function oCartaoDeMentira(frases) {
     },
   });
   contexto.globalThis = contexto;
-  for (const arquivo of ['lib/idioma.js', 'lib/contexto.js', 'lib/filtro-das-frases.js', 'lib/mineracao.js', 'painel/painel-frases-lista.js']) {
+  for (const arquivo of ['lib/idioma.js', 'lib/trigramas-dos-idiomas.js', 'lib/contexto.js', 'lib/filtro-das-frases.js', 'lib/mineracao.js', 'painel/painel-frases-lista.js']) {
     vm.runInContext(fs.readFileSync(arquivo, 'utf8'), contexto);
   }
   const raiz = contexto.PerpetualMiner;
@@ -55,5 +55,11 @@ function aPalavraMarcada({ antes, clica: [palavra, posicao] }) {
 for (const caso of CASOS) {
   assert.deepStrictEqual(aPalavraMarcada(caso), caso.depois, caso.nome);
 }
+
+const { cartao, lista } = oCartaoDeMentira([{ id: 1, texto: 'Je ne sais pas.', idioma: 'Francês' }]);
+cartao.editarTextoFrase(1);
+cartao.aoDigitarNaEdicao({ target: { matches: () => true, value: 'Je ne sais plus.' } });
+cartao.terminarEdicaoDeTexto(true);
+assert.deepStrictEqual([lista.frase(1).texto, lista.frase(1).idioma], ['Je ne sais plus.', 'Francês'], 'corrigir o texto no Painel não faz a Frase francesa virar Inglês');
 
 console.log(`marcar palavra: ${CASOS.length} casos ok`);

@@ -19,6 +19,7 @@
   <script src="/veio/caixinha-de-relato.js">
   <script src="/veio/reportar-no-aviso.js">
   <script src="/lib/idioma.js">
+  <script src="/lib/trigramas-dos-idiomas.js">
   <script src="/lib/mineracao.js">
   <script src="/lib/txt-de-frases.js">
   <script src="/lib/mineracao-do-dia.js">

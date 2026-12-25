@@ -1,4 +1,4 @@
-const { detectarIdioma, Atalhos, Overlay, textoDaVoz, IDIOMAS, Mineracao, ContextoDoSite, LegendaDaPagina, LegendaDaAmazon, MineracaoAutomaticaNaPagina, CaixinhaDeRelato, RelatoGravado, RelatoAviso, RelatoDoVideo, RelatoCaptura, LogRecenteDoContexto, ProcuraDaLegenda } = PerpetualMiner;
+const { detectarIdioma, acompanharIdiomaPorVideo, idiomaDaCaptura, temEscritaAsiatica, Atalhos, Overlay, textoDaVoz, codigoDoIdioma, IDIOMAS, Mineracao, ContextoDoSite, LegendaDaPagina, LegendaDaAmazon, MineracaoAutomaticaNaPagina, CaixinhaDeRelato, RelatoGravado, RelatoAviso, RelatoDoVideo, RelatoCaptura, LogRecenteDoContexto, ProcuraDaLegenda } = PerpetualMiner;
 const { lugarDaLegenda, normalizarTexto, obterVideoAtivo, videoVisivel } = LegendaDaPagina;
 const POR_SITE_SEM_SUPORTE = 'site-sem-suporte';
 
@@ -18,6 +18,7 @@ Atalhos.ouvirOAtalho(Atalhos.ACOES.REPORTAR, () => reportar({ por: 'atalho' }), 
 let ultimaTentativa = null;
 let ultimaFrase = null;
 let idiomaDaUltimaCaptura = null;
+const idiomaDaLinha = acompanharIdiomaPorVideo(() => window.location.href);
 
 const mineracaoAutomatica = MineracaoAutomaticaNaPagina.criar({
   lerLegenda, lugarDaLegenda, normalizar: normalizarTexto, codigoDoIdioma, siglaDoIdioma,
@@ -30,7 +31,10 @@ const procuraDaLegenda = ProcuraDaLegenda.criar({
 });
 
 const estaTocando = video => Boolean(video && !video.paused && !video.ended);
-const temTextoParaMinerar = legenda => Boolean(legenda?.texto && legenda.texto.length > 2);
+const MENOR_LEGENDA = 3;
+const MENOR_LEGENDA_ASIATICA = 2;
+const menorLegenda = texto => (temEscritaAsiatica(texto) ? MENOR_LEGENDA_ASIATICA : MENOR_LEGENDA);
+const temTextoParaMinerar = legenda => Boolean(legenda?.texto && legenda.texto.length >= menorLegenda(legenda.texto));
 const achouFonteDeLegenda = legenda => temTextoParaMinerar(legenda) || LegendaDaPagina.temFaixaLigada();
 
 function lerSemMinerar() {
@@ -103,7 +107,7 @@ function _ativarCaptura(texto, evento) {
       titulo: document.title,
       preservarTitulo: true,
     }),
-    idioma: detectarIdioma(texto),
+    ...idiomaDaCaptura(texto),
     lugar:  lugarDaSelecao(texto),
   });
 }
@@ -130,9 +134,13 @@ async function minerarCaptura(captura, { copia = false } = {}) {
     titulo: textoDaVoz(codigo),
     frase: captura.texto,
     ...palavraDe(resposta.frase),
-    meta: copia ? siglaDoIdioma(captura.idioma) : textoDaVoz('PAI-29.web'),
+    meta: copia ? siglaDaCaptura(captura) : textoDaVoz('PAI-29.web'),
     lugar: captura.lugar,
   });
+}
+
+function siglaDaCaptura({ idioma, idiomaIncerto }) {
+  return idiomaIncerto ? '' : siglaDoIdioma(idioma);
 }
 
 function siglaDoIdioma(idioma) {
@@ -165,10 +173,6 @@ function haVideoEmOutroFrame() {
 
 function origemDaPagina() {
   return window.location.hostname.replace('www.', '').split('.')[0];
-}
-
-function codigoDoIdioma(idioma) {
-  return idioma === IDIOMAS.RUSSO ? 'ru' : 'en';
 }
 
 async function copiar(texto) {
@@ -263,14 +267,14 @@ function minerarLegenda(evento) {
         return;
     }
     const { texto } = legenda;
-    const idioma = detectarIdioma(texto);
-    idiomaDaUltimaCaptura = codigoDoIdioma(idioma);
-    mineracaoAutomatica.lembrarIdiomaDaLegenda(idiomaDaUltimaCaptura);
+    const doTexto = idiomaDaCaptura(texto, idiomaDaLinha(legenda));
+    idiomaDaUltimaCaptura = doTexto.idiomaIncerto ? null : codigoDoIdioma(doTexto.idioma);
+    mineracaoAutomatica.lembrarIdiomaDaLegenda(codigoDoIdioma(detectarIdioma(texto)));
     minerarCaptura({
         texto,
         origem:   origemDaPagina(),
         contexto: extrairContexto(),
-        idioma,
+        ...doTexto,
         lugar:    lugarDaLegenda(legenda),
     }, { copia: true });
 }
