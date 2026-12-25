@@ -27,6 +27,22 @@ GRAVACAO_FORCADA = ('sys.modules["1108882947.gravacao_de_json"].gravar_json('
                     'os.path.join(base, "user_files", "estado", "forcada.json"), {})')
 
 
+INSISTIR = """
+import os, sys, aqt.addons
+base = mw.addonManager.addonsFolder("1108882947")
+criar = os.mkdir
+faltam, dentro = [3], []
+def criar_com_gravacao_antes(caminho, *a, **k):
+    do_instalador = sys._getframe(1).f_code.co_filename.endswith("addons.py")
+    if do_instalador and faltam[0] and str(caminho) == base:
+        faltam[0] -= 1
+        dados = os.path.join(base, "user_files", "estado", "forcada.json")
+        sys.modules["1108882947.gravacao_de_json"].gravar_json(dados, {})
+    return criar(caminho, *a, **k)
+os.mkdir = criar_com_gravacao_antes
+"""
+
+
 def arquivos_em(raiz):
     return sorted(os.path.relpath(os.path.join(p, n), raiz).replace(os.sep, "/") for p, _, ns in os.walk(raiz) for n in ns)
 
@@ -136,11 +152,43 @@ def caso(de, para, natural, com_outro):
         mundo.acabar()
 
 
+def pedir_a_atualizacao(mundo, nome, rotulo, para):
+    with open(mundo.arquivo("ankiweb.json"), "w", encoding="utf-8") as a:
+        json.dump({"pacote": PACOTES[para], "mtime": int(time.time())}, a)
+    anotar(nome, rotulo, tentar(lambda: mundo.pedir("POST", "/atualizacao/agora", {})))
+
+
+def insistir(de, para):
+    nome = "%s->%s gravação nas três tentativas" % (de, para)
+    mundo = Conexao("forcar")
+    try:
+        configuracao, notas = preparar_o_caso(mundo, de)
+        antes = (configuracao, notas, arquivos_em(mundo.dados))
+        mundo.no_anki(INSISTIR)
+        pedir_a_atualizacao(mundo, nome, "primeiro pedido", para)
+        anotar(nome, "pastas depois da falha", json.dumps(arvore(mundo), ensure_ascii=False))
+        anotar(nome, "files_backup existe", os.path.isdir(os.path.join(mundo.addons, "files_backup")))
+        anotar(nome, "arquivos que sumiram depois da falha", sorted(set(antes[2]) - set(arquivos_em(mundo.dados))))
+        pedir_a_atualizacao(mundo, nome, "tentar de novo", para)
+        os.remove(mundo.arquivo("ankiweb.json"))
+        mundo.fechar(limite=160)
+        Mundo.abrir(mundo)
+        anotar(nome, "Conexão carrega ao reabrir o Anki", saude_em(mundo, 40) or "NÃO")
+        mundo.fechar(limite=160)
+        mundo.abrir()
+        conferir_a_volta(mundo, nome, antes)
+    except Exception as erro:
+        anotar(nome, "a prova parou", repr(erro)[:600])
+    finally:
+        mundo.acabar()
+
+
 def principal():
     PACOTES["0.4.57"], PACOTES["0.4.58"], PACOTES["conserto"] = (os.path.abspath(a) for a in sys.argv[1:4])
     for de, para, natural, com_outro in (("0.4.58", "0.4.59", False, True), ("0.4.58", "0.4.57", False, False),
                                          ("conserto", "0.4.58", False, False)):
         caso(de, para, natural, com_outro)
+    insistir("conserto", "0.4.58")
     os.makedirs(SAIDA, exist_ok=True)
     with open(os.path.join(SAIDA, "forcar.md"), "w", encoding="utf-8") as a:
         a.write("| Caso | O quê | Resultado |\n|---|---|---|\n" + "\n".join(LINHAS) + "\n")
