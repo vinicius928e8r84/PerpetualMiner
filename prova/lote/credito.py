@@ -84,6 +84,19 @@ def esperar_o_navegador(antes):
         time.sleep(2)
 
 
+def tirar_a_boas_vindas_do_edge():
+    import winreg
+    with winreg.CreateKey(winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\Policies\Microsoft\Edge") as chave:
+        winreg.SetValueEx(chave, "HideFirstRunExperience", 0, winreg.REG_DWORD, 1)
+
+
+def recusar_a_versao_nova_do_anki(a):
+    titulo = a.no_anki("from aqt.qt import QApplication, QDialog\nw = QApplication.activeModalWidget()\nresultado = w and (w.windowTitle() + ' ' + str(getattr(w, 'text', str)()))\nif isinstance(w, QDialog): w.reject()")
+    if titulo:
+        diga("janela do Anki fechada antes do clique:", titulo)
+        time.sleep(2)
+
+
 def deixar_a_previa_na_frente(a):
     for janela in tela.janelas("chrome"):
         janela.minimize()
@@ -92,6 +105,8 @@ def deixar_a_previa_na_frente(a):
 
 
 def clique(a):
+    tirar_a_boas_vindas_do_edge()
+    recusar_a_versao_nova_do_anki(a)
     deixar_a_previa_na_frente(a)
     js(a, VER)
     v = js(a, LER)
