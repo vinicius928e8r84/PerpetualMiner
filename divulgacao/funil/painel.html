@@ -272,7 +272,7 @@ thead th { color: var(--muted); font-size: 12.5px; font-weight: 600; vertical-al
   function mostrarAManchete(totais, { maiorPerda, maisDificil }) {
     na('manchete').textContent = maiorPerda ? `A maior perda está ${entre(maiorPerda)}.` : 'Ainda não dá para dizer onde se perde mais gente.';
     na('apoio').textContent = maiorPerda
-      ? `Em ${UNIDADES[maiorPerda.de]}, foram ${numero(totais[maiorPerda.de])}. Em ${UNIDADES[maiorPerda.para]}, ${numero(totais[maiorPerda.para])}. A diferença é de ${numero(maiorPerda.perda)}.`
+      ? `De ${numero(totais[maiorPerda.de])} ${UNIDADES[maiorPerda.de]} para ${numero(totais[maiorPerda.para])} ${UNIDADES[maiorPerda.para]}: ${numero(maiorPerda.perda)} a menos.`
       : 'Faltam números em duas etapas seguidas, ou ninguém se perdeu entre elas.';
     const outra = maisDificil && maisDificil !== maiorPerda;
     na('dificil').textContent = outra ? `A passagem mais difícil é ${entre(maisDificil)}: só ${porcento(maisDificil.taxa)} passam.` : '';
