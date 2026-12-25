@@ -86,21 +86,26 @@ test('uma Frase enviada enquanto o Envio anda entra na mesma remessa: o progress
   await estadoFinal(extensao, { pm_envio: { envios: [{ ids: [SACK.id], jobId: primeiro.jobId }, { ids: [ARM.id], jobId: segundo.jobId }] } });
 });
 
-test('com a marca do Apagar tudo ainda esperando a Conexão, um Envio novo segue acompanhado até o resumo, e a marca fica', async ({ page, extensao, fakes }) => {
+test('com a marca do Apagar tudo ainda esperando a Conexão, um Envio novo não começa; quando a limpeza passa, o Tentar de novo o cria e ele segue até o resumo', async ({ page, extensao, fakes }) => {
   await extensao.gravarStorage({ frases: INGLESAS, pm_envio: { envios: [], apagarFrases: true } });
   fakes.anki.falharApagarFrases();
   await abrirPainel(page, extensao);
   await expect.poll(() => fakes.anki.requisicoes.filter(r => r.caminho === '/jobs/apagar-frases').length).toBeGreaterThan(0);
 
   await marcarEEnviar(page, [SACK.texto]);
+  const cartao = envio(page, 'Envio em inglês · 1 frase');
+  await expect(cartao).toContainText('Não começou');
+  expect(pedidosDeCriar(fakes)).toHaveLength(0);
+  await estadoFinal(extensao, { pm_envio: { envios: [{ ids: [SACK.id], jobId: null }], apagarFrases: true } });
+
+  fakes.anki.voltarApagarFrases();
+  await cartao.getByRole('button', { name: 'Tentar de novo' }).click();
   const [job] = await enviosCriados(fakes, 1);
-  await estadoFinal(extensao, { pm_envio: { envios: [{ ids: [SACK.id], jobId: job.jobId }], apagarFrases: true } });
-  await expect(envio(page, 'Envio em inglês · 1 frase')).toContainText('Na fila');
+  await expect(cartao).toContainText('Na fila');
+  await estadoFinal(extensao, { pm_envio: { envios: [{ ids: [SACK.id], jobId: job.jobId }] } });
 
   fakes.anki.concluirEnvio(job.jobId);
   await expect(resumo(page)).toContainText('1 frase · 1 baralho', { timeout: 10_000 });
-  await resumo(page).getByRole('button', { name: 'Manter' }).click();
-  await estadoFinal(extensao, { pm_envio: { envios: [], apagarFrases: true } });
 });
 
 test.describe('com o Anki fechado e a permissão do abridor', () => {
