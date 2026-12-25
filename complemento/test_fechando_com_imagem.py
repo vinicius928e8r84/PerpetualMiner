@@ -114,7 +114,7 @@ class FecharOAnkiNoMeioDaImagem(unittest.TestCase):
                 os.mkdir(os.path.join(pasta, nome))
                 open(os.path.join(pasta, nome, "imagem.png"), "wb").close()
             fechado = subprocess.run([sys.executable, "-c", programa, RAIZ], env=dict(os.environ, TMPDIR=pasta, TEMP=pasta, TMP=pasta),
-                                     timeout=60, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+                                     timeout=60, capture_output=True, text=True, check=False)
             ficou = {nome: os.listdir(os.path.join(pasta, nome)) for nome in os.listdir(pasta)}
             self.assertEqual((fechado.returncode, fechado.stderr, fechado.stdout, ficou), (0, "", saida, {nome: ["imagem.png"] for nome in de_outro_anki}))
 
