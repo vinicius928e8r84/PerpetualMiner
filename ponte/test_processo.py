@@ -12,7 +12,8 @@ RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, RAIZ)
 
 from complemento import configuracao
-from ponte.perfis_do_anki import pasta_padrao
+from ponte.perfis_do_anki import PerfisDoAnki, pasta_padrao
+from ponte.processo import Ponte
 
 
 def porta_livre():
@@ -71,6 +72,24 @@ class Processo(unittest.TestCase):
             self.assertIn(b"ocupada", ponte.stdout.readline())
             self.assertIsNone(ponte.poll())
         self.assertIn(b"ouvindo", ponte.stdout.readline())
+
+    def test_a_espera_pela_porta_vai_para_o_log_uma_vez_so(self):
+        recusas = []
+        with socket.socket() as outro:
+            outro.bind(("127.0.0.1", 0))
+            outro.listen()
+            os.makedirs(self.dados)
+            ponte = Ponte(self.dados, PerfisDoAnki(self.anki), outro.getsockname()[1])
+            ponte.espera_da_porta_s = 0.01
+
+            def avisar(texto):
+                recusas.append(texto)
+                if len(recusas) == 5:
+                    ponte.sair()
+
+            with self.assertLogs(ponte.logger, "WARNING") as log:
+                ponte.rodar(avisar)
+        self.assertEqual((len(recusas), len(log.records)), (5, 1))
 
     @unittest.skipIf(os.name == "nt", "o Windows não entrega SIGTERM a outro processo")
     def test_o_pedido_de_saida_encerra_sem_erro(self):

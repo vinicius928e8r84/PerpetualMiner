@@ -256,7 +256,7 @@ class Conexao:
         try:
             servidor = _Servidor((ENDERECO, self.porta), self.atendente)
         except OSError as erro:
-            self.logger.warning("A porta %d está ocupada ou indisponível; a Conexão não subiu: %s", self.porta, erro)
+            self.porta_recusada(erro)
             return False
         servidor.conexao = self
         self._servidor = servidor
@@ -267,6 +267,9 @@ class Conexao:
         if self._trabalhador is not None:
             self._trabalhador.iniciar()
         return True
+
+    def porta_recusada(self, erro):
+        self.logger.warning("A porta %d está ocupada ou indisponível; a Conexão não subiu: %s", self.porta, erro)
 
     def iniciar_depois(self, preparo):
         def passar():

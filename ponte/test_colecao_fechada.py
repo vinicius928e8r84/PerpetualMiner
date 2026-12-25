@@ -219,6 +219,11 @@ class WalQueUmAnkiMortoDeixou(ComArquivo):
         self.assertIn("Só no wal", self.fechada().nomes_dos_baralhos())
         self.assertEqual(self.copias(), [])
 
+    def test_se_a_copia_some_do_disco_a_leitura_faz_outra(self):
+        antes = respostas(self.fechada())
+        shutil.rmtree(os.path.join(self.dados, "copia-da-colecao"))
+        self.assertEqual(respostas(self.fechada()), antes)
+
     def test_uma_copia_que_falha_no_meio_nao_fica_no_disco(self):
         with mock.patch("ponte.copia_da_colecao.sqlite3.connect", side_effect=OSError("disco cheio")):
             self.assertEqual(self.falha(self.fechada(pausa_s=0)), "collection_unreadable")

@@ -25,7 +25,7 @@ class CopiaDaColecao:
     def com_o_wal_junto(self, caminho, retratos):
         with self._tranca:
             self._comecar_do_zero()
-            if self._feita_de != (caminho, retratos):
+            if self._feita_de != (caminho, retratos) or not os.path.isfile(self._arquivo()):
                 self._refazer(caminho, retratos)
             yield self._arquivo()
 

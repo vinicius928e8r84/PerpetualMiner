@@ -76,6 +76,12 @@ class AtendenteDaPonte(Atendente):
 
 class ConexaoDaPonte(Conexao):
     atendente = AtendenteDaPonte
+    _ja_avisou_da_porta = False
+
+    def porta_recusada(self, erro):
+        if not self._ja_avisou_da_porta:
+            self._ja_avisou_da_porta = True
+            super().porta_recusada(erro)
 
     def com_o_canal(self, canal, pareamento):
         self.canal, self.pareamento_do_canal = canal, pareamento

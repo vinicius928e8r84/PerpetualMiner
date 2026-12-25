@@ -18,7 +18,7 @@ Esta pasta é a construção da [spec](https://github.com/vinicius928e8r84/Perpe
 | Coleção rebaixada pelo Anki (esquema 11) | Lê os Baralhos do formato antigo. |
 | Esquema que este código não conhece | Recusa com `collection_unknown_schema`. |
 
-A cópia (`copia_da_colecao.py`) é feita uma vez e serve a todas as leituras enquanto o original não muda. Ela é apagada quando o `-wal` some, quando o Anki abre e quando a Ponte sai. Se a Ponte morrer antes disso, a próxima apaga ao começar.
+A cópia (`copia_da_colecao.py`) é feita uma vez e serve a todas as leituras enquanto o original não muda. Se sumir, é feita de novo. Ela é apagada quando a Ponte sai e na primeira leitura depois que o `-wal` some ou o Anki abre. Se a Ponte morrer antes disso, a próxima apaga ao começar. Quem desinstalar a Ponte precisa apagar também essa pasta, `copia-da-colecao`: depois de uma queda, ela guarda a coleção inteira.
 
 ## O processo
 
@@ -26,7 +26,7 @@ A cópia (`copia_da_colecao.py`) é feita uma vez e serve a todas as leituras en
 
 - `perfis_do_anki.py` acha a pasta do Anki e os perfis pelo `prefs21.db`, também só para leitura.
 - `colecao_da_ponte.py` lê o perfil marcado. Sem perfil marcado, só escolhe sozinha quando há um único. O que só o Anki aberto faz responde `anki_closed`.
-- Com a porta ocupada, espera e tenta de novo, sem fechar ninguém.
+- Com a porta ocupada, espera e tenta de novo, sem fechar ninguém. O log guarda só a primeira recusa, para a espera não apagar o resto dele.
 
 ## O canal com o complemento
 
