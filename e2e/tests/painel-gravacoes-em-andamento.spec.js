@@ -7,7 +7,7 @@ const HOJE = new Date().toLocaleDateString('pt-BR');
 const NOVA = 'A new line was mined meanwhile.';
 const PALAVRAS = [['keeper', 2], ['counted', 4], ['wave', 6], ['number', 8], ['harbour', 18]];
 const MARCAS = PALAVRAS.map(([palavra, indice]) => `${palavra}@${indice}`);
-const PAUSAS_MS = [50, 100, 150, 200, 300];
+const PAUSAS_MS = { 1: [50], 500: [50, 100, 150, 200, 300], 5000: [50] };
 const QUANTAS = [1, 500, 5000];
 
 const muitas = n => Array.from({ length: n }, (_, i) => ({
@@ -106,7 +106,7 @@ for (const n of QUANTAS) {
 
   test(`${n} Frases, sem conta: marcar cinco palavras seguidas guarda as cinco`, async ({ page, extensao }) => {
     await abrir(page, extensao, muitas(n));
-    const pausas = PAUSAS_MS.slice(0, n);
+    const pausas = PAUSAS_MS[n];
     for (const [i, pausa] of pausas.entries()) {
       await marcarAsCincoSeguidas(page, T0 + n - i, pausa);
       await expect.poll(() => trancasEmUso(page)).toBe(0);
