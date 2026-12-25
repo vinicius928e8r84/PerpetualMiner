@@ -1,7 +1,7 @@
 'use strict';
 
 (function (raiz) {
-  const { ehRussa, detectarIdioma, textoDaVoz, Mineracao } = raiz;
+  const { codigoDaFrase, idiomaAposEditar, textoDaVoz, Mineracao } = raiz;
   const { fonteDaFrase, nomeDaFonte } = raiz.Contexto;
   const { iconeVeio, montarChipDaPalavra, escreverFraseClicavel, andarEntrePalavras, focarPalavra, criar } = raiz.Veio;
   const { foiEnviadaAoAnki } = raiz.FiltroDasFrases;
@@ -47,7 +47,7 @@
     marcar.setAttribute('aria-label', textoDaVoz('PAI-28'));
 
     const texto = criar('div', 'veio-frase__texto');
-    texto.lang = ehRussa(f) ? 'ru' : 'en';
+    texto.lang = codigoDaFrase(f);
     const editando = edicaoDeTexto?.id === f.id;
     if (editando) texto.append(montarEdicaoDeTexto(f));
     else          escreverPalavras(texto, f);
@@ -277,7 +277,7 @@
 
   function salvarTextoFrase(id, novoTexto) {
     const palavras = Mineracao.palavrasQueFicam(lista.palavras(id), novoTexto);
-    const frase = lista.mudarTexto(id, novoTexto, detectarIdioma(novoTexto), palavras);
+    const frase = lista.mudarTexto(id, novoTexto, idiomaAposEditar(lista.frase(id), novoTexto), palavras);
     if (frase) salvarNaNuvem(frase);
   }
 

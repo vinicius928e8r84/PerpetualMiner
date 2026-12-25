@@ -56,4 +56,10 @@ for (const caso of CASOS) {
   assert.deepStrictEqual(aPalavraMarcada(caso), caso.depois, caso.nome);
 }
 
+const { cartao, lista } = oCartaoDeMentira([{ id: 1, texto: 'Je ne sais pas.', idioma: 'Francês' }]);
+cartao.editarTextoFrase(1);
+cartao.aoDigitarNaEdicao({ target: { matches: () => true, value: 'Je ne sais plus.' } });
+cartao.terminarEdicaoDeTexto(true);
+assert.deepStrictEqual([lista.frase(1).texto, lista.frase(1).idioma], ['Je ne sais plus.', 'Francês'], 'corrigir o texto no Painel não faz a Frase francesa virar Inglês');
+
 console.log(`marcar palavra: ${CASOS.length} casos ok`);
