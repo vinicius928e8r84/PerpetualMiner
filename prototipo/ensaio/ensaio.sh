@@ -54,8 +54,9 @@ if [[ " ${MAQUINAS:-mac windows} " == *" mac "* ]]; then
   limpo; instalar_e_matar_a_prova 25; pkill -STOP -f 'Prova 1132/[p]onte.py'; sleep 25; pkill -CONT -f 'Prova 1132/[p]onte.py'; some 12; echo "vencida com o Mac dormindo, ao acordar:"; sobra 18732
   limpo; instalar_e_matar_a_prova 25; kill -9 "$(cat "$FAKE/agente")"; pkill -9 -f 'Prova 1132/[p]onte.py'; sleep 25
   PATH="$AQUI/bin:$PATH" launchctl bootstrap x "$PLIST_MAC"; some 12; echo "vencida com o Mac desligado, ao entrar na sessão:"; sobra 18732
+  # o GitHub roda os passos com o SIGPIPE ignorado; no sshd ele vale, e é ele que a queda do ssh manda
   for corte in 'macOS' 'registrando' '1ª subida' 'ANKI, arquivos'; do
-    limpo; PATH="$AQUI/bin:$PATH" HOME="$CASA" bash "$AQUI/../ponte-mac/roteiro.sh" instalar 2>/dev/null | grep -m1 "^$corte" >/dev/null
+    limpo; PATH="$AQUI/bin:$PATH" HOME="$CASA" env --default-signal=PIPE bash "$AQUI/../ponte-mac/roteiro.sh" instalar 2>/dev/null | grep -m1 "^$corte" >/dev/null
     some 25; echo "ssh cai logo depois de [$corte]:"; sobra 18732
   done
 fi

@@ -3,14 +3,16 @@
 # Quem chama é o ../prova.sh, que faz os três passos com um comando só.
 #
 # Uso (Windows PowerShell comum, sem administrador):
-#   powershell -NoProfile -ExecutionPolicy Bypass -File roteiro.ps1 instalar | conferir | desfazer
+#   powershell -NoProfile -ExecutionPolicy Bypass -File roteiro.ps1 instalar | confirmar | conferir | desfazer
 #   instalar  copia a Ponte e um Python próprio para uma pasta da prova, põe um atalho na pasta
 #             Inicializar e mede. Se o Windows mostrar um aviso, é neste passo.
+#             O que ela instala vale só 10 minutos: se o ssh cair, a prova se tira sozinha.
+#   confirmar quem instalou ainda está vivo: a validade passa a ser a inteira (24 horas).
 #   conferir  só lê: a Ponte responde? quando subiu, comparado com a entrada na sessão? algum bloqueio?
 #   desfazer  tira o atalho e a pasta, e confere que saíram. Pode ser repetido.
 #
 # Nunca a porta 8766, nunca o Anki nem os dados do dono.
-param([Parameter(Mandatory = $true)][ValidateSet('instalar', 'conferir', 'desfazer')][string]$Passo)
+param([Parameter(Mandatory = $true)][ValidateSet('instalar', 'confirmar', 'conferir', 'desfazer')][string]$Passo)
 
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
@@ -25,6 +27,7 @@ $registro = Join-Path $raiz 'ponte.log'
 $inicializar = [Environment]::GetFolderPath('Startup')
 $atalho = Join-Path $inicializar 'PerpetualMiner Prova 1133.lnk'
 $validade = if ($env:PROVA_VALIDADE_S) { [int]$env:PROVA_VALIDADE_S } else { 86400 }  # depois disto a própria Ponte se desinstala
+$provisoria = if ($env:PROVA_PROVISORIA_S) { [int]$env:PROVA_PROVISORIA_S } else { 600 }  # até o confirmar
 $url = 'https://www.python.org/ftp/python/3.14.11/python-3.14.11-embed-amd64.zip'
 $sha = '52b9775fe08eb7344068fb2ea161482cd78fdccbbe921603271cd60aaaec5964'
 
@@ -106,7 +109,7 @@ function Gravar-Limpeza($onde) {
     # matar este processo, a próxima entrada na sessão limpa tudo. A Ponte também o usa quando a prova vence.
     $s = (New-Object -ComObject WScript.Shell).CreateShortcut($onde)
     $s.TargetPath = Join-Path $env:SystemRoot 'System32\cmd.exe'
-    $s.Arguments = '/d /c "for /l %i in (1,1,30) do @(if exist "{0}" (rd /s /q "{0}" 2>nul & if exist "{0}" ping -n 2 127.0.0.1 >nul)) & if not exist "{0}" if exist "{1}" del /f "{1}""' -f $raiz, $atalho
+    $s.Arguments = '/d /c "for /l %i in (1,1,30) do @(if exist "{0}" (rd /s /q "{0}" 2>nul & if exist "{0}" ping -n 2 127.0.0.1 >nul)) & reg delete "{2}" /v "StartupTNoti{3}" /f & if not exist "{0}" if exist "{1}" del /f "{1}""' -f $raiz, $atalho, 'HKCU\Software\Microsoft\Windows\CurrentVersion\RunNotification', (Split-Path $atalho -Leaf)
     $s.WorkingDirectory = $env:SystemRoot
     $s.WindowStyle = 7
     $s.Save()
@@ -125,14 +128,14 @@ function Montar {
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'ponte.py') -Destination $ponte
     Mostrar-Arquivo $pythonw
 }
-function Registrar {
+function Registrar([int]$segundos) {
     $s = (New-Object -ComObject WScript.Shell).CreateShortcut($atalho)
     $s.TargetPath = $pythonw
-    $s.Arguments = '-I -S "{0}" "{1}" {2} {3}' -f $ponte, $raiz, $porta, ([DateTimeOffset]::UtcNow.ToUnixTimeSeconds() + $validade)
+    $s.Arguments = '-I -S "{0}" "{1}" {2} {3}' -f $ponte, $raiz, $porta, ([DateTimeOffset]::UtcNow.ToUnixTimeSeconds() + $segundos)
     $s.WorkingDirectory = $raiz
     $s.WindowStyle = 1
     $s.Save()
-    "atalho gravado às $(Get-Date -Format HH:mm:ss) em $atalho"
+    "atalho gravado às $(Get-Date -Format HH:mm:ss) em $atalho, valendo $segundos s"
 }
 function Medir {
     $relogio = [Diagnostics.Stopwatch]::StartNew()
@@ -167,16 +170,22 @@ function Instalar {
     $anki = Foto-Do-Anki
     $completa = $false
     try {
-        Montar; Registrar; Medir; O-Que-A-Ponte-Usa; Mostrar-Bloqueios
+        Montar; Registrar $provisoria; Medir; O-Que-A-Ponte-Usa; Mostrar-Bloqueios
         Soltar-A-Porta-Se-For-Por-SSH ([Diagnostics.Process]::GetCurrentProcess().SessionId)
         $completa = $true
         Comparar-O-Anki $anki 'instalar'
-        "INSTALADA. O atalho fica na pasta Inicializar até o desfazer; depois de $validade s a prova se desinstala sozinha."
+        "MONTADA por $provisoria s: falta o confirmar."
     } catch {
         "ERRO: $($_.Exception.Message)"
     } finally {
-        if (-not $completa) { 'PAROU NO MEIO: desfazendo'; Desfazer }
+        if (-not $completa) { Tirar; 'PAROU NO MEIO: desfazendo'; Desfazer }  # sem o ssh, escrever dá erro: tira antes
     }
+}
+
+function Confirmar {
+    if (-not (Test-Path -LiteralPath $ponte) -or -not (Test-Path -LiteralPath $atalho)) { throw 'Não há prova montada para confirmar.' }
+    Registrar $validade
+    "INSTALADA. O atalho fica na pasta Inicializar até o desfazer; depois de $validade s a prova se desinstala sozinha."
 }
 
 function Conferir {
@@ -193,9 +202,13 @@ function Conferir {
     "MARCAS saude=$([int][bool]$saude) entrou=$([int]($naTela -and [bool]$saude)) acordou=0"
 }
 
-function Desfazer {
-    $anki = Foto-Do-Anki
-    Mostrar-Registro
+function Rastros-No-Registro {  # o que o Windows anota com o nome do atalho; nada mais dessas chaves é lido nem tocado
+    $nome = Split-Path $atalho -Leaf; $base = 'HKCU:\Software\Microsoft\Windows\CurrentVersion'
+    foreach ($par in @("$base\RunNotification", "StartupTNoti$nome"), @("$base\Explorer\StartupApproved\StartupFolder", $nome)) {
+        if ($null -ne (Get-ItemProperty -Path $par[0] -Name $par[1] -ErrorAction SilentlyContinue)) { , $par }
+    }
+}
+function Tirar {
     Remove-Item -LiteralPath $atalho -Force -ErrorAction SilentlyContinue
     Processos-Da-Prova | Stop-Process -Force -ErrorAction SilentlyContinue
     for ($i = 0; $i -lt 25 -and (Test-Path -LiteralPath $raiz); $i++) {
@@ -204,11 +217,18 @@ function Desfazer {
     }
     Get-ChildItem -LiteralPath ([IO.Path]::GetTempPath()) -Directory -Filter 'pm-prova-*' -ErrorAction SilentlyContinue |  # de passos que caíram no meio
         Where-Object { $_.FullName -ne $PSScriptRoot } | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
+    foreach ($par in Rastros-No-Registro) { Remove-ItemProperty -Path $par[0] -Name $par[1] -Force -ErrorAction SilentlyContinue }
+}
+function Desfazer {
+    $anki = Foto-Do-Anki
+    Mostrar-Registro
+    Tirar
     $sobrou = @()
     if (Test-Path -LiteralPath $atalho) { $sobrou += $atalho }
     if (Test-Path -LiteralPath $raiz) { $sobrou += $raiz }
     if (Processos-Da-Prova) { $sobrou += 'o processo da Ponte' }
     if (Porta-Ocupada) { $sobrou += "alguém ainda escuta na $porta" }
+    foreach ($par in Rastros-No-Registro) { $sobrou += "no registro: $($par -join ' ')" }
     Comparar-O-Anki $anki 'desfazer'
     if ($sobrou) { $sobrou | ForEach-Object { "SOBROU: $_" } } else { 'SAIU TUDO: o atalho, a pasta, o processo e a porta' }
 }

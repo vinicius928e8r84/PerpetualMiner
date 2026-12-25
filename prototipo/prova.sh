@@ -36,7 +36,7 @@ no_windows() {
   local receber
   receber='$ErrorActionPreference="Stop"; [Console]::OutputEncoding=[Text.Encoding]::UTF8
 $d=Join-Path ([IO.Path]::GetTempPath()) ("pm-prova-"+[Guid]::NewGuid().ToString("N")); New-Item -ItemType Directory $d | Out-Null
-$r=1; $env:PROVA_VALIDADE_S="'"$VALIDADE_S"'"; try { $l=[Console]::In.ReadToEnd().Trim() -split "\s+"
+$r=1; $env:PROVA_VALIDADE_S="'"$VALIDADE_S"'"; $env:PROVA_PROVISORIA_S="'"${PROVISORIA_S:-600}"'"; try { $l=[Console]::In.ReadToEnd().Trim() -split "\s+"
 [IO.File]::WriteAllBytes((Join-Path $d "ponte.py"),[Convert]::FromBase64String($l[0])); [IO.File]::WriteAllBytes((Join-Path $d "roteiro.ps1"),[Convert]::FromBase64String($l[1]))
 powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $d "roteiro.ps1") '"$1"'; $r=$LASTEXITCODE } finally { Remove-Item -Recurse -Force $d }; exit $r'
   { base64 -w0 "$AQUI/ponte-windows/ponte.py"; echo; base64 -w0 "$AQUI/ponte-windows/roteiro.ps1"; echo; } |
@@ -95,6 +95,7 @@ if [ "$MODO" = desfazer ]; then desfazer; exit; fi
 trap 'echo "INTERROMPIDA: desfazendo"; desfazer; exit 130' INT TERM HUP
 echo "Pode haver uma prova instalada ($MAQUINA) desde $(date '+%F %T'). Para tirar: bash $AQUI/prova.sh $MAQUINA desfazer" > "$INSTALADA"
 passo instalar
+if [ "$MAQUINA" = windows ] && grep -q '^MONTADA' "$ULTIMO"; then passo confirmar; fi  # até aqui ela só valia PROVISORIA_S (600)
 if ! grep -q '^INSTALADA' "$ULTIMO"; then
   echo "NÃO INSTALOU:"; cat "$ULTIMO"
   if grep -q 'uma prova instalada' "$ULTIMO"; then exit 1; fi
