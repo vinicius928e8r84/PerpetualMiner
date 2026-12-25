@@ -1,8 +1,8 @@
 import hashlib
 import json
 import os
+import sys
 import time
-import winreg
 
 import tela
 from anki_real import diga
@@ -10,6 +10,7 @@ from mundo import linha
 from navegador import baixados, botao, clicar_no_texto, esperar_o_download, texto, visivel
 
 HOST = r"Software\Google\Chrome\NativeMessagingHosts\com.perpetualminer.abridor"
+HOST_NO_MAC = os.path.expanduser("~/Library/Application Support/Google/Chrome/NativeMessagingHosts/com.perpetualminer.abridor.json")
 
 
 def soma(caminho):
@@ -76,6 +77,10 @@ def dispensar_a_versao_nova(a):
 
 
 def registro_do_abridor():
+    if sys.platform == "darwin":
+        with open(HOST_NO_MAC, encoding="utf-8") as manifesto:
+            return manifesto.read()
+    import winreg
     try:
         with winreg.OpenKey(winreg.HKEY_CURRENT_USER, HOST) as chave:
             return winreg.QueryValue(chave, "")

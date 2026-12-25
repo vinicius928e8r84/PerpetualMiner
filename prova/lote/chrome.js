@@ -12,6 +12,7 @@ const chrome = spawn(programa, [
   '--window-size=1000,740',
   '--window-position=0,0',
   '--host-resolver-rules=MAP paginas.test 127.0.0.1, MAP * ~NOTFOUND, EXCLUDE 127.0.0.1',
+  ...(process.platform === 'darwin' ? ['--use-mock-keychain'] : []),
   'about:blank',
 ], { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'] });
 let sobra = '';

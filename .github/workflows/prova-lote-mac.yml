@@ -1,0 +1,93 @@
+name: Prova do lote no Mac
+
+on:
+  push:
+    branches: [prova/lote-mac]
+
+concurrency:
+  group: prova-lote-mac
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  pacote:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Gerar o pacote do lote e conferir que é o mesmo já testado no Linux
+        run: |
+          set -euo pipefail
+          git diff --exit-code --stat 66c5456b1a2bc80f08aaf0f0a2f53d03e47f4de6 HEAD -- . ':!prova' ':!.github'
+          SOURCE_DATE_EPOCH=1799350314 PM_COMMIT_VERDE=avisar python complemento/empacotar.py "$RUNNER_TEMP/perpetualminer.ankiaddon"
+          node prova/lote/extensao.js . "$RUNNER_TEMP/pm-teste" "$RUNNER_TEMP/perpetualminer.ankiaddon"
+          sha256sum "$RUNNER_TEMP/perpetualminer.ankiaddon"
+          cd "$RUNNER_TEMP/pm-teste"
+          obtido=$(find . -type f | LC_ALL=C sort | xargs sha256sum | sha256sum | cut -d' ' -f1)
+          echo "extensão: $obtido"
+          [ "$obtido" = aa8213e9eb7a29c667469b38e09c923d59cb817601d884b77902811dcca9c62a ]
+          echo 'af2d1a92b8131552be6cfb3a2c7173891d8142f836436c3de0d2ebd295e496e4  conexao/perpetualminer.ankiaddon' | sha256sum -c
+      - name: As duas páginas e o vídeo de barras
+        run: |
+          set -euo pipefail
+          command -v ffmpeg >/dev/null || { sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg >/dev/null; }
+          mkdir "$RUNNER_TEMP/pacote"
+          mv "$RUNNER_TEMP/pm-teste" "$RUNNER_TEMP/pacote/"
+          cp -r prova/lote/paginas "$RUNNER_TEMP/pacote/"
+          ffmpeg -v error -f lavfi -i testsrc=size=640x360:rate=25:duration=60 -c:v libvpx "$RUNNER_TEMP/pacote/paginas/video.webm"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pacote
+          path: ${{ runner.temp }}/pacote
+          if-no-files-found: error
+  lote:
+    needs: pacote
+    strategy:
+      fail-fast: false
+      matrix:
+        anki: ['26.09.4', '26.11']
+    runs-on: macos-15
+    timeout-minutes: 45
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PM_PROVA_SAIDA: ${{ github.workspace }}/saida-da-prova
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: python -m pip install --quiet psutil==7.0.0 pyobjc-framework-applicationservices==11.1 pyobjc-framework-quartz==11.1 playwright==1.55.0
+      - run: npm ci --prefix e2e --ignore-scripts --no-audit --no-fund
+      - uses: ./.github/actions/anki-real
+        with:
+          versao: ${{ matrix.anki }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: pacote
+          path: ${{ github.workspace }}/pacote
+      - name: As 23 linhas
+        env:
+          PM_PACOTE: ${{ github.workspace }}/pacote
+        run: python prova/lote/principal.py
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lote-mac-anki-${{ matrix.anki }}
+          path: saida-da-prova
+          if-no-files-found: warn

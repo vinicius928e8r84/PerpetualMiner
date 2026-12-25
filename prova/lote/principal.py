@@ -64,6 +64,8 @@ def resumo():
 
 def principal():
     os.makedirs(SAIDA, exist_ok=True)
+    diga("permissões:", tela.permissoes(), "janelas:", tela.titulos())
+    tela.foto("00-antes-de-tudo")
     a = mundo.Zerado()
     with sync_playwright() as pw:
         n = Navegador(pw, a.raiz)

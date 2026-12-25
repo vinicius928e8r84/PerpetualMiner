@@ -62,32 +62,15 @@ def nos_temas(a):
         a.no_anki("resultado = aqt._previa.grab().save(%r)" % os.path.join(SAIDA, "18-cartao-%s.png" % nome))
 
 
-def titulos():
-    return [(tela.processo(j), j.window_text()) for j in tela.Desktop(backend="uia").windows()]
-
-
-def enderecos():
-    achados = []
-    for programa in ("msedge", "chrome"):
-        achados += [p.get_value() for _, p in tela.dentro(programa, ("Edit",)) if "fotos.exemplo" in (p.get_value() or "")]
-    return achados
-
-
 def esperar_o_navegador(antes):
     fim = time.time() + 90
     while True:
-        novas = [t for t in titulos() if t not in antes]
-        achados = enderecos()
+        novas = [t for t in tela.titulos() if t not in antes]
+        achados = tela.enderecos()
         abriu = any("fotos.exemplo" in x for x in achados + [t for _, t in novas])
         if abriu or time.time() > fim:
             return novas, achados
         time.sleep(2)
-
-
-def tirar_a_boas_vindas_do_edge():
-    import winreg
-    with winreg.CreateKey(winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\Policies\Microsoft\Edge") as chave:
-        winreg.SetValueEx(chave, "HideFirstRunExperience", 0, winreg.REG_DWORD, 1)
 
 
 def recusar_a_versao_nova_do_anki(a):
@@ -98,22 +81,21 @@ def recusar_a_versao_nova_do_anki(a):
 
 
 def deixar_a_previa_na_frente(a):
-    for janela in tela.janelas("chrome"):
-        janela.minimize()
+    tela.preparar_o_clique_no_autor()
     a.no_anki("aqt._previa.raise_()\naqt._previa.activateWindow()")
     time.sleep(2)
 
 
 def clique(a):
-    tirar_a_boas_vindas_do_edge()
     recusar_a_versao_nova_do_anki(a)
     deixar_a_previa_na_frente(a)
     js(a, VER)
     v = js(a, LER)
-    ponto = a.no_anki("from aqt.qt import QPoint\nw = aqt._previa._web\nz = w.zoomFactor()\ng = w.mapToGlobal(QPoint(int(%r * z), int(%r * z)))\nr = w.devicePixelRatioF()\nresultado = [g.x() * r, g.y() * r]" % (v["x"], v["y"]))
-    dono = tela.processo(tela.Desktop(backend="uia").from_point(int(ponto[0]), int(ponto[1])))
+    ponto = a.no_anki("from aqt.qt import QPoint\nw = aqt._previa._web\nz = w.zoomFactor()\ng = w.mapToGlobal(QPoint(int(%r * z), int(%r * z)))\nresultado = [[g.x(), g.y()], w.devicePixelRatioF()]" % (v["x"], v["y"]))
+    ponto = tela.na_escala_do_clique(*ponto)
+    dono = tela.dono_do_ponto(*ponto)
     assert dono.startswith(("anki", "python", "qtwebengine")), "o ponto do clique está em %r, e não no Anki" % dono
-    antes = titulos()
+    antes = tela.titulos()
     tela.foto("19-antes")
     tela.clicar_no_ponto(*ponto)
     novas, achados = esperar_o_navegador(antes)
@@ -130,4 +112,5 @@ def rodar(a):
         clique(a)
     finally:
         a.no_anki("aqt._nav.close()")
+        tela.fechar_o_navegador_do_autor()
         tela.foto("19-fim")

@@ -1,8 +1,7 @@
 name: Prova do lote no Windows
 
 on:
-  push:
-    branches: [prova/lote-maquinas]
+  workflow_dispatch:
 
 permissions:
   contents: read

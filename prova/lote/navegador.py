@@ -3,6 +3,7 @@ import json
 import os
 import re
 import subprocess
+import sys
 import time
 
 from anki_real import RAIZ, SAIDA, diga
@@ -10,7 +11,9 @@ from mundo import AQUI
 
 PORTA = "9391"
 PACOTE = os.path.abspath(os.environ["PM_PACOTE"])
-PROGRAMA = next(p for p in (os.path.join(os.environ.get(v, ""), "Google", "Chrome", "Application", "chrome.exe") for v in ("ProgramFiles", "ProgramFiles(x86)", "LOCALAPPDATA")) if os.path.exists(p))
+NO_MAC = sys.platform == "darwin"
+DO_WINDOWS = [os.path.join(os.environ.get(v, ""), "Google", "Chrome", "Application", "chrome.exe") for v in ("ProgramFiles", "ProgramFiles(x86)", "LOCALAPPDATA")]
+PROGRAMA = next(p for p in ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"] + DO_WINDOWS if os.path.exists(p))
 
 
 def texto(p):
@@ -33,10 +36,19 @@ def botao(p, nome):
     p.get_by_role("button", name=nome, exact=True).locator("visible=true").first.click(timeout=15000, no_wait_after=True)
 
 
+def perfil_novo(raiz):
+    perfil = os.path.join(raiz, "perfil")
+    if NO_MAC:
+        subprocess.run(["defaults", "write", "com.google.Chrome", "AppleLanguages", "-array", "pt-BR"], check=True)
+        os.makedirs(perfil)
+        os.symlink(os.path.expanduser("~/Library/Application Support/Google/Chrome/NativeMessagingHosts"), os.path.join(perfil, "NativeMessagingHosts"))
+    return perfil
+
+
 class Navegador:
     def __init__(self, pw, raiz):
         self.extensao = os.path.join(PACOTE, "pm-teste")
-        self.processo = subprocess.Popen(["node", os.path.join(AQUI, "chrome.js"), PROGRAMA, os.path.join(raiz, "perfil"), self.extensao, PORTA], stdout=subprocess.PIPE, text=True)
+        self.processo = subprocess.Popen(["node", os.path.join(AQUI, "chrome.js"), PROGRAMA, perfil_novo(raiz), self.extensao, PORTA], stdout=subprocess.PIPE, text=True)
         carregada = json.loads(self.processo.stdout.readline())
         diga("extensão:", carregada)
         self.id = carregada["result"]["id"]
@@ -92,7 +104,7 @@ class Navegador:
     def fechar(self):
         self.browser.close()
         self.processo.kill()
-        subprocess.run(["taskkill", "/F", "/IM", "chrome.exe"], capture_output=True)
+        subprocess.run(["pkill", "-f", "Google Chrome"] if NO_MAC else ["taskkill", "/F", "/IM", "chrome.exe"], capture_output=True)
 
 
 def baixados():

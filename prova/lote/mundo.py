@@ -56,11 +56,20 @@ def com_credito(notas):
     return [n for n in notas if "Foto:" in imagem(n)]
 
 
+NO_MAC = sys.platform == "darwin"
+PASTA_DO_ANKI = os.path.expanduser("~/Library/Application Support/Anki2") if NO_MAC else os.path.join(os.environ["APPDATA"], "Anki2")
+REGISTRAR = "/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister"
+
+
+def aplicativo():
+    return json.loads(os.environ["PM_ANKI_CMD"])[0].split("/Contents/")[0]
+
+
 class Zerado(Mundo):
     def __init__(self):
         self.nome = "lote"
         self.raiz = tempfile.mkdtemp(prefix="pm-prova-lote-")
-        self.base = os.path.join(os.environ["APPDATA"], "Anki2")
+        self.base = PASTA_DO_ANKI
         assert not os.path.exists(self.base), "já existe uma Anki2 nesta máquina"
         self.addons = os.path.join(self.base, "addons21")
         self.pasta = os.path.join(self.addons, "1108882947", "user_files")
@@ -73,11 +82,14 @@ class Zerado(Mundo):
         self.porta, self.controle, self.token = 8766, porta_livre(), uuid.uuid4().hex
         self.processo = self.anki = None
         os.environ.pop("PYTHONUTF8", None)
-        os.environ.update(
+        ambiente = dict(
             PM_PROVA_CONTROLE=str(self.controle), PM_PROVA_TOKEN=self.token, PM_PROVA_BLOQUEADOS=self.arquivo("bloqueados.log"),
             PM_PROVA_ANKIWEB=self.arquivo("ankiweb.json"), PM_PROVA_SERVICOS=json.dumps({"voz": self.voz.base, "prefixos": [
                 [configuracao.OPENAI_BASE, self.openai.base], [configuracao.OPENVERSE_BASE, self.openverse.base],
                 [configuracao.FIRESTORE_BASE, self.firestore.base]]}))
+        os.environ.update(ambiente)
+        with open(os.path.join(self.addons, "000_prova", "ambiente.json"), "w", encoding="utf-8") as arquivo:
+            json.dump(ambiente, arquivo)
 
     def gancho(self):
         os.makedirs(self.addons)
@@ -87,9 +99,16 @@ class Zerado(Mundo):
         return (self.openai, self.voz, self.firestore)
 
     def abrir_o_pacote(self, pacote):
-        os.startfile(pacote)
+        if not NO_MAC:
+            return os.startfile(pacote)
+        subprocess.run([REGISTRAR, "-f", aplicativo()], check=True)
+        r = subprocess.run(["open", pacote], capture_output=True, text=True)
+        diga("open do pacote:", r.returncode, r.stderr)
 
     def abrir(self):
+        if NO_MAC:
+            subprocess.run(["open", "-a", aplicativo()], check=True)
+            return self.esperar_aberto()
         with open(self.arquivo("anki.log"), "a") as log:
             self.processo = subprocess.Popen(json.loads(os.environ["PM_ANKI_CMD"]), cwd=self.raiz, stdin=subprocess.DEVNULL, stdout=log, stderr=log)
         self.esperar_aberto()

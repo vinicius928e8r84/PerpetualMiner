@@ -10,6 +10,11 @@ from types import SimpleNamespace
 import aqt
 import aqt.addons
 
+AMBIENTE = os.path.join(os.path.dirname(__file__), "ambiente.json")
+if os.path.exists(AMBIENTE):
+    with open(AMBIENTE, encoding="utf-8") as _guardado:
+        os.environ.update(json.load(_guardado))
+
 SERVICOS = json.loads(os.environ["PM_PROVA_SERVICOS"])
 BLOQUEADOS = os.environ["PM_PROVA_BLOQUEADOS"]
 TOKEN = os.environ["PM_PROVA_TOKEN"]
