@@ -1,6 +1,13 @@
 'use strict';
 
 (function (raiz) {
+  const IDS_DA_OPERACAO = {
+    apagar: ids => ids,
+    editar: id => [id],
+    editarVarias: edicoes => [...edicoes].map(([id]) => id),
+    marcarEnviadas: ids => ids,
+  };
+
   function semAtingirQuemGravou(aplicar) {
     try {
       aplicar();
@@ -9,21 +16,39 @@
     }
   }
 
-  function acompanhar(historico) {
-    let emAndamento = 0;
-    let avisoSegurado = null;
+  function contarPorFrase() {
+    const gravacoes = new Map();
+    const somar = (id, quantas) => {
+      const total = (gravacoes.get(id) || 0) + quantas;
+      if (total > 0) gravacoes.set(id, total);
+      else gravacoes.delete(id);
+    };
+    return {
+      comecou: ids => ids.forEach(id => somar(String(id), 1)),
+      terminou: ids => ids.forEach(id => somar(String(id), -1)),
+      ids: () => new Set(gravacoes.keys()),
+    };
+  }
 
-    function terminouUma() {
-      emAndamento -= 1;
-      if (emAndamento > 0 || !avisoSegurado) return;
-      const aplicar = avisoSegurado;
-      avisoSegurado = null;
-      semAtingirQuemGravou(aplicar);
+  function acompanhar(historico) {
+    const emAndamento = contarPorFrase();
+    let ultimoAviso = null;
+
+    function aplicarOUltimoAviso() {
+      if (!ultimoAviso) return;
+      const aplicar = ultimoAviso;
+      const emGravacao = emAndamento.ids();
+      if (emGravacao.size === 0) ultimoAviso = null;
+      semAtingirQuemGravou(() => aplicar(emGravacao));
     }
 
     const acompanhada = operacao => (...args) => {
-      emAndamento += 1;
-      return historico[operacao](...args).finally(terminouUma);
+      const ids = IDS_DA_OPERACAO[operacao](...args);
+      emAndamento.comecou(ids);
+      return historico[operacao](...args).finally(() => {
+        emAndamento.terminou(ids);
+        aplicarOUltimoAviso();
+      });
     };
 
     return {
@@ -33,9 +58,9 @@
         editarVarias: acompanhada('editarVarias'),
         marcarEnviadas: acompanhada('marcarEnviadas'),
       },
-      quandoTerminarem(aplicar) {
-        if (emAndamento > 0) avisoSegurado = aplicar;
-        else aplicar();
+      chegouAviso(aplicar) {
+        ultimoAviso = aplicar;
+        aplicarOUltimoAviso();
       },
     };
   }

@@ -141,7 +141,9 @@ function atualizarTotal() {
 function setupStorageSyncListener() {
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== 'local' || !changes.frases) return;
-    gravacoes.quandoTerminarem(() => lista.receberDoArmazenamento(changes.frases.newValue || [], { comConta: Boolean(usuarioLogado) }));
+    gravacoes.chegouAviso(emGravacao => {
+      lista.receberDoArmazenamento(changes.frases.newValue || [], { comConta: Boolean(usuarioLogado), emGravacao });
+    });
   });
 }
 
