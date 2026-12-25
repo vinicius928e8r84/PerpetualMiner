@@ -123,6 +123,7 @@ function aoMudarALista(tipo) {
     comecarEnvio();
   } else if (tipo === 'apagou') {
     atualizarTotal();
+    FrasesFiltros.construirFiltroDeFonte();
     renderizar();
   } else if (tipo === 'contexto') {
     FrasesFiltros.construirFiltroDeFonte();

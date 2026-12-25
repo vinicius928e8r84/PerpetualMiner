@@ -107,6 +107,7 @@
       selecao.tirar(ids);
       avisar('apagando', saem);
       await historico.apagar(ids);
+      conferirFonte();
       recalcular();
       avisar('apagou');
     }
@@ -117,6 +118,7 @@
       avisar('selecao', []);
       return historico.apagar(ids).then(() => {
         pagina = 1;
+        conferirFonte();
         recalcular();
         avisar('apagou');
       });
