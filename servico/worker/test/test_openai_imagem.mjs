@@ -4,6 +4,7 @@ import { criarAImagemDaOpenAI } from '../src/openai-imagem.mjs';
 import { responder, semResposta, umPedido } from './falsos.mjs';
 
 const CENA = 'A tired woman closes a drawer.';
+const ESTILO = 'Candid photograph, natural light, close view, simple uncluttered background.';
 const SEM_TEXTO = 'The picture is completely wordless: no text, no letters, no words, no numbers, no signs, no labels, no captions, no speech bubbles, no logos, no watermark. Every surface is blank and unmarked.';
 const USO_DA_IMAGEM = { input_tokens: 60, input_tokens_details: { text_tokens: 50, image_tokens: 10 }, output_tokens: 200, total_tokens: 260 };
 const NANOS_DA_IMAGEM = (50 * 5000) + (10 * 8000) + (200 * 30_000);
@@ -18,7 +19,7 @@ function umaImagemDaOpenAI(resposta = responder(PRONTA)) {
   return { chamadas, ...criarAImagemDaOpenAI({ buscar, chave: 'chave-de-mentira', prazoEmMs: 20 }) };
 }
 
-test('o pedido inteiro leva a cena, os ajustes fixos com quality low e mais nada', async () => {
+test('o pedido inteiro leva o estilo de foto, a cena, os ajustes fixos com quality low e mais nada', async () => {
   const { frase, termo, contexto } = umPedido();
   const openai = umaImagemDaOpenAI();
   await openai.pedirAImagem(CENA, { frase, termo, contexto });
@@ -29,7 +30,7 @@ test('o pedido inteiro leva a cena, os ajustes fixos com quality low e mais nada
   assert.deepEqual(resto, { method: 'POST', headers: { Authorization: 'Bearer chave-de-mentira', 'Content-Type': 'application/json' } });
   assert.deepEqual(JSON.parse(body), {
     model: 'gpt-image-2.5-flare',
-    prompt: `${CENA} ${SEM_TEXTO}`,
+    prompt: `${ESTILO} ${CENA} ${SEM_TEXTO}`,
     n: 1,
     size: '1024x1024',
     quality: 'low',
