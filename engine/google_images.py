@@ -2,11 +2,15 @@ from __future__ import annotations
 
 import atexit
 import json
+import os
+import shutil
+import tempfile
 import threading
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
@@ -31,6 +35,7 @@ PHOTO_DECODES_AT_ONCE = 4
 _PHOTO_DECODES = threading.BoundedSemaphore(PHOTO_DECODES_AT_ONCE)
 LONGEST_WAIT_FOR_THE_DECODES = 10
 _CLOSING = threading.Event()
+_IMAGE_FOLDERS: set[str] = set()
 DADO_QUE_FALTA = {"title": "", "creator": "", "width": 0, "height": 0, "license": ""}
 
 
@@ -39,9 +44,31 @@ def _finish_the_decodes_before_the_program_ends() -> None:
     deadline = time.monotonic() + LONGEST_WAIT_FOR_THE_DECODES
     for _ in range(PHOTO_DECODES_AT_ONCE):
         _PHOTO_DECODES.acquire(timeout=max(0, deadline - time.monotonic()))
+    for folder in list(_IMAGE_FOLDERS):
+        _remove_image_folder(folder)
 
 
 atexit.register(_finish_the_decodes_before_the_program_ends)
+
+
+def _remove_image_folder(folder: str) -> None:
+    doomed = folder + ".removing"
+    try:
+        os.rename(folder, doomed)
+    except OSError:
+        doomed = folder
+    shutil.rmtree(doomed, ignore_errors=True)
+
+
+@contextmanager
+def image_folder(prefix: str):
+    folder = tempfile.mkdtemp(prefix=prefix)
+    _IMAGE_FOLDERS.add(folder)
+    try:
+        yield Path(folder)
+    finally:
+        _remove_image_folder(folder)
+        _IMAGE_FOLDERS.discard(folder)
 
 
 def _ler(url: str, limite: int) -> bytes | None:

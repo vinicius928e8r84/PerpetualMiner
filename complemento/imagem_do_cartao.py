@@ -1,8 +1,8 @@
-import tempfile
 from pathlib import Path
 
 from .imagem_qt import AdaptadorQt
 from .login_do_chatgpt import SAIU
+from .motor.google_images import image_folder
 
 DO_PLANO_QUE_PARA = ("chatgpt_usage_limit", "chatgpt_not_eligible", "chatgpt_rejected", SAIU)
 
@@ -50,8 +50,8 @@ class ImagemDoCartao:
         configurada = dict(config, pela_chave=chave, juiz_da_imagem=juiz, openverse_base=self.openverse_base, image_records_by_card=True)
         pipeline = motor.image_pipeline.build(configurada, Path(config["paths"]["output_dir"]), pedido["imageSource"], chave, config["paths"]["log_dir"])
         prompt = motor.extract_prompts.card_prompt(texto)
-        with tempfile.TemporaryDirectory(prefix="perpetualminer_imagem_") as pasta:
-            destino = Path(pasta) / "imagem.png"
+        with image_folder("perpetualminer_imagem_") as pasta:
+            destino = pasta / "imagem.png"
             if _a_foto_real_vem_primeiro(pedido):
                 feita = pipeline.real_first(cartao.id, prompt, destino, generation_policy="normal" if chave else "free_only")
             else:
