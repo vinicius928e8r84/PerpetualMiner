@@ -8,6 +8,7 @@ from .normalizacao import extract_bold_texts
 from .nota_a_gravar import FrenteDoCartao
 
 CARTAO_SIMPLES_LIGADO = False
+PRODUCAO = "producao"
 _COMECO_DE_TAG = re.compile(r"<[a-z/!?]", re.IGNORECASE)
 
 
@@ -55,7 +56,11 @@ def _frase_da_nota(minerada):
     return _com_o_termo_marcado(minerada.frase, minerada.termo, escrever)
 
 
-def _nota(minerada, da_frase, da_palavra):
+def _pergunta_da_producao(valores):
+    return valores["lacuna"] or valores["palavra"]
+
+
+def _nota(minerada, da_frase, da_palavra, frente):
     frase, contexto = _frase_da_nota(minerada), _numa_linha(minerada.contexto)
     nomes = estilos.idioma(minerada.lang)["campos"]
     valores = {
@@ -66,6 +71,8 @@ def _nota(minerada, da_frase, da_palavra):
         "audio_da_frase": "[sound:%s]" % da_frase,
         "audio_da_palavra": "[sound:%s]" % da_palavra,
     }
+    if frente == PRODUCAO:
+        valores["definicao"] = _pergunta_da_producao(valores)
     return {
         "campos": {nomes[chave]: valor for chave, valor in valores.items() if valor},
         "campo_da_frente": nomes["frase"],
@@ -102,7 +109,7 @@ class CartaoSimples:
         fala_da_palavra, fala_da_frase = generate_audio.voices(trabalho, None, config)
         da_palavra, da_frase = guid + "_word.mp3", guid + "_phrase.mp3"
         arquivos = {da_palavra: self.voz_do_google.audio(*fala_da_palavra), da_frase: self.voz_do_google.audio(*fala_da_frase)}
-        return _nota(FraseComTermo(minerada.lang, frase, termo, minerada.contexto), da_frase, da_palavra), arquivos
+        return _nota(FraseComTermo(minerada.lang, frase, termo, minerada.contexto), da_frase, da_palavra, frente), arquivos
 
 
 def cartao_simples(voz_do_google, ligado=CARTAO_SIMPLES_LIGADO):
