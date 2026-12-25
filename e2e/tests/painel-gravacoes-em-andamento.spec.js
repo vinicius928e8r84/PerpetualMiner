@@ -115,3 +115,29 @@ for (const n of QUANTAS) {
     expect((await extensao.frases()).slice(0, pausas.length).map((f, i) => [`${pausas[i]} ms`, f.keywords])).toEqual(esperadas);
   });
 }
+
+test('duas abas, sem conta: a palavra marcada na outra aba vale na hora, enquanto esta grava outra Frase', async ({ page, extensao, context }) => {
+  const [desta, daOutra] = [T0 + 2, T0 + 1];
+  await abrir(page, extensao, muitas(2));
+  const outraAba = await context.newPage();
+  await outraAba.goto(extensao.url('painel.html#frases'));
+  await expect(cartao(outraAba, daOutra)).toBeVisible();
+  await contarAvisos(page);
+
+  await trancar(page, 'antes da outra aba');
+  await palavra(outraAba, daOutra, 'keeper').click();
+  await expect.poll(() => naFila(page)).toBe(1);
+  await trancar(page, 'antes desta aba');
+  await palavra(page, desta, 'wave').click();
+  await expect.poll(() => naFila(page)).toBe(3);
+  await soltar(page, 'antes da outra aba');
+  await expect.poll(() => avisos(page)).toBe(1);
+  await expect(palavra(page, daOutra, 'keeper')).toHaveAttribute('aria-pressed', 'true');
+  await expect(palavra(page, desta, 'wave')).toHaveAttribute('aria-pressed', 'true');
+  await palavra(page, daOutra, 'counted').click();
+  await soltar(page, 'antes desta aba');
+
+  await expect.poll(() => avisos(page)).toBe(3);
+  expect((await gravada(extensao, daOutra)).keywords).toEqual(['keeper@2', 'counted@4']);
+  expect((await gravada(extensao, desta)).keywords).toEqual(['wave@6']);
+});
