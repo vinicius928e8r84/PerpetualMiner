@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vídeo de exemplo</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="player.css">
+</head>
+<body>
+<main class="palco">
+  <div class="player" id="player">
+    <video id="video" playsinline preload="auto"><source src="video.webm" type="video/webm"><source src="video.mp4" type="video/mp4"></video>
+    <div class="legenda" lang="en"><span class="caption-text" id="legenda"></span></div>
+    <div class="controles">
+      <button type="button" id="tocar" aria-label="Tocar"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="desenho"/></svg></button>
+      <input type="range" id="tempo" min="0" max="44" step="0.1" value="0" aria-label="Ponto do vídeo">
+    </div>
+  </div>
+</main>
+<script src="falas.js"></script>
+<script src="player.js"></script>
+</body>
+</html>
