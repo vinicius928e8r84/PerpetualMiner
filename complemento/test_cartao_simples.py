@@ -41,19 +41,19 @@ print(len(nomes), "complemento.envio" in sys.modules, "complemento.cartao_simple
 """
 
 
-def montar(minerada, servidor, config=None):
+def montar(minerada, servidor, config=None, frente=tipo_de_nota.FRENTE_PADRAO):
     ligado = cartao_simples.cartao_simples(VozDoGoogle(servidor.base, EsperasDaOpenai(threading.Event(), SEM_ESPERA)), ligado=True)
-    return ligado.montar(minerada, "pm1", config or config_loader.base_config())
+    return ligado.montar(minerada, "pm1", config or config_loader.base_config(), frente)
 
 
-def nota_de(minerada):
+def nota_de(minerada, frente=tipo_de_nota.FRENTE_PADRAO):
     with VozDeMentira() as servidor:
-        return montar(minerada, servidor)[0]
+        return montar(minerada, servidor, frente=frente)[0]
 
 
 def lados_do_cartao(minerada, frente):
     modelo = tipo_de_nota.definicao(minerada.lang, frente=frente)["modelos"][0]
-    return renderizar(modelo["frente"], modelo["verso"], nota_de(minerada)["campos"])
+    return renderizar(modelo["frente"], modelo["verso"], nota_de(minerada, frente)["campos"])
 
 
 def na_tela(minerada, frente):

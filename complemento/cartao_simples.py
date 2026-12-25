@@ -96,7 +96,7 @@ class CartaoSimples:
     def __init__(self, voz_do_google):
         self.voz_do_google = voz_do_google
 
-    def montar(self, minerada, guid, config):
+    def montar(self, minerada, guid, config, frente):
         frase, termo = _numa_linha(minerada.frase), _numa_linha(minerada.termo)
         trabalho = CardJob(keyword=termo, phrase=frase, is_generated=False, entry=MiningEntry([termo], frase))
         fala_da_palavra, fala_da_frase = generate_audio.voices(trabalho, None, config)
