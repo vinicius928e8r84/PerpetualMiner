@@ -25,7 +25,7 @@
   }
 
   function seta(id, vozDoRotulo, desenho) {
-    return no('button', 'veio-botao veio-botao--icone progresso-seta', { id, type: 'button', ...vozAria(vozDoRotulo) }, icone(desenho));
+    return no('button', 'veio-botao-icone progresso-seta', { id, type: 'button', ...vozAria(vozDoRotulo) }, icone(desenho));
   }
 
   function controles() {
