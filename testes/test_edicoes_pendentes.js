@@ -149,6 +149,85 @@ test('a edição já confirmada não volta por cima da edição mais nova do out
   assert.deepStrictEqual({ naTela: textos(A.naTela()), naNuvem: naNuvem() }, { naTela: ['do B'], naNuvem: ['do B'] });
 });
 
+test('a edição que chegou à Nuvem sem confirmação não volta por cima da edição mais nova do outro computador', async () => {
+  const { mundo, A, B, minerar, abrir, editar, naNuvem } = comDoisComputadores();
+  await minerar(A, 'antes');
+  await abrir(A);
+  await editar(A, 'antes', 'do A', { segurar: p => p.nome.startsWith('← PATCH') });
+  A.fecharOPainel();
+  await mundo.correr();
+  await abrir(B);
+  await editar(B, 'do A', 'do B');
+  await abrir(A);
+  assert.deepStrictEqual({ naTela: textos(A.naTela()), naNuvem: naNuvem() }, { naTela: ['do B'], naNuvem: ['do B'] });
+  assert.strictEqual(JSON.stringify(A.local.pm_edicoes_pendentes).includes('do A'), false, 'a edição vencida sai deste computador');
+});
+
+test('a edição sem rede perde da edição que o outro computador fez depois, com o idioma e as Palavras dela', async () => {
+  const { mundo, A, B, fazer, minerar, abrir, semRede, editar } = comDoisComputadores();
+  await minerar(A, 'the old house');
+  await abrir(A);
+  await abrir(B);
+  await semRede(async () => {
+    await editar(A, 'the old house', 'дом старый');
+    await fazer(() => A.marcarPalavra(A.comOTexto('дом старый').id, 'дом', 0));
+  });
+  await editar(B, 'the old house', 'the new house');
+  await abrir(A);
+  const doTexto = ({ texto, idioma, keywords }) => ({ texto, idioma, keywords });
+  const doB = { texto: 'the new house', idioma: B.naTela()[0].idioma, keywords: [] };
+  assert.deepStrictEqual(A.naTela().map(doTexto), [doB]);
+  assert.deepStrictEqual(mundo.google.frasesDe('u1').map(doTexto), [doB]);
+});
+
+test('a edição antiga sem rede não pega carona na edição seguinte quando o outro computador já editou', async () => {
+  const { mundo, A, B, fazer, minerar, abrir, semRede, editar } = comDoisComputadores();
+  await minerar(A, 'antes');
+  await abrir(A);
+  await abrir(B);
+  await semRede(() => editar(A, 'antes', 'do A'));
+  await editar(B, 'antes', 'do B');
+  await fazer(() => A.mudarContexto([A.comOTexto('do A').id], { titulo: 'Dark' }));
+  const vistas = mundo.google.frasesDe('u1').map(f => [f.texto, f.contexto?.titulo]);
+  assert.deepStrictEqual(vistas, [['do B', 'Dark']]);
+});
+
+test('a edição sem rede feita depois da edição do outro computador é a que fica', async () => {
+  const { A, B, minerar, abrir, semRede, editar, naNuvem } = comDoisComputadores();
+  await minerar(A, 'antes');
+  await abrir(A);
+  await abrir(B);
+  await editar(B, 'antes', 'do B');
+  await semRede(() => editar(A, 'antes', 'do A'));
+  await abrir(A);
+  assert.deepStrictEqual({ naTela: textos(A.naTela()), naNuvem: naNuvem() }, { naTela: ['do A'], naNuvem: ['do A'] });
+});
+
+test('a edição sem rede sobe mesmo que o outro computador tenha mudado depois outro campo da Frase', async () => {
+  const { mundo, A, B, fazer, minerar, abrir, semRede, editar } = comDoisComputadores();
+  await minerar(A, 'antes');
+  await abrir(A);
+  await abrir(B);
+  await semRede(() => editar(A, 'antes', 'do A'));
+  await fazer(() => B.mudarContexto([B.comOTexto('antes').id], { titulo: 'Dark' }));
+  await abrir(A);
+  const vistas = mundo.google.frasesDe('u1').map(f => [f.texto, f.contexto?.titulo]);
+  assert.deepStrictEqual(vistas, [['do A', 'Dark']]);
+});
+
+test('a segunda edição não perde da primeira, deste mesmo computador, que chegou à Nuvem depois dela', async () => {
+  const { mundo, A, minerar, abrir, editar, tudoDe } = comDoisComputadores();
+  await minerar(A, 'v1');
+  await abrir(A);
+  await editar(A, 'v1', 'v2', { segurar: ehPatch });
+  await editar(A, 'v2', 'v3', { segurar: ehPatch });
+  await mundo.correr({ segurar: p => p.nome.startsWith('← PATCH') });
+  A.fecharOPainel();
+  await mundo.correr();
+  await abrir(A);
+  assert.deepStrictEqual(tudoDe(A), emTodoLugar('v3'));
+});
+
 test('a primeira edição que falhou sobe junto com a segunda que chega', async () => {
   const { A, fazer, minerar, abrir, semRede, editar, mundo } = comDoisComputadores();
   await minerar(A, 'antes');

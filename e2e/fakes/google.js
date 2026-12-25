@@ -16,9 +16,26 @@ const HORA_DA_LEITURA = '2026-11-06T00:00:00Z';
 const recusar = route => responderJson(route, 403, PERMISSAO_NEGADA);
 const recusarPorIndisponivel = route => responderJson(route, 503, INDISPONIVEL);
 
-function estadoInicial() {
+class DocumentosComHora extends Map {
+  constructor(agora) {
+    super();
+    this.agora = agora;
+    this.horas = new Map();
+  }
+
+  set(caminho, fields) {
+    this.horas.set(caminho, new Date(this.agora()).toISOString());
+    return super.set(caminho, fields);
+  }
+
+  documento(caminho) {
+    return { name: nomeDoCaminho(caminho), fields: this.get(caminho), updateTime: this.horas.get(caminho) };
+  }
+}
+
+function estadoInicial(agora) {
   return {
-    documentos: new Map(),
+    documentos: new DocumentosComHora(agora),
     requisicoes: [],
     recusarEscritas: false,
     leituraDasFrases: 'normal',
@@ -36,8 +53,8 @@ function estadoInicial() {
   };
 }
 
-function criarFakeGoogle() {
-  const estado = estadoInicial();
+function criarFakeGoogle({ agora = Date.now } = {}) {
+  const estado = estadoInicial(agora);
   const tratarPedido = route => tratar(estado, route);
   const marcar = campo => (valor = true) => { estado[campo] = valor; };
   const ligar = (campo, valor) => () => { estado[campo] = valor; };
@@ -184,7 +201,7 @@ function documentosDaColecao(documentos, caminho) {
   const prefixo = `${caminho}/`;
   return [...documentos]
     .filter(([doc]) => doc.startsWith(prefixo) && !doc.slice(prefixo.length).includes('/'))
-    .map(([doc, fields]) => ({ name: nomeDoCaminho(doc), fields }));
+    .map(([doc]) => documentos.documento(doc));
 }
 
 function listarColecao(estado, { route, caminho }) {
@@ -196,7 +213,7 @@ function listarColecao(estado, { route, caminho }) {
 
 function lerDocumento(estado, { route, caminho }) {
   if (!estado.documentos.has(caminho)) return responderJson(route, 404, NAO_ENCONTRADO);
-  return responderJson(route, 200, { name: nomeDoCaminho(caminho), fields: estado.documentos.get(caminho) });
+  return responderJson(route, 200, estado.documentos.documento(caminho));
 }
 
 function mascaraDoPedido(url) {

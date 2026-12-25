@@ -25,8 +25,8 @@ function roteiro(arquivo) {
 }
 
 function criarMundo() {
-  const google = criarFakeGoogle();
-  const mundo = { tempo: Date.UTC(2026, 10, 18, 12), pendentes: [], google, falhaDaRede: () => null, recusaGuardar: () => false };
+  const mundo = { tempo: Date.UTC(2026, 10, 18, 12), pendentes: [], falhaDaRede: () => null, recusaGuardar: () => false };
+  mundo.google = criarFakeGoogle({ agora: () => mundo.tempo });
 
   mundo.pedir = (processo, nome, efeito) => new Promise((resolve, reject) => {
     if (processo.vivo) mundo.pendentes.push({ processo, nome, efeito, resolve, reject });
