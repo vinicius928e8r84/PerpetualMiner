@@ -181,6 +181,7 @@ async function semRevelacaoOResultadoApareceDireto() {
   raiz.FestaNaTela.revelacao = revelacao;
 }
 
+process.exitCode = 1;
 (async () => {
   await aSecaoOBotaoDeSomEOFocoNoTitulo();
   await aPausaDepoisDaRespostaEDeUmSegundo();
@@ -191,5 +192,6 @@ async function semRevelacaoOResultadoApareceDireto() {
   await oUsarSoVoltaALigarSeNaoGravou();
   await sairDoResultadoParaORankingERecomecarZera();
   await semRevelacaoOResultadoApareceDireto();
+  process.exitCode = 0;
   console.log('quiz na tela bordas tests passed');
 })().catch(erro => { console.error(erro); process.exit(1); });

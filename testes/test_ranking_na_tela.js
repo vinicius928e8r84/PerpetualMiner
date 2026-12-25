@@ -260,6 +260,7 @@ async function depoisDePararARespostaNaoDesenha() {
   }
 }
 
+process.exitCode = 1;
 (async () => {
   await montaOTituloEOPalco();
   await semContaDizQuePrecisaEntrar();
@@ -274,5 +275,6 @@ async function depoisDePararARespostaNaoDesenha() {
   await aListaQueFalhaOfereceTentarDeNovo();
   await semOBotaoDeRelatarAFalhaAindaAparece();
   await depoisDePararARespostaNaoDesenha();
+  process.exitCode = 0;
   console.log('ranking na tela tests passed');
 })().catch(erro => { console.error(erro); process.exit(1); });

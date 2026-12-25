@@ -277,6 +277,7 @@ async function oFocoVoltaAoMesmoCampoSemSairParaForaDoPainel() {
   assert.strictEqual(focos, 0, 'o foco de fora do painel não é reposto');
 }
 
+process.exitCode = 1;
 (async () => {
   await fechadoSoMostraOBotaoDeAbrir();
   await abrirLeOsTiposEPedeAEscolha();
@@ -289,5 +290,6 @@ async function oFocoVoltaAoMesmoCampoSemSairParaForaDoPainel() {
   await cadaFalhaDaLeituraDizOMotivo();
   await respostaSemAListaEFalha();
   await oFocoVoltaAoMesmoCampoSemSairParaForaDoPainel();
+  process.exitCode = 0;
   console.log('tipo próprio na tela tests passed');
 })().catch(erro => { console.error(erro); process.exit(1); });

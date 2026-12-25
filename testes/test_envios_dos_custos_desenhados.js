@@ -145,6 +145,7 @@ async function escolherNaListaLevaOFocoAoEscolhido() {
   assert.strictEqual(painel.documento.activeElement, corpoDe(painel).querySelector('[data-foco="envio:en2"]'));
 }
 
+process.exitCode = 1;
 (async () => {
   await aListaEODetalhe();
   await umEnvioSemImagensNemIdiomaContaZero();
@@ -152,5 +153,6 @@ async function escolherNaListaLevaOFocoAoEscolhido() {
   await oAvancadoEATabelaDeDiagnostico();
   await oArquivoBaixadoUsaOEnderecoCriado();
   await escolherNaListaLevaOFocoAoEscolhido();
+  process.exitCode = 0;
   console.log('envios dos custos desenhados tests passed');
 })().catch(erro => { console.error(erro); process.exit(1); });
