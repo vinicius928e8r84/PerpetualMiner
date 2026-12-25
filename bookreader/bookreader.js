@@ -244,6 +244,7 @@
       estado.frases.push({ id: proximoId++, fotoId: foto.id, texto, marcada: true, minerada: false });
     }
     foto.achadas = textos.length;
+    foto.base64 = null;
     foto.status = STATUS.LIDA;
   }
 
