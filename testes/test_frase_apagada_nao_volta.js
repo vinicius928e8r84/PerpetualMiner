@@ -78,7 +78,7 @@ test('15 com o Painel fechado logo depois de apagar, a Frase não volta', async 
   let tirou = false;
   const depoisDeTirar = p => {
     if (tirou) return true;
-    tirou = p.nome === 'set frases';
+    tirou = p.nome.startsWith('set frases');
     return false;
   };
   await fazer(() => { A.apagar([A.comOTexto('apagada').id]); }, { segurar: depoisDeTirar });
@@ -165,7 +165,7 @@ test('com o Painel fechado entre anotar e tirar, a que está na Nuvem sai dos do
   const { mundo, A, fazer, minerar, abrir, tudoDe } = comDoisComputadores();
   await minerar(A, 'apagada');
   await abrir(A);
-  await fazer(() => { A.apagar([A.comOTexto('apagada').id]); }, { segurar: p => p.nome === 'set frases' });
+  await fazer(() => { A.apagar([A.comOTexto('apagada').id]); }, { segurar: p => p.nome.startsWith('set frases') });
   A.fecharOPainel();
   await mundo.correr();
   assert.deepStrictEqual(textos(A.local.frases), ['apagada']);
