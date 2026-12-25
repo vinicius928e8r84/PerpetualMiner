@@ -344,7 +344,7 @@ class PeloAnkiDeMentira(unittest.TestCase):
         with open(os.path.join(logs, "complemento.log"), encoding="utf-8") as lido:
             self.assertIn("depois do erro", lido.read())
 
-    def _instalar_como_o_anki_com_gravacoes_no_meio(self, vezes_que_gravam):
+    def _instalar_como_o_anki_com_gravacoes_no_meio(self, vezes_que_gravam, o_que_nasce=("user_files", "estado")):
         reserva = os.path.join(self._pasta.name, "files_backup")
         dados = os.path.join(self.complemento, "user_files")
         os.makedirs(dados)
@@ -358,7 +358,7 @@ class PeloAnkiDeMentira(unittest.TestCase):
                 os.rename(dados, reserva)
                 shutil.rmtree(self.complemento)
             if len(tentativas) <= vezes_que_gravam:
-                os.makedirs(os.path.join(dados, "estado"))
+                os.makedirs(os.path.join(self.complemento, *o_que_nasce))
             os.mkdir(self.complemento)
             os.rename(reserva, dados)
             with open(self.arquivo_da_versao, "w", encoding="utf-8") as escrito:
@@ -385,6 +385,22 @@ class PeloAnkiDeMentira(unittest.TestCase):
             self.anki.instalar(12345678)
         self.assertEqual(len(tentativas), 3)
         self.assertTrue(os.path.isfile(os.path.join(self._pasta.name, "files_backup", "pareamento.json")))
+
+    def test_uma_reserva_antiga_nao_troca_os_dados_de_hoje_pelos_dela(self):
+        reserva = os.path.join(self._pasta.name, "files_backup")
+        os.makedirs(os.path.join(reserva, "de-outro-complemento"))
+        tentativas = self._instalar_como_o_anki_com_gravacoes_no_meio(0)
+        with self.assertRaises(OSError):
+            self.anki.instalar(12345678)
+        self.assertEqual(len(tentativas), 1)
+        self.assertTrue(os.path.isfile(os.path.join(self.complemento, "user_files", "pareamento.json")))
+
+    def test_uma_pasta_que_ficou_com_codigo_nao_e_afastada(self):
+        tentativas = self._instalar_como_o_anki_com_gravacoes_no_meio(1, ("__init__.py",))
+        with self.assertRaises(FileExistsError):
+            self.anki.instalar(12345678)
+        self.assertEqual(len(tentativas), 1)
+        self.assertTrue(os.path.exists(os.path.join(self.complemento, "__init__.py")))
 
     def test_uma_instalacao_que_o_anki_recusou_nao_conta(self):
         sys.modules["aqt.addons"].download_and_install_addon = lambda *a: (12345678, "erro do Anki")

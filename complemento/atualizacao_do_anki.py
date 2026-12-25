@@ -59,6 +59,8 @@ class AnkiWebDoAnki:
         return addons.download_and_install_addon(self._mw.addonManager, addons.HttpClient(), id_)[1]
 
     def _instalar_retomando(self, id_):
+        if os.path.isdir(self._reserva()):
+            return self._pedir_a_instalacao(id_)
         for _ in range(TENTATIVAS_DE_INSTALAR - 1):
             resultado = self._instalar_se_nada_gravou_no_meio(id_)
             if resultado is not None:
@@ -69,10 +71,17 @@ class AnkiWebDoAnki:
         try:
             return self._pedir_a_instalacao(id_)
         except OSError:
-            if not os.path.isdir(os.path.join(os.path.dirname(self._pasta), "files_backup")):
+            if not self._so_os_dados_ficaram_para_tras():
                 raise
             self._afastar_a_pasta_recriada()
             return None
+
+    def _reserva(self):
+        return os.path.join(os.path.dirname(self._pasta), "files_backup")
+
+    def _so_os_dados_ficaram_para_tras(self):
+        tem_codigo = os.path.exists(os.path.join(self._pasta, "__init__.py"))
+        return os.path.isdir(self._reserva()) and not tem_codigo
 
     def _afastar_a_pasta_recriada(self):
         if os.path.isdir(self._pasta):
