@@ -27,9 +27,11 @@ const CAMPOS = {
   idioma: umaDas(['en', 'ru']),
   nivel: umaDas(['iniciante']),
   explicacao: umaDas(['pt']),
+  termo_secundario: umaDas([true]),
+  correcao: umaDas(['termo_errado', 'frase_alterada']),
 };
 const CAMPOS_DA_IMAGEM = { cartao: umIdentificador, cena: ateOTamanho(300) };
-const OPCIONAIS = ['contexto'];
+const OPCIONAIS = ['contexto', 'termo_secundario', 'correcao'];
 
 function lerOCampo(corpo, campo, campos) {
   if (corpo[campo] === undefined && OPCIONAIS.includes(campo)) return undefined;
@@ -47,7 +49,17 @@ function lerPeloEsquema(corpo, campos) {
   return Object.fromEntries(Object.keys(campos).map(campo => [campo, lerOCampo(corpo, campo, campos)]));
 }
 
-export const lerOPedido = corpo => lerPeloEsquema(corpo, CAMPOS);
+function aCorrecaoCabe({ correcao, idioma, termo_secundario: secundario }) {
+  if (correcao === undefined) return true;
+  if (idioma !== 'en') return false;
+  return !(secundario && correcao === 'frase_alterada');
+}
+
+export function lerOPedido(corpo) {
+  const pedido = lerPeloEsquema(corpo, CAMPOS);
+  if (!aCorrecaoCabe(pedido)) throw new PedidoInvalido('correcao');
+  return pedido;
+}
 export const lerOPedidoDaImagem = corpo => lerPeloEsquema(corpo, CAMPOS_DA_IMAGEM);
 
 export async function lerOCorpo(requisicao) {

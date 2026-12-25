@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { CUSTO_DA_IMAGEM } from '../src/fal.mjs';
-import { ateChamar, cartao, comEspera, imagemPronta, NANOS_DO_USO, responder, semResposta, textoPronto, umPedido, umServico, USO } from './falsos.mjs';
+import { cartao, comEspera, imagemPronta, NANOS_DO_USO, responder, semResposta, textoPronto, umPedido, umServico, USO } from './falsos.mjs';
 
 const umaImagem = (numero = 1, extras = {}) => ({ cartao: cartao(numero), cena: 'A tired woman closes a drawer.', ...extras });
 const pedirImagem = (servico, corpo = umaImagem(), opcoes = {}) => servico.pedir(corpo, { caminho: '/cartoes/imagem', ...opcoes });
@@ -76,7 +76,7 @@ test('dois pedidos da mesma imagem ao mesmo tempo: so um chama a fal', async () 
   const espera = comEspera(imagemPronta());
   const servico = await comTexto({ respostasDaFal: espera.responder });
   const pedidos = [pedirImagem(servico), pedirImagem(servico)];
-  for (let volta = 0; volta < 2000 && servico.fal.chamadas.length < 1; volta += 1) await new Promise(resolver => { setImmediate(resolver); });
+  assert.equal((await Promise.race(pedidos)).status, 409);
   espera.soltar();
   assert.deepEqual((await Promise.all(pedidos)).map(saida => saida.status).sort(), [200, 409]);
   assert.equal(servico.fal.chamadas.length, 1);

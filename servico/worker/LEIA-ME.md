@@ -23,6 +23,10 @@ Só vale conta Google: conta de e-mail e senha ou anônima se cria aos montes.
 | `idioma` | `en` ou `ru` |
 | `nivel` | `iniciante` |
 | `explicacao` | `pt` |
+| `termo_secundario` | opcional, só `true`: o `termo` não é o primeiro da Frase, e o Cartão sai com frase nova |
+| `correcao` | opcional, só em `en`: `termo_errado` (o Cartão saiu com outro Termo ou só parte dele) ou `frase_alterada` (a frente mudou a Frase; não vale com `termo_secundario`) |
+
+Quem valida o Cartão é o motor. Para refazer, repete o mesmo `cartao` com os mesmos campos e acrescenta `correcao`: o texto do pedido de correção é escrito no servidor. Vale como um dos 3 pedidos do `cartao` e não conta outro Cartão.
 
 O pedido não escolhe o modelo nem manda a instrução: ela mora em `instrucoes/`.
 

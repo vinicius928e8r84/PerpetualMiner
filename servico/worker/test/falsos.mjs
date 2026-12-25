@@ -129,6 +129,7 @@ export function umServico({ respostas = [textoPronto()], respostasDaFal = [image
 }
 
 export async function ateChamar(servico, vezes) {
-  for (let volta = 0; volta < 2000 && servico.openai.chamadas.length < vezes; volta += 1) await new Promise(resolver => { setImmediate(resolver); });
+  const limite = Date.now() + 10_000;
+  while (servico.openai.chamadas.length < vezes && Date.now() < limite) await new Promise(resolver => { setTimeout(resolver, 1); });
   assert.equal(servico.openai.chamadas.length, vezes, 'chamadas à OpenAI');
 }
