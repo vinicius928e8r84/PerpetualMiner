@@ -9,12 +9,14 @@ A regra `indice-de-arquivos` exige uma linha, aqui ou em [testes-e-ferramentas.m
 | `manifest.json` | Permissions and content script registration. |
 | `content.js` | Injected into all pages; mines captions and selections and drives the overlay (skill `overlay`). |
 | `overlay/overlay.js` + `overlay/overlay.css` | The in-page overlay: the floating button and the feedback pill, and the site-sem-suporte circle in a Shadow DOM (skill `overlay`). |
+| `veio/pergunta-do-idioma.js` + `veio/pergunta-do-idioma.css` | The Idioma question component: the two likely Idiomas, "Outro" and the grid of 10, used by the card over the video and by the popup; the answer goes to the service worker, which saves it on the Frase. |
 | `overlay/geometria-do-texto.js` | The geometry of the text the overlay marks: the text pieces of a `Range`, their boxes joined by line, the Palavra's boxes. |
 | `background.js` | The service worker: saves Frases, the context menu, the toolbar badge, the day rollover. |
 | `lib/nuvem-do-firestore.js` | The conversation with Firestore: the field codec, the cloud errors and the HTTP calls. Loaded before `lib/sincronizacao.js`. |
 | `lib/sincronizacao.js` | Cloud sync of the Histórico. |
 | `popup/popup.html/js/css` | The popup (skill `popup`). |
 | `popup/popup-relato.js` + `popup/popup-relato.css` | Reportar in the popup header (hands `lib/relato-reportar.js` the tiles and the line warning): the relato box inside the popup, the relato that carries the state of the Mineração automática tiles and the line warning (POP-16, POP-17) and no capture, the seal with the number of saved relatos and the "N relatos guardados · Tentar agora" line. |
+| `popup/popup-pergunta.js` | The question about a Frase whose Idioma is uncertain, at the top of the popup, one Frase at a time (#1237, off by default). |
 | `lib/ranking.js` | The group ranking of the level quiz. |
 | `lib/atalhos.js` | The recorded shortcuts: storage, defaults and event matching. |
 | `lib/chave-legada.js` | The old `pm-segredos` store of the OpenAI key (open, read, clear) and the old `pm_chave_openai` marks. Temporary: delete it, its `<script>` in `painel/painel.html` and the migration in `limparLegado` after 2027-03-01. |

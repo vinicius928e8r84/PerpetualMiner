@@ -323,7 +323,7 @@
 
     function frasesNovas(frases) {
       const acompanhadas = new Set((lote?.envios || []).flatMap(e => e.ids));
-      return frases.filter(f => !acompanhadas.has(f.id));
+      return frases.filter(f => !acompanhadas.has(f.id) && !raiz.PerguntaDoIdioma.espera(f));
     }
 
     async function enviarAsNovas(novas) {

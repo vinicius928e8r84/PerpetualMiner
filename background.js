@@ -76,6 +76,24 @@ function haVideoEmOutroFrame(request, remetente, responder) {
   return true;
 }
 
+async function definirOIdioma(id, idioma) {
+  const { frases } = await chromeGet({ frases: [] });
+  const antes = frases.find(f => f.id === id);
+  if (!antes) return null;
+  const palavraDeOutroIdioma = antes.autoKeyword && antes.idioma !== idioma;
+  const campos = { idioma, idiomaIncerto: false, ...(palavraDeOutroIdioma && { keywords: [], autoKeyword: false }) };
+  const frase = await historico.editar(id, campos);
+  nuvemDaConta().then(nuvem => nuvem?.gravarFrase(frase, Object.keys(campos)))
+    .catch(err => console.warn('[Firestore] Sync falhou:', err?.message));
+  return frase;
+}
+
+function definirIdiomaDaFrase(request, remetente, responder) {
+  if (!Object.values(IDIOMAS).includes(request.idioma)) return responder({ ok: false });
+  definirOIdioma(request.id, request.idioma).then(frase => responder({ ok: !!frase }), () => responder({ ok: false }));
+  return true;
+}
+
 const palavrasEscolhidas = request => (Array.isArray(request.palavras) ? request.palavras.map(String) : null);
 
 const extrasDasPalavras = palavras => (palavras?.length ? { keywords: palavras, autoKeyword: false } : {});
@@ -174,6 +192,7 @@ const ATENDENTES_DE_MENSAGEM = Object.freeze({
   COPIAR_NO_FRAME_DE_CIMA: { soDeUmaAba: true, atender: copiarNoFrameDeCima },
   HA_VIDEO_EM_OUTRO_FRAME: { soDeUmaAba: true, atender: haVideoEmOutroFrame },
   MINERAR: { atender: minerarDoPedido },
+  DEFINIR_IDIOMA_DA_FRASE: { atender: definirIdiomaDaFrase },
   LOG_RECENTE: { soDeUmaAba: true, atender: guardarOLogRecente },
   MINERACAO_AUTOMATICA_GET_STATE: { atender: responderEstadoDaMineracaoAutomatica },
   MINERACAO_AUTOMATICA_SET_SETTINGS: { atender: guardarAjustesDaMineracaoAutomatica },

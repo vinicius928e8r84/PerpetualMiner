@@ -1,4 +1,4 @@
-const { detectarIdioma, acompanharIdiomaPorVideo, idiomaDaCaptura, temEscritaAsiatica, Atalhos, Overlay, textoDaVoz, codigoDoIdioma, IDIOMAS, Mineracao, ContextoDoSite, LegendaDaPagina, LegendaDaAmazon, MineracaoAutomaticaNaPagina, CaixinhaDeRelato, RelatoGravado, RelatoAviso, RelatoDoVideo, RelatoCaptura, LogRecenteDoContexto, ProcuraDaLegenda } = PerpetualMiner;
+const { detectarIdioma, acompanharIdiomaPorVideo, idiomaDaCaptura, temEscritaAsiatica, Atalhos, Overlay, textoDaVoz, codigoDoIdioma, IDIOMAS, Mineracao, ContextoDoSite, LegendaDaPagina, LegendaDaAmazon, MineracaoAutomaticaNaPagina, CaixinhaDeRelato, RelatoGravado, RelatoAviso, RelatoDoVideo, RelatoCaptura, LogRecenteDoContexto, ProcuraDaLegenda, PerguntaDoIdioma, PerguntaNaTela } = PerpetualMiner;
 const { lugarDaLegenda, normalizarTexto, obterVideoAtivo, videoVisivel } = LegendaDaPagina;
 const POR_SITE_SEM_SUPORTE = 'site-sem-suporte';
 
@@ -127,13 +127,22 @@ async function minerarCaptura(captura, { copia = false } = {}) {
   LogRecenteDoContexto.visto(textoDaVoz(codigo));
   ultimaTentativa = { codigo, texto: null };
   ultimaFrase = { texto: captura.texto, palavras: palavraDe(resposta.frase).palavras, contexto: captura.contexto };
+  mostrarFraseGravada(captura, resposta.frase, { titulo: textoDaVoz(codigo), copia });
+}
+
+function mostrarFraseGravada(captura, frase, { titulo, copia }) {
+  const icone = copia ? 'legenda' : 'selecao';
+  if (PerguntaDoIdioma.espera(frase)) {
+    Overlay.abrirCartao(PerguntaNaTela.cartaoDoVideo(frase, { titulo, icone }));
+    return;
+  }
   Overlay.mostrar({
     fraseErrada: true,
     tipo: 'sucesso',
-    icone: copia ? 'legenda' : 'selecao',
-    titulo: textoDaVoz(codigo),
+    icone,
+    titulo,
     frase: captura.texto,
-    ...palavraDe(resposta.frase),
+    ...palavraDe(frase),
     meta: copia ? siglaDaCaptura(captura) : textoDaVoz('PAI-29.web'),
     lugar: captura.lugar,
   });
