@@ -170,6 +170,7 @@ test('com o Painel fechado entre anotar e tirar, a que está na Nuvem sai dos do
   await mundo.correr();
   assert.deepStrictEqual(textos(A.local.frases), ['apagada']);
   await abrir(A);
+  assert.deepStrictEqual(tudoDe(A), emTodoLugar());
   await abrir(A);
   assert.deepStrictEqual(tudoDe(A), emTodoLugar());
 });
