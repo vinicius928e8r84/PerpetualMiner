@@ -26,7 +26,6 @@ SEM_CHAVE = "openai_key_missing"
 SEM_TIPO_DE_NOTA = "note_type_missing"
 FALHA_AO_GRAVAR = "anki_write_failed"
 O_ANKI_NAO_GRAVA_NENHUM = (SEM_TIPO_DE_NOTA, FALHA_AO_GRAVAR)
-CONTEUDO_QUE_O_ANKI_NAO_GUARDA = (TypeError, ValueError)
 PARA_O_ENVIO = ("openai_key_rejected", "openai_no_credit", SAIU, "chatgpt_not_eligible", RECUSOU)
 
 
@@ -312,8 +311,6 @@ class Trabalho:
             raise
         except Exception as erro:
             self.logger.error("Envio %s: o Anki não gravou o Cartão %s (%s)", job_id, cartao_id, type(erro).__name__)
-            if isinstance(erro, CONTEUDO_QUE_O_ANKI_NAO_GUARDA):
-                return self._cartao(job_id, cartao_id, status=FALHOU, error=FALHA_AO_GRAVAR)
             raise ParaOEnvio(FALHA_AO_GRAVAR) from None
         self._cartao(job_id, cartao_id, status=resultado, error=None, **({"guid": guid} if resultado == ADICIONADO else {}))
         self.fila.cartao_chegou(job_id, cartao_id)
