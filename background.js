@@ -245,7 +245,7 @@ async function sincronizarComFirestore(frase) {
   try {
     const nuvem = await nuvemDaConta();
     if (!nuvem) return;
-    await PerpetualMiner.FraseNovaNaNuvem.criar({ nuvem, historico, armazenamento: { get: chromeGet, set: chromeSet }, aviso: console.warn }).subir(frase);
+    await PerpetualMiner.FraseNovaNaNuvem.criar({ nuvem, historico }).gravar(frase);
   } catch (err) {
     console.warn('[Firestore] Sync falhou:', err?.message);
   }

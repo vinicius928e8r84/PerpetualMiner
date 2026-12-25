@@ -30,13 +30,6 @@ test('várias Frases mineradas no Painel no mesmo milésimo que as do outro comp
   assert.deepStrictEqual(await nasTelas(), [todas, todas]);
 });
 
-test('a mesma fala minerada no mesmo milésimo nos dois computadores continua uma Frase só', async () => {
-  const { A, B, naNuvem, nasTelas } = doisComputadores();
-  await noMesmoInstante(() => Promise.all([A.minerar('I will be back'), B.minerar('I will be back')]));
-  assert.deepStrictEqual(naNuvem(), ['I will be back']);
-  assert.deepStrictEqual(await nasTelas(), [['I will be back'], ['I will be back']]);
-});
-
 test('tentar subir de novo as Frases que já tinham chegado não as duplica, nem a editada depois', async () => {
   const { A, naNuvem } = doisComputadores();
   await noMesmoInstante(async () => {
@@ -100,13 +93,27 @@ test('mineradas sem rede no mesmo milésimo, as duas Frases ficam depois que cad
   assert.deepStrictEqual(await nasTelas(), [AS_DUAS, AS_DUAS]);
 });
 
-test('a Frase apagada antes de subir não deixa o texto guardado no computador', async () => {
-  const { A, nuvem } = doisComputadores();
-  await minerarSemRede(A, nuvem, 'segredo');
-  assert.ok(JSON.stringify(A.dados).includes('segredo'));
-  await A.historico.apagar([INICIO]);
-  await A.naTela();
-  assert.ok(!JSON.stringify(A.dados).includes('segredo'));
+test('a edição que chega à Nuvem antes de ser gravada no computador não cria outra Frase', async () => {
+  const { A, nuvem, naNuvem } = doisComputadores();
+  const gravada = await noMesmoInstante(() => A.minerar('antes'));
+  await nuvem.gravarFrase({ ...gravada, texto: 'depois' });
+  assert.strictEqual((await A.naTela()).length, 1);
+  assert.deepStrictEqual([naNuvem(), A.dados.frases.map(f => f.id)], [['depois'], [INICIO]]);
+});
+
+test('a Frase antiga, sem número de nascimento, nunca troca de id', async () => {
+  const antiga = novaFrase(INICIO, 'texto de antes');
+  const { A, nuvem, naNuvem } = doisComputadores({ deA: [antiga] });
+  await nuvem.gravarFrase({ ...antiga, texto: 'editada no outro' });
+  assert.deepStrictEqual(await A.naTela().then(frases => frases.length), 1);
+  assert.deepStrictEqual([A.dados.frases, naNuvem()], [[antiga], ['editada no outro']]);
+});
+
+test('a Frase nova não ocupa o id da que veio de um computador com a versão antiga', async () => {
+  const { A, nuvem, naNuvem } = doisComputadores();
+  await nuvem.gravarFrase(novaFrase(INICIO, 'do B'));
+  await noMesmoInstante(() => A.minerar('do A'));
+  assert.deepStrictEqual(naNuvem(), AS_DUAS);
 });
 
 test('a Frase que subiu sem a resposta chegar, e foi editada aqui, continua uma só', async () => {

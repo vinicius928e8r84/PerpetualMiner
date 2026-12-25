@@ -185,10 +185,10 @@ test('receber do armazenamento: sem conta recarrega tudo; com conta só acrescen
 });
 
 test('a Frase que trocou de id no armazenamento aparece uma vez só, com o id novo', () => {
-  const { lista } = abrir([{ id: 9, texto: 'nova' }, { id: 1, texto: 'só da Nuvem' }]);
+  const { lista } = abrir([{ id: 9, texto: 'nova', nascimento: 5 }, { id: 1, texto: 'só da Nuvem' }]);
   lista.marcar(9, true);
-  const antes = [{ id: 9, texto: 'nova' }];
-  lista.receberDoArmazenamento([{ id: 12, texto: 'nova' }], { comConta: true, antes });
+  const antes = [{ id: 9, texto: 'nova', nascimento: 5 }];
+  lista.receberDoArmazenamento([{ id: 12, texto: 'nova', nascimento: 5 }], { comConta: true, antes });
   igual(ids(lista), [12, 1]);
   igual(lista.idsSelecionados(), []);
 });

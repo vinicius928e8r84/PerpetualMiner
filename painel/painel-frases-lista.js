@@ -11,8 +11,8 @@
   function idsTrocados(antes = [], agora) {
     const idsDeAntes = new Set(antes.map(f => f.id));
     const idsDeAgora = new Set(agora.map(f => f.id));
-    const textosQueEntraram = new Set(agora.filter(f => !idsDeAntes.has(f.id)).map(f => f.texto));
-    return antes.filter(f => !idsDeAgora.has(f.id) && textosQueEntraram.has(f.texto)).map(f => f.id);
+    const entraram = new Set(agora.filter(f => f.nascimento && !idsDeAntes.has(f.id)).map(f => f.nascimento));
+    return antes.filter(f => !idsDeAgora.has(f.id) && entraram.has(f.nascimento)).map(f => f.id);
   }
 
   function criarSelecao({ avisar, idsDaPagina, visiveis }) {
