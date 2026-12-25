@@ -18,14 +18,15 @@ function abrir(token) {
 
 const ehDesteProjeto = (dados, projeto) => dados.aud === projeto && dados.iss === emissorDe(projeto);
 const ehDaContaGoogle = dados => dados.firebase?.sign_in_provider === 'google.com';
-const temPessoa = dados => typeof dados.sub === 'string' && dados.sub !== '';
+const temTexto = valor => typeof valor === 'string' && valor !== '';
+const contaGoogleDe = dados => dados.firebase?.identities?.['google.com']?.[0];
 
 function estaNoPrazo({ exp, iat, auth_time: entrada }, segundos) {
   const noPassado = quando => quando <= segundos + FOLGA_DO_RELOGIO_EM_S;
   return [exp > segundos, noPassado(iat), noPassado(entrada)].every(Boolean);
 }
 
-const ehDaConta = (dados, projeto, segundos) => [ehDesteProjeto(dados, projeto), estaNoPrazo(dados, segundos), temPessoa(dados), ehDaContaGoogle(dados)].every(Boolean);
+const ehDaConta = (dados, projeto, segundos) => [ehDesteProjeto(dados, projeto), estaNoPrazo(dados, segundos), temTexto(dados.sub), ehDaContaGoogle(dados), temTexto(contaGoogleDe(dados))].every(Boolean);
 
 async function pedirJson(buscar, endereco) {
   const resposta = await buscar(endereco);
@@ -51,6 +52,6 @@ export function criarOVerificadorDoFirebase({ projeto, buscar = (...pedido) => f
     if (!jwk) return null;
     const chave = await crypto.subtle.importKey('jwk', jwk, ASSINATURA, false, ['verify']);
     const confere = await crypto.subtle.verify(ASSINATURA, chave, aberto.assinatura, aberto.assinado);
-    return confere ? aberto.dados.sub : null;
+    return confere ? contaGoogleDe(aberto.dados) : null;
   };
 }
