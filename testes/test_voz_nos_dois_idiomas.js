@@ -8,8 +8,8 @@ const vm = require('vm');
 
 const RAIZ = path.join(__dirname, '..');
 const ARQUIVOS = [
-  'catalogo-configuracoes.js', 'catalogo-configuracoes.en.js', 'catalogo-boas-vindas.js', 'catalogo-boas-vindas.en.js',
-  'catalogo-nivel.js', 'catalogo-nivel.en.js', 'catalogo-relato.js', 'catalogo-relato.en.js', 'texto.js',
+  'catalogo.js', 'catalogo-configuracoes.js', 'catalogo-configuracoes.en.js', 'catalogo-anki.js', 'catalogo-boas-vindas.js', 'catalogo-boas-vindas.en.js',
+  'catalogo-envio.js', 'catalogo-nivel.js', 'catalogo-nivel.en.js', 'catalogo-relato.js', 'catalogo-relato.en.js', 'texto.js',
 ];
 const ler = arquivo => fs.readFileSync(path.join(RAIZ, arquivo), 'utf8');
 
