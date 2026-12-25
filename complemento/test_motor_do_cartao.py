@@ -11,7 +11,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from complemento import motor_do_envio, voz
 from complemento.ia_do_envio import SemQuemPague
 from complemento.motor.provedores import ErroDoProvedor
-from complemento.audio_do_cartao import AudioDoCartao, VozDeReserva, VozDoGoogle
+from complemento.audio_do_cartao import AudioDoCartao, VozDeReserva, VozDoGoogle, aplicar_os_sotaques
 from complemento.imagem_do_cartao import ImagemDoCartao
 from complemento.motor_do_cartao import Cartao, EsperasDaOpenai, MotorDoCartao
 from complemento.test_voz_de_mentira import VozDeMentira, audio_de_mentira
@@ -144,6 +144,22 @@ class Montar(unittest.TestCase):
             erro, _, arquivos = montar(pasta, voz_do_google.base, ia)
         self.assertIsInstance(erro, voz.ErroDaVoz)
         self.assertEqual((ia.pedidos[:1], arquivos), (["fala"], []))
+
+
+def com_o_idioma(cartao, lang, tts):
+    cartao.config["lang"] = lang
+    aplicar_os_sotaques(cartao.config, lang, tts)
+    return cartao
+
+
+class AVozDoIdiomaNovo(unittest.TestCase):
+    def test_o_sotaque_do_pedido_vale_no_idioma_novo_e_o_chines_vai_com_o_codigo_do_google(self):
+        for lang, codigo in (("fr", "fr"), ("zh", "zh-CN")):
+            with self.subTest(lang), tempfile.TemporaryDirectory() as pasta, VozDeMentira() as voz_do_google:
+                cartao, motor_do_cartao = cartao_e_motor(pasta, voz_do_google.base)
+                motor_do_cartao.montar(com_o_idioma(cartao, lang, {"wordTld": "ca"}), TEXTO, IaDeRoteiro(), lambda etapa: None)
+                pedidos = sorted(voz_do_google.pedidos)
+            self.assertEqual(pedidos, [("ca", codigo, "gave up"), ("com", codigo, "She gave up smoking last year.")])
 
 
 class Escrever(unittest.TestCase):

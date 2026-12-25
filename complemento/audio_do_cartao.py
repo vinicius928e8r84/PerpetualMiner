@@ -9,9 +9,7 @@ def aplicar_os_sotaques(config, lang, tts):
     perfis = config.setdefault("tts", {}).setdefault("profiles", {}).setdefault(lang, {})
     for campo, chave in (("word", "wordTld"), ("phrase", "phraseTld")):
         if voz.sotaque_valido(tts.get(chave)):
-            perfil = perfis.setdefault(campo, {})
-            perfil["tld"] = tts[chave]
-            perfil.setdefault("lang", lang)
+            perfis.setdefault(campo, {})["tld"] = tts[chave]
 
 
 class VozDoGoogle:
