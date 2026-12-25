@@ -6,9 +6,11 @@ import tempfile
 import time
 import unittest
 from datetime import date
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+from complemento.teto_do_mes import TetoDoMes
 from complemento.test_envio import ID, OUTRO_ID, EnvioNoTeste, chats, pedido
 from complemento.test_envio_retomada import TRES_FRASES
 from complemento.test_harness import ConexaoNoTeste, ler_o_contrato, semear_a_fila
@@ -56,6 +58,37 @@ class EnvioNoTetoDoMes(EnvioNoTeste):
     def __init__(self, pasta, **argumentos):
         argumentos.setdefault("espera_do_teto", 0.02)
         super().__init__(pasta, **argumentos)
+
+
+class OTetoAntesDeCadaNovaTentativaDeImagem(unittest.TestCase):
+    def pedidos_de_imagem(self, preparar, teto):
+        with tempfile.TemporaryDirectory() as pasta, EnvioNoTetoDoMes(pasta, teto=teto) as conexao:
+            preparar(conexao.openai)
+            conexao.criar(pedido(ID, DUAS_FRASES[0]))
+            estado = conexao.esperar(ID)
+            return estado["status"], len(conexao.openai.imagens)
+
+    def test_a_imagem_cortada_que_leva_o_gasto_ao_teto_nao_e_pedida_de_novo(self):
+        def cortar_a_imagem(openai):
+            openai.corte = lambda caminho, _corpo: "com_tamanho" if caminho == "/v1/images/generations" else None
+
+        self.assertEqual(self.pedidos_de_imagem(cortar_a_imagem, 0.02), ("completed", 1))
+        self.assertEqual(self.pedidos_de_imagem(cortar_a_imagem, 10), ("completed", 3))
+
+    def test_a_openai_fora_do_ar_nao_recebe_nova_tentativa_de_imagem_se_o_teto_chegou_no_meio(self):
+        with tempfile.TemporaryDirectory() as pasta, EnvioNoTetoDoMes(pasta) as conexao:
+            conexao.openai.recusa_da_imagem = (503, "server_error")
+            chegou_depois_do_primeiro_pedido = lambda _teto: bool(conexao.openai.imagens)
+            with mock.patch.object(TetoDoMes, "chegou", chegou_depois_do_primeiro_pedido):
+                conexao.criar(pedido(ID, DUAS_FRASES[0]))
+                estado = conexao.esperar(ID)
+            self.assertEqual((estado["status"], len(conexao.openai.imagens)), ("completed", 1))
+
+    def test_abaixo_do_teto_a_openai_fora_do_ar_continua_com_as_tres_tentativas(self):
+        def recusar_a_imagem(openai):
+            openai.recusa_da_imagem = (503, "server_error")
+
+        self.assertEqual(self.pedidos_de_imagem(recusar_a_imagem, 10), ("completed", 3))
 
 
 class OTetoDoMesVemLigado(unittest.TestCase):

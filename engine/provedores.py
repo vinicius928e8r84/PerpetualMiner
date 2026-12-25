@@ -27,8 +27,8 @@ def texto(cred, sistema, mensagem, **opcoes):
     return adaptador.texto(cred, pergunta, paciencia)
 
 
-def imagem(cred, prompt, tamanho, ao_cortar=None):
-    return _adaptador(cred).imagem(cred, prompt, tamanho, ao_cortar)
+def imagem(cred, prompt, tamanho, depois_da_recusa=openai_http.sempre_repete):
+    return _adaptador(cred).imagem(cred, prompt, tamanho, depois_da_recusa)
 
 
 class PelaChave:
@@ -41,5 +41,5 @@ class PelaChave:
     def texto(self, modelo, sistema, mensagem, **opcoes):
         return texto(dict(self._credencial, modelo=modelo), sistema, mensagem, **opcoes)
 
-    def imagem(self, modelo, prompt, tamanho, ao_cortar=None):
-        return imagem(dict(self._credencial, modelo=modelo), prompt, tamanho, ao_cortar)
+    def imagem(self, modelo, prompt, tamanho, depois_da_recusa=openai_http.sempre_repete):
+        return imagem(dict(self._credencial, modelo=modelo), prompt, tamanho, depois_da_recusa)

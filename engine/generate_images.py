@@ -77,8 +77,14 @@ def _generate(config: dict, stem: str, prompt: str) -> dict:
     modelo = config["openai"]["image_model"]
     log_dir = Path(config["paths"]["log_dir"])
     log_dir.mkdir(exist_ok=True)
-    registrar_tentativa_cortada_ao_preco_fixo = lambda: cost_tracker.record_image(log_dir, modelo, keyword=stem)
-    item, usage = config["pela_chave"].imagem(modelo, prompt, config["openai"]["image_size"], registrar_tentativa_cortada_ao_preco_fixo)
+    teto_chegou = config.get("teto_chegou", lambda: False)
+
+    def depois_da_recusa(recusa):
+        if isinstance(recusa, openai_http.RespostaCortadaDaOpenAI):
+            cost_tracker.record_image(log_dir, modelo, keyword=stem)
+        return not teto_chegou()
+
+    item, usage = config["pela_chave"].imagem(modelo, prompt, config["openai"]["image_size"], depois_da_recusa)
     cost_tracker.record_generated_image(log_dir, modelo, usage, keyword=stem)
     return item
 
