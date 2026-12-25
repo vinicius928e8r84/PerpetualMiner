@@ -1,0 +1,118 @@
+'use strict';
+
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+
+const RAIZ = path.resolve(__dirname, '..');
+const NAO_RODAM_AQUI = ['lib/atalhos.js', 'veio/componentes.js', 'veio/caixinha-de-relato.js', 'overlay/geometria-do-texto.js', 'overlay/overlay.js'];
+const INICIO = 1_000_000;
+
+const scriptsDeConteudo = () => JSON.parse(fs.readFileSync(path.join(RAIZ, 'manifest.json'), 'utf8')).content_scripts[0].js;
+const plano = valor => JSON.parse(JSON.stringify(valor));
+
+function videoDaPagina(pagina) {
+  return {
+    get paused() { return !pagina.tocando; },
+    ended: false,
+    get textTracks() { return pagina.faixas; },
+    parentElement: { querySelectorAll: () => [] },
+    getBoundingClientRect: () => ({ width: 640, height: 360, top: 0, left: 0, bottom: 360, right: 640 }),
+  };
+}
+
+function documentoDaPagina(pagina) {
+  const video = videoDaPagina(pagina);
+  return {
+    title: '',
+    querySelectorAll: seletor => (seletor === 'video' ? [video] : seletor === '.ytp-caption-segment' ? pagina.segmentos : []),
+    querySelector: () => null,
+    addEventListener: (tipo, ouvinte) => pagina.escutas.push({ tipo, ouvinte }),
+    createRange: () => ({ setStartBefore: () => undefined, setEndAfter: () => undefined }),
+  };
+}
+
+function chromeDaPagina(pagina, { estado, aoMandar }) {
+  return {
+    runtime: {
+      id: 'extensao',
+      lastError: undefined,
+      sendMessage: (mensagem, aoResponder) => {
+        pagina.mensagens.push(plano(mensagem));
+        if (mensagem.type === 'MINERACAO_AUTOMATICA_GET_STATE') aoResponder?.({ state: estado });
+        else aoResponder?.(aoMandar(mensagem));
+      },
+      onMessage: { addListener: ouvinte => pagina.ouvintes.push(ouvinte) },
+    },
+  };
+}
+
+function overlayDaPagina(pagina, { haBotao, falhaNaTela }) {
+  return {
+    aoClicar: minerar => { pagina.aoClicar = minerar; },
+    aoReportar: () => undefined,
+    definirRotulo: () => undefined,
+    mostrarBotao: () => undefined,
+    temBotao: () => haBotao,
+    mostrandoFalha: () => falhaNaTela,
+    mostrar: aviso => pagina.avisos.push(plano(aviso)),
+    mostrarContador: contagem => pagina.contadores.push(plano(contagem)),
+  };
+}
+
+const ATALHOS_DA_PAGINA = {
+  ACOES: { LEGENDA: 'legenda', SELECAO: 'selecao', REPORTAR: 'reportar' },
+  ATALHOS_PADRAO: { legenda: 'legenda', selecao: 'selecao', reportar: 'reportar' },
+  acompanharAtalhos: () => undefined,
+  ouvirOAtalho: () => undefined,
+  rotuloDoAtalho: () => '',
+  correspondeAoAtalho: (atalho, evento) => evento.atalho === atalho,
+  digitandoNumCampo: () => false,
+  guardarSolturaDoBotao: () => undefined,
+};
+
+function contextoDaPagina(pagina, hostname, portas) {
+  const janela = { location: { hostname, href: `https://${hostname}/watch?v=1` }, getSelection: () => pagina.selecao, innerHeight: 800, innerWidth: 1200, frames: [] };
+  janela.top = janela;
+  class RelogioDaPagina extends Date { static now() { return pagina.agora; } }
+  const contexto = {
+    console: { ...console, debug: () => undefined },
+    document: documentoDaPagina(pagina), window: janela, navigator: {}, chrome: chromeDaPagina(pagina, portas), Date: RelogioDaPagina,
+    setTimeout, clearTimeout,
+    setInterval: (funcao, ms) => pagina.intervalos.push({ funcao, ms }),
+    PerpetualMiner: { Atalhos: ATALHOS_DA_PAGINA, Overlay: overlayDaPagina(pagina, portas) },
+  };
+  contexto.globalThis = contexto;
+  vm.createContext(contexto);
+  for (const arquivo of scriptsDeConteudo().filter(a => !NAO_RODAM_AQUI.includes(a))) {
+    vm.runInContext(fs.readFileSync(path.join(RAIZ, arquivo), 'utf8'), contexto, { filename: arquivo });
+  }
+  return contexto;
+}
+
+function montarPagina({ hostname = 'www.youtube.com', estado = null, aoMandar = () => undefined, haBotao = true, falhaNaTela = false } = {}) {
+  const pagina = { segmentos: [], tocando: true, agora: INICIO, mensagens: [], avisos: [], contadores: [], intervalos: [], ouvintes: [], escutas: [], selecao: null };
+  const contexto = contextoDaPagina(pagina, hostname, { estado, aoMandar, haBotao, falhaNaTela });
+  const rodar = ms => pagina.intervalos.filter(i => i.ms === ms).forEach(i => i.funcao());
+  return {
+    ...pagina,
+    pagina,
+    voz: (id, dados) => contexto.PerpetualMiner.textoDaVoz(id, dados),
+    legenda: (...textos) => { pagina.segmentos = textos.map(texto => ({ innerText: texto, isConnected: true })); },
+    olhar: depoisDe => { pagina.agora = INICIO + depoisDe; rodar(700); },
+    selo: () => rodar(1000),
+    mudarEstado: novo => pagina.ouvintes.forEach(ouvinte => ouvinte({ type: contexto.PerpetualMiner.MineracaoDoDia.MENSAGEM_ESTADO_MUDOU, state: novo })),
+    irPara: href => { contexto.window.location.href = href; },
+    clicar: () => pagina.aoClicar({ isTrusted: true }),
+    apertarOAtalhoDaSelecao: texto => {
+      const faixa = { toString: () => texto };
+      pagina.selecao = { ...faixa, rangeCount: 1, getRangeAt: () => ({ cloneRange: () => faixa }) };
+      const tecla = { atalho: 'selecao', isTrusted: true, preventDefault: () => undefined };
+      pagina.escutas.filter(({ tipo }) => tipo === 'keydown').forEach(({ ouvinte }) => ouvinte(tecla));
+    },
+    mineradas: () => pagina.mensagens.filter(m => m.type === 'MINERAR'),
+    candidatas: () => pagina.mensagens.filter(m => m.type === 'MINERACAO_AUTOMATICA_CANDIDATE'),
+  };
+}
+
+module.exports = { montarPagina };
