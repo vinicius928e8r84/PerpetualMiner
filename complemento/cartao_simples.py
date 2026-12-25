@@ -4,6 +4,7 @@ from dataclasses import dataclass
 
 from .motor import estilos, generate_audio, nota_do_cartao, send_to_anki
 from .motor.parser import CardJob, MiningEntry
+from .nota_a_gravar import FrenteDoCartao
 
 CARTAO_SIMPLES_LIGADO = False
 _COMECO_DE_TAG = re.compile(r"<[a-z/!?]", re.IGNORECASE)
@@ -70,6 +71,11 @@ def _nota(minerada, da_frase, da_palavra):
         "frente_normalizada": send_to_anki.normalize_front(frase, minerada.lang),
         "etiquetas": send_to_anki._extract_tags_from_card("Source Context: %s" % contexto),
     }
+
+
+class FrenteDoCartaoSimples(FrenteDoCartao):
+    def __init__(self, campos, nota, lang):
+        super().__init__(campos, nota["frente_normalizada"], lambda valor: send_to_anki.normalize_front(valor, lang))
 
 
 class CartaoSimples:

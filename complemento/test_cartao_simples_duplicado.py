@@ -5,7 +5,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from complemento import tipo_de_nota
-from complemento.cartao_simples import FraseComTermo
+from complemento.cartao_simples import FraseComTermo, FrenteDoCartaoSimples
 from complemento.motor import estilos, nota_do_cartao, send_to_anki
 from complemento.nota_a_gravar import FrenteDoCartao, NotaAGravar
 from complemento.test_cartao_simples import nota_de
@@ -27,8 +27,10 @@ def nota_da_ia(minerada):
     return nota_do_cartao.campos_da_nota(texto, minerada.lang, nivel="intermediario")
 
 
-def frente_de_hoje(nota, lang):
+def frente_de(quem, nota, lang):
     frentes = (nota["campo_da_frente"],) + estilos.nomes_da_frente_de_antes()
+    if quem == SIMPLES:
+        return FrenteDoCartaoSimples(frentes, nota, lang)
     return FrenteDoCartao(frentes, nota["frente_normalizada"], lambda valor: send_to_anki.normalize_front(valor, lang))
 
 
@@ -41,7 +43,7 @@ class ColecaoDoTeste:
         tipo = tipo_de_nota.definicao(minerada.lang)
         tipo_de_nota.garantir(self.colecao, tipo)
         guid = "pm%d" % len(self.colecao.gravadas)
-        return self.colecao.gravar_cartao(NotaAGravar(BARALHO, tipo["nome"], nota["campos"], (), guid), frente_de_hoje(nota, minerada.lang))
+        return self.colecao.gravar_cartao(NotaAGravar(BARALHO, tipo["nome"], nota["campos"], (), guid), frente_de(quem, nota, minerada.lang))
 
 
 def gravar_em_ordem(*cartoes):
