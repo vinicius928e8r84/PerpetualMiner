@@ -42,7 +42,7 @@ class VozDeReserva:
         if not chave:
             return None
         try:
-            fala = voz_da_openai.pedir_a_fala(self.base, chave, texto, voz_da_openai.TEMPO_DA_FALA_DO_CARTAO)
+            fala = voz_da_openai.pedir_a_fala(self.base, chave, texto, voz_da_openai.TEMPO_DA_FALA_DO_CARTAO, cartao.config["lang"])
         except voz.ErroDaVoz as erro:
             if isinstance(erro, voz_da_openai.FalaForaDoPrazo):
                 self._anotar(cartao, texto, erro.dolares)

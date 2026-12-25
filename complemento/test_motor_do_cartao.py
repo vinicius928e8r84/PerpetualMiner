@@ -14,6 +14,7 @@ from complemento.motor.provedores import ErroDoProvedor
 from complemento.audio_do_cartao import AudioDoCartao, VozDeReserva, VozDoGoogle, aplicar_os_sotaques
 from complemento.imagem_do_cartao import ImagemDoCartao
 from complemento.motor_do_cartao import Cartao, EsperasDaOpenai, MotorDoCartao
+from complemento.test_openai_de_mentira import OpenAIDeMentira
 from complemento.test_voz_de_mentira import VozDeMentira, audio_de_mentira
 
 TEXTO = """Front: She *gave up* smoking last year.
@@ -76,8 +77,8 @@ class ParadaDeRoteiro:
         return False
 
 
-def o_motor_do_cartao(motor, voz_base, esperas):
-    audio = AudioDoCartao(motor, LOGGER, VozDoGoogle(voz_base, esperas), VozDeReserva("http://127.0.0.1:9", threading.RLock(), LOGGER))
+def o_motor_do_cartao(motor, voz_base, esperas, openai_base="http://127.0.0.1:9"):
+    audio = AudioDoCartao(motor, LOGGER, VozDoGoogle(voz_base, esperas), VozDeReserva(openai_base, threading.RLock(), LOGGER))
     return MotorDoCartao(motor, esperas, audio, ImagemDoCartao(motor, LOGGER, "http://127.0.0.1:9"))
 
 
@@ -160,6 +161,22 @@ class AVozDoIdiomaNovo(unittest.TestCase):
                 motor_do_cartao.montar(com_o_idioma(cartao, lang, {"wordTld": "ca"}), TEXTO, IaDeRoteiro(), lambda etapa: None)
                 pedidos = sorted(voz_do_google.pedidos)
             self.assertEqual(pedidos, [("ca", codigo, "gave up"), ("com", codigo, "She gave up smoking last year.")])
+
+    def test_a_voz_de_reserva_recebe_o_nome_do_idioma_novo_e_no_ingles_e_no_russo_segue_a_escrita_do_texto(self):
+        nomes = {"es": "Spanish", "fr": "French", "ja": "Japanese", "de": "German", "ko": "Korean", "it": "Italian",
+                 "zh": "Mandarin Chinese", "pt": "Brazilian Portuguese", "en": "the language it is written in", "ru": "the language it is written in"}
+        for lang, nome in nomes.items():
+            with self.subTest(lang), tempfile.TemporaryDirectory() as pasta, VozDeMentira() as voz_do_google, OpenAIDeMentira() as openai:
+                voz_do_google.recusar("*", 400)
+                cartao, _ = cartao_e_motor(pasta)
+                ia = IaDeRoteiro()
+                ia.para_a_fala = lambda: "chave-de-mentira"
+                motor_do_cartao = o_motor_do_cartao(motor_do_envio.motor_do_complemento(), voz_do_google.base, EsperasDaOpenai(threading.Event(), (0,)), openai.base)
+                motor_do_cartao.montar(com_o_idioma(cartao, lang, {}), TEXTO, ia, lambda etapa: None)
+                instrucoes = [corpo["instrucao"] for _, corpo in openai.falas]
+            self.assertEqual(len(instrucoes), 2)
+            for instrucao in instrucoes:
+                self.assertIn("word for word, in %s, with a clear" % nome, instrucao)
 
 
 class Escrever(unittest.TestCase):
