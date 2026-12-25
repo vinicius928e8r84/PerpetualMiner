@@ -19,6 +19,7 @@ preview/dist/
 .claude/worktrees/
 dist/
 node_modules/
+.wrangler/
 
 complemento/user_files/
 

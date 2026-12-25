@@ -1,0 +1,8 @@
+{
+  "name": "perpetualminer-servico",
+  "private": true,
+  "description": "O Worker que paga a IA dos cartões: só o wrangler, fixado aqui com a trava, para a rodada local.",
+  "devDependencies": {
+    "wrangler": "4.173.1"
+  }
+}

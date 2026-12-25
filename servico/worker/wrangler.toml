@@ -1,0 +1,20 @@
+name = "perpetualminer-servico"
+main = "src/index.mjs"
+compatibility_date = "2026-12-01"
+workers_dev = false
+preview_urls = false
+
+[vars]
+PLANOS = '{"teste":{"cartoes":5,"tentativas":15},"menor":{"cartoes":15,"tentativas":45},"maior":{"cartoes":30,"tentativas":90}}'
+TETO_GLOBAL_EM_DOLARES = "1"
+
+[[durable_objects.bindings]]
+name = "CONTADOR"
+class_name = "ContadorDoServico"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["ContadorDoServico"]
+
+[observability]
+enabled = false

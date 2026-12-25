@@ -70,6 +70,13 @@
       "arquivos": [
         "relato/worker/test/test_*.mjs"
       ]
+    },
+    "servico": {
+      "descricao": "O serviço que paga a IA dos cartões (servico/worker/): o pedido do texto, o teto por pessoa e o do dia; a OpenAI é de mentira e nada sai para a rede",
+      "executor": "node",
+      "arquivos": [
+        "servico/worker/test/test_*.mjs"
+      ]
     }
   },
   "fora": []
