@@ -1,0 +1,12 @@
+{
+  "nome": "PerpetualMiner",
+  "endereco": "https://perpetualminer.com",
+  "assinatura": {
+    "texto": "PerpetualMiner, extensão do Chrome para quem estuda inglês ou russo.",
+    "prova": ["chrome", "idiomas"]
+  },
+  "provas": {
+    "chrome": { "arquivo": "manifest.json", "trecho": "\"name\": \"PerpetualMiner\"" },
+    "idiomas": { "arquivo": "lib/idioma.js", "trecho": "INGLES: 'Inglês', RUSSO: 'Russo'" }
+  }
+}

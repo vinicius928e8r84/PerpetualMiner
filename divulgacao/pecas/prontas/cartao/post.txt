@@ -1,0 +1,11 @@
+Cansou de montar cartão do Anki à mão?
+
+1. Marque as frases
+2. Clique em Enviar ao Anki
+3. Abra o Anki e estude
+
+O cartão chega com tradução, pronúncia, áudio e imagem.
+
+PerpetualMiner, extensão do Chrome para quem estuda inglês ou russo.
+
+https://perpetualminer.com
