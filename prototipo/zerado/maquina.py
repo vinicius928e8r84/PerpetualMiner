@@ -228,7 +228,7 @@ def volume_do_anki():
     return os.path.dirname(next(glob.iglob("/Volumes/*/Anki.app"), ""))
 
 
-def arrastar_do_dmg(diario, instalador):
+def arrastar_do_dmg(diario):
     seguir(diario, volume_do_anki, 120, parado=90)
     time.sleep(3)
     diario.toque("Arrastar o Anki para Aplicativos", onde="sistema", tipo="arraste")
@@ -244,7 +244,7 @@ def arrastar_do_dmg(diario, instalador):
 def instalar(diario, instalador):
     abrir(instalador)
     if MAC:
-        arrastar_do_dmg(diario, instalador)
+        arrastar_do_dmg(diario)
     else:
         seguir(diario, lambda: bool(achar_o_anki()) and not botoes(), 420, parado=60)
     return achar_o_anki()
