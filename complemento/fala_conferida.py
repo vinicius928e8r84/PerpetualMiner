@@ -7,6 +7,7 @@ _REDUZIDAS = (
     (r"\bi'm\b", "i am"), (r"'re\b", " are"), (r"'ve\b", " have"), (r"'ll\b", " will"),
     (r"\b(it|he|she|that|what|there|here|who|where|how)'s\b", r"\1 is"),
     (r"\bgonna\b", "going to"), (r"\bwanna\b", "want to"), (r"\bgotta\b", "got to"), (r"\bokay\b", "ok"),
+    (r"\bdr\b", "doctor"), (r"\bmr\b", "mister"), (r"&", " and "), (r"\betc\b", "et cetera"),
 )
 _FIM_DO_NUMERO = re.compile(r"(\d)(?:'?s|st|nd|rd|th|-[а-я]{1,3})\b")
 _PALAVRA = re.compile(r"\d+|[^\W\d_]+")
