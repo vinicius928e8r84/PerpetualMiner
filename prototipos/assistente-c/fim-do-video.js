@@ -25,7 +25,8 @@
     .meio { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 20px 16px; overscroll-behavior: contain; }
     .meio p + p { margin-top: 8px; }
     h2 { font-size: 20px; line-height: 1.3; font-weight: 700; text-wrap: balance; outline: none; }
-    h2 + * { margin-top: 12px; }
+    .meio h2 + * { margin-top: 12px; }
+    .topo h2 { color: #F2EEE6; }
     dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin-top: 20px; padding-top: 16px; border-top: 1px solid #302D27; }
     dt { font-weight: 700; color: #F5B83D; }
     dd { overflow-wrap: anywhere; }
@@ -115,7 +116,7 @@
       const direita = Math.max(0, innerWidth - v.right);
       convite.style.cssText = cabeEmbaixo
         ? `left:${FOLGA}px; right:${FOLGA}px; top:${v.bottom + FOLGA}px`
-        : `right:${direita + FOLGA}px; bottom:${innerHeight - base + ALTURA_DOS_CONTROLES_DO_SITE}px`;
+        : `left:${v.left + v.width / 2}px; translate:-50% 0; bottom:${innerHeight - base + ALTURA_DOS_CONTROLES_DO_SITE}px`;
       const largura = Math.min(360, v.width);
       folha.classList.toggle('ao-lado', !cabeEmbaixo);
       folha.style.cssText = cabeEmbaixo
@@ -134,11 +135,11 @@
     function fecharFolha() { vez += 1; folha.hidden = true; mostrarConvite(); convite.focus({ preventScroll: true }); }
 
     function pintar(titulo, conteudo, acao = [], foco = null) {
-      topo.textContent = titulo;
+      topo.replaceChildren(titulo || conteudo.shift());
       meio.replaceChildren(...conteudo);
       pe.replaceChildren(...acao);
       meio.scrollTop = 0;
-      (foco || meio.querySelector('h2') || fechar).focus({ preventScroll: true });
+      (foco || folha.querySelector('h2')).focus({ preventScroll: true });
     }
     const tituloDaVista = texto => peca('h2', { tabIndex: -1, textContent: texto });
     const esperar = texto => pintar('', [tituloDaVista(texto)]);
