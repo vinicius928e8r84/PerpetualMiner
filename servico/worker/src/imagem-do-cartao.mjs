@@ -1,9 +1,8 @@
 import { CUSTO_DA_IMAGEM } from './fal.mjs';
-import { limitesDe, quemPaga } from './planos.mjs';
+import { quemPaga } from './planos.mjs';
 import { resumoDaPessoa, resumoDaRede } from './resumo.mjs';
 
-export async function fazerAImagemDoCartao(pedido, { uid, plano }, rede, d) {
-  const limites = limitesDe(plano, d.planos);
+export async function fazerAImagemDoCartao(pedido, { uid, limites }, rede, d) {
   const { reserva, recusa, volta } = await d.contador.reservar({
     ...quemPaga(limites, d.tetos),
     operacao: 'imagem',

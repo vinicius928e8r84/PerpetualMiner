@@ -134,7 +134,6 @@ test('a limpeza do dia nao apaga a credencial', async () => {
   assert.equal(await usar(servico, credencial), 200);
 });
 
-test('sem plano no servidor o servico fica desligado, inclusive para criar credencial', async () => {
-  const servico = umServico({ conferirCredencial: null, conferirConta: async () => 'uid' });
-  assert.equal((await servico.pedir('', { caminho: '/credencial' })).status, 503);
+test('com conta para conferir e sem o plano configurado o servico nao sobe e diz o que falta', () => {
+  assert.throws(() => umServico({ conferirCredencial: null, conferirConta: async () => 'uid' }), /o serviço não sobe: TESTE_EM_DIAS/);
 });

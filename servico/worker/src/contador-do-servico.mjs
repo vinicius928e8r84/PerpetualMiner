@@ -1,10 +1,12 @@
 import { Contador } from './contador.mjs';
 import { Credenciais } from './credenciais.mjs';
 import { diaDe, fimDoDia } from './dia.mjs';
+import { PlanosGuardados } from './planos-guardados.mjs';
 
 const DO_DINHEIRO = ['reservar', 'acertar'];
 const DA_CREDENCIAL = ['guardarCredencial', 'lerCredencial', 'revogarCredencial', 'revogarCredenciais'];
-const OPERACOES = [...DO_DINHEIRO, ...DA_CREDENCIAL];
+const DO_PLANO = ['comecarTeste', 'lerPlano'];
+const OPERACOES = [...DO_DINHEIRO, ...DA_CREDENCIAL, ...DO_PLANO];
 
 export class ContadorDoServico {
   constructor(state, env, agora = Date.now) {
@@ -12,13 +14,18 @@ export class ContadorDoServico {
     this.agora = agora;
     this.contador = new Contador(state.storage.kv, agora);
     this.credenciais = new Credenciais(state.storage.kv);
+    this.planos = new PlanosGuardados(state.storage.kv, agora);
+  }
+
+  donoDa(operacao) {
+    if (DA_CREDENCIAL.includes(operacao)) return this.credenciais;
+    return DO_PLANO.includes(operacao) ? this.planos : this.contador;
   }
 
   async fetch(requisicao) {
     const { operacao, dados } = await requisicao.json();
     if (!OPERACOES.includes(operacao)) return new Response(null, { status: 404 });
-    const dono = DA_CREDENCIAL.includes(operacao) ? this.credenciais : this.contador;
-    const resultado = dono[operacao](dados);
+    const resultado = this.donoDa(operacao)[operacao](dados);
     if (await this.armazenamento.getAlarm() === null) await this.armazenamento.setAlarm(fimDoDia(diaDe(this.agora())));
     return Response.json(resultado);
   }
