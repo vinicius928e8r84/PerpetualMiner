@@ -84,3 +84,31 @@ test('o atalho da seleção grava o Idioma do texto selecionado', () => {
   p.apertarOAtalhoDaSelecao('Okay.');
   assert.deepStrictEqual(p.mineradas().map(({ idioma, idiomaIncerto }) => [idioma, idiomaIncerto]), [['Francês', undefined], ['Inglês', true]]);
 });
+
+test('o clique não grava uma legenda latina de duas letras', () => {
+  const p = montarPagina({ aoMandar: respostaDe });
+  p.legenda('No');
+  p.clicar();
+  assert.deepStrictEqual(p.mineradas(), []);
+});
+
+test('o contador da Mineração automática não muda para um Idioma que ela não minera', () => {
+  const estado = { settings: { en: { enabled: true, dailyLimit: 20 }, ru: { enabled: true, dailyLimit: 20 } }, daily: {} };
+  const p = montarPagina({ estado, aoMandar: respostaDe });
+  p.legenda('Je ne sais pas ce que tu veux.');
+  p.clicar();
+  p.mudarEstado(estado);
+  assert.match(p.contadores.at(-1).descricao, /Inglês/);
+});
+
+test('o relato não afirma o Idioma da última captura quando ele é incerto', async () => {
+  const p = montarPagina({ aoMandar: respostaDe });
+  const ditoNoRelato = async texto => {
+    p.legenda(texto);
+    p.clicar();
+    return (await p.relatar()).video.publico.idiomaDaCaptura;
+  };
+  assert.strictEqual(await ditoNoRelato('Je ne sais pas ce que tu veux.'), 'fr');
+  p.irPara('https://www.youtube.com/watch?v=2');
+  assert.strictEqual(await ditoNoRelato('Okay.'), null);
+});

@@ -15,6 +15,8 @@ function videoDaPagina(pagina) {
   return {
     get paused() { return !pagina.tocando; },
     ended: false,
+    pause: () => undefined,
+    play: async () => undefined,
     get textTracks() { return pagina.faixas; },
     parentElement: { querySelectorAll: () => pagina.elementos },
     closest: () => null,
@@ -26,7 +28,7 @@ function documentoDaPagina(pagina) {
   const video = videoDaPagina(pagina);
   return {
     title: '',
-    querySelectorAll: seletor => (seletor === 'video' ? [video] : seletor === '.ytp-caption-segment' ? pagina.segmentos : seletor === 'span, div' ? pagina.elementos : seletor === '.caption-text' ? pagina.legendas : []),
+    querySelectorAll: seletor => pagina.porSeletor[seletor] || (seletor === 'video' ? [video] : seletor === '.ytp-caption-segment' ? pagina.segmentos : seletor === 'span, div' ? pagina.elementos : seletor === '.caption-text' ? pagina.legendas : []),
     querySelector: seletor => (seletor === 'video' ? video : null),
     addEventListener: (tipo, ouvinte) => pagina.escutas.push({ tipo, ouvinte }),
     createRange: () => ({ setStartBefore: () => undefined, setEndAfter: () => undefined }),
@@ -35,6 +37,7 @@ function documentoDaPagina(pagina) {
 
 function chromeDaPagina(pagina, { estado, aoMandar }) {
   return {
+    storage: { local: { get: async () => ({}), set: async () => undefined } },
     runtime: {
       id: 'extensao',
       lastError: undefined,
@@ -52,7 +55,9 @@ function overlayDaPagina(pagina, { haBotao, falhaNaTela }) {
   return {
     aoClicar: minerar => { pagina.aoClicar = minerar; },
     ehOHost: () => false,
-    aoReportar: () => undefined,
+    aoReportar: reportar => { pagina.reportar = reportar; },
+    relatando: () => false,
+    abrirCaixinha: ({ aoEnviar }) => aoEnviar('', []),
     definirRotulo: () => undefined,
     mostrarBotao: () => undefined,
     mostrarSemSuporte: () => undefined,
@@ -83,7 +88,7 @@ function contextoDaPagina(pagina, hostname, portas) {
     document: documentoDaPagina(pagina), window: janela, navigator: {}, chrome: chromeDaPagina(pagina, portas), Date: RelogioDaPagina,
     setTimeout, clearTimeout,
     setInterval: (funcao, ms) => pagina.intervalos.push({ funcao, ms }),
-    PerpetualMiner: { Atalhos: ATALHOS_DA_PAGINA, Overlay: overlayDaPagina(pagina, portas) },
+    PerpetualMiner: { Atalhos: ATALHOS_DA_PAGINA, CaixinhaDeRelato: { textosDaVoz: () => ({}) }, Overlay: overlayDaPagina(pagina, portas) },
   };
   contexto.globalThis = contexto;
   vm.createContext(contexto);
@@ -94,19 +99,20 @@ function contextoDaPagina(pagina, hostname, portas) {
 }
 
 const CAIXA_EMBAIXO = { width: 300, height: 30, top: 300, bottom: 330, left: 200, right: 500 };
-const elementoComTexto = texto => ({ innerText: texto, isConnected: true, children: [], closest: () => null, checkVisibility: () => true, getClientRects: () => [CAIXA_EMBAIXO], getBoundingClientRect: () => CAIXA_EMBAIXO });
+const elementoComTexto = texto => ({ innerText: texto, isConnected: true, localName: 'span', classList: [], getAttributeNames: () => [], children: [], closest: () => null, checkVisibility: () => true, getClientRects: () => [CAIXA_EMBAIXO], getBoundingClientRect: () => CAIXA_EMBAIXO });
 
 function montarPagina({ hostname = 'www.youtube.com', estado = null, aoMandar = () => undefined, haBotao = true, falhaNaTela = false } = {}) {
-  const pagina = { segmentos: [], elementos: [], legendas: [], tocando: true, agora: INICIO, mensagens: [], avisos: [], contadores: [], intervalos: [], ouvintes: [], escutas: [], selecao: null };
+  const pagina = { segmentos: [], elementos: [], legendas: [], porSeletor: {}, tocando: true, agora: INICIO, mensagens: [], avisos: [], contadores: [], intervalos: [], ouvintes: [], escutas: [], selecao: null };
   const contexto = contextoDaPagina(pagina, hostname, { estado, aoMandar, haBotao, falhaNaTela });
   const rodar = ms => pagina.intervalos.filter(i => i.ms === ms).forEach(i => i.funcao());
   return {
     ...pagina,
     pagina,
     voz: (id, dados) => contexto.PerpetualMiner.textoDaVoz(id, dados),
-    legenda: (...textos) => { pagina.segmentos = textos.map(texto => ({ innerText: texto, isConnected: true })); },
+    legenda: (...textos) => { pagina.segmentos = textos.map(elementoComTexto); },
     textosEmbaixoDoVideo: (...textos) => { pagina.elementos = textos.map(elementoComTexto); },
     legendasNaPagina: (...textos) => { pagina.legendas = textos.map(elementoComTexto); },
+    noSeletor: (seletor, ...textos) => { pagina.porSeletor[seletor] = textos.map(texto => ({ ...elementoComTexto(texto), querySelector: () => null })); },
     olhar: depoisDe => { pagina.agora = INICIO + depoisDe; rodar(700); },
     selo: () => rodar(1000),
     mudarEstado: novo => pagina.ouvintes.forEach(ouvinte => ouvinte({ type: contexto.PerpetualMiner.MineracaoDoDia.MENSAGEM_ESTADO_MUDOU, state: novo })),
@@ -117,6 +123,11 @@ function montarPagina({ hostname = 'www.youtube.com', estado = null, aoMandar = 
       pagina.selecao = { ...faixa, rangeCount: 1, getRangeAt: () => ({ cloneRange: () => faixa }) };
       const tecla = { atalho: 'selecao', isTrusted: true, preventDefault: () => undefined };
       pagina.escutas.filter(({ tipo }) => tipo === 'keydown').forEach(({ ouvinte }) => ouvinte(tecla));
+    },
+    relatar: async () => {
+      await pagina.reportar({ por: 'lugar-fixo' });
+      for (let volta = 0; volta < 10; volta += 1) await new Promise(setImmediate);
+      return pagina.mensagens.filter(m => m.type === 'RELATAR_DO_VIDEO').at(-1);
     },
     mineradas: () => pagina.mensagens.filter(m => m.type === 'MINERAR'),
     candidatas: () => pagina.mensagens.filter(m => m.type === 'MINERACAO_AUTOMATICA_CANDIDATE'),

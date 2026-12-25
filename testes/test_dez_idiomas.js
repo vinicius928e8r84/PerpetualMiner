@@ -3,6 +3,7 @@
 const assert = require('assert');
 
 require('../lib/idioma.js');
+require('../lib/trigramas-dos-idiomas.js');
 const { IDIOMAS, idiomaDe, codigoDoIdioma, codigoDaFrase, idiomaAposEditar } = globalThis.PerpetualMiner;
 
 const DEZ = {

@@ -57,3 +57,12 @@ assert.strictEqual('frase' in montar({}).publico, false, 'sem Frase, o relato n�
 assert.strictEqual('frase' in montar({}).privado, false);
 
 console.log('ok: o relato de uma Frase da lista leva a Frase só na parte privada, e na pública só valores de lista');
+
+const francesa = RelatoDaFrase.montar({ texto: 'Je ne sais pas.', idioma: 'Francês' });
+const corpoFrances = montar({ frase: francesa });
+assert.strictEqual(corpoFrances.publico.frase.idioma, 'fr', 'o relato leva o Idioma novo da Frase');
+
+Promise.all([import('../relato/worker/src/validar.mjs'), import('../relato/worker/src/esquema.mjs')]).then(([{ validar }, { ESQUEMA_PUBLICO }]) => {
+  const publico = { frase: corpoFrances.publico.frase, video: { idiomaDaCaptura: 'ja' } };
+  assert.deepStrictEqual(validar(publico, ESQUEMA_PUBLICO), publico, 'o servidor de relatos aceita os Idiomas novos');
+});

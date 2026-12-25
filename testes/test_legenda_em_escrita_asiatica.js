@@ -89,3 +89,39 @@ test('a Mineração automática não manda a legenda asiática que passou a ser 
   p.olhar(2100);
   assert.deepStrictEqual(p.candidatas().map(c => c.texto), [INGLESA]);
 });
+
+test('com uma faixa asiática ligada, a legenda inglesa ou russa da tela continua sendo a lida', () => {
+  for (const [texto, idioma] of [[INGLESA, 'Inglês'], ['Я не знаю, что делать.', 'Russo']]) {
+    const p = paginaComFaixa(JAPONESA);
+    p.textosEmbaixoDoVideo(texto);
+    p.clicar();
+    assert.deepStrictEqual(p.mineradas().map(m => [m.texto, m.idioma]), [[texto, idioma]]);
+  }
+});
+
+const CUE_DA_MAX = '[class^="TextCue-Fuse-Web-Play"],[class*=" TextCue-Fuse-Web-Play"]';
+
+test('no Max, a legenda asiática do player não passa na frente da inglesa de outro elemento', () => {
+  const p = montarPagina({ hostname: 'play.hbomax.com', aoMandar: respostaDe });
+  p.noSeletor(CUE_DA_MAX, JAPONESA);
+  p.noSeletor('[data-testid*="subtitle" i]', INGLESA);
+  p.clicar();
+  p.noSeletor('[data-testid*="subtitle" i]');
+  p.clicar();
+  assert.deepStrictEqual(p.mineradas().map(m => m.texto), [INGLESA, JAPONESA]);
+});
+
+test('no Prime Video, entre duas candidatas pela posição vale a última da página', () => {
+  assert.deepStrictEqual(mineradoDaTela('www.primevideo.com', 'The first one here.', 'The second one here.'), [['The second one here.', 'Inglês']]);
+});
+
+test('uma linha asiática no meio não faz a Mineração automática pular a fala inglesa curta seguinte', () => {
+  const hoje = { settings: { en: { enabled: true, dailyLimit: 20 }, ru: { enabled: false, dailyLimit: 20 } }, daily: {} };
+  const p = montarPagina({ estado: hoje, aoMandar: respostaDe });
+  [INGLESA, JAPONESA, 'Okay.'].forEach((texto, i) => {
+    p.legenda(texto);
+    p.olhar(i * 1400);
+    p.olhar(i * 1400 + 700);
+  });
+  assert.deepStrictEqual(p.candidatas().map(c => c.texto), [INGLESA, 'Okay.']);
+});
