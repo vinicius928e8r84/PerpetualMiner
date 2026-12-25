@@ -11,6 +11,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from complemento.test_colecao_em_memoria import ColecaoEmMemoria
 from complemento.test_envio import ID, INGLES, OUTRO_ID, EnvioNoTeste, chats, pedido
+from complemento.test_envio_correcao import colecao_com_a_criacao
 
 TERCEIRO_ID = "99999999-aaaa-4bbb-8ccc-dddddddddddd"
 PRIMEIRO = pedido(ID, "give up : She gave up smoking")
@@ -67,6 +68,18 @@ def esperar_no_log(conexao, trecho, limite=10):
             return
         time.sleep(0.02)
     raise AssertionError("o log não disse %r" % trecho)
+
+
+def trancar_na_ultima_tentativa(conexao, tentativas=3):
+    pedidos = []
+
+    def antes_de_responder(metodo, _autorizacao):
+        if metodo == "POST":
+            pedidos.append(metodo)
+        if len(pedidos) == tentativas:
+            os.chmod(arquivo_da_fila(conexao.pasta), 0)
+
+    conexao.openai.antes_de_responder = antes_de_responder
 
 
 def dois_envios_parados(pasta):
@@ -126,6 +139,26 @@ class SemPermissaoDeLerAFila(NaPasta):
             fim = conexao.esperar(ID)
             pagos = len(chats(conexao.openai))
         self.assertEqual((fim["status"], fim["lastError"], pagos), ("completed", None, 2))
+
+    def enviar_com_a_fila_ilegivel_depois_do_cartao_que_falhou(self, corpo, colecao):
+        with EnvioNoTeste(self.pasta, colecao=colecao) as conexao:
+            conexao.openai.recusar_o_chat_de("give up", 429, "rate_limit_exceeded")
+            trancar_na_ultima_tentativa(conexao)
+            conexao.criar(corpo)
+            esperar_no_log(conexao, "não deu para ler o arquivo fila.json")
+            conexao.openai.antes_de_responder = lambda *_: None
+            os.chmod(arquivo_da_fila(self.pasta), 0o600)
+            fim = conexao.esperar(ID)
+            return fim["status"], len(chats(conexao.openai)), len(conexao.openai.correcoes)
+
+    def test_o_cartao_que_falhou_nao_e_pedido_de_novo_quando_a_fila_volta_antes_do_cartao_seguinte(self):
+        corpo = pedido(ID, "give up : She gave up smoking", "keep running : They keep running")
+        fim = self.enviar_com_a_fila_ilegivel_depois_do_cartao_que_falhou(corpo, ColecaoEmMemoria(INGLES))
+        self.assertEqual(fim, ("partial", 4, 0))
+
+    def test_o_cartao_que_falhou_nao_e_pedido_de_novo_quando_a_fila_volta_antes_da_correcao_da_criacao(self):
+        fim = self.enviar_com_a_fila_ilegivel_depois_do_cartao_que_falhou(PRIMEIRO, colecao_com_a_criacao())
+        self.assertEqual(fim, ("failed", 3, 1))
 
     def test_o_pedido_que_nao_da_para_ler_nao_some_quando_a_fila_corrompida_e_refeita(self):
         dois_envios_parados(self.pasta)
