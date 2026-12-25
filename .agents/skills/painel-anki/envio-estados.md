@@ -19,7 +19,7 @@ Three pure pieces, no screen, proven without a browser by `node testes/test_esta
   `/jobs/list`) has `PRAZO_DO_PEDIDO_MS`: a Conexão that accepts and never answers ends in “Não começou” with Tentar de novo, and Enviar ao
   Anki keeps working.
 - **What is stored: `EnvioGravado` (`lib/envio-gravado.js`).** The only writer of `pm_envio`, for the panel and the service worker:
-  `proximo(gravado, evento)` over `acompanhar`, `esquecer`, `apagarTudo`, `confirmou`. `confirmou` reads again after the Conexão answered, so
+  `proximo(gravado, evento)` over `acompanhar`, `esquecer`, `apagarTudo`, `confirmou`, each read and write inside the Web Lock `pm-envio`. `confirmou` reads again after the Conexão answered, so
   an Envio created while the Apagar tudo waited stays.
 - **The batch: `Remessa.criar({ conversa, armazenamento, relogio, ajustes, conexao, doPainel })` (`painel-remessa.js`, no DOM).** Everything one Enviar ao Anki
   sends, one Envio per Idioma. It owns the batch, `pm_envio` (through `EnvioGravado`), the `FaseDaRemessa` phase and the one `/jobs/list` read every 2 s; the

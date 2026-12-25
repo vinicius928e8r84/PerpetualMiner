@@ -46,7 +46,7 @@ A regra `indice-de-arquivos` exige uma linha, aqui ou em [testes-e-ferramentas.m
 | `lib/mineracao.js` | Shared mining requests and selection context. |
 | `lib/mineracao-do-dia.js` | The Mineração automática's day: the pure rules and channel names, and `criar`, which keeps the settings, the count and the limit under the `pm-dia` Web Lock and publishes the state and the badge. |
 | `lib/historico.js` | The one owner of the writes of `frases`, under the `pm-historico` Web Lock. |
-| `lib/apagar-frases-pendente.js`, `lib/envio-gravado.js` | A pending Apagar tudo that resends itself; the writer of `pm_envio`. |
+| `lib/apagar-frases-pendente.js`, `lib/limpeza-pendente.js`, `lib/envio-gravado.js` | A pending Apagar tudo that resends itself; the one request at a time that asks for it, which a new Envio waits for; the writer of `pm_envio`. |
 | `lib/pedido-ao-anki.js` | The only way the extension asks the Conexão com o Anki: one builder per request. |
 | `lib/voz-do-google.js` | `VozDoGoogle.falar`: the extension asks Google's speech service directly (same service and accent rule as the Conexão's `voz.py`, one piece of up to 100 letters). The level quiz of the Boas-vindas uses it when the Conexão cannot answer (off, old or not paired), so the question is spoken without the Anki. |
 | `lib/pareamento.js` | This browser's Pareamento with the Conexão: the credential, the proof and the signatures. |

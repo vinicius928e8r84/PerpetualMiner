@@ -11,11 +11,8 @@ const CHAVE = 'pm_envio';
 const copia = v => (v === undefined ? v : JSON.parse(JSON.stringify(v)));
 Error.stackTraceLimit = 50;
 
-const TRANCA_NO_MUDAR = {
-  'lib/envio-gravado.js': [[
-    "      const depois = proximo(await ler(), { tipo, envios });\n      if (seAinda && !seAinda()) return;\n      if (depois) await storage.set({ [CHAVE]: depois });\n      else await storage.remove(CHAVE);\n",
-    "      return globalThis.navigator.locks.request('pm-envio', async () => {\n      const depois = proximo(await ler(), { tipo, envios });\n      if (seAinda && !seAinda()) return;\n      if (depois) await storage.set({ [CHAVE]: depois });\n      else await storage.remove(CHAVE);\n      });\n",
-  ]],
+const MUDAR_SEM_A_TRANCA = {
+  'lib/envio-gravado.js': [["globalThis.navigator.locks.request(TRANCA, () => lerEGravar(tipo, dados));", "lerEGravar(tipo, dados);"]],
 };
 const ESQUECER_SOLTA_A_MARCA = {
   'lib/envio-gravado.js': [["const esquecer = gravado => (apagarFrasesMarcado(gravado) ? soAMarca() : null);", "const esquecer = () => null;"]],
@@ -25,11 +22,6 @@ const APAGAR_TUDO_SEM_A_MARCA = {
 };
 const CONFIRMOU_ESQUECE_OS_ENVIOS = {
   'lib/envio-gravado.js': [["const confirmou = gravado => (gravado?.envios?.length ? { envios: gravado.envios } : null);", "const confirmou = () => null;"]],
-};
-const juntar = (...trocas) => {
-  const todas = {};
-  for (const t of trocas) for (const [arquivo, lista] of Object.entries(t)) todas[arquivo] = [...(todas[arquivo] || []), ...lista];
-  return todas;
 };
 
 function compilador(trocas) {
@@ -156,8 +148,8 @@ const quieto = async () => { for (let i = 0; i < 4; i++) await new Promise(r => 
 const ENVIO_E1 = { id: 'e1', jobId: 'e1', lang: 'en', ids: [1] };
 const ENVIO_E2 = { id: 'e2', jobId: 'e2', lang: 'en', ids: [2] };
 
-const aba = (nome, acoes) => ({ nome, marca: acoes.some(a => a.tipo === 'apagarTudo'), acoes, arquivos: ['lib/idioma.js', 'lib/envio-gravado.js', 'painel/painel-envio-estado.js', 'painel/painel-remessa-espera.js', 'painel/painel-remessa.js'] });
-const worker = (nome, acoes) => ({ nome, marca: false, acoes, arquivos: ['lib/envio-gravado.js', 'lib/apagar-frases-pendente.js'] });
+const aba = (nome, acoes) => ({ nome, marca: acoes.some(a => a.tipo === 'apagarTudo'), acoes, arquivos: ['lib/idioma.js', 'lib/envio-gravado.js', 'lib/limpeza-pendente.js', 'painel/painel-envio-estado.js', 'painel/painel-remessa-espera.js', 'painel/painel-remessa.js'] });
+const worker = (nome, acoes) => ({ nome, marca: false, acoes, arquivos: ['lib/envio-gravado.js', 'lib/limpeza-pendente.js', 'lib/apagar-frases-pendente.js'] });
 const acompanhar = envios => ({ tipo: 'acompanhar', envios });
 const esquecer = { tipo: 'esquecer' };
 const apagarTudo = { tipo: 'apagarTudo' };
@@ -322,13 +314,13 @@ async function rodar(trocas, E, so) {
 }
 
 const HOJE = {
-  'duas-abas-acompanhar-e-apagar-tudo': '28 ordens, 6 com contraexemplo, estado + marca perdida',
-  'aba-esquece-e-outra-apaga-tudo': '28 ordens, 6 com contraexemplo, estado + marca perdida',
-  'apagar-tudo-e-o-alarme-do-service-worker': '72 ordens, 0 com contraexemplo, nenhum',
-  'dois-apagar-tudo': '924 ordens, 22 com contraexemplo, marca perdida',
-  'acompanhar-apagar-tudo-e-o-alarme': '48 ordens, 8 com contraexemplo, marca perdida',
-  'acompanhar-durante-o-alarme-com-marca': '15 ordens, 8 com contraexemplo, estado',
-  'acompanhar-esquecer-e-apagar-tudo': '186 ordens, 72 com contraexemplo, estado + marca perdida',
+  'duas-abas-acompanhar-e-apagar-tudo': '70 ordens, 0 com contraexemplo, nenhum',
+  'aba-esquece-e-outra-apaga-tudo': '70 ordens, 0 com contraexemplo, nenhum',
+  'apagar-tudo-e-o-alarme-do-service-worker': '36 ordens, 0 com contraexemplo, nenhum',
+  'dois-apagar-tudo': '570 ordens, 288 com contraexemplo, marca perdida',
+  'acompanhar-apagar-tudo-e-o-alarme': '323 ordens, 0 com contraexemplo, nenhum',
+  'acompanhar-durante-o-alarme-com-marca': '37 ordens, 0 com contraexemplo, nenhum',
+  'acompanhar-esquecer-e-apagar-tudo': '796 ordens, 0 com contraexemplo, nenhum',
 };
 const tipos = falhas => new Set(falhas.flatMap(f => f.erros.map(e => e.split(':')[0])));
 
@@ -343,28 +335,21 @@ async function principal() {
   const sem = (resultado, cenario) => resultado.find(r => r.cenario === cenario);
   const relato = resultado => resultado.filter(r => r.falhas.length).map(r => `${r.cenario}\n${r.falhas[0].rastro.join('\n')}\n${r.falhas[0].erros.join('\n')}`).join('\n');
 
-  caso('no codigo de hoje o pm_envio perde a marca do Apagar tudo ou a traz de volta quando outra aba grava ao mesmo tempo', async () => {
+  caso('no codigo de hoje so resta a confirmacao que apaga a marca de um segundo Apagar tudo', async () => {
     const { resultado } = await rodar({}, E);
     const visto = Object.fromEntries(resultado.map(r => [r.cenario, `${r.ordens} ordens, ${r.falhas.length} com contraexemplo, ${[...tipos(r.falhas)].sort().join(' + ') || 'nenhum'}`]));
     assert.deepStrictEqual(visto, HOJE, `o que o explorador vê no pm_envio mudou; se o conserto entrou, atualize HOJE; se não, é uma quebra:\n${relato(resultado)}`);
   });
 
-  caso('com o mudar atras de uma tranca so resta a confirmacao que apaga a marca de um segundo Apagar tudo', async () => {
-    const { resultado } = await rodar(TRANCA_NO_MUDAR, E);
-    const ruins = resultado.filter(r => r.falhas.length);
-    assert.deepStrictEqual(ruins.map(r => r.cenario), ['dois-apagar-tudo'], relato(resultado));
-    assert.deepStrictEqual([...tipos(ruins[0].falhas)], ['marca perdida']);
-    assert.ok(resultado.every(r => r.ordens > 1), 'o explorador não tentou mais de uma ordem');
-  });
-
   const QUEBRAS = [
+    ['o mudar grava sem a tranca', MUDAR_SEM_A_TRANCA, 'duas-abas-acompanhar-e-apagar-tudo'],
     ['o Esquecer solta a marca', ESQUECER_SOLTA_A_MARCA, 'aba-esquece-e-outra-apaga-tudo'],
     ['o Apagar tudo não grava a marca', APAGAR_TUDO_SEM_A_MARCA, 'duas-abas-acompanhar-e-apagar-tudo'],
     ['o resumo confirmado esquece os Envios acompanhados', CONFIRMOU_ESQUECE_OS_ENVIOS, 'acompanhar-durante-o-alarme-com-marca'],
   ];
   for (const [quebra, trocas, cenario] of QUEBRAS) {
-    caso(`a quebra de proposito em que ${quebra} falha com a tranca no lugar (${cenario})`, async () => {
-      const { resultado } = await rodar(juntar(TRANCA_NO_MUDAR, trocas), E, [cenario]);
+    caso(`a quebra de proposito em que ${quebra} falha (${cenario})`, async () => {
+      const { resultado } = await rodar(trocas, E, [cenario]);
       assert.ok(sem(resultado, cenario).falhas.length > 0, `nenhum contraexemplo para: ${quebra}`);
     });
   }

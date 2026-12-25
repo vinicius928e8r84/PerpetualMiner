@@ -13,6 +13,9 @@ The decision, with what is left over, is `docs/adr/0010-apagar-tudo-so-com-a-con
   the mark stays, the panel asks again when the Conexão answers, and with every panel closed the service worker asks every 30 s while the mark exists
   (`ApagarFrasesPendente.ligar` in `background.js`; no mark, no alarm). No new copy: the “Falha local” text for this is still to be approved
   (`test.fixme` in `configuracoes-visual.spec.js`).
+- **A new Envio waits for the pending deletion** (`lib/limpeza-pendente.js`, #1279). `apagar-frases` deletes the Frases of every Envio the Conexão has, so no
+  `POST /jobs` (Remessa or Boas-vindas) leaves while the mark exists: `depoisDeLimpar` asks for the deletion first and, if it fails, the Envio stays “Não começou”
+  with Tentar de novo. The panel and the service worker ask one at a time, in the Web Lock `pm-limpeza-pendente`. Tests: `testes/test_limpeza_pendente.js`.
 - **The refusal (CFG-17.conexaoNaoResponde).** Whenever the Conexão does not answer, with or without an Envio, `painel-perigo.js` checks it at the
   click (`ConexaoAnki.conferir()`), deletes nothing and writes no mark; the notice has Tentar de novo (checks again and, with the Conexão back,
   deletes: the confirmation was already given) and Detalhes, and goes away when the Conexão answers. Whoever has no Conexão that answers stays

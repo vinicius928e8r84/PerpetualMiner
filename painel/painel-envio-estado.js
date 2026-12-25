@@ -182,7 +182,7 @@
   const TERMINOU_SEM_CHEGAR = ['failed', 'partial'];
   const esperarOIntervalo = ms => new Promise(resolve => setTimeout(resolve, ms));
 
-  function acompanhar(alvo = {}, { conversa = raiz.ConversaComOAnki, esperar = esperarOIntervalo, intervaloMs = INTERVALO_DA_LEITURA_MS, lerSozinho = true } = {}) {
+  function acompanhar(alvo = {}, { conversa = raiz.ConversaComOAnki, esperar = esperarOIntervalo, intervaloMs = INTERVALO_DA_LEITURA_MS, lerSozinho = true, naVezDeCriar = criarOEnvio => criarOEnvio() } = {}) {
     const { jobId } = alvo;
     if (typeof jobId !== 'string' || !jobId) throw new Error('EnvioAcompanhado.acompanhar pede o jobId do Envio');
     const corpo = Array.isArray(alvo.entries) ? alvo : null;
@@ -267,7 +267,7 @@
 
     async function pedirParaCriar() {
       const minha = vez;
-      const criado = await conversa.pedir(PedidoAoAnki.criarEnvio(corpo));
+      const criado = await naVezDeCriar(() => conversa.pedir(PedidoAoAnki.criarEnvio(corpo)));
       if (!criado.ok) return falhaDe('POST /jobs', criado);
       if (TERMINOU_SEM_CHEGAR.includes(criado.dados.status)) {
         const repetido = await conversa.pedir(PedidoAoAnki.tentarEnvioDeNovo(jobId));

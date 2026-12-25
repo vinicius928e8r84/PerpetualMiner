@@ -5,6 +5,7 @@ const assert = require('assert');
 globalThis.PerpetualMiner = {};
 require('../lib/pedido-ao-anki.js');
 require('../lib/envio-gravado.js');
+require('../lib/limpeza-pendente.js');
 require('../lib/apagar-frases-pendente.js');
 const { ApagarFrasesPendente, ConversaComOAnki } = globalThis.PerpetualMiner;
 
