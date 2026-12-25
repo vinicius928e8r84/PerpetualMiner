@@ -66,3 +66,19 @@ test('gravarFrase sem campos cria o documento e deixa como está a Frase que a N
   assert.equal(pedidos.length, 2);
   await assert.rejects(nuvemQueResponde(503).gravarFrase({ id: 10, texto: 'y' }), { status: 503 });
 });
+
+test('gravarFrase com campos ainda grava os campos quando outra gravação cria a Frase no meio', async () => {
+  const consultas = [];
+  const respostas = [404, 409, 200];
+  const nuvem = nuvemHttp({
+    sessao: { uid: 'u1', token: async () => 'token', verificarAtiva() {}, invalidar() {} },
+    buscar: async url => {
+      consultas.push(new URL(url).search);
+      const status = respostas[consultas.length - 1];
+      return { ok: status === 200, status, json: async () => ({ error: { message: 'recusa' } }) };
+    },
+  });
+  await nuvem.gravarFrase({ id: 10, status: 'exported' }, ['status']);
+  const soAMarca = '?updateMask.fieldPaths=status&currentDocument.exists=true';
+  assert.deepEqual(consultas, [soAMarca, '?currentDocument.exists=false', soAMarca]);
+});

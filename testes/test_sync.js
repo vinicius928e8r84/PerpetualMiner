@@ -655,7 +655,7 @@ async function gravarCamposComMascara() {
   const { nuvem, pedidos } = nuvemDeTeste((url) => (url.includes('currentDocument.exists=true') ? semODocumento() : {}));
   await nuvem.gravarFrase({ id: 9, texto: 'x', keywords: ['k'] }, ['keywords']);
   assert(pedidos[0].url.endsWith('/frases/9?updateMask.fieldPaths=keywords&currentDocument.exists=true'), 'PATCH com updateMask e currentDocument.exists');
-  assert(pedidos.length === 2 && pedidos[1].url.endsWith('/frases/9') && pedidos[1].metodo === 'PATCH', 'o 404 vira um PATCH do documento inteiro');
+  assert(pedidos.length === 2 && pedidos[1].url.endsWith('/9?currentDocument.exists=false') && pedidos[1].metodo === 'PATCH', 'o 404 cria a Frase');
 }
 
 async function apagarAusenteNaoEFalha() {
