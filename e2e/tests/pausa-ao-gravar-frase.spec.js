@@ -89,23 +89,3 @@ test('trocar o atalho com a página aberta vale na hora, também dentro do ifram
   await page.keyboard.press('Alt+KeyE');
   await estadoFinalEm('as Frases do Histórico', async () => (await extensao.frases()).map(frase => frase.texto), [LEGENDA]);
 });
-
-test('com o service worker dormindo, trocar o atalho também chega à página aberta', async ({ page, context, paginas, extensao }) => {
-  await page.goto(paginas.url('player.html'));
-  await expect(botaoDeMinerar(page)).toBeVisible();
-  const painel = await context.newPage();
-  await painel.goto(extensao.url('painel.html'));
-
-  const cdp = await context.newCDPSession(painel);
-  await cdp.send('ServiceWorker.enable');
-  const dormiu = extensao.serviceWorker.waitForEvent('close');
-  await cdp.send('ServiceWorker.stopAllWorkers');
-  await dormiu;
-  await painel.evaluate(atalho => chrome.storage.local.set({ pm_atalho_legenda: atalho }), ALT_E);
-
-  await expect(botaoDeMinerar(page)).toHaveAccessibleName('Minerar legenda (Alt+E)');
-  await page.bringToFront();
-  await page.keyboard.press('Alt+KeyE');
-  await estadoFinalEm('as Frases do Histórico',
-    () => painel.evaluate(async () => (await chrome.storage.local.get({ frases: [] })).frases.map(frase => frase.texto)), [LEGENDA]);
-});

@@ -51,6 +51,34 @@ function aPaginaRestauradaPeloVoltarReleOAtalho() {
   assert.deepStrictEqual(pagina.lidos, ['Alt+S', 'Alt+E']);
 }
 
+async function oServiceWorkerMandaOAtalhoNovoATodasAsAbas() {
+  const enviados = [];
+  const ouvintes = [];
+  vm.runInContext(CODIGO, vm.createContext({
+    importScripts: () => {},
+    chrome: {
+      storage: {
+        local: { get: (padroes, responder) => responder({ ...padroes, pm_atalho_legenda: ALT_E }) },
+        onChanged: { addListener: ouvinte => ouvintes.push(ouvinte) },
+      },
+      tabs: {
+        query: async () => [{ id: 7 }, { id: 9 }],
+        sendMessage: async (aba, { type, atalhos }) => { enviados.push([aba, type, atalhos.legenda.label]); },
+      },
+    },
+  }));
+  const mudar = async mudancas => {
+    ouvintes.forEach(ouvinte => ouvinte(mudancas, 'local'));
+    await new Promise(setImmediate);
+  };
+  await mudar({ frases: { newValue: [] } });
+  assert.deepStrictEqual(enviados, [], 'uma Frase gravada não manda nada às abas');
+  await mudar({ pm_atalho_legenda: { newValue: ALT_E } });
+  assert.deepStrictEqual(enviados, [[7, 'ATALHOS_MUDARAM', 'Alt+E'], [9, 'ATALHOS_MUDARAM', 'Alt+E']]);
+}
+
 aPaginaSegueOAvisoSemOuvirOArmazenamento();
 aPaginaRestauradaPeloVoltarReleOAtalho();
-console.log('ok: a página segue o atalho pelo aviso e ao voltar, sem ouvir o armazenamento');
+oServiceWorkerMandaOAtalhoNovoATodasAsAbas().then(() => {
+  console.log('ok: a página segue o atalho pelo aviso e ao voltar, sem ouvir o armazenamento');
+});
