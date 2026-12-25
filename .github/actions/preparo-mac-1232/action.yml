@@ -1,0 +1,46 @@
+name: Preparo da prova da 1232
+description: Confere que o produto é o head da PR, monta a árvore da base quando pedida e baixa o Chromium e as legendas
+inputs:
+  produto:
+    description: pr ou base
+    default: pr
+  navegador:
+    description: sim para instalar o Playwright e o Chromium
+    default: 'sim'
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        PEDIDO: ${{ inputs.produto }}
+      run: |
+        set -euo pipefail
+        git diff --exit-code --stat "$HEAD_DA_PR" HEAD -- . ':!prova' ':!.github'
+        sw_vers
+        uname -m
+        mkdir -p "$RUNNER_TEMP/evidencias" "$RUNNER_TEMP/legendas"
+        produto="$GITHUB_WORKSPACE"
+        if [ "$PEDIDO" = base ]; then
+          produto="$RUNNER_TEMP/base"
+          git worktree add --detach "$produto" "$BASE_DA_PR"
+          cp -R prova "$produto/"
+        fi
+        {
+          echo "PM_EVIDENCE_DIR=$RUNNER_TEMP/evidencias"
+          echo "PM_LEGENDAS=$RUNNER_TEMP/legendas"
+          echo "PRODUTO=$produto"
+          echo "PM_PRODUTO=$PEDIDO"
+        } >> "$GITHUB_ENV"
+        for lang in en fr; do
+          curl -fsS --retry 5 --retry-all-errors -A 'prova-e2e/1.0' -o "$RUNNER_TEMP/legendas/$lang.srt" -G https://commons.wikimedia.org/w/api.php \
+            --data-urlencode action=timedtext --data-urlencode 'title=File:Will Wikipedia exist in 20 years-.webm' \
+            --data-urlencode "lang=$lang" --data-urlencode trackformat=srt
+        done
+        wc -l "$RUNNER_TEMP"/legendas/*.srt
+    - if: inputs.navegador == 'sim'
+      shell: bash
+      run: |
+        set -euo pipefail
+        cd "$PRODUTO/e2e"
+        npm ci --ignore-scripts --no-audit --no-fund
+        npx playwright install chromium
