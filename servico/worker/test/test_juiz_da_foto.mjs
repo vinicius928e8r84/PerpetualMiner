@@ -55,7 +55,7 @@ test('o pedido vai fixado na Alibaba, sem guardar dado, sem raciocinio e com a r
   assert.equal(cabecalhos.Authorization, 'Bearer openrouter-de-mentira');
   assert.equal(corpo.model, 'qwen/qwen3.8-flash');
   assert.deepEqual(corpo.provider, { only: ['alibaba'], allow_fallbacks: false, data_collection: 'deny', require_parameters: true });
-  assert.deepEqual([corpo.temperature, corpo.max_tokens, corpo.reasoning], [0, 400, { effort: 'none' }]);
+  assert.deepEqual([corpo.temperature, corpo.max_tokens, corpo.reasoning, corpo.usage], [0, 400, { effort: 'none' }, { include: true }]);
   assert.deepEqual(corpo.response_format.json_schema.schema.properties.escolha.enum, ['0', '1', 'nenhuma']);
   assert.equal(corpo.response_format.json_schema.strict, true);
 });

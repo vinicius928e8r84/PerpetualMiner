@@ -66,7 +66,7 @@ test('a foto do Openverse sai com autor, licenca e pagina, e a busca nao custa n
   assert.match(opcoes.headers['User-Agent'], /^PerpetualMiner\//);
 });
 
-test('a Frase, o Termo e o Contexto da pessoa nao saem em nenhum pedido de busca', async () => {
+test('do pedido do Cartao so a consulta sai: os campos Frase, Termo e Contexto nao entram em nenhum pedido de busca', async () => {
   const pedido = umPedido();
   const busca = umaBusca({ openverse: openverseCom() });
   await busca.procurar({ ...pedido, consulta: 'empty drawer' });

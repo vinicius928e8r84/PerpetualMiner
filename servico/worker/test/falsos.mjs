@@ -55,7 +55,7 @@ export const textoPronto = (texto = 'Anki Card\nFront: She *gave up* the search.
   output: [{ type: 'message', content: [{ type: 'output_text', text: texto }] }],
   usage,
 });
-export const semResposta = (url, { signal }) => new Promise((_, rejeitar) => { signal.addEventListener('abort', () => rejeitar(signal.reason)); });
+export const semResposta = (url, { signal }) => new Promise((_, rejeitar) => { signal?.addEventListener('abort', () => rejeitar(signal.reason)); });
 
 export function comEspera(resposta = textoPronto()) {
   let soltar;
