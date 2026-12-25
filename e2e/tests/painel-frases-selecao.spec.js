@@ -125,7 +125,7 @@ test('a Fonte, o toggle de ocultar, Limpar filtros e Limpar busca também limpam
     frases: [
       frase(3, 'The harbour was quiet.', { streaming: 'netflix' }),
       frase(2, 'The lighthouse was dark.', { streaming: 'youtube' }),
-      frase(1, 'Already sent.', { streaming: 'netflix', status: 'exported' }),
+      frase(1, 'Already sent.', { idioma: 'Russo', status: 'exported' }),
     ],
   });
   await abrirFrases(page, extensao);
