@@ -208,22 +208,29 @@
         ...erradas.map(p => peca('p', { className: 'rever' }, peca('b', { textContent: p.pt.pergunta }), p.pt.opcoes[p.certa]))], [voltar], voltar);
     }
 
+    const botaoDoNumero = tecla => [...sombra.querySelectorAll('.opcao:enabled')][tecla - 1]
+      || [...sombra.querySelectorAll('.quantas button')].find(b => b.textContent === tecla);
+
+    function focoLivreOuNoPlayer() {
+      const foco = document.activeElement || document.body;
+      return foco === document.body || foco.contains(video);
+    }
+
+    function acaoDaTecla(tecla, naFolha) {
+      if (tecla === 'Escape') return folha.hidden ? null : fecharFolha;
+      if (naFolha) { const alvo = /^[1-9]$/.test(tecla) && botaoDoNumero(tecla); return alvo ? () => alvo.click() : null; }
+      return tecla === 'Enter' && !convite.hidden && focoLivreOuNoPlayer() ? abrir : null;
+    }
+
+    const teclaSozinha = e => e.type === 'keydown' && ![e.repeat, e.ctrlKey, e.metaKey, e.altKey].some(Boolean);
+
     function tecla(e) {
       const naFolha = e.composedPath().includes(host);
-      if (naFolha) e.stopImmediatePropagation();
-      if (e.type !== 'keydown' || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
-      if (!folha.hidden && e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); fecharFolha(); return; }
-      if (naFolha && /^[1-9]$/.test(e.key)) {
-        const alvo = [...sombra.querySelectorAll('.opcao:enabled')][e.key - 1] || [...sombra.querySelectorAll('.quantas button')].find(b => b.textContent === e.key);
-        if (alvo) { e.preventDefault(); alvo.click(); }
-        return;
-      }
-      const foco = document.activeElement;
-      if (e.key === 'Enter' && !convite.hidden && !naFolha && (!foco || foco === document.body || foco.contains(video))) {
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        abrir();
-      }
+      const acao = teclaSozinha(e) ? acaoDaTecla(e.key, naFolha) : null;
+      if (naFolha || acao) e.stopImmediatePropagation();
+      if (!acao) return;
+      e.preventDefault();
+      acao();
     }
 
     video.addEventListener('timeupdate', anotar);

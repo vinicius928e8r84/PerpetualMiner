@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-"""Serve esta pasta e responde às rotas do assistente com as respostas gravadas, no formato do servidor.py do protótipo anterior."""
 import json
 import re
 import sys
