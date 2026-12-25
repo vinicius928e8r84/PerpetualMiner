@@ -100,7 +100,13 @@ for (const [status, falha] of [[400, 'juizo_nao_saiu'], [401, 'juizo_nao_saiu'],
   });
 }
 
-for (const usage of [undefined, null, {}, { cost: null }, { cost: 0 }, { cost: -1 }, { cost: 'x' }, { prompt_tokens: 1284, completion_tokens: 9 }]) {
+for (const [status, falha] of [[400, 'juizo_nao_saiu'], [429, 'fornecedor_fora']]) {
+  test(`OpenRouter recusa com ${status} e diz quanto cobrou: o custo conta`, async () => {
+    assert.deepEqual(await umJuiz({ resposta: responder({ error: { code: status }, usage: USO }, status) }).escolher(oPedido()), { falha, nanos: CUSTO_COBRADO });
+  });
+}
+
+for (const usage of [undefined, null, {}, { cost: null }, { cost: 0 }, { cost: -1 }, { cost: 'x' }, { cost: true }, { cost: '0.5' }, { cost: [0.5] }, { prompt_tokens: 1284, completion_tokens: 9 }]) {
   test(`escolha entregue com o uso ${JSON.stringify(usage)}: o custo e null, nunca zero`, async () => {
     assert.deepEqual(await umJuiz({ resposta: comEscolha('0', usage ?? null) }).escolher(oPedido()), { foto: umaFoto(0), nanos: null });
   });
