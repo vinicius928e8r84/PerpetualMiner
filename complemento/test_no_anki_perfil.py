@@ -3,6 +3,7 @@ import os
 import sys
 import tempfile
 import time
+import types
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -114,6 +115,33 @@ class OPerfilFixoNoAnki(SemRegistroReal, unittest.TestCase):
         anki.abrir("Beto")
         ler_pelo_http(conexao.porta, "/anki/profile/open", {})
         self.assertEqual(anki.passos.count(("unloadProfile", "Beto")), 2)
+
+    def trocar_com_o_fechamento_parado(self):
+        anki = AnkiComColecaoDeMentira(DESCRICAO, perfis=("Ana", "Beto"), aberto="Beto")
+        self.addCleanup(anki.encerrar)
+        anki.fechamentos_adiados = []
+        colecao = no_anki.ColecaoDoAnki(anki, espera_da_entrada_s=0)
+        colecao.fixar_o_perfil(types.SimpleNamespace(marcado=lambda: "Ana"))
+        self.assertTrue(colecao.trocar_para_o_perfil_fixo())
+        return anki, colecao
+
+    def test_depois_de_cancelar_a_troca_na_janela_adicionar_um_novo_clique_troca_de_perfil(self):
+        anki, colecao = self.trocar_com_o_fechamento_parado()
+        anki.fechamentos_adiados = None
+        self.assertTrue(colecao.trocar_para_o_perfil_fixo())
+        self.assertEqual((anki.passos.count(("unloadProfile", "Beto")), anki.pm.name), (2, "Ana"))
+
+    def test_com_a_pergunta_da_janela_adicionar_aberta_um_novo_clique_nao_fecha_de_novo(self):
+        anki, colecao = self.trocar_com_o_fechamento_parado()
+        anki.janela_modal = object()
+        self.assertFalse(colecao.trocar_para_o_perfil_fixo())
+        self.assertEqual(anki.passos, [("unloadProfile", "Beto")])
+
+    def test_numa_sincronizacao_demorada_ao_fechar_um_novo_clique_nao_fecha_de_novo(self):
+        anki, colecao = self.trocar_com_o_fechamento_parado()
+        anki.sincronizando_ao_fechar = True
+        self.assertFalse(colecao.trocar_para_o_perfil_fixo())
+        self.assertEqual(anki.passos, [("unloadProfile", "Beto")])
 
     def test_o_clique_fecha_o_perfil_pelo_caminho_normal_do_anki_e_abre_o_marcado(self):
         anki = AnkiComColecaoDeMentira(DESCRICAO, perfis=("Ana", "Beto"), aberto="Beto")
