@@ -121,6 +121,13 @@ async function asListasPendentesNaoPerdemIds() {
   assert.ok(pedidas.every(nome => nome === 'pm-listas-pendentes'), 'as listas têm tranca própria, fora da do Histórico');
 }
 
+async function umaListaQueNaoPodeSerLidaNaoERegravada() {
+  const { pendentes, local } = listas({ pm_deleted_ids: ['1'] });
+  local.get = async () => { throw new Error('storage fora'); };
+  await pendentes.marcarParaDeletar(['2']);
+  igual(escritas(local), []);
+}
+
 async function asListasDeOutraContaSaoDescartadas() {
   const nuvem = { uid: 'novo' };
   const velhas = () => ({ pm_listas_pendentes_uid: 'velho', pm_deleted_ids: ['1'], pm_tombstone_pendente: ['1'] });
@@ -199,7 +206,8 @@ process.on('exit', () => {
 (async () => {
   for (const caso of [
     osIdsDoHistoricoNaoSeRepetem, operacaoQueNaoMudaNadaNaoGrava, cadaOperacaoSoSoltaATrancaDepoisDeGravar,
-    oHistoricoDeFabricaUsaOStorageDoChrome, asListasPendentesNaoPerdemIds, asListasDeOutraContaSaoDescartadas,
+    oHistoricoDeFabricaUsaOStorageDoChrome, asListasPendentesNaoPerdemIds, umaListaQueNaoPodeSerLidaNaoERegravada,
+    asListasDeOutraContaSaoDescartadas,
     oTombstonePendenteERegravado, oTombstoneDoSyncVenceEmTrintaDias, oSyncNuncaPassaDoLimiteDoChrome,
   ]) await caso();
   terminou = true;
