@@ -81,9 +81,12 @@ let comSeparadorConferidas = 0;
 
 function linhaSemMarcacaoEntraInteira(g, anotar) {
   const linha = anotar(g.texto());
-  if (!linha.trim() || linha.includes(':')) return;
-  assert.strictEqual(TxtDeFrases.ler(linha).texto, linha.trim());
-  if (linha.includes(' : ')) comSeparadorConferidas++;
+  const resto = linha.trim();
+  if (!resto || resto.includes('[Contexto:') || /^:( |$)/.test(resto)) return;
+  const lida = TxtDeFrases.ler(linha);
+  if (resto.includes(':') && lida.palavras?.length) return;
+  assert.strictEqual(lida.texto, resto);
+  if (resto.includes(' : ')) comSeparadorConferidas++;
 }
 
 function osTokensNaoPerdemTexto(g, anotar) {
