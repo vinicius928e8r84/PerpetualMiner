@@ -46,3 +46,10 @@ test('a nota da frente Criação só cita rótulo que o cartão mostra', () => {
     for (const rotulo of rotulosCitados(texto)) assert(doCartao.includes(`"${rotulo}"`), `o cartão não mostra “${rotulo}”`);
   }
 });
+
+test('o inglês diz o envio como ação, não como o substantivo “the send”', () => {
+  assert.strictEqual(emIngles('ONB-17.semPermissao'), 'Without this permission, if Anki is closed, you’ll be asked to open it.');
+  assert.strictEqual(emIngles('CFG-46.noEnvio'), 'Your ChatGPT login has expired. Sign in again or use the key: PerpetualMiner won’t switch by itself.');
+  assert.strictEqual(emIngles('ENV-24.apagado'), 'The sentences you were sending were deleted from the Anki Connection.');
+  assert.strictEqual(emIngles('ONB-16.indisponivel'), 'Sending to Anki and automatic mining.');
+});
