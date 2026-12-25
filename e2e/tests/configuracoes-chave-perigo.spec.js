@@ -291,7 +291,7 @@ test('com conta e a nuvem fora do ar, as frases apagadas não voltam quando ela 
   expect(await extensao.frases()).toEqual([]);
 });
 
-test('com conta e a nuvem fora do ar, o que outro computador gravou antes também não volta; o que veio depois fica', async ({ page, extensao, fakes }) => {
+test('com conta e a nuvem fora do ar, o que outro computador gravou e este não conhecia fica, como o que veio depois', async ({ page, extensao, fakes }) => {
   const frases = frasesDeExemplo(2);
   await extensao.semearSessao({ uid: 'uid-outro' });
   await extensao.gravarStorage({ frases });
@@ -312,26 +312,26 @@ test('com conta e a nuvem fora do ar, o que outro computador gravou antes també
   await expect(page.locator('#shell-chip')).toContainText('Sem sincronizar');
   const offline = await extensao.lerStorage(['frases', 'pm_deleted_ids', 'pm_apagar_tudo']);
   expect(offline.frases).toEqual([]);
-  expect(offline.pm_apagar_tudo).toMatchObject({ uid: 'uid-outro', ate: expect.any(Number) });
-  expect(doOutroComputador.id).toBeLessThanOrEqual(offline.pm_apagar_tudo.ate);
+  expect(offline.pm_apagar_tudo).toEqual({ uid: 'uid-outro', ids: frases.map(f => String(f.id)) });
   if (process.env.TEST_EVIDENCE_DIR) {
     await page.screenshot({ path: path.join(process.env.TEST_EVIDENCE_DIR, 'apagar-tudo-offline.png'), fullPage: true, animations: 'disabled' });
   }
 
   const depois = { id: Date.now() + 1_000, texto: 'Mined after the wipe.', data: HOJE, streaming: 'netflix', idioma: 'Inglês' };
+  const ficam = [doOutroComputador, depois].map(f => String(f.id)).sort();
   fakes.google.ficarForaDoAr(false);
   fakes.google.gravarFrases('uid-outro', [depois]);
   await page.reload();
   await expect(page.locator('#shell-chip')).toContainText('Sincronizado');
 
-  await expect.poll(() => fakes.google.frasesDe('uid-outro').map(f => String(f.id))).toEqual([String(depois.id)]);
-  await expect(page.locator('#shell-total')).toHaveText('1');
-  expect((await extensao.frases()).filter(f => String(f.id) !== String(depois.id))).toEqual([]);
-  expect(fakes.google.apagadasDe('uid-outro').sort()).toEqual([...frases.map(f => String(f.id)), String(doOutroComputador.id)].sort());
+  await expect.poll(() => fakes.google.frasesDe('uid-outro').map(f => String(f.id)).sort()).toEqual(ficam);
+  await expect(page.locator('#shell-total')).toHaveText('2');
+  expect((await extensao.frases()).filter(f => !ficam.includes(String(f.id)))).toEqual([]);
+  expect(fakes.google.apagadasDe('uid-outro').sort()).toEqual(frases.map(f => String(f.id)).sort());
   if (process.env.TEST_EVIDENCE_DIR) {
     await page.locator('a[href="#frases"]').click();
-    await expect(page.locator('#frases-lista .veio-frase')).toHaveCount(1);
-    await expect(page.locator('#frases-lista .veio-frase')).toContainText(depois.texto);
+    await expect(page.locator('#frases-lista .veio-frase')).toHaveCount(2);
+    await expect(page.locator('#frases-lista')).toContainText(depois.texto);
     await page.screenshot({ path: path.join(process.env.TEST_EVIDENCE_DIR, 'apagar-tudo-recuperado.png'), fullPage: true, animations: 'disabled' });
     fs.writeFileSync(path.join(process.env.TEST_EVIDENCE_DIR, 'apagar-tudo-recuperacao.json'), JSON.stringify({
       antes,

@@ -136,6 +136,7 @@ function montar(mundo) {
   const pagina = contexto(mundo, locks);
   fonte('lib/historico.js').script.runInContext(pagina);
   fonte('lib/nuvem-do-firestore.js').script.runInContext(pagina);
+  fonte('lib/pedido-de-apagar-tudo.js').script.runInContext(pagina);
   fonte('lib/sincronizacao.js').script.runInContext(pagina);
   return { sw, pagina, painel: pagina.PerpetualMiner };
 }
