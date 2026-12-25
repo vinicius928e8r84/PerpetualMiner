@@ -32,26 +32,27 @@ function recusar(recusa, volta, agora) {
 
 const vazio = status => new Response(null, { status, headers: { 'Cache-Control': 'no-store' } });
 
-async function quemPede(requisicao, d) {
+async function quemPede(requisicao, lerDoCorpo, d) {
+  if (!await d.conferirCredencial(requisicao)) return { recusa: 'sem_credencial' };
+  const pedido = lerDoCorpo(await lerOCorpo(requisicao));
+  // O corpo pode demorar horas: a credencial e o plano que valem são os de quando ele acaba de chegar.
   const credencial = await d.conferirCredencial(requisicao);
   if (!credencial) return { recusa: 'sem_credencial' };
   const { limites, recusa } = limitesDaConta(credencial.plano, d);
-  return recusa ? { recusa } : { conta: { uid: credencial.uid, limites } };
+  return recusa ? { recusa } : { pedido, conta: { uid: credencial.uid, limites } };
 }
 
 async function fazerOTexto(requisicao, d) {
-  const { conta, recusa: daConta } = await quemPede(requisicao, d);
+  const { pedido, conta, recusa: daConta } = await quemPede(requisicao, lerOPedido, d);
   if (daConta) return recusar(daConta);
-  const pedido = lerOPedido(await lerOCorpo(requisicao));
   const { recusa, volta, texto, restam } = await fazerOTextoDoCartao(pedido, conta, redeDe(requisicao), d);
   return recusa ? recusar(recusa, volta, d.agora()) : responder(200, { texto, restam });
 }
 
 async function fazerAImagem(requisicao, d) {
   if (!d.fal) return recusar('desligado');
-  const { conta, recusa: daConta } = await quemPede(requisicao, d);
+  const { pedido, conta, recusa: daConta } = await quemPede(requisicao, lerOPedidoDaImagem, d);
   if (daConta) return recusar(daConta);
-  const pedido = lerOPedidoDaImagem(await lerOCorpo(requisicao));
   const { recusa, volta, imagem } = await fazerAImagemDoCartao(pedido, conta, redeDe(requisicao), d);
   return recusa ? recusar(recusa, volta, d.agora()) : responder(200, { imagem });
 }
