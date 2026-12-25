@@ -97,8 +97,8 @@ def _tem_os_campos_da_criacao(nomes, campos):
 
 
 def a_ia_ainda_nao_leu(nota, campos):
-    escrita = nota.get(campos["frase_escrita"], "")
-    return bool(a_frase_como_texto(escrita)) and escrita != nota.get(campos["escrito_antes"], "")
+    escrita = a_frase_como_texto(nota.get(campos["frase_escrita"]))
+    return bool(escrita) and escrita != a_frase_como_texto(nota.get(campos["escrito_antes"]))
 
 
 def _frase_a_corrigir(guid, nota, campos):
