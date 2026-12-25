@@ -1,8 +1,6 @@
 import contextlib
 import os
-import shutil
 import sqlite3
-import tempfile
 import time
 
 from complemento.baralhos import ColecaoIndisponivel
@@ -33,8 +31,9 @@ def _retrato(caminho):
 
 
 class ColecaoFechada:
-    def __init__(self, caminho, outros_processos=quem_usa_a_colecao.outros_processos, pausa_s=PAUSA_S):
-        self._caminho = os.fspath(caminho)
+    def __init__(self, caminho, copia, outros_processos=quem_usa_a_colecao.outros_processos, pausa_s=PAUSA_S):
+        self._caminho = os.path.realpath(caminho)
+        self._copia = copia
         self._outros_processos = outros_processos
         self._pausa_s = pausa_s
 
@@ -55,7 +54,7 @@ class ColecaoFechada:
                 motivo = "collection_changing"
             except arquivo_da_colecao.EsquemaDesconhecido as erro:
                 raise ColecaoIndisponivel("collection_unknown_schema") from erro
-            except (sqlite3.Error, OSError):
+            except (sqlite3.Error, OSError, arquivo_da_colecao.ArquivoIlegivel):
                 motivo = "collection_unreadable"
         raise ColecaoIndisponivel(motivo)
 
@@ -75,25 +74,19 @@ class ColecaoFechada:
         except quem_usa_a_colecao.NaoDeuParaSaber as erro:
             raise ColecaoIndisponivel("collection_state_unknown") from erro
         if pids:
+            self._copia.descartar()
             raise ColecaoEmUso(pids)
+        diario = _retrato(self._caminho + "-journal")
+        if diario and diario[0]:
+            raise ColecaoIndisponivel("collection_unfinished_write")
         return _retrato(self._caminho), _retrato(self._caminho + "-wal")
 
     @contextlib.contextmanager
     def _arquivo_inteiro(self, retratos):
         wal = retratos[1]
         if not wal or not wal[0]:
+            self._copia.descartar()
             yield self._caminho
             return
-        with tempfile.TemporaryDirectory(prefix="perpetualminer-leitura-") as pasta:
-            copia = os.path.join(pasta, "collection.anki2")
-            shutil.copyfile(self._caminho, copia)
-            shutil.copyfile(self._caminho + "-wal", copia + "-wal")
-            if self._livre() != retratos:
-                raise _MudouNoMeio()
-            _juntar_o_wal(copia)
+        with self._copia.com_o_wal_junto(self._caminho, retratos) as copia:
             yield copia
-
-
-def _juntar_o_wal(copia):
-    with contextlib.closing(sqlite3.connect(copia)) as sqlite:
-        sqlite.execute("pragma wal_checkpoint(truncate)").fetchall()

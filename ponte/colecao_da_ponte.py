@@ -4,8 +4,9 @@ from .colecao_fechada import ColecaoFechada
 
 
 class ColecaoDaPonte:
-    def __init__(self, perfis, leitor=ColecaoFechada):
+    def __init__(self, perfis, copia, leitor=ColecaoFechada):
         self._perfis = perfis
+        self._copia = copia
         self._leitor = leitor
         self._fixo = None
 
@@ -33,7 +34,7 @@ class ColecaoDaPonte:
         return marcado
 
     def _fechada(self):
-        return self._leitor(self._perfis.colecao(self._perfil_a_ler()))
+        return self._leitor(self._perfis.colecao(self._perfil_a_ler()), self._copia)
 
     def nomes_dos_baralhos(self):
         return self._fechada().nomes_dos_baralhos()

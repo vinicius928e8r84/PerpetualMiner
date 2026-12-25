@@ -13,6 +13,7 @@ from complemento.test_comparar_com_o_contrato import igual_ao_do_contrato
 from complemento.test_pareamento_de_mentira import pedir_como_o_exemplo
 from ponte import colecao_inventada
 from ponte.colecao_da_ponte import ColecaoDaPonte
+from ponte.copia_da_colecao import CopiaDaColecao
 from ponte.perfis_do_anki import PerfisDoAnki
 
 LEITURAS = {"/health", "/anki/decks", "/anki/stats/decks", "/anki/vocabulary", "/anki/profiles", "/anki/responde"}
@@ -40,7 +41,7 @@ class PonteNoContrato(unittest.TestCase):
         aberto = perfis.colecao(contexto.get("perfil", "Usuário 1"))
         os.makedirs(os.path.dirname(aberto), exist_ok=True)
         colecao_inventada.criar(aberto, test_harness.ler_o_contrato()["colecoes"][contexto["colecao"]])
-        return ColecaoDaPonte(perfis)
+        return ColecaoDaPonte(perfis, CopiaDaColecao(anki.name))
 
     def test_cada_leitura_do_contrato_tem_a_mesma_resposta_com_o_anki_fechado(self):
         exemplos = [exemplo for exemplo in test_harness.exemplos_do_contrato() if e_de_leitura(exemplo)]

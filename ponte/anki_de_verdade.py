@@ -1,4 +1,5 @@
 import json
+import os
 import sys
 import types
 
@@ -45,7 +46,22 @@ def rebaixar(colecao):
     colecao.close(downgrade=True)
 
 
+def exportar(colecao):
+    colecao.export_collection_package(colecao.path + ".colpkg", include_media=False, legacy=False)
+    colecao.close()
+
+
+def restaurar(colecao):
+    caminho = colecao.path
+    colecao.close()
+    pasta = os.path.dirname(caminho)
+    colecao._backend.import_collection_package(
+        col_path=caminho, backup_path=caminho + ".colpkg", media_folder=os.path.join(pasta, "collection.media"), media_db=os.path.join(pasta, "collection.media.db2"),
+    )
+
+
 if __name__ == "__main__":
     from anki.collection import Collection
 
-    {"criar": criar, "segurar": segurar, "rebaixar": rebaixar}[sys.argv[1]](Collection(sys.argv[2]))
+    acoes = {"criar": criar, "segurar": segurar, "rebaixar": rebaixar, "exportar": exportar, "restaurar": restaurar}
+    acoes[sys.argv[1]](Collection(sys.argv[2]))

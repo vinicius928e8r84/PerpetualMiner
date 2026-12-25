@@ -13,6 +13,10 @@ class EsquemaDesconhecido(Exception):
     pass
 
 
+class ArquivoIlegivel(Exception):
+    pass
+
+
 def _sem_diferenciar_maiusculas(a, b):
     a, b = a.casefold(), b.casefold()
     return (a > b) - (a < b)
@@ -20,7 +24,11 @@ def _sem_diferenciar_maiusculas(a, b):
 
 def endereco_so_de_leitura(caminho):
     caminho = str(caminho).replace("\\", "/")
-    return "file:%s%s?mode=ro&immutable=1" % ("" if caminho.startswith("/") else "/", quote(caminho, safe="/:"))
+    if caminho.startswith("//"):
+        comeco = "//"
+    else:
+        comeco = "" if caminho.startswith("/") else "/"
+    return "file:%s%s?mode=ro&immutable=1" % (comeco, quote(caminho, safe="/:"))
 
 
 class _BaralhosEmTabela:
@@ -43,10 +51,11 @@ class _ModelosEmTabela:
 
 class _BaralhosEmJson:
     def __init__(self, db):
-        self._baralhos = json.loads(db.all("select decks from col")[0][0])
+        baralhos = json.loads(db.all("select decks from col")[0][0])
+        self._baralhos = [types.SimpleNamespace(id=int(id_), name=baralho["name"]) for id_, baralho in baralhos.items()]
 
     def all_names_and_ids(self):
-        return [types.SimpleNamespace(id=int(id_), name=baralho["name"]) for id_, baralho in self._baralhos.items()]
+        return list(self._baralhos)
 
 
 class _ModelosEmJson:
@@ -80,4 +89,8 @@ class ArquivoDaColecao:
 def aberto(caminho):
     with contextlib.closing(sqlite3.connect(endereco_so_de_leitura(caminho), uri=True)) as sqlite:
         sqlite.create_collation("unicase", _sem_diferenciar_maiusculas)
-        yield ArquivoDaColecao(sqlite)
+        try:
+            colecao = ArquivoDaColecao(sqlite)
+        except (AttributeError, LookupError, TypeError, ValueError) as erro:
+            raise ArquivoIlegivel(type(erro).__name__) from erro
+        yield colecao

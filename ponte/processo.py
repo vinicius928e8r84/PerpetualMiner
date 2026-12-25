@@ -12,6 +12,7 @@ from complemento.servicos_de_fora import ServicosDeFora
 from complemento.servidor import Conexao
 
 from .colecao_da_ponte import ColecaoDaPonte
+from .copia_da_colecao import CopiaDaColecao
 from .perfis_do_anki import PerfisDoAnki, pasta_padrao
 
 ESPERA_DA_PORTA_S = 5
@@ -21,7 +22,8 @@ class Ponte:
     def __init__(self, pasta_dos_dados, pasta_do_anki, porta, espera_da_porta_s=ESPERA_DA_PORTA_S):
         dados = pasta_de_dados.preparar(pasta_dos_dados)
         self.logger = registro.criar(dados.logs)
-        colecao = ColecaoDaPonte(PerfisDoAnki(pasta_do_anki))
+        self._copia = CopiaDaColecao(dados.raiz)
+        colecao = ColecaoDaPonte(PerfisDoAnki(pasta_do_anki), self._copia)
         pecas = montar(Ambiente(dados, self.logger, VERSAO), ServicosDeFora(), Esperas(), Fronteiras(colecao=colecao))
         self.conexao = Conexao(Porta(porta), pecas.sem_trabalhador(), colecao.perfil_aberto)
         self._espera_da_porta_s = espera_da_porta_s
@@ -36,10 +38,12 @@ class Ponte:
                 avisar("a porta %d está ocupada; esperando" % self.conexao.porta)
                 self._sair.wait(self._espera_da_porta_s)
             if self.conexao.no_ar:
+                self._copia.limpar_o_que_sobrou()
                 avisar("ouvindo em %d" % self.conexao.porta)
                 self._sair.wait()
         finally:
             self.conexao.parar()
+            self._copia.descartar()
 
 
 def _porta_de_teste(texto):

@@ -11,6 +11,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from ponte.colecao_fechada import ColecaoEmUso, ColecaoFechada
+from ponte.copia_da_colecao import CopiaDaColecao
 from ponte.respostas_da_leitura import respostas
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -23,7 +24,7 @@ class ComOAnkiDeVerdade(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.pasta, ignore_errors=True)
         self.caminho = os.path.join(self.pasta, "collection.anki2")
         self.do_anki = json.loads(self._rodar("criar"))
-        self.fechada = ColecaoFechada(self.caminho)
+        self.fechada = ColecaoFechada(self.caminho, CopiaDaColecao(self.pasta))
 
     def _comando(self, acao):
         return [sys.executable, "-m", "ponte.anki_de_verdade", acao, self.caminho]
@@ -64,6 +65,14 @@ class ComOAnkiDeVerdade(unittest.TestCase):
         self.assertIn("Só no wal", self.fechada.nomes_dos_baralhos())
 
     def test_ler_sem_parar_nunca_impede_o_anki_de_abrir(self):
+        self._lendo_sem_parar("rebaixar")
+
+    def test_ler_sem_parar_nunca_impede_o_anki_de_restaurar_uma_copia(self):
+        self._rodar("exportar")
+        self._lendo_sem_parar("restaurar")
+        self.assertEqual(respostas(self.fechada), self.do_anki)
+
+    def _lendo_sem_parar(self, acao):
         parar, lidas, fora_do_esperado = threading.Event(), [], []
 
         def ler_sem_parar():
@@ -79,7 +88,7 @@ class ComOAnkiDeVerdade(unittest.TestCase):
         leitor.start()
         try:
             for _ in range(5):
-                self._rodar("rebaixar")
+                self._rodar(acao)
         finally:
             parar.set()
             leitor.join()

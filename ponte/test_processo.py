@@ -53,6 +53,16 @@ class Processo(unittest.TestCase):
         self.assertEqual(self.saude(porta, "https://exemplo.com")[0], 403)
         self.assertFalse(os.path.exists(self.anki))
 
+    def test_ao_comecar_ela_apaga_a_copia_que_outra_ponte_deixou_ao_morrer(self):
+        sobra = os.path.join(self.dados, "user_files", "copia-da-colecao")
+        os.makedirs(sobra)
+        with open(os.path.join(sobra, "collection.anki2"), "wb") as arquivo:
+            arquivo.write(b"x")
+        porta = porta_livre()
+        self.ligar(porta).stdout.readline()
+        self.assertEqual(self.saude(porta, configuracao.ORIGENS_ACEITAS[0])[0], 200)
+        self.assertFalse(os.path.exists(sobra))
+
     def test_com_a_porta_ocupada_ela_espera_sem_fechar_ninguem_e_entra_quando_vaga(self):
         with socket.socket() as outro:
             outro.bind(("127.0.0.1", 0))
