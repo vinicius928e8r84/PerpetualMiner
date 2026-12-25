@@ -24,7 +24,7 @@ Rode se a mudança toca qualquer linha da tabela de cobertura, ou cria um lugar 
 ## Rodar
 
 ```
-node .agents/skills/verificar-historico/explorar.js            # todos os cenários, ~7 s
+node .agents/skills/verificar-historico/explorar.js            # todos os cenários, ~1 min
 node .agents/skills/verificar-historico/explorar.js --um       # para no primeiro contraexemplo de cada cenário
 node .agents/skills/verificar-historico/explorar.js --cenario carregar-com-conta
 python3 -I .agents/skills/verificar-historico/variantes.py /tmp/variantes-historico   # prova que ainda pega as quebras (~30 s)
