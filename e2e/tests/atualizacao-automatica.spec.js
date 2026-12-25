@@ -70,6 +70,17 @@ test('recarrega quando um ícone da extensão muda', async ({ extensao, pastaDaE
   await expect.poll(() => contarRecargas(worker), { timeout: 15_000 }).toBe(1);
 });
 
+test('recarrega quando um texto de _locales muda', async ({ extensao, pastaDaExtensao }) => {
+  const worker = extensao.serviceWorker;
+  await esperarPelaPrimeiraLeitura(worker);
+  await trocarRecargaPorContador(worker);
+
+  fs.appendFileSync(path.join(pastaDaExtensao, '_locales', 'pt_BR', 'messages.json'), '\n');
+  await dispararAlarme(worker);
+
+  await expect.poll(() => contarRecargas(worker), { timeout: 15_000 }).toBe(1);
+});
+
 test('não recarrega enquanto nada muda', async ({ extensao }) => {
   const worker = extensao.serviceWorker;
   await esperarPelaPrimeiraLeitura(worker);

@@ -5,6 +5,8 @@ const fs = require('fs');
 const path = require('path');
 
 const { arquivosDoPacote } = require('../scripts/arquivos-do-pacote.js');
+require('../lib/arquivos-da-extensao.js');
+const { arquivosDaExtensao } = globalThis.PerpetualMiner;
 
 const RAIZ = path.join(__dirname, '..');
 const LIMITES_DA_LOJA = { name: 75, description: 132 };
@@ -57,6 +59,11 @@ for (const [lingua, textos] of Object.entries(TEXTOS)) {
 for (const [campo, esperado] of Object.entries(PERMISSOES)) assert.deepStrictEqual(manifesto[campo], esperado, `${campo} do manifest mudou`);
 assert.deepStrictEqual(manifesto.content_scripts.map(script => script.matches), [['<all_urls>']], 'os sites dos scripts de conteúdo mudaram');
 
-assert.deepStrictEqual(arquivosDoPacote(RAIZ).filter(arquivo => arquivo.startsWith('_locales/')), Object.keys(TEXTOS).map(mensagensDe).sort(),
-  'sem _locales no pacote, o Chrome recusa a extensão');
-console.log('manifest nas linguas tests passed');
+const mensagensDasLinguas = Object.keys(TEXTOS).map(mensagensDe).sort();
+const deLocales = arquivos => arquivos.filter(arquivo => arquivo.startsWith('_locales/'));
+assert.deepStrictEqual(deLocales(arquivosDoPacote(RAIZ)), mensagensDasLinguas, 'sem _locales no pacote, o Chrome recusa a extensão');
+
+arquivosDaExtensao(async arquivo => fs.readFileSync(path.join(RAIZ, arquivo), 'utf8')).then(arquivos => {
+  assert.deepStrictEqual(deLocales(arquivos), mensagensDasLinguas, 'o recarregamento automático vigia os textos de todas as línguas');
+  console.log('manifest nas linguas tests passed');
+});
