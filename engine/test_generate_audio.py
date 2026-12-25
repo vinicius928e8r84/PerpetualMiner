@@ -80,5 +80,19 @@ class WhatACardSays(unittest.TestCase):
         self.assertEqual(falado_no_idioma("ru", "iPhone : Мой iPhone сломался"), [("iPhone", "en", "com"), ("Мой iPhone сломался", "ru", "ru")])
 
 
+    def test_a_language_without_a_voice_raises_its_own_error_and_no_code_goes_on(self):
+        for lang in ("xx", "pt-BR", "zh-TW", "EN", "Fr", "RU"):
+            with self.subTest(lang=lang):
+                with self.assertRaises(generate_audio.IdiomaSemVoz) as falhou:
+                    falado_no_idioma(lang, "give up : She gave up smoking")
+                self.assertEqual(falhou.exception.codigo, "tts_lang_unsupported")
+
+    def test_a_card_without_a_language_keeps_the_voice_of_the_alphabet_of_each_text(self):
+        for lang in ("", None):
+            with self.subTest(lang=lang):
+                self.assertEqual(falado_no_idioma(lang, "give up : She gave up smoking"), falado("give up : She gave up smoking"))
+                self.assertEqual(falado_no_idioma(lang, "мир : The word мир means peace"), falado("мир : The word мир means peace"))
+
+
 if __name__ == "__main__":
     unittest.main()

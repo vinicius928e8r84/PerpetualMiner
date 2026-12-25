@@ -76,7 +76,11 @@ class AudioDoCartao:
         config = cartao.config
         entrada = self.motor.parser.parse_line(config["estilo"]["entrada"], cartao.linha)
         trabalho = self.motor.parser.get_card_jobs(entrada)[int(cartao.id.rsplit("-", 1)[1])]
-        palavra, frase = self.motor.generate_audio.voices(trabalho, texto, config)
+        try:
+            palavra, frase = self.motor.generate_audio.voices(trabalho, texto, config)
+        except self.motor.generate_audio.IdiomaSemVoz as erro:
+            self.logger.warning("Envio %s: o Cartão %s está num Idioma sem voz (%s)", cartao.job_id, cartao.id, erro.codigo)
+            raise voz.ErroDaVoz(erro.codigo)
         reserva = cartao.pedido["tts"].get("reserva", RESERVA_PADRAO)
         avisar("generate_audio")
         da_palavra, da_frase = cartao.guid + "_word.mp3", cartao.guid + "_phrase.mp3"

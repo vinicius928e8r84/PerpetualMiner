@@ -8,7 +8,15 @@ else:
 
 
 IDIOMAS_DA_VOZ_PELO_ALFABETO = ("en", "ru")
-CODIGO_DA_VOZ = {"zh": "zh-CN"}
+CODIGO_DA_VOZ = {"es": "es", "fr": "fr", "de": "de", "it": "it", "ja": "ja", "ko": "ko", "pt": "pt", "zh": "zh-CN"}
+IDIOMA_SEM_VOZ = "tts_lang_unsupported"
+
+
+class IdiomaSemVoz(Exception):
+    def __init__(self, lang):
+        super().__init__(IDIOMA_SEM_VOZ)
+        self.codigo = IDIOMA_SEM_VOZ
+        self.lang = lang
 
 
 def _has_cyrillic(text: str) -> bool:
@@ -17,9 +25,11 @@ def _has_cyrillic(text: str) -> bool:
 
 def _voice_language(text: str, config: dict) -> str:
     lang = config.get("lang")
-    if lang and lang not in IDIOMAS_DA_VOZ_PELO_ALFABETO:
-        return lang
-    return "ru" if _has_cyrillic(text) else "en"
+    if not lang or lang in IDIOMAS_DA_VOZ_PELO_ALFABETO:
+        return "ru" if _has_cyrillic(text) else "en"
+    if lang not in CODIGO_DA_VOZ:
+        raise IdiomaSemVoz(lang)
+    return lang
 
 
 def _pick_profile(text: str, config: dict, field: str) -> dict:

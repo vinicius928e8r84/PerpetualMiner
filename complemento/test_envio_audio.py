@@ -5,9 +5,11 @@ import sys
 import tempfile
 import time
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+from complemento.motor_do_envio import configuracao_do_motor
 from complemento.test_colecao_em_memoria import ColecaoEmMemoria
 from complemento.test_envio import ID, INGLES, EnvioNoTeste, apagar_as_frases, chats, pedido
 from complemento.test_voz_de_mentira import audio_de_mentira, dito
@@ -166,6 +168,19 @@ class AVozQueFalha(unittest.TestCase):
             conexao.criar(sem_reserva())
             estado = conexao.esperar(ID)
         self.assertEqual((estado["status"], estado["lastError"]), ("failed", "tts_unreachable"))
+
+    def test_o_idioma_sem_voz_falha_o_cartao_com_o_proprio_codigo_sem_pedir_voz_nem_pagar_a_reserva(self):
+        def no_idioma_sem_voz(*argumentos):
+            return dict(configuracao_do_motor(*argumentos), lang="xx")
+
+        with tempfile.TemporaryDirectory() as pasta, EnvioNoTeste(pasta) as conexao, mock.patch("complemento.envio.configuracao_do_motor", no_idioma_sem_voz):
+            conexao.voz.recusar("*", 400)
+            conexao.criar(pedido(ID, FRASE))
+            estado = conexao.esperar(ID)
+            notas = conexao.conexao.colecao.gravadas
+            vozes = (list(conexao.voz.pedidos), list(conexao.openai.falas))
+        self.assertEqual((estado["status"], estado["lastError"], estado["cards"]["1760000000000-0"]["error"]), ("failed", "tts_lang_unsupported", "tts_lang_unsupported"))
+        self.assertEqual((notas, vozes), ([], ([], [])))
 
     def test_o_apagar_tudo_no_meio_do_pedido_da_voz_nao_grava_nota_nem_deixa_midia_na_colecao(self):
         colecao = ColecaoEmMemoria(INGLES)
