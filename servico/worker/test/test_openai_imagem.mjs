@@ -96,7 +96,7 @@ const cortadaNoMeio = async (url, { signal }) => new Response(new ReadableStream
 }));
 
 for (const [caso, resposta] of Object.entries({ 'antes da resposta': semResposta, 'no meio da resposta': cortadaNoMeio })) {
-  test(`tempo esgotado ${caso}: o pedido e cortado no prazo, e o custo e null`, async () => {
+  test(`tempo esgotado ${caso}: o pedido e cortado no prazo, e o custo e null`, { timeout: 2000 }, async () => {
     const openai = umaImagemDaOpenAI(resposta);
     assert.deepEqual(await openai.pedirAImagem(CENA), { falha: 'fornecedor_fora', nanos: null });
     assert.equal(openai.chamadas[0].opcoes.signal.reason?.name, 'TimeoutError');
