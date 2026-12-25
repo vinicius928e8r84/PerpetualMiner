@@ -3,6 +3,7 @@ import os
 import sys
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from socketserver import TCPServer
 
 from .pareamento import CABECALHO_DA_PROVA, Selo, prova_da_resposta
 from .paginas_do_navegador import PAGINAS, ROTAS_DO_CHATGPT, responder_a_pagina
@@ -214,6 +215,10 @@ class Atendente(BaseHTTPRequestHandler):
 class _Servidor(ThreadingHTTPServer):
     daemon_threads = True
     allow_reuse_address = os.name != "nt"
+
+    def server_bind(self):
+        TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address[:2]
 
     def handle_error(self, request, client_address):
         erro = sys.exc_info()[1]

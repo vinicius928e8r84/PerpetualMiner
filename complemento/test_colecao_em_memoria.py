@@ -115,6 +115,13 @@ class ColecaoEmMemoria(PreviaEmMemoria, ModelosEmMemoria):
         self.abrir(marcado)
         return True
 
+    def conferir_o_perfil(self):
+        marcado = self._fixo.marcado() if self._fixo else None
+        if marcado is not None and marcado not in self._perfis:
+            raise baralhos.PerfilSumiu(marcado)
+        if marcado is None and not self._aberta and len(self._perfis) > 1:
+            raise baralhos.ColecaoIndisponivel("anki_profile_not_chosen")
+
     def _exigir_aberta(self):
         if self._quebra:
             raise RuntimeError("coleção ilegível")

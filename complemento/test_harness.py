@@ -9,7 +9,7 @@ from datetime import date
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from complemento.test_atualizacao import atualizacao_do_exemplo
-from complemento import configuracao, pasta_de_dados, registro, servidor
+from complemento import configuracao, envio, pasta_de_dados, registro, servidor
 from complemento.esperas import Esperas
 from complemento.montagem_da_conexao import Ambiente, Fronteiras, Porta, montar
 from complemento.servicos_de_fora import ServicosDeFora
@@ -181,6 +181,8 @@ def cabecalhos_do_pedido(pedido, corpo, sessao, alvo):
 
 
 class ConexaoNoTeste:
+    trabalho = envio.Trabalho
+
     def __init__(self, pasta, **cenario):
         como = Cenario(**cenario)
         self.perfil = como.perfil
@@ -224,7 +226,7 @@ class ConexaoNoTeste:
             openai=self.openai.base, openverse=self.openverse.base, voz=self.voz.base, firestore=self.firestore.base, chatgpt=self.servidor_de_login.base)
         fronteiras = Fronteiras(
             colecao=como.colecao, item_de_login=self.item, atualizacao=atualizacao_do_exemplo(self.pasta, como.atualizacao, como.ankiweb, self.logger),
-            adaptador_de_imagem=como.adaptador_de_imagem, **do_modelo)
+            adaptador_de_imagem=como.adaptador_de_imagem, trabalho=self.trabalho, **do_modelo)
         return montar(Ambiente(self.dados, self.logger, configuracao.VERSAO), servicos, como.esperas(), fronteiras)
 
     def _ler_o_perfil(self):

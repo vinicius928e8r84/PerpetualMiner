@@ -34,6 +34,10 @@ class ColecaoDaPonte:
             raise PerfilSumiu(marcado)
         return marcado
 
+    def conferir_o_perfil(self):
+        if self._marcado() is not None or self._canal.perfil() is None:
+            self._perfil_a_ler()
+
     def _fechada(self):
         return self._leitor(self._perfis.colecao(self._perfil_a_ler()), self._copia)
 

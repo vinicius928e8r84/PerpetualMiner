@@ -36,6 +36,10 @@ class MotorDoCartao:
     def __init__(self, motor, esperas, audio, imagem):
         self.motor, self.esperas, self._audio, self._imagem = motor, esperas, audio, imagem
 
+    def com_a_guarda(self, guarda):
+        self._audio.guarda = self._imagem.guarda = guarda
+        return self
+
     def escrever(self, cartao, ia):
         while True:
             codigo = self._o_texto(cartao, ia.pedido_do_texto(cartao.config))

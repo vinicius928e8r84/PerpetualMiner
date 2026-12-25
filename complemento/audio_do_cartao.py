@@ -1,4 +1,7 @@
+import functools
+
 from . import custos, voz, voz_da_openai
+from .guarda_do_cartao import SemGuarda, nome_pelo_conteudo
 
 RESERVA_PADRAO = ["openai"]
 
@@ -59,6 +62,8 @@ class VozDeReserva:
 
 
 class AudioDoCartao:
+    guarda = SemGuarda()
+
     def __init__(self, motor, logger, voz_do_google, voz_de_reserva):
         self.motor, self.logger, self.voz_do_google, self.voz_de_reserva = motor, logger, voz_do_google, voz_de_reserva
 
@@ -84,7 +89,7 @@ class AudioDoCartao:
         arquivos = {}
         for nome, fala in ((da_palavra, palavra), (da_frase, frase)):
             try:
-                arquivos[nome] = self._a_voz(fala, reserva, cartao, ia)
+                arquivos[nome] = self.guarda.guardado_ou(cartao, nome_pelo_conteudo(".mp3", *fala), functools.partial(self._a_voz, fala, reserva, cartao, ia))
             except voz.ErroDaVoz as erro:
                 self.logger.warning("Envio %s: o áudio do Cartão %s não veio (%s)", cartao.job_id, cartao.id, erro.codigo)
                 raise

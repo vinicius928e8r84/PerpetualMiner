@@ -40,6 +40,13 @@ class AVerificacaoPrevia(unittest.TestCase):
                 self.assertEqual(cabecalhos.get("Access-Control-Allow-Private-Network"), permitido)
 
 
+class AAberturaDaPorta(unittest.TestCase):
+    def test_abrir_a_porta_nao_procura_o_nome_da_maquina_na_rede(self):
+        with mock.patch("socket.getfqdn", side_effect=AssertionError("procurou o nome")):
+            with servidor._Servidor(("127.0.0.1", 0), None) as porta:
+                self.assertGreater(porta.server_port, 0)
+
+
 class OContatoDoEnvio(unittest.TestCase):
     def contato_depois_de(self, metodo, caminho, **pedido):
         with tempfile.TemporaryDirectory() as pasta, ConexaoNoTeste(pasta) as conexao:

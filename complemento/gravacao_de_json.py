@@ -2,14 +2,24 @@ import json
 import os
 import tempfile
 
+PAGOS = (".txt", ".mp3", ".png")
+
 
 def gravar_json(caminho, dados):
+    _gravar(caminho, lambda arquivo: json.dump(dados, arquivo, ensure_ascii=False, indent=2), "w", "utf-8")
+
+
+def gravar_bytes(caminho, dados):
+    _gravar(caminho, lambda arquivo: arquivo.write(dados), "wb")
+
+
+def _gravar(caminho, escrever, modo, encoding=None):
     pasta = os.path.dirname(caminho)
     os.makedirs(pasta, exist_ok=True)
     descritor, provisorio = tempfile.mkstemp(prefix=os.path.basename(caminho) + ".", suffix=".novo", dir=pasta)
     try:
-        with os.fdopen(descritor, "w", encoding="utf-8") as arquivo:
-            json.dump(dados, arquivo, ensure_ascii=False, indent=2)
+        with os.fdopen(descritor, modo, encoding=encoding) as arquivo:
+            escrever(arquivo)
         os.replace(provisorio, caminho)
     except Exception:
         apagar(provisorio)
@@ -62,7 +72,7 @@ def limpar_ao_subir(dados, estado_de, logger=None):
 
 def _apagar_os_textos_do_envio(pasta, avisar):
     try:
-        textos = sorted(arquivo for arquivo in os.listdir(pasta) if arquivo.endswith(".txt"))
+        textos = sorted(arquivo for arquivo in os.listdir(pasta) if arquivo.endswith(PAGOS))
     except OSError as erro:
         return avisar(pasta, erro)
     for arquivo in textos:

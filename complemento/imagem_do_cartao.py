@@ -1,6 +1,7 @@
 import tempfile
 from pathlib import Path
 
+from .guarda_do_cartao import SemGuarda, nome_pelo_conteudo
 from .imagem_qt import AdaptadorQt
 from .login_do_chatgpt import SAIU
 
@@ -22,10 +23,19 @@ def _a_imagem_tem_de_onde_vir(pedido, chave):
 
 
 class ImagemDoCartao:
+    guarda = SemGuarda()
+
     def __init__(self, motor, logger, openverse_base, adaptador_de_imagem=None):
         self.motor, self.logger, self.openverse_base, self.adaptador_de_imagem = motor, logger, openverse_base, adaptador_de_imagem
 
     def imagem(self, cartao, texto, ia, avisar):
+        dados = self.guarda.guardado_ou(cartao, nome_pelo_conteudo(".png", texto), lambda: self._procurar(cartao, texto, ia, avisar))
+        if not dados:
+            return {}, None
+        nome = cartao.guid + ".png"
+        return {nome: dados}, nome
+
+    def _procurar(self, cartao, texto, ia, avisar):
         avisar("generate_images")
         try:
             dados = self._escolher_a_imagem(cartao, texto, ia)
@@ -33,12 +43,10 @@ class ImagemDoCartao:
             if getattr(erro, "codigo", None) in DO_PLANO_QUE_PARA:
                 raise ParaOEnvio(erro.codigo) from None
             self.logger.warning("Envio %s: a imagem do Cartão %s não veio (%s)", cartao.job_id, cartao.id, getattr(erro, "codigo", type(erro).__name__))
-            return {}, None
+            return b""
         if not dados:
             self.logger.info("Envio %s: o Cartão %s vai sem imagem", cartao.job_id, cartao.id)
-            return {}, None
-        nome = cartao.guid + ".png"
-        return {nome: dados}, nome
+        return dados or b""
 
     def _escolher_a_imagem(self, cartao, texto, ia):
         pedido, config = cartao.pedido, cartao.config

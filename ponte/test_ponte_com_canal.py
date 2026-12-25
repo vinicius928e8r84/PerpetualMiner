@@ -9,7 +9,7 @@ from ponte import segredo_do_canal
 from ponte.lado_do_anki import LadoDoAnki
 from ponte.processo import Ponte
 
-ESPERA_S = 10
+ESPERA_S = 30
 
 
 class PerfisDeMentira:
