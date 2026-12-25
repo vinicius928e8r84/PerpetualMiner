@@ -1,5 +1,6 @@
 import hashlib
 import re
+import unicodedata
 from dataclasses import dataclass
 from typing import Optional, List
 from pathlib import Path
@@ -17,6 +18,7 @@ def safe_filename(text: str) -> str:
 
 
 def _ru_phrase_as_mined(text: str) -> str:
+    text = unicodedata.normalize("NFC", text)
     text = re.sub(r"\s*\[(?:Context|Contexto):.*?\]\s*$", "", text, flags=re.IGNORECASE).strip()
     text = re.sub(r"\s*\[[^\]]+\]\s*$", "", text).strip()
     return re.sub(r"\s+", " ", text).strip()

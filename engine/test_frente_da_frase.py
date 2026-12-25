@@ -1,4 +1,5 @@
 import tempfile
+import unicodedata
 import unittest
 from pathlib import Path
 
@@ -6,6 +7,7 @@ import estilos
 import generate_audio
 import generate_cards
 import nota_do_cartao
+import send_to_anki
 from parser import get_card_jobs, normalize_ru_phrase, parse_line
 
 LARANJA, ROXO, VERDE = "#ff8c42", "#a855f7", "#22c55e"
@@ -114,6 +116,42 @@ class AFrenteRussaECopiadaDaFrase(unittest.TestCase):
             with self.subTest(frase=frase, trecho=trecho):
                 texto, _ = escrito(frase, CARTAO % (frase, "1 | %s | x" % trecho))
                 self.assertIn("1 | %s | x" % esperado, texto)
+
+    def test_cada_trecho_escrito_com_e_pinta_a_sua_palavra_na_ordem(self):
+        casos = [
+            ("Мы все всё знаем", ("Мы", "все", "все", "знаем"), ("Мы", "все", "всё", "знаем")),
+            ("Мы всё все знаем", ("Мы", "все", "все", "знаем"), ("Мы", "всё", "все", "знаем")),
+            ("Все видят всё", ("Все", "видят", "все"), ("Все", "видят", "всё")),
+            ("Мы всё все знаем", ("Мы", "все", "всё", "знаем"), ("Мы", "все", "всё", "знаем")),
+            ("Ещё мы всё ещё ждём", ("Еще", "мы", "все еще", "ждем"), ("Ещё", "мы", "всё ещё", "ждём")),
+            ("Ещё все ждут", ("ещё", "все", "ждут"), ("Ещё", "все", "ждут")),
+            ("Мы ждём ещё", ("еще", "ждем", "Мы"), ("ещё", "ждём", "Мы")),
+        ]
+        for frase, trechos, palavras in casos:
+            with self.subTest(frase=frase, trechos=trechos):
+                alinhamento = "\n".join("%d | %s | x" % (i, trecho) for i, trecho in enumerate(trechos, 1))
+                campo = frase_da(frase, CARTAO % (frase, alinhamento))
+                pintadas = [cor(send_to_anki._COLOR_PALETTE[i % len(send_to_anki._COLOR_PALETTE)], palavra) for i, palavra in enumerate(palavras)]
+                self.assertEqual([pintada for pintada in pintadas if pintada not in campo], [])
+                self.assertEqual(nota_do_cartao._TAG_RE.sub("", campo), frase)
+
+    def test_o_trecho_sem_o_acento_tonico_pinta_a_palavra_acentuada_inteira(self):
+        frase = "Замо\u0301к ещё закры\u0301т"
+        campo = frase_da(frase, CARTAO % (frase, "1 | замок | x\n2 | еще | y\n3 | закрыт | z"))
+        self.assertEqual(campo, "%s %s %s" % (cor(LARANJA, "Замо\u0301к"), cor(ROXO, "ещё"), cor(VERDE, "закры\u0301т")))
+
+    def test_o_acento_tonico_nao_separa_a_palavra_em_duas(self):
+        frase = "Замо\u0301к"
+        for trecho in ("замо", "к"):
+            with self.subTest(trecho=trecho):
+                self.assertIn("1 | %s | x" % trecho, escrito(frase, CARTAO % (frase, "1 | %s | x" % trecho))[0])
+
+    def test_o_yo_escrito_em_dois_sinais_vira_um_so_e_a_cor_nao_corta_a_letra(self):
+        em_dois = unicodedata.normalize("NFD", "Всё ещё идёт.")
+        resposta = CARTAO % ("Все еще идет.", "1 | Все | Tudo\n2 | еще | ainda\n3 | идет | vai")
+        self.assertEqual(frase_da(em_dois, resposta), frase_da("Всё ещё идёт.", resposta))
+        self.assertEqual(normalize_ru_phrase(em_dois), "Все еще идет.")
+        self.assertEqual(parse_line("frase", em_dois).file_stem, parse_line("frase", "Все еще идет.").file_stem)
 
     def test_a_frase_enviada_antes_com_e_continua_igual_na_busca_de_duplicatas(self):
         agora = nota(escrito("Всё ещё идёт.", CARTAO % ("Все еще идет.", "1 | Все | Tudo"))[0])
