@@ -1,0 +1,43 @@
+name: Prova depois de publicar
+
+on:
+  push:
+    branches: [prova/conexao-0459]
+    paths: ['.github/workflows/prova-depois.yml', 'prova/maquinas/depois.py']
+
+permissions:
+  contents: read
+
+jobs:
+  atualizar:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install --quiet psutil==7.0.0
+      - uses: ./.github/actions/anki-real
+        with:
+          versao: '26.09.4'
+      - name: O Anki baixa do AnkiWeb de verdade e atualiza a Conexão
+        shell: bash
+        env:
+          PM_PROVA_SAIDA: ${{ github.workspace }}/saida-da-prova
+        run: python prova/maquinas/depois.py
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: depois-${{ matrix.os }}
+          path: saida-da-prova
+          if-no-files-found: warn

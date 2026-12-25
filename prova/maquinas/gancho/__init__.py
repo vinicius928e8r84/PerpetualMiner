@@ -15,6 +15,8 @@ import aqt.addons
 SERVICOS = json.loads(os.environ["PM_PROVA_SERVICOS"])
 BLOQUEADOS = os.environ["PM_PROVA_BLOQUEADOS"]
 TOKEN = os.environ["PM_PROVA_TOKEN"]
+ANKIWEB_DE_VERDADE = os.environ.get("PM_PROVA_ANKIWEB_DE_VERDADE") == "1"
+LIBERADOS = set()
 
 
 def anotar(texto):
@@ -30,20 +32,29 @@ _conectar, _conectar_ex, _resolver = socket.socket.connect, socket.socket.connec
 
 
 def conectar(soquete, endereco):
-    if isinstance(endereco, tuple) and not local(endereco[0]):
+    if isinstance(endereco, tuple) and not (local(endereco[0]) or endereco[0] in LIBERADOS):
         anotar("connect %s" % (endereco[0],))
         raise OSError("rede bloqueada pela prova")
     return _conectar(soquete, endereco)
 
 
 def conectar_ex(soquete, endereco):
-    if isinstance(endereco, tuple) and not local(endereco[0]):
+    if isinstance(endereco, tuple) and not (local(endereco[0]) or endereco[0] in LIBERADOS):
         anotar("connect_ex %s" % (endereco[0],))
         return 111
     return _conectar_ex(soquete, endereco)
 
 
+def do_ankiweb(host):
+    nome = host.decode() if isinstance(host, bytes) else str(host)
+    return ANKIWEB_DE_VERDADE and (nome == "ankiweb.net" or nome.endswith(".ankiweb.net"))
+
+
 def resolver(host, *args, **kwargs):
+    if do_ankiweb(host):
+        achados = _resolver(host, *args, **kwargs)
+        LIBERADOS.update(achado[4][0] for achado in achados)
+        return achados
     if host is not None and not local(host.decode() if isinstance(host, bytes) else host):
         anotar("dns %s" % (host,))
         raise socket.gaierror("rede bloqueada pela prova")
@@ -99,8 +110,9 @@ def baixar(client, id_):
     )
 
 
-aqt.addons.fetch_update_info = informacoes
-aqt.addons.download_addon = baixar
+if not ANKIWEB_DE_VERDADE:
+    aqt.addons.fetch_update_info = informacoes
+    aqt.addons.download_addon = baixar
 
 
 def pilhas():
