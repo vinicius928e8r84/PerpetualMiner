@@ -18,11 +18,7 @@ def tem_os_campos(nomes, campos, chaves):
 
 
 def escrita_que_a_ia_nao_leu(nota, idioma):
-    campos = idioma["campos"]
-    escrita = nota["campos"].get(campos["frase_escrita"], "")
-    if nota["tipo_de_nota"] != idioma["tipo_de_nota"]:
-        return False
-    return cartoes_do_anki.a_frase_como_texto(escrita) and escrita != nota["campos"].get(campos["escrito_antes"], "")
+    return nota["tipo_de_nota"] == idioma["tipo_de_nota"] and cartoes_do_anki.a_ia_ainda_nao_leu(nota["campos"], idioma["campos"])
 
 
 def frase_a_corrigir(guid, nota, campos):
