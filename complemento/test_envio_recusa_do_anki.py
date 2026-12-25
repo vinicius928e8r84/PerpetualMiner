@@ -16,7 +16,6 @@ from complemento.test_envio_trabalho import UmEnvioDeDoisCartoes
 
 TRES = ("give up : She gave up smoking", "keep running : They keep running", "run : They run away")
 DISCO_CHEIO = OSError(28, "No space left on device")
-MEIO_EMOJI = UnicodeEncodeError("utf-8", "\ud83d", 0, 1, "surrogates not allowed")
 
 
 class AnkiQueRecusa(ColecaoEmMemoria):
@@ -84,15 +83,16 @@ class SemOndeGravarOEnvioParaDePagar(unittest.TestCase):
         self.assertEqual(dos_cartoes(estado), [("added", None), ("failed", "anki_write_failed"), ("pending", None)])
 
 
-class ARecusaSoDeUmCartao(unittest.TestCase):
-    def test_o_cartao_com_conteudo_que_o_anki_nao_guarda_falha_sozinho(self):
-        for erro in (MEIO_EMOJI, TypeError("bad argument type for built-in operation")):
-            colecao = AnkiQueRecusa(erro, so_a_tentativa=1)
+class OErroDeOutroAddonAoCriarANota(unittest.TestCase):
+    def test_o_erro_de_tipo_ou_de_valor_tambem_para_o_envio_no_primeiro_cartao(self):
+        for erro in (TypeError("unsupported operand type(s)"), ValueError("invalid literal for int()")):
+            colecao = AnkiQueRecusa(erro)
             with self.subTest(type(erro).__name__), tempfile.TemporaryDirectory() as pasta, EnvioNoTeste(pasta, colecao=colecao) as conexao:
                 conexao.criar(pedido(ID, *TRES))
                 estado = conexao.esperar(ID)
-                self.assertEqual((estado["status"], estado["lastError"], len(colecao.gravadas)), ("partial", "anki_write_failed", 2))
-                self.assertEqual(dos_cartoes(estado), [("failed", "anki_write_failed"), ("added", None), ("added", None)])
+                self.assertEqual(pagos(conexao), (1, 1))
+                self.assertEqual((estado["status"], estado["lastError"]), ("failed", "anki_write_failed"))
+                self.assertEqual(dos_cartoes(estado), [("failed", "anki_write_failed"), ("pending", None), ("pending", None)])
 
 
 class OsTextosProntosDeUmEnvioAntigo(unittest.TestCase):
