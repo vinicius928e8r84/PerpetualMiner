@@ -5,7 +5,7 @@ The cap on what the key spends per month comes on by default at US$ 10 and is pe
 ## Sub-features
 
 - `teto-aviso` at 80% a warning `Você já usou N% do teto do mês…` with **Ajustar teto** (goes to Custos and focuses the field); at 100% `O teto do mês chegou…`; below 80% or with the Conexão off, nothing.
-- `teto-custos` the card `Teto do mês` in Custos: `US$ X de US$ Y este mês`, the field `Teto do mês em dólares` (starts at 10), **Salvar teto** (`Teto salvo`, `Digite um valor maior que zero.`, `Não deu para salvar o teto. Tente de novo.`).
+- `teto-custos` the card `Teto do mês` in Custos: `US$ X de US$ Y este mês`, the field `Teto do mês em dólares` (starts at 10), **Salvar teto** (`Teto salvo`, `Digite um valor maior que zero.`, `Não deu para salvar o teto. Tente de novo.`). The field reads both ways of writing a number: `1.500,00` and `1,500.00` are 1500, `1,5` and `1.5` are 1.5, and one separator followed by exactly three digits (`1,500`, `1.500`) is a thousand (`testes/test_painel_teto.js`).
 - `teto-envio-pausado` the Envio card shows the pause text, `Quando você subir o teto ou o mês virar, o Envio continua sozinho.` and **Ver Custos**; no `US$` or `%`.
 
 ## How to get to it (user POV)

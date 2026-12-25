@@ -5,6 +5,8 @@
   const { elemento } = Veio;
   const { SITUACAO } = ConexaoAnki;
   const AVISO_A_PARTIR_DE = 0.8;
+  const NUMERO_SIMPLES = /^\d+(?:[.,]\d+)?$/;
+  const NUMERO_COM_MILHAR = /^[1-9]\d{0,2}(?:(?:\.\d{3})+(?:,\d+)?|(?:,\d{3})+(?:\.\d+)?)$/;
 
   const porId = id => document.getElementById(id);
   let dados = null;
@@ -12,7 +14,11 @@
 
   const dinheiro = valor => textoDaVoz('BRG-03.valor', { valor: Formato.numero(valor, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) });
   const numero = valor => Formato.numero(valor, { maximumFractionDigits: 2, useGrouping: false });
-  const lerNumero = texto => (/^\d+(?:[.,]\d+)?$/.test(texto.trim()) ? Number(texto.trim().replace(',', '.')) : NaN);
+  const semMilhar = texto => (NUMERO_COM_MILHAR.test(texto) ? texto.replaceAll(/[.,]/.exec(texto)[0], '') : texto);
+  const lerNumero = texto => {
+    const semSeparadorDeMilhar = semMilhar(texto.trim());
+    return NUMERO_SIMPLES.test(semSeparadorDeMilhar) ? Number(semSeparadorDeMilhar.replace(',', '.')) : NaN;
+  };
   const usado = () => (dados && dados.limitUsd > 0 ? dados.spentUsd / dados.limitUsd : 0);
 
   const pedirOTeto = pedido => ConversaComOAnki.pedir(pedido, { formato: teto => typeof teto.limitUsd === 'number' && typeof teto.spentUsd === 'number' });
