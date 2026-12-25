@@ -2,17 +2,21 @@ import json
 import os
 import sys
 import tempfile
+import threading
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from complemento import no_anki
+from complemento.paradas_do_envio import Interrompido
 from complemento.test_anki_de_mentira import AnkiComColecaoDeMentira
 from complemento.test_envio import ID, OUTRO_ID, EnvioNoTeste, pedido
 
 FILTRADO = "Estudo extra"
 FRASE = "give up : She gave up smoking"
 OUTRA_FRASE = "keep running : They keep running"
+TERCEIRA_FRASE = "better late : Better late than never"
+IDS = [1760000000000, 1760000000001, 1760000000002]
 DESCRICAO = {"baralhos": [
     {"nome": "Default"},
     {"nome": "Inglês", "notas": [{"frente": "I gave her the book", "verso": "give /ɡɪv/"}]},
@@ -20,15 +24,36 @@ DESCRICAO = {"baralhos": [
 ]}
 
 
-class OBaralhoFiltrado(unittest.TestCase):
+class ColecaoQueCaiDepoisDeGravar(no_anki.ColecaoDoAnki):
+    def __init__(self, anki, notas):
+        super().__init__(anki)
+        self.notas_ate_cair, self.caiu = notas, threading.Event()
+
+    def gravar_cartao(self, nota, frente):
+        super().gravar_cartao(nota, frente)
+        self.notas_ate_cair -= 1
+        if self.notas_ate_cair:
+            return "added"
+        self.caiu.set()
+        raise Interrompido()
+
+
+class ComOBaralhoFiltrado(unittest.TestCase):
     def setUp(self):
         self.anki = AnkiComColecaoDeMentira(DESCRICAO)
         self.addCleanup(self.anki.encerrar)
         pasta = tempfile.TemporaryDirectory()
         self.addCleanup(pasta.cleanup)
-        self.conexao = EnvioNoTeste(pasta.name, colecao=no_anki.ColecaoDoAnki(self.anki))
+        self.pasta = pasta.name
+        self.ligar(no_anki.ColecaoDoAnki(self.anki))
+        self.addCleanup(self.desligar)
+
+    def ligar(self, colecao):
+        self.conexao = EnvioNoTeste(self.pasta, colecao=colecao)
         self.conexao.__enter__()
-        self.addCleanup(self.conexao.__exit__, None, None, None)
+
+    def desligar(self):
+        self.conexao.__exit__(None, None, None)
 
     def pedir(self, caminho, corpo):
         return json.loads(self.conexao.pedir("POST", caminho, corpo=corpo)[2])
@@ -52,6 +77,8 @@ class OBaralhoFiltrado(unittest.TestCase):
     def filtrar(self, nome, filtrado):
         next(baralho for baralho in self.anki.col._baralhos if baralho.name == nome).filtrado = filtrado
 
+
+class OBaralhoFiltrado(ComOBaralhoFiltrado):
     def test_a_lista_de_baralhos_nao_oferece_o_filtrado(self):
         self.assertEqual(self.pedir("/anki/decks", {}), {"decks": ["Inglês"]})
 
@@ -83,6 +110,35 @@ class OBaralhoFiltrado(unittest.TestCase):
         numeros = self.pedir("/anki/stats/decks", {"decks": [{"deckName": FILTRADO, "lang": "en"}]})
         vocabulario = self.pedir("/anki/vocabulary", {"deck": FILTRADO, "lang": "en"})
         self.assertEqual((numeros["decks"][0]["cards"], vocabulario["totalCards"]), (1, 1))
+
+
+class OEnvioQueCaiuDepoisDeANotaEntrarNoAnki(ComOBaralhoFiltrado):
+    def cair_depois_de(self, notas, *linhas):
+        self.desligar()
+        self.filtrar(FILTRADO, False)
+        colecao = ColecaoQueCaiDepoisDeGravar(self.anki, notas)
+        self.ligar(colecao)
+        self.conexao.criar(pedido(ID, *linhas, baralho=FILTRADO))
+        self.assertTrue(colecao.caiu.wait(15))
+        self.desligar()
+
+    def voltar_com_o_baralho_filtrado(self):
+        self.filtrar(FILTRADO, True)
+        self.ligar(no_anki.ColecaoDoAnki(self.anki))
+        return self.conexao.esperar(ID)
+
+    def test_o_cartao_que_ja_esta_no_anki_nao_vira_falha_nem_e_pago_de_novo(self):
+        self.cair_depois_de(2, FRASE, OUTRA_FRASE, TERCEIRA_FRASE)
+        estado = self.voltar_com_o_baralho_filtrado()
+        self.assertEqual((estado["status"], estado["lastError"]), ("partial", "anki_write_failed"))
+        self.assertEqual((estado["successfulPhraseIds"], estado["failedPhraseIds"]), (IDS[:2], IDS[2:]))
+        self.assertEqual((self.pagos(), self.onde_ficaram()), ((0, 0), [FILTRADO] * 2))
+
+    def test_com_todos_os_cartoes_no_anki_o_envio_termina_inteiro(self):
+        self.cair_depois_de(1, FRASE)
+        estado = self.voltar_com_o_baralho_filtrado()
+        self.assertEqual((estado["status"], estado["lastError"], estado["successfulPhraseIds"]), ("completed", None, IDS[:1]))
+        self.assertEqual((self.pagos(), self.onde_ficaram()), ((0, 0), [FILTRADO]))
 
 
 if __name__ == "__main__":
