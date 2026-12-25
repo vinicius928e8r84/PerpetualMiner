@@ -20,7 +20,6 @@ const aoMudarOStorage = [];
 const pedidos = [];
 
 globalThis.PerpetualMiner = {
-  textoDaVoz: id => id,
   ConversaComOAnki: { pedir: async pedido => { pedidos.push(pedido); return resposta.atual; } },
   PedidoAoAnki: { estadoDoModelo: () => 'estado', escolherOModelo: modelo => `escolher:${modelo}` },
   ConexaoAnki: { SITUACAO, acompanhar: funcao => aoAcompanhar.push(funcao) },
@@ -30,6 +29,8 @@ globalThis.PerpetualMiner = {
 };
 globalThis.chrome = { storage: { onChanged: { addListener: funcao => aoMudarOStorage.push(funcao) } } };
 
+require('../lib/voz/texto.js');
+globalThis.PerpetualMiner.textoDaVoz = id => id;
 require('../veio/componentes.js');
 require('../painel/painel-ia-modelo.js');
 const { ModeloDosCartoes } = globalThis.PerpetualMiner;

@@ -19,7 +19,7 @@
     { chave: 'failed', rotulo: 'BRG-09.falhou', serie: 'falhou' },
   ];
 
-  const { textoDaVoz, Veio, Shell, ConexaoAnki, Contexto, IDIOMAS, PrimeiraConexao, PedidoAoAnki, ConversaComOAnki, PlanoDosCustos, SomaDosCustos, RetratoDosCustos } = raiz;
+  const { textoDaVoz, Formato, Veio, Shell, ConexaoAnki, Contexto, IDIOMAS, PrimeiraConexao, PedidoAoAnki, ConversaComOAnki, PlanoDosCustos, SomaDosCustos, RetratoDosCustos } = raiz;
   const { elemento } = Veio;
   const somar = envios => SomaDosCustos.somar(envios, ORIGENS);
   const { haQuanto } = Contexto;
@@ -305,7 +305,7 @@
   }
 
   function formatar(valor, casas) {
-    return valor.toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas });
+    return Formato.numero(valor, { minimumFractionDigits: casas, maximumFractionDigits: casas });
   }
 
   function dinheiro(valor, { quatroCasas = estado.quatroCasas } = {}) {

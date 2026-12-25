@@ -14,7 +14,7 @@
   const ouvintesDeSecao = new Map();
   const fimDosDestaques = new Map();
 
-  const { textoDaVoz, Atalhos, Veio, ConexaoAnki, ConexaoNaTela } = raiz;
+  const { textoDaVoz, Formato, Atalhos, Veio, ConexaoAnki, ConexaoNaTela } = raiz;
   const { elemento } = Veio;
   const { SITUACAO } = ConexaoAnki;
   const $ = seletor => document.querySelector(seletor);
@@ -177,7 +177,7 @@
   }
 
   function mostrarTotalDeFrases(n) {
-    porId('shell-total').textContent = n.toLocaleString('pt-BR');
+    porId('shell-total').textContent = Formato.numero(n);
     porId('shell-total-descricao').textContent = textoDaVoz('PAI-05', { n });
     porId('cfg-perigo-resumo').replaceChildren(
       elemento('span', null, n ? textoDaVoz('PAI-05', { n }) : textoDaVoz('CFG-28.nenhumaFrase')));
