@@ -26,12 +26,21 @@ def rodar(*comando):
     return r.stdout.decode("utf-8", "replace").splitlines()
 
 
+def atalho_de_pasta(caminho):
+    """No Windows, `Application Data` aponta para a pasta que a contém: entrar nela é andar em círculo."""
+    try:
+        return bool(getattr(os.lstat(caminho), "st_reparse_tag", 0))
+    except OSError:
+        return False
+
+
 def arvore(raiz, datas):
     linhas = []
     for pasta, pastas, arquivos in os.walk(raiz):
         if pasta == CASA:
             pastas[:] = [p for p in pastas if p not in FORA]
         linhas += [os.path.join(pasta, p) + os.sep for p in pastas]
+        pastas[:] = [p for p in pastas if not atalho_de_pasta(os.path.join(pasta, p))]
         for nome in arquivos:
             caminho = os.path.join(pasta, nome)
             try:

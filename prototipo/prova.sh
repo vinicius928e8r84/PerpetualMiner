@@ -29,7 +29,7 @@ N=0
 no_tempo() { timeout -k 30 "${LIMITE_DO_PASSO:-900}" "$@"; }  # um ssh mudo não segura a prova para sempre
 no_mac() {
   local commit
-  commit="$(git -C "$RAIZ" commit-tree -m "prova da Ponte" "HEAD:prototipo")" || return 2
+  commit="$(git -C "$RAIZ" -c user.name=prova-da-ponte -c user.email=prova@localhost commit-tree -m "prova da Ponte" "HEAD:prototipo")" || return 2
   no_tempo bash "$RAIZ/.agents/skills/verify-perpetualminer/scripts/no-mac.sh" "ponte-$N-$1" --commit "$commit" -- env PROVA_VALIDADE_S="$VALIDADE_S" bash ponte-mac/roteiro.sh "$1"
 }
 no_windows() {

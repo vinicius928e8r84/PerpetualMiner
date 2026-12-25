@@ -1,4 +1,4 @@
 #!/usr/bin/env bash
-export APPDATA="$CASA/Roaming" LOCALAPPDATA="$CASA/Local" PROCESSOR_ARCHITECTURE=AMD64 HOME=/tmp
+export APPDATA="$CASA/Roaming" LOCALAPPDATA="$CASA/Local" PROCESSOR_ARCHITECTURE=AMD64 SystemRoot="$CASA/Windows" HOME=/tmp
 if [ "$4" = -File ]; then exec "$PWSH" -NoProfile -File "$ENSAIO/windows.ps1" "$5" "$6"; fi
 exec "$PWSH" "$@"

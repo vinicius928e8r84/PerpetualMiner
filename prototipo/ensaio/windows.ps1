@@ -21,13 +21,13 @@ function Invoke-WebRequest {
     'x' > "$d/pythonw.exe"; [IO.Compression.ZipFile]::CreateFromDirectory($d, $OutFile); Remove-Item -Recurse $d
     if (Test-Path "$env:FAKE/mexe") { 'mais' >> "$env:APPDATA/Anki2/User 1/collection.anki2" }
 }
-function Subir { bash -c 'setsid nohup python3 -I -S "$0/ponte.py" "$0" 18733 >/dev/null 2>&1 &' "$env:LOCALAPPDATA/PerpetualMiner Prova 1133" }
+function Subir { bash -c 'setsid nohup python3 -I -S "$0/ponte.py" "$0" 18733 $(( $(date +%s) + 86400 )) >/dev/null 2>&1 &' "$env:LOCALAPPDATA/PerpetualMiner Prova 1133" }
 function Start-Process { Subir }
 function New-Object {
     param($TypeName, $ComObject)
     if (-not $ComObject) { return Microsoft.PowerShell.Utility\New-Object $TypeName }
     $c = [pscustomobject]@{}
-    $c | Add-Member ScriptMethod CreateShortcut { param($a) $s = [pscustomobject]@{ TargetPath = ''; Arguments = ''; WorkingDirectory = ''; A = $a }; $s | Add-Member ScriptMethod Save { 'atalho' > $this.A }; $s }
+    $c | Add-Member ScriptMethod CreateShortcut { param($a) $s = [pscustomobject]@{ TargetPath = ''; Arguments = ''; WorkingDirectory = ''; WindowStyle = 1; A = $a }; $s | Add-Member ScriptMethod Save { 'atalho' > $this.A }; $s }
     $c
 }
 Add-Type -AssemblyName System.IO.Compression.FileSystem

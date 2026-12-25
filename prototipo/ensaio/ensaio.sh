@@ -15,8 +15,7 @@ some() {  # espera até N s a prova sumir sozinha
 PASTA_MAC="$CASA/Library/Application Support/PerpetualMiner Prova 1132"; PLIST_MAC="$CASA/Library/LaunchAgents/com.perpetualminer.prova-1132.plist"
 instalar_e_matar_a_prova() {  # validade em s: instala, e o prova.sh morre com SIGKILL, sem desfazer nada
   PATH="$AQUI/bin:$PATH" VALIDADE_S="$1" PAUSA=60 setsid bash "$P" mac > "$T/morta.txt" 2>&1 &
-  local pid=$!; until grep -q '^INSTALADA\|^NÃO' "$T/morta.txt" 2>/dev/null; do sleep 0.2; done
-  while ! ls "$PROVA_SAIDAS"/mac-*/*-conferir.txt >/dev/null 2>&1; do sleep 0.2; done; sleep 3
+  local pid=$! i; for i in $(seq 300); do ls "$PROVA_SAIDAS"/mac-*/*-conferir.txt >/dev/null 2>&1 && break; sleep 0.2; done; sleep 3
   kill -9 -- "-$pid"; wait "$pid" 2>/dev/null
   if [ -e "$PASTA_MAC" ] && [ -s "$PROVA_SAIDAS/INSTALADA-mac.txt" ]; then echo "ok     prova.sh morto deixou a prova instalada, e isso está anotado"; else echo "FALHOU preparo do prova.sh morto"; FALHAS=1; fi
 }
@@ -39,7 +38,7 @@ for m in ${CASOS:-${MAQUINAS:-mac windows}}; do
   [ "$m" = quedas ] && continue
   porta=18732; [ "$m" = windows ] && porta=18733
   limpo; caso "$m rapida" 0 "ANKI INTOCADO em desfazer" bash "$P" $m rapida; sobra $porta
-  limpo; (until ls "$PROVA_SAIDAS"/$m-*/*-conferir.txt >/dev/null 2>&1; do sleep 1; done; sleep 2; touch "$FAKE/entrou"; echo 4000002 > "$FAKE/dock"; PATH="$AQUI/bin:$PATH" launchctl sair_e_entrar) & 
+  limpo; (for _ in $(seq 120); do ls "$PROVA_SAIDAS"/$m-*/*-conferir.txt >/dev/null 2>&1 && break; sleep 1; done; sleep 2; touch "$FAKE/entrou"; echo 4000002 > "$FAKE/dock"; PATH="$AQUI/bin:$PATH" launchctl sair_e_entrar) & 
   caso "$m inteira, o dono saiu, entrou e dormiu" 0 "Sair e entrar: a Ponte subiu sozinha" env LIMITE_MIN=2 bash "$P" $m; wait; sobra $porta
   limpo; caso "$m inteira, o dono não veio" 1 "Sair e entrar: NÃO VISTO" env LIMITE_MIN=0 bash "$P" $m; sobra $porta
   limpo; touch "$FAKE/mexe"; caso "$m, defeito plantado: o Anki foi mexido" 1 "ANKI MUDOU em instalar" bash "$P" $m rapida; sobra $porta

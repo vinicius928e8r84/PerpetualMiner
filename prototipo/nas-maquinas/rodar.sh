@@ -63,7 +63,7 @@ quedas() {
   "$PY" "$AQUI/inventario.py" comparar "$PROVA_SAIDAS/antes-quedas.json" "$PROVA_SAIDAS/depois-quedas.json" | tee "$PROVA_SAIDAS/inventario-quedas.txt"; [ "${PIPESTATUS[0]}" = 0 ] || RUIM=1
 }
 "$PY" "$AQUI/anki.py" preparar && abrir_o_anki || exit 1
-sleep 30
+sleep 330  # o Anki faz o próprio backup 5 minutos depois de abrir; a primeira foto vem depois dele
 rodada aberto
 fechar_o_anki || exit 1
 rodada fechado
