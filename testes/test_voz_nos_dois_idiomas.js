@@ -28,3 +28,21 @@ test('o ranking compara com quem está no ranking, não com todo mundo que fez o
   assert.strictEqual(emIngles('ONB-24.melhorQue', { x: 67 }), 'You did better than 67% of the people in the ranking');
   assert.strictEqual(emIngles('ONB-24.primeira'), 'No one else is in the ranking yet. It starts when more people choose to appear in it.');
 });
+
+test('o aviso de atualização que falhou é uma frase certa com o número da versão e sem ele', () => {
+  const falhou = (voz, versao) => voz('BRG-50.falhou', { versao: versao ?? voz('BRG-50.versaoAnterior') });
+  assert.strictEqual(falhou(emIngles, '5.0.1'), 'The Anki Connection is still on 5.0.1. Couldn’t update it right now.');
+  assert.strictEqual(falhou(emIngles), 'The Anki Connection is still on the previous version. Couldn’t update it right now.');
+  assert.strictEqual(falhou(emPortugues, '5.0.1'), 'A Conexão com o Anki segue na versão 5.0.1. Não deu para atualizar agora.');
+  assert.strictEqual(falhou(emPortugues), 'A Conexão com o Anki segue na versão anterior. Não deu para atualizar agora.');
+});
+
+const rotulosCitados = texto => [...texto.matchAll(/“([^”]+)”/g)].map(([, rotulo]) => rotulo);
+
+test('a nota da frente Criação só cita rótulo que o cartão mostra', () => {
+  const doCartao = ler('complemento/tipo_de_nota.py').match(/^TEXTOS_DA_CRIACAO = \{[^}]*\}/m)[0];
+  assert.deepStrictEqual(rotulosCitados(emPortugues('BRG-44.notaCriacao')), ['✓ usou a palavra']);
+  for (const texto of [emPortugues('BRG-44.notaCriacao'), emIngles('BRG-44.notaCriacao')]) {
+    for (const rotulo of rotulosCitados(texto)) assert(doCartao.includes(`"${rotulo}"`), `o cartão não mostra “${rotulo}”`);
+  }
+});
