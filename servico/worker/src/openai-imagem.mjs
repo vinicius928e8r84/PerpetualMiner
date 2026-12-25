@@ -1,5 +1,6 @@
+import { descreverAImagem } from './descricao-da-imagem.mjs';
+
 const ENDERECO = 'https://api.openai.com/v1/images/generations';
-const SEM_TEXTO = 'The picture is completely wordless: no text, no letters, no words, no numbers, no signs, no labels, no captions, no speech bubbles, no logos, no watermark. Every surface is blank and unmarked.';
 const AJUSTES = Object.freeze({ model: 'gpt-image-2.5-flare', n: 1, size: '1024x1024', quality: 'low', output_format: 'jpeg' });
 const NANOS_POR_TOKEN = Object.freeze({ textoDaEntrada: 5000, imagemDaEntrada: 8000, saida: 30_000 });
 const RECUSAS_ANTES_DE_GERAR = { 400: 'imagem_nao_saiu', 401: 'imagem_nao_saiu', 403: 'imagem_nao_saiu', 404: 'imagem_nao_saiu', 429: 'fornecedor_fora' };
@@ -37,7 +38,7 @@ export function criarAImagemDaOpenAI({ buscar, chave, prazoEmMs }) {
     const resposta = await buscar(ENDERECO, {
       method: 'POST',
       headers: { Authorization: `Bearer ${chave}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...AJUSTES, prompt: `${cena} ${SEM_TEXTO}` }),
+      body: JSON.stringify({ ...AJUSTES, prompt: descreverAImagem(cena) }),
       signal: AbortSignal.timeout(prazoEmMs),
     });
     const dados = await resposta.json();
