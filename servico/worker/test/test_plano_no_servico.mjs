@@ -56,6 +56,30 @@ test('uma instalacao da um teste so, mesmo com outra conta', async () => {
   assert.ok(!JSON.stringify([...servico.armazenamento.mapa]).includes(INSTALACAO));
 });
 
+test('a limpeza do dia apaga todo contador vencido e nao le o que fica sem prazo', async () => {
+  const servico = comPlano();
+  const credencial = await nova(servico);
+  await comecar(servico, credencial);
+  await servico.pedir(umPedido(1), { portador: credencial });
+  await servico.pedir({ cartao: cartao(1), cena: 'a lighthouse' }, { caminho: '/cartoes/imagem', portador: credencial });
+  await servico.contador.reservar({ pessoa: 'p', rede: 'r', grupo: 'teste', cartao: cartao(2), resumo: 'x', limites: { cartoes: 5, tentativas: 15 }, tetos: { grupo: 1e9, rede: 1e9 }, nanos: 1 });
+  const { kv } = servico.armazenamento;
+  const tipos = () => [...new Set(kv.list().map(([chave]) => chave.split(':')[0]))].sort();
+  const semPrazo = ['credenciais', 'credencial', 'teste-da-conta', 'teste-da-instalacao'];
+  assert.deepEqual(tipos(), ['cartao', 'gasto', 'imagem', 'pessoa', 'rede', 'reserva', ...semPrazo].sort());
+  const lidos = [];
+  const listar = kv.list;
+  kv.list = opcoes => {
+    const achados = listar(opcoes);
+    lidos.push(...achados);
+    return achados;
+  };
+  servico.passar(72 * HORA);
+  await servico.objeto.alarm();
+  assert.deepEqual(lidos.filter(([, { ate }]) => ate === undefined).map(([chave]) => chave), []);
+  assert.deepEqual(tipos(), semPrazo);
+});
+
 test('o gratuito com Cartoes entrega essa quantidade por dia', async () => {
   const servico = comPlano({ GRATUITO_EM_CARTOES_POR_DIA: '1' });
   const credencial = await nova(servico);

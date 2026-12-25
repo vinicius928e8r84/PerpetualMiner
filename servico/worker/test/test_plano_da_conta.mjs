@@ -60,6 +60,7 @@ function umServico(env = SETE_DIAS_SEM_CARTAO) {
     irPara: quando => { agora = quando; },
     configurar: ambiente => { plano = comConfiguracao(ambiente); },
     limpar: () => new Contador(kv, () => agora).limpar(),
+    instalacoesMarcadas: () => [...mapa.keys()].filter(chave => chave.startsWith('teste-da-instalacao:')).length,
     testesCriados: () => escritas.filter(chave => chave.startsWith('teste-da-conta:')).length,
   };
 }
@@ -122,6 +123,30 @@ test('a segunda instalacao em que a conta usou o teste tambem ja teve o seu', as
   await servico.comecar('uid-da-ana', 1);
   await servico.comecar('uid-da-ana', 2);
   assert.equal(await servico.comecar('uid-da-bia', 2), 'gratuito');
+});
+
+test('a conta em teste marca um numero fechado de instalacoes, e segue em teste nas outras', async () => {
+  const servico = umServico();
+  for (let numero = 1; numero <= 20; numero += 1) assert.equal(await servico.comecar('uid-da-ana', numero), 'teste');
+  assert.equal(servico.instalacoesMarcadas(), 5);
+  assert.equal(servico.mapa.size, 6);
+  assert.equal(await servico.comecar('uid-da-bia', 5), 'gratuito');
+  assert.equal(await servico.comecar('uid-da-bia', 30), 'teste');
+});
+
+test('repetir a mesma instalacao nao gasta o numero de instalacoes da conta', async () => {
+  const servico = umServico();
+  for (let vez = 1; vez <= 10; vez += 1) await servico.comecar('uid-da-ana', 1);
+  await servico.comecar('uid-da-ana', 2);
+  assert.equal(await servico.comecar('uid-da-bia', 2), 'gratuito');
+});
+
+test('a conta com o teste vencido nao marca a instalacao em que entra', async () => {
+  const servico = umServico();
+  await servico.comecar('uid-da-ana', 1);
+  servico.irPara(MEIO_DIA_EM_BRASILIA + (7 * DIA));
+  assert.equal(await servico.comecar('uid-da-ana', 2), 'gratuito');
+  assert.equal(await servico.comecar('uid-da-bia', 2), 'teste');
 });
 
 test('dois pedidos ao mesmo tempo da mesma conta criam um teste so', async () => {
