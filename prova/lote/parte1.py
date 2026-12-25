@@ -35,10 +35,10 @@ def baixar(n, p):
 
 def instalar(a, pacote):
     a.abrir_o_pacote(pacote)
-    lido = tela.esperar("anki", lambda t: any(tipo == "List" for tipo, _ in t) or any("English" in x for _, x in t), 120)
+    lido = tela.esperar("anki", lambda t: ("Text", "Language") in t, 120)
     tela.foto("04-idioma")
     linha(4, "abrir o arquivo baixado abre o Anki, que pede o idioma", lido, tela.ler()[:20])
-    diga("idioma:", tela.escolher_o_idioma("Português Brasileiro") or tela.escolher_o_idioma("Português"))
+    diga("idioma:", tela.escolher_o_idioma("Português Brasileiro"))
     tela.foto("04-idioma-escolhido")
     tela.clicar("anki", ("OK",))
     tela.clicar("anki", ("Yes", "Sim"))

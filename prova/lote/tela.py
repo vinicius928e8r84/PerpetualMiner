@@ -85,13 +85,14 @@ def codigo_na_tela(lido):
 
 
 def escolher_o_idioma(nome):
-    for janela, item in dentro("anki", ("ListItem",)):
-        if item.window_text().startswith(nome):
-            janela.set_focus()
-            item.select()
-            time.sleep(0.5)
-            return item.window_text(), item.is_selected()
-    return None
+    janela = janelas("anki")[0]
+    janela.set_focus()
+    canto = janela.rectangle()
+    clicar_no_ponto(canto.left + 100, canto.top + 150)
+    time.sleep(1)
+    send_keys(nome, with_spaces=True, pause=0.02)
+    time.sleep(0.7)
+    return nome
 
 
 def focar(programa):

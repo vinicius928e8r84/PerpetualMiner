@@ -30,7 +30,7 @@ def clicar_no_texto(p, procurado, exato=False):
 
 
 def botao(p, nome):
-    p.get_by_role("button", name=nome).locator("visible=true").first.click(timeout=15000, no_wait_after=True)
+    p.get_by_role("button", name=nome, exact=True).locator("visible=true").first.click(timeout=15000, no_wait_after=True)
 
 
 class Navegador:
@@ -42,6 +42,7 @@ class Navegador:
         self.id = carregada["result"]["id"]
         self.browser = pw.chromium.connect_over_cdp("http://127.0.0.1:" + PORTA)
         self.contexto = self.browser.contexts[0]
+        self.browser.new_browser_cdp_session().send("Browser.setDownloadBehavior", {"behavior": "default"})
         self.erros = []
         self.contexto.on("weberror", lambda e: self.erros.append(str(e.error)))
         diga("Chrome", self.browser.version)
