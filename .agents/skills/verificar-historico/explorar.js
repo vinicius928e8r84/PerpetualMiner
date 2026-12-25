@@ -113,7 +113,7 @@ function contexto(mundo, locks, extra = {}) {
     fetch: async () => ({ ok: false, json: async () => ({}) }),
     chrome: {
       contextMenus: { create() {}, removeAll(f) { f?.(); }, onClicked: evento },
-      runtime: { id: 'pm', onInstalled: evento, onStartup: evento, onMessage: evento, lastError: null, sendMessage() {}, getURL: p => p, getManifest: () => ({ name: 'PerpetualMiner', version: '0' }) },
+      runtime: { id: 'pm', onInstalled: evento, onStartup: evento, onMessage: evento, lastError: null, sendMessage() {}, getURL: p => p, getManifest: () => ({ action: { default_title: 'PerpetualMiner' }, version: '0' }) },
       storage: { local, sync: armazenamento(mundo, {}), onChanged: evento },
       tabs: { query: (_p, f) => f?.([]), sendMessage() {}, onRemoved: evento, onUpdated: evento },
       action: { setBadgeText() {}, setBadgeBackgroundColor() {}, setBadgeTextColor() {}, setTitle() {} },

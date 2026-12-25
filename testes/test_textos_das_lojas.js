@@ -1,6 +1,8 @@
 'use strict';
 
 const assert = require('assert');
+const manifesto = require('../manifest.json');
+const { lerFonte } = require('../divulgacao/lojas/textos');
 const { conferir, errosDosTrechos, errosDaPagina } = require('../divulgacao/lojas/conferir');
 
 const PROVAS = { atalho: ['lib/atalhos.js', "label: 'Alt+S'"], limite: ['lib/x.js', 'LIMITE = 100'] };
@@ -21,6 +23,10 @@ const frase = (texto, provas) => ({ descricao: [{ p: [[texto, provas]] }] });
 
 assert.deepStrictEqual(conferir(), []);
 assert.deepStrictEqual(errosCom({}), []);
+
+const daLoja = lerFonte('loja-pt');
+assert.deepStrictEqual([manifesto.name, manifesto.description], [daLoja.titulo[0], daLoja.resumo[0]], 'a loja lê o título e o resumo do manifest.json');
+assert.strictEqual(manifesto.action.default_title, 'PerpetualMiner', 'a dica do ícone continua curta');
 
 assert.match(errosCom({ titulo: ['Título longo', 'atalho'] })[0], /titulo tem 12 letras e o limite é 10/);
 assert.deepStrictEqual(errosCom({ titulo: ['Açãoaçãoaç', 'atalho'] }), []);

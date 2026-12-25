@@ -57,7 +57,7 @@ function montarPagina({ paginas, antes, motivos, limites, tituloDoAnkiWeb }) {
 <meta name="generator" content="montar.js @generated">
 <title>Textos das lojas: antes e depois</title><style>
 ${ESTILO}</style></head><body><header><h1>Textos das lojas: antes e depois</h1>
-<p>“Antes” é o texto antigo. “Novo” é o que entra no lugar, pronto para copiar. O do AnkiWeb foi aprovado e entra no próximo envio. O da Chrome Web Store ainda espera aprovação.</p><nav>${atalhos}</nav></header><main>
+<p>“Antes” é o texto antigo. “Novo” é o que entra no lugar, pronto para copiar. Já aprovados: o texto do AnkiWeb, que entra no próximo envio, e o título e o resumo da Chrome Web Store em português, que entram na próxima versão da extensão. A descrição da Chrome Web Store se cola à mão no painel da loja. A página em inglês dessa loja ainda espera aprovação.</p><nav>${atalhos}</nav></header><main>
 <section><h2>Chrome Web Store: o que mudou e por quê</h2>${listaDeMotivos(motivos.loja)}</section>
 ${daLoja('loja')}
 <section><h2>AnkiWeb: o que mudou e por quê</h2>${listaDeMotivos(motivos.ankiweb)}

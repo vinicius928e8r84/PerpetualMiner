@@ -2,7 +2,7 @@
 
 const semOuvinte = () => ({ addListener() {} });
 
-const LEITURA_DO_MANIFESTO = () => ({ name: 'PerpetualMiner', version: '0' });
+const LEITURA_DO_MANIFESTO = () => ({ action: { default_title: 'PerpetualMiner' }, version: '0' });
 
 const comPromessaSemCallback = metodo => (...argumentos) => (typeof argumentos.at(-1) === 'function'
   ? metodo(...argumentos)

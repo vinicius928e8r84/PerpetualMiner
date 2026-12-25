@@ -320,7 +320,7 @@ async function atualizarBadgeDaToolbar() {
   const badge = diaDaMineracao.badge(await diaDaMineracao.ler());
 
   await chrome.action.setBadgeText({ text: badge ? badge.texto : '' });
-  await chrome.action.setTitle({ title: badge ? badge.titulo : chrome.runtime.getManifest().name });
+  await chrome.action.setTitle({ title: badge ? badge.titulo : chrome.runtime.getManifest().action.default_title });
   if (!badge) return;
 
   await chrome.action.setBadgeBackgroundColor({ color: BADGE_COR_DE_FUNDO });
