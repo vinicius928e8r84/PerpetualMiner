@@ -231,6 +231,7 @@ for (const [caso, [commons, falha]] of Object.entries(RESERVA_SEM_FOTO)) {
 
 test('miniatura e so a do Openverse e a de 500 px do Commons, no host de hoje e no antigo', () => {
   assert.deepEqual([MINIATURA, NO_COMMONS, NO_COMMONS.replace('thumb.', 'upload.')].map(ehMiniatura), [true, true, true]);
+  assert.equal(ehMiniatura(NO_COMMONS.replace('500px-Drawer.jpg', 'lossy-page1-500px-Drawer.tif.jpg')), true);
   const outras = [
     undefined,
     MINIATURA.replace('https', 'http'),
@@ -238,6 +239,10 @@ test('miniatura e so a do Openverse e a de 500 px do Commons, no host de hoje e 
     MINIATURA.replace('openverse.org', 'openverse.org.fotos.invalid'),
     NO_COMMONS.replace('500px', '3840px'),
     NO_COMMONS.replace('thumb.', 'outro.'),
+    NO_COMMONS.replace('500px', '1500px'),
+    NO_COMMONS.replace('500px', '9500px'),
+    NO_COMMONS.replace('/thumb/', '/thumb/../../en/thumb/'),
+    NO_COMMONS.replace('Drawer.jpg/', '..\\..\\..\\..\\en/'),
     'https://upload.wikimedia.org/wikipedia/commons/a/ab/Drawer.jpg',
   ];
   assert.deepEqual(outras.map(ehMiniatura), outras.map(() => false));

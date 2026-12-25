@@ -157,6 +157,20 @@ test('so miniaturas conhecidas sao baixadas, sem seguir desvio, e no maximo 24',
   assert.ok(juiz.baixadas.every(({ opcoes }) => opcoes.redirect === 'manual'));
 });
 
+const FOTOS_SEM_LICENCA_QUE_SERVE = {
+  'de licenca nao comercial': { licenca: 'CC BY-NC 2.0', paginaDaLicenca: 'https://creativecommons.org/licenses/by-nc/2.0/' },
+  'sem licenca': { licenca: undefined, paginaDaLicenca: undefined },
+  'sem autor': { autor: '' },
+};
+
+for (const [caso, extras] of Object.entries(FOTOS_SEM_LICENCA_QUE_SERVE)) {
+  test(`a foto ${caso} nao e baixada nem julgada`, async () => {
+    const juiz = umJuiz({ resposta: comEscolha('0') });
+    assert.deepEqual(await juiz.escolher(oPedido([umaFoto(0, extras), umaFoto(1)])), { foto: umaFoto(1), nanos: CUSTO_COBRADO });
+    assert.deepEqual(juiz.baixadas.map(({ url }) => url), [umaFoto(1).miniatura]);
+  });
+}
+
 test('a reserva cobre o pior caso: cada byte escrito, cada foto no maximo e a saida inteira', async () => {
   const pedido = oPedido(Array.from({ length: 24 }, (_, numero) => umaFoto(numero, { titulo: 'д'.repeat(500) })));
   const juiz = umJuiz();
