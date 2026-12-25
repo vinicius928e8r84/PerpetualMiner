@@ -48,8 +48,8 @@ class Trabalhador:
         while not self.parar.is_set():
             job_id = None
             try:
-                self.fila.por_gravar.gravar(self.fila)
                 self._reter_se_for_a_hora()
+                self.fila.por_gravar.gravar(self.fila)
                 job_id = self.fila.reservar_o_proximo()
                 if job_id is None:
                     self.fila.mudou.wait(self.intervalo)
