@@ -88,8 +88,8 @@ test('com o sync do Chrome fora do ar, vale a marca deste computador', async () 
 
 test('o Envio leva só as que ainda existem; sem nenhuma, não começa', async () => {
   const mundo = await montar();
-  mundo.doPainel.queExistem = async pedidas => pedidas.slice(1);
   const [apagada, fica] = frasesDoEnvio(1, 2);
+  mundo.doPainel.queExistem = async pedidas => pedidas.filter(f => f.id !== apagada.id);
   mundo.remessa.enviar([apagada]);
   await adiante();
   assert.deepStrictEqual(mundo.remessa.foto().envios.length, 0);
@@ -114,6 +114,7 @@ async function enviarEApagarDuranteOPrimeiroPedido(pedidas, idsApagados) {
   const mundo = await envioComFrasesQueSomem(pedidas);
   mundo.anki.responderSempre('/jobs', ({ jobId }) => {
     mundo.apagar(...idsApagados);
+    mundo.anki.mudar(jobId, { status: 'queued', stage: 'queued', progress: {}, lastError: null });
     return { status: 201, texto: JSON.stringify({ jobId, status: 'queued' }) };
   });
   await mundo.remessa.enviar(pedidas);
