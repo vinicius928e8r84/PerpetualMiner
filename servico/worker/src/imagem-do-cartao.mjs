@@ -1,6 +1,6 @@
 import { CUSTO_DA_IMAGEM } from './fal.mjs';
 import { limitesDe, quemPaga } from './planos.mjs';
-import { resumoDaPessoa, resumoDaRede, resumoDoPedido } from './resumo.mjs';
+import { resumoDaPessoa, resumoDaRede } from './resumo.mjs';
 
 export async function fazerAImagemDoCartao(pedido, { uid, plano }, rede, d) {
   const limites = limitesDe(plano, d.planos);
@@ -10,7 +10,6 @@ export async function fazerAImagemDoCartao(pedido, { uid, plano }, rede, d) {
     pessoa: await resumoDaPessoa(uid, d.segredoDaPessoa),
     rede: await resumoDaRede(rede, d.segredoDaPessoa),
     cartao: pedido.cartao,
-    resumo: await resumoDoPedido(pedido, d.segredoDaPessoa),
     limites,
     nanos: CUSTO_DA_IMAGEM,
   });

@@ -55,7 +55,7 @@ Quando há hora para voltar, ela vem em `voltaEm` e no cabeçalho `Retry-After`.
 
 ## A imagem
 
-`POST /cartoes/imagem`, com `{ "cartao", "cena" }` e mais nada: `cena` é a descrição da imagem, até 300 caracteres. **Não há campo para a Frase**; quem chama não pode copiá-la na `cena`. A resposta é `200` com `{ "imagem": "data:image/jpeg;base64,…" }`. Só sai para um `cartao` com texto entregue, no máximo 3 pedidos, e não conta outro Cartão nem outra tentativa. A fal não devolve o uso, então cada imagem conta US$ 0,0016 fixos (512×512 a US$ 0,006 por megapixel, arredondado para cima).
+`POST /cartoes/imagem`, com `{ "cartao", "cena" }` e mais nada: `cena` é a descrição da imagem, até 300 caracteres. **Não há campo para a Frase**; quem chama não pode copiá-la na `cena`. A resposta é `200` com `{ "imagem": "data:image/jpeg;base64,…" }`. Só sai para um `cartao` com texto entregue, no máximo 3 pedidos (a `cena` pode mudar de um para o outro, para tentar outro conceito), e não conta outro Cartão nem outra tentativa. A fal não devolve o uso, então cada imagem conta US$ 0,0016 fixos (512×512 a US$ 0,006 por megapixel, arredondado para cima).
 
 O pedido à fal leva sempre `X-Fal-Store-IO: 0` e `sync_mode: true`: sem eles a fal guarda o pedido por 90 dias e deixa a imagem em endereço público. Há teste que falha se faltarem.
 

@@ -62,12 +62,11 @@ test('a imagem soma o dinheiro, sem contar outro Cartao nem tentativa', async ()
   assert.deepEqual(servico.pessoas(), [{ cartoes: 1, tentativas: 1 }]);
 });
 
-test('o mesmo Cartao tem no maximo 3 pedidos de imagem, sempre da mesma cena', async () => {
+test('o mesmo Cartao tem no maximo 3 pedidos de imagem, e a cena pode mudar entre eles', async () => {
   const servico = await comTexto();
   assert.equal((await pedirImagem(servico)).status, 200);
-  assert.deepEqual(erroDe(await pedirImagem(servico, umaImagem(1, { cena: 'Another scene.' }))), [409, 'cartao_de_outro_pedido']);
-  await pedirImagem(servico);
-  await pedirImagem(servico);
+  assert.equal((await pedirImagem(servico, umaImagem(1, { cena: 'Another scene.' }))).status, 200);
+  assert.equal((await pedirImagem(servico, umaImagem(1, { cena: 'A third scene.' }))).status, 200);
   assert.deepEqual(erroDe(await pedirImagem(servico)), [429, 'pedidos_do_cartao_acabaram']);
   assert.equal(servico.fal.chamadas.length, 3);
 });
