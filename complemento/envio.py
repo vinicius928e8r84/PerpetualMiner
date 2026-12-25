@@ -5,7 +5,7 @@ from dataclasses import dataclass
 
 from . import baralhos, voz
 from .audio_do_cartao import FRASE_APAGADA
-from .baralho_filtrado import BaralhoFiltrado
+from .baralho_filtrado import O_ANKI_NAO_GRAVA_NELE, BaralhoFiltrado
 from .correcao_da_criacao import CorrecaoDaCriacao
 from .fila_do_envio import ADICIONADO, DUPLICADO, FALHOU, NO_ANKI, TEXTO, Fila, frase_inteira_no_anki, id_do_cartao
 from .gravacao_de_json import apagar as _apagar, gravar_json as _gravar_json
@@ -245,7 +245,7 @@ class Trabalho:
 
     def _um_cartao(self, envio, cartao_id, cartao, parada):
         job_id = envio.job_id
-        if self._ja_esta_no_anki(job_id, cartao_id):
+        if self._ja_esta_no_anki(job_id, cartao_id) or parada == O_ANKI_NAO_GRAVA_NELE:
             return None
         guid = guid_do_cartao(job_id, cartao_id)
         envio.ia.conferir_o_teto()
