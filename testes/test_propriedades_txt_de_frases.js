@@ -77,12 +77,13 @@ function qualquerLinha(g, anotar) {
   if (lida.palavras) conferirAsPalavras(plano(lida));
 }
 
+const temContextoOuComecaEmDoisPontos = resto => defeitoDoContextoNoTexto(resto) || /^:( |$)/.test(resto);
 let comSeparadorConferidas = 0;
 
 function linhaSemMarcacaoEntraInteira(g, anotar) {
   const linha = anotar(g.texto());
   const resto = linha.trim();
-  if (!resto || resto.includes('[Contexto:') || /^:( |$)/.test(resto)) return;
+  if (!resto || temContextoOuComecaEmDoisPontos(resto)) return;
   const lida = TxtDeFrases.ler(linha);
   if (resto.includes(':') && lida.palavras?.length) return;
   assert.strictEqual(lida.texto, resto);
