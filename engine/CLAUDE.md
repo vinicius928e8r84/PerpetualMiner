@@ -67,6 +67,8 @@ kw1 | kw2 | kw3 : phrase [Context: Source - Title - Detail]
 Cards: `Front: / Back: / Image:` fields (RU may add `Google Image Search Queries:` block).
 `send_to_anki.py` parses with regex; all stages must use `safe_filename(keyword)` stem or files won't be found.
 
+In Russian the `Front` is the mined phrase, copied by code (`frente_da_frase.py`), and the left side of each `Alignment` pair takes the spelling of the phrase in the same step, because the Front is coloured by exact text. The model often answers `е` for `ё`. Only the duplicate check and the file name fold `ё` into `е` (`normalize_ru_phrase`).
+
 ## Image Generation
 
 `config.json` › `openai.image_model` is `gpt-image-2.5-flare` (`gpt-image-1` is removed on 2026-10-23; see the OpenAI deprecations page). `anki.deck_name`/`note_type` there are overridden at runtime (the add-on); the field names match the owner's PT-BR Anki (`Frente`/`Verso`) and are never hard-coded.
