@@ -30,6 +30,7 @@ function carregar({ estados = [comDono(DONO)], respostas = {}, legado = {}, arma
   const filaDeEstados = [...estados];
   const armazenamento = { ...(logado ? { pm_user_info: { uid } } : {}), ...armazenado };
   mundo.armazenamento = armazenamento;
+  mundo.fechamentos = 0;
 
   const transacao = () => {
     const tx = {
@@ -78,7 +79,7 @@ function carregar({ estados = [comDono(DONO)], respostas = {}, legado = {}, arma
     indexedDB: {
       open() {
         mundo.aberturas++;
-        const pedido = { result: { transaction: transacao, close() {} } };
+        const pedido = { result: { transaction: transacao, close: () => { mundo.fechamentos++; } } };
         setTimeout(() => pedido.onsuccess(), 1);
         return pedido;
       },
@@ -92,7 +93,7 @@ function carregar({ estados = [comDono(DONO)], respostas = {}, legado = {}, arma
             return Object.fromEntries(Object.entries(padrao).map(([chave, valor]) => [chave, chave in armazenamento ? armazenamento[chave] : valor]));
           },
           set: async valores => { await depois(); Object.assign(armazenamento, valores); },
-          remove: async chave => { delete armazenamento[chave]; },
+          remove: async chave => { await new Promise(ok => setTimeout(ok, 5)); delete armazenamento[chave]; },
         },
       },
     },
@@ -152,6 +153,13 @@ async function quemOuveSoSabeDoQueFicouPendente() {
   const pendente = carregar({ estados: [comDono({ ...DONO, naoEnviada: true })] });
   await pendente.chave.conferirACopia({ migrar: false });
   assert.strictEqual(pendente.ouvidos, 1, 'o aviso sai antes de a leitura terminar');
+}
+
+async function oBancoAntigoEFechadoEAsMarcasJaSairam() {
+  const mundo = carregar({ armazenado: { pm_chave_openai_versao: 3 } });
+  await mundo.chave.conferirACopia();
+  assert.strictEqual(mundo.fechamentos, mundo.aberturas);
+  assert.ok(!('pm_chave_openai_versao' in mundo.armazenamento), 'a marca antiga já saiu quando a conferência volta');
 }
 
 async function aChaveAntigaSeMudaUmaVezSo() {
@@ -262,6 +270,7 @@ async function cadaPedidoTemOSeuPrazo() {
   await sessaoExpiradaEFaltaDeResposta();
   await aContaAtual();
   await quemOuveSoSabeDoQueFicouPendente();
+  await oBancoAntigoEFechadoEAsMarcasJaSairam();
   await aChaveAntigaSeMudaUmaVezSo();
   await aChaveAntigaSoSaiSeFoiAceita();
   await semLimparOBancoAntigoNadaSegue();
