@@ -265,6 +265,12 @@ function aSolturaDoBotaoDoMouseNaoChegaNaPagina() {
   todas.Atalhos.guardarTodasAsSolturas(true);
   igual(apertar(todas, { type: 'mouseup', button: 4 }), { barrado: 1, parado: 1 });
 
+  const comOsDois = ouvindo({ pm_atalho_legenda: VOLTAR });
+  comOsDois.Atalhos.ouvirOAtalho('reportar', () => {});
+  apertar(comOsDois, mouse(3));
+  apertar(comOsDois, tecla('KeyR', { altKey: true }));
+  igual(apertar(comOsDois, { type: 'mouseup', button: 3 }), { barrado: 1, parado: 1 }, 'o atalho de teclado não desarma a guarda do botão segurado');
+
   const direto = carregar();
   direto.Atalhos.guardarSolturaDoBotao(1);
   igual(apertar(direto, { type: 'auxclick', button: 1 }), { barrado: 1, parado: 1 });
