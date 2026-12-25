@@ -24,6 +24,7 @@ $ponte = Join-Path $raiz 'ponte.py'
 $registro = Join-Path $raiz 'ponte.log'
 $inicializar = [Environment]::GetFolderPath('Startup')
 $atalho = Join-Path $inicializar 'PerpetualMiner Prova 1133.lnk'
+$validade = if ($env:PROVA_VALIDADE_S) { [int]$env:PROVA_VALIDADE_S } else { 86400 }  # depois disto a própria Ponte se desinstala
 $url = 'https://www.python.org/ftp/python/3.14.11/python-3.14.11-embed-amd64.zip'
 $sha = '52b9775fe08eb7344068fb2ea161482cd78fdccbbe921603271cd60aaaec5964'
 
@@ -100,8 +101,20 @@ function O-Que-A-Ponte-Usa {
     }
 }
 
+function Gravar-Limpeza($onde) {
+    # Atalho que tira a pasta e a si mesmo. Fica na Inicializar enquanto a instalação não termina: se o ssh cair e
+    # matar este processo, a próxima entrada na sessão limpa tudo. A Ponte também o usa quando a prova vence.
+    $s = (New-Object -ComObject WScript.Shell).CreateShortcut($onde)
+    $s.TargetPath = Join-Path $env:SystemRoot 'System32\cmd.exe'
+    $s.Arguments = '/d /c "for /l %i in (1,1,30) do @(if exist "{0}" (rd /s /q "{0}" 2>nul & if exist "{0}" ping -n 2 127.0.0.1 >nul)) & if not exist "{0}" if exist "{1}" del /f "{1}""' -f $raiz, $atalho
+    $s.WorkingDirectory = $env:SystemRoot
+    $s.WindowStyle = 7
+    $s.Save()
+}
 function Montar {
+    Gravar-Limpeza $atalho
     New-Item -ItemType Directory -Path $raiz | Out-Null
+    Gravar-Limpeza (Join-Path $raiz 'limpar.lnk')
     $zip = Join-Path $raiz 'python.zip'
     Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $zip
     $tem = (Get-FileHash -Algorithm SHA256 -LiteralPath $zip).Hash.ToLower()
@@ -115,8 +128,9 @@ function Montar {
 function Registrar {
     $s = (New-Object -ComObject WScript.Shell).CreateShortcut($atalho)
     $s.TargetPath = $pythonw
-    $s.Arguments = '-I -S "{0}" "{1}" {2}' -f $ponte, $raiz, $porta
+    $s.Arguments = '-I -S "{0}" "{1}" {2} {3}' -f $ponte, $raiz, $porta, ([DateTimeOffset]::UtcNow.ToUnixTimeSeconds() + $validade)
     $s.WorkingDirectory = $raiz
+    $s.WindowStyle = 1
     $s.Save()
     "atalho gravado às $(Get-Date -Format HH:mm:ss) em $atalho"
 }
@@ -157,7 +171,7 @@ function Instalar {
         Soltar-A-Porta-Se-For-Por-SSH ([Diagnostics.Process]::GetCurrentProcess().SessionId)
         $completa = $true
         Comparar-O-Anki $anki 'instalar'
-        'INSTALADA. O atalho fica na pasta Inicializar até o desfazer.'
+        "INSTALADA. O atalho fica na pasta Inicializar até o desfazer; depois de $validade s a prova se desinstala sozinha."
     } catch {
         "ERRO: $($_.Exception.Message)"
     } finally {
@@ -188,6 +202,8 @@ function Desfazer {
         Remove-Item -LiteralPath $raiz -Recurse -Force -ErrorAction SilentlyContinue
         if (Test-Path -LiteralPath $raiz) { Start-Sleep -Milliseconds 200 }
     }
+    Get-ChildItem -LiteralPath ([IO.Path]::GetTempPath()) -Directory -Filter 'pm-prova-*' -ErrorAction SilentlyContinue |  # de passos que caíram no meio
+        Where-Object { $_.FullName -ne $PSScriptRoot } | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
     $sobrou = @()
     if (Test-Path -LiteralPath $atalho) { $sobrou += $atalho }
     if (Test-Path -LiteralPath $raiz) { $sobrou += $raiz }

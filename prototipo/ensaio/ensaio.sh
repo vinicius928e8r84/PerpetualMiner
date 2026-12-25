@@ -9,9 +9,20 @@ mkdir -p "$FAKE" "$PM_MAC_TMP" "$PROVA_SAIDAS" "$T/py/python/bin"
 printf '#!/bin/sh\nexec %s "$@"\n' "$(readlink -f "$(command -v python3)")" > "$T/py/python/bin/python3.14"; chmod +x "$T/py/python/bin/python3.14"
 tar -czf "$FAKE/python.tar.gz" -C "$T/py" python
 FALHAS=0
+some() {  # espera até N s a prova sumir sozinha
+  for _ in $(seq "$1"); do [ -e "$PASTA_MAC" ] || [ -e "$PLIST_MAC" ] || curl -s -m 1 http://127.0.0.1:18732/health >/dev/null || return 0; sleep 1; done
+}
+PASTA_MAC="$CASA/Library/Application Support/PerpetualMiner Prova 1132"; PLIST_MAC="$CASA/Library/LaunchAgents/com.perpetualminer.prova-1132.plist"
+instalar_e_matar_a_prova() {  # validade em s: instala, e o prova.sh morre com SIGKILL, sem desfazer nada
+  PATH="$AQUI/bin:$PATH" VALIDADE_S="$1" PAUSA=60 setsid bash "$P" mac > "$T/morta.txt" 2>&1 &
+  local pid=$!; until grep -q '^INSTALADA\|^NÃO' "$T/morta.txt" 2>/dev/null; do sleep 0.2; done
+  while ! ls "$PROVA_SAIDAS"/mac-*/*-conferir.txt >/dev/null 2>&1; do sleep 0.2; done; sleep 3
+  kill -9 -- "-$pid"; wait "$pid" 2>/dev/null
+  if [ -e "$PASTA_MAC" ] && [ -s "$PROVA_SAIDAS/INSTALADA-mac.txt" ]; then echo "ok     prova.sh morto deixou a prova instalada, e isso está anotado"; else echo "FALHOU preparo do prova.sh morto"; FALHAS=1; fi
+}
 limpo() {
   rm -rf "$PROVA_SAIDAS"; mkdir -p "$PROVA_SAIDAS"
-  rm -rf "$CASA" "$FAKE"/{dock,anki,mexe,trava_o_desfazer,explorer,entrou}; mkdir -p "$CASA/Library/Application Support/Anki2/User 1" "$CASA/Roaming/Anki2/User 1" "$CASA/Local"
+  rm -rf "$CASA" "$FAKE"/{dock,anki,mexe,trava_o_desfazer,explorer,entrou,agente}; mkdir -p "$CASA/Library/Application Support/Anki2/User 1" "$CASA/Roaming/Anki2/User 1" "$CASA/Local"
   echo dados > "$CASA/Library/Application Support/Anki2/User 1/collection.anki2"; echo dados > "$CASA/Roaming/Anki2/User 1/collection.anki2"
   echo 4000001 > "$FAKE/dock"; echo "PATH=\"$AQUI/bin:$PATH\"" > "$CASA/.bash_profile"
 }
@@ -37,4 +48,15 @@ for m in ${MAQUINAS:-mac windows}; do
   rm "$FAKE/trava_o_desfazer"; caso "$m, o comando de desfazer tira depois" 0 "SAIU TUDO" bash "$P" $m desfazer; sobra $porta
   limpo; caso "$m desfazer sem nada instalado" 0 "SAIU TUDO" bash "$P" $m desfazer; sobra $porta
 done
+if [[ " ${MAQUINAS:-mac windows} " == *" mac "* ]]; then
+  echo "-- quedas, no Mac"
+  limpo; instalar_e_matar_a_prova 25; some 40; echo "vencida com a Ponte rodando:"; sobra 18732
+  limpo; instalar_e_matar_a_prova 25; pkill -STOP -f 'Prova 1132/[p]onte.py'; sleep 25; pkill -CONT -f 'Prova 1132/[p]onte.py'; some 12; echo "vencida com o Mac dormindo, ao acordar:"; sobra 18732
+  limpo; instalar_e_matar_a_prova 25; kill -9 "$(cat "$FAKE/agente")"; pkill -9 -f 'Prova 1132/[p]onte.py'; sleep 25
+  PATH="$AQUI/bin:$PATH" launchctl bootstrap x "$PLIST_MAC"; some 12; echo "vencida com o Mac desligado, ao entrar na sessão:"; sobra 18732
+  for corte in 'macOS' 'registrando' '1ª subida' 'ANKI, arquivos'; do
+    limpo; PATH="$AQUI/bin:$PATH" HOME="$CASA" bash "$AQUI/../ponte-mac/roteiro.sh" instalar 2>/dev/null | grep -m1 "^$corte" >/dev/null
+    some 25; echo "ssh cai logo depois de [$corte]:"; sobra 18732
+  done
+fi
 rm -rf "$T"; exit "$FALHAS"

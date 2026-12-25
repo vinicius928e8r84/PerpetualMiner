@@ -17,6 +17,7 @@ PLIST="$HOME/Library/LaunchAgents/$ROTULO.plist"
 NOME="PerpetualMiner Prova"
 PORTA=18732
 DOMINIO="gui/$(id -u)"
+VALIDADE_S="${PROVA_VALIDADE_S:-86400}"  # depois disto a própria Ponte se desinstala
 AQUI="$(cd "$(dirname "$0")" && pwd -P)"
 PBS=https://github.com/astral-sh/python-build-standalone/releases/download/20261211/cpython-3.14.11%2B20261211
 if [ "$(uname -m)" = arm64 ]; then
@@ -81,13 +82,14 @@ instalar() {
   echo "macOS $(sw_vers -productVersion), $(uname -m)"
   if pgrep -x -i anki >/dev/null; then echo "Anki: ABERTO (a prova não o toca)"; else echo "Anki: fechado"; fi
   fotografar_o_anki
-  trap 'echo "INTERROMPIDO: desfazendo"; desfazer; exit 1' INT TERM HUP
+  # Quem interrompe pode matar tudo em 1 s, e na queda do ssh não há mais para quem escrever: tira primeiro, calado.
+  trap 'exec >/dev/null 2>&1; tirar; exit 1' INT TERM HUP PIPE
   if montar && registrar && medir; then
-    trap - INT TERM HUP
     pgrep -x -u "$(id -u)" Dock | head -1 > "$RAIZ/dock"
     o_que_a_ponte_usa
     comparar_o_anki instalar
-    echo "INSTALADA. Ela fica de pé até o desfazer."
+    if ! echo "INSTALADA. Ela fica de pé até o desfazer, ou se desinstala sozinha em $VALIDADE_S s."; then exec >/dev/null 2>&1; tirar; exit 1; fi
+    trap - INT TERM HUP PIPE
   else
     echo "PAROU NO MEIO: desfazendo"; desfazer; exit 1
   fi
@@ -115,7 +117,7 @@ registrar() {
   <key>ProgramArguments</key><array>
     <string>$RAIZ/python/bin/$NOME</string>
     <string>-I</string><string>-S</string>
-    <string>$RAIZ/ponte.py</string><string>$RAIZ</string><string>$PORTA</string>
+    <string>$RAIZ/ponte.py</string><string>$RAIZ</string><string>$PORTA</string><string>$(( $(date +%s) + VALIDADE_S ))</string>
   </array>
   <key>RunAtLoad</key><true/>
   <key>KeepAlive</key><dict><key>SuccessfulExit</key><false/></dict>
@@ -154,13 +156,25 @@ conferir() {
   echo "MARCAS saude=1 entrou=$entrou acordou=$acordou"
 }
 
-desfazer() {
-  fotografar_o_anki
-  echo "--- ponte.log, antes de apagar"; cat "$RAIZ/ponte.log" 2>/dev/null || echo "(não existe)"
+tirar() {  # não depende de ninguém estar ouvindo: a queda do ssh não a para no meio
+  trap '' INT TERM HUP PIPE
+  local execucao="${AQUI%/repo/*}" velha
   launchctl bootout "$DOMINIO/$ROTULO" 2>/dev/null
   rm -f "$PLIST"
   for _ in $(seq 1 50); do registrado || porta_ocupada || break; sleep 0.2; done
   rm -rf "$RAIZ"
+  case "$(basename "$execucao")" in pm-ponte-*)  # pastas de passos que caíram no meio; a deste passo quem tira é o no-mac.sh
+    for velha in "$(dirname "$execucao")"/pm-ponte-*-??????; do
+      if [ -d "$velha" ] && [ -O "$velha" ] && [ ! -L "$velha" ] && [ "$velha" != "$execucao" ]; then rm -rf "$velha"; fi
+    done ;;
+  esac
+}
+
+desfazer() {
+  trap '' INT TERM HUP PIPE
+  fotografar_o_anki
+  echo "--- ponte.log, antes de apagar"; cat "$RAIZ/ponte.log" 2>/dev/null || echo "(não existe)"
+  tirar
   local sobrou=0
   if registrado; then echo "SOBROU: o registro do LaunchAgent"; sobrou=1; fi
   if [ -e "$PLIST" ]; then echo "SOBROU: $PLIST"; sobrou=1; fi

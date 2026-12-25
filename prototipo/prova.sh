@@ -7,6 +7,9 @@
 #   bash prototipo/prova.sh mac rapida          instala, confere e desfaz logo, sem esperar o dono
 #   bash prototipo/prova.sh mac desfazer        só tira tudo; pode ser repetido
 #
+# Mesmo que este comando morra, a prova se desinstala sozinha 24 horas depois (VALIDADE_S), rodando, ao acordar ou ao entrar.
+# Enquanto ela puder estar instalada, existe um arquivo INSTALADA-<máquina>.txt na pasta das saídas, com o comando de desfazer.
+#
 # LIMITE_MIN (120) é quanto ela espera o dono antes de desfazer; PAUSA (60) são os segundos entre as olhadas.
 set -u
 AQUI="$(cd "$(dirname "$0")" && pwd -P)"
@@ -16,25 +19,28 @@ case "$MAQUINA:$MODO" in
   mac:inteira|mac:rapida|mac:desfazer|windows:inteira|windows:rapida|windows:desfazer) ;;
   *) echo "uso: bash prototipo/prova.sh mac|windows [rapida|desfazer]" >&2; exit 2 ;;
 esac
-SAIDAS="${PROVA_SAIDAS:-$HOME/home-repo/state/crew/pm-wf-ponte-1118/provas}/$MAQUINA-$(date +%Y%m%d-%H%M%S)"
+TODAS="${PROVA_SAIDAS:-$HOME/home-repo/state/crew/pm-wf-ponte-1118/provas}"
+SAIDAS="$TODAS/$MAQUINA-$(date +%Y%m%d-%H%M%S)"; INSTALADA="$TODAS/INSTALADA-$MAQUINA.txt"
+VALIDADE_S="${VALIDADE_S:-86400}"
 mkdir -p "$SAIDAS" || exit 2
 export PM_VERIFY_ROOT="$SAIDAS/execucoes"
 N=0
 
+no_tempo() { timeout -k 30 "${LIMITE_DO_PASSO:-900}" "$@"; }  # um ssh mudo não segura a prova para sempre
 no_mac() {
   local commit
   commit="$(git -C "$RAIZ" commit-tree -m "prova da Ponte" "HEAD:prototipo")" || return 2
-  bash "$RAIZ/.agents/skills/verify-perpetualminer/scripts/no-mac.sh" "ponte-$N-$1" --commit "$commit" -- bash ponte-mac/roteiro.sh "$1"
+  no_tempo bash "$RAIZ/.agents/skills/verify-perpetualminer/scripts/no-mac.sh" "ponte-$N-$1" --commit "$commit" -- env PROVA_VALIDADE_S="$VALIDADE_S" bash ponte-mac/roteiro.sh "$1"
 }
 no_windows() {
   local receber
   receber='$ErrorActionPreference="Stop"; [Console]::OutputEncoding=[Text.Encoding]::UTF8
 $d=Join-Path ([IO.Path]::GetTempPath()) ("pm-prova-"+[Guid]::NewGuid().ToString("N")); New-Item -ItemType Directory $d | Out-Null
-$r=1; try { $l=[Console]::In.ReadToEnd().Trim() -split "\s+"
+$r=1; $env:PROVA_VALIDADE_S="'"$VALIDADE_S"'"; try { $l=[Console]::In.ReadToEnd().Trim() -split "\s+"
 [IO.File]::WriteAllBytes((Join-Path $d "ponte.py"),[Convert]::FromBase64String($l[0])); [IO.File]::WriteAllBytes((Join-Path $d "roteiro.ps1"),[Convert]::FromBase64String($l[1]))
 powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $d "roteiro.ps1") '"$1"'; $r=$LASTEXITCODE } finally { Remove-Item -Recurse -Force $d }; exit $r'
   { base64 -w0 "$AQUI/ponte-windows/ponte.py"; echo; base64 -w0 "$AQUI/ponte-windows/roteiro.ps1"; echo; } |
-    ssh -o BatchMode=yes -o ConnectTimeout=15 "${PM_PC_SSH:-windows-pc}" \
+    no_tempo ssh -o BatchMode=yes -o ConnectTimeout=15 -o ServerAliveInterval=15 -o ServerAliveCountMax=4 "${PM_PC_SSH:-windows-pc}" \
       "powershell -NoProfile -ExecutionPolicy Bypass -EncodedCommand $(printf %s "$receber" | iconv -t UTF-16LE | base64 -w0)" | tr -d '\r'
   return "${PIPESTATUS[1]}"
 }
@@ -49,7 +55,7 @@ desfazer() {
   trap '' INT TERM HUP
   for i in 1 2 3 4 5; do
     passo desfazer
-    if grep -q '^SAIU TUDO' "$ULTIMO"; then trap - INT TERM HUP; echo "DESFEITA: $(grep '^SAIU TUDO' "$ULTIMO")"; return 0; fi
+    if grep -q '^SAIU TUDO' "$ULTIMO"; then trap - INT TERM HUP; rm -f "$INSTALADA"; echo "DESFEITA: $(grep '^SAIU TUDO' "$ULTIMO")"; return 0; fi
     echo "tentativa $i de desfazer não terminou; tento de novo em $PAUSA s"; sleep "$PAUSA"
   done
   trap - INT TERM HUP
@@ -87,6 +93,7 @@ veredito() {
 LIMITE_MIN="${LIMITE_MIN:-120}"; PAUSA="${PAUSA:-60}"
 if [ "$MODO" = desfazer ]; then desfazer; exit; fi
 trap 'echo "INTERROMPIDA: desfazendo"; desfazer; exit 130' INT TERM HUP
+echo "Pode haver uma prova instalada ($MAQUINA) desde $(date '+%F %T'). Para tirar: bash $AQUI/prova.sh $MAQUINA desfazer" > "$INSTALADA"
 passo instalar
 if ! grep -q '^INSTALADA' "$ULTIMO"; then
   echo "NÃO INSTALOU:"; cat "$ULTIMO"
