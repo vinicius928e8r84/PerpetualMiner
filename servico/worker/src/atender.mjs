@@ -1,3 +1,4 @@
+import { ROTAS_DA_ASSINATURA, STATUS_DA_ASSINATURA } from './assinatura.mjs';
 import { criarACredencial, revogar } from './credencial.mjs';
 import { fazerAImagemDoCartao } from './imagem-do-cartao.mjs';
 import { lerOCorpo, lerOPedido, lerOPedidoDaImagem, lerOPedidoDoTeste, PedidoInvalido } from './pedido.mjs';
@@ -20,6 +21,7 @@ const STATUS_DA_RECUSA = {
   imagem_nao_saiu: 503,
   desligado: 503,
   ...STATUS_DO_PLANO,
+  ...STATUS_DA_ASSINATURA,
 };
 
 const responder = (status, corpo, cabecalhos = {}) => Response.json(corpo, { status, headers: { 'Cache-Control': 'no-store', ...cabecalhos } });
@@ -75,11 +77,17 @@ async function comecarOTeste(requisicao, d) {
   return responder(200, { plano: await d.comecarOTeste({ pessoa: credencial.uid, instalacao }) });
 }
 
+const daAssinatura = fazer => async (requisicao, d) => {
+  const { recusa, corpo } = await fazer(requisicao, d);
+  return recusa ? recusar(recusa) : responder(200, corpo);
+};
+
 const ROTAS = {
   '/cartoes/texto': { POST: fazerOTexto },
   '/cartoes/imagem': { POST: fazerAImagem },
   '/credencial': { POST: darACredencial, DELETE: tirarACredencial },
   '/plano/teste': { POST: comecarOTeste },
+  ...Object.fromEntries(Object.entries(ROTAS_DA_ASSINATURA).map(([caminho, fazer]) => [caminho, { POST: daAssinatura(fazer) }])),
 };
 
 export async function atender(requisicao, dependencias) {

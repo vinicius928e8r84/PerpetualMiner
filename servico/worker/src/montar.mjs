@@ -1,3 +1,4 @@
+import { comOPlanoPago, montarAAssinatura } from './assinatura.mjs';
 import { lerOsPlanos, lerOTeto } from './configuracao.mjs';
 import { contadorRemoto } from './contador-do-servico.mjs';
 import { conferirPelaCredencial } from './credencial.mjs';
@@ -28,7 +29,7 @@ export function montarDependencias(env, { instrucoes, conferirCredencial = null,
   const temCredencial = conferirCredencial ?? conferirConta;
   if (![env.OPENAI_CHAVE, env.SEGREDO_DA_PESSOA, temCredencial, planos, ...Object.values(tetos)].every(Boolean)) return { ligado: false };
   const oContador = contador ?? contadorRemoto(env.CONTADOR);
-  const plano = conferirConta && !planoDe ? oPlanoGuardado(env, oContador) : oPlanoDeFora(planoDe);
+  const plano = conferirConta && !planoDe ? comOPlanoPago(oPlanoGuardado(env, oContador), oContador) : oPlanoDeFora(planoDe);
   return {
     ligado: true,
     instrucoes,
@@ -43,5 +44,6 @@ export function montarDependencias(env, { instrucoes, conferirCredencial = null,
     contador: oContador,
     openai: criarAOpenAI({ buscar, chave: env.OPENAI_CHAVE, prazoEmMs }),
     fal: aFalOuNada(env.FAL_CHAVE, buscar, prazoEmMs),
+    assinatura: montarAAssinatura(env, { planos, buscar, prazoEmMs, contador: oContador, agora }),
   };
 }

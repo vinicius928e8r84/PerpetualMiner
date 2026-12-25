@@ -12,7 +12,30 @@ Só vale conta Google: conta de e-mail e senha ou anônima se cria aos montes.
 
 ## O plano
 
-`POST /plano/teste`, com a credencial e `{ "instalacao" }` (um UUID que a extensão cria uma vez), responde `200` com `{ "plano": "teste" }` ou `{ "plano": "gratuito" }`. O teste vale `TESTE_EM_DIAS` dias, o de começar incluído, e sai um por conta Google e um por instalação; pedir de novo não recomeça. Com `TESTE_PEDE_CARTAO_DE_CREDITO = "sim"` ninguém começa o teste por aqui: não há ainda quem confirme o cartão de crédito. No plano gratuito valem `GRATUITO_EM_CARTOES_POR_DIA` Cartões, com 3 tentativas cada, no teto de quem não paga; com `0` o pedido é recusado.
+`POST /plano/teste`, com a credencial e `{ "instalacao" }` (um UUID que a extensão cria uma vez), responde `200` com `{ "plano": "teste" }` ou `{ "plano": "gratuito" }` (quem assina recebe o nome do plano pago e não gasta o teste). O teste vale `TESTE_EM_DIAS` dias, o de começar incluído, e sai um por conta Google e um por instalação; pedir de novo não recomeça. Com `TESTE_PEDE_CARTAO_DE_CREDITO = "sim"` ninguém começa o teste por aqui: não há ainda quem confirme o cartão de crédito. No plano gratuito valem `GRATUITO_EM_CARTOES_POR_DIA` Cartões, com 3 tentativas cada, no teto de quem não paga; com `0` o pedido é recusado.
+
+## A assinatura
+
+Está desligada: não há conta no Stripe, preço nem chave, e ela só rodou contra um Stripe de mentira. Sem **todos** os valores abaixo, válidos, as três rotas respondem `desligado`, e o resto do serviço segue igual. Nenhum tem padrão.
+
+| Valor | O que é |
+|---|---|
+| `STRIPE_CHAVE` (segredo) | `sk_…` ou, melhor, `rk_…`, a chave restrita |
+| `STRIPE_SEGREDO_DO_AVISO` (segredo) | o `whsec_…` do endereço de aviso cadastrado no Stripe |
+| `STRIPE_PRECO`, `STRIPE_MOEDA` | o `price_…` recorrente, que diz o valor e o período, e a moeda em três letras minúsculas, que tem de ser a dele |
+| `ASSINATURA_PLANO` | o nome do plano vendido, um dos pagos de `PLANOS` |
+| `FALTA_DE_PAGAMENTO_EM_DIAS` | de 1 a 999 |
+| `VOLTA_DE_QUEM_ASSINOU`, `VOLTA_DE_QUEM_DESISTIU`, `VOLTA_DO_PORTAL` | endereços `https` |
+
+- `POST /assinatura`, com a credencial, responde `200` com `{ "endereco" }`, a página de pagamento do Stripe. Cada conta tem um cliente no Stripe e uma página aberta por vez, que vale 1 hora: pedir de novo devolve a mesma. Quem já tem assinatura não encerrada, mesmo devendo, recebe `ja_assina`.
+- `POST /assinatura/portal`, com a credencial, responde `200` com `{ "endereco" }`, o portal do Stripe, onde se cancela e se troca o cartão de crédito.
+- `POST /assinatura/aviso` é o endereço que o Stripe chama. Assinar os eventos `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.paid` e `invoice.payment_failed`. O aviso só é aceito com a assinatura do corpo cru e até 5 minutos de distância.
+
+O aviso não traz o resultado: ele só diz de qual cliente ler, e o serviço pergunta ao Stripe como estão a assinatura e as faturas pagas. Por isso aviso repetido ou fora de ordem dá no mesmo; e, se duas leituras se cruzam, vale a que começou depois. Com o Stripe fora, a resposta é `503` e o Stripe manda o aviso de novo.
+
+O plano pago vale até o fim do período da última fatura paga. Se a assinatura vai renovar, vale mais `FALTA_DE_PAGAMENTO_EM_DIAS`, contados desse fim; com cancelamento marcado ou feito, não há esse acréscimo. Depois a conta volta ao gratuito, ou ao teste, se ele ainda estiver correndo. Quem já pagou mantém o plano até a data guardada mesmo que a configuração suma.
+
+Trocar `SEGREDO_DA_PESSOA` com assinantes desfaz a ligação entre a conta e o cliente do Stripe: a pessoa perde o plano e poderia assinar outra vez.
 
 ## O pedido do texto
 
@@ -41,8 +64,11 @@ O pedido não escolhe o modelo nem manda a instrução: ela mora em `instrucoes/
 | Status | `erro` | O que houve |
 |---|---|---|
 | 400 | `pedido_invalido` | um campo não serve; `campo` diz qual |
+| 400 | `aviso_recusado` | o aviso do Stripe veio sem assinatura válida, velho ou grande demais |
 | 401 | `sem_credencial` | |
 | 403 | `gratuito_sem_cartoes` | o teste acabou ou não começou, e o plano gratuito não tem Cartões com IA |
+| 404 | `sem_assinatura` | pediram o portal para uma conta que nunca passou pela assinatura |
+| 409 | `ja_assina` | a conta já tem uma assinatura; o caminho é o portal |
 | 409 | `cartao_em_andamento` | o mesmo `cartao` já está sendo feito |
 | 409 | `cartao_sem_texto` | pediram a imagem de um `cartao` cujo texto não foi entregue |
 | 409 | `cartao_de_outro_pedido` | o mesmo `cartao` já veio com outra Frase, ou com outro campo diferente |
@@ -54,6 +80,7 @@ O pedido não escolhe o modelo nem manda a instrução: ela mora em `instrucoes/
 | 503 | `imagem_nao_saiu` | a fal respondeu sem uma imagem que sirva |
 | 503 | `fornecedor_fora` | a OpenAI não respondeu, falhou ou está sem vaga |
 | 503 | `texto_nao_saiu` | a OpenAI respondeu, sem um texto que sirva |
+| 503 | `pagamento_fora` | o Stripe não respondeu ou recusou o pedido; pode repetir |
 | 503 | `desligado` | falta uma chave, um segredo, um teto ou quem confira a credencial |
 
 Quando há hora para voltar, ela vem em `voltaEm` e no cabeçalho `Retry-After`.
@@ -70,11 +97,13 @@ O Durable Object `ContadorDoServico` guarda só contadores (gasto do dia por gru
 
 O plano da conta é pedido pelo HMAC da pessoa, nunca pelo identificador da conta Google. O teste de cada conta e de cada instalação (esta também como HMAC) fica sem prazo, para não recomeçar.
 
+De quem abriu a assinatura ficam, sem prazo, o identificador do cliente no Stripe (`cus_…`), o plano, até quando ele vale, até quando vale a página de pagamento e a contagem das leituras. E-mail, cartão de crédito, fatura e corpo do aviso não são gravados nem vão para log; o e-mail a pessoa digita na página do Stripe.
+
 ## Configuração
 
 Em `wrangler.toml`: `PLANOS` (Cartões e tentativas por dia de cada plano, se é pago e, se houver, o teto em dólares da pessoa), `TETO_DO_TESTE_EM_DOLARES`, `TETO_DOS_PAGANTES_EM_DOLARES` e `TETO_POR_REDE_EM_DOLARES`. Segredos: `OPENAI_CHAVE`, `SEGREDO_DA_PESSOA` e `FAL_CHAVE` (sem ela só a imagem fica desligada). Para ligar faltam `PROJETO_DO_FIREBASE`, `TESTE_PEDE_CARTAO_DE_CREDITO` (`sim` ou `nao`) e `GRATUITO_EM_CARTOES_POR_DIA`: os dois últimos esperam a decisão do dono, e com o projeto posto e um deles faltando o serviço não sobe. Os preços do modelo estão em `src/custo.mjs`.
 
 ## Testes
 
-- `node scripts/testar.mjs servico`: a OpenAI é de mentira e nada sai para a rede.
+- `node scripts/testar.mjs servico`: a OpenAI e o Stripe são de mentira e nada sai para a rede.
 - `node servico/worker/test/local/rodada.mjs`, depois de `npm ci --prefix servico/worker`: o Worker no `wrangler dev`, com o contador de verdade e a OpenAI de mentira, incluindo matar o processo no meio de um pedido.
