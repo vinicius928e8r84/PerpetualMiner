@@ -95,19 +95,21 @@ const credencialDeMentira = async requisicao => {
   return uid ? { uid, plano } : null;
 };
 
-export function umServico({ respostas = [textoPronto()], respostasDaFal = [imagemPronta()], env = {}, conferirCredencial = credencialDeMentira, conferirConta = null, planoDe = null, prazoEmMs = 20 } = {}) {
+export function umServico({ respostas = [textoPronto()], respostasDaFal = [imagemPronta()], env = {}, conferirCredencial = credencialDeMentira, conferirConta = null, planoDe = null, stripe = null, prazoEmMs = 20 } = {}) {
   let agora = MEIO_DIA_EM_BRASILIA;
+  if (stripe) stripe.agora = () => agora;
   const armazenamento = new Armazenamento();
   const objeto = new ContadorDoServico({ storage: armazenamento }, {}, () => agora);
   const contador = contadorRemoto({ idFromName: nome => nome, get: () => ({ fetch: (url, opcoes) => objeto.fetch(new Request(url, opcoes)) }) });
   const openai = umaOpenAI([].concat(respostas));
   const fal = umaOpenAI([].concat(respostasDaFal));
-  const buscar = (url, opcoes) => (url.startsWith('https://fal.run/') ? fal : openai).buscar(url, opcoes);
+  const daIA = url => (url.startsWith('https://fal.run/') ? fal : openai);
+  const buscar = (url, opcoes) => (stripe && url.startsWith('https://api.stripe.com/') ? stripe : daIA(url)).buscar(url, opcoes);
   const dependencias = montarDependencias({ ...AMBIENTE, ...env }, { instrucoes: INSTRUCOES, conferirCredencial, conferirConta, planoDe, buscar, contador, prazoEmMs, agora: () => agora });
 
-  async function pedir(corpo, { quem = 'ana', portador, metodo = 'POST', caminho = '/cartoes/texto', ip = '203.0.113.7' } = {}) {
+  async function pedir(corpo, { quem = 'ana', portador, metodo = 'POST', caminho = '/cartoes/texto', ip = '203.0.113.7', cabecalhos = {} } = {}) {
     const bruto = typeof corpo === 'string' ? corpo : JSON.stringify(corpo);
-    const headers = { 'cf-connecting-ip': ip, ...(portador ?? quem ? { authorization: `Bearer ${portador ?? quem}` } : {}) };
+    const headers = { 'cf-connecting-ip': ip, ...(portador ?? quem ? { authorization: `Bearer ${portador ?? quem}` } : {}), ...cabecalhos };
     const saida = await atender(new Request(`https://servico.invalid${caminho}`, { method: metodo, body: metodo === 'POST' ? bruto : undefined, headers }), dependencias);
     const texto = await saida.text();
     return { status: saida.status, corpo: texto ? JSON.parse(texto) : null, cabecalhos: saida.headers };

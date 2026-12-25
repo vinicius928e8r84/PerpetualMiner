@@ -1,3 +1,4 @@
+import { AssinaturasGuardadas } from './assinaturas-guardadas.mjs';
 import { Contador } from './contador.mjs';
 import { Credenciais } from './credenciais.mjs';
 import { diaDe, fimDoDia } from './dia.mjs';
@@ -6,7 +7,8 @@ import { PlanosGuardados } from './planos-guardados.mjs';
 const DO_DINHEIRO = ['reservar', 'acertar'];
 const DA_CREDENCIAL = ['guardarCredencial', 'lerCredencial', 'revogarCredencial', 'revogarCredenciais'];
 const DO_PLANO = ['comecarTeste', 'lerPlano'];
-const OPERACOES = [...DO_DINHEIRO, ...DA_CREDENCIAL, ...DO_PLANO];
+const DA_ASSINATURA = ['lerAssinante', 'guardarCliente', 'reservarPagina', 'comecarLeitura', 'guardarLeitura', 'lerPlanoPago'];
+const OPERACOES = [...DO_DINHEIRO, ...DA_CREDENCIAL, ...DO_PLANO, ...DA_ASSINATURA];
 
 export class ContadorDoServico {
   constructor(state, env, agora = Date.now) {
@@ -15,10 +17,12 @@ export class ContadorDoServico {
     this.contador = new Contador(state.storage.kv, agora);
     this.credenciais = new Credenciais(state.storage.kv);
     this.planos = new PlanosGuardados(state.storage.kv, agora);
+    this.assinaturas = new AssinaturasGuardadas(state.storage.kv, agora);
   }
 
   donoDa(operacao) {
     if (DA_CREDENCIAL.includes(operacao)) return this.credenciais;
+    if (DA_ASSINATURA.includes(operacao)) return this.assinaturas;
     return DO_PLANO.includes(operacao) ? this.planos : this.contador;
   }
 
