@@ -39,6 +39,7 @@ test('sem conta e duas abas: a contagem perde a Frase apagada na outra aba e gua
   await expect(cartoes(page)).toHaveCount(2);
   await expect(page.locator('#selection-count')).toHaveText('1 selecionada');
   await expect(marca(page, FERRY)).toBeChecked();
+  expect((await extensao.frases()).map(f => f.id)).toEqual([TRAIN.id, FERRY.id]);
 });
 
 test('sem conta e duas abas: apagada na outra aba a única Frase marcada, a barra da seleção some', async ({ page, context, extensao }) => {
@@ -48,4 +49,5 @@ test('sem conta e duas abas: apagada na outra aba a única Frase marcada, a barr
   await page.bringToFront();
   await expect(cartoes(page)).toHaveCount(2);
   await expect(page.locator('#frases-barra')).toBeHidden();
+  expect((await extensao.frases()).map(f => f.id)).toEqual([TRAIN.id, FERRY.id]);
 });
