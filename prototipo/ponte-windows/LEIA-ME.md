@@ -14,27 +14,19 @@ Só rode depois de o chief combinar a hora com o dono.
 
 ## O roteiro
 
-Copie `ponte.py` e `roteiro.ps1` para uma mesma pasta do PC e, no Windows PowerShell comum, nessa pasta:
+Um comando só, da raiz deste worktree, na VPS. Ele instala, mede, espera o dono, confere, tira tudo e escreve o resultado:
 
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\roteiro.ps1 instalar
-powershell -NoProfile -ExecutionPolicy Bypass -File .\roteiro.ps1 conferir
-powershell -NoProfile -ExecutionPolicy Bypass -File .\roteiro.ps1 desfazer
+```bash
+bash prototipo/prova.sh windows             # a prova inteira
+bash prototipo/prova.sh windows rapida      # sem o dono: instala, confere e tira logo
+bash prototipo/prova.sh windows desfazer    # só tira; pode ser repetido
 ```
 
-| Passo | Quem | O que fazer | O que anotar |
-|---|---|---|---|
-| 0 | dono | fechar o Anki | |
-| 1 | chief | `instalar` | o texto inteiro que ele escreve |
-| 2 | chief | esperar 2 minutos olhando a tela; abrir **Configurações > Aplicativos > Inicialização** | captura de qualquer aviso; o nome e o editor que aparecem na lista |
-| 3 | dono | sair da sessão e entrar de novo, sem abrir o Anki | se alguma janela piscou ou algum aviso apareceu |
-| 4 | chief | `conferir` | a diferença entre a entrada na sessão e a última linha `subiu` |
-| 5 | chief | `desfazer`, **sempre**, mesmo se algo falhar | tem de terminar em `SAIU TUDO` |
-| 6 | chief | olhar de novo a lista do passo 2 e apagar a pasta copiada | se a linha da prova sumiu |
+Vai por SSH para `windows-pc` (outro apelido em `PM_PC_SSH`). Depois de "INSTALADA", o dono fotografa a lista **Configurações > Aplicativos > Inicialização**, sai da sessão e entra, e diz se alguma janela piscou. No fim, olha se a linha da prova sumiu da lista.
 
-Se o `instalar` rodar por SSH, ele mede a subida, para a Ponte e deixa só o atalho: ela volta quando o dono entrar na sessão. Nesse caso, a linha "janela aberta" não vale, porque a sessão do SSH não tem tela. Rodar por SSH ainda não foi testado no PC.
+Por SSH não há tela: a linha "janela aberta" não vale, e a Ponte só volta quando o dono entra na sessão. O Windows não a religa se ela cair.
 
-Cole a saída dos três comandos no ticket. O Windows não religa a Ponte se ela cair: a pasta Inicializar só age na entrada da sessão.
+Ele compara o Anki antes e depois: nome, tamanho e data dos arquivos (sem abrir nenhum), o programa e quem usa a porta 8766. Só `ANKI INTOCADO` vale como prova, e por isso o Anki fica fechado. Se o dono não vier em 2 horas, a prova sai sozinha. Se a máquina sumir e o desfazer não conseguir, ele avisa que ela continua instalada; mesmo assim, ela deixa de subir 24 horas depois da instalação.
 
 ## O que o resultado decide
 

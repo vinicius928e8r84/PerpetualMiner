@@ -1,5 +1,9 @@
 #!/usr/bin/env bash
 while [ "${1#-}" != "$1" ]; do shift 2; done
 host="$1"; shift
+if [ -f "$FAKE/trava_o_desfazer" ]; then
+  n="$(find "$PROVA_SAIDAS" -name '*-desfazer.txt' | wc -l)"
+  if [ "$n" -gt 0 ] && [ "$n" -le "$(cat "$FAKE/trava_o_desfazer")" ]; then echo "ssh: a máquina não responde" >&2; exit 255; fi
+fi
 if [ "$host" = mac ]; then HOME="$CASA" SHELL=/bin/bash exec bash -c "$*"; fi
 HOME=/tmp exec bash -c "$*"

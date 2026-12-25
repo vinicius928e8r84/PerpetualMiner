@@ -8,12 +8,12 @@ function Get-NetTCPConnection { param($LocalPort, $State, $OwningProcess, $Error
 function Get-FileHash { @{ Hash = '52b9775fe08eb7344068fb2ea161482cd78fdccbbe921603271cd60aaaec5964' } }
 function Get-Process {
     param($Name, $ErrorAction)
-    if ($Name) { return }
-    foreach ($id in (bash -c "pgrep() { PATH=`$REAL_PATH command pgrep `"`$@`"; }; pgrep -f 'Prova 1133/ponte.py'")) {
+    if ($Name) { if ($Name -eq 'anki' -and (Test-Path "$env:FAKE/anki")) { [pscustomobject]@{ Id = 1; StartTime = 'ontem' } }; return }
+    foreach ($id in (bash -c "pgrep() { PATH=`$REAL_PATH command pgrep `"`$@`"; }; pgrep -f 'Prova 1133/[p]onte.py'")) {
         [pscustomobject]@{ Id = [int]$id; Path = "$env:LOCALAPPDATA/PerpetualMiner Prova 1133/python/pythonw.exe"; MainWindowHandle = 0; SessionId = [int](Test-Path "$env:FAKE/entrou") }
     }
 }
-function Stop-Process { param([Parameter(ValueFromPipeline)]$p, [switch]$Force, $ErrorAction) process { /bin/kill -9 $p.Id } }
+function Stop-Process { param([Parameter(ValueFromPipeline)]$p, [switch]$Force) process { /bin/kill -9 $p.Id } }
 function Invoke-WebRequest {
     param([switch]$UseBasicParsing, $TimeoutSec, $Uri, $OutFile)
     if (-not $OutFile) { return Microsoft.PowerShell.Utility\Invoke-WebRequest -TimeoutSec 2 -Uri $Uri }

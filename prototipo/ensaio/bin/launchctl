@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 PIDF="$FAKE/agente"
+for fd in /proc/self/fd/*; do n="${fd##*/}"; [ "$n" -gt 2 ] && [ "$n" -lt 200 ] && eval "exec $n>&-" 2>/dev/null; done
 case "$1" in
   bootstrap) setsid nohup python3 "$ENSAIO/launchd.py" "$3" >/dev/null 2>&1 & echo $! > "$PIDF" ;;
   bootout) [ -f "$PIDF" ] || exit 3; kill -TERM "$(cat "$PIDF")"; rm -f "$PIDF" ;;

@@ -1,2 +1,2 @@
 #!/usr/bin/env bash
-echo "$(grep -o "SHA=[0-9a-f]*" ponte-mac/roteiro.sh | tail -1 | cut -d= -f2)  $3"
+echo "$(grep -o "SHA=[0-9a-f]\{64\}" ponte-mac/roteiro.sh | tail -1 | cut -d= -f2)  $3"

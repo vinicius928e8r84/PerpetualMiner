@@ -14,30 +14,17 @@ Protótipo do ticket [Tarefa: prova real de uma Ponte mínima no Mac do dono](ht
 
 ## O roteiro
 
-Da raiz do repo, na VPS, sempre pela trava do Mac. Cada passo pede um nome de execução novo:
+Um comando só, da raiz deste worktree, na VPS. Ele instala, mede, espera o dono, confere, tira tudo e escreve o resultado:
 
 ```bash
-N=.agents/skills/verify-perpetualminer/scripts/no-mac.sh
-R="--commit prototype/ponte-mac -- bash prototipo/ponte-mac/roteiro.sh"
-bash $N ponte-1132-instalar  $R instalar
-bash $N ponte-1132-conferir1 $R conferir
-bash $N ponte-1132-conferir2 $R conferir
-bash $N ponte-1132-desfazer  $R desfazer
+bash prototipo/prova.sh mac             # a prova inteira
+bash prototipo/prova.sh mac rapida      # sem o dono: instala, confere e tira logo
+bash prototipo/prova.sh mac desfazer    # só tira; pode ser repetido
 ```
 
-| Passo | Quem | O que fazer | O que anotar |
-|---|---|---|---|
-| 0 | dono | fechar o Anki e estar com a sessão aberta | |
-| 1 | chief | `instalar` | os dois tempos (subir e religar) |
-| 2 | dono | capturar o aviso que apareceu, e a tela **Ajustes > Geral > Itens de Início e Extensões** | o texto do aviso; o nome e o desenvolvedor na lista |
-| 3 | dono | sair da sessão e entrar de novo, sem abrir o Anki | se apareceu mais algum aviso |
-| 4 | chief | `conferir` | a diferença entre a entrada na sessão e a última linha `subiu` |
-| 5 | dono | pôr o Mac para dormir por 5 minutos e acordar | |
-| 6 | chief | `conferir` | a linha `acordou`, e se o `pid` é o mesmo de antes |
-| 7 | chief | `desfazer`, **sempre**, mesmo se algo falhar | tem de terminar em `SAIU TUDO` |
-| 8 | dono | olhar de novo a lista do passo 2 | se a linha da prova sumiu |
+Depois de "INSTALADA", o dono fotografa o aviso e a lista **Ajustes > Geral > Itens de Início e Extensões**, sai da sessão e entra, e põe o Mac para dormir por 1 minuto. No fim, olha se a linha da prova sumiu da lista.
 
-As respostas ficam no `remoto.log` de cada execução. Se o Mac não responder no passo 7, a prova continua instalada: repita com um nome novo até sair.
+Ele compara o Anki antes e depois: nome, tamanho e data dos arquivos (sem abrir nenhum), o programa e quem usa a porta 8766. Só `ANKI INTOCADO` vale como prova, e por isso o Anki fica fechado. Se o dono não vier em 2 horas, a prova sai sozinha. Se a máquina sumir e o desfazer não conseguir, ele avisa que ela continua instalada; mesmo assim, ela deixa de subir 24 horas depois da instalação.
 
 ## O que o resultado decide
 
