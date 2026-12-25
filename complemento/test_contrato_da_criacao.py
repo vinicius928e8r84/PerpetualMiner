@@ -132,7 +132,7 @@ class ContratoDaCriacao(ContratoDaCorrecao, ContratoDoGanchoDaCriacao):
         colecao = self.adaptador({"baralhos": [{"nome": "Default"}, {"nome": "Inglês", "notas": [{"frente": "She <b>gave up</b> smoking", "verso": "x"}]}]})
         self.preparar(colecao)
         frentes = ("Frase", "Frente", "Front")
-        gravar = lambda guid, frase: colecao.gravar_cartao(NotaAGravar("Inglês", "PerpetualMiner Inglês", {"Frase": frase}, [], guid), FrenteDoCartao(frentes, frase.casefold().replace("<b>", "").replace("</b>", ""), lambda valor: valor.casefold().replace("<b>", "").replace("</b>", "")))
+        gravar = lambda guid, frase: colecao.gravar_cartao(NotaAGravar("Inglês", "PerpetualMiner Inglês", {"Frase": frase}, [], guid), FrenteDoCartao(frentes, frase.casefold().replace("<b>", "").replace("</b>", ""), lambda valor: valor.casefold().replace("<b>", "").replace("</b>", ""), "en"))
         self.assertEqual(gravar("g1", "She <b>gave up</b> smoking"), "duplicate")
         self.assertEqual(gravar("g2", "They keep running"), "added")
         self.assertEqual(gravar("g3", "They keep <b>running</b>"), "duplicate")

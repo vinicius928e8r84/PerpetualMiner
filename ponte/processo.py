@@ -8,10 +8,14 @@ from complemento import pasta_de_dados, registro
 from complemento.configuracao import PORTA, VERSAO
 from complemento.esperas import Esperas
 from complemento.montagem_da_conexao import Ambiente, Fronteiras, Porta, montar
+from complemento.pareamento import Pareamento
 from complemento.servicos_de_fora import ServicosDeFora
-from complemento.servidor import Conexao
 
+from . import segredo_do_canal
+from .atendente_da_ponte import ConexaoDaPonte
+from .canal import Canal
 from .colecao_da_ponte import ColecaoDaPonte
+from .colecao_fechada import ColecaoFechada
 from .copia_da_colecao import CopiaDaColecao
 from .perfis_do_anki import PerfisDoAnki, pasta_padrao
 
@@ -19,14 +23,17 @@ ESPERA_DA_PORTA_S = 5
 
 
 class Ponte:
-    def __init__(self, pasta_dos_dados, pasta_do_anki, porta, espera_da_porta_s=ESPERA_DA_PORTA_S):
+    espera_da_porta_s = ESPERA_DA_PORTA_S
+
+    def __init__(self, pasta_dos_dados, perfis, porta, leitor=ColecaoFechada):
         dados = pasta_de_dados.preparar(pasta_dos_dados)
         self.logger = registro.criar(dados.logs)
         self._copia = CopiaDaColecao(dados.raiz)
-        colecao = ColecaoDaPonte(PerfisDoAnki(pasta_do_anki), self._copia)
+        self._raiz, self.canal = dados.raiz, Canal()
+        self.colecao = colecao = ColecaoDaPonte(perfis, self._copia, self.canal, leitor)
         pecas = montar(Ambiente(dados, self.logger, VERSAO), ServicosDeFora(), Esperas(), Fronteiras(colecao=colecao))
-        self.conexao = Conexao(Porta(porta), pecas.sem_trabalhador(), colecao.perfil_aberto)
-        self._espera_da_porta_s = espera_da_porta_s
+        do_canal = Pareamento(segredo_do_canal.caminho(self._raiz), self.logger)
+        self.conexao = ConexaoDaPonte(Porta(porta), pecas.sem_trabalhador(), colecao.perfil_aberto).com_o_canal(self.canal, do_canal)
         self._sair = threading.Event()
 
     def sair(self, *_):
@@ -36,13 +43,15 @@ class Ponte:
         try:
             while not self._sair.is_set() and not self.conexao.iniciar():
                 avisar("a porta %d está ocupada; esperando" % self.conexao.porta)
-                self._sair.wait(self._espera_da_porta_s)
+                self._sair.wait(self.espera_da_porta_s)
             if self.conexao.no_ar:
+                segredo_do_canal.preparar(self._raiz, self.conexao.porta)
                 self._copia.limpar_o_que_sobrou()
                 avisar("ouvindo em %d" % self.conexao.porta)
                 self._sair.wait()
         finally:
             self.conexao.parar()
+            self.canal.fechar()
             self._copia.descartar()
 
 
@@ -66,7 +75,7 @@ def main(argumentos=None):
     leitor.add_argument("--porta", required=True, type=_porta_de_teste)
     escolhas = leitor.parse_args(argumentos)
     os.makedirs(escolhas.dados, exist_ok=True)
-    ponte = Ponte(escolhas.dados, escolhas.anki, escolhas.porta)
+    ponte = Ponte(escolhas.dados, PerfisDoAnki(escolhas.anki), escolhas.porta)
     for sinal in (signal.SIGINT, signal.SIGTERM):
         signal.signal(sinal, ponte.sair)
     ponte.rodar(_avisar)

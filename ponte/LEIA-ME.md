@@ -28,8 +28,30 @@ A cópia (`copia_da_colecao.py`) é feita uma vez e serve a todas as leituras en
 - `colecao_da_ponte.py` lê o perfil marcado. Sem perfil marcado, só escolhe sozinha quando há um único. O que só o Anki aberto faz responde `anki_closed`.
 - Com a porta ocupada, espera e tenta de novo, sem fechar ninguém.
 
+## O canal com o complemento
+
+Quem grava é sempre o Anki. O complemento liga para a Ponte em `127.0.0.1`, pergunta se há algo a fazer e devolve a resposta; o Anki não escuta em porta nenhuma.
+
+- `segredo_do_canal.py` cria o segredo do canal em `canal.json`, na pasta de dados da Ponte, legível só pela pessoa. Ele não é o segredo da extensão e não abre as rotas dela.
+- `atendente_da_ponte.py` serve as rotas `/complemento/*`. Elas usam a assinatura do Pareamento e recusam todo pedido que traga `Origin`, porque só um navegador manda esse cabeçalho.
+- `canal.py` guarda os pedidos e entrega cada um ao Anki ligado. Um segundo Anki não toma o lugar do primeiro.
+- `lado_do_anki.py` é a ponta do complemento. Só faz as ações da lista `ACOES`, no perfil que o pedido diz, e pelas mesmas funções que o complemento usa hoje.
+- `embrulho.py` leva os valores pelo JSON sem mudar o tipo deles.
+
+| Situação | O que acontece |
+|---|---|
+| Anki aberto no perfil marcado | A leitura e a gravação vão pelo canal. |
+| Anki aberto em outro perfil | A leitura vai pelo arquivo do perfil marcado; a gravação é recusada com `anki_other_profile`. |
+| Anki fechado | A leitura vai pelo arquivo; a gravação responde `anki_closed` na hora. |
+| O Anki morre com um pedido na mão | A gravação falha em até 15 s. Tentar de novo não dobra o Cartão: a procura pelo `guid` e a gravação são uma operação só dentro do Anki. |
+| A Ponte cai e volta | O complemento se liga de novo sozinho, em cerca de 1 s. |
+
+Ainda falta: usar a última leitura guardada quando o complemento não responde, abrir e fechar o Anki, e o complemento de verdade ligar o `LadoDoAnki`. Nada disso está no pacote do complemento.
+
 ## Testes
 
 - `node scripts/testar.mjs ponte` roda tudo com arquivos inventados.
 - `test_ponte_no_contrato.py` passa os exemplos de leitura de `complemento/contrato/` pela Ponte e exige a mesma resposta.
 - `test_com_o_anki_de_verdade.py` precisa da biblioteca `anki` e fica de fora sem ela. O workflow `ponte.yml` a instala e roda no Linux, no Mac e no Windows.
+- `test_colecao_pelo_canal.py` passa a Ponte e o canal pelo contrato que os adaptadores da coleção do complemento já cumprem.
+- `test_gravar_com_o_anki_de_verdade.py` grava com a biblioteca `anki` em outro processo, que morre antes de gravar ou logo depois.

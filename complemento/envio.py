@@ -299,7 +299,7 @@ class Trabalho:
         self._etapa(job_id, "send_to_anki")
         etiquetas = nota["etiquetas"] + [ETIQUETA_DE_TESTE] * bool(pedido.get("teste"))
         a_gravar = NotaAGravar(baralho, nome, nota["campos"], etiquetas, guid, arquivos)
-        frente = FrenteDoCartao(frentes, nota["frente_normalizada"], lambda valor: send_to_anki.normalize_front(valor, lang))
+        frente = FrenteDoCartao(frentes, nota["frente_normalizada"], lambda valor: send_to_anki.normalize_front(valor, lang), lang)
         try:
             resultado = self._com_a_colecao(job_id, lambda: self.colecao.gravar_cartao(a_gravar, frente))
         except baralhos.TipoDeNotaAusente:

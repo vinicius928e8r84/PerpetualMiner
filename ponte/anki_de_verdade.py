@@ -1,4 +1,6 @@
+import functools
 import json
+import logging
 import os
 import sys
 import types
@@ -6,6 +8,7 @@ import types
 from complemento import no_anki, tipo_de_nota
 from complemento.motor import send_to_anki
 from complemento.nota_a_gravar import FrenteDoCartao, NotaAGravar
+from ponte.lado_do_anki import LadoDoAnki
 from ponte.respostas_da_leitura import respostas
 
 FRASES = (("I keep trying", 0, 0), ("She gave up", 2, 40), ("They ran away", 2, 5), ("Give it back", 1, 0))
@@ -42,6 +45,32 @@ def segurar(colecao):
     colecao.close()
 
 
+def _ligar(colecao, vista):
+    lado = LadoDoAnki(sys.argv[3], vista, logging.getLogger("anki"))
+    lado.iniciar()
+    print("ligado", flush=True)
+    sys.stdin.read()
+    lado.parar()
+    colecao.close()
+
+
+def ligar(colecao):
+    _ligar(colecao, _como_o_complemento_ve(colecao))
+
+
+def ligar_e_morrer(colecao, antes):
+    vista = _como_o_complemento_ve(colecao)
+    gravar = vista.gravar_cartao
+
+    def gravar_e_morrer(nota, frente):
+        if not antes:
+            gravar(nota, frente)
+        os._exit(9)
+
+    vista.gravar_cartao = gravar_e_morrer
+    _ligar(colecao, vista)
+
+
 def rebaixar(colecao):
     colecao.close(downgrade=True)
 
@@ -63,5 +92,7 @@ def restaurar(colecao):
 if __name__ == "__main__":
     from anki.collection import Collection
 
-    acoes = {"criar": criar, "segurar": segurar, "rebaixar": rebaixar, "exportar": exportar, "restaurar": restaurar}
+    acoes = {"criar": criar, "segurar": segurar, "rebaixar": rebaixar, "exportar": exportar, "restaurar": restaurar, "ligar": ligar}
+    for nome, antes in (("morrer-antes-de-gravar", True), ("morrer-depois-de-gravar", False)):
+        acoes[nome] = functools.partial(ligar_e_morrer, antes=antes)
     acoes[sys.argv[1]](Collection(sys.argv[2]))

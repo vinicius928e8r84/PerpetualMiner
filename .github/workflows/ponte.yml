@@ -3,9 +3,9 @@ name: Ponte
 on:
   push:
     branches: [main, 'feat/ponte-*']
-    paths: ['ponte/**', 'complemento/no_anki.py', 'complemento/baralhos.py', 'complemento/normalizacao.py', '.github/workflows/ponte.yml']
+    paths: ['ponte/**', 'complemento/no_anki.py', 'complemento/baralhos.py', 'complemento/normalizacao.py', 'complemento/servidor.py', 'complemento/nota_a_gravar.py', '.github/workflows/ponte.yml']
   pull_request:
-    paths: ['ponte/**', 'complemento/no_anki.py', 'complemento/baralhos.py', 'complemento/normalizacao.py', '.github/workflows/ponte.yml']
+    paths: ['ponte/**', 'complemento/no_anki.py', 'complemento/baralhos.py', 'complemento/normalizacao.py', 'complemento/servidor.py', 'complemento/nota_a_gravar.py', '.github/workflows/ponte.yml']
 
 permissions:
   contents: read

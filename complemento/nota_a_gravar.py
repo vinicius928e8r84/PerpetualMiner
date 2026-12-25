@@ -14,9 +14,9 @@ class NotaAGravar:
 
 class FrenteDoCartao:
 
-    def __init__(self, campos, normalizada, normalizar):
+    def __init__(self, campos, normalizada, normalizar, lang=None):
         self.campos = (campos,) if isinstance(campos, str) else tuple(campos)
-        self.normalizada, self.normalizar = normalizada, normalizar
+        self.normalizada, self.normalizar, self.lang = normalizada, normalizar, lang
 
     def esta_em(self, cartao):
         return any(self._e_a_frente(nome, valor) for nome, valor in cartao["campos"])

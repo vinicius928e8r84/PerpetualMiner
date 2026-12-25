@@ -67,14 +67,20 @@ ROTAS_ABERTAS = frozenset([("GET", "/health")]) | frozenset(PAGINAS)
 ROTAS_SEM_ASSINATURA = frozenset(ROTAS_DO_PAREAMENTO) | frozenset([("POST", "/anki/responde")])
 
 
-class _Atendente(BaseHTTPRequestHandler):
+class Atendente(BaseHTTPRequestHandler):
     server_version = "PerpetualMiner"
     sys_version = ""
     _assinado = None
+    rotas = ROTAS
+    limites = LIMITES_POR_ROTA
 
     @property
     def conexao(self):
         return self.server.conexao
+
+    @property
+    def pareamento(self):
+        return self.conexao.pareamento
 
     def log_message(self, formato, *args):
         self.conexao.logger.debug("http: " + formato, *args)
@@ -100,7 +106,7 @@ class _Atendente(BaseHTTPRequestHandler):
             self.send_header("Access-Control-Expose-Headers", CABECALHO_DA_PROVA)
             self.send_header("Vary", "Origin")
         if self._assinado is not None:
-            self.send_header(CABECALHO_DA_PROVA, prova_da_resposta(Selo(self._assinado.segredo, self.conexao.pareamento.sessao, self._assinado.nonce), status, corpo))
+            self.send_header(CABECALHO_DA_PROVA, prova_da_resposta(Selo(self._assinado.segredo, self.pareamento.sessao, self._assinado.nonce), status, corpo))
         for nome, valor in (extras or {}).items():
             self.send_header(nome, valor)
         self.end_headers()
@@ -120,7 +126,7 @@ class _Atendente(BaseHTTPRequestHandler):
         return self.command == "OPTIONS" or (self.command, caminho) in ROTAS_SEM_ASSINATURA
 
     def _assinatura_vale(self, caminho, corpo):
-        verificacao = self.conexao.pareamento.verificar(self.command, caminho, corpo, self.headers)
+        verificacao = self.pareamento.verificar(self.command, caminho, corpo, self.headers)
         if verificacao.status != 200:
             return verificacao.status, verificacao.erro
         self._assinado = verificacao
@@ -161,7 +167,7 @@ class _Atendente(BaseHTTPRequestHandler):
         caminho = self.path.split("?", 1)[0]
         self._assinado = None
         origem = self.headers.get("Origin")
-        bruto = self._ler_o_corpo(LIMITES_POR_ROTA.get((self.command, caminho), LIMITE_DO_CORPO))
+        bruto = self._ler_o_corpo(self.limites.get((self.command, caminho), LIMITE_DO_CORPO))
         recusa = self._pedido_aceito(caminho, bruto)
         if recusa is not None:
             status, erro = recusa
@@ -184,7 +190,7 @@ class _Atendente(BaseHTTPRequestHandler):
         return self._responder(204, origem=origem, extras=extras)
 
     def _atender_a_rota(self, caminho, bruto, origem):
-        rota = ROTAS.get((self.command, caminho))
+        rota = self.rotas.get((self.command, caminho))
         if rota is None:
             return self._responder(404, {"error": "not_found"}, origem=origem)
         corpo = self._json_do_corpo(bruto)
@@ -220,6 +226,8 @@ class _Servidor(ThreadingHTTPServer):
 
 
 class Conexao:
+    atendente = Atendente
+
     def __init__(self, porta, pecas, perfil_aberto):
         self.porta = porta.numero
         self.origens_aceitas = tuple(porta.origens_aceitas)
@@ -246,7 +254,7 @@ class Conexao:
 
     def iniciar(self):
         try:
-            servidor = _Servidor((ENDERECO, self.porta), _Atendente)
+            servidor = _Servidor((ENDERECO, self.porta), self.atendente)
         except OSError as erro:
             self.logger.warning("A porta %d está ocupada ou indisponível; a Conexão não subiu: %s", self.porta, erro)
             return False

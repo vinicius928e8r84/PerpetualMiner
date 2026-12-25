@@ -31,7 +31,7 @@ def normalizar_a_frente(valor):
 
 
 def frente_do_cartao(frente):
-    return FrenteDoCartao("Frente", normalizar_a_frente(frente), normalizar_a_frente)
+    return FrenteDoCartao("Frente", normalizar_a_frente(frente), normalizar_a_frente, "en")
 
 
 def nota_com_midia(guid, frente, midia, tipo_de_nota="Básico"):
