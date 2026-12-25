@@ -25,11 +25,11 @@ function espiao(nome, chamadas) {
   });
 }
 
-function abrir({ buscar, endereco = ENDERECO } = {}) {
+function abrir({ buscar, endereco = ENDERECO, globais = {} } = {}) {
   const chamadas = [];
   const pedidos = [];
   const espioes = Object.fromEntries(['console', 'chrome', 'localStorage', 'sessionStorage', 'indexedDB'].map(nome => [nome, espiao(nome, chamadas)]));
-  const contexto = vm.createContext({ ...espioes, AbortSignal });
+  const contexto = vm.createContext({ ...espioes, AbortSignal, ...globais });
   vm.runInContext(fs.readFileSync(FONTE, 'utf8'), contexto);
   const { CredencialDoServico } = contexto.PerpetualMiner;
   const servico = CredencialDoServico.criar({
@@ -114,6 +114,25 @@ test('o endereço do serviço ainda não existe, então quem não o passa recebe
   assert.equal(CredencialDoServico.ENDERECO_DO_SERVICO, null);
   const servico = CredencialDoServico.criar({ buscar: () => assert.fail('pediu sem endereço') });
   assert.deepEqual(comoDado(await servico.trocar(TOKEN)), { resultado: 'desligado' });
+});
+
+test('sem um buscar de fora, o pedido sai pelo fetch do navegador com o prazo de 15 segundos', async () => {
+  const sinalDoPrazo = Symbol('sinal do prazo');
+  const prazos = [];
+  const pedidos = [];
+  const { CredencialDoServico } = abrir({
+    globais: {
+      AbortSignal: { timeout: prazo => { prazos.push(prazo); return sinalDoPrazo; } },
+      fetch: async (url, opcoes) => {
+        pedidos.push({ url, sinal: opcoes?.signal });
+        return responder(201, { credencial: CREDENCIAL })();
+      },
+    },
+  });
+  const dito = await CredencialDoServico.criar({ endereco: ENDERECO }).trocar(TOKEN);
+  assert.deepEqual(comoDado(dito), { resultado: 'pronta', credencial: CREDENCIAL });
+  assert.deepEqual(prazos, [15000]);
+  assert.deepEqual(pedidos, [{ url: `${ENDERECO}/credencial`, sinal: sinalDoPrazo }]);
 });
 
 test('trocar: um token vazio, com espaço ou que não é texto é recusado sem pedido', async () => {
