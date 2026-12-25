@@ -6,6 +6,7 @@ const { frase, abrirPainel, cartao } = require('../apoio-do-envio');
 const PADEIRO = frase(1_700_000_000_002, 'The baker opened at dawn.');
 const TREM = frase(1_700_000_000_003, 'The train arrived late again.');
 const CHEGOU = 'A new line was mined meanwhile.';
+const CHEGOU_DEPOIS = 'Another line came right after.';
 
 const campo = page => page.getByRole('textbox', { name: 'Texto da frase' });
 
@@ -18,14 +19,14 @@ async function editarOPadeiro(page, extensao) {
 
 const textosGuardados = async extensao => (await extensao.frases()).map(f => f.texto).sort();
 
-async function chegaUmaFrase(page) {
+async function chegaUmaFrase(page, texto = CHEGOU) {
   await page.evaluate(t => chrome.runtime.sendMessage({
     type: 'MINERAR', texto: t, origem: 'manual', idioma: 'Inglês',
-  }), CHEGOU);
-  await expect(cartao(page, CHEGOU)).toBeVisible();
+  }), texto);
+  await expect(cartao(page, texto)).toBeVisible();
 }
 
-test('chega uma Frase no meio da edição: o cursor e o texto digitado ficam onde estavam', async ({ page, extensao }) => {
+test('chegam duas Frases no meio da edição: o cursor e o texto digitado ficam onde estavam', async ({ page, extensao }) => {
   await editarOPadeiro(page, extensao);
   await page.keyboard.press('Home');
   await page.keyboard.type('Yesterday');
@@ -35,8 +36,13 @@ test('chega uma Frase no meio da edição: o cursor e o texto digitado ficam ond
   await expect(campo(page)).toHaveValue(`Yesterday${PADEIRO.texto}`);
   await page.keyboard.type(' morning ');
   await expect(campo(page)).toHaveValue(`Yesterday morning ${PADEIRO.texto}`);
+
+  await chegaUmaFrase(page, CHEGOU_DEPOIS);
+
+  await page.keyboard.type('early, ');
+  await expect(campo(page)).toHaveValue(`Yesterday morning early, ${PADEIRO.texto}`);
   await page.keyboard.press('Enter');
-  await expect.poll(() => textosGuardados(extensao)).toEqual([CHEGOU, TREM.texto, `Yesterday morning ${PADEIRO.texto}`].sort());
+  await expect.poll(() => textosGuardados(extensao)).toEqual([CHEGOU, CHEGOU_DEPOIS, TREM.texto, `Yesterday morning early, ${PADEIRO.texto}`].sort());
 });
 
 test('chega uma Frase com um pedaço do texto selecionado: a seleção continua e o que se digita a troca', async ({ page, extensao }) => {
