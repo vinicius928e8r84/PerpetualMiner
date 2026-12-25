@@ -22,15 +22,21 @@ function kvDeMentira(mapa, escritas = []) {
   };
 }
 
-const outraVolta = () => new Promise(resolver => { setImmediate(resolver); });
+function porta() {
+  let faltam = 1;
+  let abrir;
+  let aberta = Promise.resolve();
+  return {
+    juntar: quantos => { faltam = quantos; aberta = new Promise(resolver => { abrir = resolver; }); },
+    passar: () => { faltam -= 1; if (faltam === 0) abrir?.(); return aberta; },
+  };
+}
 
-function remoto(guardados) {
+function remoto(guardados, entrada) {
   const chamar = async (operacao, dados) => {
     const enviado = JSON.stringify(dados);
-    await outraVolta();
-    const resultado = JSON.stringify(await guardados[operacao](JSON.parse(enviado)));
-    await outraVolta();
-    return JSON.parse(resultado);
+    await entrada.passar();
+    return JSON.parse(JSON.stringify(await guardados[operacao](JSON.parse(enviado))));
   };
   return { comecarTeste: dados => chamar('comecarTeste', dados), lerPlano: dados => chamar('lerPlano', dados) };
 }
@@ -40,13 +46,15 @@ function umServico(env = SETE_DIAS_SEM_CARTAO) {
   const mapa = new Map();
   const escritas = [];
   const kv = kvDeMentira(mapa, escritas);
-  const guardados = remoto(new PlanosGuardados(kv, () => agora));
+  const entrada = porta();
+  const guardados = remoto(new PlanosGuardados(kv, () => agora), entrada);
   const comConfiguracao = ambiente => planoDaConta({ guardados, segredo: SEGREDO, configuracao: lerAConfiguracaoDoTeste(ambiente) });
   let plano = comConfiguracao(env);
   return {
     mapa,
     comecar: async (uid, numero, extras = {}) => plano.comecarOTeste({ pessoa: await resumoDaPessoa(uid, SEGREDO), instalacao: instalacao(numero), ...extras }),
     ler: async uid => plano.planoDe(await resumoDaPessoa(uid, SEGREDO)),
+    juntar: entrada.juntar,
     irPara: quando => { agora = quando; },
     configurar: ambiente => { plano = comConfiguracao(ambiente); },
     limpar: () => new Contador(kv, () => agora).limpar(),
@@ -116,12 +124,14 @@ test('a segunda instalacao em que a conta usou o teste tambem ja teve o seu', as
 
 test('dois pedidos ao mesmo tempo da mesma conta criam um teste so', async () => {
   const servico = umServico();
+  servico.juntar(2);
   assert.deepEqual(await Promise.all([servico.comecar('uid-da-ana', 1), servico.comecar('uid-da-ana', 1)]), ['teste', 'teste']);
   assert.equal(servico.testesCriados(), 1);
 });
 
 test('duas contas ao mesmo tempo na mesma instalacao: so uma ganha o teste', async () => {
   const servico = umServico();
+  servico.juntar(2);
   const planos = await Promise.all([servico.comecar('uid-da-ana', 1), servico.comecar('uid-da-bia', 1)]);
   assert.deepEqual(planos.sort(), ['gratuito', 'teste']);
   assert.equal(servico.testesCriados(), 1);
