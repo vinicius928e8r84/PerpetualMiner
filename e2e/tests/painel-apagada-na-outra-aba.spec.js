@@ -12,6 +12,7 @@ const FERRY = frase(1, 'The ferry left the harbour.');
 const BAKER = frase(2, 'The baker opened at dawn.');
 const TRAIN = frase(3, 'The train arrived late again.');
 const SO_NA_NUVEM = frase(4, 'The lighthouse blinked twice.');
+const RUSSA = { ...frase(5, 'Я улыбаюсь каждое утро.'), idioma: 'Russo' };
 const NO_COMPUTADOR = [TRAIN, BAKER, FERRY];
 const NA_NUVEM = [SO_NA_NUVEM, ...NO_COMPUTADOR];
 
@@ -89,4 +90,33 @@ test('com conta, a Frase apagada sem aviso para esta aba é conferida antes do E
   expect(await frasesPedidasAoAnki(fakes)).toEqual(idsDe(FERRY, BAKER, TRAIN));
   await expect(cartao(page, SO_NA_NUVEM)).toHaveCount(0);
   expect(await idsGuardados(extensao)).toEqual(idsDe(FERRY, BAKER, TRAIN));
+});
+
+test('com conta, a única russa apagada noutra aba enquanto o pedido em inglês espera resposta: só o Envio em inglês existe', async ({ page, context, extensao, fakes }) => {
+  await extensao.gravarStorage({ frases: [RUSSA, ...NO_COMPUTADOR] });
+  await expect(cartoes(page)).toHaveCount(5);
+  const outra = await context.newPage();
+  await outra.goto(extensao.url('painel.html#frases'));
+  await expect(cartoes(outra)).toHaveCount(5);
+  let soltar;
+  const solto = new Promise(resolve => { soltar = resolve; });
+  const seguros = [];
+  await context.route('**/jobs', async route => {
+    seguros.push(route.request().postDataJSON().lang);
+    await solto;
+    await route.fallback();
+  });
+
+  await page.bringToFront();
+  await enviarAPagina(page);
+  await expect.poll(() => seguros).toEqual(['en']);
+  await apagar(outra, RUSSA);
+  await expect(cartao(page, RUSSA)).toHaveCount(0);
+  soltar();
+
+  await page.bringToFront();
+  await expect(envio.envio(page, /^Envio em /)).toHaveCount(1);
+  await expect(envio.envio(page, 'Envio em inglês · 4 frases')).toContainText('Na fila');
+  expect(seguros).toEqual(['en']);
+  expect(await frasesPedidasAoAnki(fakes)).toEqual(idsDe(FERRY, BAKER, TRAIN, SO_NA_NUVEM));
 });

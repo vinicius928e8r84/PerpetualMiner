@@ -4,7 +4,7 @@ const assert = require('assert');
 const fs = require('fs');
 const test = require('node:test');
 const vm = require('vm');
-const { montar, adiante, frases: frasesDoEnvio } = require('./remessa_em_memoria.js');
+const { montar, adiante, frases: frasesDoEnvio, situacoes, AJUSTES, Remessa } = require('./remessa_em_memoria.js');
 
 const json = valor => JSON.parse(JSON.stringify(valor));
 const AGORA = Date.now();
@@ -97,3 +97,94 @@ test('o Envio leva só as que ainda existem; sem nenhuma, não começa', async (
   await adiante();
   assert.deepStrictEqual(json(mundo.remessa.foto().envios.map(item => item.envio.ids)), [[fica.id]]);
 });
+
+const INGLESA = { id: 1, texto: 'hello' };
+const RUSSAS = [{ id: 2, texto: 'привет' }, { id: 4, texto: 'спасибо' }];
+
+async function envioComFrasesQueSomem(pedidas, opcoes) {
+  const mundo = await montar(opcoes);
+  const apagadas = new Set();
+  const naoApagadas = lista => lista.filter(f => !apagadas.has(f.id));
+  mundo.doPainel.frasesPorId = lista => naoApagadas(pedidas.filter(f => lista.includes(f.id)));
+  mundo.doPainel.queExistem = async lista => naoApagadas(lista);
+  return { ...mundo, apagar: (...lista) => lista.forEach(id => apagadas.add(id)) };
+}
+
+async function enviarEApagarDuranteOPrimeiroPedido(pedidas, idsApagados) {
+  const mundo = await envioComFrasesQueSomem(pedidas);
+  mundo.anki.responderSempre('/jobs', ({ jobId }) => {
+    mundo.apagar(...idsApagados);
+    return { status: 201, texto: JSON.stringify({ jobId, status: 'queued' }) };
+  });
+  await mundo.remessa.enviar(pedidas);
+  await adiante();
+  return mundo;
+}
+
+const frasesDosPedidos = mundo => mundo.anki.corposDe('/jobs').map(corpo => [corpo.lang, corpo.entries.map(e => e.phraseId)]);
+const idsAcompanhados = mundo => json(mundo.remessa.foto().envios.map(({ envio }) => [envio.lang, envio.ids]));
+
+test('a única russa apagada enquanto o pedido em inglês espera resposta: nenhum pedido vazio sai e o Envio em russo deixa a remessa', async () => {
+  const mundo = await enviarEApagarDuranteOPrimeiroPedido([INGLESA, RUSSAS[0]], [2]);
+  assert.deepStrictEqual(frasesDosPedidos(mundo), [['en', [1]]]);
+  assert.deepStrictEqual(idsAcompanhados(mundo), [['en', [1]]]);
+  assert.deepStrictEqual(mundo.armazenamento.guardado().envios.map(e => e.lang), ['en']);
+});
+
+test('uma de duas russas apagada enquanto o pedido em inglês espera resposta: o Envio em russo não conta a apagada como a que não entrou', async () => {
+  const mundo = await enviarEApagarDuranteOPrimeiroPedido([INGLESA, ...RUSSAS], [2]);
+  assert.deepStrictEqual(frasesDosPedidos(mundo), [['en', [1]], ['ru', [4]]]);
+  assert.deepStrictEqual(idsAcompanhados(mundo), [['en', [1]], ['ru', [4]]]);
+  mundo.anki.mudar('u1', { status: 'done', successfulPhraseIds: [1] });
+  mundo.anki.mudar('u2', { status: 'done', successfulPhraseIds: [4] });
+  await mundo.relogio.passar(2000);
+  assert.deepStrictEqual(mundo.remessa.foto().idiomas.map(({ lang, total, falhas }) => [lang, total, falhas]), [['en', 1, 0], ['ru', 1, 0]]);
+});
+
+test('o Envio que não começou e ficou sem nenhuma Frase: tentar de novo encerra a remessa, sem pedido', async () => {
+  let ajustesForaDoAr = true;
+  const ajustes = { get en() { if (ajustesForaDoAr) throw new Error('sem preset'); return AJUSTES.en; } };
+  const mundo = await envioComFrasesQueSomem([INGLESA], { ajustes });
+  await mundo.remessa.enviar([INGLESA]);
+  assert.deepStrictEqual(situacoes(mundo), [['u1', 'naoComecou']]);
+  ajustesForaDoAr = false;
+  mundo.apagar(1);
+  await mundo.remessa.tentarDeNovo(mundo.remessa.foto().envios[0].envio);
+  await adiante();
+  assertRemessaEncerrada(mundo);
+});
+
+test('a única Frase apagada logo depois da conferência: a remessa encerra, sem pedido', async () => {
+  const mundo = await envioComFrasesQueSomem([INGLESA]);
+  const conferir = mundo.doPainel.queExistem;
+  mundo.doPainel.queExistem = async lista => {
+    const existem = await conferir(lista);
+    mundo.apagar(1);
+    return existem;
+  };
+  await mundo.remessa.enviar([INGLESA]);
+  await adiante();
+  assertRemessaEncerrada(mundo);
+});
+
+test('se a conferência no meio do Envio falhar, vale a lista da tela e o Envio segue', async () => {
+  const mundo = await envioComFrasesQueSomem([INGLESA]);
+  let conferencias = 0;
+  mundo.doPainel.queExistem = async lista => {
+    conferencias += 1;
+    if (conferencias > 1) throw new Error('armazenamento fora');
+    return lista;
+  };
+  await mundo.remessa.enviar([INGLESA]);
+  await adiante();
+  assert.deepStrictEqual(frasesDosPedidos(mundo), [['en', [1]]]);
+  assert.deepStrictEqual(situacoes(mundo), [['u1', 'naFila']]);
+});
+
+function assertRemessaEncerrada(mundo) {
+  assert.strictEqual(mundo.anki.pedidos('/jobs'), 0);
+  assert.strictEqual(mundo.remessa.foto().ativa, false);
+  assert.strictEqual(mundo.remessa.foto().fase, 'parada');
+  assert.strictEqual(mundo.armazenamento.guardado(), undefined);
+  assert.strictEqual(mundo.mudancas.at(-1)[0], Remessa.MUDANCA.ENCERROU);
+}
