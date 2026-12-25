@@ -47,6 +47,7 @@
   <script src="/lib/ankiweb.js">
   <script src="/lib/abridor.js">
   <script src="/lib/abrir-o-anki.js">
+  <script src="/lib/maior-id.js">
   <script src="/lib/historico.js">
   <script src="/lib/nuvem-do-firestore.js">
   <script src="/lib/sincronizacao.js">

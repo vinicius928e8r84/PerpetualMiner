@@ -35,8 +35,10 @@ function criarComputador(mundo, { desvio = 0, local = {}, sync = {}, comConta = 
   const areas = { local: areaEmMemoria(local), sync: areaEmMemoria(sync) };
   const historico = Historico.criar({ armazenamento: areas.local });
   const nuvem = comConta ? mundo.nuvem : null;
-  const sincronizacao = criarSincronizacao({ nuvem, armazenamento: areas });
+  const sincronizacao = criarSincronizacao({ nuvem, armazenamento: areas, agora: () => Date.now() });
   const pc = { desvio, local, sync, tela: [] };
+
+  pc.encherOArmazenamento = () => { areas.local.set = async () => { throw new Error('QUOTA_BYTES quota exceeded'); }; };
 
   const naVezDele = fazer => async (...argumentos) => {
     mundo.tempo += MINUTO;

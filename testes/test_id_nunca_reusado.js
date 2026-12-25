@@ -113,6 +113,15 @@ test('a apagada que só a Nuvem conhece conta ao atualizar a extensão, sem abri
   assert.ok(dados.frases[0].id > doFuturo.id + 1);
 });
 
+test('com o armazenamento cheio, o Painel ainda abre com as Frases da Nuvem', async () => {
+  const mundo = criarMundo();
+  await mundo.nuvem.gravarFrase(PRIMEIRA);
+  const pc = mundo.computador();
+  pc.encherOArmazenamento();
+  await pc.abrirOPainel();
+  assert.deepStrictEqual(mundo.tudoDe(pc), { naTela: ['primeira'], nesteComputador: [], naNuvem: ['primeira'] });
+});
+
 test('atualizar sem rede não impede minerar', async () => {
   const antiga = novaFrase(Date.now() + HORA, 'primeira');
   const { sw, dados } = cenario([antiga]);
