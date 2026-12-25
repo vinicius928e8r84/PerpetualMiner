@@ -79,7 +79,7 @@ const CASOS_DO_BADGE = [
     nome: 'com os dois idiomas desligados não há badge',
     en: { ligado: false, limite: 20, hoje: 12 },
     ru: { ligado: false, limite: 20, hoje: 13 },
-    esperado: { badge: '', tooltip: 'PerpetualMiner' },
+    esperado: { badge: '', tooltip: 'PerpetualMiner: frases de vídeos e livros para o Anki' },
   },
   {
     nome: 'quando todos os ligados bateram o limite, o tooltip diz isso',
