@@ -1,0 +1,104 @@
+import contextlib
+import json
+import os
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from complemento.test_envio import FIM, ID, chats, pedido
+from complemento.test_envio_imagem import FOTOS, FRASE, juiz_que_prefere, so_a_imagem
+from complemento.test_imagens_de_mentira import png_de
+from complemento.test_teto_do_mes import DIA_20, EnvioNoTetoDoMes, esperando_o_teto, teto_de
+
+SEIS_FRASES = tuple("%s : They saw the %s" % (palavra, palavra) for palavra in ("bicycle", "knife", "sunset", "window", "bridge", "horse"))
+NENHUMA_FOTO = {}
+SO_GERADA, FOTO_REAL = "2", "1"
+
+
+@contextlib.contextmanager
+def custo_travado(conexao, job_id=ID):
+    pasta = os.path.join(conexao.pasta, "custos", job_id)
+    arquivo = os.path.join(pasta, "costs.jsonl")
+    os.makedirs(pasta, exist_ok=True)
+    with open(arquivo, "a", encoding="utf-8"):
+        pass
+    os.chmod(arquivo, 0o444)
+    try:
+        yield
+    finally:
+        os.chmod(arquivo, 0o644)
+
+
+def fim_ou_teto(estado):
+    return esperando_o_teto(estado) or estado["status"] in FIM
+
+
+def gasto(conexao):
+    return teto_de(conexao)[1]["spentUsd"]
+
+
+def imagens_das_notas(conexao):
+    return [dados for nota in conexao.conexao.colecao.gravadas for dados in so_a_imagem(nota["midia"]).values()]
+
+
+def tipos_anotados(conexao):
+    return sorted(registro["type"] for registro in conexao.conexao.fila.registros_de_custo(ID))
+
+
+class AImagemPagaQuandoOCustoNaoPodeSerAnotado(unittest.TestCase):
+    def enviar(self, origem, fotos, travado):
+        corpo = dict(pedido(ID, FRASE), imageSource=origem)
+        with tempfile.TemporaryDirectory() as pasta, EnvioNoTetoDoMes(pasta) as conexao:
+            conexao.openverse.fotos = fotos
+            conexao.openai.juiz = juiz_que_prefere(1)
+            with custo_travado(conexao) if travado else contextlib.nullcontext():
+                conexao.criar(corpo)
+                conexao.esperar(ID)
+                durante = gasto(conexao)
+            pagas = len(conexao.openai.imagens), len(conexao.openai.juizes), len(conexao.openai.triagens)
+            return imagens_das_notas(conexao), pagas, [durante, gasto(conexao), gasto(conexao)], tipos_anotados(conexao)
+
+    def conferir_que_e_igual_ao_envio_sadio(self, origem, fotos, imagem, pagas):
+        sadio, travado = self.enviar(origem, fotos, travado=False), self.enviar(origem, fotos, travado=True)
+        self.assertEqual(sadio[:2], ([imagem], pagas))
+        self.assertGreater(sadio[2][0], 0)
+        self.assertEqual(travado, sadio)
+
+    def test_a_imagem_gerada_entra_no_cartao_e_o_teto_ve_a_triagem_e_a_geracao(self):
+        self.conferir_que_e_igual_ao_envio_sadio(SO_GERADA, FOTOS, png_de("gerada"), (1, 0, 1))
+
+    def test_no_modo_padrao_sem_foto_a_imagem_gerada_tambem_entra_e_conta(self):
+        self.conferir_que_e_igual_ao_envio_sadio(FOTO_REAL, NENHUMA_FOTO, png_de("gerada"), (1, 0, 0))
+
+    def test_a_foto_que_o_juiz_pago_escolheu_entra_no_cartao_e_o_juiz_conta(self):
+        self.conferir_que_e_igual_ao_envio_sadio(FOTO_REAL, FOTOS, png_de("foto-b"), (0, 1, 0))
+
+    def test_o_gasto_da_imagem_que_nao_foi_anotado_segura_o_envio_no_teto(self):
+        with tempfile.TemporaryDirectory() as pasta, EnvioNoTetoDoMes(pasta, teto=0.1) as conexao:
+            with custo_travado(conexao):
+                conexao.criar(dict(pedido(ID, *SEIS_FRASES), imageSource=SO_GERADA))
+                parado = conexao.esperar(ID, fim_ou_teto)
+                pagos = len(chats(conexao.openai)), len(conexao.openai.imagens)
+                entraram = imagens_das_notas(conexao)
+        self.assertEqual((esperando_o_teto(parado), pagos, entraram), (True, (2, 2), [png_de("gerada")] * 2))
+
+    def test_o_custo_que_trava_no_meio_da_imagem_nao_a_conta_duas_vezes(self):
+        da_imagem = {"date": "2026-10-12", "type": "image", "source": "dalle", "cost_usd": 0.05, "keyword": "1-0"}
+        do_pipeline = {"date": "2026-10-12", "type": "image_pipeline", "final_source": "gerada", "actual_cost_usd": 0.05, "keyword": "1-0"}
+        with tempfile.TemporaryDirectory() as pasta, EnvioNoTetoDoMes(pasta) as conexao:
+            conexao.conexao.teto.hoje = lambda: DIA_20
+            conexao.criar(pedido(ID, FRASE))
+            conexao.esperar(ID)
+            custos_do_envio = os.path.join(pasta, "custos", ID)
+            with open(os.path.join(custos_do_envio, "costs.jsonl"), "w", encoding="utf-8") as arquivo:
+                arquivo.write(json.dumps(da_imagem) + "\n")
+            with custo_travado(conexao):
+                conexao.conexao.ia.por_anotar.guardar(custos_do_envio, do_pipeline)
+                travado = gasto(conexao)
+            self.assertEqual((travado, gasto(conexao)), (0.05, 0.05))
+
+
+if __name__ == "__main__":
+    unittest.main()
