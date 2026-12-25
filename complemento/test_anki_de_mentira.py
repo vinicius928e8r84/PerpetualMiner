@@ -10,6 +10,8 @@ import types
 from complemento.test_colecao_em_memoria import guardar_na_midia
 from complemento.test_renderizador_de_mentira import renderizar
 
+BARALHO_PADRAO = 1
+
 
 class AnkiDeMentira:
     def __init__(self):
@@ -89,7 +91,7 @@ class ColecaoDoAnkiDeMentira:
         for baralho in descricao["baralhos"]:
             indice = 1 if baralho["nome"] == padrao else seguinte
             seguinte += indice != 1
-            self._baralhos.append(types.SimpleNamespace(id=indice, name=baralho["nome"]))
+            self._baralhos.append(types.SimpleNamespace(id=indice, name=baralho["nome"], filtrado=bool(baralho.get("filtrado"))))
             for nota in baralho.get("notas", []):
                 proxima += 1
                 self._gravar_a_nota(proxima, indice, nota)
@@ -99,7 +101,9 @@ class ColecaoDoAnkiDeMentira:
             self._modelos.setdefault(nomes, len(self._modelos) + 1)
         self.atualizacoes_de_tipo = []
         self.tipos_criados = {}
-        self.decks = types.SimpleNamespace(all_names_and_ids=self._conferido(lambda: list(self._baralhos)), id=self._conferido(self._id_do_baralho))
+        self.decks = types.SimpleNamespace(
+            all_names_and_ids=self._conferido(lambda include_filtered=True: [baralho for baralho in self._baralhos if include_filtered or not baralho.filtrado]),
+            id=self._conferido(self._id_do_baralho), by_name=self._conferido(self._baralho_por_nome))
         self.models = types.SimpleNamespace(
             get=self._conferido(self._modelo), by_name=self._conferido(self._modelo_por_nome), new=self._conferido(self._novo_tipo),
             new_field=lambda nome: {"name": nome}, add_field=self._conferido(self._juntar_campo), new_template=lambda nome: {"name": nome, "qfmt": "", "afmt": ""},
@@ -123,10 +127,10 @@ class ColecaoDoAnkiDeMentira:
             self._sqlite.execute("insert into cards (nid, did, odid, type, ivl) values (?, ?, 0, ?, ?)", (nid, baralho, cartao["tipo"], cartao["intervalo"]))
 
     def _conferido(self, funcao):
-        def chamada(*argumentos):
+        def chamada(*argumentos, **nomeados):
             if threading.current_thread() is not self._principal.thread:
                 self.fora_da_principal.append(threading.current_thread().name)
-            return funcao(*argumentos)
+            return funcao(*argumentos, **nomeados)
 
         return chamada
 
@@ -143,9 +147,16 @@ class ColecaoDoAnkiDeMentira:
     def _id_do_baralho(self, nome):
         existente = next((baralho for baralho in self._baralhos if baralho.name == nome), None)
         if existente is None:
-            existente = types.SimpleNamespace(id=max([baralho.id for baralho in self._baralhos] + [1]) + 1, name=nome)
+            existente = types.SimpleNamespace(id=max([baralho.id for baralho in self._baralhos] + [1]) + 1, name=nome, filtrado=False)
             self._baralhos.append(existente)
         return existente.id
+
+    def _baralho_por_nome(self, nome):
+        achado = next((baralho for baralho in self._baralhos if baralho.name.casefold() == nome.casefold()), None)
+        return achado and {"id": achado.id, "name": achado.name, "dyn": int(achado.filtrado)}
+
+    def _onde_o_anki_grava(self, id_do_baralho):
+        return BARALHO_PADRAO if any(baralho.id == id_do_baralho and baralho.filtrado for baralho in self._baralhos) else id_do_baralho
 
     def _modelo_por_nome(self, nome):
         nomes = self._nomes_dos_modelos.get(nome)
@@ -191,7 +202,7 @@ class ColecaoDoAnkiDeMentira:
         cursor = self._sqlite.execute(
             "insert into notes (mid, flds, guid, tags) values (?, ?, ?, ?)", (nota.modelo, "\x1f".join(nota.valores()), nota.guid, " ".join(nota.tags))
         )
-        self._sqlite.execute("insert into cards (nid, did, odid, type, ivl) values (?, ?, 0, 0, 0)", (cursor.lastrowid, id_do_baralho))
+        self._sqlite.execute("insert into cards (nid, did, odid, type, ivl) values (?, ?, 0, 0, 0)", (cursor.lastrowid, self._onde_o_anki_grava(id_do_baralho)))
 
     def _nota_gravada(self, id_da_nota):
         modelo, campos = self._sqlite.execute("select mid, flds from notes where id = ?", (id_da_nota,)).fetchone()
