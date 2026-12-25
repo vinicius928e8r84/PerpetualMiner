@@ -5,7 +5,8 @@
   const { pedacosDeTexto, retangulos, juntarPorLinha, grifosDasPalavras, dentroDaCaixa } = raiz.GeometriaDoTexto;
   const TAG_DO_HOST = 'perpetualminer-overlay';
   const FEEDBACK_SOME_EM_MS = 3500;
-  const ESTILOS = ['veio/tokens.css', 'veio/componentes.css', 'veio/componentes-formulario.css', 'veio/caixinha-de-relato.css', 'overlay/overlay.css'];
+  const CARTAO_SOME_EM_MS = 12000;
+  const ESTILOS = ['veio/tokens.css', 'veio/componentes.css', 'veio/componentes-formulario.css', 'veio/caixinha-de-relato.css', 'overlay/overlay.css', 'veio/pergunta-do-idioma.css'];
   const TECLAS_DO_PLAYER = ['keydown', 'keyup', 'keypress'];
   const PREVIA_CURTA = 32;
   const PALAVRA_PERTO_DO_COMECO = 16;
@@ -34,6 +35,7 @@
   let aoReportarNoAviso = () => {};
   let caixinha = null;
   let semSuporte = false;
+  let fecharCartao = null;
 
   function registrarFontes() {
     for (const { familia, arquivo, pesos, unicodeRange } of FONTES) {
@@ -406,6 +408,7 @@
   function fecharTudo() {
     if (!partes) return;
     clearTimeout(temporizador);
+    fecharCartao?.();
     if (marca) cancelAnimationFrame(marca.quadro);
     marca = null;
     const { pilula, estado, camada, pm } = partes;
@@ -432,6 +435,29 @@
     };
     passo();
     return () => cancelAnimationFrame(seguir.quadro);
+  }
+
+  function agendarOFimDoCartao(cartao) {
+    temporizador = setTimeout(() => {
+      if (cartao.matches(':hover, :focus-within')) agendarOFimDoCartao(cartao);
+      else fecharTudo();
+    }, CARTAO_SOME_EM_MS);
+  }
+
+  function abrirCartao(cartao) {
+    if (!temBotao() && !posicionar(null)) return;
+    fecharTudo();
+    const cobertura = elemento('div', 'pm-cartao-do-video');
+    for (const tipo of TECLAS_DO_PLAYER) cobertura.addEventListener(tipo, evento => evento.stopPropagation());
+    cobertura.append(cartao);
+    partes.pm.append(cobertura);
+    const parar = acompanharOPlayer(cobertura);
+    fecharCartao = () => {
+      parar();
+      cobertura.remove();
+      fecharCartao = null;
+    };
+    agendarOFimDoCartao(cartao);
   }
 
   function abrirCaixinha({ textos, consentido, aoConsentir, aoEnviar, aoFechar }) {
@@ -481,6 +507,7 @@
 
   raiz.Overlay = {
     abrirCaixinha,
+    abrirCartao,
     aoClicar,
     aoReportar,
     definirRotulo,

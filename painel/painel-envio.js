@@ -60,8 +60,14 @@
     await remessa.retomar();
   }
 
+  function enviarAsSelecionadas() {
+    const selecionadas = doPainel.selecionadas();
+    if (selecionadas.some(f => raiz.PerguntaDoIdioma.espera(f))) Veio.mostrarToastDeSucesso(textoDaVoz('MIN-13.foraDoAnki'), { tom: 'erro' });
+    return remessa.enviar(selecionadas);
+  }
+
   function ligarOsBotoes() {
-    porId('btn-send-anki').addEventListener('click', () => remessa.enviar(doPainel.selecionadas()));
+    porId('btn-send-anki').addEventListener('click', () => enviarAsSelecionadas());
     porId('modal-envio-fechar').addEventListener('click', () => progresso?.fechar());
     porId('modal-resumo-fechar').addEventListener('click', () => resumoDoEnvio.fechar());
     porId('btn-resumo-manter').addEventListener('click', () => resumoDoEnvio.fechar());

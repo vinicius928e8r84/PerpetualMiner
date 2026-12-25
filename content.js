@@ -1,4 +1,4 @@
-const { detectarIdioma, acompanharIdiomaPorVideo, idiomaDaCaptura, temEscritaAsiatica, Atalhos, Overlay, textoDaVoz, codigoDoIdioma, IDIOMAS, Mineracao, ContextoDoSite, LegendaDaPagina, LegendaDaAmazon, MineracaoAutomaticaNaPagina, CaixinhaDeRelato, RelatoGravado, RelatoAviso, RelatoDoVideo, RelatoCaptura, LogRecenteDoContexto, ProcuraDaLegenda } = PerpetualMiner;
+const { detectarIdioma, acompanharIdiomaPorVideo, idiomaDaCaptura, temEscritaAsiatica, Atalhos, Overlay, textoDaVoz, codigoDoIdioma, IDIOMAS, Mineracao, ContextoDoSite, LegendaDaPagina, LegendaDaAmazon, MineracaoAutomaticaNaPagina, CaixinhaDeRelato, RelatoGravado, RelatoAviso, RelatoDoVideo, RelatoCaptura, LogRecenteDoContexto, ProcuraDaLegenda, PerguntaDoIdioma, PerguntaNaTela } = PerpetualMiner;
 const { lugarDaLegenda, normalizarTexto, obterVideoAtivo, videoVisivel } = LegendaDaPagina;
 const POR_SITE_SEM_SUPORTE = 'site-sem-suporte';
 
@@ -127,6 +127,10 @@ async function minerarCaptura(captura, { copia = false } = {}) {
   LogRecenteDoContexto.visto(textoDaVoz(codigo));
   ultimaTentativa = { codigo, texto: null };
   ultimaFrase = { texto: captura.texto, palavras: palavraDe(resposta.frase).palavras, contexto: captura.contexto };
+  if (PerguntaDoIdioma.espera(resposta.frase)) {
+    Overlay.abrirCartao(PerguntaNaTela.cartaoDoVideo(resposta.frase, { titulo: textoDaVoz(codigo), icone: copia ? 'legenda' : 'selecao' }));
+    return;
+  }
   Overlay.mostrar({
     fraseErrada: true,
     tipo: 'sucesso',

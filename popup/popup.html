@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="../veio/caixinha-de-relato.css">
   <link rel="stylesheet" href="popup.css">
   <link rel="stylesheet" href="popup-relato.css">
+  <link rel="stylesheet" href="../veio/pergunta-do-idioma.css">
 </head>
 <body>
 
@@ -30,6 +31,8 @@
     </button>
 
     <button type="button" class="veio-botao veio-botao--primario veio-botao--bloco" id="abrir-painel"></button>
+
+    <div class="popup-pergunta" id="pergunta-do-idioma" hidden></div>
 
     <section class="popup-secao" aria-labelledby="titulo-automatica">
       <h2 class="popup-titulo" id="titulo-automatica"><span id="titulo-automatica-texto"></span><span class="popup-titulo__lado" id="automatica-por-dia"></span></h2>
@@ -71,6 +74,7 @@
   <script src="../lib/relato-anexos.js"></script>
   <script src="../veio/caixinha-de-relato.js"></script>
   <script src="../lib/idioma.js"></script>
+  <script src="../lib/trigramas-dos-idiomas.js"></script>
   <script src="../lib/mineracao.js"></script>
   <script src="../lib/mineracao-do-dia.js"></script>
   <script src="../lib/ajustes-de-envio.js"></script>
@@ -94,6 +98,8 @@
   <script src="../lib/relato-do-log.js"></script>
   <script src="../lib/relato-montagem.js"></script>
   <script src="popup.js"></script>
+  <script src="../veio/pergunta-do-idioma.js"></script>
+  <script src="popup-pergunta.js"></script>
   <script src="../lib/relato-reportar.js"></script>
   <script src="popup-relato.js"></script>
 </body>

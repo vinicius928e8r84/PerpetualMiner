@@ -189,5 +189,12 @@
     "hoje": "(nada aparece)",
     "marca": "novo",
     "nota": "Botão de minerar ou atalho: a resposta do service worker não chegou em 2,5 s. Título e dica, com “Reportar” dentro do aviso (o relato diz `aviso-de-erro`, MIN-12 e a última tentativa `sem-resposta`). A resposta que chega depois troca o aviso pelo resultado de verdade. #984, do protótipo #958 (“No meio da mineração”)."
+  },
+  "MIN-13": {
+    "estado": "Idioma que a frase não deixou claro",
+    "categoria": "status",
+    "hoje": "(nada)",
+    "marca": "novo",
+    "nota": "Pergunta em cima do vídeo e na janelinha, versão A escolhida na #1237, com as palavras do protótipo. Desligada (`PerguntaDoIdioma.ligada`) até o Envio aceitar os 10 Idiomas. Sem resposta, a frase fica guardada e fica fora do Envio."
   }
 }
