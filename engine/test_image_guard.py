@@ -33,6 +33,10 @@ class ImageGuardTests(unittest.TestCase):
     def test_an_abstract_answer_skips_the_image(self):
         self.assertFalse(self.decidir("bicycle", resposta("A"))[0])
 
+    def test_a_concrete_answer_with_punctuation_still_generates_the_image(self):
+        for letra in ("C.", "**C**", "c - concrete"):
+            self.assertTrue(self.decidir("bicycle", resposta(letra))[0], letra)
+
     def test_an_abstract_pattern_is_decided_without_asking_the_model(self):
         decisao, pedidos, _ = self.decidir("resilience", resposta("C"))
         self.assertEqual((decisao, pedidos), (False, []))

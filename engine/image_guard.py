@@ -79,7 +79,7 @@ def should_generate_image(
 
         _record_the_check(log_dir, usage, label or keyword)
 
-        return verdict.upper() == "C"
+        return verdict.lstrip(" *\"'`").upper().startswith("C")
     except Exception:
         return True
 
