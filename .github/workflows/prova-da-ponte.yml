@@ -1,0 +1,105 @@
+# PROTÓTIPO, só neste ramo: a prova da Ponte (tickets 1132 e 1133) em máquinas descartáveis do GitHub.
+name: Prova da Ponte
+
+on:
+  push:
+    branches: [prova/ponte-nas-maquinas]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: prova-da-ponte
+  cancel-in-progress: true
+
+jobs:
+  mac:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-26]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Anki descartável
+        run: |
+          curl -sSfL --retry 3 -o "$RUNNER_TEMP/anki.dmg" https://github.com/ankitects/anki/releases/download/26.11/anki-26.11-mac-apple.dmg
+          echo "961b20790f26f1f82bd33fb8250071dd9ed4b718bbf110a45c7163a2996cdda0  $RUNNER_TEMP/anki.dmg" | shasum -a 256 -c
+          mkdir "$RUNNER_TEMP/dmg"
+          yes | hdiutil attach -nobrowse -readonly -mountpoint "$RUNNER_TEMP/dmg" "$RUNNER_TEMP/anki.dmg" > /dev/null
+          cp -R "$RUNNER_TEMP/dmg/Anki.app" /Applications/
+          hdiutil detach "$RUNNER_TEMP/dmg"
+      - name: SSH para a própria máquina
+        run: |
+          brew install -q bash > /dev/null
+          sudo launchctl enable system/com.openssh.sshd || true
+          sudo launchctl bootstrap system /System/Library/LaunchDaemons/ssh.plist || true
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          ssh-keygen -q -t ed25519 -N '' -f ~/.ssh/prova
+          cat ~/.ssh/prova.pub >> ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys
+          printf 'Host maquina-da-prova\n  HostName 127.0.0.1\n  User %s\n  IdentityFile ~/.ssh/prova\n  StrictHostKeyChecking accept-new\n' "$USER" >> ~/.ssh/config
+          ssh -o BatchMode=yes maquina-da-prova 'id -un; sw_vers -productVersion; launchctl print gui/$(id -u) | head -3'
+      - name: Prova
+        env:
+          PM_MAC_SSH: maquina-da-prova
+        run: |
+          git config --global user.name prova
+          git config --global user.email prova@localhost
+          PATH="$(brew --prefix)/bin:$PATH" bash prototipo/nas-maquinas/rodar.sh mac
+      - if: ${{ !cancelled() }}
+        run: screencapture -x saidas/tela.png || true
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v6
+        with:
+          name: saidas-${{ matrix.os }}
+          path: saidas
+
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Anki descartável
+        shell: pwsh
+        run: |
+          $msi = Join-Path $env:RUNNER_TEMP 'anki.msi'
+          curl.exe -sSfL --retry 3 -o $msi https://github.com/ankitects/anki/releases/download/26.11/anki-26.11-win-x64.msi
+          if ((Get-FileHash $msi).Hash -ne '198418d3356e232533d7bb80c3881fb1b82c20bffc1abe26afcadc17eb5f08d8') { throw 'o Anki baixado não confere' }
+          $p = Start-Process msiexec -ArgumentList '/i', "`"$msi`"", '/qn', '/norestart' -Wait -PassThru
+          "msiexec saiu com $($p.ExitCode)"
+          $exe = Get-ChildItem "$env:LOCALAPPDATA\Programs", $env:ProgramFiles, ${env:ProgramFiles(x86)} -Recurse -Filter anki.exe -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $exe) { throw 'não achei o anki.exe' }
+          "Anki em $($exe.DirectoryName)"
+          "PASTA_DO_ANKI=$($exe.DirectoryName)" >> $env:GITHUB_ENV
+      - name: SSH para a própria máquina
+        shell: pwsh
+        run: |
+          if (-not (Get-Service sshd -ErrorAction SilentlyContinue)) { Add-WindowsCapability -Online -Name OpenSSH.Server~~~~0.0.1.0 | Out-Null }
+          Start-Service sshd
+          New-Item -ItemType Directory -Force "$HOME\.ssh" | Out-Null
+          ssh-keygen -q -t ed25519 -N '""' -f "$HOME\.ssh\prova"
+          $chaves = 'C:\ProgramData\ssh\administrators_authorized_keys'
+          Copy-Item "$HOME\.ssh\prova.pub" $chaves
+          icacls $chaves /inheritance:r /grant '*S-1-5-32-544:F' /grant '*S-1-5-18:F' | Out-Null
+      - name: Ligação por SSH
+        shell: bash
+        run: |
+          printf 'Host maquina-da-prova\n  HostName 127.0.0.1\n  User %s\n  IdentityFile ~/.ssh/prova\n  StrictHostKeyChecking accept-new\n' "$USERNAME" >> ~/.ssh/config
+          ssh -o BatchMode=yes maquina-da-prova 'powershell -NoProfile -Command "whoami; [Diagnostics.Process]::GetCurrentProcess().SessionId"'
+          echo "sessão deste job: $(powershell -NoProfile -Command '[Diagnostics.Process]::GetCurrentProcess().SessionId')"
+      - name: Prova
+        shell: bash
+        env:
+          PM_PC_SSH: maquina-da-prova
+          PYTHONUTF8: "1"
+        run: bash prototipo/nas-maquinas/rodar.sh windows
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v6
+        with:
+          name: saidas-windows
+          path: saidas
