@@ -7,6 +7,7 @@ A regra `indice-de-arquivos` exige uma linha, aqui ou em [testes-e-ferramentas.m
 | File | Role |
 |------|------|
 | `manifest.json` | Permissions and content script registration. |
+| `_locales/en/messages.json`, `_locales/pt_BR/messages.json` | The name and description of `manifest.json` in English (the default) and Portuguese; nothing else reads them, the screen texts are in `lib/voz/`. |
 | `content.js` | Injected into all pages; mines captions and selections and drives the overlay (skill `overlay`). |
 | `overlay/overlay.js` + `overlay/overlay.css` | The in-page overlay: the floating button and the feedback pill, and the site-sem-suporte circle in a Shadow DOM (skill `overlay`). |
 | `overlay/geometria-do-texto.js` | The geometry of the text the overlay marks: the text pieces of a `Range`, their boxes joined by line, the Palavra's boxes. |
