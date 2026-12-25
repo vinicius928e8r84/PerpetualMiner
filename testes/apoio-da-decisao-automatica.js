@@ -56,6 +56,7 @@ const ajustesDeMentira = chamadas => ({
 
 function historicoDeMentira(chamadas, jaTem) {
   return {
+    jaNaNuvem: async () => false,
     salvarSeNova: async (frase, repetida) => {
       chamadas.push(['salvarSeNova', plano(frase)]);
       return jaTem && jaTem(repetida) ? null : { ...frase, id: 77 };

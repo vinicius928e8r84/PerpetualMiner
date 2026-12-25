@@ -2,6 +2,7 @@
 
 const { responderJson } = require('./http');
 const { respostaDoLogin } = require('./respostas-do-login');
+const { ehConsultaDasFrases, respostaDaConsulta } = require('./consulta-das-frases');
 
 const RAIZ_DOS_DOCUMENTOS = 'projects/perpetualminer-4c219/databases/(default)/documents';
 const URL_DOS_DOCUMENTOS = `https://firestore.googleapis.com/v1/${RAIZ_DOS_DOCUMENTOS}`;
@@ -153,6 +154,7 @@ const OPERACOES_NO_DOCUMENTO = new Map([
 
 function operacaoDoFirestore({ metodo, caminhoCompleto }) {
   if (caminhoCompleto.startsWith('/ranking/')) return tratarRanking;
+  if (ehConsultaDasFrases(metodo, caminhoCompleto)) return consultarFrases;
   return OPERACOES_DO_FIRESTORE.get(`${metodo} ${caminhoCompleto}`) || OPERACOES_NO_DOCUMENTO.get(metodo) || operacaoNaoSuportada;
 }
 
@@ -192,6 +194,11 @@ function listarColecao(estado, { route, caminho }) {
   if (leituraForaDoNormal) return leituraForaDoNormal(route);
   const documents = documentosDaColecao(estado.documentos, caminho);
   return responderJson(route, 200, documents.length ? { documents } : {});
+}
+
+function consultarFrases(estado, { route, req, caminho }) {
+  const documentosDe = colecao => documentosDaColecao(estado.documentos, colecao);
+  return responderJson(route, 200, respostaDaConsulta(documentosDe, caminho, req.postDataJSON().structuredQuery));
 }
 
 function lerDocumento(estado, { route, caminho }) {

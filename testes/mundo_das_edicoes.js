@@ -253,4 +253,4 @@ function criarComputador(mundo, nome) {
   return pc;
 }
 
-module.exports = { criarMundo, clone };
+module.exports = { criarMundo, clone, areaDo, buscarDo, roteiro, credenciaisDe };

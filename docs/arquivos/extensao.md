@@ -14,6 +14,7 @@ A regra `indice-de-arquivos` exige uma linha, aqui ou em [testes-e-ferramentas.m
 | `lib/nuvem-do-firestore.js` | The conversation with Firestore: the field codec, the cloud errors and the HTTP calls. Loaded before `lib/sincronizacao.js`. |
 | `lib/edicoes-pendentes.js` | The edits of a Frase the cloud has not confirmed (`pm_edicoes_pendentes`, per Conta): keeps the edited fields, puts them back on each load, sends only them, one write at a time per Frase. It wraps the object `lib/sincronizacao.js` creates. |
 | `lib/sincronizacao.js` | Cloud sync of the Histórico. |
+| `lib/fala-na-nuvem.js` | Asks the cloud, before the Mineração automática saves a caption, whether another computer of the Conta already has a Frase with that exact text. No answer in 3 seconds, or an error, means no. |
 | `popup/popup.html/js/css` | The popup (skill `popup`). |
 | `popup/popup-relato.js` + `popup/popup-relato.css` | Reportar in the popup header (hands `lib/relato-reportar.js` the tiles and the line warning): the relato box inside the popup, the relato that carries the state of the Mineração automática tiles and the line warning (POP-16, POP-17) and no capture, the seal with the number of saved relatos and the "N relatos guardados · Tentar agora" line. |
 | `lib/ranking.js` | The group ranking of the level quiz. |
