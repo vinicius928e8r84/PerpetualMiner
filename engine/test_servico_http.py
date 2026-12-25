@@ -1,5 +1,6 @@
 import io
 import logging
+import os
 import traceback
 import unittest
 from unittest import mock
@@ -78,6 +79,28 @@ class OPedido(PeloServico):
         with self.assertRaises(provedores.ErroDoProvedor) as recusado:
             provedores.texto(cred(None), servico_http.TEXTO_DO_CARTAO, DADOS)
         self.assertEqual(recusado.exception.codigo, "service_off")
+
+    def test_um_endereco_sem_tls_nao_recebe_a_credencial_nem_pelo_proxy_da_maquina(self):
+        def codigo(pedir):
+            try:
+                pedir()
+            except provedores.ErroDoProvedor as recusado:
+                return recusado.codigo
+
+        codigos = []
+        with ServicoDeMentira(*[pronto()] * 9) as proxy, mock.patch.dict(os.environ, {"http_proxy": proxy.base, "no_proxy": ""}):
+            for base in ("http://servico.invalid", "http://127.0.0.1.servico.invalid", "http://127.0.0.1@servico.invalid"):
+                codigos.append(codigo(lambda: provedores.texto(cred(base), servico_http.TEXTO_DO_CARTAO, DADOS)))
+                codigos.append(codigo(lambda: servico_http.criar_credencial(SEGREDO, base)))
+                codigos.append(codigo(lambda: servico_http.revogar_credencial(SEGREDO, base)))
+        self.assertEqual([pedido["autorizacao"] for pedido in proxy.pedidos], [])
+        self.assertEqual(codigos, ["service_off"] * 9)
+
+    def test_o_endereco_https_recebe_o_pedido(self):
+        resposta = servico_http.Resposta(200, {"texto": "oi"}, None)
+        with mock.patch.object(servico_http, "_buscar", return_value=resposta) as buscar:
+            self.assertEqual(provedores.texto(cred("https://servico.invalid"), servico_http.TEXTO_DO_CARTAO, DADOS), ("oi", {}))
+        self.assertEqual(buscar.call_args[0][0].full_url, "https://servico.invalid/cartoes/texto")
 
     def test_sem_credencial_ou_com_uma_que_nao_cabe_no_cabecalho_nao_ha_pedido(self):
         casos = ((None, "service_no_credential"), ("", "service_no_credential"),
