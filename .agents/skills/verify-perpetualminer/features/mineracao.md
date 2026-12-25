@@ -11,6 +11,7 @@ Mining saves a phrase (with its Fonte, Título and detected language) into the h
 - `mine-popup-quick` the popup's quick field: type, Enter, the phrase lands first in the popup's last-5 list with Fonte Manual.
 - `mine-pdf-source` a selection mined from a PDF address saves Fonte PDF. Covered exactly: (a) the menu callback with `pageUrl` `https://exemplo.dev/livros/ferry.pdf` and tab title `ferry.pdf - Google Chrome` stores `contexto { fonte: 'pdf', titulo: 'ferry.pdf' }`; (b) HTML text served at `…/texto.pdf` and `…/texto.pdf?download=1#page=2`, mined by shortcut and by the menu callback, stores Fonte PDF with the page's title. **Not covered:** Chrome's native PDF viewer (its embedded viewer and real viewer title).
 - `mine-ten-languages` the caption, the selection and the context menu save any of the ten Idiomas (`fr` caption: `idioma: 'Francês'`, chip `FR`); Japanese, Chinese and Korean captions are read on any site when no other text would be. A line that cannot be identified is saved as Inglês or Russo by its alphabet with `idiomaIncerto: true`, and the chip shows no language code. Covered by Node tests (`testes/test_captura_no_clique.js`, `testes/test_legenda_em_escrita_asiatica.js`), with no e2e spec yet.
+- `mine-ask-language` (off: `PerguntaDoIdioma.ligada = false` in `lib/idioma.js`) a line in doubt asks over the video which Idioma it is, and the popup asks again for any line left unanswered; the answer is stored in the Frase. `e2e/tests/pergunta-do-idioma.spec.js` turns the key on in a copy of the extension.
 
 ## How to get to it (user POV)
 
