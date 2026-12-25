@@ -1,5 +1,11 @@
 'use strict';
 
+const fs = require('fs');
+const path = require('path');
+
+const MAIOR_ID = path.join(__dirname, '../lib/maior-id.js');
+if (fs.existsSync(MAIOR_ID)) require(MAIOR_ID);
+
 const { criarSincronizacao, criarSessao, nuvemHttp } = require('../lib/sincronizacao.js');
 const { criarFakeGoogle } = require('../e2e/fakes/google.js');
 const { areaEmMemoria } = require('./area_em_memoria_do_sync.js');
