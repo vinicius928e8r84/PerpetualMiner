@@ -238,3 +238,24 @@ test('a Mineração automática em russo grava a Frase sem Palavra e a leva à N
   assert.deepStrictEqual([frase.idioma, frase.keywords, frase.autoKeyword, frase.autoMiner], ['Russo', undefined, undefined, true]);
   assert.deepStrictEqual(servico.nuvem.gravadas, [frase]);
 });
+
+test('a Frase minerada guarda a marca de Idioma incerto que veio da página, e a leva à Nuvem', async () => {
+  const servico = abrirOServiceWorker();
+  await servico.minerar({ texto: 'Okay.', origem: 'youtube', idioma: 'Inglês', idiomaIncerto: true });
+  await servico.minerar({ texto: 'Je ne sais pas.', origem: 'youtube', idioma: 'Francês' });
+  await esperar();
+
+  const [francesa, incerta] = servico.frases();
+  assert.deepStrictEqual([incerta.idioma, incerta.idiomaIncerto], ['Inglês', true]);
+  assert.deepStrictEqual([francesa.idioma, 'idiomaIncerto' in francesa], ['Francês', false]);
+  assert.deepStrictEqual(servico.nuvem.gravadas, [incerta, francesa]);
+});
+
+test('o menu de contexto grava o Idioma da seleção, e a seleção em dúvida leva a marca', async () => {
+  const servico = abrirOServiceWorker();
+  for (const selectionText of ['Je ne sais pas ce que tu veux.', '何をしたいのか分からない。', 'Дякую тобі']) {
+    servico.clicarNoMenu({ menuItemId: MENU_MINERAR_SELECAO, selectionText, pageUrl: 'https://exemplo.com' }, { title: 'T' });
+    await esperar();
+  }
+  assert.deepStrictEqual(servico.frases().map(f => [f.idioma, f.idiomaIncerto]).reverse(), [['Francês', undefined], ['Japonês', undefined], ['Russo', true]]);
+});
