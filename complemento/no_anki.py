@@ -27,6 +27,10 @@ def _na_tela_de_perfis_sem_colecao(mw):
     return getattr(mw, "col", None) is None and getattr(mw, "state", None) == "profileManager"
 
 
+def _fechada_por_uma_exportacao(colecao):
+    return colecao is not None and getattr(colecao, "db", colecao) is None
+
+
 class ColecaoDoAnki:
     def __init__(self, mw, limite_s=LIMITE_DA_LEITURA_S, espera_da_entrada_s=ESPERA_DA_ENTRADA_S):
         self._mw = mw
@@ -51,7 +55,8 @@ class ColecaoDoAnki:
             try:
                 resultado["valor"] = leitura(self._colecao() if com_colecao else self._mw)
             except Exception as erro:
-                resultado["erro"] = erro
+                fechou = com_colecao and _fechada_por_uma_exportacao(getattr(self._mw, "col", None))
+                resultado["erro"] = ColecaoIndisponivel("anki_busy") if fechou else erro
             finally:
                 pronto.set()
 
@@ -66,6 +71,8 @@ class ColecaoDoAnki:
         colecao = getattr(self._mw, "col", None)
         if colecao is None:
             raise ColecaoIndisponivel("collection_not_open")
+        if _fechada_por_uma_exportacao(colecao):
+            raise ColecaoIndisponivel("anki_busy")
         return colecao
 
     def perfis(self):

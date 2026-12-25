@@ -25,7 +25,11 @@ PELO_BACKEND = ("decks", "models", "media", "new_note", "add_note", "get_note", 
 
 
 class _BackendFechado:
+    def __init__(self, nome, tocados):
+        self._nome, self._tocados = nome, tocados
+
     def __getattr__(self, nome):
+        self._tocados.append(self._nome)
         raise ValueError("CollectionNotOpen")
 
     def __call__(self, *argumentos):
@@ -34,13 +38,13 @@ class _BackendFechado:
 
 class ExportacaoDeMentira:
     def __init__(self, colecao):
-        self.colecao, self._guardadas = colecao, {}
+        self.colecao, self._guardadas, self.tocados = colecao, {}, []
 
     def comecar(self):
         self._guardadas = {nome: getattr(self.colecao, nome) for nome in PELO_BACKEND + ("db",)}
         self.colecao.db = None
         for nome in PELO_BACKEND:
-            setattr(self.colecao, nome, _BackendFechado())
+            setattr(self.colecao, nome, _BackendFechado(nome, self.tocados))
 
     def acabar(self):
         for nome, valor in self._guardadas.items():
@@ -102,6 +106,13 @@ class ExportacaoComOAnkiDeMentira(UmaExportacaoNoMeioDoEnvio, unittest.TestCase)
 
     def quantas_notas(self):
         return len(self.anki.col.notas_gravadas())
+
+    def test_durante_a_exportacao_o_backend_nao_e_tocado_para_a_janela_do_anki_nao_travar(self):
+        self.exportacao.comecar()
+        for leitura in (self.adaptador.nomes_dos_baralhos, self.adaptador.tipos_de_nota, lambda: self.adaptador.tipo_de_nota("Básico")):
+            with self.assertRaises(baralhos.ColecaoIndisponivel):
+                leitura()
+        self.assertEqual(self.exportacao.tocados, [])
 
     def test_a_exportacao_que_comeca_no_meio_da_gravacao_deixa_o_cartao_para_a_volta_seguinte(self):
         def exportar_antes_de_juntar(*_):
