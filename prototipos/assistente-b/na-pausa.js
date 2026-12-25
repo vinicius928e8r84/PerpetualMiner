@@ -35,7 +35,7 @@
   const soLetras = t => t.toLowerCase().replace(/[^\p{L}]+/gu, ' ').trim();
   const cruza = (a, b) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
 
-  function ligar({ video, lerLegenda, estilo, foraDaImagem = false }) {
+  function ligar({ video, lerLegenda, estilo, foraDaImagem = false, folga = RESPIRO }) {
     const anfitriao = peca('div', { id: 'pm-na-pausa' });
     const sombra = anfitriao.attachShadow({ mode: 'open' });
     const miolo = peca('div', { role: 'status' });
@@ -74,7 +74,7 @@
       caixa.style.maxHeight = 'none';
       const altura = caixa.offsetHeight, sobra = innerHeight - v.bottom;
       const embaixo = foraDaImagem && sobra >= Math.min(altura, 180) + 2 * RESPIRO;
-      const base = l ? l.top - RESPIRO : v.bottom - v.height * .1;
+      const base = l ? l.top - folga : v.bottom - v.height * .1;
       const topo = embaixo ? v.bottom + RESPIRO : Math.max(v.top + RESPIRO, base - altura);
       caixa.style.maxHeight = `${embaixo ? sobra - 2 * RESPIRO : base - topo}px`;
       caixa.style.top = `${topo}px`;
@@ -189,8 +189,8 @@
     document.addEventListener('click', e => {
       const l = e.composedPath().includes(anfitriao) ? null : legendaNaTela();
       if (!l) return;
-      const folga = TOQUE ? 10 : 3;
-      const i = palavrasDe(l.elemento).findIndex(({ area }) => e.clientX >= area.left - 3 && e.clientX <= area.right + 3 && e.clientY >= area.top - folga && e.clientY <= area.bottom + folga);
+      const margem = TOQUE ? 10 : 3;
+      const i = palavrasDe(l.elemento).findIndex(({ area }) => e.clientX >= area.left - 3 && e.clientX <= area.right + 3 && e.clientY >= area.top - margem && e.clientY <= area.bottom + margem);
       if (i < 0) return;
       e.preventDefault(); e.stopImmediatePropagation();
       if (!video.paused) { tocouNaPalavra = true; video.pause(); }
