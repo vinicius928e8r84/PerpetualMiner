@@ -22,11 +22,15 @@ class NaPonte(EnvioNoTeste):
     trabalho = TrabalhoDaPonte
 
 
+def _casos_do(modulo):
+    classes = [valor for valor in vars(modulo).values() if isinstance(valor, type) and valor.__module__ == modulo.__name__]
+    return [classe for classe in classes if issubclass(classe, unittest.TestCase)]
+
+
 def load_tests(carregador, testes, _padrao):
     for modulo in (test_envio, test_envio_audio, test_envio_imagem, test_envio_retomada):
-        for nome, classe in vars(modulo).items():
-            if isinstance(classe, type) and issubclass(classe, unittest.TestCase) and classe.__module__ == modulo.__name__:
-                testes.addTests(carregador.loadTestsFromTestCase(type(nome + "NaPonte", (classe,), {"run": _rodar_na_ponte})))
+        for classe in _casos_do(modulo):
+            testes.addTests(carregador.loadTestsFromTestCase(type(classe.__name__ + "NaPonte", (classe,), {"run": _rodar_na_ponte})))
     return testes
 
 

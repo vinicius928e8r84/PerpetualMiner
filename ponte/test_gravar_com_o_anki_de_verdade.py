@@ -27,15 +27,21 @@ def cartao(guid, frase):
     return NotaAGravar(BARALHO, "PerpetualMiner Inglês", campos, ("perpetual_miner",), guid, {"frase.mp3": SOM}), FrenteDoCartao(("Frase",), normal(frase), normal, "en")
 
 
-@unittest.skipUnless(os.environ.get("PM_EXIGE_ANKI") or importlib.util.find_spec("anki"), "precisa da biblioteca anki (o workflow da Ponte a instala)")
-class GravarComOAnkiDeVerdade(unittest.TestCase):
+precisa_do_anki = unittest.skipUnless(
+    os.environ.get("PM_EXIGE_ANKI") or importlib.util.find_spec("anki"), "precisa da biblioteca anki (o workflow da Ponte a instala)")
+
+
+class ComOAnkiDeVerdade(unittest.TestCase):
+    def no_ar(self, perfis, leitor):
+        return ponte_no_ar(self.pasta, perfis, leitor)
+
     def setUp(self):
         pasta = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
         self.addCleanup(pasta.cleanup)
         self.pasta = pasta.name
         self.caminho = os.path.join(self.pasta, "collection.anki2")
         subprocess.run(self._comando("criar"), cwd=RAIZ, check=True, stdout=subprocess.DEVNULL, timeout=120)
-        contexto = ponte_no_ar(self.pasta, PerfisDeMentira(("Teste",)), lambda *_: ColecaoFechada(self.caminho, CopiaDaColecao(self.pasta)))
+        contexto = self.no_ar(PerfisDeMentira(("Teste",)), lambda *_: ColecaoFechada(self.caminho, CopiaDaColecao(self.pasta)))
         self.ponte = contexto.__enter__()
         self.addCleanup(contexto.__exit__, None, None, None)
 
@@ -57,6 +63,9 @@ class GravarComOAnkiDeVerdade(unittest.TestCase):
         self.assertEqual(anki.returncode, 0)
         esperar(lambda: not self.ponte.canal.ligado())
 
+
+@precisa_do_anki
+class GravarComOAnkiDeVerdade(ComOAnkiDeVerdade):
     def cartoes(self, frase):
         return [c for c in self.ponte.colecao.cartoes_do_baralho(BARALHO) if ("Frase", frase) in c["campos"]]
 

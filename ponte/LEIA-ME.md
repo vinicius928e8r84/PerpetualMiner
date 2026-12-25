@@ -22,7 +22,7 @@ A cópia (`copia_da_colecao.py`) é feita uma vez e serve a todas as leituras en
 
 ## O processo
 
-`python -m ponte --dados <pasta> --porta <porta de teste> [--anki <pasta do Anki>]` serve as rotas da Conexão com o Anki fechado, com a montagem do complemento. Só escuta em `127.0.0.1`, recusa a porta 8766 (a da Conexão de hoje) e não trabalha a fila de Envios.
+`python -m ponte --dados <pasta> --porta <porta de teste> [--anki <pasta do Anki>]` serve as rotas da Conexão com o Anki fechado, com a montagem do complemento. Só escuta em `127.0.0.1`, recusa a porta 8766 (a da Conexão de hoje) e trabalha a fila de Envios da pasta que recebeu.
 
 - `perfis_do_anki.py` acha a pasta do Anki e os perfis pelo `prefs21.db`, também só para leitura.
 - `colecao_da_ponte.py` lê o perfil marcado. Sem perfil marcado, só escolhe sozinha quando há um único. O que só o Anki aberto faz responde `anki_closed`.
@@ -48,10 +48,28 @@ Quem grava é sempre o Anki. O complemento liga para a Ponte em `127.0.0.1`, per
 
 Ainda falta: usar a última leitura guardada quando o complemento não responde, abrir e fechar o Anki, e o complemento de verdade ligar o `LadoDoAnki`. Nada disso está no pacote do complemento.
 
+## O Envio
+
+`envio_da_ponte.py` faz o Envio do complemento em duas partes: primeiro prepara todos os Cartões, sem o Anki; depois pede ao Anki que grave os que ficaram prontos.
+
+| Na tela | O que o estado do Envio registra | Quando |
+|---|---|---|
+| Cartão pronto | `ready: true` no Cartão | Texto, áudio e imagem já estão em disco, em `estado/<Envio>/`. |
+| (esperando o Anki) | `stage: wait_anki` | Todos foram preparados e o Anki ainda não respondeu. |
+| Guardando | `stage: send_to_anki` | O pedido de gravar vai sair para o Anki. |
+| Guardado | `status: added` ou `duplicate` no Cartão | O Anki respondeu que gravou, ou que já tinha. |
+
+- **Não paga de novo:** o que já chegou fica em disco até o Anki confirmar. Um pedido que ainda estava no ar quando a Ponte morreu é feito outra vez.
+- **Apagar tudo** leva o áudio e a imagem junto com o texto.
+- **O tipo de nota só é conferido na hora de gravar.** Se ele não serve, o Envio para com `note_type_missing` depois de já ter feito os Cartões, e eles ficam prontos para a nova tentativa.
+- A imagem é convertida pelo Pillow (`imagem_pelo_pillow.py`), que a instalação da Ponte terá de trazer. Sem ele, a foto que precisa de conversão não entra.
+
 ## Testes
 
 - `node scripts/testar.mjs ponte` roda tudo com arquivos inventados.
 - `test_ponte_no_contrato.py` passa os exemplos de leitura de `complemento/contrato/` pela Ponte e exige a mesma resposta.
 - `test_com_o_anki_de_verdade.py` precisa da biblioteca `anki` e fica de fora sem ela. O workflow `ponte.yml` a instala e roda no Linux, no Mac e no Windows.
+- `test_envio_na_ponte.py` passa os testes do Envio do complemento pela Ponte e a mata em cada passo, com IA, voz e fotos falsas.
+- `test_envio_pelo_canal.py` faz o Envio inteiro pelo processo da Ponte, com o Anki inventado e com a biblioteca `anki`.
 - `test_colecao_pelo_canal.py` passa a Ponte e o canal pelo contrato que os adaptadores da coleção do complemento já cumprem.
 - `test_gravar_com_o_anki_de_verdade.py` grava com a biblioteca `anki` em outro processo, que morre antes de gravar ou logo depois.

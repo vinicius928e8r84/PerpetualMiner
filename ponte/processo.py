@@ -17,6 +17,8 @@ from .canal import Canal
 from .colecao_da_ponte import ColecaoDaPonte
 from .colecao_fechada import ColecaoFechada
 from .copia_da_colecao import CopiaDaColecao
+from .envio_da_ponte import TrabalhoDaPonte
+from .imagem_pelo_pillow import AdaptadorPillow
 from .perfis_do_anki import PerfisDoAnki, pasta_padrao
 
 ESPERA_DA_PORTA_S = 5
@@ -31,9 +33,10 @@ class Ponte:
         self._copia = CopiaDaColecao(dados.raiz)
         self._raiz, self.canal = dados.raiz, Canal()
         self.colecao = colecao = ColecaoDaPonte(perfis, self._copia, self.canal, leitor)
-        pecas = montar(Ambiente(dados, self.logger, VERSAO), ServicosDeFora(), Esperas(), Fronteiras(colecao=colecao))
+        fronteiras = Fronteiras(colecao=colecao, adaptador_de_imagem=AdaptadorPillow(), trabalho=TrabalhoDaPonte)
+        pecas = montar(Ambiente(dados, self.logger, VERSAO), ServicosDeFora(), Esperas(), fronteiras)
         do_canal = Pareamento(segredo_do_canal.caminho(self._raiz), self.logger)
-        self.conexao = ConexaoDaPonte(Porta(porta), pecas.sem_trabalhador(), colecao.perfil_aberto).com_o_canal(self.canal, do_canal)
+        self.conexao = ConexaoDaPonte(Porta(porta), pecas, colecao.perfil_aberto).com_o_canal(self.canal, do_canal)
         self._sair = threading.Event()
 
     def sair(self, *_):
