@@ -5,6 +5,7 @@ const path = require('path');
 const vm = require('vm');
 const { criarFakeGoogle } = require('../e2e/fakes/google.js');
 const { clone, areaEmMemoria } = require('./area_em_memoria_do_sync.js');
+const { chromeDoServiceWorker } = require('./chrome-do-service-worker.js');
 
 const RAIZ = path.join(__dirname, '..');
 const respirar = () => new Promise(resolve => setImmediate(resolve));
@@ -13,7 +14,6 @@ const paginaDoPainel = fs.readFileSync(path.join(RAIZ, 'painel/painel.html'), 'u
 const daSincronizacao = [...paginaDoPainel.matchAll(/<script src="\/(lib\/[^"]+)"/g)].map(m => m[1]);
 const MAIOR_ID = 'lib/maior-id.js';
 const antesDoHistorico = fs.existsSync(path.join(RAIZ, MAIOR_ID)) ? [MAIOR_ID] : [];
-const DO_SERVICE_WORKER = [...antesDoHistorico, 'lib/historico.js', 'lib/nuvem-do-firestore.js', 'lib/sincronizacao.js'];
 const DO_PAINEL = ['lib/idioma.js', 'lib/contexto.js', 'lib/filtro-das-frases.js', 'lib/mineracao.js', ...antesDoHistorico,
   ...daSincronizacao.slice(daSincronizacao.indexOf('lib/historico.js'), daSincronizacao.indexOf('lib/sincronizacao.js') + 1),
   'painel/painel-frases-lista.js', 'painel/painel-frases-cartao.js', 'painel/painel-frases-nuvem.js', 'painel/painel-frases-acoes.js'];
@@ -49,7 +49,7 @@ function criarMundo() {
     throw new Error('o mundo não parou');
   };
 
-  mundo.computador = nome => criarComputador(mundo, nome);
+  mundo.computador = (nome, { desvio = 0 } = {}) => criarComputador(mundo, nome, desvio);
   return mundo;
 }
 
@@ -147,7 +147,7 @@ const pecasDaTela = () => ({
   Veio: { mostrarToastDeSucesso() {}, montarAviso: elemento },
 });
 
-function abrirContexto(mundo, pc, { processo, arquivos, documento, pecas = {} }) {
+function contextoDe(mundo, pc, { processo, documento, pecas = {} }) {
   processo.chrome = { runtime: {}, storage: {
     local: areaDo(mundo, processo, { dados: pc.local, aoGravar: pc.avisarOPainel }),
     sync: areaDo(mundo, processo, { dados: pc.sync }),
@@ -162,23 +162,24 @@ function abrirContexto(mundo, pc, { processo, arquivos, documento, pecas = {} })
     URL,
     setTimeout,
   });
-  contexto.Date = class extends Date { static now() { return mundo.tempo; } };
-  for (const arquivo of arquivos) roteiro(arquivo).runInContext(contexto);
-  return contexto.PerpetualMiner;
+  contexto.Date = class extends Date { static now() { return mundo.tempo + pc.desvio; } };
+  return contexto;
 }
 
 const credenciaisDe = uid => ({ uid, idToken: 'token', refreshToken: 'renova', expiresAt: Number.MAX_SAFE_INTEGER });
 
 function ligarOServiceWorker(mundo, pc) {
   const processo = { vivo: true };
-  const pm = abrirContexto(mundo, pc, { processo, arquivos: DO_SERVICE_WORKER });
+  const contexto = contextoDe(mundo, pc, { processo });
+  contexto.chrome = chromeDoServiceWorker({ storage: processo.chrome.storage });
+  contexto.importScripts = (...arquivos) => arquivos.forEach(arquivo => roteiro(arquivo).runInContext(contexto));
+  contexto.importScripts('background.js');
+  const { Sincronizacao } = contexto.PerpetualMiner;
+  contexto.nuvemDaConta = async () => (pc.conta
+    ? Sincronizacao.nuvemHttp({ sessao: Sincronizacao.criarSessao({ credenciais: credenciaisDe(pc.conta) }) })
+    : null);
   pc.sw = { processo };
-  pc.minerar = async texto => {
-    const frase = await pm.Historico.acrescentar({ texto, data: '18/11/2026', streaming: 'netflix', id: 0, idioma: 'Inglês' });
-    const nuvem = pm.Sincronizacao.nuvemHttp({ sessao: pm.Sincronizacao.criarSessao({ credenciais: credenciaisDe(pc.conta) }) });
-    nuvem.gravarFrase(frase).catch(() => {});
-    return frase;
-  };
+  pc.minerar = texto => contexto.minerar({ texto, origem: 'netflix', idioma: 'Inglês' });
 }
 
 function ligarOPainel(mundo, pc) {
@@ -189,7 +190,9 @@ function ligarOPainel(mundo, pc) {
   pc.abrirOPainel = async () => {
     const processo = { vivo: true };
     const documento = documentoDeMentira();
-    const pm = abrirContexto(mundo, pc, { processo, arquivos: DO_PAINEL, documento, pecas: pecasDaTela() });
+    const contexto = contextoDe(mundo, pc, { processo, documento, pecas: pecasDaTela() });
+    for (const arquivo of DO_PAINEL) roteiro(arquivo).runInContext(contexto);
+    const pm = contexto.PerpetualMiner;
     const lista = pm.ListaDeFrases.criar({ historico: pm.Historico, filtrar: pm.FiltroDasFrases.filtrarFrases });
     pc.painel = { processo, pm, lista, documento };
     pm.FrasesNuvem.iniciar({ lista });
@@ -247,8 +250,8 @@ function ligarAsAcoes(mundo, pc) {
   pc.marcarEnviadas = async ids => pecas().FrasesNuvem.nuvem().gravarFrases(await pc.painel.lista.marcarEnviadas(ids));
 }
 
-function criarComputador(mundo, nome) {
-  const pc = { nome, conta: 'u1', local: { pm_migrated: 'u1' }, sync: {}, trancas: criarTrancas(), painel: null };
+function criarComputador(mundo, nome, desvio) {
+  const pc = { nome, desvio, conta: 'u1', local: { pm_migrated: 'u1' }, sync: {}, trancas: criarTrancas(), painel: null };
   for (const ligar of [ligarOPainel, ligarOServiceWorker, ligarAsAcoes]) ligar(mundo, pc);
   return pc;
 }
