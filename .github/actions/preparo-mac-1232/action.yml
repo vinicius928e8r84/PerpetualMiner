@@ -44,3 +44,10 @@ runs:
         cd "$PRODUTO/e2e"
         npm ci --ignore-scripts --no-audit --no-fund
         npx playwright install chromium
+    - if: inputs.navegador != 'sim'
+      shell: bash
+      run: |
+        set -euo pipefail
+        npm ci --prefix scripts/regras/analisador
+        brew install --quiet rsync
+        echo "$(brew --prefix rsync)/bin" >> "$GITHUB_PATH"
