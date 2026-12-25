@@ -4,6 +4,7 @@ const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 const { lerYaml } = require('../yaml-de-workflow.js');
+const { FORA_DO_VEREDITO } = require('./commit-verde.js');
 
 const lerWorkflow = nome => lerYaml(fs.readFileSync(path.join(__dirname, '..', '..', '.github', 'workflows', `${nome}.yml`), 'utf8'));
 const jobsDe = workflow => Object.values(workflow.jobs);
@@ -111,6 +112,9 @@ function oCommitVerdeNaoLeOCheckNemOEnvioDaLoja() {
     const nome = lerWorkflow(arquivo).jobs[job].name;
     assert.ok(marcar.run.includes(`--ignorar "${nome}"`), `o job "${nome}" roda na ponta da main sem testá-la: o Commit verde não pode lê-lo como check do commit`);
   }
+  const ignorados = [...marcar.run.matchAll(/--ignorar "([^"]+)"/g)].map(([, nome]) => nome);
+  assert.deepStrictEqual([...FORA_DO_VEREDITO].sort(), ignorados.sort(), 'a rodada da loja diz a causa olhando os mesmos checks que o Commit verde olhou');
+  assert.strictEqual(lerWorkflow('publicar-na-loja').jobs.publicar.permissions.checks, 'read', 'e o job da loja pode ler esses checks');
 }
 
 const ankiweb = lerWorkflow('publicar-no-ankiweb');
