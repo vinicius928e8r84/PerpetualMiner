@@ -115,8 +115,8 @@ def instalar_contando_o_erro(gerente, module, zfile):
     try:
         return instalar_do_anki(gerente, module, zfile)
     except BaseException:
-        print("PROVA: a instalação estourou", file=sys.stderr, flush=True)
-        traceback.print_exc()
+        print("PROVA: a instalação estourou", file=sys.__stderr__, flush=True)
+        traceback.print_exc(file=sys.__stderr__)
         raise
 
 

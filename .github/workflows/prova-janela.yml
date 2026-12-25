@@ -1,0 +1,46 @@
+name: Quanto tempo a pasta fica ausente na instalação
+
+on:
+  push:
+    branches: [prova/conexao-0459]
+    paths: ['.github/workflows/prova-janela.yml', 'prova/maquinas/janela.py']
+
+permissions:
+  contents: read
+
+jobs:
+  medir:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15-intel, macos-15, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install --quiet psutil==7.0.0
+      - uses: ./.github/actions/anki-real
+        with:
+          versao: '26.09.4'
+      - name: Medir
+        shell: bash
+        env:
+          PM_PROVA_SAIDA: ${{ github.workspace }}/saida-da-prova
+        run: |
+          set -euo pipefail
+          git show 1aef66a6:conexao/perpetualminer.ankiaddon > "$RUNNER_TEMP/p58.ankiaddon"
+          PM_P58="$RUNNER_TEMP/p58.ankiaddon" python prova/maquinas/janela.py
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: janela-${{ matrix.os }}
+          path: saida-da-prova
+          if-no-files-found: warn
