@@ -11,9 +11,9 @@ Notes from the old `CLAUDE.md` § Architecture. Decisions: `docs/adr/`; files: `
 
 The overlay is one component in Shadow DOM. The only node it adds to the site's DOM is the host,
 `<perpetualminer-overlay>` (its position rules are inline and `!important`, so the site's CSS cannot hide or
-move it); everything else — the button, the pill and the three stylesheets (`veio/tokens.css`,
-`veio/componentes.css`, `overlay/overlay.css`, loaded as `<link>`s inside the shadow and declared in
-`web_accessible_resources`) — lives in the shadow. Its root is `.pm` with `data-tema="escuro"` and `all: initial`: always the dark
+move it); everything else — the button, the pill and the stylesheets (`ESTILOS`, fetched once, put in the
+shadow's `adoptedStyleSheets` and declared in `web_accessible_resources`; a `<link>` loads again, and leaves the
+overlay unstyled, each time the overlay moves to a new player, #1314) — lives in the shadow. Its root is `.pm` with `data-tema="escuro"` and `all: initial`: always the dark
 tokens, whatever theme the extension pages use, and nothing the site sets on the host reaches it. Chrome
 ignores `@font-face` inside a shadow root, so `overlay/overlay.js` registers the packaged fonts on the site's document
 through the `FontFace` API, as bytes it fetches itself (a `url()` would go through the site's `font-src`), under
