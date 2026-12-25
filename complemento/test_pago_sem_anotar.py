@@ -144,5 +144,39 @@ class AVozDeReservaPagaQuandoOCustoNaoPodeSerAnotado(unittest.TestCase):
         self.assertEqual((estado["lastError"], anotados), ("tts_rejected", ["tokens", "tts"]))
 
 
+class OGuardadoAtravessaOFechamentoDoAnki(unittest.TestCase):
+    def fechar_com_o_custo_travado(self, pasta):
+        with EnvioNoTetoDoMes(pasta) as conexao, custo_travado(conexao):
+            conexao.criar(pedido(ID, FRASE))
+            conexao.esperar(ID)
+            return gasto(conexao)
+
+    def test_o_gasto_guardado_continua_no_teto_depois_de_fechar_e_e_anotado_uma_vez_so(self):
+        with tempfile.TemporaryDirectory() as pasta:
+            antes = self.fechar_com_o_custo_travado(pasta)
+            with EnvioNoTetoDoMes(pasta) as conexao, custo_travado(conexao):
+                reaberto = gasto(conexao)
+            with EnvioNoTetoDoMes(pasta) as conexao:
+                destravado, anotados = gasto(conexao), tipos_anotados(conexao)
+            with EnvioNoTetoDoMes(pasta) as conexao:
+                por_fim = gasto(conexao), tipos_anotados(conexao)
+        self.assertGreater(antes, 0)
+        self.assertEqual((reaberto, destravado, anotados), (antes, antes, ["image", "image_pipeline", "tokens"]))
+        self.assertEqual(por_fim, (antes, anotados))
+
+    def test_o_arquivo_do_guardado_estragado_nao_impede_a_conexao_de_abrir(self):
+        for estragado in ("{", "[]x", "{}", '[1, {"pasta": 3}]'):
+            with self.subTest(estragado), tempfile.TemporaryDirectory() as pasta:
+                with open(os.path.join(pasta, "custos-por-anotar.json"), "w", encoding="utf-8") as arquivo:
+                    arquivo.write(estragado)
+                with EnvioNoTetoDoMes(pasta) as conexao:
+                    self.assertEqual(gasto(conexao), 0)
+
+    def test_sem_poder_guardar_no_disco_o_gasto_segue_contado_enquanto_o_anki_esta_aberto(self):
+        with tempfile.TemporaryDirectory() as pasta:
+            os.mkdir(os.path.join(pasta, "custos-por-anotar.json.novo"))
+            self.assertGreater(self.fechar_com_o_custo_travado(pasta), 0)
+
+
 if __name__ == "__main__":
     unittest.main()
