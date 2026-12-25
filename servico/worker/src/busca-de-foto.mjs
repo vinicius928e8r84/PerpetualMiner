@@ -5,7 +5,7 @@ const LICENCA_QUE_SERVE = /^(CC0|CC BY(?:-SA)?)(?: (\d\.\d))?(?: [a-z]+)?$/;
 const PAGINAS_DAS_LICENCAS = { CC0: 'publicdomain/zero/', 'CC BY': 'licenses/by/', 'CC BY-SA': 'licenses/by-sa/' };
 const MINIATURAS = [
   /^https:\/\/api\.openverse\.org\/v1\/images\/[0-9a-f-]{36}\/thumb\/$/,
-  /^https:\/\/(?:thumb|upload)\.wikimedia\.org\/wikipedia\/commons\/thumb\/[^?#]+\/[^/?#]*500px-[^/?#]+$/,
+  /^https:\/\/(?:thumb|upload)\.wikimedia\.org\/wikipedia\/commons\/thumb\/[0-9a-f]\/[0-9a-f]{2}\/[^/\\?#]+\/(?:[a-z0-9]+-)*500px-[^/\\?#]+$/,
 ];
 const FOTOS_POR_BUSCA = 8;
 const TETO_DA_CONSULTA = 100;
@@ -24,7 +24,7 @@ const paraComparar = texto => palavras(texto).map(semAcentoNemApostrofo).filter(
 const cabeNaBusca = consulta => consulta !== '' && consulta.length <= TETO_DA_CONSULTA;
 const ehDaWeb = endereco => /^https?:\/\//.test(endereco);
 const semHtml = texto => String(texto ?? '').replace(/<[^>]*>/g, ' ').replace(/&(?:lt|gt|quot|nbsp|amp|#0?39|#160);/g, sinal => CARACTERES_DO_HTML[sinal]).replace(/\s+/g, ' ').trim();
-const estaCompleta = foto => ehMiniatura(foto.miniatura) && Boolean(foto.autor) && temLicencaQueServe(foto) && [foto.original, foto.pagina].every(ehDaWeb);
+export const estaCompleta = foto => ehMiniatura(foto.miniatura) && Boolean(foto.autor) && temLicencaQueServe(foto) && [foto.original, foto.pagina].every(ehDaWeb);
 
 function temLicencaQueServe({ licenca, paginaDaLicenca }) {
   const [, nome, versao] = LICENCA_QUE_SERVE.exec(licenca) ?? [];

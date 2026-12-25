@@ -1,4 +1,4 @@
-import { CABECALHOS_DA_BUSCA, ehMiniatura } from './busca-de-foto.mjs';
+import { CABECALHOS_DA_BUSCA, estaCompleta } from './busca-de-foto.mjs';
 import { criarAOpenRouter, custoMaximoDaPergunta } from './openrouter.mjs';
 
 const FOTOS_NO_MAXIMO = 24;
@@ -78,7 +78,7 @@ const montarAPergunta = (pedido, fotos) => ({
   formato: formatoDaEscolha(fotos.length),
 });
 
-const asQueValem = fotos => fotos.filter(({ miniatura }) => ehMiniatura(miniatura)).slice(0, FOTOS_NO_MAXIMO);
+const asQueValem = fotos => fotos.filter(estaCompleta).slice(0, FOTOS_NO_MAXIMO);
 
 export function custoMaximoDoJuizo(pedido) {
   const fotos = asQueValem(pedido.fotos);
