@@ -1,7 +1,8 @@
 const OPENVERSE = 'https://api.openverse.org/v1/images/';
 const COMMONS = 'https://commons.wikimedia.org/w/api.php';
 const LICENCAS_DO_OPENVERSE = { cc0: 'CC0', by: 'CC BY', 'by-sa': 'CC BY-SA' };
-const LICENCA_DO_COMMONS = /^(?:CC0|CC BY(?:-SA)? \d\.\d)(?: |$)/;
+const LICENCA_QUE_SERVE = /^(CC0|CC BY(?:-SA)?)(?: (\d\.\d))?(?: [a-z]+)?$/;
+const PAGINAS_DAS_LICENCAS = { CC0: 'publicdomain/zero/', 'CC BY': 'licenses/by/', 'CC BY-SA': 'licenses/by-sa/' };
 const MINIATURAS = [
   /^https:\/\/api\.openverse\.org\/v1\/images\/[0-9a-f-]{36}\/thumb\/$/,
   /^https:\/\/(?:thumb|upload)\.wikimedia\.org\/wikipedia\/commons\/thumb\/[^?#]+\/[^/?#]*500px-[^/?#]+$/,
@@ -23,7 +24,13 @@ const paraComparar = texto => palavras(texto).map(semAcentoNemApostrofo).filter(
 const cabeNaBusca = consulta => consulta !== '' && consulta.length <= TETO_DA_CONSULTA;
 const ehDaWeb = endereco => /^https?:\/\//.test(endereco);
 const semHtml = texto => String(texto ?? '').replace(/<[^>]*>/g, ' ').replace(/&(?:lt|gt|quot|nbsp|amp|#0?39|#160);/g, sinal => CARACTERES_DO_HTML[sinal]).replace(/\s+/g, ' ').trim();
-const estaCompleta = foto => ehMiniatura(foto.miniatura) && Boolean(foto.autor && foto.licenca) && [foto.original, foto.pagina, foto.paginaDaLicenca].every(ehDaWeb);
+const estaCompleta = foto => ehMiniatura(foto.miniatura) && Boolean(foto.autor) && temLicencaQueServe(foto) && [foto.original, foto.pagina].every(ehDaWeb);
+
+function temLicencaQueServe({ licenca, paginaDaLicenca }) {
+  const [, nome, versao] = LICENCA_QUE_SERVE.exec(licenca) ?? [];
+  const [, caminho] = /^https?:\/\/creativecommons\.org\/([^?#]+)/.exec(paginaDaLicenca) ?? [];
+  return Boolean(nome && caminho) && `${caminho}/`.startsWith(`${PAGINAS_DAS_LICENCAS[nome]}${versao ? `${versao}/` : ''}`);
+}
 
 function levaUmTrecho(daConsulta, daFrase) {
   const inicios = daFrase.slice(PALAVRAS_SEGUIDAS_QUE_JA_SAO_A_FRASE - 1);
@@ -56,14 +63,13 @@ function fotoDoOpenverse(item) {
 function fotoDoCommons(pagina) {
   const [informacao = {}] = pagina.imageinfo ?? [];
   const valor = campo => semHtml(informacao.extmetadata?.[campo]?.value);
-  const licenca = valor('LicenseShortName');
   return {
     miniatura: informacao.thumburl?.split('?')[0],
     original: informacao.url,
     pagina: informacao.descriptionurl,
     titulo: String(pagina.title ?? '').replace(/^File:/, ''),
     autor: valor('Artist'),
-    licenca: LICENCA_DO_COMMONS.test(licenca) ? licenca : '',
+    licenca: valor('LicenseShortName'),
     paginaDaLicenca: valor('LicenseUrl'),
   };
 }
