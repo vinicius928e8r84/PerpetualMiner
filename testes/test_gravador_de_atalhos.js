@@ -249,6 +249,15 @@ function oBotaoDoMouseGravadoNaoAgeAoSoltar() {
   assert.deepStrictEqual(soltar(4), [false, false]);
 }
 
+function gravarUmaTeclaNaoEsqueceOBotaoAindaApertado() {
+  const tela = montar({ comReportar: true });
+  clicar(tela.legenda().botao);
+  botaoDoMouse(4);
+  clicar(tela.reportar().botao);
+  tecla('K');
+  assert.deepStrictEqual(soltar(4, 'auxclick'), [true, true]);
+}
+
 function oAtalhoDeOutraAcaoERecusadoEContinuaGravando() {
   const tela = montar({ comReportar: true });
   clicar(tela.legenda().botao);
@@ -356,6 +365,7 @@ oEscComModificadorEUmAtalho();
 teclaSemModificadorPassaDireto();
 gravaATeclaNovaPiscaEDevolveOFoco();
 oBotaoDoMouseGravadoNaoAgeAoSoltar();
+gravarUmaTeclaNaoEsqueceOBotaoAindaApertado();
 oAtalhoDeOutraAcaoERecusadoEContinuaGravando();
 avisaQuandoOReportarDivideOAtalhoComMinerar();
 oAtalhoAntigoDeSelecaoApareceNaLinhaDeMinerar();
