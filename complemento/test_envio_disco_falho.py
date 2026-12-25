@@ -64,7 +64,7 @@ class ODiscoQueNaoGravaOEstado(NaPasta):
     def disco_que_falha_no_primeiro_texto(self, conexao):
         os.makedirs(self.estados, exist_ok=True)
         self.addCleanup(os.chmod, self.estados, 0o700)
-        conexao.openai.antes_de_responder = lambda *_: os.chmod(self.estados, SO_LEITURA)
+        conexao.openai.antes_de_responder = lambda metodo, _: os.chmod(self.estados, SO_LEITURA if metodo == "POST" else 0o700)
 
     def disco_volta(self, conexao):
         conexao.openai.antes_de_responder = NAO_FAZER_NADA
@@ -137,6 +137,18 @@ class ODiscoCheioNaHoraDeGravarOTextoPago(NaPasta):
             pagos = len(chats(conexao.openai))
         self.assertEqual((parado["status"], parado["lastError"], final["status"]), ("failed", "internal_error", "completed"))
         self.assertEqual(pagos, 4)
+
+    def test_apagar_tudo_esquece_o_texto_pago_que_so_estava_na_memoria(self):
+        with EnvioNoTeste(self.pasta) as conexao:
+            fila = conexao.conexao.fila
+            with mock.patch.object(fila.motor.generate_cards, "_write_card", side_effect=OSError(errno.ENOSPC, "disco cheio")):
+                conexao.criar(pedido(ID, *TRES_FRASES))
+                conexao.esperar(ID)
+            antes = repr(vars(fila.textos_pagos))
+            conexao.pedir("POST", "/jobs/apagar-frases", corpo={})
+            depois = repr(vars(fila.textos_pagos))
+        self.assertIn("She gave up smoking", antes)
+        self.assertNotIn("She gave up smoking", depois)
 
 
 if __name__ == "__main__":

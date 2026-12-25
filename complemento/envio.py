@@ -184,6 +184,9 @@ class Trabalho:
         estado = self.fila.mudar(job_id, functools.partial(_terminar_o_estado, pedido, erro))
         self.logger.info("Envio %s: %s (%s)", job_id, estado["status"], estado["lastError"] or "sem erro")
 
+    def terminar_sem_gravar(self, job_id, erro):
+        self.fila.por_gravar.guardar(job_id, lambda estado: _terminar_o_estado(self.fila.pedido(job_id) or {}, erro, estado))
+
     def fazer(self, job_id):
         self.ia.novo_envio()
         pedido = self.fila.pedido(job_id)
@@ -251,7 +254,7 @@ class Trabalho:
             self._cartao(job_id, cartao_id, status=FALHOU, error=FRASE_APAGADA)
             return False, None
         try:
-            falha = self.motor_do_cartao.escrever(envio.cartao(cartao_id, guid, linha), envio.ia)
+            falha = self.fila.textos_pagos.escrever(self.motor_do_cartao, envio.cartao(cartao_id, guid, linha), envio.ia)
         except SemQuemPague as parado:
             if parado.codigo in PARA_O_ENVIO + (SEM_CHAVE,):
                 return False, parado.codigo

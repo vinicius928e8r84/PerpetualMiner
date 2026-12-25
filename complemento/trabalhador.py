@@ -48,6 +48,7 @@ class Trabalhador:
         while not self.parar.is_set():
             job_id = None
             try:
+                self.fila.por_gravar.gravar(self.fila)
                 self._reter_se_for_a_hora()
                 job_id = self.fila.reservar_o_proximo()
                 if job_id is None:
@@ -68,6 +69,7 @@ class Trabalhador:
         try:
             self.trabalho._terminar(job_id, self.fila.pedido(job_id) or {}, "internal_error")
         except Exception:
+            self.trabalho.terminar_sem_gravar(job_id, "internal_error")
             self.trabalho.logger.exception("Envio %s: não deu para gravar a falha", job_id)
 
     def encerrar(self):
