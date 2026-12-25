@@ -52,3 +52,8 @@ test('o teto em dolares da pessoa conta o gasto real, e so o plano que o tem', a
   assert.equal((await servico.pedir(umPedido(3))).corpo.erro, 'dia_da_pessoa_acabou');
   for (const numero of [1, 2, 3]) assert.equal((await servico.pedir(umPedido(numero), { quem: 'bia:pago' })).status, 200);
 });
+
+test('o teto por rede tambem se acerta pelo uso real', async () => {
+  const servico = umServico({ env: { TETO_POR_REDE_EM_DOLARES: emDolares(await reservaDeUmPedido() + NANOS_DO_USO) } });
+  for (const [numero, quem] of [[1, 'ana'], [2, 'bia']]) assert.equal((await servico.pedir(umPedido(numero), { quem })).status, 200);
+});
