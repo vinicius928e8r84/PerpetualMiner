@@ -191,9 +191,22 @@ class NenhumaIAEChamada(unittest.TestCase):
 
 
 class OCartaoNaTela(unittest.TestCase):
-    def test_so_a_producao_mostra_um_bloco_vazio_no_modelo_de_hoje(self):
-        self.assertEqual(frentes_com_bloco_vazio(INGLES), ["producao"])
-        self.assertEqual(frentes_com_bloco_vazio(RUSSO), ["producao"])
+    def test_nenhuma_frente_mostra_um_bloco_vazio(self):
+        self.assertEqual(frentes_com_bloco_vazio(INGLES), [])
+        self.assertEqual(frentes_com_bloco_vazio(RUSSO), [])
+
+    def test_a_producao_pergunta_com_a_lacuna_e_sem_lacuna_com_o_termo(self):
+        for minerada, pergunta in (
+            (INGLES, 'She <b class="lacuna">[…]</b> smoking'),
+            (RUSSO, 'Я не <b class="lacuna">[…]</b>!'),
+            (FraseComTermo("en", "They restarted R&D", "start R&D"), "start R&amp;D"),
+        ):
+            with self.subTest(termo=minerada.termo):
+                self.assertIn('<div class="frase">%s</div>' % pergunta, lados_do_cartao(minerada, "producao")[0])
+
+    def test_so_na_producao_a_pergunta_ocupa_o_campo_da_definicao(self):
+        com = [frente for frente in tipo_de_nota.FRENTES if "Definição" in nota_de(INGLES, frente)["campos"]]
+        self.assertEqual(com, ["producao"])
 
     def test_nenhum_titulo_de_campo_da_ia_aparece(self):
         for minerada in (INGLES, RUSSO):
