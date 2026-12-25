@@ -64,6 +64,7 @@ ARQUIVOS_DO_MOTOR = (
     "google_images.py",
     "image_guard.py",
     "image_judge.py",
+    "image_order.py",
     "image_pipeline.py",
     "image_queries.py",
     "image_real_first.py",

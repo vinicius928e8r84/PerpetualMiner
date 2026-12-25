@@ -85,7 +85,13 @@ def _candidata(item: dict[str, Any], query: str) -> dict[str, Any] | None:
         "width": _dado(item, "width"),
         "height": _dado(item, "height"),
         "license": _dado(item, "license"),
+        "tags": _tag_names(item.get("tags")),
     }
+
+
+def _tag_names(tags: Any) -> list[str]:
+    names = [tag.get("name") for tag in tags if isinstance(tag, dict)] if isinstance(tags, list) else []
+    return [name for name in names if isinstance(name, str)]
 
 
 def _dado(item: dict[str, Any], campo: str) -> Any:
