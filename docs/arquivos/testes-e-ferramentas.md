@@ -19,6 +19,7 @@ A regra `indice-de-arquivos` exige uma linha, aqui ou em `extensao.md`, para cad
 | `scripts/regras/` | The review rules a script can check, one file per rule (the secret, personal-data, binary and debug locks among them), with the baseline and the proofs (`node scripts/regras/verificar.js --help`). |
 | `scripts/qualidade/`, `.qlty/qlty.toml` | The second, informative opinion on Code Health. |
 | `complemento/` | The Conexão com o Anki as an Anki add-on (`complemento/LEIA-ME.md`). |
+| `ponte/` | The Conexão com o Anki outside the Anki (spec #1259), not shipped and not connected to the product yet: `colecao_fechada.py` reads the collection file with the Anki closed and answers the same as the add-on. |
 | `e2e/` | The Playwright suite that runs the unpacked extension in Chromium (`docs/testes.md`, skill `e2e-suite`). |
 | `e2e/captura-que-demora.js` | `capturaQueDemora`: makes the service worker's `chrome.tabs.captureVisibleTab` wait 800 ms and count its calls, so a spec can ask for the relato again while the capture is still running. |
 | `e2e/estado-final.js` | `estadoFinal`: the e2e check of what ended up stored after a test acts. |

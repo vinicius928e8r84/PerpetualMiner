@@ -1,0 +1,22 @@
+# A Conexão com o Anki fora do Anki
+
+Esta pasta é a construção da [spec](https://github.com/vinicius928e8r84/PerpetualMiner/issues/1259). **Nada aqui vai para quem usa ainda:** não entra no pacote da extensão nem no do complemento, não se instala e não sobe com o computador.
+
+## Ler a coleção com o Anki fechado
+
+- `colecao_fechada.py` tem a mesma interface de leitura da `ColecaoDoAnki` do complemento. A consulta e as contas são as do complemento, e por isso as respostas são iguais.
+- `arquivo_da_colecao.py` faz o arquivo se apresentar como a coleção do Anki. Ele abre com `mode=ro&immutable=1`: o SQLite não toma trava, não cria arquivo ao lado e não impede o Anki de abrir.
+- `quem_usa_a_colecao.py` diz se outro processo está com o arquivo. No Mac, pergunta pela trava que o Anki segura (`F_GETLK`); no Windows, pergunta ao Restart Manager (`RmGetList`).
+
+| Situação | O que a leitura faz |
+|---|---|
+| O Anki está com a coleção aberta | Recusa com `collection_in_use`. Quem lê então é o complemento. |
+| O arquivo mudou no meio | Joga fora o que leu e tenta de novo, até 3 vezes. |
+| O Anki caiu e deixou dados por juntar (`-wal`) | Lê uma cópia temporária dos dois arquivos. |
+| Coleção rebaixada pelo Anki (esquema 11) | Lê os Baralhos do formato antigo. |
+| Esquema que este código não conhece | Recusa com `collection_unknown_schema`. |
+
+## Testes
+
+- `node scripts/testar.mjs ponte` roda tudo com arquivos inventados.
+- `test_com_o_anki_de_verdade.py` precisa da biblioteca `anki` e fica de fora sem ela. O workflow `ponte.yml` a instala e roda no Linux, no Mac e no Windows.
