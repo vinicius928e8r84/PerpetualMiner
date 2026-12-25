@@ -15,7 +15,7 @@ def _termina_no_meio_da_linha(caminho):
         return False
 
 
-def _anotou(pasta, registro):
+def anotou(pasta, registro):
     caminho = os.path.join(pasta, "costs.jsonl")
     try:
         os.makedirs(pasta, exist_ok=True)
@@ -38,7 +38,7 @@ class CustosPorAnotar:
 
     def anotar_o_que_der(self):
         with self._tranca:
-            self._guardados = [guardado for guardado in self._guardados if not _anotou(*guardado)]
+            self._guardados = [guardado for guardado in self._guardados if not anotou(*guardado)]
             return [registro for _, registro in self._guardados]
 
     def por_pasta(self):

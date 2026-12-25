@@ -160,12 +160,8 @@ def _imagens_do_resumo(imagens):
     )
 
 
-def anotar_a_voz(pasta, modelo, letras, dolares):
-    os.makedirs(pasta, exist_ok=True)
-    registro = {"date": date.today().isoformat(), "type": "tts", "model": modelo, "characters": letras,
-                "cost_usd": round(dolares, 6)}
-    with open(os.path.join(pasta, "costs.jsonl"), "a", encoding="utf-8") as arquivo:
-        arquivo.write(json.dumps(registro, ensure_ascii=False) + "\n")
+def registro_da_voz(modelo, letras, dolares):
+    return {"date": date.today().isoformat(), "type": "tts", "model": modelo, "characters": letras, "cost_usd": round(dolares, 6)}
 
 
 def registros(pasta):
