@@ -41,7 +41,7 @@ function umaBusca({ openverse = openverseCom(doOpenverse()), commons = commonsCo
     return (url.startsWith('https://api.openverse.org/') ? openverse : commons)(url, opcoes);
   };
   const hosts = () => chamadas.map(({ url }) => url.host);
-  return { ...criarABuscaDeFoto({ buscar, prazoEmMs: 20 }), chamadas, hosts };
+  return { ...criarABuscaDeFoto({ buscar, prazoEmMs: 20, contar: async () => ({ buscas: 1 }) }), chamadas, hosts };
 }
 
 const OS_DOIS = ['api.openverse.org', 'commons.wikimedia.org'];

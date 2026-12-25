@@ -9,6 +9,7 @@ SEGREDO_DA_PESSOA = "segredo-so-da-rodada-local"
 PLANOS = '{"teste":{"cartoes":5,"tentativas":15,"pago":false},"curto":{"cartoes":1,"tentativas":15,"pago":false}}'
 TETO_DOS_PAGANTES_EM_DOLARES = "1"
 TETO_POR_REDE_EM_DOLARES = "1"
+BUSCAS_DO_OPENVERSE_POR_DIA = '{"teto":8000,"sinais":[4000,5600]}'
 
 [[durable_objects.bindings]]
 name = "CONTADOR"

@@ -9,6 +9,7 @@ PLANOS = '{"teste":{"cartoes":5,"tentativas":15,"pago":false,"dolares":0.05},"me
 TETO_DO_TESTE_EM_DOLARES = "1"
 TETO_DOS_PAGANTES_EM_DOLARES = "4.8"
 TETO_POR_REDE_EM_DOLARES = "0.9"
+BUSCAS_DO_OPENVERSE_POR_DIA = '{"teto":8000,"sinais":[4000,5600]}'
 
 [[durable_objects.bindings]]
 name = "CONTADOR"

@@ -85,6 +85,7 @@ function soAQueServe(item, lerAFoto) {
 
 const FONTES = [
   {
+    contada: true,
     endereco: consulta => `${OPENVERSE}?${new URLSearchParams({ q: consulta, page_size: FOTOS_POR_BUSCA, license: Object.keys(LICENCAS_DO_OPENVERSE).join(','), mature: 'false' })}`,
     itens: dados => dados.results,
     lerAFoto: fotoDoOpenverse,
@@ -100,7 +101,7 @@ const FONTES = [
   },
 ];
 
-export function criarABuscaDeFoto({ buscar, prazoEmMs }) {
+export function criarABuscaDeFoto({ buscar, prazoEmMs, contar }) {
   async function pedirA({ endereco, itens, lerAFoto }, consulta) {
     const resposta = await buscar(endereco(consulta), { headers: CABECALHOS_DA_BUSCA, signal: AbortSignal.timeout(prazoEmMs) });
     const dados = await resposta.json();
@@ -109,15 +110,21 @@ export function criarABuscaDeFoto({ buscar, prazoEmMs }) {
     return fotos.length > 0 ? { fotos, nanos: 0 } : NADA_ACHADO;
   }
 
+  async function pedirSeCouber(fonte, consulta) {
+    const { recusa, volta } = fonte.contada ? await contar() : {};
+    return recusa ? { falha: recusa, volta, nanos: 0 } : pedirA(fonte, consulta);
+  }
+
   async function procurar({ consulta, frase }) {
     const limpa = palavras(consulta).join(' ');
     if (!cabeNaBusca(limpa) || levaAFrase(limpa, frase)) return NADA_ACHADO;
-    let achado = NADA_ACHADO;
+    const semFoto = [];
     for (const fonte of FONTES) {
-      achado = await pedirA(fonte, limpa).catch(() => BUSCA_FORA);
+      const achado = await pedirSeCouber(fonte, limpa).catch(() => BUSCA_FORA);
       if (achado.fotos) return achado;
+      semFoto.push(achado);
     }
-    return achado;
+    return semFoto.find(({ volta }) => volta) ?? semFoto.at(-1);
   }
 
   return { procurar };

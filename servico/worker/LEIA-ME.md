@@ -59,13 +59,19 @@ Quando há hora para voltar, ela vem em `voltaEm` e no cabeçalho `Retry-After`.
 
 O pedido à fal leva sempre `X-Fal-Store-IO: 0` e `sync_mode: true`: sem eles a fal guarda o pedido por 90 dias e deixa a imagem em endereço público. Há teste que falha se faltarem.
 
+## A busca de foto
+
+Nenhuma rota a chama ainda: ela está desligada. O Openverse dá 10 mil buscas por dia, somando todas as pessoas. O serviço conta cada consulta antes de ela sair, tenha ou não resposta, e para em 8.000 no dia, que vira à meia-noite em UTC. Daí em diante só o Commons, de graça, é consultado; se ele também não tem foto, a busca devolve `buscas_do_dia_acabaram`, com a hora em que a cota volta em `volta`. Ela nunca pede uma imagem paga. Se o contador não responde, nada sai para o Openverse.
+
+Em 4.000 e em 5.600 buscas sai um sinal, uma vez por dia cada: fica anotado no registro do dia e vai para o log do Worker, só com a data, o número e o teto. O log do Worker não é guardado (`observability` está desligado).
+
 ## O que ele guarda
 
-O Durable Object `ContadorDoServico` guarda só contadores (gasto do dia por grupo e por rede, Cartões, tentativas e gasto da pessoa, pedidos de cada `cartao`, reservas abertas) e o HMAC de cada credencial. A rede é o IPv4, ou o /64 do IPv6 (um aparelho troca de endereço dentro do seu /64), também só como HMAC. A pessoa entra como HMAC-SHA-256 com `SEGREDO_DA_PESSOA`. Cada `cartao` guarda também um HMAC do pedido inteiro, só para recusar o mesmo identificador com outra Frase. Frase, Termo e Contexto não são gravados nem vão para log. Um alarme apaga cada registro no fim do dia seguinte.
+O Durable Object `ContadorDoServico` guarda só contadores (gasto do dia por grupo e por rede, Cartões, tentativas e gasto da pessoa, pedidos de cada `cartao`, reservas abertas, buscas de foto do dia) e o HMAC de cada credencial. A contagem das buscas é uma só para todas as pessoas, sem a palavra buscada nem quem buscou. A rede é o IPv4, ou o /64 do IPv6 (um aparelho troca de endereço dentro do seu /64), também só como HMAC. A pessoa entra como HMAC-SHA-256 com `SEGREDO_DA_PESSOA`. Cada `cartao` guarda também um HMAC do pedido inteiro, só para recusar o mesmo identificador com outra Frase. Frase, Termo e Contexto não são gravados nem vão para log. Um alarme apaga cada registro no fim do dia seguinte.
 
 ## Configuração
 
-Em `wrangler.toml`: `PLANOS` (Cartões e tentativas por dia de cada plano, se é pago e, se houver, o teto em dólares da pessoa), `TETO_DO_TESTE_EM_DOLARES`, `TETO_DOS_PAGANTES_EM_DOLARES` e `TETO_POR_REDE_EM_DOLARES`. Segredos: `OPENAI_CHAVE`, `SEGREDO_DA_PESSOA` e `FAL_CHAVE` (sem ela só a imagem fica desligada). Os preços do modelo estão em `src/custo.mjs`.
+Em `wrangler.toml`: `PLANOS` (Cartões e tentativas por dia de cada plano, se é pago e, se houver, o teto em dólares da pessoa), `TETO_DO_TESTE_EM_DOLARES`, `TETO_DOS_PAGANTES_EM_DOLARES`, `TETO_POR_REDE_EM_DOLARES` e `BUSCAS_DO_OPENVERSE_POR_DIA` (o teto de buscas de foto e os sinais antes dele). Segredos: `OPENAI_CHAVE`, `SEGREDO_DA_PESSOA` e `FAL_CHAVE` (sem ela só a imagem fica desligada). Os preços do modelo estão em `src/custo.mjs`.
 
 ## Testes
 
