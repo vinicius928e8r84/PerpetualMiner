@@ -203,7 +203,7 @@ caso('a legenda de um idioma sem Mineração não é mandada como Inglês nem co
   }
 });
 
-caso('a linha longa ou em outra escrita não herda o Inglês da linha anterior', () => {
+caso('a linha claramente de outro idioma ou em outra escrita não vai com o Inglês do vídeo', () => {
   for (const linha of ['Δεν ξέρω τι θέλεις να κάνεις σήμερα.', 'אני לא יודע מה אתה רוצה.', 'Tôi không biết bạn muốn gì.', 'Nevím, co chceš dneska večer dělat.', 'En tiedä, mitä haluat tehdä tänään.', 'Ναι']) {
     const p = montarPagina({ estado: estadoLigado() });
     p.legenda('Where are you going?'); p.olhar(0); p.olhar(700);
@@ -212,16 +212,18 @@ caso('a linha longa ou em outra escrita não herda o Inglês da linha anterior',
   }
 });
 
-caso('a linha incerta segue o idioma da última linha certa, e sem nenhuma não é mandada', () => {
+caso('o idioma dominante do vídeo decide a fala incerta, e sem nenhuma certa ela não é mandada', () => {
   const p = montarPagina({ estado: estadoLigado() });
   p.legenda('Okay.'); p.olhar(0); p.olhar(700);
   assert.deepStrictEqual(p.candidatas(), []);
   p.legenda('Where are you going?'); p.olhar(800); p.olhar(1500);
   p.legenda('Okay.'); p.olhar(1600); p.olhar(2300);
   assert.deepStrictEqual(p.candidatas().map(c => c.texto), ['Where are you going?', 'Okay.']);
-  p.legenda('Je ne sais pas ce que tu veux.'); p.olhar(2400); p.olhar(3100);
-  p.legenda('Stop.'); p.olhar(3200); p.olhar(3900);
-  assert.strictEqual(p.candidatas().length, 2);
+  p.legenda('INTERNATIONAL SPACE STATION'); p.olhar(2400); p.olhar(3100);
+  assert.strictEqual(p.candidatas().length, 3, 'uma fala isolada tida como outro idioma segue o vídeo');
+  p.legenda('Je ne sais pas ce que tu veux.'); p.olhar(3200); p.olhar(3900);
+  p.legenda('Televisio on auki.'); p.olhar(4000); p.olhar(4700);
+  assert.strictEqual(p.candidatas().length, 3);
 });
 
 caso('a linha incerta não herda o idioma de outro vídeo nem passa por cima do declarado', () => {

@@ -73,21 +73,31 @@ A última tabela são Idiomas para os quais não há trigramas. Eles quase nunca
 
 ## Linha incerta
 
-Na Mineração automática a linha incerta só segue o Idioma da última linha certa do mesmo vídeo quando é curta: não tem letra fora do alfabeto daquele Idioma (a-z no Inglês) e tem uma palavra, ou até seis palavras parecidas com ele. A faixa nativa que declara o idioma dispensa essa herança.
+Na Mineração automática o Idioma dominante do vídeo decide a dúvida: é o Idioma de pelo menos metade das últimas sete linhas certas. Uma linha que ficou incerta, ou que foi identificada como outro Idioma sozinha, segue o dominante. Ela fica de fora quando:
 
-Medido em 533 legendas em inglês do Wikimedia Commons (espaço `TimedText`, arquivos `.webm.en.srt` com 20 falas ou mais, metade ou mais delas certas), 114.999 falas, lidas em 25/12/2026:
+- tem letra fora do alfabeto do dominante (a-z no Inglês, а-я e ё no Russo);
+- tem três palavras ou mais e a nota de outro Idioma passa a do dominante por larga margem;
+- é incerta e a linha anterior ficou de fora;
+- a faixa nativa declara outro idioma.
 
-- **Começo do vídeo**, antes da primeira fala certa, quando ainda não há o que herdar: em média 0,38 fala por vídeo deixa de ser mandada (0,23 de até três palavras). Em 73% dos vídeos nenhuma, em 90% no máximo uma, no pior vídeo seis.
-- **Vídeo inteiro**: 5,2% das falas não são mandadas, e 8,6% das de até seis palavras. Herdando qualquer linha incerta seriam 1,8%.
+Sem nenhuma linha certa ainda, vale o idioma declarado; sem ele, a linha incerta não é mandada. A regra usa só as linhas anteriores, porque a legenda chega ao vivo.
 
-Antes desta detecção todas essas falas eram mandadas como Inglês. O que a herança deixa passar de outro Idioma, sobre as frases ímpares do Tatoeba e supondo que a fala certa anterior foi em inglês:
+Medido em 533 legendas em inglês do Wikimedia Commons (espaço `TimedText`, arquivos `.webm.en.srt` com 20 falas ou mais, metade ou mais delas certas), 112.420 falas com pelo menos duas letras fora de colchetes, parênteses e trechos entre notas musicais, lidas em 25/12/2026:
 
-| Idioma | rom | fin | hun | ces | vie | dan | cat |
-|---|---|---|---|---|---|---|---|
-| Passa como Inglês | 2,4% | 3,6% | 2,0% | 1,2% | 0,0% | 4,9% | 3,3% |
-| Passaria herdando tudo | 85,6% | 89,7% | 95,4% | 92,1% | 99,4% | 49,8% | 65,1% |
+- **Falas em inglês não mandadas:** 0,83%. Com a faixa declarando inglês, 0,47%.
+- **Começo do vídeo,** antes da primeira fala mandada: em média 0,39 fala por vídeo.
+
+O que passa como Inglês de outro Idioma, sobre as frases ímpares do Tatoeba:
+
+| Idioma | fra | spa | ita | por | deu | nld | ron | fin | ces | dan | cat | vie |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Fala solta no meio do inglês | 2,7% | 4,7% | 6,3% | 3,7% | 3,5% | 7,5% | 9,2% | 20,2% | 4,0% | 23,0% | 16,7% | 0,5% |
+| Cinco falas seguidas no meio do inglês | 1,5% | 2,5% | 3,5% | 0,8% | 2,2% | 4,0% | 3,3% | 5,7% | 1,3% | 12,2% | 6,7% | 0,3% |
+| Vídeo inteiro no outro Idioma | 0,0% | 0,3% | 0,0% | 0,0% | 0,2% | 0,0% | 1,0% | 0,5% | 0,0% | 1,0% | 0,2% | 0,3% |
+
+A fala estrangeira solta passa mais do que passaria se cada linha fosse julgada sozinha. É o preço de não perder a fala em inglês que os trigramas confundem, como um título em maiúsculas.
 
 ## Onde isto já vale e onde ainda não
 
-- **Vale:** a Mineração automática só manda a linha cujo Idioma identificado é o que seria gravado (Inglês ou Russo).
+- **Vale:** a Mineração automática só manda a linha cujo Idioma, identificado ou herdado do vídeo como em Linha incerta, é o que seria gravado (Inglês ou Russo).
 - **Ainda não:** minerar no clique ou no atalho continua gravando como Inglês toda linha latina, e a leitura da legenda continua descartando Japonês, Chinês e Coreano. Os dois dependem de a Frase poder ter outro Idioma, e de decidir o que a pessoa vê quando o Idioma não é aceito.
