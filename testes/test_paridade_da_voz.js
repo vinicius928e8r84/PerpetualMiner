@@ -20,11 +20,11 @@ function folhas(entrada, nome) {
   return Object.assign({}, ...Object.entries(entrada).map(([parte, dentro]) => folhas(dentro, nome ? `${nome}.${parte}` : parte)));
 }
 
-function textosPorArquivo(sufixo, catalogoLido) {
+function textosPorArquivo(sufixo, catalogoLido, lerFonte) {
   const contexto = vm.createContext({ PerpetualMiner: {} });
   const vistos = new Set();
   return Object.fromEntries(CATALOGOS.filter(nome => !sufixo || temIngles(nome)).map(nome => {
-    vm.runInContext(ler(`lib/voz/${nome}${sufixo}.js`), contexto);
+    vm.runInContext(lerFonte(`lib/voz/${nome}${sufixo}.js`), contexto);
     const novos = Object.entries(folhas(contexto.PerpetualMiner[catalogoLido], '')).filter(([id]) => !vistos.has(id));
     novos.forEach(([id]) => vistos.add(id));
     return [nome, Object.fromEntries(novos)];
@@ -63,8 +63,13 @@ function oQueFaltaParaLigar({ semIngles, superficies }) {
   return faltas;
 }
 
-const EM_PORTUGUES = textosPorArquivo('', 'CATALOGO_DA_VOZ');
-const EM_INGLES = textosPorArquivo('.en', 'CATALOGO_DA_VOZ_EM_INGLES');
+function paridade(lerFonte = ler) {
+  const portugues = textosPorArquivo('', 'CATALOGO_DA_VOZ', lerFonte);
+  const ingles = textosPorArquivo('.en', 'CATALOGO_DA_VOZ_EM_INGLES', lerFonte);
+  return { portugues, ingles, problemas: CATALOGOS.filter(temIngles).flatMap(nome => problemas(portugues[nome], ingles[nome])) };
+}
+
+const { portugues: EM_PORTUGUES, ingles: EM_INGLES } = paridade();
 
 test('os catálogos deste teste são os da pasta', () => {
   const naPasta = fs.readdirSync(path.join(RAIZ, 'lib/voz')).filter(nome => /^catalogo.*\.js$/.test(nome) && !nome.endsWith('.en.js')).map(nome => nome.replace(/\.js$/, ''));
@@ -89,6 +94,27 @@ test('a paridade aponta cada tipo de diferença', () => {
     'falta: sem inglês', 'vazio: vazio só numa das línguas', 'campo: campos ou plurais diferentes', 'plural: campos ou plurais diferentes',
     'forma: plural sem as duas formas', 'cru: português no inglês', 'cruNoPlural: português no inglês', 'sobra: só existe em inglês',
   ]);
+});
+
+const comFonteTrocada = (arquivo, trocar) => pedido => {
+  if (pedido !== arquivo) return ler(pedido);
+  const trocada = trocar(ler(pedido));
+  assert.notStrictEqual(trocada, ler(pedido), `a troca em ${arquivo} não pegou`);
+  return trocada;
+};
+
+test('um arquivo em inglês que apaga os textos de outro aparece', () => {
+  for (const [id, parte, sumida] of [['ONB-03', "envio: 'Send your first card'", 'minerar'], ['ONB-13', "enviado: 'sent'", 'feito']]) {
+    const semEstender = comFonteTrocada('lib/voz/catalogo-nivel.en.js',
+      fonte => fonte.replace(`Object.assign(raiz.CATALOGO_DA_VOZ_EM_INGLES['${id}'], { ${parte} })`, `{ ${parte} }`));
+    assert(paridade(semEstender).problemas.includes(`${id}.${sumida}: sem inglês`), `${id} apagado passou`);
+  }
+});
+
+test('um arquivo em inglês que repete o texto de outro com um erro aparece', () => {
+  const repetido = comFonteTrocada('lib/voz/catalogo-relato.en.js',
+    fonte => `${fonte}\nglobalThis.PerpetualMiner.CATALOGO_DA_VOZ_EM_INGLES['ONB-02'] = { pular: 'Pular sem conta', comecar: 'Get started' };`);
+  assert.deepStrictEqual(paridade(repetido).problemas, ['ONB-02.pular: português no inglês']);
 });
 
 test('o inglês só liga com todos os catálogos prontos e carregados em todas as telas', () => {
