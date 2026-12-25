@@ -11,6 +11,6 @@ Preços lidos em 25/12/2026, sem login, a partir de um servidor na Europa. Nenhu
 | Readlang | Premium US$ 6/mês ou US$ 48/ano; Premium Plus US$ 15/mês ou US$ 120/ano | [preço](https://readlang.com/pricing) |
 | LingQ, na App Store | Premium US$ 14,99/mês ou US$ 119,99/ano; Premium Plus US$ 29,99/mês | [loja](https://apps.apple.com/us/app/lingq-learn-languages/id379385811) |
 | Lingopie, na App Store | US$ 11,99 a 13,99/mês; US$ 59,99 a 83,99/ano | [loja](https://apps.apple.com/us/app/lingopie-learn-a-language/id1534737981) |
-| Relingo | versão grátis; Premium US$ 23,99/ano | [preço](https://relingo.net/en/pricing) |
+| Relingo | versão grátis; Premium US$ 23,99/ano em promoção de 50% (cheio US$ 47,88) | [preço](https://relingo.net/en/pricing) |
 | AnkiMobile (o app do Anki no iPhone) | US$ 24,99, uma vez | [loja](https://apps.apple.com/us/app/ankimobile-flashcards/id373493387) |
-| asbplayer | grátis, código aberto (MIT) | [repositório](https://github.com/asbplayer/asbplayer) |
+| asbplayer | grátis, código aberto (AGPL-3.0; só partes em MIT) | [repositório](https://github.com/asbplayer/asbplayer) |
