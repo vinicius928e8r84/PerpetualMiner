@@ -296,5 +296,12 @@
     "hoje": "(não existe)",
     "marca": "novo",
     "nota": "Inline na linha Reportar, em `danger`, enquanto o atalho dele for o mesmo de Minerar, ou do atalho antigo de seleção (gravado antes de o Reportar existir); o de minerar fica com a tecla e o Reportar não abre por ela até ganhar outra."
+  },
+  "CFG-48": {
+    "estado": "Card da língua do app nas Configurações",
+    "categoria": "status",
+    "hoje": "(não existe)",
+    "marca": "novo",
+    "nota": "Escondido enquanto o inglês não está completo (#1243)."
   }
 }

@@ -9,6 +9,8 @@ const { LinguaDaInterface } = globalThis.PerpetualMiner;
 
 const BILINGUE = '5.10.0';
 
+const espelhoDe = (valores = {}) => ({ valores, getItem: chave => valores[chave] ?? null, setItem: (chave, valor) => { valores[chave] = valor; } });
+
 function computador({ navegador = 'en-US', primeiraBilingue = BILINGUE } = {}) {
   const guardado = {};
   const area = { get: async chave => (chave in guardado ? { [chave]: guardado[chave] } : {}), set: async valores => { Object.assign(guardado, valores); } };
@@ -101,4 +103,33 @@ test('a leitura que termina depois da atualização não apaga o português que 
   responder({});
   await lendo;
   assert.strictEqual(lingua.atual(), 'pt');
+});
+
+test('a escolha nas Configurações vale já na primeira pintura da próxima página', async () => {
+  const guardado = {};
+  const area = { get: async () => ({ ...guardado }), set: async valores => { Object.assign(guardado, valores); } };
+  const espelho = espelhoDe();
+  const abrir = () => LinguaDaInterface.criar({ primeiraBilingue: BILINGUE, navegador: () => 'en-US', area, espelho });
+
+  await abrir().escolher('pt');
+  assert.strictEqual(abrir().atual(), 'pt', 'sem esperar a leitura');
+  assert.strictEqual(abrir().escolha(), 'pt');
+  assert.strictEqual(guardado[LinguaDaInterface.CHAVE], 'pt');
+
+  await abrir().escolher(LinguaDaInterface.AUTOMATICA);
+  assert.strictEqual(abrir().atual(), 'en');
+  assert.strictEqual(abrir().escolha(), 'auto');
+});
+
+test('a guarda da extensão corrige o espelho velho da página, inclusive de volta para automática', async () => {
+  const espelho = espelhoDe({ pm_lingua: 'pt' });
+  const lingua = LinguaDaInterface.criar({ primeiraBilingue: BILINGUE, navegador: () => 'en-US', area: { get: async () => ({ pm_lingua: 'auto' }) }, espelho });
+  assert.strictEqual(await lingua.carregar(), 'en');
+  assert.strictEqual(espelho.valores.pm_lingua, 'auto');
+});
+
+test('com o inglês desligado, o espelho não vale', () => {
+  const lingua = LinguaDaInterface.criar({ primeiraBilingue: null, navegador: () => 'en-US', area: {}, espelho: espelhoDe({ pm_lingua: 'en' }) });
+  assert.strictEqual(lingua.atual(), 'pt');
+  assert.strictEqual(lingua.bilingue, false);
 });
