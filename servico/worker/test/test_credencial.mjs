@@ -13,10 +13,12 @@ const outroPar = await crypto.subtle.generateKey(ALGORITMO, true, ['sign', 'veri
 const jwk = { ...await crypto.subtle.exportKey('jwk', par.publicKey), kid: 'a' };
 const emBase64 = valor => Buffer.from(typeof valor === 'string' ? valor : JSON.stringify(valor)).toString('base64url');
 
+const daContaGoogle = identificador => ({ firebase: { sign_in_provider: 'google.com', identities: { 'google.com': [identificador] } } });
+
 async function token(extras = {}, { cabecalho = { alg: 'RS256', kid: 'a' }, chave = par.privateKey } = {}) {
   const dados = {
     aud: PROJETO, iss: `https://securetoken.google.com/${PROJETO}`, sub: 'uid-da-ana',
-    iat: SEGUNDOS - 10, auth_time: SEGUNDOS - 10, exp: SEGUNDOS + 3600, firebase: { sign_in_provider: 'google.com' }, ...extras,
+    iat: SEGUNDOS - 10, auth_time: SEGUNDOS - 10, exp: SEGUNDOS + 3600, ...daContaGoogle('google-da-ana'), ...extras,
   };
   const assinado = `${emBase64(cabecalho)}.${emBase64(dados)}`;
   const assinatura = await crypto.subtle.sign(ALGORITMO.name, chave, Buffer.from(assinado));
@@ -36,7 +38,7 @@ function verificador(agora = () => MEIO_DIA_EM_BRASILIA) {
 test('o token da conta Google vale, e as chaves ficam guardadas por uma hora', async () => {
   let agora = MEIO_DIA_EM_BRASILIA;
   const { conferir, idas } = verificador(() => agora);
-  assert.equal(await conferir(await token()), 'uid-da-ana');
+  assert.equal(await conferir(await token()), 'google-da-ana');
   await conferir(await token());
   assert.deepEqual(idas, [`https://securetoken.google.com/${PROJETO}/.well-known/openid-configuration`, 'https://chaves.invalid/jwk']);
   agora += HORA;
@@ -53,6 +55,10 @@ const RUINS = {
   'sem a pessoa': [{ sub: '' }],
   'de conta anonima': [{ firebase: { sign_in_provider: 'anonymous' } }],
   'de e-mail e senha': [{ firebase: { sign_in_provider: 'password' } }],
+  'sem o identificador da conta Google': [{ firebase: { sign_in_provider: 'google.com' } }],
+  'com a lista de contas Google vazia': [{ firebase: { sign_in_provider: 'google.com', identities: { 'google.com': [] } } }],
+  'com o identificador da conta Google vazio': [daContaGoogle('')],
+  'com o identificador da conta Google que nao e texto': [daContaGoogle({ id: 'google-da-ana' })],
   'sem assinatura': [{}, { cabecalho: { alg: 'none', kid: 'a' } }],
   'de chave desconhecida': [{}, { cabecalho: { alg: 'RS256', kid: 'b' } }],
   'assinado por outro': [{}, { chave: outroPar.privateKey }],
@@ -72,6 +78,24 @@ test('token com null no lugar do cabecalho ou dos dados e recusado sem erro', as
 
 test('o que nao e um token nao vale', async () => {
   for (const lixo of ['', 'abc', 'a.b.c', `${await token()}.a`]) assert.equal(await verificador().conferir(lixo), null);
+});
+
+test('um teste por conta Google, com o token e as rotas de verdade', async () => {
+  const servico = umServico({
+    conferirCredencial: null,
+    conferirConta: verificador().conferir,
+    env: { TESTE_EM_DIAS: '7', TESTE_PEDE_CARTAO_DE_CREDITO: 'nao', GRATUITO_EM_CARTOES_POR_DIA: '0' },
+  });
+  const comecar = async (dados, instalacao) => {
+    const portador = await nova(servico, await token(dados));
+    return { portador, plano: (await servico.pedir({ instalacao }, { caminho: '/plano/teste', portador })).corpo.plano };
+  };
+  assert.equal((await comecar({}, 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee')).plano, 'teste');
+  servico.passar(7 * 24 * HORA);
+  const depois = await comecar({ sub: 'outro-uid' }, 'aaaaaaaa-bbbb-4ccc-8ddd-ffffffffffff');
+  assert.equal(depois.plano, 'gratuito');
+  assert.equal(await usar(servico, depois.portador), 403);
+  assert.equal((await comecar({ sub: 'uid-da-bia', ...daContaGoogle('google-da-bia') }, 'aaaaaaaa-bbbb-4ccc-8ddd-ffffffffffff')).plano, 'teste');
 });
 
 const contas = { 'token-da-ana': 'uid-da-ana', 'token-da-bia': 'uid-da-bia' };
