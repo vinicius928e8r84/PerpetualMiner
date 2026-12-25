@@ -40,6 +40,7 @@ class ColecaoDoAnki:
         self._espera_da_entrada_s = espera_da_entrada_s
         self._entrando_ate = 0.0
         self._trocando = False
+        self._trocando_ate = 0.0
 
     def sincronizacao_comecou(self, *_):
         self._sincronizando.set()
@@ -117,13 +118,17 @@ class ColecaoDoAnki:
         mw.onOpenProfile()
         return True
 
+    def _troca_em_curso(self, mw):
+        fechando = time.monotonic() < self._trocando_ate or mw.app.activeModalWidget() or not mw.isEnabled()
+        return self._trocando and bool(fechando)
+
     def _trocar_para_o_marcado(self, mw):
         marcado = self._marcado_que_existe(mw)
         if marcado is None:
             return False
         if getattr(mw, "col", None) is None:
             return self._entrar_no_marcado(mw)
-        if mw.pm.name == marcado or self._trocando:
+        if mw.pm.name == marcado or self._troca_em_curso(mw):
             return False
 
         def depois_de_fechar():
@@ -133,6 +138,7 @@ class ColecaoDoAnki:
             self._entrar_no_marcado(mw)
 
         self._trocando = True
+        self._trocando_ate = time.monotonic() + self._espera_da_entrada_s
         try:
             mw.unloadProfile(depois_de_fechar)
         except Exception:
