@@ -31,7 +31,8 @@ def _photos(query, limit=8, **hosts):
 
 
 def _a_full_page(query, limit=8, **hosts):
-    return [{"url": f"mock://{query}/{i}", "query": query} for i in range(limit)]
+    credit = {"title": "", "creator": "", "license": "by", "license_version": "2.0", "license_url": "", "page": ""}
+    return [dict(credit, url=f"mock://{query}/{i}", query=query) for i in range(limit)]
 
 
 def _judge(real_score, compare=None, real_error=None):
