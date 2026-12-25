@@ -153,7 +153,7 @@ async function navegadorComFalso() {
   assert.strictEqual(escrito(/title/i), campos.titulo, 'o título que a página tinha ("PerpetualMiner") é trocado pelo de docs/ankiweb/campos.json');
   assert.strictEqual(escrito(/support/i), campos.suporte, 'a página de suporte que a página tinha ("https://x") é trocada pela do repositório');
   assert.strictEqual(escrito(/description/i), campos.descricao);
-  assert(escrito(/description/i).includes('Needs the PerpetualMiner Chrome extension') && !escrito(/description/i).includes('<!--'), 'a descrição é a de docs/ankiweb/pagina.html, sem o comentário que é só do repositório');
+  assert(escrito(/description/i).includes('This add-on needs the PerpetualMiner extension for Chrome') && !escrito(/description/i).includes('<!--'), 'a descrição é a de docs/ankiweb/pagina.html, sem o comentário que é só do repositório');
   assert.deepStrictEqual(ensaio.registro.cliques, ['botao:Log In'], 'o ensaio clica só em Log In, nunca no envio');
   assert.strictEqual(ensaio.registro.telas.length, 1, 'guarda a tela do formulário');
   assert.strictEqual(ensaio.registro.telas[0].path, '/tmp/tela.png');
@@ -187,7 +187,7 @@ async function saveDoAnkiWeb() {
   const real = umaPagina();
   assert.strictEqual((await enviarAoAnkiWeb({ ...pedido, ensaio: false, lancar: real.lancar })).enviado, true);
   assert.deepStrictEqual(real.registro.cliques, ['botao:Log In', 'botao:Save:exato'], 'o envio real clica no botão exatamente Save');
-  assert(real.registro.preenchidos.some(([nome, valor]) => /textarea/.test(nome) && valor.includes('Needs the PerpetualMiner Chrome extension')), 'o envio real escreve a descrição do repositório antes de clicar em Save');
+  assert(real.registro.preenchidos.some(([nome, valor]) => /textarea/.test(nome) && valor.includes('This add-on needs the PerpetualMiner extension for Chrome')), 'o envio real escreve a descrição do repositório antes de clicar em Save');
   assert.strictEqual(real.registro.respostaConsumida, true, 'só termina depois de ver a resposta do POST /svc/shared/upload-addon');
   assert.strictEqual(real.registro.respostaEntregueComNavegadorAberto, true, 'o navegador segue aberto até a resposta chegar');
   assert.strictEqual(real.registro.esperaPelaResposta, 45000, 'espera a resposta do Save por 45 s: o Save sobe o pacote inteiro, e uma espera curta daria falha onde o envio deu certo');

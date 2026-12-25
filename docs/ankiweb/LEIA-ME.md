@@ -4,7 +4,7 @@
 
 | Campo | Valor |
 |---|---|
-| Título | `PerpetualMiner · Cartões de frases com IA` |
+| Título | `PerpetualMiner · Sentence cards / Cartões de frases` |
 | Description | o conteúdo de `pagina.html` |
 | Support Page | `https://github.com/vinicius928e8r84/perpetualminer-suporte/blob/main/README.md` (confira que abre sem login antes de a página ir ao ar) |
 | Tags | `english`, `russian`, `mining` |
