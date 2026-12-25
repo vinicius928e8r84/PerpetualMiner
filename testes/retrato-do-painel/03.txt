@@ -49,6 +49,7 @@
   <script src="/lib/abrir-o-anki.js">
   <script src="/lib/historico.js">
   <script src="/lib/nuvem-do-firestore.js">
+  <script src="/lib/ja-na-nuvem.js">
   <script src="/lib/edicoes-pendentes.js">
   <script src="/lib/sincronizacao.js">
   <script src="/lib/entrada-com-google.js">

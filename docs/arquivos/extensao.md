@@ -12,6 +12,7 @@ A regra `indice-de-arquivos` exige uma linha, aqui ou em [testes-e-ferramentas.m
 | `overlay/geometria-do-texto.js` | The geometry of the text the overlay marks: the text pieces of a `Range`, their boxes joined by line, the Palavra's boxes. |
 | `background.js` | The service worker: saves Frases, the context menu, the toolbar badge, the day rollover. |
 | `lib/nuvem-do-firestore.js` | The conversation with Firestore: the field codec, the cloud errors and the HTTP calls. Loaded before `lib/sincronizacao.js`. |
+| `lib/ja-na-nuvem.js` | Which of this computer's Frases have already been in the cloud (`pm_ja_na_nuvem`, ids per Conta), noted by the service worker, on each load and on each upload. A Frase in it that the cloud no longer lists and that has a tombstone of any age was deleted; one that is not in it goes up. |
 | `lib/edicoes-pendentes.js` | The edits of a Frase the cloud has not confirmed (`pm_edicoes_pendentes`, per Conta): keeps the edited fields, puts them back on each load, sends only them, one write at a time per Frase. It wraps the object `lib/sincronizacao.js` creates. |
 | `lib/sincronizacao.js` | Cloud sync of the Histórico. |
 | `popup/popup.html/js/css` | The popup (skill `popup`). |

@@ -94,4 +94,4 @@ Limites: 2 a 4 atores por cenário, uma operação cada (o carregar faz duas), 1
 
 ## No CI
 
-A exploração fica manual: o explorador leva ~7 s (e `variantes.py` ~30 s), então rode-o à mão quando a mudança tocar a tabela de cobertura. O CI roda `test_explorar.js` (grupo `ferramentas`), que prova o relatório, a conferência contra as ordens em série e o que vira passo no `chrome.storage` falso, com cenários de mentira e sem explorar os de verdade.
+A exploração fica manual: o explorador leva ~1 min (o `carregar-com-conta`, desde que `lib/ja-na-nuvem.js` também lê `frases`) (e `variantes.py` ~30 s), então rode-o à mão quando a mudança tocar a tabela de cobertura. O CI roda `test_explorar.js` (grupo `ferramentas`), que prova o relatório, a conferência contra as ordens em série e o que vira passo no `chrome.storage` falso, com cenários de mentira e sem explorar os de verdade.

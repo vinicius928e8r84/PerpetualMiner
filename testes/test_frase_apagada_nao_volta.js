@@ -96,3 +96,67 @@ test('a Frase que nunca chegou à Nuvem sobe mesmo depois de 31 dias sem rede', 
   await abrir(A);
   assert.deepStrictEqual(tudoDe(A), emTodoLugar('nunca subiu'));
 });
+
+test('a que está na Nuvem quando o Painel abre fica lembrada, e apagada no outro computador não volta', async () => {
+  const { mundo, A, B, minerar, abrir, apagar, passar, tudoDe } = comDoisComputadores();
+  mundo.recusaGuardar = chave => chave === 'pm_ja_na_nuvem';
+  await minerar(A, 'apagada no B');
+  mundo.recusaGuardar = () => false;
+  assert.strictEqual(A.local.pm_ja_na_nuvem, undefined);
+  await abrir(A);
+  await abrir(B);
+  await apagar(B, 'apagada no B');
+  passar(31 * DIA);
+  await abrir(A);
+  assert.deepStrictEqual(tudoDe(A), emTodoLugar());
+});
+
+test('a que o Painel subiu atrasada fica lembrada, e apagada no outro computador não volta', async () => {
+  const { A, B, minerar, abrir, apagar, semRede, passar, tudoDe } = comDoisComputadores();
+  await semRede(() => minerar(A, 'apagada no B'));
+  await abrir(A);
+  await abrir(B);
+  await apagar(B, 'apagada no B');
+  passar(31 * DIA);
+  await abrir(A);
+  assert.deepStrictEqual(tudoDe(A), emTodoLugar());
+});
+
+test('a minerada pelo próprio Painel fica lembrada, e apagada no outro computador não volta', async () => {
+  const { mundo, A, B, fazer, minerar, abrir, apagar, passar, tudoDe } = comDoisComputadores();
+  await abrir(A);
+  mundo.falhaDaRede = nome => nome.startsWith('PATCH');
+  await minerar(A, 'de um arquivo');
+  mundo.falhaDaRede = () => null;
+  await fazer(() => A.painel.pm.FrasesNuvem.sincronizacao().subirFrases(A.local.frases));
+  await abrir(B);
+  await apagar(B, 'de um arquivo');
+  passar(31 * DIA);
+  await abrir(A);
+  assert.deepStrictEqual(tudoDe(A), emTodoLugar());
+});
+
+test('entrar em outra Conta e voltar não traz de volta a apagada há mais de 30 dias', async () => {
+  const { A, B, fazer, minerar, abrir, apagar, passar, naNuvem } = comDoisComputadores();
+  await minerar(A, 'apagada no B');
+  await abrir(A);
+  await abrir(B);
+  await apagar(B, 'apagada no B');
+  passar(31 * DIA);
+  for (const conta of ['u2', 'u1']) {
+    await fazer(() => A.sair());
+    await fazer(() => A.entrar(conta));
+  }
+  assert.deepStrictEqual(naNuvem(), []);
+});
+
+test('a baixada da Nuvem uma vez só, e apagada no outro computador, não volta', async () => {
+  const { A, B, minerar, abrir, apagar, passar, naNuvem } = comDoisComputadores();
+  await minerar(A, 'veio do A');
+  await abrir(A);
+  await abrir(B);
+  await apagar(A, 'veio do A');
+  passar(31 * DIA);
+  await abrir(B);
+  assert.deepStrictEqual({ naTela: textos(B.naTela()), naNuvem: naNuvem() }, { naTela: [], naNuvem: [] });
+});
