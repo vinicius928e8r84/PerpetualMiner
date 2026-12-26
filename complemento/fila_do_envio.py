@@ -8,7 +8,9 @@ from datetime import datetime
 from . import custos, estado_do_envio
 from .envios_dos_custos import EnviosDosCustos
 from .estado_do_envio import APAGADO, FAILED, FIM, QUEUED, RUNNING, STATUS, situacao
+from .frases_reenviadas import reenviadas_por_envio
 from .gravacao_de_json import apagar as _apagar, apagar_os_provisorios, gravar_json as _gravar_json, limpar_ao_subir
+from .leitura_da_fila import item_do_pedido, ler_a_fila
 from .limite_do_plano import espera_pelo_plano
 from .palavras_do_cartao import com_as_palavras_fixas, esquecer, quantos_cartoes
 from .pedido_do_envio import id_que_serve_de_caminho, id_valido, impressao, validar_pedido
@@ -60,6 +62,17 @@ def _apagar_o_estado(estado):
     estado_do_envio.apagar(estado)
 
 
+def _cartoes_por_fazer(estado, frases):
+    if not estado or estado["status"] in FIM:
+        return []
+    return [cartao_id for cartao_id, cartao in estado["cards"].items() if cartao["phraseId"] in frases and cartao["status"] not in NO_ANKI]
+
+
+def _dar_por_duplicados(cartoes, estado):
+    for cartao_id in cartoes:
+        estado["cards"][cartao_id].update(status=DUPLICADO, error=None)
+
+
 class Fila(EnviosDosCustos):
     def __init__(self, dados, motor, logger=None):
         self.dados = dados
@@ -89,7 +102,16 @@ class Fila(EnviosDosCustos):
 
     def ordem(self):
         with self.tranca:
-            return _ler_json(self._arquivo_da_fila(), {"jobs": []}).get("jobs", [])
+            return ler_a_fila(self._arquivo_da_fila(), self.logger, self._nao_repetir_as_reenviadas)
+
+    def _nao_repetir_as_reenviadas(self, pedidos):
+        for job_id, frases in reenviadas_por_envio(self, pedidos).items():
+            cartoes = _cartoes_por_fazer(self.estado_ou_refazer(job_id), frases) if frases else []
+            if not cartoes:
+                continue
+            self.mudar(job_id, functools.partial(_dar_por_duplicados, cartoes))
+            if self.logger:
+                self.logger.warning("Envio %s: %d Cartões não são feitos de novo; a Frase deles já chegou ao Anki por um Envio mais novo", job_id, len(cartoes))
 
     def pedido(self, job_id):
         if not id_que_serve_de_caminho(job_id):
@@ -118,7 +140,7 @@ class Fila(EnviosDosCustos):
 
     def _entrar_na_fila(self, pedido):
         ordem = self.ordem()
-        ordem.append({"jobId": pedido["jobId"], "lang": pedido["lang"], "createdAt": pedido["createdAt"]})
+        ordem.append(item_do_pedido(pedido))
         _gravar_json(self._arquivo_da_fila(), {"jobs": ordem})
 
     def _estado_do_pedido(self, pedido):
@@ -163,12 +185,13 @@ class Fila(EnviosDosCustos):
             return recusa[0], {"error": recusa[1]}
         job_id, marca = pedido["jobId"], impressao(pedido)
         with self.tranca:
+            fora_da_fila = self.item_da_fila(job_id) is None
             existente = self.pedido(job_id)
             if existente is not None:
                 if existente.get("corpoSha256") != marca:
                     return 409, {"error": "job_conflict"}
                 estado = self.estado_ou_refazer(job_id)
-                if self.item_da_fila(job_id) is None:
+                if fora_da_fila:
                     self._entrar_na_fila(existente)
                     self.mudou.set()
                 return 201, {"jobId": job_id, "status": estado["status"]}

@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 
 from .ia_dos_cartoes import TEXTO
+from .leitura_da_fila import FilaIlegivel
 from .limite_do_plano import PLANO_NO_LIMITE
 from .modelo_dos_cartoes import PARADO
 from .teto_do_mes import NO_TETO
@@ -17,6 +18,7 @@ class EsperasDaPorta:
     teto: object = None
     do_teto: float = 60
     do_plano: float = 300
+    da_fila: float = 1.0
 
 
 class IaDoEnvio:
@@ -36,16 +38,27 @@ class IaDoEnvio:
         return self.ia.para_a_fala()
 
     def teto_chegou(self):
-        return self.esperas.teto is not None and self.esperas.teto.chegou()
+        return self.esperas.teto is not None and self._chegou_quando_a_fila_der_para_ler()
+
+    def _chegou_quando_a_fila_der_para_ler(self):
+        avisou = False
+        while True:
+            try:
+                return self.esperas.teto.chegou()
+            except FilaIlegivel as erro:
+                if not avisou:
+                    avisou = True
+                    self.logger.warning("Envio %s: %s; o Envio espera ela voltar", self.espera.job_id, erro)
+            self.espera.esperar(None, self.esperas.da_fila)
+            self.espera.limpar_o_despertador()
 
     def conferir_o_teto(self):
-        teto = self.esperas.teto
-        if teto is None:
+        if self.esperas.teto is None:
             return
         pausou = False
         while True:
             self.espera.limpar_o_despertador()
-            if not teto.chegou():
+            if not self.teto_chegou():
                 break
             if not pausou:
                 pausou = True

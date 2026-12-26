@@ -2,6 +2,7 @@ import threading
 import time
 
 from . import retencao_dos_envios
+from .leitura_da_fila import FilaIlegivel
 from .paradas_do_envio import Interrompido
 
 RETENCAO_A_CADA_S = 6 * 60 * 60
@@ -16,6 +17,7 @@ class Trabalhador:
         self.contato = contato
         self.espera_do_contato = espera_do_contato
         self._proxima_retencao = None
+        self._recuperada = True
         self._thread = None
 
     def _reter_se_for_a_hora(self):
@@ -37,9 +39,22 @@ class Trabalhador:
         return self.contato.is_set() or self.parar.is_set()
 
     def iniciar(self):
-        self.fila.recuperar_os_interrompidos()
+        try:
+            self.fila.recuperar_os_interrompidos()
+        except FilaIlegivel as erro:
+            self._esperar_a_fila(erro)
         self._thread = threading.Thread(target=self._rodar, name="perpetualminer-envio", daemon=True)
         self._thread.start()
+
+    def _esperar_a_fila(self, erro):
+        if self._recuperada:
+            self.trabalho.logger.warning("Envio: %s; nenhum Envio anda até ela voltar", erro)
+        self._recuperada = False
+
+    def _recuperar_se_a_fila_falhou(self):
+        if not self._recuperada:
+            self.fila.recuperar_os_interrompidos()
+            self._recuperada = True
 
     def _rodar(self):
         logger = self.trabalho.logger
@@ -48,6 +63,7 @@ class Trabalhador:
         while not self.parar.is_set():
             job_id = None
             try:
+                self._recuperar_se_a_fila_falhou()
                 self._reter_se_for_a_hora()
                 job_id = self.fila.reservar_o_proximo()
                 if job_id is None:
@@ -58,6 +74,9 @@ class Trabalhador:
                 self.trabalho.fazer(job_id)
             except Interrompido:
                 return
+            except FilaIlegivel as erro:
+                self._esperar_a_fila(erro)
+                self.parar.wait(self.intervalo)
             except Exception as erro:
                 logger.error("Envio: erro inesperado na thread de trabalho (%s)", type(erro).__name__, exc_info=True)
                 if job_id is not None:
