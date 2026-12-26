@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f0f0e">
+<title>Progresso · PerpetualMiner</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="progresso.css">
+</head>
+<body>
+<header class="lateral">
+  <div class="marca">
+    <svg width="18" height="26" viewBox="0 0 18 26" aria-hidden="true"><path d="M9 0 17 7v5H1V7z" fill="#ffd77a"/><path d="M9 0v12H1V7z" fill="#f8b83d"/><path d="M1 14h16v5l-8 7-8-7z" fill="#c97f16"/><path d="M9 14h8v5l-8 7z" fill="#f8b83d"/></svg>
+    <span>Perpetual<b>Miner</b></span>
+  </div>
+  <nav aria-label="Principal">
+    <a href="#" id="inicio" aria-current="page">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21 15 9M8 4c6-1 13 5 12 12-2-4-8-10-12-12z"/></svg>
+      Progresso
+    </a>
+  </nav>
+</header>
+
+<main>
+  <h1>Progresso</h1>
+
+  <div class="controles">
+    <div class="tipos" role="group" aria-label="Período">
+      <button type="button" data-tipo="dia" aria-pressed="false">Dia</button>
+      <button type="button" data-tipo="semana" aria-pressed="false">Semana</button>
+      <button type="button" data-tipo="mes" aria-pressed="false">Mês</button>
+      <button type="button" data-tipo="ano" aria-pressed="false">Ano</button>
+      <button type="button" data-tipo="marco" aria-pressed="false">Marcos</button>
+    </div>
+    <div class="periodo">
+      <button type="button" id="antes" class="seta"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+      <div class="periodo-nome" aria-live="polite">
+        <h2 id="titulo" tabindex="-1"></h2>
+        <p id="apoio"></p>
+      </div>
+      <button type="button" id="depois" class="seta"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+    </div>
+  </div>
+
+  <section class="cartao mapa" aria-labelledby="t-mapa">
+    <div class="mapa-topo">
+      <h2 id="t-mapa">Mapa do ano</h2>
+      <span id="ano"></span>
+    </div>
+    <div id="largo"></div>
+    <div id="estreito">
+      <div id="semestres"></div>
+      <div id="calendario">
+        <h3 id="mes-nome"></h3>
+        <div class="iniciais" aria-hidden="true"><span>seg</span><span>ter</span><span>qua</span><span>qui</span><span>sex</span><span>sáb</span><span>dom</span></div>
+        <div id="mes" class="grade"></div>
+      </div>
+    </div>
+    <div class="legenda">
+      <span><i class="losango"></i>marco</span>
+      <span><i class="losango vazado"></i>marco futuro</span>
+      <span class="empurra"><i class="q n0"></i>nada</span>
+      <span><i class="q rev"></i>só revisão</span>
+      <span class="escala">Frases <i class="q n1"></i>1 <i class="q n2"></i>2 <i class="q n3"></i>3 <i class="q n4"></i>4+</span>
+    </div>
+  </section>
+
+  <section id="conteudo" aria-labelledby="titulo"></section>
+</main>
+<script src="dados.js"></script>
+<script src="contas.js"></script>
+<script src="textos.js"></script>
+<script src="mapa.js"></script>
+<script src="conteudo.js"></script>
+<script src="progresso.js"></script>
+</body>
+</html>
