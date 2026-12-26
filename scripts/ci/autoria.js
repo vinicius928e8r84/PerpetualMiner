@@ -3,6 +3,7 @@
 const { execFileSync, spawnSync } = require('child_process');
 
 const EMAIL_DO_DONO = '48294278+vinicius928e8r84@users.noreply.github.com';
+const EMAILS_DO_DONO = [EMAIL_DO_DONO, '48294278+itsfromvinicius@users.noreply.github.com'];
 const EMAIL_DO_GITHUB = 'noreply@github.com';
 const FORMATO_DO_LOG = '%H%x09%ae%x09%ce%x09%s%x1f%B';
 const REFAZER_A_AUTORIA = 'git commit --amend --no-edit --reset-author';
@@ -33,7 +34,7 @@ function linhasDeCoautor(linhas) {
 
 function deFora({ valor }) {
   const emails = [...valor.matchAll(/<([^<>]*)>/g)].map(([, email]) => aparar(email));
-  return (emails.length ? emails : [valor]).some(email => email !== EMAIL_DO_DONO);
+  return (emails.length ? emails : [valor]).some(email => !EMAILS_DO_DONO.includes(email));
 }
 
 function coautoresDeFora(mensagem) {
@@ -51,7 +52,7 @@ function commitsForaDaRegra(registros) {
     const fim = registro.indexOf('\x1f');
     const [sha, autor, committer, ...assunto] = (fim < 0 ? registro : registro.slice(0, fim)).split('\t');
     return { sha, autor, committer, assunto: assunto.join('\t'), coautores: fim < 0 ? [] : coautoresDeFora(registro.slice(fim + 1)) };
-  }).filter(({ autor, committer, coautores }) => autor !== EMAIL_DO_DONO || ![EMAIL_DO_DONO, EMAIL_DO_GITHUB].includes(committer) || coautores.length > 0);
+  }).filter(({ autor, committer, coautores }) => !EMAILS_DO_DONO.includes(autor) || ![...EMAILS_DO_DONO, EMAIL_DO_GITHUB].includes(committer) || coautores.length > 0);
 }
 
 function mensagem(fora, base) {
