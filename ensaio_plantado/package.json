@@ -1,0 +1,8 @@
+{
+  "name": "ensaio-plantado",
+  "version": "0.0.0",
+  "private": true,
+  "dependencies": {
+    "minimist": "0.0.8"
+  }
+}
