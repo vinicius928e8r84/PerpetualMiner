@@ -1,0 +1,14 @@
+{
+  "loja": {
+    "titulo": { "maximo": 75, "fonte": "https://developer.chrome.com/docs/extensions/reference/manifest/name" },
+    "resumo": { "maximo": 132, "fonte": "https://developer.chrome.com/docs/extensions/reference/manifest/description" },
+    "descricao": { "maximo": 4000, "fonte": "teto nosso, para caber numa leitura; a documentação que lemos não traz um número" },
+    "legenda": { "maximo": 80, "fonte": "teto nosso; a loja não tem campo de legenda" }
+  },
+  "ankiweb": {
+    "titulo": { "maximo": 60, "fonte": "teto nosso; o AnkiWeb não publica um número" },
+    "resumo": { "maximo": 160, "fonte": "teto nosso; o AnkiWeb não tem campo de resumo" },
+    "descricao": { "maximo": 4000, "fonte": "teto nosso; o AnkiWeb não publica um número" },
+    "legenda": { "maximo": 90, "fonte": "teto nosso; a legenda não tem campo no repositório" }
+  }
+}

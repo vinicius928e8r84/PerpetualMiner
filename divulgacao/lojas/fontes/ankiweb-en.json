@@ -1,0 +1,31 @@
+{
+  "titulo": ["PerpetualMiner · Sentence cards from videos and books", "atalho-copia foto-escolha envio"],
+  "resumo": ["Makes Anki cards from the English and Russian sentences you save from videos, web pages and books. Needs the PerpetualMiner Chrome extension.", "envio idiomas atalho-copia menu foto-escolha sem-extensao-nada"],
+  "descricao": [
+    {"p": [["<b>This add-on needs the PerpetualMiner extension for Chrome.</b>", "sem-extensao-nada"], ["On its own it does nothing.", "sem-extensao-nada"], ["<a href=\"https://chromewebstore.google.com/detail/ohpoogiccjmdgilgegholdidgfhjkadf\">Get the extension here</a>.", "extensao-id"]]},
+    {"p": [["With the extension you save English or Russian sentences from videos, web pages and photos of books.", "idiomas atalho-copia menu foto-escolha"], ["This add-on, called <b>Conexão com o Anki</b>, makes the cards.", "envio anki-do-computador"]]},
+    {"p": [["<b>Please note:</b> the screens are in Brazilian Portuguese.", "tela-em-portugues"]]},
+    {"h": "What is on the card"},
+    {"li": [["The sentence, audio and a picture.", "audio imagem"], ["The picture is a photo from the web or, if there is no good one, made by AI.", "imagem imagem-openverse"]]},
+    {"li": [["<b>Beginner:</b> pronunciation, word-by-word translation, natural translation and the scene context.", "iniciante"]]},
+    {"li": [["<b>Intermediate and Advanced:</b> a definition and another example instead of a translation.", "nivel-definicao"]]},
+    {"li": [["<b>English cards</b> explain in Portuguese at Beginner and Intermediate, and in English at Advanced.", "iniciante en-intermediario en-avancado"]]},
+    {"li": [["<b>Russian cards</b> explain in Portuguese at Beginner, in English at Intermediate and in Russian at Advanced.", "ru-iniciante ru-intermediario ru-avancado"]]},
+    {"li": [["You pick the front: see the sentence, listen first, fill in the blank and more.", "frentes"]]},
+    {"h": "Your current cards stay as they are"},
+    {"p": [["The add-on creates one note type for each language.", "tipo-por-idioma"], ["It does not rename, convert or delete the cards and decks you already have.", "nao-mexe-no-que-existe"]]},
+    {"h": "How to install"},
+    {"passos": [["Install the PerpetualMiner extension in Chrome.", "extensao-id"], ["In Anki, open Tools › Add-ons › Get Add-ons and paste the code <code>1108882947</code>.", "instalar-pelo-codigo codigo-ankiweb"], ["Restart Anki.", "instalar-pelo-codigo"], ["In the extension's panel, click Conectar and type the code that Anki shows you.", "conectar"]]},
+    {"h": "Cost and data"},
+    {"li": [["You use your own OpenAI key, billed by OpenAI as you go, or your ChatGPT Plus or Pro plan.", "openai-paga chatgpt"], ["Without the key, a card may come without a picture.", "sem-chave-sem-imagem"]]},
+    {"li": [["Spending on the key has a monthly cap.", "teto-pausa"], ["It starts at US$ 10, and you can change it.", "teto-valor teto-pausa"]]},
+    {"li": [["To make a card, the sentence goes to OpenAI and to the Google Translate voice.", "openai-texto audio"], ["Photos are searched on Openverse.", "imagem-openverse"]]},
+    {"p": [["Needs Anki 2.1.50 or newer.", "anki-minimo"]]},
+    {"p": [["Question or problem? <a href=\"https://github.com/vinicius928e8r84/PerpetualMiner/issues\">Tell us here</a>.", "issues"], ["The code is open, under the AGPL-3.0 license.", "licenca codigo-aberto"]]}
+  ],
+  "legendas": [
+    ["Beginner card: the sentence, its pronunciation and the translation in Portuguese.", "fotos-ankiweb iniciante"],
+    ["Russian card: the sentence with audio, and the explanation on the back.", "fotos-ankiweb audio ru-iniciante"],
+    ["The panel: pick your sentences and send them to Anki.", "fotos-ankiweb envio"]
+  ]
+}

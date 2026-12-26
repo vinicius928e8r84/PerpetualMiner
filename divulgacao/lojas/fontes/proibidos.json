@@ -1,0 +1,7 @@
+{
+  "Sites que a extensão não lê": ["Disney", "Star\\+", "Hulu", "Apple TV", "Globoplay", "Crunchyroll", "Spotify", "TikTok"],
+  "Navegadores e aparelhos sem prova": ["Firefox", "Safari", "Edge", "Opera", "celular", "telefone", "tablet", "iPhone", "iPad", "Android", "\\bphones?\\b", "mobile"],
+  "Idiomas que não existem": ["espanhol", "Spanish", "franc[eê]s", "French", "alem[aã]o", "German", "italiano", "Italian", "japon[eê]s", "Japanese", "coreano", "Korean", "chin[eê]s", "Chinese", "qualquer idioma", "any language"],
+  "Funções que não existem": ["offline", "sem internet", "Kindle", "\\be-?books?\\b", "tempo real", "real[- ]time", "traduz (a|o) (vídeo|página)", "legendas? dupla", "dual subtitles", "qualquer (site|vídeo)", "any (site|video|website)"],
+  "Exagero ou promessa sem prova": ["grátis", "gratuit", "\\bfree\\b", "ilimitad", "unlimited", "o melhor", "the best", "número 1", "#1", "garant", "guarantee", "fluên", "fluent", "fluency", "usuários", "\\busers\\b", "[0-9]+ ?%"]
+}

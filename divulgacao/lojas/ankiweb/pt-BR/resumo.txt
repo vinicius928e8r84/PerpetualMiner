@@ -1,0 +1,1 @@
+Faz cartões do Anki com as frases em inglês e russo que você guarda de vídeos, páginas e livros. Precisa da extensão PerpetualMiner, do Chrome.

@@ -1,0 +1,5 @@
+1. Gostou da frase? Alt+S, e ela está guardada.
+2. Todas as suas frases num lugar só, dia por dia.
+3. Marque no livro, tire a foto e escolha as frases.
+4. Troque o atalho por outra tecla ou por um botão do mouse.
+5. Ligue a mineração automática e escolha o limite do dia.
