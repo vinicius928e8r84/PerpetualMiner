@@ -1,0 +1,51 @@
+import json
+import sys
+import types
+
+from complemento import no_anki, tipo_de_nota
+from complemento.motor import send_to_anki
+from complemento.nota_a_gravar import FrenteDoCartao, NotaAGravar
+from ponte.respostas_da_leitura import respostas
+
+FRASES = (("I keep trying", 0, 0), ("She gave up", 2, 40), ("They ran away", 2, 5), ("Give it back", 1, 0))
+
+
+def _como_o_complemento_ve(colecao):
+    perfis = types.SimpleNamespace(name="Teste", profiles=lambda: ["Teste"])
+    return no_anki.ColecaoDoAnki(types.SimpleNamespace(col=colecao, taskman=types.SimpleNamespace(run_on_main=lambda f: f()), pm=perfis))
+
+
+def _frente(frase):
+    def normal(texto):
+        return send_to_anki.normalize_front(texto, "en")
+
+    return FrenteDoCartao(("Frase",), normal(frase), normal)
+
+
+def criar(colecao):
+    vista = _como_o_complemento_ve(colecao)
+    tipo_de_nota.preparar(vista)
+    for numero, (frase, tipo, intervalo) in enumerate(FRASES):
+        guid = "pmponte%014d" % numero
+        vista.gravar_cartao(NotaAGravar("PerpetualMiner::Inglês", "PerpetualMiner Inglês", {"Frase": frase}, (), guid), _frente(frase))
+        nota = colecao.db.scalar("select id from notes where guid = ?", guid)
+        colecao.db.execute("update cards set type = ?, ivl = ? where nid = ?", tipo, intervalo, nota)
+    print(json.dumps(respostas(vista), ensure_ascii=True), flush=True)
+    colecao.close()
+
+
+def segurar(colecao):
+    colecao.decks.id("Só no wal")
+    print("aberta", flush=True)
+    sys.stdin.read()
+    colecao.close()
+
+
+def rebaixar(colecao):
+    colecao.close(downgrade=True)
+
+
+if __name__ == "__main__":
+    from anki.collection import Collection
+
+    {"criar": criar, "segurar": segurar, "rebaixar": rebaixar}[sys.argv[1]](Collection(sys.argv[2]))

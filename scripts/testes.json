@@ -41,6 +41,12 @@
       "padrao": "test_*.py",
       "paralelo": 2
     },
+    "ponte": {
+      "descricao": "A Conexão com o Anki fora do Anki (ponte/), ainda sem ligação com o produto; test_com_o_anki_de_verdade.py só roda onde a biblioteca anki está instalada (o workflow ponte.yml, no Linux, no Mac e no Windows)",
+      "executor": "unittest",
+      "pasta": "ponte",
+      "padrao": "test_*.py"
+    },
     "engine": {
       "descricao": "O motor que gera os cartões",
       "executor": "unittest",
