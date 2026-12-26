@@ -87,7 +87,7 @@ test('baralho que não existe: “—” e “baralho não encontrado” no azul
   await expect(ingles).toContainText('EN · English Mining');
   await expect(ingles).toContainText('—');
   await expect(ingles).toContainText('baralho não encontrado');
-  await expect(baralhos(page).getByText('O baralho “English Mining” não existe no Anki. Confira o nome em Ajustes de envio.')).toBeVisible();
+  await expect(baralhos(page).getByText('O baralho “English Mining” ainda não existe no Anki.')).toBeVisible();
   await expect(baralhos(page).getByRole('img', { name: /de maturidade/ })).toHaveCount(0);
 
   await baralhos(page).getByRole('button', { name: 'Abrir Ajustes de envio' }).click();

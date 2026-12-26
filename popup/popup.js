@@ -21,6 +21,7 @@ let atalhoDeLegenda = Atalhos.ATALHOS_PADRAO.legenda;
 let mineracaoAutomatica = null;
 let publicacoesVistas = 0;
 let leiturasDoVocabulario = null;
+let ultimaLegenda = null;
 let configuracao = null;
 let minerando = false;
 
@@ -58,6 +59,7 @@ function abrirOPopup() {
   ConexaoAnki.acompanhar(refletirOVocabularioDoAnkiFechado);
   ConexaoAnki.iniciar();
   lerAIdadeDoVocabulario();
+  lerAUltimaLegenda();
 }
 
 function refletirOQueMudouGuardado(mudancas, area) {
@@ -72,6 +74,7 @@ function refletirOQueMudouGuardado(mudancas, area) {
     mostrarMineracaoAutomatica(publicado);
   }
   if (mudouOQueOSeloLe(mudancas)) lerAIdadeDoVocabulario();
+  if (mudouAUltimaLegenda(mudancas)) lerAUltimaLegenda();
 }
 
 function mudouOQueOSeloLe(mudancas) {
@@ -79,11 +82,16 @@ function mudouOQueOSeloLe(mudancas) {
   return mudouOVocabulario || AjustesDeEnvio.CHAVE in mudancas;
 }
 
+function mudouAUltimaLegenda(mudancas) {
+  return MineracaoDoDia.CHAVES.ultimoEvento in mudancas || AjustesDeEnvio.CHAVE in mudancas;
+}
+
 function escreverCopiaFixa() {
   const abrir = porId('abrir-painel');
   abrir.append(iconeVeio('frases'), textoDaVoz('POP-09'));
   porId('titulo-automatica-texto').textContent = textoDaVoz('POP-10');
   porId('automatica-por-dia').textContent = textoDaVoz('POP-14.porDia');
+  porId('ultima-legenda').textContent = textoDaVoz('POP-18');
   porId('lembrete-corpo').textContent = textoDaVoz('ONB-14.corpo');
   porId('lembrete-continuar').textContent = textoDaVoz('ONB-14.continuar');
   porId('titulo-ultimas-texto').textContent = textoDaVoz('POP-13.titulo');
@@ -151,6 +159,7 @@ function mostrarMineracaoAutomatica(estado) {
 
   devolverOFoco(azulejos, foco);
   refletirOVocabularioDoAnkiFechado();
+  refletirAUltimaLegenda();
 }
 
 function limiteEmEdicao(foco, chave, { atingiuOLimite }) {
@@ -283,6 +292,18 @@ function lerAIdadeDoVocabulario() {
     leiturasDoVocabulario = leituras;
     refletirOVocabularioDoAnkiFechado();
   }, () => {});
+}
+
+function lerAUltimaLegenda() {
+  const chave = MineracaoDoDia.CHAVES.ultimoEvento;
+  Promise.all([chrome.storage.local.get({ [chave]: null }), AjustesDeEnvio.ler()]).then(([guardado, ajustes]) => {
+    ultimaLegenda = { evento: guardado[chave], niveis: { en: ajustes.en.nivel, ru: ajustes.ru.nivel } };
+    refletirAUltimaLegenda();
+  }, () => {});
+}
+
+function refletirAUltimaLegenda() {
+  porId('ultima-legenda').hidden = !MineracaoDoDia.ultimaLegendaRaraParaOIniciante({ estado: mineracaoAutomatica, ...ultimaLegenda });
 }
 
 function refletirOVocabularioDoAnkiFechado() {

@@ -225,8 +225,43 @@ async function seOArmazenamentoGuardouODiaDeOntemOContadorNasceZerado() {
   assert.deepStrictEqual(plano(daily), { date: '2026-11-19', en: { count: 0 }, ru: { count: 0 } });
 }
 
+const RECUSADA = { action: 'skip', reason: 'fora_do_nivel', lang: 'en', nivel: 'iniciante' };
+const diaCom = ({ en = true, ru = false, contaEn = 0, contaRu = 0, date = '2026-11-19' } = {}) => ({
+  settings: { en: { enabled: en, dailyLimit: 20 }, ru: { enabled: ru, dailyLimit: 20 } },
+  daily: { date, en: { count: contaEn }, ru: { count: contaRu } },
+});
+const INICIANTE_NOS_DOIS = { en: 'iniciante', ru: 'iniciante' };
+
+const CASOS_DA_ULTIMA_LEGENDA = [
+  { nome: 'ligada, 0 hoje e a última recusada no Iniciante', aparece: true },
+  { nome: 'o russo ligado e a última do russo', estado: diaCom({ en: false, ru: true }), evento: { ...RECUSADA, lang: 'ru' }, aparece: true },
+  { nome: 'a contagem é de ontem: hoje é 0', estado: diaCom({ contaEn: 4, date: '2026-11-18' }), aparece: true },
+  { nome: 'o idioma desligado que contou hoje não pesa', estado: diaCom({ contaRu: 3 }), aparece: true },
+  { nome: 'mineração automática desligada', estado: diaCom({ en: false }), aparece: false },
+  { nome: 'só o outro idioma ligado', estado: diaCom({ en: false, ru: true }), aparece: false },
+  { nome: 'já minerou uma hoje', estado: diaCom({ contaEn: 1 }), aparece: false },
+  { nome: 'o outro idioma ligado já minerou hoje', estado: diaCom({ ru: true, contaRu: 1 }), aparece: false },
+  { nome: 'a última legenda entrou', evento: { ...RECUSADA, action: 'saved', reason: 'en_new_item' }, aparece: false },
+  ...['linha_longa', 'nada_novo', 'nao_e_i_mais_1', 'sem_vocabulario', 'low_quality_text', 'duplicate']
+    .map(reason => ({ nome: `recusada por ${reason}`, evento: { ...RECUSADA, reason }, aparece: false })),
+  { nome: 'recusada no Intermediário', evento: { ...RECUSADA, nivel: 'intermediario' }, niveis: { en: 'intermediario', ru: 'iniciante' }, aparece: false },
+  { nome: 'recusada no Intermediário e a pessoa passou ao Iniciante', evento: { ...RECUSADA, nivel: 'intermediario' }, aparece: false },
+  { nome: 'recusada no Iniciante e a pessoa saiu dele', niveis: { en: 'avancado', ru: 'iniciante' }, aparece: false },
+  { nome: 'evento de uma versão antiga, sem o Nível', evento: { ...RECUSADA, nivel: undefined }, aparece: false },
+  { nome: 'nenhuma legenda ainda', evento: null, aparece: false },
+  { nome: 'o estado do dia ainda não chegou', estado: null, aparece: false },
+  { nome: 'os Ajustes de envio ainda não chegaram', niveis: null, aparece: false },
+];
+
+async function aUltimaLegendaRaraSoSeDizAoIniciante() {
+  for (const { nome, aparece, estado = diaCom(), evento = RECUSADA, niveis = INICIANTE_NOS_DOIS } of CASOS_DA_ULTIMA_LEGENDA) {
+    assert.strictEqual(MineracaoDoDia.ultimaLegendaRaraParaOIniciante({ estado, evento, niveis }, new Date(NOVEMBRO_19)), aparece, nome);
+  }
+}
+
 (async () => {
   const casos = [
+    aUltimaLegendaRaraSoSeDizAoIniciante,
     comODiaCheioANovaLinhaNemEGravada, oLimiteDeUmIdiomaNaoSeguraOOutro, idiomaDesligadoNaoGravaNada, legendaRepetidaNaoGastaVagaNemPublica,
     umaGravacaoQueFalhaNaoSomaENaoTrancaOsProximos, mudarOsAjustesEnquantoSomaNaoPerdeNemUmaSoma, baixarOLimiteAbaixoDaContaPrendeAContaNoLimite,
     ajustarPartindoDeNadaUsaOPadrao, noDiaSeguinteAContaVoltaAZeroEAVagaVolta, aViradaDoDiaRepublicaOEstadoDoNovoDia,
