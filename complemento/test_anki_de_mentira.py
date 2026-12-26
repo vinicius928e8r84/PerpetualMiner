@@ -230,6 +230,7 @@ class AnkiComColecaoDeMentira(AnkiDeMentira):
         self.janela_ativa = self.profileDiag
         self.app = types.SimpleNamespace(activeModalWidget=lambda: self.janela_modal, activeWindow=lambda: self.janela_modal or self.janela_ativa)
         self.fechamentos_adiados = None
+        self.sincronizando_ao_fechar = False
         self.passos = []
         if descricao is not None:
             self.abrir(aberto or perfis[0])
@@ -253,6 +254,9 @@ class AnkiComColecaoDeMentira(AnkiDeMentira):
             return
         self.fechar_o_perfil()
         depois()
+
+    def isEnabled(self):
+        return not self.sincronizando_ao_fechar
 
     def terminar_o_fechamento(self):
         depois, pronto = self.fechamentos_adiados.pop(), threading.Event()
