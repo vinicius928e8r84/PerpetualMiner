@@ -1,9 +1,11 @@
 from __future__ import annotations
 
 import json
+from contextlib import contextmanager
+from contextvars import ContextVar
 from datetime import date, timedelta
 from pathlib import Path
-from typing import NamedTuple, Optional
+from typing import Callable, Iterator, NamedTuple, Optional
 
 
 def _carregar_precos() -> dict:
@@ -146,11 +148,35 @@ def record_terms(log_dir: str | Path, usage: TokenUsage, key_model: str, paid: b
     return cost
 
 
+class CostNotRecorded(OSError):
+    def __init__(self, record: dict):
+        super().__init__("cost_not_recorded")
+        self.record = record
+
+
+_KEEPER: ContextVar[Optional[Callable[[str | Path, dict], None]]] = ContextVar("cost_keeper", default=None)
+
+
+@contextmanager
+def unrecorded_costs_go_to(keep: Callable[[str | Path, dict], None]) -> Iterator[None]:
+    token = _KEEPER.set(keep)
+    try:
+        yield
+    finally:
+        _KEEPER.reset(token)
+
+
 def _append(log_dir: str | Path, record: dict) -> None:
     p = _log_path(log_dir)
-    p.parent.mkdir(exist_ok=True)
-    with p.open("a", encoding="utf-8") as f:
-        f.write(json.dumps(record, ensure_ascii=False) + "\n")
+    try:
+        p.parent.mkdir(exist_ok=True)
+        with p.open("a", encoding="utf-8") as f:
+            f.write(json.dumps(record, ensure_ascii=False) + "\n")
+    except OSError as error:
+        keep = _KEEPER.get()
+        if keep is None:
+            raise CostNotRecorded(record) from error
+        keep(log_dir, record)
 
 
 def _load(log_dir: str | Path) -> list[dict]:

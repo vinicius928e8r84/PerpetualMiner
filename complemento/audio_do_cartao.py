@@ -1,4 +1,5 @@
 from . import custos, voz, voz_da_openai
+from .custos_por_anotar import anotou
 
 RESERVA_PADRAO = ["openai"]
 
@@ -33,9 +34,11 @@ class VozDeReserva:
     def __init__(self, base, tranca, logger):
         self.base, self.tranca, self.logger = base, tranca, logger
 
-    def _anotar(self, cartao, texto, dolares):
+    def _anotar(self, cartao, texto, dolares, ia):
+        pasta, registro = cartao.config["paths"]["log_dir"], custos.registro_da_voz(voz_da_openai.MODELO, len(texto), dolares)
         with self.tranca:
-            custos.anotar_a_voz(cartao.config["paths"]["log_dir"], voz_da_openai.MODELO, len(texto), dolares)
+            if not anotou(pasta, registro):
+                ia.guardar_o_gasto(pasta, registro)
 
     def audio(self, nome, texto, cartao, ia):
         if nome != "openai":
@@ -47,10 +50,10 @@ class VozDeReserva:
             fala = voz_da_openai.pedir_a_fala(self.base, chave, texto, voz_da_openai.TEMPO_DA_FALA_DO_CARTAO)
         except voz.ErroDaVoz as erro:
             if isinstance(erro, voz_da_openai.FalaForaDoPrazo):
-                self._anotar(cartao, texto, erro.dolares)
+                self._anotar(cartao, texto, erro.dolares, ia)
             self.logger.warning("Envio %s: a voz de reserva (%s) do Cartão %s falhou (%s)", cartao.job_id, nome, cartao.id, erro.codigo)
             return None
-        self._anotar(cartao, texto, fala.dolares)
+        self._anotar(cartao, texto, fala.dolares, ia)
         if fala.audio is None:
             self.logger.warning("Envio %s: a voz de reserva (%s) do Cartão %s não disse o texto pedido", cartao.job_id, nome, cartao.id)
             return None

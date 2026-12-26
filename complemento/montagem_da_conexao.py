@@ -9,6 +9,7 @@ from .atualizacao import AnkiWebAusente, Atualizacao, RegistroDaAtualizacao
 from .chaves import Cofre
 from .colecao_vazia import SemColecao
 from .configuracao import ORIGENS_ACEITAS, PORTA
+from .custos_por_anotar import CustosPorAnotar
 from .esperas import Esperas
 from .ia_dos_cartoes import IaDosCartoes, MotorNaOpenAI
 from .login_do_chatgpt import LoginDoChatGPT
@@ -99,10 +100,12 @@ class _Montagem:
         return ModeloDosCartoes(self.no_ambiente("modelo-dos-cartoes.json"), lista, conta, self.logger)
 
     def ia(self, motor, conta, modelos):
-        return IaDosCartoes(conta, modelos, motor=MotorNaOpenAI(motor, self.servicos.openai), logger=self.logger)
+        ia = IaDosCartoes(conta, modelos, motor=MotorNaOpenAI(motor, self.servicos.openai), logger=self.logger)
+        ia.por_anotar = CustosPorAnotar(self.no_ambiente("custos-por-anotar.json"))
+        return ia
 
-    def teto(self, fila):
-        return TetoDoMes(self.no_ambiente("teto-do-mes.json"), fila, self.fronteiras.hoje)
+    def teto(self, fila, por_anotar):
+        return TetoDoMes(self.no_ambiente("teto-do-mes.json"), fila, self.fronteiras.hoje, por_anotar)
 
     def trabalhador(self, pecas):
         motor = motor_do_cartao(pecas.fila, self.servicos, pecas.esperas, self.fronteiras.adaptador_de_imagem)
@@ -120,7 +123,7 @@ class _Montagem:
         modelos = self.modelos(motor, conta)
         ia = self.ia(motor, conta, modelos)
         fila = envio.Fila(self.dados, motor, self.logger)
-        teto = self.teto(fila)
+        teto = self.teto(fila, ia.por_anotar)
         self.esperas = dataclasses.replace(self.esperas, teto=teto)
         pecas = PecasDaConexao(
             ambiente=self.ambiente, servicos=self.servicos, esperas=self.esperas, colecao=colecao, item_de_login=self.fronteiras.item_de_login,
