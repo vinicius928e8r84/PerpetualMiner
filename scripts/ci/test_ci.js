@@ -122,7 +122,7 @@ assert.strictEqual(saidaDoPasso({ suites: [] }), 'achou=false\n', 'sem nenhum, n
   assert.deepStrictEqual(checksQueFaltam(RAIZ), [], 'todo check obrigatório sai de um workflow (ou a lista e a proteção da main mudam juntas)');
   const lista = JSON.parse(fs.readFileSync(path.join(RAIZ, ARQUIVO_DA_LISTA), 'utf8')).checks;
   assert.strictEqual(new Set(lista).size, lista.length, 'a lista não repete nome');
-  assert.strictEqual(lista.length, 17, 'a proteção da main exige 17 checks: a lista tem os 17');
+  assert.strictEqual(lista.length, 19, 'a proteção da main exige 19 checks: a lista tem os 19');
   assert(lista.includes('Registro da PR'), 'o Registro da PR é obrigatório na proteção da main e está na lista');
   assert(checksDosWorkflows(RAIZ).has('e2e (12/12)') && checksDosWorkflows(RAIZ).has('Testes do complemento (Python 3.13)'), 'a matriz é expandida');
 
@@ -145,6 +145,13 @@ assert.strictEqual(saidaDoPasso({ suites: [] }), 'achou=false\n', 'sem nenhum, n
   reescrever('registro-da-pr.yml', '    name: Registro da PR\n', '    name: Registro\n');
   assert.deepStrictEqual(checksQueFaltam(copia), ['Registro da PR'], 'o Registro da PR renomeado deixa o merge esperando');
   reescrever('registro-da-pr.yml', '    name: Registro\n', '    name: Registro da PR\n');
+  const DA_FABRICA = ['Fábrica / Freios', 'Fábrica / Auditoria de dependências'];
+  reescrever('fabrica.yml', '    name: Fábrica\n', '    name: Freios\n');
+  assert.deepStrictEqual(checksQueFaltam(copia), DA_FABRICA, 'a Fábrica renomeada deixa o merge esperando os dois checks');
+  reescrever('fabrica.yml', '    name: Freios\n', '    name: Fábrica\n');
+  reescrever('fabrica.yml', 'fabrica.yml@8ec5d419', 'fabrica.yml@00000000');
+  assert.deepStrictEqual(checksQueFaltam(copia), DA_FABRICA, 'outro commit da Fábrica pede conferir os nomes dos jobs dela');
+  reescrever('fabrica.yml', 'fabrica.yml@00000000', 'fabrica.yml@8ec5d419');
   reescrever('testes.yml', 'name: e2e (${{ matrix.fatia }}/12)', 'name: e2e ${{ matrix.fatia }}');
   assert.strictEqual(checksQueFaltam(copia).length, 12, 'a matriz renomeada perde as doze fatias');
   reescrever('testes.yml', 'name: e2e ${{ matrix.fatia }}', 'name: e2e (${{ matrix.fatia }}/12)');
