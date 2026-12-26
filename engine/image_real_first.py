@@ -1,5 +1,4 @@
 import queue
-import tempfile
 import threading
 from concurrent.futures import Future, wait
 from dataclasses import dataclass, field
@@ -101,8 +100,8 @@ class RealFirst:
         self._search()
         if not self.collected:
             return self._without_real("no_real_candidates")
-        with tempfile.TemporaryDirectory(prefix="anki_imgjudge_") as tmpdir:
-            return self._choose_among_downloads(Path(tmpdir))
+        with google_images.image_folder("anki_imgjudge_") as folder:
+            return self._choose_among_downloads(folder)
 
     def _search(self) -> None:
         pending = list(self.queries)
