@@ -8,6 +8,11 @@
 
   const fonteGravada = frase => frase.contexto?.fonte || frase.streaming || '';
 
+  function frasesComOsIds(frases, ids) {
+    const pedidas = new Set(ids.map(Number));
+    return frases.filter(f => pedidas.has(Number(f.id)));
+  }
+
   function criarSelecao({ avisar, idsDaPagina, visiveis }) {
     const marcadas = new Set();
 
@@ -100,6 +105,14 @@
       frases = frases.filter(f => !saem.has(f.id));
       ids.forEach(id => delete palavras[id]);
       return saem;
+    }
+
+    function tirarApagadas(idsApagados) {
+      const naTela = frasesComOsIds(frases, idsApagados).map(f => f.id);
+      if (naTela.length === 0) return;
+      retirar(naTela);
+      selecao.tirar(naTela);
+      carregou();
     }
 
     async function apagar(ids) {
@@ -209,10 +222,7 @@
       assinar: ouvinte => { ouvintes.push(ouvinte); },
       frases: () => frases,
       frase: id => frases.find(f => f.id === id),
-      frasesPorId: ids => {
-        const pedidas = new Set(ids.map(Number));
-        return frases.filter(f => pedidas.has(Number(f.id)));
-      },
+      frasesPorId: ids => frasesComOsIds(frases, ids),
       visiveis: () => visiveis,
       pagina: () => pagina,
       totalPaginas,
@@ -226,6 +236,7 @@
       fontesConferidas: conferirFonte,
       carregou,
       receberDoArmazenamento,
+      tirarApagadas,
       apagar,
       apagarTudo,
       marcarEnviadas,

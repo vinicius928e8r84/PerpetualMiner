@@ -16,6 +16,7 @@
   const apagouTudoDeFora = nova => Boolean(nova?.apagarFrases) && !nova.envios?.length;
   const apagouNoLocal = (mudancas, area) => area === 'local' && apagouTudoDeFora(mudancas[EnvioGravado.CHAVE]?.newValue);
   const paraGravar = envios => envios.filter(e => e.jobId || e.falhaAoCriar || e.corpo);
+  const semOEnvio = (envios, envio) => envios.filter(e => e !== envio);
   const leitura = (jobId, estado) => ({ jobId, status: estado.status, state: estado });
 
   function falhaDeAjustes(erro) {
@@ -125,11 +126,60 @@
     };
   }
 
+  function criarOMontador({ ajustes, relogio, doPainel, novoId }) {
+    function novoEnvio(lang, ids) {
+      return { id: novoId(), lang, ids, jobId: null, criadoEm: relogio.agora(), falhaAoCriar: null };
+    }
+
+    function enviosPorIdioma(novas) {
+      const porLang = { en: [], ru: [] };
+      for (const frase of novas) porLang[ehRussa(frase) ? 'ru' : 'en'].push(frase.id);
+      return ['en', 'ru'].filter(lang => porLang[lang].length).map(lang => novoEnvio(lang, porLang[lang]));
+    }
+
+    function frasesQueAindaExistem(ids) {
+      const daTela = doPainel.frasesPorId(ids);
+      return doPainel.queExistem(daTela).catch(() => daTela);
+    }
+
+    function corpoDe(envio, preset, frases) {
+      const contaDaPessoa = doPainel.conta();
+      return {
+        jobId: envio.id,
+        lang: envio.lang,
+        deckName: preset.deckName,
+        imageSource: preset.imageSource,
+        ...ajustes.vozENivel(preset),
+        ...(contaDaPessoa && { conta: contaDaPessoa }),
+        entries: frases.map(frase => ({ phraseId: frase.id, line: doPainel.linha(frase) })),
+      };
+    }
+
+    async function montarOCorpo(envio) {
+      envio.criadoEm = relogio.agora();
+      let preset;
+      try {
+        preset = (await ajustes.ler())[envio.lang];
+      } catch (erro) {
+        envio.falhaAoCriar = falhaDeAjustes(erro);
+        return;
+      }
+      const frases = await frasesQueAindaExistem(envio.ids);
+      envio.ids = frases.map(frase => frase.id);
+      if (!frases.length) return;
+      envio.baralho = preset.deckName;
+      envio.corpo = corpoDe(envio, preset, frases);
+    }
+
+    return { novoEnvio, enviosPorIdioma, montarOCorpo };
+  }
+
   const criouOEnvio = desfecho => desfecho.ok && Boolean(desfecho.dados.jobId);
 
   function criar({ conversa, armazenamento, relogio, ajustes, conexao, doPainel, abridor = raiz.AbrirOAnki, aoCriar = () => {}, novoId = () => globalThis.crypto.randomUUID() }) {
     const gravado = EnvioGravado.criar(armazenamento);
     const apagarAsFrases = criarOApagar({ gravado, conversa });
+    const montador = criarOMontador({ ajustes, relogio, doPainel, novoId });
     const ouvintes = new Set();
     const [falhasAoRetomar, retomando] = [new Map(), new Set()];
     let lote = null;
@@ -241,26 +291,16 @@
       acompanhadoDe(envio).receber(leitura(envio.jobId, NA_FILA));
     }
 
-    async function montarOCorpo(envio) {
-      envio.criadoEm = relogio.agora();
-      let preset;
-      try {
-        preset = (await ajustes.ler())[envio.lang];
-      } catch (erro) {
-        envio.falhaAoCriar = falhaDeAjustes(erro);
-        return false;
-      }
-      envio.baralho = preset.deckName;
-      const contaDaPessoa = doPainel.conta();
-      envio.corpo = {
-        jobId: envio.id,
-        lang: envio.lang,
-        deckName: preset.deckName,
-        imageSource: preset.imageSource,
-        ...ajustes.vozENivel(preset),
-        ...(contaDaPessoa && { conta: contaDaPessoa }),
-        entries: doPainel.frasesPorId(envio.ids).map(frase => ({ phraseId: frase.id, line: doPainel.linha(frase) })),
-      };
+    async function encerrarOLoteVazio() {
+      await progressoFechou();
+      avisar(MUDANCA.ENCERROU);
+    }
+
+    async function prepararOPedido(envio) {
+      const esteLote = lote;
+      await montador.montarOCorpo(envio);
+      if (!envio.ids.length) esteLote.envios = semOEnvio(esteLote.envios, envio);
+      if (!envio.corpo) return false;
       await gravar();
       return true;
     }
@@ -268,7 +308,7 @@
     async function criarEnvio(envio) {
       const esteLote = lote;
       envio.falhaAoCriar = null;
-      if (!envio.corpo && !await montarOCorpo(envio)) return;
+      if (!envio.corpo && !await prepararOPedido(envio)) return;
       if (lote !== esteLote) return;
       const desfecho = await pedir(PedidoAoAnki.criarEnvio(envio.corpo));
       if (lote === esteLote) anotarOQueOAnkiRespondeu(envio, desfecho);
@@ -311,36 +351,28 @@
       return true;
     }
 
-    function novoEnvio(lang, ids) {
-      return { id: novoId(), lang, ids, jobId: null, criadoEm: relogio.agora(), falhaAoCriar: null };
-    }
-
-    function enviosPorIdioma(novas) {
-      const porLang = { en: [], ru: [] };
-      for (const frase of novas) porLang[ehRussa(frase) ? 'ru' : 'en'].push(frase.id);
-      return ['en', 'ru'].filter(lang => porLang[lang].length).map(lang => novoEnvio(lang, porLang[lang]));
-    }
-
     function frasesNovas(frases) {
       const acompanhadas = new Set((lote?.envios || []).flatMap(e => e.ids));
       return frases.filter(f => !acompanhadas.has(f.id));
     }
 
     async function enviarAsNovas(novas) {
-      const envios = enviosPorIdioma(novas);
+      const envios = montador.enviosPorIdioma(novas);
       desistiuDasPendencias = false;
       lote = lote || { envios: [] };
       lote.envios.push(...envios);
       avisar(MUDANCA.ABRIR);
       if (!await criarOsEnvios(envios, () => progressoAberto || lote.envios.some(e => e.jobId))) return;
       if (fase === FASE.PARADA) return soltar();
+      if (!lote.envios.length) return encerrarOLoteVazio();
       const semResposta = envios.find(semRespostaAoCriar);
       if (semResposta) await pedirOAnkiFechado(semResposta);
       avisar();
       acompanhar();
     }
 
-    async function enviar(frases) {
+    async function enviar(pedidas) {
+      const frases = await doPainel.queExistem(pedidas);
       if (!FaseDaRemessa.aceita(fase, EVENTO.CRIAR)) return;
       const novas = frasesNovas(frases);
       if (conexao.desligada() && novas.length) return conexao.jaConectou() ? conexao.pedirOAnki(novas.map(f => f.id)) : undefined;
@@ -358,6 +390,7 @@
       } finally {
         if (lote === esteLote) despachar(EVENTO.CRIOU, { sobrou: true });
       }
+      if (lote?.envios.length === 0) return encerrarOLoteVazio();
       await gravar();
       avisar();
       acompanhar();
@@ -413,7 +446,7 @@
     async function recriarOQueNaoEntrou(envio) {
       const resto = DesfechoDoEnvio.de(envio, estadoDoJob(envio)).frases.naoEntraram;
       if (!resto.length) return;
-      const novo = novoEnvio(envio.lang, resto);
+      const novo = montador.novoEnvio(envio.lang, resto);
       envio.ids = envio.ids.filter(id => !resto.includes(id));
       lote.envios.push(novo);
       await criarEnvio(novo);
@@ -464,7 +497,7 @@
 
     async function esquecerOEnvio(envio) {
       if (!lote) return;
-      lote.envios = lote.envios.filter(e => e !== envio);
+      lote.envios = semOEnvio(lote.envios, envio);
       leitor.largar(envio);
       espera.soltar(envio.jobId);
       if (lote.envios.length) {
@@ -472,8 +505,7 @@
         avisar();
         return;
       }
-      await progressoFechou();
-      avisar(MUDANCA.ENCERROU);
+      await encerrarOLoteVazio();
     }
 
     const mostrarOProgresso = () => avisar(MUDANCA.ABRIR);

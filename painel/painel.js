@@ -19,6 +19,7 @@ const { filtrarFrases } = PerpetualMiner.FiltroDasFrases;
 const { POR_PAGINA } = PerpetualMiner.ListaDeFrases;
 
 const lista = PerpetualMiner.ListaDeFrases.criar({ historico: Historico, filtrar: filtrarFrases });
+const apagadas = PerpetualMiner.FrasesApagadas.criar({ armazenamento: Sincronizacao.armazenamentoDoChrome(chrome.storage), lista });
 
 let atalhoDeLegenda = Atalhos.ATALHOS_PADRAO.legenda;
 
@@ -138,6 +139,7 @@ function atualizarTotal() {
 }
 
 function setupStorageSyncListener() {
+  chrome.storage.onChanged.addListener(apagadas.aoMudarOArmazenamento);
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== 'local' || !changes.frases) return;
     lista.receberDoArmazenamento(changes.frases.newValue || [], { comConta: Boolean(usuarioLogado) });
@@ -311,6 +313,7 @@ function comecarEnvio() {
   Envio.usar({
     selecionadas: () => lista.frases().filter(f => lista.selecionada(f.id)),
     frasesPorId: lista.frasesPorId,
+    queExistem: apagadas.queExistem,
     linha: linhaParaOAnki,
     conta: () => usuarioLogado?.uid || '',
     apagar: ids => FrasesAcoes.apagarFrases(ids, { toast: false }),
