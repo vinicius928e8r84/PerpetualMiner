@@ -5,6 +5,7 @@ const path = require('path');
 
 const PASTAS_DA_EXTENSAO = ['lib', 'veio', 'popup', 'bookreader', 'overlay', 'abridor', 'painel'];
 const PASTAS_DE_RUNTIME = [...PASTAS_DA_EXTENSAO, 'conexao'];
+const AVISOS_DE_LICENCA = ['LICENSE.md', 'TERCEIROS.md', 'licencas/agpl-3.0/LICENSE.md'];
 const FORA_DO_PACOTE = [/^veio\/README\.md$/, /^test_.*\.js$/];
 
 const PASTAS_QUE_NAO_SAO_RUNTIME = [
@@ -28,7 +29,7 @@ function arquivosDoPacote(raiz) {
     .filter(e => e.isFile() && /\.(js|html|css)$/.test(e.name))
     .map(e => e.name);
   const dasPastas = PASTAS_DE_RUNTIME.flatMap(pasta => listar(raiz, pasta));
-  return [...naRaiz, 'manifest.json', ...dasPastas]
+  return [...naRaiz, 'manifest.json', ...AVISOS_DE_LICENCA, ...dasPastas]
     .filter(arquivo => !FORA_DO_PACOTE.some(regra => regra.test(arquivo)))
     .sort();
 }
