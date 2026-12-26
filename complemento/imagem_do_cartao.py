@@ -37,7 +37,7 @@ class ImagemDoCartao:
         if not dados:
             self.logger.info("Envio %s: o Cartão %s vai sem imagem", cartao.job_id, cartao.id)
             return {}, None
-        nome = cartao.guid + ".png"
+        nome = cartao.nome_da_imagem
         return {nome: dados}, nome
 
     def _escolher_a_imagem(self, cartao, texto, ia):

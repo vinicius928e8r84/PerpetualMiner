@@ -23,8 +23,8 @@ Ela sobe em `127.0.0.1:8766`, numa thread, e responde a saúde
 | `pedido_do_envio.py` | O pedido de `POST /jobs` (o que vale, a impressão do corpo) e o id do Envio; `envio.py` os reexporta |
 | `envio.py` | O Envio (#142): a fila, o estado de cada Cartão e o trabalho que gera o texto e grava cada nota pelo adaptador (thread principal do Anki), esperando o Anki; o criar idempotente pelo `jobId`, a retomada sem refazer o pronto e o `guid` fixo por Cartão (#173). `motor_do_envio.py`: o motor de cada pedido; `limite_do_plano.py`: o limite do plano (#158); `estado_do_envio.py`: a máquina |
 | `trabalhador.py` | A thread de trabalho do Envio: tira um Envio da fila de cada vez e o faz (`envio.Trabalho`); depois de subir, espera até 60 s o primeiro pedido de Envio antes de retomar o que ficou parado |
-| `imagem_do_cartao.py` | A imagem do Cartão (#144): foto do Openverse ou gerada; se falha, o Cartão vai sem. `imagem_qt.py`: o Qt do Anki. |
-| `voz.py` | A voz do Cartão (#143): o áudio pedido ao Google Tradutor como o gTTS 2.5 faz, só com a biblioteca padrão; `audio_do_cartao.py` o liga ao Envio. |
+| `imagem_do_cartao.py` | A imagem do Cartão (#144): foto do Openverse ou gerada; se falha, o Cartão vai sem. `imagem_qt.py`: o Qt do Anki. `midia_paga.py`: o já pago. |
+| `voz.py` | A voz do Cartão (#143): o áudio do Google Tradutor, como no gTTS 2.5; `audio_do_cartao.py` o liga ao Envio. |
 | `janela.py`, `qt_do_anki.py`, `texto_da_janela.py` | A janela “PerpetualMiner…” em Ferramentas, o Config, os avisos do Envio (#175), o diálogo do código e o Desconectar navegadores (#192) |
 | `diagnostico.py` | O diagnóstico de um Envio (`/jobs/debug-bundle`) |
 | `custos.py` | Os custos de cada Envio (`user_files/custos/<jobId>/costs.jsonl`, do `cost_tracker` do motor) nas linhas que a aba Custos lê |

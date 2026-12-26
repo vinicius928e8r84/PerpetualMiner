@@ -5,10 +5,10 @@ import os
 import threading
 from datetime import datetime
 
-from . import custos, estado_do_envio
+from . import custos, estado_do_envio, midia_paga
 from .envios_dos_custos import EnviosDosCustos
 from .estado_do_envio import APAGADO, FAILED, FIM, QUEUED, RUNNING, STATUS, situacao
-from .gravacao_de_json import apagar as _apagar, apagar_os_provisorios, gravar_json as _gravar_json, limpar_ao_subir
+from .gravacao_de_json import DO_CARTAO, apagar as _apagar, apagar_os_provisorios, gravar_json as _gravar_json, limpar_ao_subir
 from .limite_do_plano import espera_pelo_plano
 from .palavras_do_cartao import com_as_palavras_fixas, esquecer, quantos_cartoes
 from .pedido_do_envio import id_que_serve_de_caminho, id_valido, impressao, validar_pedido
@@ -248,6 +248,7 @@ class Fila(EnviosDosCustos):
     def cartao_chegou(self, job_id, cartao_id):
         with self.tranca:
             _apagar(self.arquivo_do_texto(job_id, cartao_id))
+            midia_paga.esquecer(self, job_id, cartao_id)
             estado, pedido = self.estado(job_id), self.pedido(job_id)
             frase, irmaos = _os_cartoes_da_frase(estado, cartao_id)
             if pedido is None or not frase_inteira_no_anki(irmaos.values()):
@@ -260,22 +261,25 @@ class Fila(EnviosDosCustos):
 
     def apagar_as_frases(self):
         self.despertador.set()
+        presos = []
         with self.tranca:
-            apagar_os_provisorios(self.dados)
+            apagar_os_provisorios(self.dados, lambda _, erro: presos.append(erro))
             for job_id in self._ids_dos_pedidos_guardados():
-                self._apagar_um_pedido(job_id)
+                self._apagar_um_pedido(job_id, presos)
+        if presos:
+            raise presos[0]
 
     def _ids_dos_pedidos_guardados(self):
         nomes = sorted(os.listdir(self.dados.fila)) if os.path.isdir(self.dados.fila) else []
         return [nome[:-5] for nome in nomes if nome.endswith(".json") and nome != "fila.json" and id_valido(nome[:-5])]
 
-    def _apagar_um_pedido(self, job_id):
+    def _apagar_um_pedido(self, job_id, presos):
         pedido = self.pedido(job_id)
         if pedido is None:
             return
         if _ainda_tem_a_frase(pedido):
             self._esquecer_as_frases(job_id, pedido)
-        self._apagar_os_textos(job_id)
+        self._apagar_os_textos(job_id, presos)
         if _estado_por_apagar(self.estado(job_id)):
             self.mudar(job_id, _apagar_o_estado)
 
@@ -285,8 +289,11 @@ class Fila(EnviosDosCustos):
         pedido["wiped"] = True
         _gravar_json(self._arquivo_do_pedido(job_id), pedido)
 
-    def _apagar_os_textos(self, job_id):
+    def _apagar_os_textos(self, job_id, presos):
         pasta = self.pasta_dos_textos(job_id)
-        for arquivo in sorted(os.listdir(pasta)) if os.path.isdir(pasta) else []:
-            if arquivo.endswith((".txt", ".novo")):
+        nomes = sorted(os.listdir(pasta)) if os.path.isdir(pasta) else []
+        for arquivo in [nome for nome in nomes if nome.endswith(DO_CARTAO + (".novo",))]:
+            try:
                 _apagar(os.path.join(pasta, arquivo))
+            except OSError as erro:
+                presos.append(erro)
