@@ -1,5 +1,5 @@
 {
-  "descricao": "Os checks que a proteção da branch main exige para mesclar (GitHub › Settings › Branches). Renomear um job destes nos workflows deixa o merge esperando para sempre um check que não existe: o teste em test_ci.js confere que cada nome daqui sai de algum workflow. Mudou a proteção? Mude esta lista na mesma PR.",
+  "descricao": "Os checks que a proteção da branch main exige para mesclar (GitHub › Settings › Branches). Renomear um job destes nos workflows deixa o merge esperando para sempre um check que não existe: o teste em test_ci.js confere que cada nome daqui sai de algum workflow. Mudou a proteção? Mude esta lista na mesma PR. Em jobsDeFora ficam os nomes dos jobs de um workflow de outro repositório, que o teste não consegue ler: trocou o commit em fabrica.yml, confira os nomes lá e troque aqui também.",
   "checks": [
     "Testes rápidos",
     "Testes do complemento (Python 3.9)",
@@ -17,6 +17,14 @@
     "e2e (11/12)",
     "e2e (12/12)",
     "Regras de revisão",
-    "Registro da PR"
-  ]
+    "Registro da PR",
+    "Fábrica / Freios",
+    "Fábrica / Auditoria de dependências"
+  ],
+  "jobsDeFora": {
+    "vinicius928e8r84/home-repo/.github/workflows/fabrica.yml@8ec5d41976fe5970b962e28895489c85d38c85b5": [
+      "Freios",
+      "Auditoria de dependências"
+    ]
+  }
 }
