@@ -1,4 +1,5 @@
 import base64
+import http.client
 import json
 import re
 import string
@@ -88,7 +89,7 @@ def _pedir_um_pedaco(base, texto, lang, sotaque):
     except urllib.error.HTTPError as erro:
         erro.close()
         raise ErroDaVoz(FORA_DO_AR if erro.code == 429 or erro.code >= 500 else RECUSADA)
-    except (urllib.error.URLError, OSError, ValueError):
+    except (http.client.HTTPException, urllib.error.URLError, OSError, ValueError):
         raise ErroDaVoz(FORA_DO_AR)
     return _o_audio_da_resposta(linhas)
 

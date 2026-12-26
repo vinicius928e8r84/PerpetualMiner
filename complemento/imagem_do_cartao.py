@@ -47,7 +47,7 @@ class ImagemDoCartao:
             return None
         motor = self.motor
         motor.image_utils.usar_adaptador(self.adaptador_de_imagem or AdaptadorQt())
-        configurada = dict(config, pela_chave=chave, juiz_da_imagem=juiz, openverse_base=self.openverse_base, image_records_by_card=True)
+        configurada = dict(config, pela_chave=chave, juiz_da_imagem=juiz, openverse_base=self.openverse_base, image_records_by_card=True, teto_chegou=ia.teto_chegou)
         pipeline = motor.image_pipeline.build(configurada, Path(config["paths"]["output_dir"]), pedido["imageSource"], chave, config["paths"]["log_dir"])
         prompt = motor.extract_prompts.card_prompt(texto)
         with tempfile.TemporaryDirectory(prefix="perpetualminer_imagem_") as pasta:

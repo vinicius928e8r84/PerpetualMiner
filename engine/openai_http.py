@@ -50,6 +50,13 @@ class RespostaCortadaDaOpenAI(ErroDaOpenAI):
     """A OpenAI começou a responder e a resposta chegou pela metade: a chamada pode ter sido cobrada."""
 
 
+def _ler_ate_o_fim(resposta):
+    try:
+        return resposta.read()
+    except RESPOSTA_CORTADA + (OSError,):
+        raise RespostaCortadaDaOpenAI(FORA_DO_AR) from None
+
+
 @functools.lru_cache(maxsize=None)
 def contexto_tls():
     try:
@@ -119,7 +126,7 @@ class _Pedido:
         pedido = self._http()
         try:
             with self._abrir(pedido) as resposta:
-                return json.loads(resposta.read().decode("utf-8"))
+                return json.loads(_ler_ate_o_fim(resposta).decode("utf-8"))
         except urllib.error.HTTPError as erro:
             detalhe = _detalhe_do_erro(erro)
             erro.close()
@@ -183,15 +190,20 @@ def _tipo_do_evento(evento):
     return tipo if isinstance(tipo, str) else None
 
 
-def _com_repeticoes(enviar, repeticoes, ao_cortar=None):
+def sempre_repete(_recusa):
+    return True
+
+
+def _com_repeticoes(enviar, repeticoes, depois_da_recusa=sempre_repete):
     espera = ESPERA_ENTRE_TENTATIVAS
     for tentativa in range(repeticoes + 1):
         try:
             return enviar()
         except ErroDaOpenAI as recusa:
-            if ao_cortar and isinstance(recusa, RespostaCortadaDaOpenAI):
-                ao_cortar()
+            pode_repetir = depois_da_recusa(recusa)
             if tentativa == repeticoes or not passageira(recusa.codigo, recusa.status):
+                raise
+            if not pode_repetir:
                 raise
         time.sleep(espera)
         espera *= 2
@@ -295,10 +307,10 @@ def _uso_da_imagem(bruto):
     return {"entrada_de_texto": max(entrada - da_imagem, 0), "entrada_de_imagem": da_imagem, "saida": bruto.get("output_tokens") or 0}
 
 
-def imagem(cred, prompt, tamanho, ao_cortar=None):
+def imagem(cred, prompt, tamanho, depois_da_recusa=sempre_repete):
     url, segredo = (cred.get("base") or OPENAI_BASE) + "/v1/images/generations", cred["segredo"]
     corpo = {"model": cred["modelo"], "prompt": prompt, "n": 1, "size": tamanho, "quality": QUALIDADE_DA_IMAGEM}
     pedido = _Pedido(url, segredo, corpo, TEMPO_DA_IMAGEM)
-    dados = _com_repeticoes(pedido.resposta, REPETICOES_DA_IMAGEM, ao_cortar)
+    dados = _com_repeticoes(pedido.resposta, REPETICOES_DA_IMAGEM, depois_da_recusa)
     primeira = (dados.get("data") or [{}])[0]
     return (primeira if isinstance(primeira, dict) else {}), _uso_da_imagem(dados.get("usage"))

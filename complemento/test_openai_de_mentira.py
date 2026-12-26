@@ -96,12 +96,26 @@ def _palavra_do_pedido(mensagens):
     return alvo.group(1).strip() if alvo else pedido.split("Input Format:\n")[-1].split(" : ", 1)[0].strip()
 
 
-def _enviar(atendente, status, tipo, dados):
+def _abrir_a_resposta(atendente, status, tipo, moldura):
     atendente.send_response(status)
     atendente.send_header("Content-Type", tipo)
-    atendente.send_header("Content-Length", str(len(dados)))
+    atendente.send_header(*moldura)
     atendente.end_headers()
+
+
+def _enviar(atendente, status, tipo, dados):
+    _abrir_a_resposta(atendente, status, tipo, ("Content-Length", str(len(dados))))
     atendente.wfile.write(dados)
+
+
+def _enviar_cortada(atendente, status, dados, corte):
+    metade = dados[: len(dados) // 2]
+    if corte == "em_pedacos":
+        _abrir_a_resposta(atendente, status, "application/json", ("Transfer-Encoding", "chunked"))
+        metade = b"%x\r\n" % len(dados) + metade
+    else:
+        _abrir_a_resposta(atendente, status, "application/json", ("Content-Length", str(len(dados))))
+    atendente.wfile.write(metade)
 
 
 def _enviar_a_recusa(atendente, status, codigo, autorizacao):
@@ -137,6 +151,7 @@ class OpenAIDeMentira(CorrecaoDeMentira, FalaDeMentira, TermosDeMentira):
         self.juizes, self.triagens, self.imagens = [], [], []
         self.falas, self.recusa_da_fala = [], None
         self.antes_de_responder = lambda _metodo, _autorizacao: None
+        self.corte = lambda _caminho, _corpo: None
         self._servidor = ThreadingHTTPServer(("127.0.0.1", 0), AtendenteDaOpenAI)
         self._servidor.dono = self
         self._servidor.daemon_threads = True
@@ -153,7 +168,10 @@ class OpenAIDeMentira(CorrecaoDeMentira, FalaDeMentira, TermosDeMentira):
         if atendente.path in ROTAS_QUE_RESPONDEM_SOZINHAS:
             return ROTAS_QUE_RESPONDEM_SOZINHAS[atendente.path](self, atendente, autorizacao, corpo)
         status, dados = ROTAS_DE_JSON.get(atendente.path, OpenAIDeMentira._embeddings)(self, autorizacao, corpo)
-        _enviar(atendente, status, "application/json", json.dumps(dados).encode("utf-8"))
+        dados, corte = json.dumps(dados).encode("utf-8"), self.corte(atendente.path, corpo)
+        if corte:
+            return _enviar_cortada(atendente, status, dados, corte)
+        _enviar(atendente, status, "application/json", dados)
 
     def _embeddings(self, _autorizacao, _corpo):
         return COMPORTAMENTOS[self.comportamento][1]

@@ -1,3 +1,4 @@
+import io
 import unittest
 from unittest import mock
 
@@ -31,6 +32,18 @@ class RespostaCortada(unittest.TestCase):
                 openai_http.imagem(cred(openai.base, CHAVE, "gpt-image-2.5-flare"), "uma maçã", "1024x1024")
         self.assertEqual(recusa.exception.codigo, openai_http.FORA_DO_AR)
         self.assertEqual(len(openai.pedidos), 3)
+
+    def test_a_conexao_que_cai_no_meio_da_resposta_conta_como_cortada_porque_a_openai_pode_cobrar(self):
+        class Derrubada(io.BytesIO):
+            def read(self, *_):
+                raise ConnectionResetError
+
+        cortes = []
+        anota = lambda recusa: cortes.append(type(recusa)) or True
+        with mock.patch.object(openai_http.urllib.request, "urlopen", lambda *_, **__: Derrubada()):
+            with self.assertRaises(openai_http.ErroDaOpenAI):
+                openai_http.imagem(cred("http://openai.test", CHAVE, "gpt-image-2.5-flare"), "uma maçã", "1024x1024", anota)
+        self.assertEqual(cortes, [openai_http.RespostaCortadaDaOpenAI] * 3)
 
     def test_o_texto_cortado_e_pedido_de_novo_quando_a_paciencia_deixa(self):
         with OpenAIDeMentira([(200, Cortada(resposta_do_chat("oi")[1])), resposta_do_chat("oi")]) as openai:
