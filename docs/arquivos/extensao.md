@@ -38,7 +38,7 @@ A regra `indice-de-arquivos` exige uma linha, aqui ou em [testes-e-ferramentas.m
 | `lib/legenda-da-amazon.js` | The Prime Video caption reader: the direct selectors, then the position on screen, only inside the video box and, on the player that covers the page, only inside that player. |
 | `lib/legenda-da-pagina.js` | The caption on screen of the active video: a site-to-reader table, the selector reader, the native track reader (the active cue of a `showing` `<track>`, which the browser draws outside the DOM) and the visual reader (only text inside the video's parent, the player container; a one-word text of up to 4 characters is a badge such as X's "GIF", not a caption, #1110). | It also says what was tried for the site-sem-suporte relato (`oQueFoiTentado`: a reader in the table, a `<track>`, how many visual candidates) and whether a `<track>` is `showing`.
 | `lib/procura-da-legenda.js` | The search for a caption source on a page with a video (`docs/adr/0063-site-sem-suporte-pela-procura-nunca-pela-tabela-de-players.md`): it ends with no source after a mining attempt that found nothing or 60 s of the video playing with no caption read every 3 s; any caption found brings the normal button back, for good. `content.js` drives it and tells the overlay (`mostrarSemSuporte`). |
-| `lib/conexao-anki.js` | The shared owner of `/health` and the connection state across Painel and popup. |
+| `lib/conexao-anki.js` | The shared owner of `/health` and the connection state across Painel and popup; each answer from the Anki asks the service worker for the Vocabulário reading a language that is on still lacks. |
 | `lib/conexao-na-tela.js` | The shared presentation of the Conexão in the first-connection strip, card and step. |
 | `lib/configuracao.js` | The first-run setup: the steps of Boas-vindas and the "Configuração pela metade" reminder. |
 | `lib/ajustes-de-envio.js` | The Ajustes de envio of each Idioma: defaults, stored shape and the save that refuses a stale version. |
@@ -53,7 +53,7 @@ A regra `indice-de-arquivos` exige uma linha, aqui ou em [testes-e-ferramentas.m
 | `lib/abridor.js` | The Conexão's opener seen from the extension (Native Messaging). |
 | `lib/abrir-o-anki.js` | Opening the Anki on the person's click, and the opener's own repair. |
 | `abridor/ponte.html` | The empty page the Painel keeps in a hidden frame for `lib/abridor.js`. |
-| `lib/vocabulario-da-mineracao.js` | The last Vocabulário reading the Mineração automática uses; it has no expiry. |
+| `lib/vocabulario-da-mineracao.js` | The last Vocabulário reading the Mineração automática uses; it has no expiry. `lerOQueFalta` makes the first reading of each language that is on, without waiting for a caption in it: the service worker calls it when the Conexão answers the popup or the Painel, when the settings change and when the reading of the other language is stored. |
 | `lib/palavras-frequentes-en.js`, `lib/palavras-frequentes-ru.js` | The frequent English and Russian words the Iniciante's Mineração automática accepts as the new word (data only); where they come from: [palavras-frequentes.md](../palavras-frequentes.md). |
 | `lib/palavras-frequentes.js` | Asks whether a word is on the frequent list of an Idioma. |
 | `lib/palavra-automatica.js` | The choice of the Termo for the Mineração automática and for saving a Frase, as a pure function. |
