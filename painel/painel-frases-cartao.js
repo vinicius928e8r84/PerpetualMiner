@@ -16,7 +16,7 @@
 
   let lista = null;
   let salvarNaNuvem = null;
-  let edicaoDeTexto = null;
+  const rascunhos = new Map();
 
   function iniciar(ligacao) {
     lista = ligacao.lista;
@@ -28,11 +28,11 @@
   }
 
   function aoDigitarNaEdicao(e) {
-    if (edicaoDeTexto && e.target.matches('textarea[data-edicao]')) edicaoDeTexto.rascunho = e.target.value;
+    if (e.target.matches('textarea[data-edicao]')) rascunhos.set(Number(e.target.dataset.edicao), e.target.value);
   }
 
   function esquecerEdicaoDe(ids) {
-    if (edicaoDeTexto && ids.has(edicaoDeTexto.id)) edicaoDeTexto = null;
+    ids.forEach(id => rascunhos.delete(id));
   }
 
   function montarCartao(f) {
@@ -48,7 +48,7 @@
 
     const texto = criar('div', 'veio-frase__texto');
     texto.lang = ehRussa(f) ? 'ru' : 'en';
-    const editando = edicaoDeTexto?.id === f.id;
+    const editando = rascunhos.has(f.id);
     if (editando) texto.append(montarEdicaoDeTexto(f));
     else          escreverPalavras(texto, f);
 
@@ -212,7 +212,7 @@
   function editarTextoFrase(id) {
     const frase = lista.frase(id);
     if (!frase) return;
-    edicaoDeTexto = { id, rascunho: frase.texto };
+    if (!rascunhos.has(id)) rascunhos.set(id, null);
     atualizarCartao(id);
     const campo = cartaoNaLista(id)?.querySelector('textarea[data-edicao]');
     if (!campo) return;
@@ -224,7 +224,7 @@
     const edicao = criar('div', 'frase-edicao');
     const campo = criar('textarea', 'veio-campo frase-edicao__campo');
     campo.dataset.edicao = f.id;
-    campo.value = edicaoDeTexto.rascunho;
+    campo.value = rascunhos.get(f.id) ?? f.texto;
     campo.rows = Math.max(2, Math.ceil(campo.value.length / 55));
     campo.setAttribute('aria-label', textoDaVoz('PAI-33.campo'));
 
@@ -248,26 +248,27 @@
   }
 
   function aoTeclarNaEdicaoDeTexto(e) {
-    if (!edicaoDeTexto || !e.target.matches('textarea[data-edicao]')) return;
+    if (!e.target.matches('textarea[data-edicao]')) return;
+    const id = Number(e.target.dataset.edicao);
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
-      terminarEdicaoDeTexto(true);
+      terminarEdicaoDeTexto(id, true);
     } else if (e.key === 'Escape') {
       e.preventDefault();
-      terminarEdicaoDeTexto(false);
+      terminarEdicaoDeTexto(id, false);
     }
   }
 
   function textoParaSalvar(frase, rascunho) {
-    if (!frase) return null;
+    if (!frase || rascunho === null) return null;
     const novoTexto = rascunho.trim();
     return novoTexto && novoTexto !== frase.texto ? novoTexto : null;
   }
 
-  function terminarEdicaoDeTexto(salvar) {
-    if (!edicaoDeTexto) return;
-    const { id, rascunho } = edicaoDeTexto;
-    edicaoDeTexto = null;
+  function terminarEdicaoDeTexto(id, salvar) {
+    if (!rascunhos.has(id)) return;
+    const rascunho = rascunhos.get(id);
+    rascunhos.delete(id);
     const frase = lista.frase(id);
     const novoTexto = salvar ? textoParaSalvar(frase, rascunho) : null;
     if (novoTexto) salvarTextoFrase(id, novoTexto);
