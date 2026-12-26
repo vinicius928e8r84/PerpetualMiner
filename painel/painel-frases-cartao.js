@@ -49,7 +49,7 @@
     const texto = criar('div', 'veio-frase__texto');
     texto.lang = ehRussa(f) ? 'ru' : 'en';
     const editando = edicaoDeTexto?.id === f.id;
-    if (editando) texto.append(montarEdicaoDeTexto(f));
+    if (editando) texto.append(edicaoDeTexto.no ??= montarEdicaoDeTexto(f));
     else          escreverPalavras(texto, f);
 
     const corpo = criar('div', 'frase-corpo');
@@ -212,7 +212,9 @@
   function editarTextoFrase(id) {
     const frase = lista.frase(id);
     if (!frase) return;
+    const anterior = edicaoDeTexto?.id;
     edicaoDeTexto = { id, rascunho: frase.texto };
+    if (anterior !== undefined && anterior !== id) atualizarCartao(anterior);
     atualizarCartao(id);
     const campo = cartaoNaLista(id)?.querySelector('textarea[data-edicao]');
     if (!campo) return;
