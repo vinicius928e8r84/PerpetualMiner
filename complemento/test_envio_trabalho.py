@@ -177,7 +177,7 @@ class OCaminhoDeCadaCartao(unittest.TestCase):
         self.assertEqual(fim, ("failed", "phrase_wiped", {self.PRIMEIRO: ("failed", "phrase_wiped"), self.SEGUNDO: ("failed", "phrase_wiped")}))
         self.assertEqual(envio_.colecao.gravadas, [])
 
-    def test_o_tipo_de_nota_que_some_antes_da_gravacao_falha_o_cartao_com_note_type_missing(self):
+    def test_o_tipo_de_nota_que_some_antes_da_gravacao_falha_o_cartao_e_para_o_envio(self):
         envio_ = UmEnvioDeDoisCartoes(self)
 
         def sem_o_tipo(*argumentos):
@@ -186,7 +186,7 @@ class OCaminhoDeCadaCartao(unittest.TestCase):
         envio_.colecao.gravar_cartao = sem_o_tipo
         fim = envio_.fazer()
         self.assertEqual(fim, ("failed", "note_type_missing", {self.PRIMEIRO: ("failed", "note_type_missing"),
-                                                               self.SEGUNDO: ("failed", "note_type_missing")}))
+                                                               self.SEGUNDO: ("pending", None)}))
 
 
 if __name__ == "__main__":
