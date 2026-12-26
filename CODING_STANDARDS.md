@@ -5,7 +5,7 @@ The mistakes review keeps catching that no script can see. What a script can see
 ## Rules
 
 - **The screen says the true current state** (rule C8 of the Voice, `docs/design/voz/README.md`). A status, a note or a promise on screen matches what the code does in that case, including the rare path: another account, a failure, a dropped connection, a navigation that never answers. A design doc, a skill or a test that pins a state matches the code on `main`.
-- **Code Health goes down through a real refactor**, while the CodeScene campaign (issue #729) is open; the limit itself is the `saude-do-codigo` check. A real refactor names the domain: deciding split from doing, a named condition, a table for a cascade that is a map, arguments grouped into an object the domain already has, a file split by responsibility. A function cut into parts with no domain name, an options bag, or logic hidden in closures does not count.
+- **Complexity goes down through a real refactor**; the limit itself is the `saude-do-codigo` check. A real refactor names the domain: deciding split from doing, a named condition, a table for a cascade that is a map, arguments grouped into an object the domain already has, a file split by responsibility. A function cut into parts with no domain name, an options bag, or logic hidden in closures does not count.
 
 ## What blocks a merge
 

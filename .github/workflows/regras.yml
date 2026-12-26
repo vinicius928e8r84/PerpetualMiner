@@ -8,7 +8,6 @@ on:
 
 permissions:
   contents: read
-  checks: read
 
 concurrency:
   group: regras-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
@@ -79,14 +78,6 @@ jobs:
         env:
           BASE: ${{ github.base_ref }}
           HEAD: ${{ github.event.pull_request.head.sha }}
-      - name: CodeScene em toda PR
-        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
-        run: node scripts/ci/codescene-em-toda-pr.js
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR_NUMERO: ${{ github.event.pull_request.number }}
-          PR_CORPO: ${{ github.event.pull_request.body }}
-          PR_HEAD: ${{ github.event.pull_request.head.sha }}
 
   pr-de-versao:
     name: PR de versão refeita
