@@ -22,9 +22,9 @@
     return { motivo: 'ENV-03.motivoAjustes', causa: String(erro.message || erro) };
   }
 
-  function falhaDoPedido(desfecho) {
-    if (desfecho.motivo === MOTIVO.SEM_RESPOSTA) return { semResposta: true, causa: `POST /jobs → ${desfecho.detalhes}` };
-    return { semResposta: false, causa: `POST /jobs → HTTP ${desfecho.status} · ${desfecho.dados?.error || ''}`.trim() };
+  function falhaDoPedido({ caminho = '/jobs', ...desfecho }) {
+    if (desfecho.motivo === MOTIVO.SEM_RESPOSTA) return { semResposta: true, causa: `POST ${caminho} → ${desfecho.detalhes}` };
+    return { semResposta: false, causa: `POST ${caminho} → HTTP ${desfecho.status} · ${desfecho.dados?.error || ''}`.trim() };
   }
 
   function pendenteDe(envio, situacao, falhouAoRetomar) {
@@ -109,27 +109,23 @@
     };
   }
 
-  function criarOApagar({ gravado, conversa }) {
+  function criarALimpeza({ armazenamento, conversa }) {
+    const { limpar, depoisDeLimpar } = raiz.LimpezaPendente.criar({ armazenamento, conversa });
     let apagando = null;
 
-    async function seOEnvioPediu() {
-      if (!(await gravado.ler())?.apagarFrases) return true;
-      if (!(await conversa.pedir(PedidoAoAnki.apagarFrasesDosEnvios())).ok) return false;
-      await gravado.mudar(EnvioGravado.EVENTO.CONFIRMOU);
-      return true;
+    function apagarAsFrases() {
+      if (!apagando) apagando = limpar().finally(() => { apagando = null; });
+      return apagando;
     }
 
-    return () => {
-      if (!apagando) apagando = seOEnvioPediu().finally(() => { apagando = null; });
-      return apagando;
-    };
+    return { apagarAsFrases, depoisDeLimpar };
   }
 
   const criouOEnvio = desfecho => desfecho.ok && Boolean(desfecho.dados.jobId);
 
   function criar({ conversa, armazenamento, relogio, ajustes, conexao, doPainel, abridor = raiz.AbrirOAnki, aoCriar = () => {}, novoId = () => globalThis.crypto.randomUUID() }) {
     const gravado = EnvioGravado.criar(armazenamento);
-    const apagarAsFrases = criarOApagar({ gravado, conversa });
+    const { apagarAsFrases, depoisDeLimpar } = criarALimpeza({ armazenamento, conversa });
     const ouvintes = new Set();
     const [falhasAoRetomar, retomando] = [new Map(), new Set()];
     let lote = null;
@@ -270,7 +266,7 @@
       envio.falhaAoCriar = null;
       if (!envio.corpo && !await montarOCorpo(envio)) return;
       if (lote !== esteLote) return;
-      const desfecho = await pedir(PedidoAoAnki.criarEnvio(envio.corpo));
+      const desfecho = await depoisDeLimpar(() => (lote === esteLote ? pedir(PedidoAoAnki.criarEnvio(envio.corpo)) : null));
       if (lote === esteLote) anotarOQueOAnkiRespondeu(envio, desfecho);
     }
 

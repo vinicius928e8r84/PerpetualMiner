@@ -43,6 +43,7 @@ raiz.AbrirOAnki = {
     lugar.append(abrir);
   },
 };
+raiz.LimpezaPendente = { criar: () => ({ depoisDeLimpar: async fazer => `${await fazer()} depois de limpar` }) };
 raiz.PedidoAoAnki = { abrirNoAnki: guid => `abrir:${guid}` };
 raiz.PreviaDoCartao = {
   montar: opcoes => {

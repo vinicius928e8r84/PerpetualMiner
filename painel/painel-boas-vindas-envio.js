@@ -262,7 +262,8 @@
     }
 
     async function acompanhar(minha, corpo) {
-      const envio = EnvioAcompanhado.acompanhar(corpo, { intervaloMs: ESPERA_DA_LEITURA_MS });
+      const { depoisDeLimpar } = raiz.LimpezaPendente.criar({ armazenamento: chrome.storage.local, conversa: ConversaComOAnki });
+      const envio = EnvioAcompanhado.acompanhar(corpo, { intervaloMs: ESPERA_DA_LEITURA_MS, naVezDeCriar: depoisDeLimpar });
       andamento.acompanhado = envio;
       envio.aoNaoLer(() => aoNaoLer(minha));
       envio.aoMudar((situacao, lido) => seForAVez(minha, () => (terminou(situacao) ? terminar(minha, corpo, situacao, lido) : undefined)));

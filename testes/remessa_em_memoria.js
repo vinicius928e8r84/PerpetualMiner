@@ -4,6 +4,7 @@ globalThis.PerpetualMiner = globalThis.PerpetualMiner || {};
 require('../lib/idioma.js');
 require('../lib/pedido-ao-anki.js');
 require('../lib/envio-gravado.js');
+require('../lib/limpeza-pendente.js');
 require('../painel/painel-envio-estado.js');
 require('../painel/painel-remessa-espera.js');
 require('../painel/painel-remessa.js');
