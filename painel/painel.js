@@ -321,7 +321,7 @@ function comecarEnvio() {
 async function marcarComoEnviadas(ids) {
   const marcadas = await lista.marcarEnviadas(ids);
   if (marcadas.length === 0) return;
-  FrasesNuvem.nuvem()?.gravarFrases(marcadas).catch(err => FrasesNuvem.mostrarFalha(err));
+  FrasesNuvem.salvarAMarcaEnviada(marcadas);
 }
 
 function configurarModaisDeFrases() {

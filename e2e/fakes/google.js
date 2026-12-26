@@ -2,23 +2,26 @@
 
 const { responderJson } = require('./http');
 const { respostaDoLogin } = require('./respostas-do-login');
+const {
+  RAIZ_DOS_DOCUMENTOS, DocumentosComHora, faltaODocumento, aplicarEscrita, documentoComAMascara, nomeDoCaminho, segmentosDoCaminhoDeCampo,
+} = require('./documentos-do-firestore');
 
-const RAIZ_DOS_DOCUMENTOS = 'projects/perpetualminer-4c219/databases/(default)/documents';
 const URL_DOS_DOCUMENTOS = `https://firestore.googleapis.com/v1/${RAIZ_DOS_DOCUMENTOS}`;
 const LIMITE_DA_URL = 16 * 1024;
 
 const PERMISSAO_NEGADA = { error: { code: 403, status: 'PERMISSION_DENIED', message: 'Missing or insufficient permissions.' } };
 const FORA_DO_AR = { error: { code: 503, status: 'UNAVAILABLE', message: 'The service is currently unavailable.' } };
 const INDISPONIVEL = { error: { message: 'indisponível' } };
+const SEM_DOCUMENTO = { error: { status: 'NOT_FOUND', message: 'NOT_FOUND' } };
 const NAO_ENCONTRADO = { error: { message: 'NOT_FOUND' } };
 const HORA_DA_LEITURA = '2026-11-06T00:00:00Z';
 
 const recusar = route => responderJson(route, 403, PERMISSAO_NEGADA);
 const recusarPorIndisponivel = route => responderJson(route, 503, INDISPONIVEL);
 
-function estadoInicial() {
+function estadoInicial(agora) {
   return {
-    documentos: new Map(),
+    documentos: new DocumentosComHora(agora),
     requisicoes: [],
     recusarEscritas: false,
     leituraDasFrases: 'normal',
@@ -36,8 +39,8 @@ function estadoInicial() {
   };
 }
 
-function criarFakeGoogle() {
-  const estado = estadoInicial();
+function criarFakeGoogle({ agora = Date.now } = {}) {
+  const estado = estadoInicial(agora);
   const tratarPedido = route => tratar(estado, route);
   const marcar = campo => (valor = true) => { estado[campo] = valor; };
   const ligar = (campo, valor) => () => { estado[campo] = valor; };
@@ -158,14 +161,11 @@ function operacaoDoFirestore({ metodo, caminhoCompleto }) {
 
 const operacaoNaoSuportada = (estado, { route, metodo, caminho }) => responderJson(route, 400, { error: { message: `não suportado: ${metodo} ${caminho}` } });
 
-function aplicarEscrita(documentos, write) {
-  if (write.update) documentos.set(caminhoDoNome(write.update.name), write.update.fields || {});
-  if (write.delete) documentos.delete(caminhoDoNome(write.delete));
-}
-
 function gravarLote(estado, { route, req }) {
   if (estado.recusarEscritas) return recusarPorIndisponivel(route);
-  for (const write of req.postDataJSON().writes || []) aplicarEscrita(estado.documentos, write);
+  const escritas = req.postDataJSON().writes || [];
+  if (escritas.some(escrita => faltaODocumento(estado.documentos, escrita))) return responderJson(route, 404, SEM_DOCUMENTO);
+  for (const escrita of escritas) aplicarEscrita(estado.documentos, escrita);
   return responderJson(route, 200, { writeResults: [], commitTime: new Date().toISOString() });
 }
 
@@ -184,7 +184,7 @@ function documentosDaColecao(documentos, caminho) {
   const prefixo = `${caminho}/`;
   return [...documentos]
     .filter(([doc]) => doc.startsWith(prefixo) && !doc.slice(prefixo.length).includes('/'))
-    .map(([doc, fields]) => ({ name: nomeDoCaminho(doc), fields }));
+    .map(([doc]) => documentos.documento(doc));
 }
 
 function listarColecao(estado, { route, caminho }) {
@@ -196,7 +196,7 @@ function listarColecao(estado, { route, caminho }) {
 
 function lerDocumento(estado, { route, caminho }) {
   if (!estado.documentos.has(caminho)) return responderJson(route, 404, NAO_ENCONTRADO);
-  return responderJson(route, 200, { name: nomeDoCaminho(caminho), fields: estado.documentos.get(caminho) });
+  return responderJson(route, 200, estado.documentos.documento(caminho));
 }
 
 function mascaraDoPedido(url) {
@@ -207,19 +207,16 @@ function mascaraDoPedido(url) {
   }
 }
 
-function documentoComAMascara(anterior, fields, mascara) {
-  if (!mascara.length) return fields;
-  const novo = structuredClone(anterior || {});
-  for (const segmentos of mascara) gravarCampo(novo, segmentos, lerCampo(fields, segmentos));
-  return novo;
-}
-
+const exigeDocumentoNovo = url => url.searchParams.get('currentDocument.exists') === 'false';
 const exigeDocumentoExistente = url => url.searchParams.get('currentDocument.exists') === 'true';
 
 function atualizarDocumento(estado, { route, req, url, caminho }) {
   if (estado.recusarEscritas) return recusarPorIndisponivel(route);
   if (exigeDocumentoExistente(url) && !estado.documentos.has(caminho)) {
-    return responderJson(route, 404, { error: { status: 'NOT_FOUND', message: 'NOT_FOUND' } });
+    return responderJson(route, 404, SEM_DOCUMENTO);
+  }
+  if (exigeDocumentoNovo(url) && estado.documentos.has(caminho)) {
+    return responderJson(route, 409, { error: { status: 'ALREADY_EXISTS', message: 'Document already exists' } });
   }
   const fields = req.postDataJSON().fields || {};
   const mascara = mascaraDoPedido(url);
@@ -351,57 +348,6 @@ function objetoDoDocumento(documentos, caminho) {
 
 function gravarObjetos(documentos, objetos, caminhoDe) {
   for (const objeto of objetos) documentos.set(caminhoDe(objeto), objetoParaCampos(objeto));
-}
-
-function caminhoDoNome(nome) {
-  return nome.replace(`${RAIZ_DOS_DOCUMENTOS}/`, '');
-}
-
-function nomeDoCaminho(caminho) {
-  return `${RAIZ_DOS_DOCUMENTOS}/${caminho}`;
-}
-
-const SEGMENTO_SIMPLES = /^[A-Za-z_][A-Za-z_0-9]*/;
-const SEGMENTO_ENTRE_CRASES = /^`((?:[^`\\]|\\.)+)`/;
-
-const caminhoInvalido = caminho => new Error(`Invalid property path "${caminho}".`);
-
-function primeiroSegmento(resto, caminho) {
-  const simples = resto.match(SEGMENTO_SIMPLES);
-  if (simples) return { nome: simples[0], tamanho: simples[0].length };
-  const citado = resto.match(SEGMENTO_ENTRE_CRASES);
-  if (citado) return { nome: citado[1].replace(/\\(.)/g, '$1'), tamanho: citado[0].length };
-  throw caminhoInvalido(caminho);
-}
-
-function segmentosDoCaminhoDeCampo(caminho) {
-  const segmentos = [];
-  let resto = caminho;
-  while (true) {
-    const { nome, tamanho } = primeiroSegmento(resto, caminho);
-    segmentos.push(nome);
-    resto = resto.slice(tamanho);
-    if (resto === '') return segmentos;
-    if (resto[0] !== '.') throw caminhoInvalido(caminho);
-    resto = resto.slice(1);
-  }
-}
-
-function lerCampo(fields, [primeiro, ...resto]) {
-  const valor = fields?.[primeiro];
-  if (!resto.length || valor === undefined) return valor;
-  return lerCampo(valor.mapValue?.fields, resto);
-}
-
-function gravarCampo(fields, [primeiro, ...resto], valor) {
-  if (!resto.length) {
-    if (valor === undefined) delete fields[primeiro];
-    else fields[primeiro] = valor;
-    return;
-  }
-  if (!fields[primeiro]?.mapValue) fields[primeiro] = { mapValue: { fields: {} } };
-  fields[primeiro].mapValue.fields ||= {};
-  gravarCampo(fields[primeiro].mapValue.fields, resto, valor);
 }
 
 const ESCRITORES_DO_VALOR = [
