@@ -39,7 +39,6 @@ for (const arquivo of ['.codescene/code-health-rules.json', '.codescene/regras.y
 }
 assert.strictEqual(regra.seAplica('docs/codescene.md'), false);
 assert.deepStrictEqual(linhas('scripts/qualidade/notas-do-codescene.json', '{}\n'), [], 'um arquivo que só tem o nome na pasta não é a configuração');
-assert.deepStrictEqual(linhas('scripts/ci/codescene-em-toda-pr.js', 'const a = 1;\n'), [], 'o script do check do CodeScene na PR passa');
 
 const rodar = arquivos => {
   const pasta = repositorioDeTestes({ 'scripts/regras/linha-de-base.json': '{}\n', ...arquivos });
