@@ -45,25 +45,28 @@
     }
   }
 
+  async function carregarFolha(caminho) {
+    const endereco = chrome.runtime.getURL(caminho);
+    const texto = await (await fetch(endereco)).text();
+    const folha = new CSSStyleSheet({ baseURL: endereco });
+    folha.replaceSync(texto);
+    return folha;
+  }
+
   function montar() {
     if (host) return;
     host = document.createElement(TAG_DO_HOST);
     const sombra = host.attachShadow({ mode: 'open' });
-
-    const carregando = ESTILOS.map(caminho => {
-      const link = document.createElement('link');
-      link.rel = 'stylesheet';
-      link.href = chrome.runtime.getURL(caminho);
-      sombra.append(link);
-      return new Promise(pronto => { link.onload = link.onerror = pronto; });
-    });
 
     registrarFontes();
 
     const pm = elemento('div', 'pm');
     pm.dataset.tema = 'escuro';
     pm.hidden = true;
-    Promise.all(carregando).then(() => { pm.hidden = false; });
+    Promise.all(ESTILOS.map(carregarFolha)).then(folhas => {
+      sombra.adoptedStyleSheets = folhas;
+      pm.hidden = false;
+    }).catch(() => {});
 
     const pilula = elemento('div', 'pm-pilula');
 
