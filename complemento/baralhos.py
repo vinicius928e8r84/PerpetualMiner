@@ -75,9 +75,16 @@ def _cartoes_para_leitura(colecao, nome):
     return cartoes
 
 
-def nomes_dos_baralhos(colecao):
-    limpos = {str(nome or "").strip() for nome in colecao.nomes_dos_baralhos()}
+def _sem_o_default(nomes):
+    limpos = {str(nome or "").strip() for nome in nomes}
     return sorted((nome for nome in limpos if nome and nome != "Default"), key=str.casefold)
+
+
+def lista_dos_baralhos(colecao):
+    todos = _sem_o_default(colecao.nomes_dos_baralhos())
+    oferecidos = _sem_o_default(colecao.baralhos_a_oferecer())
+    filtrados = [nome for nome in todos if nome not in oferecidos]
+    return {"decks": oferecidos, **({"filtered": filtrados} if filtrados else {})}
 
 
 def _numeros_de_um_baralho(colecao, nome, idioma):

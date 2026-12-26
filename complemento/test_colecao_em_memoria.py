@@ -53,6 +53,7 @@ class ColecaoEmMemoria(PreviaEmMemoria, ModelosEmMemoria):
         self.trocas = []
         descricao = descricao or {}
         self._quebra = bool(descricao.get("quebra"))
+        self._filtrados = {baralho["nome"] for baralho in descricao.get("baralhos", []) if baralho.get("filtrado")}
         self._padrao = descricao.get("baralhoPadrao", "Default")
         self._tipos = {nome: list(campos) for nome, campos in (descricao.get("tiposDeNota") or TIPOS_DE_NOTA_DA_INSTALACAO).items()}
         self._guids = set()
@@ -192,6 +193,12 @@ class ColecaoEmMemoria(PreviaEmMemoria, ModelosEmMemoria):
     def nomes_dos_baralhos(self):
         self._exigir_aberta()
         return list(self._baralhos)
+
+    def baralhos_a_oferecer(self):
+        return [nome for nome in self.nomes_dos_baralhos() if nome not in self._filtrados]
+
+    def conferir_o_baralho(self, nome):
+        self._exigir_gravavel()
 
     def cartoes_do_baralho(self, nome):
         self._exigir_aberta()

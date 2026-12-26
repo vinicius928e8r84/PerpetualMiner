@@ -4,6 +4,7 @@ import time
 from dataclasses import dataclass, replace
 
 from . import cartoes_do_anki, criacao_na_revisao, inicio, janela, outras_copias, registro
+from .baralho_filtrado import nomes_sem_os_filtrados, recusar_o_filtrado
 from .baralhos import ColecaoIndisponivel, PerfilIlegivel, TipoDeNotaAusente
 from .atualizacao_do_anki import AnkiWebDoAnki
 from .configuracao import VERSAO
@@ -136,6 +137,12 @@ class ColecaoDoAnki:
     def nomes_dos_baralhos(self):
         return self._na_thread_principal(lambda colecao: [baralho.name for baralho in colecao.decks.all_names_and_ids()])
 
+    def baralhos_a_oferecer(self):
+        return self._na_thread_principal(nomes_sem_os_filtrados)
+
+    def conferir_o_baralho(self, nome):
+        return self._gravando(lambda colecao: recusar_o_filtrado(colecao, nome))
+
     def cartoes_do_baralho(self, nome):
         return self._na_thread_principal(lambda colecao: _cartoes_do_baralho(colecao, nome))
 
@@ -259,6 +266,7 @@ def _criar_baralhos_da_instalacao_nova(colecao, nomes):
 def _gravar_cartao(colecao, nota, frente):
     if colecao.db.all("select 1 from notes where guid = ?", nota.guid):
         return "added"
+    recusar_o_filtrado(colecao, nota.baralho)
     if any(frente.esta_em(cartao) for cartao in _cartoes_do_baralho(colecao, nota.baralho)):
         return "duplicate"
     _adicionar_nota(colecao, nota)

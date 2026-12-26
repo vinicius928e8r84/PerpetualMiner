@@ -138,9 +138,8 @@ Nothing is written until Salvar ajustes; saving writes only that card's language
 language's draft survives opening and closing the cards. With the Conexão off the tab stays editable, with the BRG-33
 note (drawn by `painel-anki.js`).
 
-The Baralho is a choice among the decks the Anki has: `POST /anki/decks` (the add-on reads the open collection) is read when the Conexão comes on and on entering the Anki area, and the names show with ›
-for the `::` levels. A stored deck the Anki does not have (and the Baralho padrão when missing) stays in the list as
-“… · não está no Anki”. Without the list (Conexão off, Anki not answering) the Baralho is a text field: blank goes back
+The Baralho is a choice among the decks the Anki has: `POST /anki/decks` is read when the Conexão comes on and on entering the Anki area; `::` shows as ›. A stored deck (or the Baralho padrão) the Anki lacks stays in the list as
+“… · não está no Anki”; a filtered one (`filtered` in the answer) as “… · filtrado, não recebe cartões”. Without the list (Conexão off, Anki not answering) the Baralho is a text field: blank goes back
 to the Baralho padrão (said under it) and a name with an empty level (`Inglês::`) is refused in the field. The audio
 accents (Sotaque da palavra · Sotaque da frase) are selects by place name (a stored domain outside the list is kept),
 beside the **Voz de reserva** and an **Ouvir** each (#174): `features/anki-voz.md`.

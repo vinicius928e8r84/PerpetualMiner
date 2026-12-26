@@ -464,6 +464,7 @@
   "BRG-07.estadoNaoSalvo": "Alterações não salvas",
   "BRG-07.nivelVazio": "Tem um sub-baralho vazio. Exemplo: Inglês::Mineradas",
   "BRG-07.baralhoForaDoAnki": "{baralho} · não está no Anki",
+  "BRG-07.baralhoFiltrado": "{baralho} · filtrado, não recebe cartões",
   "BRG-07.baralhoTrocado": "O baralho de {idioma} “{de}” não existe no seu Anki. Passou a ser “{para}”.",
   "BRG-08.criacaoDeCartoes": "Criação de cartões",
   "BRG-08.imagensGeradas": "Imagens geradas",

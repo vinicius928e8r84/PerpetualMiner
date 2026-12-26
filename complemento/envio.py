@@ -5,6 +5,7 @@ from dataclasses import dataclass
 
 from . import baralhos, voz
 from .audio_do_cartao import FRASE_APAGADA
+from .baralho_filtrado import O_ANKI_NAO_GRAVA_NELE, BaralhoFiltrado
 from .correcao_da_criacao import CorrecaoDaCriacao
 from .fila_do_envio import ADICIONADO, DUPLICADO, FALHOU, NO_ANKI, TEXTO, Fila, frase_inteira_no_anki, id_do_cartao
 from .gravacao_de_json import apagar as _apagar, gravar_json as _gravar_json
@@ -191,9 +192,13 @@ class Trabalho:
             return
         config = configuracao_do_motor(self.motor, self.fila, pedido)
         try:
+            self._com_a_colecao(job_id, lambda: self.colecao.conferir_o_baralho(pedido["deckName"]))
             tipo = TipoDoEnvio.conferir(self.colecao, pedido, lambda leitura: self._com_a_colecao(job_id, leitura))
         except Apagado:
             return
+        except BaralhoFiltrado as parada:
+            self.logger.warning("Envio %s: o Baralho escolhido é filtrado, e o Anki não grava Cartão nele", job_id)
+            return self._terminar_sem_gravar(job_id, pedido, parada.codigo)
         if not tipo.serve:
             self.logger.warning("Envio %s: o tipo de nota %r não tem os campos do Cartão", job_id, tipo.nome)
             return self._terminar(job_id, pedido, SEM_TIPO_DE_NOTA)
@@ -202,6 +207,22 @@ class Trabalho:
             self._os_cartoes(EnvioEmAndamento(job_id, pedido, config, ia, tipo))
         except Apagado:
             self.logger.info("Envio %s: parou, as Frases foram apagadas", job_id)
+
+    def _terminar_sem_gravar(self, job_id, pedido, codigo):
+        try:
+            faltam = [cartao_id for cartao_id in self.fila.estado(job_id)["cards"] if not self._ja_esta_no_anki(job_id, cartao_id)]
+        except Apagado:
+            return
+        self._terminar(job_id, pedido, codigo if faltam else None)
+
+    def _ja_esta_no_anki(self, job_id, cartao_id):
+        guid = guid_do_cartao(job_id, cartao_id)
+        if self.fila.estado(job_id)["cards"][cartao_id]["status"] not in NO_ANKI:
+            if guid not in self._com_a_colecao(job_id, lambda: self.colecao.guids_existentes([guid])):
+                return False
+            self._cartao(job_id, cartao_id, status=ADICIONADO, error=None, guid=guid)
+        self.fila.cartao_chegou(job_id, cartao_id)
+        return True
 
     def _os_cartoes(self, envio):
         job_id = envio.job_id
@@ -224,11 +245,9 @@ class Trabalho:
 
     def _um_cartao(self, envio, cartao_id, cartao, parada):
         job_id = envio.job_id
-        guid = guid_do_cartao(job_id, cartao_id)
-        if guid in self._com_a_colecao(job_id, lambda: self.colecao.guids_existentes([guid])):
-            self._cartao(job_id, cartao_id, status=ADICIONADO, error=None, guid=guid)
-            self.fila.cartao_chegou(job_id, cartao_id)
+        if self._ja_esta_no_anki(job_id, cartao_id) or parada == O_ANKI_NAO_GRAVA_NELE:
             return None
+        guid = guid_do_cartao(job_id, cartao_id)
         envio.ia.conferir_o_teto()
         arquivo = self.fila.arquivo_do_texto(job_id, cartao_id)
         if not os.path.exists(arquivo):
@@ -304,7 +323,7 @@ class Trabalho:
             resultado = self._com_a_colecao(job_id, lambda: self.colecao.gravar_cartao(a_gravar, frente))
         except baralhos.TipoDeNotaAusente:
             return self._cartao(job_id, cartao_id, status=FALHOU, error=SEM_TIPO_DE_NOTA)
-        except (Interrompido, Apagado):
+        except (Interrompido, Apagado, BaralhoFiltrado):
             raise
         except Exception as erro:
             self.logger.error("Envio %s: o Anki não gravou o Cartão %s (%s)", job_id, cartao_id, type(erro).__name__)

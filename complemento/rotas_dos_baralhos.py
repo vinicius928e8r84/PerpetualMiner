@@ -10,7 +10,7 @@ def _lendo_a_colecao(erro_do_contrato, leitura):
 
 
 def _baralhos_do_anki(conexao, corpo):
-    return _lendo_a_colecao("anki_decks_unavailable", lambda: {"decks": baralhos.nomes_dos_baralhos(conexao.colecao)})
+    return _lendo_a_colecao("anki_decks_unavailable", lambda: baralhos.lista_dos_baralhos(conexao.colecao))
 
 
 def _lista_de_pedidos(pedidos):
