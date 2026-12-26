@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Funil do PerpetualMiner</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #121110; --surface: #1B1A17; --surface-2: #262420; --border: #302D27; --border-strong: #736B5D;
+  --text: #F2EEE6; --muted: #A89F90; --accent: #F5B83D; --accent-ink: #1A1204; --accent-text: #F5B83D;
+  --danger: #FF7A66; --danger-soft: rgba(255, 122, 102, .14); --accent-soft: rgba(245, 184, 61, .14);
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+    --bg: #F7F4EE; --surface: #FFFFFF; --surface-2: #F0EBE1; --border: #E4DCCD; --border-strong: #968C79;
+    --text: #1C1A16; --muted: #625B4F; --accent: #F0AE2E; --accent-text: #855608;
+    --danger: #B42318; --danger-soft: rgba(180, 35, 24, .1); --accent-soft: rgba(240, 174, 46, .16);
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 Manrope, system-ui, sans-serif; }
+main { max-width: 1120px; margin: 0 auto; padding: 32px 20px 56px; }
+h1, h2, p, ol, dl { margin: 0; }
+h1 { font-size: 15px; font-weight: 700; color: var(--muted); }
+h2 { font-size: 16px; font-weight: 700; }
+button, input { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.faixa { margin-top: 16px; padding: 12px 16px; border-radius: 12px; background: var(--accent); color: var(--accent-ink); font-weight: 700; }
+.faixa--seus { background: var(--surface-2); color: var(--text); font-weight: 600; }
+.manchete { margin-top: 28px; font-size: clamp(24px, 4vw, 36px); line-height: 1.2; font-weight: 800; letter-spacing: -.02em; max-width: 22em; text-wrap: balance; }
+.apoio { margin-top: 10px; color: var(--muted); max-width: 60ch; }
+.apoio + .apoio { margin-top: 4px; }
+.colunas { display: grid; gap: 40px; margin-top: 32px; }
+.periodo { display: flex; gap: 6px; margin: 0 0 20px; padding: 0; border: 0; flex-wrap: wrap; }
+.periodo legend { float: left; margin-right: 10px; padding: 8px 0; color: var(--muted); }
+.periodo label { position: relative; }
+.periodo input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.periodo span { display: block; padding: 8px 14px; border: 1px solid var(--border-strong); border-radius: 999px; }
+.periodo input:checked + span { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 700; }
+.periodo input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.funil { list-style: none; padding: 0; }
+.etapa__topo { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+.etapa__nome { font-size: 18px; font-weight: 700; }
+.etapa__total { font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.etapa__trilho { height: 28px; margin: 6px 0; background: var(--surface-2); border-radius: 6px; overflow: hidden; }
+.etapa__barra { height: 100%; background: var(--accent); min-width: 3px; }
+.etapa__barra[data-vazia] { min-width: 0; }
+.etapa__nota { color: var(--muted); font-size: 13.5px; }
+.passagem { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; margin: 14px 0; padding: 10px 14px; border-radius: 12px; background: var(--surface); }
+.passagem::before { content: "↓"; color: var(--muted); }
+.passagem strong { font-variant-numeric: tabular-nums; }
+.passagem__aviso { flex-basis: 100%; color: var(--muted); font-size: 13.5px; }
+.passagem--pior { background: var(--danger-soft); }
+.passagem--pior::before, .passagem__selo { color: var(--danger); font-weight: 700; }
+.lateral { display: grid; gap: 32px; align-content: start; }
+.campos { display: grid; gap: 10px; margin-top: 14px; }
+.campos label { display: grid; grid-template-columns: 1fr 120px; align-items: center; gap: 12px; }
+.campos input { width: 100%; padding: 9px 12px; border: 1px solid var(--border-strong); border-radius: 12px; background: var(--surface); text-align: right; font-variant-numeric: tabular-nums; }
+.campos input[aria-invalid="true"] { border-color: var(--danger); }
+.botao { min-height: 44px; padding: 10px 18px; border: 1px solid var(--border-strong); border-radius: 12px; background: transparent; font-weight: 700; cursor: pointer; }
+.botao--principal { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.arquivo { display: block; margin-top: 12px; width: 100%; font-size: 13.5px; }
+.arquivo::file-selector-button { min-height: 44px; margin-right: 12px; padding: 10px 18px; border: 1px solid var(--border-strong); border-radius: 12px; background: transparent; color: inherit; font: inherit; font-weight: 700; cursor: pointer; }
+.erro { margin-top: 10px; color: var(--danger); font-weight: 600; }
+.origens { margin-top: 40px; }
+table { width: 100%; margin-top: 12px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { padding: 9px 4px; text-align: right; border-bottom: 1px solid var(--border); }
+th:first-child, td:first-child { text-align: left; padding-left: 0; font-weight: 600; }
+thead th { color: var(--muted); font-size: 12.5px; font-weight: 600; vertical-align: bottom; }
+@media (min-width: 900px) {
+  main { padding: 40px 32px 72px; }
+  .colunas { grid-template-columns: minmax(0, 1fr) 320px; gap: 64px; }
+}
+</style>
+</head>
+<body>
+<main>
+  <h1>Funil do PerpetualMiner</h1>
+  <p class="faixa" id="faixa" role="status"></p>
+  <p class="manchete" id="manchete"></p>
+  <p class="apoio" id="apoio"></p>
+  <p class="apoio" id="dificil"></p>
+  <div class="colunas">
+    <div>
+      <fieldset class="periodo" id="periodo">
+        <legend>Período</legend>
+        <label><input type="radio" name="dias" value="7"><span>7 dias</span></label>
+        <label><input type="radio" name="dias" value="28" checked><span>28 dias</span></label>
+        <label><input type="radio" name="dias" value="0"><span>Tudo</span></label>
+      </fieldset>
+      <ol class="funil" id="funil"></ol>
+      <section class="origens" id="origens">
+        <h2>De onde as pessoas vieram</h2>
+        <p class="apoio">“Não se sabe” é normal: a loja não conta à extensão de onde veio cada instalação.</p>
+        <table>
+          <thead><tr><th scope="col">Origem</th><th scope="col">Visita</th><th scope="col">Instalou</th><th scope="col">Cartão</th><th scope="col">Pagou</th></tr></thead>
+          <tbody id="linhas"></tbody>
+        </table>
+      </section>
+    </div>
+    <div class="lateral">
+      <form id="digitar" novalidate>
+        <h2>Usar os seus números</h2>
+        <p class="apoio">Copie os totais do mesmo período do painel da Chrome Web Store. Deixe em branco o que você ainda não sabe.</p>
+        <div class="campos" id="campos"></div>
+        <p class="erro" id="erro-dos-numeros" role="alert" hidden></p>
+        <p class="apoio"><button class="botao botao--principal">Mostrar o meu funil</button></p>
+        <p class="apoio">Os números ficam só nesta página e somem quando você a fecha.</p>
+      </form>
+      <section>
+        <h2 id="titulo-do-arquivo">Abrir o arquivo do receptor</h2>
+        <input class="arquivo" type="file" id="arquivo" accept=".json,application/json" aria-labelledby="titulo-do-arquivo">
+        <p class="erro" id="erro-do-arquivo" role="alert" hidden></p>
+      </section>
+      <p id="voltar" hidden><button class="botao" type="button">Voltar ao exemplo</button></p>
+    </div>
+  </div>
+</main>
+<script id="contas">
+(function (raiz) {
+  const ETAPAS = ['visita', 'instalacao', 'primeiro_cartao', 'pagamento'];
+  const ORIGENS = ['loja', 'landing', 'ankiweb', 'github', 'youtube', 'reddit', 'indicacao', 'outra', 'desconhecida'];
+  const POUCOS = 30;
+  const DIA_EM_MS = 86400000;
+  const CAMPOS_DA_LINHA = 'dia,etapa,origem,total';
+
+  const ehTotal = valor => Number.isSafeInteger(valor) && valor >= 0;
+  const ehDia = valor => /^\d{4}-\d{2}-\d{2}$/.test(valor) && !Number.isNaN(Date.parse(valor));
+  const ehLinha = linha => Boolean(linha) && Object.keys(linha).sort().join() === CAMPOS_DA_LINHA
+    && ehDia(linha.dia) && ETAPAS.includes(linha.etapa) && ORIGENS.includes(linha.origem) && ehTotal(linha.total);
+
+  function lerArquivo(texto) {
+    let dados = null;
+    try { dados = JSON.parse(texto); } catch { return null; }
+    const vale = dados?.formato === 1 && typeof dados.exemplo === 'boolean' && Array.isArray(dados.linhas) && dados.linhas.every(ehLinha);
+    return vale ? dados : null;
+  }
+
+  function lerNumero(texto) {
+    const limpo = texto.trim();
+    if (limpo === '') return null;
+    return /^(\d+|\d{1,3}([.\s]\d{3})+)$/.test(limpo) ? Number(limpo.replace(/\D/g, '')) : NaN;
+  }
+
+  function noPeriodo(linhas, dias) {
+    if (!dias || linhas.length === 0) return linhas;
+    const ultimo = Math.max(...linhas.map(linha => Date.parse(linha.dia)));
+    return linhas.filter(linha => Date.parse(linha.dia) > ultimo - dias * DIA_EM_MS);
+  }
+
+  const somar = linhas => linhas.reduce((soma, linha) => soma + linha.total, 0);
+
+  function totaisDe(linhas) {
+    return Object.fromEntries(ETAPAS.map(etapa => [etapa, somar(linhas.filter(linha => linha.etapa === etapa))]));
+  }
+
+  function porOrigem(linhas) {
+    return ORIGENS.map(origem => ({ origem, totais: totaisDe(linhas.filter(linha => linha.origem === origem)) }))
+      .filter(({ totais }) => ETAPAS.some(etapa => totais[etapa] > 0));
+  }
+
+  function passagem(totais, de, para) {
+    const [antes, depois] = [totais[de], totais[para]];
+    const semNumero = antes === null || depois === null || antes === 0;
+    const naoCombina = !semNumero && depois > antes;
+    const comparavel = !semNumero && !naoCombina;
+    return {
+      de, para, naoCombina, comparavel,
+      perda: comparavel ? antes - depois : null,
+      taxa: comparavel ? depois / antes : null,
+      poucos: comparavel && antes < POUCOS,
+    };
+  }
+
+  const escolher = (passagens, melhor) => passagens.reduce((atual, outra) => (atual === null || melhor(outra, atual) ? outra : atual), null);
+
+  function resumir(totais) {
+    const passagens = ETAPAS.slice(1).map((para, posicao) => passagem(totais, ETAPAS[posicao], para));
+    const comPerda = passagens.filter(({ perda }) => perda > 0);
+    return {
+      passagens,
+      maiorPerda: escolher(comPerda, (a, b) => a.perda > b.perda),
+      maisDificil: escolher(comPerda, (a, b) => a.taxa < b.taxa),
+    };
+  }
+
+  function exemplo() {
+    const porDia = [['visita', 'loja', 20], ['visita', 'youtube', 12], ['visita', 'reddit', 8], ['instalacao', 'loja', 5], ['instalacao', 'desconhecida', 1], ['primeiro_cartao', 'desconhecida', 2]];
+    const linhas = [];
+    for (let numero = 1; numero <= 28; numero += 1) {
+      const dia = `2001-01-${String(numero).padStart(2, '0')}`;
+      for (const [etapa, origem, total] of porDia) linhas.push({ dia, etapa, origem, total: total + (numero % 3) - 1 });
+      if (numero % 6 === 0) linhas.push({ dia, etapa: 'pagamento', origem: 'desconhecida', total: 1 });
+    }
+    return { formato: 1, exemplo: true, linhas };
+  }
+
+  raiz.ContasDoFunil = { ETAPAS, ORIGENS, lerArquivo, lerNumero, noPeriodo, totaisDe, porOrigem, resumir, exemplo };
+})(globalThis);
+</script>
+<script>
+(function () {
+  const { ETAPAS, lerArquivo, lerNumero, noPeriodo, totaisDe, porOrigem, resumir, exemplo } = globalThis.ContasDoFunil;
+  const NOMES = { visita: 'Visita', instalacao: 'Instalação', primeiro_cartao: 'Primeiro Cartão', pagamento: 'Pagamento' };
+  const NOTAS = {
+    visita: 'Abriu a página da extensão na Chrome Web Store. A mesma pessoa pode abrir mais de uma vez.',
+    instalacao: 'Instalou a extensão. Quem instala de novo conta de novo.',
+    primeiro_cartao: 'Criou o primeiro Cartão no Anki. Só conta quem aceitou ser contado: o número real é maior, e a perda até aqui, menor.',
+    pagamento: 'Pagou pela primeira vez. Hoje o PerpetualMiner não cobra nada.',
+  };
+  const ORIGEM = { loja: 'Busca na loja', landing: 'Site', ankiweb: 'AnkiWeb', github: 'GitHub', youtube: 'YouTube', reddit: 'Reddit', indicacao: 'Indicação', outra: 'Outra', desconhecida: 'Não se sabe' };
+  const FAIXA = {
+    exemplo: 'EXEMPLO. Nenhum destes números é real.',
+    digitado: 'Números que você digitou.',
+    arquivo: 'Números do arquivo que você abriu.',
+  };
+  const na = id => document.getElementById(id);
+  const numero = valor => (valor === null ? '—' : valor.toLocaleString('pt-BR'));
+  let fonte = { tipo: 'exemplo', linhas: exemplo().linhas };
+
+  function criar(marca, classe, texto = '') {
+    const elemento = document.createElement(marca);
+    elemento.className = classe;
+    elemento.textContent = texto;
+    return elemento;
+  }
+
+  function porcento(taxa) {
+    if (taxa > 0 && taxa < .01) return 'menos de 1%';
+    return `${taxa < 1 ? Math.min(99, Math.round(taxa * 100)) : 100}%`;
+  }
+
+  function linhaDaEtapa(etapa, totais) {
+    const maior = Math.max(1, ...ETAPAS.map(cada => totais[cada] ?? 0));
+    const item = criar('li', 'etapa');
+    const topo = criar('div', 'etapa__topo');
+    topo.append(criar('span', 'etapa__nome', NOMES[etapa]), criar('span', 'etapa__total', numero(totais[etapa])));
+    const trilho = criar('div', 'etapa__trilho');
+    const barra = criar('div', 'etapa__barra');
+    barra.style.width = `${(totais[etapa] ?? 0) / maior * 100}%`;
+    barra.toggleAttribute('data-vazia', !totais[etapa]);
+    trilho.append(barra);
+    item.append(topo, trilho, criar('p', 'etapa__nota', NOTAS[etapa]));
+    return item;
+  }
+
+  function avisoDaPassagem({ comparavel, naoCombina, poucos }) {
+    if (naoCombina) return 'Esta etapa tem um número maior que a anterior. Confira se os dois números são do mesmo período.';
+    if (!comparavel) return 'Falta número para comparar estas duas etapas.';
+    return poucos ? 'Ainda são poucos. Um dia diferente já muda esta conta.' : '';
+  }
+
+  function linhaDaPassagem(passo, ehAPior) {
+    const caixa = criar('div', `passagem${ehAPior ? ' passagem--pior' : ''}`);
+    if (passo.comparavel) {
+      caixa.append(criar('strong', '', `${porcento(passo.taxa)} passam`), criar('span', '', `${numero(passo.perda)} ficam pelo caminho`));
+    }
+    if (ehAPior) caixa.append(criar('span', 'passagem__selo', 'Maior perda'));
+    const aviso = avisoDaPassagem(passo);
+    if (aviso) caixa.append(criar('span', 'passagem__aviso', aviso));
+    return caixa;
+  }
+
+  const entre = ({ de, para }) => `entre ${NOMES[de]} e ${NOMES[para]}`;
+
+  function mostrarAManchete(totais, { maiorPerda, maisDificil }) {
+    na('manchete').textContent = maiorPerda ? `A maior perda está ${entre(maiorPerda)}.` : 'Ainda não dá para dizer onde se perde mais gente.';
+    na('apoio').textContent = maiorPerda
+      ? `${NOMES[maiorPerda.de]}: ${numero(totais[maiorPerda.de])}. ${NOMES[maiorPerda.para]}: ${numero(totais[maiorPerda.para])}. Diferença: ${numero(maiorPerda.perda)}.`
+      : 'Faltam números em duas etapas seguidas, ou ninguém se perdeu entre elas.';
+    const outra = maisDificil && maisDificil !== maiorPerda;
+    na('dificil').textContent = outra ? `A passagem mais difícil é ${entre(maisDificil)}: só ${porcento(maisDificil.taxa)} passam.` : '';
+  }
+
+  function mostrarOrigens(linhas) {
+    na('origens').hidden = fonte.tipo === 'digitado';
+    na('linhas').replaceChildren(...porOrigem(linhas).map(({ origem, totais }) => {
+      const linha = document.createElement('tr');
+      linha.append(criar('td', '', ORIGEM[origem]), ...ETAPAS.map(etapa => criar('td', '', numero(totais[etapa]))));
+      return linha;
+    }));
+  }
+
+  function mostrar() {
+    const dias = Number(document.querySelector('[name="dias"]:checked').value);
+    const linhas = noPeriodo(fonte.linhas ?? [], dias);
+    const totais = fonte.totais ?? totaisDe(linhas);
+    const resumo = resumir(totais);
+    na('faixa').textContent = FAIXA[fonte.tipo];
+    na('faixa').classList.toggle('faixa--seus', fonte.tipo !== 'exemplo');
+    na('periodo').hidden = fonte.tipo === 'digitado';
+    na('voltar').hidden = fonte.tipo === 'exemplo';
+    mostrarAManchete(totais, resumo);
+    na('funil').replaceChildren(...ETAPAS.map((etapa, posicao) => {
+      const item = linhaDaEtapa(etapa, totais);
+      const passo = resumo.passagens[posicao - 1];
+      if (passo) item.prepend(linhaDaPassagem(passo, passo === resumo.maiorPerda));
+      return item;
+    }));
+    mostrarOrigens(linhas);
+  }
+
+  function trocarFonte(nova) {
+    fonte = nova;
+    for (const id of ['erro-dos-numeros', 'erro-do-arquivo']) na(id).hidden = true;
+    mostrar();
+    na('faixa').scrollIntoView({ block: 'nearest' });
+  }
+
+  function avisar(id, texto) {
+    na(id).textContent = texto;
+    na(id).hidden = false;
+  }
+
+  function usarOsDigitados(evento) {
+    evento.preventDefault();
+    const totais = {};
+    for (const etapa of ETAPAS) {
+      const campo = na(`n-${etapa}`);
+      totais[etapa] = lerNumero(campo.value);
+      campo.setAttribute('aria-invalid', String(Number.isNaN(totais[etapa])));
+    }
+    const ruim = ETAPAS.find(etapa => Number.isNaN(totais[etapa]));
+    if (ruim) {
+      avisar('erro-dos-numeros', `Em ${NOMES[ruim]}, use só um número inteiro, como 120.`);
+      na(`n-${ruim}`).focus();
+      return;
+    }
+    trocarFonte({ tipo: 'digitado', totais });
+  }
+
+  async function abrirOArquivo({ target }) {
+    const [arquivo] = target.files;
+    if (!arquivo) return;
+    const dados = lerArquivo(await arquivo.text());
+    target.value = '';
+    if (!dados) avisar('erro-do-arquivo', 'Este arquivo não tem os números do funil. Nada mudou na tela.');
+    else trocarFonte({ tipo: dados.exemplo ? 'exemplo' : 'arquivo', linhas: dados.linhas });
+  }
+
+  for (const etapa of ETAPAS) {
+    const rotulo = criar('label', '', NOMES[etapa]);
+    const campo = document.createElement('input');
+    Object.assign(campo, { id: `n-${etapa}`, inputMode: 'numeric', autocomplete: 'off' });
+    rotulo.append(campo);
+    na('campos').append(rotulo);
+  }
+  na('digitar').addEventListener('submit', usarOsDigitados);
+  na('arquivo').addEventListener('change', abrirOArquivo);
+  na('periodo').addEventListener('change', mostrar);
+  na('voltar').addEventListener('click', () => trocarFonte({ tipo: 'exemplo', linhas: exemplo().linhas }));
+  mostrar();
+})();
+</script>
+</body>
+</html>
