@@ -29,6 +29,14 @@ function repositorio() {
 
 const SEM_EXECUCOES = () => [];
 
+const FICHA_DO_REPOSITORIO = {
+  descricao: 'Descrição da loja.',
+  resumo: 'Resumo da loja.',
+  politica: 'https://exemplo.test/privacidade/',
+  imagens: { icone: [{}], capturas: [{}, {}], promoPequena: [{}], promoGrande: [{}] },
+};
+const FICHA_PUBLICA = { descricao: 'Descrição da loja.', resumo: 'Resumo da loja.', politica: 'https://exemplo.test/privacidade/', capturas: 2, icone: true, promoPequena: true, promoGrande: true };
+
 const leitorDe = (valor, resposta = () => valor) => async () => {
   if (valor instanceof Error) throw valor;
   return resposta();
@@ -50,6 +58,10 @@ function leitoresDoRelatoEDaLanding(repo, { publicadoNoRelato = { commit: null }
   };
 }
 
+function leitoresDaFichaDaLoja({ fichaPublica = FICHA_PUBLICA }) {
+  return { fichaPublica: leitorDe(fichaPublica), fichaDoRepositorio: () => FICHA_DO_REPOSITORIO };
+}
+
 function ambienteDe(repo, opcoes = {}) {
   const { regrasNoAr, execucoes = SEM_EXECUCOES, issue = {} } = opcoes;
   return {
@@ -57,6 +69,7 @@ function ambienteDe(repo, opcoes = {}) {
     gitOk: (...args) => spawnSync('git', ['-C', repo.pasta, ...args]).status === 0,
     ...leitoresDoAnkiWeb(opcoes),
     ...leitoresDoRelatoEDaLanding(repo, opcoes),
+    ...leitoresDaFichaDaLoja(opcoes),
     regrasNoAr: regrasNoAr ?? impressaoDoTexto(repo.git('show', 'HEAD:docs/seguranca/firestore.rules')),
     execucoes: async workflow => execucoes(workflow),
     repositorio: 'dono/repo',
@@ -95,4 +108,4 @@ function repositorioComTudoAtrasado() {
 
 const REGRAS_ANTIGAS_NO_AR = impressaoDoTexto('regra a\n');
 
-module.exports = { REGRAS_ANTIGAS_NO_AR, impressaoDoTexto, HORA, AGORA, horasAtras, repositorio, ambienteDe, config, item, LISTA_DA_LANDING, BASE, repositorioEmDia, repositorioComTudoAtrasado };
+module.exports = { FICHA_PUBLICA, FICHA_DO_REPOSITORIO, REGRAS_ANTIGAS_NO_AR, impressaoDoTexto, HORA, AGORA, horasAtras, repositorio, ambienteDe, config, item, LISTA_DA_LANDING, BASE, repositorioEmDia, repositorioComTudoAtrasado };

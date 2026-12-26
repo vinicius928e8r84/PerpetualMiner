@@ -7,6 +7,11 @@
       "arquivos": [
         "complemento/test_*.js",
         "scripts/ci/test_*.js",
+        "scripts/ficha-da-loja/test_ficha.js",
+        "scripts/ficha-da-loja/test_ficha_publica.js",
+        "scripts/ficha-da-loja/test_origem.js",
+        "scripts/ficha-da-loja/test_pendencia.js",
+        "scripts/ficha-da-loja/test_sincronizar.js",
         "testes/test_*.js"
       ]
     },
@@ -63,6 +68,16 @@
       "pasta": "e2e",
       "pesado": true,
       "precisa": "cd e2e && npm ci && npm run setup"
+    },
+    "ficha-da-loja": {
+      "descricao": "A ficha da Chrome Web Store que um comando sincroniza sob demanda (scripts/ficha-da-loja/): o script contra um painel falso no Chromium e os mutantes das decisões (cada um estraga uma decisão e algum teste tem de reclamar)",
+      "executor": "node",
+      "pesado": true,
+      "precisa": "cd e2e && npm ci && npm run setup",
+      "arquivos": [
+        "scripts/ficha-da-loja/test_painel.js",
+        "scripts/ficha-da-loja/test_mutantes.js"
+      ]
     },
     "relato": {
       "descricao": "O Worker do relato (relato/worker/): o que cria as issues e o /versao; o workflow que o publica roda só este grupo antes do deploy",

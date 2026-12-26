@@ -76,7 +76,7 @@ async function pendenteDentroDoPrazo() {
   repo.commitar({ 'complemento/configuracao.py': config('0.4.58'), 'relato/worker/src/a.mjs': 'b', 'lib/a.js': 'b', 'preview/site/sobre.html': 'b', 'docs/seguranca/firestore.rules': 'regra b\n' }, 5, 'tudo há 5 h');
   const naFolga = await conferir(ambienteDe(repo, { versaoNoAnkiWeb: '0.4.57', publicadoNoRelato: { commit: antiga }, publicadoNaLanding: { commit: antiga }, regrasNoAr: REGRAS_ANTIGAS_NO_AR }));
   assert(naFolga.passou);
-  assert(naFolga.avaliados.every(avaliado => avaliado.estado === 'pendente'), 'pendente há 5 h ainda está no prazo');
+  assert(naFolga.avaliados.filter(avaliado => !avaliado.nome.includes('Ficha')).every(avaliado => avaliado.estado === 'pendente'), 'pendente há 5 h ainda está no prazo');
   return naFolga;
 }
 
