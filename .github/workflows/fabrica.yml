@@ -16,4 +16,4 @@ concurrency:
 jobs:
   fabrica:
     name: Fábrica
-    uses: itsfromvinicius/home-repo/.github/workflows/fabrica.yml@8ec5d41976fe5970b962e28895489c85d38c85b5
+    uses: itsfromvinicius/home-repo/.github/workflows/fabrica.yml@51786e1af89c3ef7b96d6d10165d10d8be187a5e
