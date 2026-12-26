@@ -58,9 +58,16 @@ for (const arquivo of ['scripts/testes.json', '.github/workflows/testes.yml']) {
 const pasta = path.join(RAIZ, '.github', 'workflows');
 const workflows = fs.readdirSync(pasta).filter(nome => /\.ya?ml$/.test(nome));
 assert(workflows.includes('testes.yml'), 'o testes.yml está entre os workflows lidos');
+const soChamaOutroWorkflow = lido => Object.values(lido.jobs).every(job => typeof job.uses === 'string');
 for (const nome of workflows) {
   const texto = comLF(fs.readFileSync(path.join(pasta, nome), 'utf8'));
-  const esperados = comandos(lerYaml(texto));
+  const lido = lerYaml(texto);
+  if (soChamaOutroWorkflow(lido)) {
+    assert.deepStrictEqual(lerYaml(comCRLF(texto)), lido, `${nome} com CRLF`);
+    total++;
+    continue;
+  }
+  const esperados = comandos(lido);
   assert(esperados.length > 0, `${nome} tem comandos`);
   assert.deepStrictEqual(comandos(lerYaml(comCRLF(texto))), esperados, `${nome} com CRLF`);
   total++;
