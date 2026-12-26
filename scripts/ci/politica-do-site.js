@@ -8,7 +8,7 @@ const ARQUIVO_DE_REGRA = /^(docs\/seguranca\/.*\.rules|complemento\/(retencao_do
 const ENDERECO_DE_FORA = /https?:\/\/[a-zA-Z0-9.-]+\.[a-z]{2,}/g;
 const ENDERECO_QUE_NAO_CONTA = /\/\/(www\.w3\.org|127\.0\.0\.1|localhost)/;
 const API_DE_DADOS = /chrome\.(?:storage\.sync|identity|cookies|history|webRequest)/g;
-const PR_DO_SITE = /^politica:\s*(?:\[[^\]]*\]\(|<)?https:\/\/github\.com\/vinicius928e8r84\/perpetualminer-site\/pull\/\d+(?:[/?#][^\s)>]*)?[)>]?$/;
+const PR_DO_SITE = /^politica:\s*(?:\[[^\]]*\]\(|<)?https:\/\/github\.com\/(?:itsfromvinicius|vinicius928e8r84)\/perpetualminer-site\/pull\/\d+(?:[/?#][^\s)>]*)?[)>]?$/;
 const SEM_MUDANCA_COM_MOTIVO = /^politica:\s*sem mudanca:\s*\S/;
 
 const semAcento = texto => texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
@@ -80,7 +80,7 @@ function conferir({ raiz, base, ponta, corpo }) {
     mensagem: [
       'política do site: esta PR muda o que o produto faz com dados:',
       ...sinais.map(sinal => `  ${sinal}`),
-      'Abra a PR da política em vinicius928e8r84/perpetualminer-site e ponha o link na linha "Política:" do corpo,',
+      'Abra a PR da política em itsfromvinicius/perpetualminer-site e ponha o link na linha "Política:" do corpo,',
       'ou escreva "Política: sem mudança: <motivo>" (editar o corpo roda o check de novo).',
     ].join('\n'),
   };
