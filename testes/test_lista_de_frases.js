@@ -106,6 +106,20 @@ test('mudar um filtro limpa a seleção e volta à primeira página; mudar a ord
   igual(lista.visiveis().map(f => f.id), [2, 4]);
 });
 
+test('a Frase marcada em outra página continua marcada quando a lista muda; a que o filtro escondeu perde a marca', async () => {
+  const { lista } = abrir(FRASES);
+  lista.mudarCriterio({ fonte: 'youtube' });
+  lista.marcar(1, true);
+  lista.marcar(5, true);
+  igual(lista.idsDaPagina(), [5, 3]);
+  await lista.mudarContextoDeUma(5, { fonte: 'web', titulo: '', detalhe: '' }).pronta;
+  igual(lista.idsSelecionados(), [1]);
+  lista.carregou([...lista.frases(), { id: 6, texto: 'frase 6', contexto: { fonte: 'youtube' } }, { id: 7, texto: 'frase 7', contexto: { fonte: 'youtube' } }]);
+  igual(lista.idsDaPagina(), [7, 6]);
+  igual(lista.idsSelecionados(), [1]);
+  assert.strictEqual(lista.quantasSelecionadas(), 1);
+});
+
 test('a página nunca passa da última e o critério que sai é uma cópia', () => {
   const { lista } = abrir(FRASES);
   lista.irPara(99);

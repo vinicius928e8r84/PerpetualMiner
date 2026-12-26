@@ -40,6 +40,10 @@
       marcadas, marcar, alternarPagina, selecionarTodas, desmarcarTodas,
       tem: id => marcadas.has(id),
       tirar: ids => ids.forEach(id => marcadas.delete(id)),
+      soAsVisiveis: () => {
+        const naLista = new Set(visiveis().map(f => f.id));
+        marcadas.forEach(id => { if (!naLista.has(id)) marcadas.delete(id); });
+      },
       limpar: () => marcadas.clear(),
     };
   }
@@ -60,6 +64,7 @@
 
     function recalcular() {
       visiveis = filtrar(frases, criterio);
+      selecao.soAsVisiveis();
       pagina = Math.min(pagina, totalPaginas());
     }
 
