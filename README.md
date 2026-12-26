@@ -102,7 +102,11 @@ A Conexão com o Anki abre o Anki fechado só no Mac e no Windows.
 
 ## Instalar
 
-A Chrome Web Store ainda não lista a extensão. Hoje você a carrega da pasta do repositório.
+Instale pela [Chrome Web Store](https://chromewebstore.google.com/detail/perpetualminer/ohpoogiccjmdgilgegholdidgfhjkadf). A aba de Boas-vindas abre sozinha. Ela tem nove passos, e os opcionais dá para pular.
+
+### Da pasta do repositório
+
+Para mexer no código, carregue a extensão da pasta:
 
 ```bash
 git clone https://github.com/vinicius928e8r84/PerpetualMiner.git
@@ -110,7 +114,6 @@ git clone https://github.com/vinicius928e8r84/PerpetualMiner.git
 
 1. Abra `chrome://extensions` e ligue o Modo do desenvolvedor.
 2. Clique em Carregar sem compactação e escolha a pasta clonada, a que tem o `manifest.json`.
-3. A aba de Boas-vindas abre sozinha. Ela tem nove passos, e os opcionais dá para pular.
 
 Não há build. A pasta do repositório é a extensão. Carregada assim, ela relê os próprios arquivos a cada minuto e se recarrega depois de um `git pull`. O `scripts/atualizar-extensao.sh` faz o pull e o cabeçalho de `scripts/com.perpetualminer.atualizar.plist.exemplo` mostra como agendá-lo no Mac.
 

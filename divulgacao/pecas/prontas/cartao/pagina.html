@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sua frase vira cartão no Anki, com áudio e imagem · PerpetualMiner</title>
+<meta name="description" content="Você escolhe as frases e clica em Enviar ao Anki. O PerpetualMiner escreve a tradução, põe o áudio, busca a imagem e coloca o cartão no seu baralho.">
+<style>:root{color-scheme:dark;--bg:#121110;--surface:#1B1A17;--surface-2:#262420;--border:#302D27;--border-strong:#736B5D;--text:#F2EEE6;--muted:#A89F90;--accent:#F5B83D;--accent-ink:#1A1204;--accent-text:#F5B83D;--kw-bg:rgba(245, 184, 61, .40);--success:#6FCF8E;--fonte-ui:'Manrope', system-ui, sans-serif;--fonte-mono:'JetBrains Mono', ui-monospace, monospace;--raio-card:14px;--raio-painel:20px;--raio-pilula:999px;--raio-tecla-resumo:8px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:17px/1.6 var(--fonte-ui)}
+.folha{max-width:1120px;margin:0 auto;padding:0 24px}
+header{padding:22px 0}.nome{display:inline-flex;align-items:center;gap:10px;font-weight:700}
+.marca{width:17px;height:27px}.corte{fill:var(--bg)}
+.abre{display:grid;gap:36px;padding:28px 0 56px}
+h1{font-size:clamp(32px,4.4vw,52px);line-height:1.12;letter-spacing:-.02em;text-wrap:balance}
+.dor{color:var(--muted);margin:20px 0 28px;max-width:56ch;font-size:18px}
+.botao{display:inline-block;background:var(--accent);color:var(--accent-ink);font-weight:700;text-decoration:none;padding:13px 24px;border-radius:var(--raio-pilula)}
+.botao:hover{filter:brightness(1.08)}a:focus-visible{outline:3px solid var(--text);outline-offset:3px}
+h2{font-size:26px;line-height:1.25;letter-spacing:-.01em;margin-bottom:22px}
+.passos{border-top:1px solid var(--border);padding:44px 0}
+ol{list-style:none;display:grid;gap:26px}ol li{display:grid;grid-template:auto 1fr/22px 1fr;gap:4px 12px}
+ol b{font:600 20px/1.5 var(--fonte-mono);color:var(--accent-text);grid-row:span 2}h3{font-size:19px}ol p,.saber p{color:var(--muted)}
+.fim{font-size:20px;margin-top:34px;max-width:60ch}
+.saber{border-top:1px solid var(--border);padding:44px 0;display:grid;gap:28px}.saber h2{font-size:19px;margin-bottom:8px}
+.chama{background:var(--surface);border-radius:var(--raio-painel);padding:36px 28px;margin-bottom:40px;display:grid;gap:20px;justify-items:start}.chama h2{margin:0}
+footer{color:var(--muted);font-size:14px;padding-bottom:32px}
+@media(min-width:860px){.abre{grid-template-columns:1.05fr .95fr;gap:64px;align-items:center;padding:44px 0 76px}ol{grid-template-columns:repeat(3,1fr);gap:40px}.saber{grid-template-columns:1fr 1fr;gap:56px}.chama{grid-template-columns:1fr auto;align-items:center;padding:40px 44px}}
+.cartao{background:#fff;color:#1f2933;border-radius:var(--raio-painel);padding:26px 20px;text-align:center;display:grid;gap:10px;font-size:18px}
+.cartao .frase{font-size:clamp(21px,2.2vw,27px)}.cartao hr{border:0;border-top:1px solid #c5cad1;width:100%}
+.pronuncia{font-style:italic;color:#5c6672}.natural{font-weight:700}
+.par-a{color:#b4540a}.par-b{color:#8a35d6}.par-c{color:#12803c}
+.ouvir{display:inline-block;width:24px;height:24px;border-radius:50%;background:#dfe3e8;vertical-align:middle;position:relative}
+.ouvir::after{content:"";position:absolute;left:9px;top:6px;border:6px solid transparent;border-left:9px solid #1f2933;border-right:0}
+.cartao svg{width:min(240px,100%);margin:6px auto 0;border-radius:8px}.fundo{fill:#e2e5ea}.monte{fill:#98a1ad}.cartao circle{fill:#f5b83d}</style>
+</head>
+<body>
+<div class="folha">
+<header><p class="nome"><svg class="marca" viewBox="30 10 68 108" aria-hidden="true"><path fill="#FFD27A" d="M64 14v100L38 92V36z"/><path fill="#D9901A" d="M64 14l26 22v56l-26 22z"/><path fill="#FFE3A6" d="M64 14l26 22-26 10-26-10z"/><path class="corte" d="M30 68h68v10H30z"/></svg>PerpetualMiner</p></header>
+<main>
+<section class="abre">
+<div><h1>Sua frase vira cartão no Anki, com áudio e imagem</h1><p class="dor">Um cartão bom dá trabalho. Você procura a tradução, baixa o áudio, acha uma foto e cola tudo no Anki. Aí olha para a lista, e ainda faltam as outras frases.</p><a class="botao" href="https://chromewebstore.google.com/detail/perpetualminer/ohpoogiccjmdgilgegholdidgfhjkadf">Instalar no Chrome</a></div>
+<div><figure class="cena cartao" aria-label="Exemplo do verso de um cartão">
+<p class="frase" lang="en"><b class="par-a">She</b> <b class="par-b">gave up</b> <b class="par-c">smoking</b> last year. <span class="ouvir" aria-label="botão de áudio"></span></p>
+<hr>
+<p class="pronuncia">shi GUÊIV âp SMÔU-kin lést iâr</p>
+<p><b class="par-a">Ela</b> <b class="par-b">desistiu</b> <b class="par-c">fumando</b> último ano</p>
+<p class="natural">Ela parou de fumar ano passado.</p>
+<p lang="en">gave up – /ɡeɪv ʌp/ <span class="ouvir" aria-label="botão de áudio"></span></p>
+<svg viewBox="0 0 240 110" role="img" aria-label="Lugar da imagem do cartão"><path class="fundo" d="M0 0h240v110H0z"/><circle cx="180" cy="32" r="14"/><path class="monte" d="M0 110l78-74 58 54 38-28 66 48z"/></svg>
+</figure></div>
+</section>
+<section class="passos">
+<h2>Como funciona</h2>
+<ol><li><b>1</b><h3>Marque as frases</h3><p>O painel mostra tudo o que você guardou. Escolha as frases de hoje.</p></li>
+<li><b>2</b><h3>Clique em Enviar ao Anki</h3><p>Pode fechar o painel: o trabalho continua, e o resumo abre quando ele termina.</p></li>
+<li><b>3</b><h3>Abra o Anki e estude</h3><p>Os cartões novos já estão no seu baralho, prontos para a revisão.</p></li></ol>
+<p class="fim">O cartão chega com tradução, pronúncia, áudio e imagem.</p>
+</section>
+<section class="saber">
+<div><h2>Do que você precisa</h2><p>O Anki no computador, com o complemento Conexão com o Anki. Quem escreve o cartão é a OpenAI: você usa a sua chave e paga a ela pelo uso, ou entra com o ChatGPT Plus ou Pro.</p></div>
+<div><h2>Bom saber</h2><p>A tradução e a pronúncia vêm no nível Iniciante, que já vem escolhido. Quando nenhuma imagem serve, o cartão vai sem ela.</p></div>
+</section>
+<section class="chama"><h2>Comece com uma frase só.</h2><a class="botao" href="https://chromewebstore.google.com/detail/perpetualminer/ohpoogiccjmdgilgegholdidgfhjkadf">Instalar no Chrome</a></section>
+</main>
+<footer>PerpetualMiner, extensão do Chrome para quem estuda inglês ou russo.</footer>
+</div>
+</body>
+</html>

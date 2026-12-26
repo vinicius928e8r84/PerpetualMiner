@@ -1,0 +1,82 @@
+{
+  "slug": "legenda",
+  "nome": "Guardar a frase da legenda",
+  "ordem": 1,
+  "post": "historia",
+  "dor": {
+    "gancho": "Pausou a série de novo?",
+    "tela": "Close no dedo batendo na barra de espaço. O vídeo para no meio da cena.",
+    "telaDaFala": "Três cortes rápidos: abre outra aba, digita a frase, volta e já perdeu a cena.",
+    "fala": "Apareceu uma frase boa, e lá vai você trocar de aba e digitar tudo.",
+    "curta": "Aparece uma frase boa na série. Aí você para tudo, troca de aba e digita.",
+    "texto": "Você está vendo uma série em inglês e aparece uma frase boa. Aí para o vídeo, troca de aba, digita e volta. Na terceira vez, dá preguiça, e a frase se perde."
+  },
+  "solucao": {
+    "titulo": "Guarde a frase da legenda sem parar o vídeo",
+    "texto": "Agora é só apertar Alt+S. A frase da legenda fica guardada, com o nome do vídeo, e a cena continua.",
+    "prova": ["tocando", "atalho", "contexto"]
+  },
+  "passos": [
+    {
+      "curto": "Ligue a legenda",
+      "texto": "Vale vídeo em inglês ou em russo.",
+      "tela": "Um vídeo rodando no computador, com a legenda em inglês na tela.",
+      "fala": "Com o PerpetualMiner, deixe o vídeo rodando e a legenda ligada.",
+      "prova": ["idiomas", "ligada"]
+    },
+    {
+      "curto": "Aperte Alt+S",
+      "texto": "Faça isso enquanto a frase está na tela. Um aviso confirma que ela foi guardada.",
+      "tela": "Os dedos apertam Alt+S. Surge o aviso “Frase minerada e copiada” em cima da legenda.",
+      "fala": "Gostou da frase? Aperte Alt S. Guardou.",
+      "prova": ["atalho", "aviso", "tocando"]
+    },
+    {
+      "curto": "Siga vendo",
+      "texto": "O vídeo não para. A frase vai para a sua lista, com o título dele.",
+      "tela": "O vídeo segue. Corta para o painel de Frases, com a frase e o título do vídeo.",
+      "fala": "O vídeo nem para, e a frase vai para a sua lista.",
+      "prova": ["tocando", "contexto"]
+    }
+  ],
+  "resultado": {
+    "texto": "Quando o episódio acaba, as frases que você escolheu estão todas no mesmo lugar.",
+    "tela": "A lista de frases do episódio, rolando devagar.",
+    "fala": "Acabou o episódio, e o estudo de amanhã já está separado.",
+    "prova": ["contexto", "historico"]
+  },
+  "precisa": {
+    "curto": "Chrome no computador",
+    "texto": "Chrome no computador, versão 110 ou mais nova. Funciona no YouTube, na Netflix, no Prime Video, na Max e no Kinopoisk.",
+    "prova": ["versao", "youtube", "netflix", "primevideo", "max", "kinopoisk"]
+  },
+  "cuidado": {
+    "texto": "O vídeo precisa ter legenda na tela. Em outros sites, a extensão pode não achar a legenda.",
+    "prova": ["semlegenda"]
+  },
+  "convite": "Teste no próximo episódio.",
+  "visual": {
+    "tipo": "legenda",
+    "antes": "The quiet",
+    "destaque": "harbor",
+    "depois": "woke before the gulls did.",
+    "aviso": "Frase minerada e copiada",
+    "tecla": "Alt+S"
+  },
+  "provas": {
+    "atalho": { "arquivo": "lib/atalhos.js", "trecho": "code: 'KeyS', altKey: true, ctrlKey: false, shiftKey: false, label: 'Alt+S'" },
+    "tocando": { "arquivo": "content.js", "trecho": "const legendaTocando = () => estaTocando(obterVideoAtivo()) && temTextoParaMinerar(lerLegenda());" },
+    "contexto": { "arquivo": "content.js", "trecho": "contexto: extrairContexto()," },
+    "aviso": { "arquivo": "lib/voz/catalogo.js", "trecho": "'MIN-01': 'Frase minerada e copiada'" },
+    "historico": { "arquivo": "lib/filtro-das-frases.js", "trecho": "maisAntigaPrimeiro : maisNovaPrimeiro" },
+    "idiomas": { "arquivo": "lib/idioma.js", "trecho": "INGLES: 'Inglês', RUSSO: 'Russo'" },
+    "ligada": { "arquivo": "lib/voz/catalogo.js", "trecho": "Ligue as legendas do player e tente de novo." },
+    "semlegenda": { "arquivo": "lib/voz/catalogo.js", "trecho": "'MIN-04': { titulo: 'Nenhuma legenda na tela'" },
+    "versao": { "arquivo": "manifest.json", "trecho": "\"minimum_chrome_version\": \"110\"" },
+    "youtube": { "arquivo": "lib/legenda-da-pagina.js", "trecho": "{ hosts: ['youtube.com'], ler: lerDoYouTube }" },
+    "netflix": { "arquivo": "lib/legenda-da-pagina.js", "trecho": "{ hosts: ['netflix.com'], ler: lerDaNetflix }" },
+    "primevideo": { "arquivo": "lib/legenda-da-pagina.js", "trecho": "{ hosts: ['primevideo', 'amazon'], ler: leitores => leitores.amazon() }" },
+    "max": { "arquivo": "lib/legenda-da-pagina.js", "trecho": "{ hosts: ['hbomax.com', 'max.com', 'hbo.com'], ler: lerDaMax }" },
+    "kinopoisk": { "arquivo": "lib/legenda-da-pagina.js", "trecho": "{ hosts: ['kinopoisk'], ler: lerDoKinopoisk }" }
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "slug": "livro",
+  "nome": "As frases do livro de papel",
+  "ordem": 3,
+  "post": "antes-e-depois",
+  "dor": {
+    "gancho": "Grifou o livro e esqueceu?",
+    "tela": "Uma mão fecha um livro cheio de marcas a lápis e o põe na estante.",
+    "telaDaFala": "A estante cheia. A câmera chega perto das páginas marcadas, vistas de lado.",
+    "fala": "As melhores frases ficaram lá dentro, e você nunca mais abriu.",
+    "curta": "A frase que você grifou ficava no livro, e o livro ficava na estante.",
+    "texto": "Você lê em inglês e sublinha o que quer aprender. O livro volta para a estante, e as frases vão junto. Passar tudo a limpo? Ninguém tem tempo."
+  },
+  "solucao": {
+    "titulo": "Fotografe a página e guarde as frases que você grifou",
+    "texto": "Você tira uma foto da página, e as frases marcadas a lápis viram texto na sua lista de estudo.",
+    "prova": ["marcas", "minerar"]
+  },
+  "passos": [
+    {
+      "curto": "Fotografe a página",
+      "texto": "Antes, sublinhe as frases a lápis. Colchetes, círculo e traço na margem também servem.",
+      "tela": "De cima: o lápis sublinha uma frase, e o celular fotografa a página.",
+      "fala": "Sublinhe a frase e tire uma foto da página.",
+      "prova": ["sublinhado", "outrasmarcas"]
+    },
+    {
+      "curto": "Solte a foto no computador",
+      "texto": "Use a tela Minerar de uma foto. O Gemini, a IA do Google, procura só o que você marcou.",
+      "tela": "A foto é arrastada para a tela Minerar de uma foto. Aparece “Lendo a foto…”.",
+      "fala": "Solte a foto no PerpetualMiner. Ele procura só o que você marcou.",
+      "prova": ["tela", "marcas", "lendo"]
+    },
+    {
+      "curto": "Escolha as frases",
+      "texto": "Confira se a leitura saiu certa. Deixe marcadas só as que você quer guardar.",
+      "tela": "A lista de frases encontradas. O mouse desmarca uma e clica em Minerar.",
+      "fala": "Confira a lista e fique com as que valem a pena.",
+      "prova": ["tela", "minerar"]
+    }
+  ],
+  "resultado": {
+    "texto": "As frases saem do papel e entram na sua lista. Escreva o nome do livro, e ele vai junto.",
+    "tela": "O painel de Frases, com as frases novas e o nome do livro ao lado.",
+    "fala": "Pronto: elas saíram do papel e entraram na sua lista de estudo.",
+    "prova": ["minerar", "livro"]
+  },
+  "precisa": {
+    "curto": "Chrome no computador e chave do Gemini",
+    "texto": "Chrome no computador e uma chave do Gemini, colada em Configurações. A foto pode ser JPG, PNG, HEIC ou WEBP.",
+    "prova": ["chave", "formatos"]
+  },
+  "cuidado": {
+    "texto": "A foto vai para o Google, que faz a leitura. Quem lê é uma IA, então confira cada frase antes de guardar.",
+    "prova": ["google"]
+  },
+  "convite": "Comece pelo livro que está na sua mesa.",
+  "visual": {
+    "tipo": "livro",
+    "linhas": [
+      ["The road to the lighthouse was empty.", false],
+      ["She kept the lantern lit all winter.", true],
+      ["Nobody asked her why, not even once.", false],
+      ["The sea has a long memory.", true],
+      ["In spring, the boats came back.", false]
+    ],
+    "livro": "The Lantern Keeper"
+  },
+  "provas": {
+    "marcas": { "arquivo": "bookreader/leitura-do-gemini.js", "trecho": "encontre e transcreva APENAS os trechos que foram marcados manualmente pelo leitor." },
+    "sublinhado": { "arquivo": "bookreader/leitura-do-gemini.js", "trecho": "Texto com sublinhado físico desenhado à mão abaixo das palavras" },
+    "outrasmarcas": { "arquivo": "bookreader/leitura-do-gemini.js", "trecho": "Texto circulado, entre colchetes [] ou com marcação lateral" },
+    "google": { "arquivo": "bookreader/leitura-do-gemini.js", "trecho": "https://generativelanguage.googleapis.com/v1beta/models/" },
+    "tela": { "arquivo": "lib/voz/catalogo.js", "trecho": "Tire uma foto da página com as Marcações e escolha quais frases minerar." },
+    "lendo": { "arquivo": "lib/voz/catalogo.js", "trecho": "'FOT-06': { titulo: 'Lendo a foto…'" },
+    "chave": { "arquivo": "lib/voz/catalogo.js", "trecho": "Para ler fotos, adicione sua chave do Gemini em Configurações." },
+    "formatos": { "arquivo": "lib/voz/catalogo.js", "trecho": "formatos: 'JPG, PNG, HEIC ou WEBP'" },
+    "livro": { "arquivo": "bookreader/bookreader.js", "trecho": "const titulo = porId('foto-livro').value.trim()" },
+    "minerar": { "arquivo": "bookreader/bookreader.js", "trecho": "Mineracao.minerar({ texto, contexto: { fonte: FONTE, titulo, detalhe: '' } })" }
+  }
+}

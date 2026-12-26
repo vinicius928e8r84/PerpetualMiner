@@ -1,0 +1,80 @@
+{
+  "slug": "cartao",
+  "nome": "O cartão pronto no Anki",
+  "ordem": 2,
+  "post": "passos",
+  "dor": {
+    "gancho": "Ainda monta cartão à mão?",
+    "tela": "Oito abas abertas: dicionário, tradutor, busca de imagens e o Anki no meio.",
+    "telaDaFala": "Cortes rápidos: copia do tradutor, arrasta uma foto, cola no Anki. No fim, um cartão só na tela.",
+    "fala": "Procura a tradução, baixa o áudio, acha uma foto, cola tudo. E só fez um.",
+    "curta": "Cansou de montar cartão do Anki à mão?",
+    "texto": "Um cartão bom dá trabalho. Você procura a tradução, baixa o áudio, acha uma foto e cola tudo no Anki. Aí olha para a lista, e ainda faltam as outras frases."
+  },
+  "solucao": {
+    "titulo": "Sua frase vira cartão no Anki, com áudio e imagem",
+    "texto": "Você escolhe as frases e clica em Enviar ao Anki. O PerpetualMiner escreve a tradução, põe o áudio, busca a imagem e coloca o cartão no seu baralho.",
+    "prova": ["enviar", "campos", "audio", "imagem"]
+  },
+  "passos": [
+    {
+      "curto": "Marque as frases",
+      "texto": "O painel mostra tudo o que você guardou. Escolha as frases de hoje.",
+      "tela": "O painel de Frases. O mouse marca três frases da lista.",
+      "fala": "No PerpetualMiner, marque as frases que você quer.",
+      "prova": ["marcar", "lista"]
+    },
+    {
+      "curto": "Clique em Enviar ao Anki",
+      "texto": "Pode fechar o painel: o trabalho continua, e o resumo abre quando ele termina.",
+      "tela": "Clique no botão Enviar ao Anki. Aparece o andamento do envio.",
+      "fala": "Clique em Enviar ao Anki e vá fazer outra coisa.",
+      "prova": ["enviar", "fechar"]
+    },
+    {
+      "curto": "Abra o Anki e estude",
+      "texto": "Os cartões novos já estão no seu baralho, prontos para a revisão.",
+      "tela": "O Anki aberto. O cartão vira e mostra a tradução, o botão de áudio e a imagem.",
+      "fala": "O cartão chega com tradução, pronúncia, áudio e imagem.",
+      "prova": ["campos", "audio", "imagem"]
+    }
+  ],
+  "resultado": {
+    "texto": "O cartão chega com tradução, pronúncia, áudio e imagem.",
+    "tela": "Um segundo cartão aparece. A pessoa toca no áudio e responde.",
+    "fala": "Você abre o baralho e só estuda.",
+    "prova": ["campos", "audio", "imagem"]
+  },
+  "precisa": {
+    "curto": "Anki no computador e chave da OpenAI, ou ChatGPT Plus ou Pro",
+    "texto": "O Anki no computador, com o complemento Conexão com o Anki. Quem escreve o cartão é a OpenAI: você usa a sua chave e paga a ela pelo uso, ou entra com o ChatGPT Plus ou Pro.",
+    "prova": ["conexao", "pagar", "plano"]
+  },
+  "cuidado": {
+    "texto": "A tradução e a pronúncia vêm no nível Iniciante, que já vem escolhido. Quando nenhuma imagem serve, o cartão vai sem ela.",
+    "prova": ["nivel", "campos", "semimagem"]
+  },
+  "convite": "Comece com uma frase só.",
+  "visual": {
+    "tipo": "cartao",
+    "frase": [["She", "a"], ["gave up", "b"], ["smoking", "c"], ["last year.", ""]],
+    "pronuncia": "shi GUÊIV âp SMÔU-kin lést iâr",
+    "literal": [["Ela", "a"], ["desistiu", "b"], ["fumando", "c"], ["último ano", ""]],
+    "natural": "Ela parou de fumar ano passado.",
+    "palavra": "gave up – /ɡeɪv ʌp/"
+  },
+  "provas": {
+    "enviar": { "arquivo": "lib/voz/catalogo.js", "trecho": "enviar: 'Enviar ao Anki'," },
+    "marcar": { "arquivo": "lib/voz/catalogo.js", "trecho": "'PAI-28': 'Selecionar frase'" },
+    "lista": { "arquivo": "lib/filtro-das-frases.js", "trecho": "maisAntigaPrimeiro : maisNovaPrimeiro" },
+    "fechar": { "arquivo": "lib/voz/catalogo-envio.js", "trecho": "Pode fechar: o resumo abre quando o envio terminar." },
+    "campos": { "arquivo": "engine/estilos.json", "trecho": "\"verso\": [\"pronuncia\", \"literal\", \"natural\", \"cena\", \"palavra\", \"imagem\"]" },
+    "audio": { "arquivo": "engine/estilos.json", "trecho": "\"frase\", \"audio_da_frase\", \"palavra\", \"audio_da_palavra\"" },
+    "imagem": { "arquivo": "complemento/imagem_do_cartao.py", "trecho": "feita = pipeline.real_first(cartao.id, prompt, destino" },
+    "semimagem": { "arquivo": "complemento/imagem_do_cartao.py", "trecho": "o Cartão %s vai sem imagem" },
+    "nivel": { "arquivo": "engine/estilos.json", "trecho": "\"nivel_padrao\": \"iniciante\"" },
+    "conexao": { "arquivo": "manifest.json", "trecho": "\"http://127.0.0.1:8766/*\"" },
+    "pagar": { "arquivo": "lib/voz/catalogo-configuracoes.js", "trecho": "Você paga à OpenAI pelo uso, direto na sua conta." },
+    "plano": { "arquivo": "lib/voz/catalogo-configuracoes.js", "trecho": "chatgptSelo: 'Plus ou Pro', chatgptCorpo: 'Use o seu plano em vez de pagar por cartão.'" }
+  }
+}
