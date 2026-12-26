@@ -149,9 +149,9 @@ assert.strictEqual(saidaDoPasso({ suites: [] }), 'achou=false\n', 'sem nenhum, n
   reescrever('fabrica.yml', '    name: Fábrica\n', '    name: Freios\n');
   assert.deepStrictEqual(checksQueFaltam(copia), DA_FABRICA, 'a Fábrica renomeada deixa o merge esperando os dois checks');
   reescrever('fabrica.yml', '    name: Freios\n', '    name: Fábrica\n');
-  reescrever('fabrica.yml', 'fabrica.yml@51786e1a', 'fabrica.yml@00000000');
+  reescrever('fabrica.yml', 'fabrica.yml@c3fdf785', 'fabrica.yml@00000000');
   assert.deepStrictEqual(checksQueFaltam(copia), DA_FABRICA, 'outro commit da Fábrica pede conferir os nomes dos jobs dela');
-  reescrever('fabrica.yml', 'fabrica.yml@00000000', 'fabrica.yml@51786e1a');
+  reescrever('fabrica.yml', 'fabrica.yml@00000000', 'fabrica.yml@c3fdf785');
   reescrever('testes.yml', 'name: e2e (${{ matrix.fatia }}/12)', 'name: e2e ${{ matrix.fatia }}');
   assert.strictEqual(checksQueFaltam(copia).length, 12, 'a matriz renomeada perde as doze fatias');
   reescrever('testes.yml', 'name: e2e ${{ matrix.fatia }}', 'name: e2e (${{ matrix.fatia }}/12)');
