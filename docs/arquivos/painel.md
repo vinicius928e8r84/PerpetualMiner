@@ -40,6 +40,10 @@ A regra `indice-de-arquivos` exige uma linha, aqui ou nas outras tabelas de `doc
 | `painel/painel-anki-primeira-conexao.js`, `painel/painel-anki-primeira-conexao-estado.js` | The first-connection card over the tabs and its phase machine. |
 | `painel/painel-conversa-com-o-abridor.js` | The talk with the opener: its pure machine and the effect runner (permission, check, "agora não"), the opener injected. |
 | `painel/painel-conexao-passos.js`, `painel/painel-conexao-passos-pecas.js`, `painel/painel-conexao-arraste.css`, `painel/painel-conexao-passos-estado.js` | The steps to put the Conexão in the Anki, shared by Boas-vindas and the first-connection card. |
+| `painel/painel-comeco-anki.js` | The Anki conversation of the new start (not loaded by any page yet): `ComecoDoAnki.montar(lugar, { conectar, aoLigar, aoDeixarParaDepois })`, where `conectar` is a swappable piece. |
+| `painel/painel-comeco-anki-estado.js` | Which moment, texts and buttons the Anki conversation of the new start shows, and what each failure of the connect piece says; no DOM (`testes/test_comeco_anki.js`). |
+| `painel/painel-comeco-anki-codigo.js` | The connect piece of today for the Anki conversation of the new start: the 7-character code (ADR 0011). |
+| `painel/painel-comeco-anki.css` | The layout of the Anki conversation of the new start. |
 | `painel/painel-anki-plano.js` | The Custos pieces that need no DOM: the ChatGPT plan card, the sums and the period. |
 | `painel/painel-anki-continuar.js` | The Continuar envio of the Custos detail. |
 | `painel/painel-anki-baralhos.js` | The Baralhos e termos and Vocabulário tabs. |

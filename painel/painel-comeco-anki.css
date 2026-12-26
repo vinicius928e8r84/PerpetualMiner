@@ -1,0 +1,85 @@
+.caa {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 24px 16px;
+  color: var(--veio-text);
+}
+
+.caa [hidden] {
+  display: none;
+}
+
+.caa[hidden] {
+  display: none;
+}
+
+.caa-frase {
+  margin: 0;
+  font-size: var(--veio-tam-pagina);
+}
+
+.caa-apoio,
+.caa-falha__texto,
+.caa-codigo__pergunta {
+  margin: 0;
+  font-size: var(--veio-tam-destaque);
+}
+
+.caa-apoio {
+  margin-top: 8px;
+  color: var(--veio-muted);
+}
+
+.caa-falha__texto {
+  color: var(--veio-danger);
+}
+
+.caa-botoes,
+.caa-codigo__linha {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.caa .pc-arquivo,
+.caa-peca,
+.caa-peca > .caa-codigo,
+.caa-falha {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+}
+
+.caa-peca:empty,
+.caa .pc-arquivo[hidden] {
+  display: none;
+}
+
+.caa-codigo__entrada {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.caa-codigo__campo {
+  width: 12em;
+  max-width: 100%;
+}
+
+.caa .pc-animacao__quadro {
+  display: none;
+}
+
+.caa .pc-animacao__quadro--clique {
+  display: block;
+  opacity: 1;
+  animation: none;
+}
