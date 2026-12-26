@@ -2,6 +2,7 @@ name: Testes
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main]
 
@@ -83,6 +84,7 @@ jobs:
 
   e2e:
     name: e2e (${{ matrix.fatia }}/12)
+    if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
     runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '"ubuntu-24.04"') }}
     timeout-minutes: 20
     env:

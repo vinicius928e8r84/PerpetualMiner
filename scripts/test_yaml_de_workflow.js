@@ -139,7 +139,7 @@ const SO_IMPRIME = 'só imprime, não executa';
 const ENGOLIDA = 'a falha é engolida por `|| true`';
 const naoEVerdade = condicao => `if: ${condicao} não é verdade no pull request`;
 const naoSabe = condicao => `if: ${condicao} é uma condição que o leitor não sabe interpretar (use true/false, `
-  + "github.event_name ==/!= 'evento' ou env.NOME ==/!= 'true' com NOME definido no job); não conta como portão";
+  + "github.event_name ==/!= 'evento', !github.event.pull_request.draft ou env.NOME ==/!= 'true' com NOME definido no job); não conta como portão";
 
 const COMANDOS = [
   ['basico', 'Vários', 11, 'node scripts/testar.mjs node', true, null],
@@ -191,5 +191,9 @@ const SEM_O_LEITOR = [
 ];
 
 for (const [workflow, esperado] of SEM_O_LEITOR) assert.deepStrictEqual(comandos(workflow), esperado, JSON.stringify(workflow));
+
+const executaComIf = condicao => comandos({ jobs: { j: { if: condicao, steps: [{ run: 'node a' }] } } })[0].executa;
+assert.strictEqual(executaComIf("${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}"), true, 'o job que só espera a PR sair do rascunho é portão');
+assert.strictEqual(executaComIf('github.event.pull_request.draft'), false, 'o job que só roda em rascunho não é portão');
 
 console.log('yaml-de-workflow ok');

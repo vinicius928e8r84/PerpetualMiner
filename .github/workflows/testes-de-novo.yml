@@ -30,6 +30,11 @@ jobs:
             echo "O run $RUN_ID não é o mais novo da branch (o mais novo é $mais_novo): não roda de novo." | tee -a "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
+          e2e_pulados=$(gh run view "$RUN_ID" --json jobs --jq '[.jobs[] | select(.conclusion == "skipped" and (.name | startswith("e2e")))] | length')
+          if [ "$e2e_pulados" != 0 ]; then
+            echo "O run $RUN_ID é de rascunho, sem os testes de tela: não roda de novo." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           falharam=$(gh run view "$RUN_ID" --json jobs --jq '.jobs[] | select(.conclusion == "failure") | .name')
           {
             echo "### Jobs que falharam na primeira tentativa de $URL e rodam de novo"
