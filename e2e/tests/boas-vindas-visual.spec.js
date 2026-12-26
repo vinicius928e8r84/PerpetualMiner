@@ -148,7 +148,6 @@ test('passo 6 com a Conexão desligada: os switches, o limite e a nota ONB-10', 
 
 test('passo 7 sem chave: o campo e onde conseguir a chave', async ({ page, extensao }) => {
   await abrir(page, extensao, 'chave');
-  await page.locator('.bv-card summary').filter({ visible: true }).click();
   await foto(page, 'passo-7.png');
 });
 

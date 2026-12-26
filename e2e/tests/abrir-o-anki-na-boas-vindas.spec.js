@@ -152,7 +152,8 @@ test.describe('no passo Reiniciar o Anki, com a permissão dada', () => {
     await relogio.avancar(15_000);
     await expect(page.locator('#bv4-status')).toHaveText(/^Achei o Anki/);
     await expect(abrirOAnki(page)).toBeHidden();
-    await expect(marcaDoPasso(page, 'Reiniciar o Anki')).toHaveAccessibleName(feito('Reiniciar o Anki'));
+    await relogio.avancar(2000);
+    await expect(page).toHaveURL(/#boas-vindas\/ia$/);
     await estadoFinal(extensao, { pm_anki_ja_conectou: true });
   });
 });

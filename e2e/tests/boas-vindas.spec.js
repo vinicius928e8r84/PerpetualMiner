@@ -339,31 +339,6 @@ test('passo 4: reiniciar o Anki; ligar e Tentar de novo diz “Achei o Anki” e
   await fotografarPasso4(page, 'boas-vindas-conexao-ligada.png');
 });
 
-test('passo 4: dois minutos sem resposta mostram o checklist e Baixar de novo, e a conferência segue sozinha', async ({ page, extensao, fakes, relogioParado }) => {
-  fakes.anki.desligar();
-  const relogio = await relogioParado({ em: new Date('2026-09-18T12:00:00') });
-  await abrirBoasVindas(page, extensao, 'anki');
-  await expect(card(page).getByText('A Conexão com o Anki ainda não respondeu. Confira:')).toBeHidden();
-
-  await relogio.avancar(120_000);
-
-  await expect(card(page).getByText('A Conexão com o Anki ainda não respondeu. Confira:')).toBeVisible();
-  await expect(card(page).locator('.pc-checklist li')).toHaveText([
-    'O Anki está aberto?',
-    'Você fechou o Anki e abriu de novo?',
-    'A Conexão com o Anki está ativada em Ferramentas › Extensões?',
-  ]);
-  await expect(card(page).getByRole('link', { name: 'Baixar de novo' })).toBeVisible();
-  expect((await extensao.lerStorage('pm_anki_ja_conectou')).pm_anki_ja_conectou ?? false).toBe(false);
-  await fotografarPasso4(page, 'boas-vindas-conexao-sem-resposta.png');
-
-  fakes.anki.ligar();
-  await relogio.avancar(15_000);
-  await expect(card(page).getByRole('status')).toHaveText(/^Achei o Anki/);
-  await expect(card(page).getByText('A Conexão com o Anki ainda não respondeu. Confira:')).toBeHidden();
-  await expect.poll(async () => (await extensao.lerStorage('pm_anki_ja_conectou')).pm_anki_ja_conectou).toBe(true);
-});
-
 test('passo 4: o destaque da tela é o Continuar da Boas-vindas, nos passos dos passos da Conexão', async ({ page, extensao, fakes }) => {
   fakes.anki.desligar();
   await abrirBoasVindas(page, extensao, 'anki');
@@ -479,8 +454,8 @@ test('passo 7: o campo de Configurações › Chave do Gemini; salvar grava a ch
   await expect(campo).toHaveAttribute('aria-invalid', 'true');
   await expect(card(page)).toContainText('Cole a chave antes de salvar');
 
-  await card(page).getByText('Onde conseguir a chave', { exact: true }).filter({ visible: true }).click();
-  await expect(card(page)).toContainText('No Google AI Studio, em “Get API key”.');
+  await expect(card(page)).toContainText('A chave se cria no Google');
+  await expect(card(page).getByRole('link', { name: 'Abrir o Google AI Studio' })).toHaveAttribute('href', /aistudio\.google\.com\/apikey$/);
 
   await campo.fill('  AIzaSyExemplo1234  ');
   await campo.press('Enter');

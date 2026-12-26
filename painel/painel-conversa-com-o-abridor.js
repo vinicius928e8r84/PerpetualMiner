@@ -51,6 +51,8 @@
 
   const resolvido = estado => estado.fase === PASSO.ACHOU || estado.agoraNao;
 
+  const respondida = estado => resolvido(estado) || COM_PROBLEMA.includes(estado.fase);
+
   function acoes(estado) {
     const pedir = estado.fase === PASSO.PEDIR || estado.fase === PASSO.PEDINDO;
     const tentar = COM_PROBLEMA.includes(estado.fase);
@@ -103,6 +105,7 @@
     return {
       estado: () => conversa,
       resolvido: () => resolvido(conversa),
+      respondida: () => respondida(conversa),
       ouvir: ouvinte => ouvintes.add(ouvinte),
       despachar, iniciar, permitir, agoraNao,
       ligou: () => despachar(PEDIDO.LIGOU),

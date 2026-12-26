@@ -142,6 +142,28 @@ async function mudarOAgoraNaoProcurandoNaoConfereDeNovo() {
   assert.strictEqual(conferencias, 1);
 }
 
+async function soARespostaDaPessoaContaComoRespondida() {
+  const semResposta = montarConversa({ permissao: false, jaTem: false });
+  assert.strictEqual(semResposta.conversa.respondida(), false);
+  semResposta.conversa.ligou();
+  await esperar();
+  assert.strictEqual(semResposta.conversa.respondida(), false);
+  semResposta.conversa.permitir();
+  assert.strictEqual(semResposta.conversa.respondida(), false);
+  await esperar();
+  assert.strictEqual(semResposta.conversa.respondida(), false);
+  semResposta.conversa.agoraNao();
+  assert.strictEqual(semResposta.conversa.respondida(), true);
+
+  for (const exemplo of ['no_lugar', 'sumiu']) {
+    const permitida = montarConversa({ permissao: true, responder: () => exemploDoAbridor('conferir', exemplo) });
+    permitida.conversa.ligou();
+    assert.strictEqual(permitida.conversa.respondida(), false);
+    await esperar();
+    assert.strictEqual(permitida.conversa.respondida(), true);
+  }
+}
+
 (async () => {
   await achaOAnkiNoLugarEIniciaUmaVezSo();
   await pedeAPermissaoNoCliqueEDepoisConfere();
@@ -153,5 +175,6 @@ async function mudarOAgoraNaoProcurandoNaoConfereDeNovo() {
   await permissaoQueNaoSeLeVoltaAPedir();
   await conferirSemPermissaoMantemOAgoraNaoGuardado();
   await mudarOAgoraNaoProcurandoNaoConfereDeNovo();
+  await soARespostaDaPessoaContaComoRespondida();
   console.log('test_conversa_com_o_abridor.js: ok');
 })().catch(erro => { console.error(erro); process.exit(1); });

@@ -24,6 +24,15 @@
   margin: 0 0 8px;
 }
 
+.painel-pareamento__pergunta {
+  margin: 0 0 4px;
+  font-weight: var(--veio-peso-rotulo);
+}
+
+.painel-pareamento__dica {
+  margin: 0 0 12px;
+}
+
 .painel-pareamento__campo {
   width: 160px;
   font-family: var(--veio-fonte-mono);
