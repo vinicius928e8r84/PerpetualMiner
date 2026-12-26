@@ -10,8 +10,10 @@ from .envios_dos_custos import EnviosDosCustos
 from .estado_do_envio import APAGADO, FAILED, FIM, QUEUED, RUNNING, STATUS, situacao
 from .gravacao_de_json import apagar as _apagar, apagar_os_provisorios, gravar_json as _gravar_json, limpar_ao_subir
 from .limite_do_plano import espera_pelo_plano
+from .mudancas_por_gravar import MudancasPorGravar
 from .palavras_do_cartao import com_as_palavras_fixas, esquecer, quantos_cartoes
 from .pedido_do_envio import id_que_serve_de_caminho, id_valido, impressao, validar_pedido
+from .textos_pagos import TextosPagos
 
 PENDENTE, TEXTO, ADICIONADO, DUPLICADO, FALHOU = "pending", "text", "added", "duplicate", "failed"
 NO_ANKI = (ADICIONADO, DUPLICADO)
@@ -68,6 +70,8 @@ class Fila(EnviosDosCustos):
         self.tranca = threading.RLock()
         self.mudou = threading.Event()
         self.despertador = threading.Event()
+        self.por_gravar = MudancasPorGravar()
+        self.textos_pagos = TextosPagos()
 
     def _arquivo_da_fila(self):
         return os.path.join(self.dados.fila, "fila.json")
@@ -99,7 +103,7 @@ class Fila(EnviosDosCustos):
 
     def estado(self, job_id):
         with self.tranca:
-            return _ler_json(self._arquivo_do_estado(job_id), {})
+            return self.por_gravar.aplicar(job_id, _ler_json(self._arquivo_do_estado(job_id), {}))
 
     def item_da_fila(self, job_id):
         return next((item for item in self.ordem() if item.get("jobId") == job_id), None)
@@ -115,6 +119,7 @@ class Fila(EnviosDosCustos):
     def _gravar_estado(self, job_id, estado):
         estado["updatedAt"] = agora_local()
         _gravar_json(self._arquivo_do_estado(job_id), estado)
+        self.por_gravar.esquecer(job_id)
 
     def _entrar_na_fila(self, pedido):
         ordem = self.ordem()
@@ -223,18 +228,24 @@ class Fila(EnviosDosCustos):
         with self.tranca:
             limpar_ao_subir(self.dados, self.estado, self.logger)
             ordem = self.ordem()
-            ficam = []
-            for item in ordem:
-                estado = self.estado_ou_refazer(item["jobId"])
-                if estado is None:
-                    if self.logger:
-                        self.logger.warning("Envio %s: estava na fila sem estado e sem pedido; saiu da fila", item["jobId"])
-                    continue
-                ficam.append(item)
-                if estado["status"] == RUNNING and situacao(estado) != APAGADO:
-                    self.mudar(item["jobId"], estado_do_envio.devolver_a_fila)
+            ficam = [item for item in ordem if self._recuperar(item["jobId"])]
             if len(ficam) != len(ordem):
                 _gravar_json(self._arquivo_da_fila(), {"jobs": ficam})
+
+    def _recuperar(self, job_id):
+        try:
+            estado = self.estado_ou_refazer(job_id)
+            if estado is None:
+                if self.logger:
+                    self.logger.warning("Envio %s: estava na fila sem estado e sem pedido; saiu da fila", job_id)
+                return False
+            if estado["status"] == RUNNING and situacao(estado) != APAGADO:
+                self.mudar(job_id, estado_do_envio.devolver_a_fila)
+        except OSError as erro:
+            self.por_gravar.guardar(job_id, estado_do_envio.devolver_a_fila)
+            if self.logger:
+                self.logger.warning("Envio %s: o disco falhou na subida (%s); ele volta à fila quando der para gravar", job_id, type(erro).__name__)
+        return True
 
     def mudar(self, job_id, mudanca):
         with self.tranca:
@@ -261,6 +272,7 @@ class Fila(EnviosDosCustos):
     def apagar_as_frases(self):
         self.despertador.set()
         with self.tranca:
+            self.textos_pagos.esquecer()
             apagar_os_provisorios(self.dados)
             for job_id in self._ids_dos_pedidos_guardados():
                 self._apagar_um_pedido(job_id)
