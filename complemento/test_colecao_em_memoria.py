@@ -177,12 +177,18 @@ class ColecaoEmMemoria(PreviaEmMemoria, ModelosEmMemoria):
             self._baralhos.setdefault(nome, [])
         return list(nomes)
 
-    def gravar_cartao(self, nota, frente):
+    def situacao_do_cartao(self, guid, baralho, frente):
         self._exigir_gravavel()
-        if nota.guid in self._guids:
+        if guid in self._guids:
             return "added"
-        if any(frente.esta_em(cartao) for cartao in self.cartoes_do_baralho(nota.baralho)):
+        if any(frente.esta_em(cartao) for cartao in self.cartoes_do_baralho(baralho)):
             return "duplicate"
+        return None
+
+    def gravar_cartao(self, nota, frente):
+        situacao = ColecaoEmMemoria.situacao_do_cartao(self, nota.guid, nota.baralho, frente)
+        if situacao is not None:
+            return situacao
         self.adicionar_nota(nota)
         return "added"
 
@@ -287,6 +293,20 @@ class ContratoDoAdaptadorDaColecao:
         self.gravar_o_cartao(colecao, "guid-1", "a")
         self.assertEqual(self.gravar_o_cartao(colecao, "guid-2", "A "), "duplicate")
         self.assertEqual(len(colecao.cartoes_do_baralho("Inglês")), 1)
+
+    def test_a_situacao_do_cartao_e_a_que_a_gravacao_diria_e_nada_e_gravado(self):
+        colecao = self.adaptador({"baralhos": [{"nome": "Inglês"}, {"nome": "Outro"}]})
+        situacao = lambda guid, baralho="Inglês": colecao.situacao_do_cartao(guid, baralho, frente_do_cartao("a"))
+        self.assertIsNone(situacao("guid-1"))
+        self.assertEqual(colecao.cartoes_do_baralho("Inglês"), [])
+        self.gravar_o_cartao(colecao, "guid-1", "a")
+        self.assertEqual((situacao("guid-1"), situacao("guid-2"), situacao("guid-2", "Outro")), ("added", "duplicate", None))
+
+    def test_durante_a_sincronizacao_a_situacao_do_cartao_nao_se_le(self):
+        colecao = self.adaptador(DESCRICAO)
+        self.sincronizar(colecao, True)
+        with self.assertRaises(baralhos.ColecaoIndisponivel):
+            colecao.situacao_do_cartao("guid-1", "Inglês", frente_do_cartao("a"))
 
     def test_o_tipo_de_nota_diz_os_campos_e_um_tipo_que_nao_existe_nao_grava(self):
         colecao = self.adaptador(DESCRICAO)

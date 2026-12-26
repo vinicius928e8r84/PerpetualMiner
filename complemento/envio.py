@@ -281,6 +281,8 @@ class Trabalho:
         linha = self.fila.linha_do_cartao(job_id, int(cartao_id.rsplit("-", 1)[0]))
         if linha is None:
             return self._cartao(job_id, cartao_id, status=FALHOU, error=FRASE_APAGADA)
+        if self._terminou_antes_de_pagar(envio, cartao_id, guid, conteudo):
+            return None
         try:
             montada = self.motor_do_cartao.montar(envio.cartao(cartao_id, guid, linha), conteudo, envio.ia, lambda etapa: self._etapa(job_id, etapa))
         except voz.ErroDaVoz as erro:
@@ -289,25 +291,41 @@ class Trabalho:
             raise Apagado()
         return montada
 
+    def _terminou_antes_de_pagar(self, envio, cartao_id, guid, conteudo):
+        pedido = envio.pedido
+        so_o_texto = self.motor.nota_do_cartao.campos_da_nota(conteudo, pedido["lang"], nivel=pedido.get("nivel"))
+        _, _, frente = self._no_tipo(envio, so_o_texto)
+        return self._guardar_o_resultado(envio.job_id, cartao_id, guid, lambda: self.colecao.situacao_do_cartao(guid, pedido["deckName"], frente))
+
+    def _no_tipo(self, envio, nota):
+        lang = envio.pedido["lang"]
+        frentes = (nota["campo_da_frente"],) + self.motor.estilos.nomes_da_frente_de_antes()
+        nome, frentes, nota = envio.tipo.nota_no_tipo(frentes, nota)
+        return nome, nota, FrenteDoCartao(frentes, nota["frente_normalizada"], lambda valor: self.motor.send_to_anki.normalize_front(valor, lang))
+
     def _enviar_a_nota(self, envio, cartao_id, guid, montada):
         job_id, pedido = envio.job_id, envio.pedido
         nota, arquivos = montada
-        send_to_anki = self.motor.send_to_anki
-        lang, baralho = pedido["lang"], pedido["deckName"]
-        frentes = (nota["campo_da_frente"],) + self.motor.estilos.nomes_da_frente_de_antes()
-        nome, frentes, nota = envio.tipo.nota_no_tipo(frentes, nota)
+        nome, nota, frente = self._no_tipo(envio, nota)
         self._etapa(job_id, "send_to_anki")
         etiquetas = nota["etiquetas"] + [ETIQUETA_DE_TESTE] * bool(pedido.get("teste"))
-        a_gravar = NotaAGravar(baralho, nome, nota["campos"], etiquetas, guid, arquivos)
-        frente = FrenteDoCartao(frentes, nota["frente_normalizada"], lambda valor: send_to_anki.normalize_front(valor, lang))
+        a_gravar = NotaAGravar(pedido["deckName"], nome, nota["campos"], etiquetas, guid, arquivos)
+        self._guardar_o_resultado(job_id, cartao_id, guid, lambda: self.colecao.gravar_cartao(a_gravar, frente))
+
+    def _guardar_o_resultado(self, job_id, cartao_id, guid, no_anki):
         try:
-            resultado = self._com_a_colecao(job_id, lambda: self.colecao.gravar_cartao(a_gravar, frente))
+            resultado = self._com_a_colecao(job_id, no_anki)
         except baralhos.TipoDeNotaAusente:
-            return self._cartao(job_id, cartao_id, status=FALHOU, error=SEM_TIPO_DE_NOTA)
+            self._cartao(job_id, cartao_id, status=FALHOU, error=SEM_TIPO_DE_NOTA)
+            return True
         except (Interrompido, Apagado):
             raise
         except Exception as erro:
             self.logger.error("Envio %s: o Anki não gravou o Cartão %s (%s)", job_id, cartao_id, type(erro).__name__)
-            return self._cartao(job_id, cartao_id, status=FALHOU, error=FALHA_AO_GRAVAR)
+            self._cartao(job_id, cartao_id, status=FALHOU, error=FALHA_AO_GRAVAR)
+            return True
+        if resultado is None:
+            return False
         self._cartao(job_id, cartao_id, status=resultado, error=None, **({"guid": guid} if resultado == ADICIONADO else {}))
         self.fila.cartao_chegou(job_id, cartao_id)
+        return True
