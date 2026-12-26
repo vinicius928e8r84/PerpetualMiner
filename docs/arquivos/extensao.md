@@ -16,7 +16,7 @@ A regra `indice-de-arquivos` exige uma linha, aqui ou em [testes-e-ferramentas.m
 | `popup/popup.html/js/css` | The popup (skill `popup`). |
 | `popup/popup-relato.js` + `popup/popup-relato.css` | Reportar in the popup header (hands `lib/relato-reportar.js` the tiles and the line warning): the relato box inside the popup, the relato that carries the state of the Mineração automática tiles and the line warning (POP-16, POP-17) and no capture, the seal with the number of saved relatos and the "N relatos guardados · Tentar agora" line. |
 | `lib/ranking.js` | The group ranking of the level quiz. |
-| `lib/atalhos.js` | The recorded shortcuts: storage, defaults and event matching. |
+| `lib/atalhos.js` | The recorded shortcuts: storage, defaults and event matching. The service worker tells the open tabs when one changes, so no page listens to the storage. |
 | `lib/chave-legada.js` | The old `pm-segredos` store of the OpenAI key (open, read, clear) and the old `pm_chave_openai` marks. Temporary: delete it, its `<script>` in `painel/painel.html` and the migration in `limparLegado` after 2027-03-01. |
 | `lib/conferencia-da-chave-do-gemini.js` | Asks Google, with one light request that spends no credit, whether a Gemini key is valid before the card stores it (skill `configuracoes`). |
 | `lib/chave-da-openai.js` | The extension's side of the OpenAI key: requests to the Conexão and the cached summary (skill `configuracoes`). |
