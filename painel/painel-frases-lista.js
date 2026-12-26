@@ -8,6 +8,15 @@
 
   const fonteGravada = frase => frase.contexto?.fonte || frase.streaming || '';
 
+  const ehObjeto = valor => typeof valor === 'object' && valor !== null;
+
+  function mesmoConteudo(a, b) {
+    if (a === b) return true;
+    if (!ehObjeto(a) || !ehObjeto(b)) return false;
+    const campos = Object.keys(a);
+    return campos.length === Object.keys(b).length && campos.every(campo => mesmoConteudo(a[campo], b[campo]));
+  }
+
   function criarSelecao({ avisar, idsDaPagina, visiveis }) {
     const marcadas = new Set();
 
@@ -83,11 +92,17 @@
       avisar('carregou');
     }
 
-    function receberDoArmazenamento(locais, { comConta }) {
-      if (!comConta) return carregou(locais);
-      const existentes = new Set(frases.map(f => String(f.id)));
-      const adicionadas = locais.filter(f => !existentes.has(String(f.id)));
-      if (adicionadas.length) carregou([...adicionadas, ...frases]);
+    function receberDoArmazenamento(locais, { comConta, emGravacao = new Set() }) {
+      const daqui = new Map(frases.map(f => [String(f.id), f]));
+      const seGrava = f => emGravacao.has(String(f.id));
+      if (comConta) {
+        const adicionadas = locais.filter(f => !daqui.has(String(f.id)) && !seGrava(f));
+        if (adicionadas.length) carregou([...adicionadas, ...frases]);
+        return;
+      }
+      const novas = locais.map(f => (seGrava(f) ? daqui.get(String(f.id)) : f)).filter(Boolean);
+      if (emGravacao.size > 0 && mesmoConteudo(novas, frases)) return;
+      carregou(novas);
     }
 
     function editarCampos(idx, campos) {

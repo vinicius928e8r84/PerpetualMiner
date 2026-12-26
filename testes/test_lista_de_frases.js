@@ -184,6 +184,38 @@ test('receber do armazenamento: sem conta recarrega tudo; com conta só acrescen
   igual(avisos, ['carregou', 'carregou']);
 });
 
+test('com uma Frase sendo gravada, o aviso do disco muda as outras na hora e deixa essa como está aqui', () => {
+  const { lista, avisos } = abrir(FRASES.slice(0, 3));
+  lista.definirPalavras(1, ['frase@0']);
+  avisos.length = 0;
+  const doDisco = [{ ...FRASES[0] }, { ...FRASES[1], keywords: ['2@1'] }, FRASES[2], { id: 9, texto: 'nova' }];
+  lista.receberDoArmazenamento(doDisco, { comConta: false, emGravacao: new Set(['1']) });
+  igual(ids(lista), [1, 2, 3, 9]);
+  igual([1, 2].map(lista.palavras), [['frase@0'], ['2@1']]);
+  igual(lista.frase(1).keywords, ['frase@0']);
+  igual(avisos, ['carregou']);
+});
+
+for (const comConta of [false, true]) {
+  test(`a Frase que está sendo apagada não volta com o aviso do disco, ${comConta ? 'com' : 'sem'} conta`, () => {
+    const { lista } = abrir(FRASES.slice(0, 3));
+    lista.apagar([2]);
+    lista.receberDoArmazenamento([{ id: 9, texto: 'nova' }, ...FRASES.slice(0, 3)], { comConta, emGravacao: new Set(['2']) });
+    igual(ids(lista), [9, 1, 3]);
+  });
+}
+
+test('o aviso que só traz a Frase que está sendo gravada não redesenha a lista', () => {
+  const { lista, avisos } = abrir(FRASES.slice(0, 2));
+  lista.definirPalavras(1, ['frase@0', '1@1']);
+  avisos.length = 0;
+  const naOrdemDoChrome = ({ id, texto, contexto }) => ({ contexto, id, texto });
+  const doDisco = [{ ...FRASES[0], keywords: ['frase@0'] }, naOrdemDoChrome(FRASES[1])];
+  lista.receberDoArmazenamento(doDisco, { comConta: false, emGravacao: new Set(['1']) });
+  igual(lista.palavras(1), ['frase@0', '1@1']);
+  igual(avisos, []);
+});
+
 test('com parte da página marcada, Selecionar página marca a página inteira', () => {
   const { lista } = abrir(FRASES);
   lista.marcar(5, true);
