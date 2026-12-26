@@ -42,9 +42,10 @@ class ImagePipeline:
         self.judge_enabled = bool(self.judge_cfg.get("enabled", True) and self.img_source == "1")
         self.image_model = config["openai"]["image_model"]
         self.generated_image_cost = float(cost_tracker.PRICES.get(self.image_model, 0.040))
-        self.real_candidate_limit = _judge_limit(self.judge_cfg, "real_candidate_limit", 8)
+        self.real_candidate_limit = _judge_limit(self.judge_cfg, "real_candidate_limit", 4)
         self.real_total_candidate_limit = _judge_limit(self.judge_cfg, "real_total_candidate_limit", 24)
-        self.max_queries = _judge_limit(self.judge_cfg, "max_queries", 8)
+        self.max_queries = _judge_limit(self.judge_cfg, "max_queries", 6)
+        self.first_queries = _judge_limit(self.judge_cfg, "first_queries", 3)
         self.guard_enabled = config.get("lang") != "ru"
 
     def real_first(self, stem: str, prompt: str, dest: Path, generation_policy: str = "normal") -> bool:

@@ -86,7 +86,7 @@ class RealFirst:
     real_candidates: list = field(init=False, default_factory=list)
     best_real: Optional[dict] = field(init=False, default=None)
     best_real_score: int = field(init=False, default=0)
-    min_real_score: int = field(init=False, default=0)
+    min_real_score: int = field(init=False)
     judge_errors: dict = field(init=False, default_factory=dict)
 
     def __post_init__(self):
@@ -94,18 +94,40 @@ class RealFirst:
         self.phrase, self.context = _card_phrase_and_context_from_text(self.card_text)
         self.keyword = self.pipeline.visual_subject(self.card)
         self.queries = self.pipeline.search_queries(self.card)
+        self.min_real_score = int(self.pipeline.judge_cfg.get("real_min_score", 74))
 
     def choose(self) -> bool:
         if self.policy.free_only and not self.queries:
             return self._leave_without_image(Outcome("skipped", "skipped_no_real_queries", False), {"best_real_score": 0})
-        self._search()
-        if not self.collected:
-            return self._without_real("no_real_candidates")
         with tempfile.TemporaryDirectory(prefix="anki_imgjudge_") as tmpdir:
-            return self._choose_among_downloads(Path(tmpdir))
+            for queries in self._first_queries_then_the_others():
+                self._look_for_photos(queries, Path(tmpdir))
+                if self._no_need_to_search_more():
+                    break
+            return self._choose_among_the_photos(Path(tmpdir))
 
-    def _search(self) -> None:
-        pending = list(self.queries)
+    def _first_queries_then_the_others(self) -> list:
+        first = self.pipeline.first_queries
+        return [self.queries[:first], self.queries[first:]]
+
+    def _look_for_photos(self, queries: list, tmpdir: Path) -> None:
+        already_seen = len(self.collected)
+        self._search(queries)
+        downloaded = self._download(tmpdir, already_seen)
+        self.real_candidates += downloaded
+        if downloaded and self.pipeline.judge_enabled:
+            self._rank_the_photos(downloaded)
+
+    def _no_need_to_search_more(self) -> bool:
+        if not self.pipeline.judge_enabled:
+            return bool(self.real_candidates)
+        return bool(self.judge_errors) or self._a_photo_fits()
+
+    def _a_photo_fits(self) -> bool:
+        return self.best_real is not None and self.best_real_score >= self.min_real_score
+
+    def _search(self, queries: list) -> None:
+        pending = list(queries)
         while pending and not self._search_is_full():
             size = self._searches_a_full_page_each_would_still_need()
             wave, pending = pending[:size], pending[size:]
@@ -139,26 +161,24 @@ class RealFirst:
             added += 1
         return added
 
-    def _choose_among_downloads(self, tmpdir: Path) -> bool:
-        self.real_candidates = self._download(tmpdir)
+    def _choose_among_the_photos(self, tmpdir: Path) -> bool:
+        if not self.collected:
+            return self._without_real("no_real_candidates")
         if not self.real_candidates:
             return self._without_real("real_download_failed")
         if not self.pipeline.judge_enabled:
             return self._keep_real(Outcome("real", "judge_disabled", False))
-        self._rank_the_photos()
-        judge_cfg = self.pipeline.judge_cfg
-        skip_generate_score = int(judge_cfg.get("real_skip_generate_score", 88))
-        self.min_real_score = int(judge_cfg.get("real_min_score", 74))
-        if self.best_real_score >= skip_generate_score:
+        if self.best_real_score >= int(self.pipeline.judge_cfg.get("real_skip_generate_score", 88)):
             return self._keep_real(Outcome("real", "real_won_before_generation", False), self._ranked_scores())
-        if self.best_real_score >= self.min_real_score:
+        if self._a_photo_fits():
             return self._keep_real(Outcome("real", "real_accepted_before_generation", False, "aggressive_real_first"), self._ranked_scores())
         return self._the_best_photo_is_weak(tmpdir / "generated.png")
 
-    def _download(self, tmpdir: Path) -> list:
-        paths = [tmpdir / f"real_{idx}.png" for idx in range(len(self.collected))]
-        got = _in_daemon_threads(PHOTOS_AT_ONCE, google_images.download_candidate, self.collected, paths)
-        return [{"path": str(path), "meta": {**meta, "kind": "real"}} for meta, path, ok in zip(self.collected, paths, got) if ok]
+    def _download(self, tmpdir: Path, start: int = 0) -> list:
+        photos = self.collected[start:]
+        paths = [tmpdir / f"real_{idx}.png" for idx in range(start, len(self.collected))]
+        got = _in_daemon_threads(PHOTOS_AT_ONCE, google_images.download_candidate, photos, paths)
+        return [{"path": str(path), "meta": {**meta, "kind": "real"}} for meta, path, ok in zip(photos, paths, got) if ok]
 
     def _ask_the_judge(self, candidates: list, mode: str) -> dict:
         card = image_judge.CardForTheJudge(self.keyword, self.phrase, self.context, self.card_text)
@@ -169,13 +189,14 @@ class RealFirst:
         )
         return image_judge.rank_candidates(card=card, judge=judge, candidates=candidates, mode=mode)
 
-    def _rank_the_photos(self) -> None:
-        real_rank = self._ask_the_judge(self.real_candidates, "real_only")
-        best_real_idx = max(0, min(int(real_rank.get("best_index", 0)), len(self.real_candidates) - 1))
-        self.best_real_score = int(real_rank.get("best_score", 0) or 0)
-        self.best_real = self.real_candidates[best_real_idx]
-        if real_rank.get("error"):
-            self.judge_errors["judge_error"] = real_rank["error"]
+    def _rank_the_photos(self, photos: list) -> None:
+        rank = self._ask_the_judge(photos, "real_only")
+        score = int(rank.get("best_score", 0) or 0)
+        if self.best_real is None or score > self.best_real_score:
+            self.best_real = photos[max(0, min(int(rank.get("best_index", 0)), len(photos) - 1))]
+            self.best_real_score = score
+        if rank.get("error"):
+            self.judge_errors["judge_error"] = rank["error"]
 
     def _ranked_scores(self) -> dict:
         return {"best_real_query": self.best_real["meta"].get("query", ""), "best_real_score": self.best_real_score}

@@ -271,6 +271,7 @@ CARTOES = [
         ["eye", "person looking", "witness", "watching scene", "A person witnessing an event, no text", "A person witnessing an event no text"],
     ),
     (CARTAO_COM_BLOCO + "\n" + CARTAO_EN, {"max_queries": 5}, ["eye", "person looking", "witness", "watching scene"]),
+    (CARTAO_COM_BLOCO + "\n" + CARTAO_RU, {"lang": "ru", "stem": "golodny", "max_queries": 12}, ["eye", "person looking", "witness", "watching scene"]),
     (
         CARTAO_RU,
         {"lang": "ru", "stem": "golodny", "max_queries": 40},

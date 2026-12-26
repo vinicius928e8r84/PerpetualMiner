@@ -192,7 +192,7 @@ class SearchesGoInWaves(unittest.TestCase):
             return [{"url": f"mock://{query}/{i}"} for i in range(per_page)]
 
         with mock.patch.object(google_images, "search_candidates", search_candidates):
-            real._search()
+            real._search(real.queries)
         return real, asked, room.peak
 
     def test_full_pages_ask_exactly_the_three_searches_the_sequential_order_asked_and_all_at_once(self):
@@ -210,7 +210,7 @@ class SearchesGoInWaves(unittest.TestCase):
         real.queries, real.collected, real.seen_urls, real.query_stats = ["a", "b"], [], set(), []
         real.pipeline = mock.Mock(real_total_candidate_limit=24, real_candidate_limit=8, openverse_hosts={})
         with mock.patch.object(google_images, "search_candidates", lambda query, limit=8, **hosts: [{"url": "mock://same"}]):
-            real._search()
+            real._search(real.queries)
         self.assertEqual(([m["url"] for m in real.collected], [s["unique_candidates"] for s in real.query_stats]), (["mock://same"], [1, 0]))
 
 

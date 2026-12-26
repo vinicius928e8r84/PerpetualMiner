@@ -57,9 +57,10 @@
   },
   "image_judge": {
     "enabled": true,
-    "real_candidate_limit": 8,
+    "real_candidate_limit": 4,
     "real_total_candidate_limit": 24,
-    "max_queries": 8,
+    "max_queries": 6,
+    "first_queries": 3,
     "real_min_score": 55,
     "real_skip_generate_score": 88,
     "generated_win_margin": 20

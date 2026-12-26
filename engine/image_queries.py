@@ -173,9 +173,15 @@ def _build_card_google_queries(card: CardToSearch, lang: str = "en", max_queries
     is_ru = lang == "ru"
     queries = _extract_multiline_image_queries(card.text) + _search_field_queries(card.text)
     if len(queries) < max_queries:
-        queries += _queries_from_the_meaning(card.text, is_ru) + _queries_from_the_words(card.text, card.stem, is_ru)
-        queries += _queries_from_the_image_request(card)
+        queries += _queries_to_complete_the_list(card, is_ru, bool(queries))
     return _unique_ignoring_case([_normalize_image_query(query.strip(" -*\t\r\n")) for query in queries])[:max_queries]
+
+
+def _queries_to_complete_the_list(card: CardToSearch, is_ru: bool, has_english_queries: bool) -> list[str]:
+    if is_ru and has_english_queries:
+        return _queries_from_the_image_scene(card.text, is_ru)
+    from_the_card = _queries_from_the_meaning(card.text, is_ru) + _queries_from_the_words(card.text, card.stem, is_ru)
+    return from_the_card + _queries_from_the_image_request(card)
 
 
 def _search_field_queries(card_text: str) -> list[str]:
