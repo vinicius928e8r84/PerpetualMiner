@@ -9,9 +9,7 @@ def aplicar_os_sotaques(config, lang, tts):
     perfis = config.setdefault("tts", {}).setdefault("profiles", {}).setdefault(lang, {})
     for campo, chave in (("word", "wordTld"), ("phrase", "phraseTld")):
         if voz.sotaque_valido(tts.get(chave)):
-            perfil = perfis.setdefault(campo, {})
-            perfil["tld"] = tts[chave]
-            perfil.setdefault("lang", lang)
+            perfis.setdefault(campo, {})["tld"] = tts[chave]
 
 
 class VozDoGoogle:
@@ -43,8 +41,9 @@ class VozDeReserva:
         chave = ia.para_a_fala()
         if not chave:
             return None
+        leitura = voz_da_openai.TextoNoIdioma(texto, cartao.config["lang"])
         try:
-            fala = voz_da_openai.pedir_a_fala(self.base, chave, texto, voz_da_openai.TEMPO_DA_FALA_DO_CARTAO)
+            fala = voz_da_openai.pedir_a_fala(self.base, chave, leitura, voz_da_openai.TEMPO_DA_FALA_DO_CARTAO)
         except voz.ErroDaVoz as erro:
             if isinstance(erro, voz_da_openai.FalaForaDoPrazo):
                 self._anotar(cartao, texto, erro.dolares)
@@ -77,7 +76,11 @@ class AudioDoCartao:
         config = cartao.config
         entrada = self.motor.parser.parse_line(config["estilo"]["entrada"], cartao.linha)
         trabalho = self.motor.parser.get_card_jobs(entrada)[int(cartao.id.rsplit("-", 1)[1])]
-        palavra, frase = self.motor.generate_audio.voices(trabalho, texto, config)
+        try:
+            palavra, frase = self.motor.generate_audio.voices(trabalho, texto, config)
+        except self.motor.generate_audio.IdiomaSemVoz as erro:
+            self.logger.warning("Envio %s: o Cartão %s está num Idioma sem voz (%s)", cartao.job_id, cartao.id, erro.codigo)
+            raise voz.ErroDaVoz(erro.codigo)
         reserva = cartao.pedido["tts"].get("reserva", RESERVA_PADRAO)
         avisar("generate_audio")
         da_palavra, da_frase = cartao.guid + "_word.mp3", cartao.guid + "_phrase.mp3"

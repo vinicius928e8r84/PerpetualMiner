@@ -8,12 +8,13 @@ from types import SimpleNamespace
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from complemento import motor_do_envio, voz
+from complemento import motor_do_envio, voz, voz_da_openai
 from complemento.ia_do_envio import SemQuemPague
 from complemento.motor.provedores import ErroDoProvedor
-from complemento.audio_do_cartao import AudioDoCartao, VozDeReserva, VozDoGoogle
+from complemento.audio_do_cartao import AudioDoCartao, VozDeReserva, VozDoGoogle, aplicar_os_sotaques
 from complemento.imagem_do_cartao import ImagemDoCartao
 from complemento.motor_do_cartao import Cartao, EsperasDaOpenai, MotorDoCartao
+from complemento.test_openai_de_mentira import OpenAIDeMentira
 from complemento.test_voz_de_mentira import VozDeMentira, audio_de_mentira
 
 TEXTO = """Front: She *gave up* smoking last year.
@@ -76,8 +77,8 @@ class ParadaDeRoteiro:
         return False
 
 
-def o_motor_do_cartao(motor, voz_base, esperas):
-    audio = AudioDoCartao(motor, LOGGER, VozDoGoogle(voz_base, esperas), VozDeReserva("http://127.0.0.1:9", threading.RLock(), LOGGER))
+def o_motor_do_cartao(motor, voz_base, esperas, openai_base="http://127.0.0.1:9"):
+    audio = AudioDoCartao(motor, LOGGER, VozDoGoogle(voz_base, esperas), VozDeReserva(openai_base, threading.RLock(), LOGGER))
     return MotorDoCartao(motor, esperas, audio, ImagemDoCartao(motor, LOGGER, "http://127.0.0.1:9"))
 
 
@@ -144,6 +145,71 @@ class Montar(unittest.TestCase):
             erro, _, arquivos = montar(pasta, voz_do_google.base, ia)
         self.assertIsInstance(erro, voz.ErroDaVoz)
         self.assertEqual((ia.pedidos[:1], arquivos), (["fala"], []))
+
+
+def com_o_idioma(cartao, lang, tts):
+    cartao.config["lang"] = lang
+    aplicar_os_sotaques(cartao.config, lang, tts)
+    return cartao
+
+
+class AVozDoIdiomaNovo(unittest.TestCase):
+    def test_o_sotaque_do_pedido_vale_no_idioma_novo_e_o_chines_vai_com_o_codigo_do_google(self):
+        for lang, codigo in (("fr", "fr"), ("zh", "zh-CN")):
+            with self.subTest(lang), tempfile.TemporaryDirectory() as pasta, VozDeMentira() as voz_do_google:
+                cartao, motor_do_cartao = cartao_e_motor(pasta, voz_do_google.base)
+                motor_do_cartao.montar(com_o_idioma(cartao, lang, {"wordTld": "ca"}), TEXTO, IaDeRoteiro(), lambda etapa: None)
+                pedidos = sorted(voz_do_google.pedidos)
+            self.assertEqual(pedidos, [("ca", codigo, "gave up"), ("com", codigo, "She gave up smoking last year.")])
+
+    def test_a_voz_de_reserva_recebe_o_nome_do_idioma_novo_e_no_ingles_e_no_russo_segue_a_escrita_do_texto(self):
+        nomes = {"es": "Spanish", "fr": "French", "ja": "Japanese", "de": "German", "ko": "Korean", "it": "Italian",
+                 "zh": "Mandarin Chinese", "pt": "Brazilian Portuguese", "en": "the language it is written in", "ru": "the language it is written in"}
+        for lang, nome in nomes.items():
+            with self.subTest(lang), tempfile.TemporaryDirectory() as pasta, VozDeMentira() as voz_do_google, OpenAIDeMentira() as openai:
+                voz_do_google.recusar("*", 400)
+                cartao, _ = cartao_e_motor(pasta)
+                ia = IaDeRoteiro()
+                ia.para_a_fala = lambda: "chave-de-mentira"
+                motor_do_cartao = o_motor_do_cartao(motor_do_envio.motor_do_complemento(), voz_do_google.base, EsperasDaOpenai(threading.Event(), (0,)), openai.base)
+                motor_do_cartao.montar(com_o_idioma(cartao, lang, {}), TEXTO, ia, lambda etapa: None)
+                instrucoes = [corpo["instrucao"] for _, corpo in openai.falas]
+            self.assertEqual(len(instrucoes), 2)
+            for instrucao in instrucoes:
+                self.assertIn("word for word, in %s, with a clear" % nome, instrucao)
+
+    def test_o_nome_do_idioma_na_voz_de_reserva_existe_para_cada_idioma_da_tabela_das_vozes_e_so_para_eles(self):
+        self.assertEqual(sorted(voz_da_openai.NOME_DO_IDIOMA), sorted(motor_do_envio.motor_do_complemento().generate_audio.CODIGO_DA_VOZ))
+
+    def test_o_idioma_sem_voz_falha_com_o_proprio_codigo_sem_pedir_ao_google_nem_a_voz_paga(self):
+        for lang in ("xx", "pt-BR", "zh-TW", "EN", "Fr"):
+            with self.subTest(lang), tempfile.TemporaryDirectory() as pasta, VozDeMentira() as voz_do_google, OpenAIDeMentira() as openai:
+                voz_do_google.recusar("*", 400)
+                cartao, _ = cartao_e_motor(pasta)
+                ia = IaDeRoteiro()
+                ia.para_a_fala = lambda: "chave-de-mentira"
+                motor_do_cartao = o_motor_do_cartao(motor_do_envio.motor_do_complemento(), voz_do_google.base, EsperasDaOpenai(threading.Event(), (0,)), openai.base)
+                with self.assertRaises(voz.ErroDaVoz) as falhou:
+                    motor_do_cartao.montar(com_o_idioma(cartao, lang, {}), TEXTO, ia, lambda etapa: None)
+                self.assertEqual((falhou.exception.codigo, voz_do_google.pedidos, openai.falas), ("tts_lang_unsupported", [], []))
+
+
+class GoogleQueQuebra:
+    def audio(self, texto, lang, sotaque):
+        raise TypeError("defeito no caminho do Google")
+
+
+class AVozPaga(unittest.TestCase):
+    def test_um_erro_que_nao_e_da_voz_no_google_sobe_e_nao_chama_a_voz_paga(self):
+        with tempfile.TemporaryDirectory() as pasta, OpenAIDeMentira() as openai:
+            cartao, _ = cartao_e_motor(pasta)
+            ia = IaDeRoteiro()
+            ia.para_a_fala = lambda: ia.pedidos.append("fala") or "chave-de-mentira"
+            audio = AudioDoCartao(motor_do_envio.motor_do_complemento(), LOGGER, GoogleQueQuebra(), VozDeReserva(openai.base, threading.RLock(), LOGGER))
+            with self.assertRaises(TypeError):
+                audio.vozes(cartao, TEXTO, ia, lambda etapa: None)
+            falas = list(openai.falas)
+        self.assertEqual((falas, ia.pedidos), ([], []))
 
 
 class Escrever(unittest.TestCase):
