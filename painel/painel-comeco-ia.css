@@ -1,0 +1,66 @@
+.comeco-ia {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 24px 16px;
+  color: var(--veio-text);
+  font-family: var(--veio-fonte-ui);
+  font-size: var(--veio-tam-corpo);
+}
+
+.comeco-ia [hidden] {
+  display: none;
+}
+
+.comeco-ia__titulo {
+  margin: 0;
+  font-family: var(--veio-fonte-display);
+  font-size: var(--veio-tam-hero);
+  font-weight: var(--veio-peso-display);
+}
+
+.comeco-ia__titulo,
+.comeco-ia__nota {
+  overflow-wrap: anywhere;
+}
+
+.comeco-ia__nota {
+  margin: 0;
+  color: var(--veio-muted);
+}
+
+.comeco-ia__login,
+.comeco-ia__chave,
+.comeco-ia__form,
+.comeco-ia__saida {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.comeco-ia__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.comeco-ia__campo {
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.comeco-ia__chave > .veio-botao--link {
+  align-self: flex-start;
+}
+
+.comeco-ia .veio-aviso {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.comeco-ia .veio-aviso__acoes {
+  flex-wrap: wrap;
+}
