@@ -148,7 +148,7 @@
       for (const ouvinte of [...ouvintes]) ouvinte(retrato, mudanca);
     }
 
-    const espera = raiz.EsperaDaRemessa.criar({ conversa, abridor, avisar: () => avisar(), usarAChaveDe: envio => acompanhadoDe(envio).usarAChave() });
+    const espera = raiz.EsperaDaRemessa.criar({ conversa, abridor, avisar: () => avisar(), usarAChaveDe: envio => acompanhadoDe(envio).usarAChave(), gerarImagensDe: envio => acompanhadoDe(envio).gerarImagens() });
     const leitor = criarOLeitor({ conversa: conversaDosEnvios, conexao, relogio, falhasAoRetomar, espera });
     const { acompanhadoDe, estadoDoJob, situacaoDe, terminou, foraDoResumo, terminouSemRetomada } = leitor;
     const foto = () => retratar({ fase, lote, semNoticia, progressoAberto, desistiuDasPendencias }, leitor);
@@ -480,7 +480,7 @@
 
     return Object.freeze({
       retomar, enviar, aoLigarOAnki, tentarDeNovo, esquecerOEnvio, esquecer, apagarTudo, apagarAsFrases, foto, aoMudar, aoMudarOArmazenamento,
-      usarAChave: espera.usarAChave, abrirOAnki: espera.abrirOAnki, abrirOPerfil: espera.abrirOPerfil,
+      usarAChave: espera.usarAChave, gerarImagens: espera.gerarImagens, abrirOAnki: espera.abrirOAnki, abrirOPerfil: espera.abrirOPerfil,
       progressoAbriu, progressoFechou, mostrarOProgresso, resumir, fecharOResumo,
     });
   }

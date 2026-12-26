@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 
 from .ia_dos_cartoes import TEXTO
-from .limite_do_plano import PLANO_NO_LIMITE
+from .limite_do_plano import PLANO_NO_LIMITE, SEM_FOTOS
 from .modelo_dos_cartoes import PARADO
 from .teto_do_mes import NO_TETO
 
@@ -17,6 +17,7 @@ class EsperasDaPorta:
     teto: object = None
     do_teto: float = 60
     do_plano: float = 300
+    das_fotos: float = 300
 
 
 class IaDoEnvio:
@@ -59,3 +60,18 @@ class IaDoEnvio:
         self.espera.limpar_o_despertador()
         self.logger.info("Envio %s: o plano do ChatGPT está no limite; o Envio espera", self.espera.job_id)
         self.espera.esperar(dict(PLANO_NO_LIMITE), self.esperas.do_plano)
+
+    def paga_as_imagens(self):
+        return self.espera.paga_as_imagens()
+
+    def _precisa_esperar_as_fotos(self, cota):
+        self.espera.limpar_o_despertador()
+        _, chave = self.para_a_imagem()
+        return cota.acabou() and bool(chave) and not self.paga_as_imagens()
+
+    def esperar_as_fotos(self, cota):
+        self.logger.info("Envio %s: a cota de fotos grátis acabou; o Envio espera", self.espera.job_id)
+        while self._precisa_esperar_as_fotos(cota):
+            self.espera.esperar(dict(SEM_FOTOS), min(self.esperas.das_fotos, cota.falta()))
+        self.espera.dizer(None)
+        self.logger.info("Envio %s: a espera pelas fotos grátis acabou; o Envio continua", self.espera.job_id)

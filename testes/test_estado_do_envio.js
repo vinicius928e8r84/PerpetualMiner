@@ -34,6 +34,7 @@ function provarAEspera() {
   assert.strictEqual(de({ status: 'queued', stage: 'queued' }, { ankiFechado: true }).estado, ESTADO.PARADO);
   assert.deepStrictEqual(espera(rodando({ waiting: { reason: 'plan_limit' } })), [ESTADO.ESPERANDO, ESPERA.PLANO]);
   assert.deepStrictEqual(espera(rodando({ waiting: { reason: 'monthly_cap' } })), [ESTADO.ESPERANDO, ESPERA.TETO]);
+  assert.deepStrictEqual(espera(rodando({ stage: 'generate_images', waiting: { reason: 'photo_quota' } })), [ESTADO.ESPERANDO, ESPERA.FOTOS]);
   assert.deepStrictEqual(espera(rodando({ stage: 'wait_anki', waiting: { reason: 'other_profile', profile: 'A', marked: 'B' } })), [ESTADO.ESPERANDO, ESPERA.OUTRO_PERFIL]);
   assert.deepStrictEqual(espera(rodando({ stage: 'wait_anki', waiting: { reason: 'profile_missing', marked: 'B' } })), [ESTADO.ESPERANDO, ESPERA.PERFIL_SUMIU]);
   assert.strictEqual(de(rodando({ stage: 'wait_anki', updatedAt: '2026-09-18T11:56:00Z' })).estado, ESTADO.ANDANDO);

@@ -105,9 +105,9 @@ def escrever_json_se_houver(caminho, conteudo):
         json.dump(conteudo, arquivo)
 
 
-def esperas_do_teste(do_plano, do_teto, do_contato):
-    """As esperas de uma Conexão de teste: curtas, menos as três que o teste escolhe."""
-    return Esperas(do_anki=0.01, da_openai=(0, 0), do_plano=do_plano, do_teto=do_teto, do_contato=do_contato, do_envio=0.01, da_parada=0.005)
+def esperas_do_teste(do_plano, do_teto, do_contato, das_fotos):
+    """As esperas de uma Conexão de teste: curtas, menos as quatro que o teste escolhe."""
+    return Esperas(do_anki=0.01, da_openai=(0, 0), do_plano=do_plano, do_teto=do_teto, do_contato=do_contato, das_fotos=das_fotos, folga_das_fotos=0, do_envio=0.01, da_parada=0.005)
 
 
 @dataclass(frozen=True)
@@ -139,6 +139,7 @@ class Cenario:
     atualizacao: object = None
     ankiweb: object = None
     espera_do_teto: int = 60
+    espera_das_fotos: float = 0.02
     pareado: bool = True
     tela: bool = True
     estado_do_pareamento: object = None
@@ -148,7 +149,7 @@ class Cenario:
             self.chave_na_conexao, self.versao_na_conexao, self.chave_apagada, self.conta_na_conexao, self.hora_na_conexao, self.nao_enviada).no_arquivo()
 
     def esperas(self):
-        return esperas_do_teste(self.espera_do_plano, self.espera_do_teto, self.espera_do_contato)
+        return esperas_do_teste(self.espera_do_plano, self.espera_do_teto, self.espera_do_contato, self.espera_das_fotos)
 
 
 @dataclass(frozen=True)

@@ -1,0 +1,262 @@
+{
+  "filas": {
+    "um Envio esperando as fotos grátis voltarem": [
+      {
+        "job": {
+          "jobId": "5d8e4b1c-2f6a-4a7d-8c93-1e5f7a9b2d4c",
+          "createdAt": "2026-10-12T10:00:00-03:00",
+          "lang": "en",
+          "deckName": "Inglês",
+          "imageSource": "1",
+          "tts": {
+            "wordTld": "com",
+            "phraseTld": "co.uk"
+          },
+          "entries": [
+            {
+              "phraseId": 1760270400110,
+              "noAnki": {
+                "1760270400110-0": "added"
+              }
+            },
+            {
+              "phraseId": 1760270400111,
+              "line": "keep running : They keep running"
+            }
+          ]
+        },
+        "state": {
+          "jobId": "5d8e4b1c-2f6a-4a7d-8c93-1e5f7a9b2d4c",
+          "status": "running",
+          "stage": "generate_images",
+          "completedStages": [],
+          "progress": {
+            "done": 1,
+            "total": 2
+          },
+          "successfulPhraseIds": [],
+          "failedPhraseIds": [],
+          "duplicatePhraseIds": [],
+          "lastError": null,
+          "updatedAt": "2026-10-12T10:03:00-03:00",
+          "cards": {
+            "1760270400110-0": {
+              "phraseId": 1760270400110,
+              "status": "added",
+              "error": null
+            },
+            "1760270400111-0": {
+              "phraseId": 1760270400111,
+              "status": "text",
+              "error": null
+            }
+          },
+          "waiting": {
+            "reason": "photo_quota"
+          }
+        },
+        "custos": []
+      }
+    ]
+  },
+  "exemplos": [
+    {
+      "nome": "listar os Envios traz o Envio que espera as fotos grátis voltarem",
+      "daExtensao": true,
+      "contexto": {
+        "fila": "um Envio esperando as fotos grátis voltarem"
+      },
+      "pedido": {
+        "metodo": "POST",
+        "caminho": "/jobs/list",
+        "origem": "chrome-extension://ohpoogiccjmdgilgegholdidgfhjkadf",
+        "corpo": {}
+      },
+      "resposta": {
+        "status": 200,
+        "json": {
+          "jobs": [
+            {
+              "jobId": "5d8e4b1c-2f6a-4a7d-8c93-1e5f7a9b2d4c",
+              "lang": "en",
+              "status": "running",
+              "createdAt": "2026-10-12T10:00:00-03:00",
+              "updatedAt": "2026-10-12T10:03:00-03:00",
+              "state": {
+                "jobId": "5d8e4b1c-2f6a-4a7d-8c93-1e5f7a9b2d4c",
+                "status": "running",
+                "stage": "generate_images",
+                "completedStages": [],
+                "progress": {
+                  "done": 1,
+                  "total": 2
+                },
+                "successfulPhraseIds": [],
+                "failedPhraseIds": [],
+                "duplicatePhraseIds": [],
+                "lastError": null,
+                "updatedAt": "2026-10-12T10:03:00-03:00",
+                "cards": {
+                  "1760270400110-0": {
+                    "phraseId": 1760270400110,
+                    "status": "added",
+                    "error": null
+                  },
+                  "1760270400111-0": {
+                    "phraseId": 1760270400111,
+                    "status": "text",
+                    "error": null
+                  }
+                },
+                "waiting": {
+                  "reason": "photo_quota"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "nome": "tentar de novo um Envio que espera as fotos grátis só diz o estado",
+      "daExtensao": true,
+      "contexto": {
+        "fila": "um Envio esperando as fotos grátis voltarem"
+      },
+      "pedido": {
+        "metodo": "POST",
+        "caminho": "/jobs/retry",
+        "origem": "chrome-extension://ohpoogiccjmdgilgegholdidgfhjkadf",
+        "corpo": {
+          "jobId": "5d8e4b1c-2f6a-4a7d-8c93-1e5f7a9b2d4c"
+        }
+      },
+      "resposta": {
+        "status": 200,
+        "json": {
+          "jobId": "5d8e4b1c-2f6a-4a7d-8c93-1e5f7a9b2d4c",
+          "status": "running"
+        }
+      }
+    },
+    {
+      "nome": "gerar as imagens pagas num Envio que espera as fotos grátis segue sem esperar por elas",
+      "daExtensao": true,
+      "contexto": {
+        "fila": "um Envio esperando as fotos grátis voltarem",
+        "chaveNaConexao": "9f3a"
+      },
+      "pedido": {
+        "metodo": "POST",
+        "caminho": "/jobs/gerar-imagens",
+        "origem": "chrome-extension://ohpoogiccjmdgilgegholdidgfhjkadf",
+        "corpo": {
+          "jobId": "5d8e4b1c-2f6a-4a7d-8c93-1e5f7a9b2d4c"
+        }
+      },
+      "resposta": {
+        "status": 200,
+        "json": {
+          "jobId": "5d8e4b1c-2f6a-4a7d-8c93-1e5f7a9b2d4c",
+          "status": "running"
+        }
+      }
+    },
+    {
+      "nome": "gerar as imagens pagas sem chave guardada na Conexão é recusado",
+      "daExtensao": true,
+      "contexto": {
+        "fila": "um Envio esperando as fotos grátis voltarem"
+      },
+      "pedido": {
+        "metodo": "POST",
+        "caminho": "/jobs/gerar-imagens",
+        "origem": "chrome-extension://ohpoogiccjmdgilgegholdidgfhjkadf",
+        "corpo": {
+          "jobId": "5d8e4b1c-2f6a-4a7d-8c93-1e5f7a9b2d4c"
+        }
+      },
+      "resposta": {
+        "status": 409,
+        "json": {
+          "error": "openai_key_missing"
+        }
+      }
+    },
+    {
+      "nome": "gerar as imagens pagas num Envio que já terminou é recusado",
+      "daExtensao": true,
+      "contexto": {
+        "fila": "um Envio que terminou em parte",
+        "chaveNaConexao": "9f3a"
+      },
+      "pedido": {
+        "metodo": "POST",
+        "caminho": "/jobs/gerar-imagens",
+        "origem": "chrome-extension://ohpoogiccjmdgilgegholdidgfhjkadf",
+        "corpo": {
+          "jobId": "c7d1e2f3-4a5b-4c6d-8e7f-9a0b1c2d3e4f"
+        }
+      },
+      "resposta": {
+        "status": 409,
+        "json": {
+          "error": "job_finished"
+        }
+      }
+    },
+    {
+      "nome": "gerar as imagens pagas num Envio que a Conexão não tem",
+      "daExtensao": true,
+      "contexto": {},
+      "pedido": {
+        "metodo": "POST",
+        "caminho": "/jobs/gerar-imagens",
+        "origem": "chrome-extension://ohpoogiccjmdgilgegholdidgfhjkadf",
+        "corpo": {
+          "jobId": "9b2f4c1e-7a3d-4e5f-8b6a-1c2d3e4f5a6b"
+        }
+      },
+      "resposta": {
+        "status": 404,
+        "json": {
+          "error": "job_not_found"
+        }
+      }
+    },
+    {
+      "nome": "gerar as imagens pagas sem um id de Envio válido é recusado",
+      "daExtensao": false,
+      "contexto": {},
+      "pedido": {
+        "metodo": "POST",
+        "caminho": "/jobs/gerar-imagens",
+        "origem": "chrome-extension://ohpoogiccjmdgilgegholdidgfhjkadf",
+        "corpo": {}
+      },
+      "resposta": {
+        "status": 400,
+        "json": {
+          "error": "invalid_job_id"
+        }
+      }
+    },
+    {
+      "nome": "gerar as imagens pagas com um corpo que não é JSON é recusado",
+      "daExtensao": false,
+      "contexto": {},
+      "pedido": {
+        "metodo": "POST",
+        "caminho": "/jobs/gerar-imagens",
+        "origem": "chrome-extension://ohpoogiccjmdgilgegholdidgfhjkadf",
+        "corpoBruto": "{isto nao e json"
+      },
+      "resposta": {
+        "status": 400,
+        "json": {
+          "error": "invalid_json"
+        }
+      }
+    }
+  ]
+}

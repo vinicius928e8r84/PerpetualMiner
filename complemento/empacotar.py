@@ -55,6 +55,7 @@ ARQUIVOS_DO_MOTOR = (
     "config_loader.py",
     "corrigir_frase.py",
     "cost_tracker.py",
+    "cota_das_fotos.py",
     "extract_prompts.py",
     "generate_audio.py",
     "generate_cards.py",

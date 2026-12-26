@@ -128,5 +128,12 @@
     "hoje": "(não existe)",
     "marca": "novo",
     "nota": "No cartão (#245)."
+  },
+  "ENV-25": {
+    "estado": "Envio sem fotos grátis",
+    "categoria": "status",
+    "hoje": "(não existe)",
+    "marca": "novo",
+    "nota": "No cartão e na boas-vindas (#1219), com Gerar imagens (pago). O botão sempre diz que é pago; sem o clique, nada é gasto. Nunca diz valor."
   }
 }

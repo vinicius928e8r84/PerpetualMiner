@@ -61,6 +61,22 @@ test('a chave escolhida vale só enquanto o Envio espera o plano: quando a Conex
   assert.strictEqual(esperaDe(mundo).escolheuAChave, false);
 });
 
+test('gerar imagens pagas: um pedido só, vale enquanto o Envio espera as fotos e não se mistura com a chave do plano', async () => {
+  const mundo = await comEnvios(1);
+  const envio = primeiroEnvio(mundo);
+  mundo.anki.mudar('u1', { status: 'running', stage: 'generate_images', waiting: { reason: 'photo_quota' } });
+  await mundo.relogio.passar(DOIS_SEGUNDOS);
+  assert.strictEqual(mundo.anki.pedidos('/jobs/gerar-imagens'), 0);
+  const primeira = mundo.remessa.gerarImagens(envio);
+  assert.strictEqual(esperaDe(mundo).asImagens.pedindo, true);
+  assert.strictEqual(await mundo.remessa.gerarImagens(envio), undefined);
+  assert.deepStrictEqual(await primeira, { ok: true });
+  assert.deepStrictEqual([esperaDe(mundo).asImagens, esperaDe(mundo).escolheuAChave], [{ escolheu: true, naoDeu: false, pedindo: false }, false]);
+  assert.deepStrictEqual([mundo.anki.pedidos('/jobs/gerar-imagens'), mundo.anki.pedidos('/jobs/usar-a-chave')], [1, 0]);
+  await mundo.relogio.passar(DOIS_SEGUNDOS);
+  assert.strictEqual(esperaDe(mundo).asImagens.escolheu, false);
+});
+
 test('Continuar envio abre o Anki na hora do clique, marca abrindo na foto e avisa; a falha fica com a causa, e a próxima tentativa limpa a anterior', async () => {
   const mundo = await comEnvios(1);
   const envio = primeiroEnvio(mundo);

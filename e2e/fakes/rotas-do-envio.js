@@ -72,7 +72,8 @@ const cartaoRetomado = cartao => (cartao.status === 'failed' ? { ...cartao, stat
 const cartoesRetomados = cards => Object.fromEntries(Object.entries(cards || {}).map(([stem, cartao]) => [stem, cartaoRetomado(cartao)]));
 
 function estadoRetomado(estadoDoEnvio, agora) {
-  return { ...estadoDoEnvio, ...comoNaFila(), progress: {}, lastError: null, cards: cartoesRetomados(estadoDoEnvio.cards), updatedAt: agora };
+  const { payingImages, ...resto } = estadoDoEnvio;
+  return { ...resto, ...comoNaFila(), progress: {}, lastError: null, cards: cartoesRetomados(estadoDoEnvio.cards), updatedAt: agora };
 }
 
 function recusaDaRetomada(envio) {

@@ -12,7 +12,7 @@ from complemento import motor_do_envio, voz
 from complemento.ia_do_envio import SemQuemPague
 from complemento.motor.provedores import ErroDoProvedor
 from complemento.audio_do_cartao import AudioDoCartao, VozDeReserva, VozDoGoogle
-from complemento.imagem_do_cartao import ImagemDoCartao
+from complemento.imagem_do_cartao import FotosGratis, ImagemDoCartao
 from complemento.motor_do_cartao import Cartao, EsperasDaOpenai, MotorDoCartao
 from complemento.test_voz_de_mentira import VozDeMentira, audio_de_mentira
 
@@ -78,7 +78,7 @@ class ParadaDeRoteiro:
 
 def o_motor_do_cartao(motor, voz_base, esperas):
     audio = AudioDoCartao(motor, LOGGER, VozDoGoogle(voz_base, esperas), VozDeReserva("http://127.0.0.1:9", threading.RLock(), LOGGER))
-    return MotorDoCartao(motor, esperas, audio, ImagemDoCartao(motor, LOGGER, "http://127.0.0.1:9"))
+    return MotorDoCartao(motor, esperas, audio, ImagemDoCartao(motor, LOGGER, FotosGratis("http://127.0.0.1:9", motor.cota_das_fotos.CotaDasFotos())))
 
 
 def cartao_e_motor(pasta, voz_base="http://127.0.0.1:9/{tld}", reserva=None):
