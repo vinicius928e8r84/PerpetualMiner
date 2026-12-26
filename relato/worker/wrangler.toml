@@ -5,8 +5,8 @@ compatibility_date = "2026-12-01"
 routes = [{ pattern = "relato.perpetualminer.com", custom_domain = true }]
 
 [vars]
-REPO_PUBLICO = "vinicius928e8r84/PerpetualMiner"
-REPO_PRIVADO = "vinicius928e8r84/PerpetualMiner-relatos"
+REPO_PUBLICO = "itsfromvinicius/PerpetualMiner"
+REPO_PRIVADO = "itsfromvinicius/PerpetualMiner-relatos"
 MODELO_DE_TITULO = "@cf/meta/llama-3.1-8b-instruct"
 
 [ai]
