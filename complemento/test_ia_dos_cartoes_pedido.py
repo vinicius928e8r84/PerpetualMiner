@@ -23,10 +23,10 @@ class OTextoPelaPorta(unittest.TestCase):
             registros = custos(config)
             [(autorizacao, corpo)] = openai.chats
         self.assertIn("Front:", texto)
-        self.assertEqual((autorizacao, corpo["model"], corpo["messages"][0]), ("Bearer " + CHAVE_GUARDADA, "gpt-4o", {"role": "system", "content": "o prompt"}))
-        self.assertEqual(corpo["temperature"], 0.2)
+        self.assertEqual((autorizacao, corpo["model"], corpo["messages"][0]), ("Bearer " + CHAVE_GUARDADA, "gpt-6-luna", {"role": "system", "content": "o prompt"}))
+        self.assertEqual((corpo["reasoning_effort"], "temperature" in corpo), ("none", False))
         self.assertEqual([(r["type"], r["model"], r["input_tokens"], r["output_tokens"], r["cost_usd"], r["keyword"]) for r in registros],
-                         [("tokens", "gpt-4o", 1000, 200, 0.0045, "17-0")])
+                         [("tokens", "gpt-6-luna", 1000, 200, 0.0002, "17-0")])
         self.assertEqual(openai.respostas, [])
 
     def test_pelo_plano_o_texto_vai_pela_responses_api_sem_custo_em_dolar_e_com_o_que_a_chave_teria_cobrado(self):
@@ -40,7 +40,7 @@ class OTextoPelaPorta(unittest.TestCase):
         self.assertEqual((autorizacao, corpo["model"], corpo["instructions"]), ("Bearer acesso-do-teste", "gpt-6-luna", "o prompt"))
         self.assertNotIn("temperature", corpo)
         self.assertEqual([(r["type"], r["model"], r["cost_usd"], r["would_cost_usd"], r["keyword"]) for r in registros],
-                         [("plan_tokens", "gpt-6-luna", 0.0, 0.0045, "17-0")])
+                         [("plan_tokens", "gpt-6-luna", 0.0, 0.0002, "17-0")])
         self.assertNotIn("acesso-do-teste", json.dumps(registros))
         self.assertEqual(openai.chats, [])
 
@@ -89,7 +89,7 @@ class ACorrecaoPelaPorta(unittest.TestCase):
         self.assertEqual(corrigida, "She give up the job")
         self.assertEqual(openai.correcoes, [("Bearer " + CHAVE_GUARDADA, "She give up the job", "give up")])
         self.assertEqual([(r["type"], r["model"], r["input_tokens"], r["output_tokens"], r["cost_usd"]) for r in registros],
-                         [("correction_tokens", "gpt-4o", 300, 40, 0.00115)])
+                         [("correction_tokens", "gpt-6-luna", 300, 40, 5e-05)])
 
     def test_pelo_plano_a_correcao_nao_gasta_a_chave_e_custa_zero(self):
         with tempfile.TemporaryDirectory() as pasta, OpenAIDeMentira() as openai:

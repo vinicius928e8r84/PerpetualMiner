@@ -113,7 +113,7 @@ class IaDosCartoes:
     def pedido_do_texto(self, pagador, config, etapa=TEXTO):
         if etapa not in (TEXTO, CORRECAO):
             raise ValueError(etapa)
-        modelo_do_motor = config["openai"].get("chat_model", "gpt-4o")
+        modelo_do_motor = config["openai"].get("chat_model", "gpt-6-luna")
         cred = self._com_o_endereco(pagador.credencial)
         cred["modelo"] = cred["modelo"] or modelo_do_motor
         pelo_plano = pagador.quem == PLANO

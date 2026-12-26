@@ -117,6 +117,14 @@ class RegistroPeloUsoDevolvido(unittest.TestCase):
         self.assertEqual(gasto, cost_tracker.TokenUsage("gpt-4.1-mini", 27000, 50, 26000))
         self.assertEqual(cost_tracker.TokenUsage.from_usage("gpt-4o", {}), cost_tracker.TokenUsage("gpt-4o", 0, 0, 0))
 
+    def test_os_tokens_escritos_no_cache_custam_a_tarifa_da_escrita(self):
+        gasto = cost_tracker.TokenUsage.from_usage("gpt-6-luna", {"entrada": 2000, "saida": 300, "em_cache": 100, "escrito_no_cache": 1500})
+        with tempfile.TemporaryDirectory() as pasta:
+            custo = cost_tracker.record_tokens(pasta, gasto)
+            [gravado] = linhas(pasta)
+        self.assertAlmostEqual(custo, (400 * 0.1 + 100 * 0.01 + 1500 * 0.125 + 300 * 0.5) / 1e6, places=12)
+        self.assertEqual(gravado["cache_write_tokens"], 1500)
+
     def test_o_cache_o_plano_e_a_correcao_tambem_descontam(self):
         gasto = cost_tracker.TokenUsage("gpt-4o", 1000, 0, 1000)
         with tempfile.TemporaryDirectory() as pasta:

@@ -1,11 +1,12 @@
 {
-  "fonte": "A lista nossa do modelo dos cartões (#157): viaja com a extensão, dentro da Conexão com o Anki. `texto` e `foto` dizem o que o modelo faz; a chave só oferece quem tem os dois. `saida` é o dia em que a OpenAI tira o modelo do ar (AAAA-MM-DD), ou null enquanto ela não anunciou: no dia o Envio passa sozinho para o Automático. Os modelos aqui são os que o motor chama com `temperature`.",
+  "fonte": "A lista nossa do modelo dos cartões (#157): viaja com a extensão, dentro da Conexão com o Anki. `texto` e `foto` dizem o que o modelo faz; a chave só oferece quem tem os dois. `saida` é o dia em que a OpenAI tira o modelo do ar (AAAA-MM-DD, de https://developers.openai.com/api/docs/deprecations), ou null enquanto ela não anunciou: no dia o Envio passa sozinho para o Automático. Os modelos aqui são os que o motor sabe chamar: os gpt-6 sem `temperature`, os outros com ela.",
   "modelos": [
-    {"modelo": "gpt-4o", "texto": true, "foto": true, "saida": null},
-    {"modelo": "gpt-4o-mini", "texto": true, "foto": true, "saida": null},
-    {"modelo": "gpt-4.1", "texto": true, "foto": true, "saida": null},
-    {"modelo": "gpt-4.1-mini", "texto": true, "foto": true, "saida": null},
-    {"modelo": "gpt-4.1-nano", "texto": true, "foto": true, "saida": null},
-    {"modelo": "gpt-3.5-turbo", "texto": true, "foto": false, "saida": null}
+    {"modelo": "gpt-6-luna", "texto": true, "foto": true, "saida": null},
+    {"modelo": "gpt-4o", "texto": true, "foto": true, "saida": "2027-01-14"},
+    {"modelo": "gpt-4o-mini", "texto": true, "foto": true, "saida": "2027-01-14"},
+    {"modelo": "gpt-4.1", "texto": true, "foto": true, "saida": "2027-01-14"},
+    {"modelo": "gpt-4.1-mini", "texto": true, "foto": true, "saida": "2027-01-14"},
+    {"modelo": "gpt-4.1-nano", "texto": true, "foto": true, "saida": "2026-10-23"},
+    {"modelo": "gpt-3.5-turbo", "texto": true, "foto": false, "saida": "2026-10-23"}
   ]
 }

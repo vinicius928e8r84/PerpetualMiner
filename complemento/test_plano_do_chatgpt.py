@@ -96,7 +96,7 @@ class OsCustosDoPlano(unittest.TestCase):
             conexao.esperar(ID, limite=60)
             [linha] = json.loads(conexao.pedir("POST", "/analytics/jobs", corpo={"lang": "all"})[2])["jobs"]
             registros = conexao.arquivos()[os.path.join("custos", ID, "costs.jsonl")].decode("utf-8")
-        self.assertEqual(linha["plan"], {"cards": 2, "wouldCostUsd": 0.009})
+        self.assertEqual(linha["plan"], {"cards": 2, "wouldCostUsd": 0.0004})
         self.assertEqual((linha["successfulCards"], linha["costs"]["cardUsd"]), (2, 0.0))
         self.assertNotIn("gave up", registros)
 
@@ -106,7 +106,7 @@ class OsCustosDoPlano(unittest.TestCase):
             conexao.esperar(ID)
             [linha] = json.loads(conexao.pedir("POST", "/analytics/jobs", corpo={"lang": "all"})[2])["jobs"]
         self.assertNotIn("plan", linha)
-        self.assertEqual(linha["costs"]["cardUsd"], 0.0045)
+        self.assertEqual(linha["costs"]["cardUsd"], 0.0002)
 
     def test_o_limite_do_plano_nao_conta_cartao_que_o_plano_nao_fez(self):
         with tempfile.TemporaryDirectory() as pasta, EnvioNoTeste(pasta) as conexao:

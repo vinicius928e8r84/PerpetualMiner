@@ -23,11 +23,23 @@ class ImageGuardTests(unittest.TestCase):
         decisao, pedidos, custos = self.decidir("bicycle", resposta("C"))
         self.assertTrue(decisao)
         corpo = pedidos[0]["corpo"]
-        self.assertEqual((corpo["model"], corpo["max_tokens"], corpo["temperature"], corpo["messages"][1]), ("gpt-4o-mini", 1, 0, {"role": "user", "content": "bicycle"}))
-        self.assertEqual([(c["type"], c["model"], c["keyword"]) for c in custos], [("tokens", "gpt-4o-mini", "[image_guard] bicycle")])
+        self.assertEqual(
+            (corpo["model"], corpo["max_completion_tokens"], corpo["reasoning_effort"], corpo["messages"][1]),
+            ("gpt-6-luna", 16, "none", {"role": "user", "content": "bicycle"}),
+        )
+        self.assertNotIn("temperature", corpo)
+        self.assertEqual([(c["type"], c["model"], c["keyword"]) for c in custos], [("tokens", "gpt-6-luna", "[image_guard] bicycle")])
 
     def test_an_abstract_answer_skips_the_image(self):
         self.assertFalse(self.decidir("bicycle", resposta("A"))[0])
+
+    def test_a_concrete_answer_with_punctuation_still_generates_the_image(self):
+        for letra in ("C.", "**C**", "_C_", "(C)", "c - concrete", "Concrete."):
+            self.assertTrue(self.decidir("bicycle", resposta(letra))[0], letra)
+
+    def test_another_word_that_starts_with_c_is_not_a_concrete_answer(self):
+        for outra in ("Category: A", "Can't tell"):
+            self.assertFalse(self.decidir("bicycle", resposta(outra))[0], outra)
 
     def test_an_abstract_pattern_is_decided_without_asking_the_model(self):
         decisao, pedidos, _ = self.decidir("resilience", resposta("C"))

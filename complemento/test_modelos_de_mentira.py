@@ -14,7 +14,7 @@ def lista_do_cenario(cenario):
     with open(LISTA_NOSSA, encoding="utf-8") as arquivo:
         lista = json.load(arquivo)["modelos"]
     lista += _modelos_so_do_plano(cenario, lista)
-    return [dict(modelo, saida=cenario["saidas"].get(modelo["modelo"], modelo["saida"])) for modelo in lista]
+    return [dict(modelo, saida=cenario["saidas"].get(modelo["modelo"])) for modelo in lista]
 
 
 def _a_pessoa_ja_tinha_escolhido(cenario):

@@ -33,7 +33,7 @@ class OsPrecosMoramNoArquivoDeDados(unittest.TestCase):
         for modelo, entrada in precos()["texto"].items():
             with self.subTest(modelo):
                 self.assertEqual(entrada["fonte"], PAGINA_DE_PRECOS)
-                self.assertEqual(entrada["data"], "2026-12-15")
+                self.assertIn(entrada["data"], ("2026-12-15", "2026-12-24"))
 
     def test_o_preco_estimado_mostra_a_conta_e_a_conta_fecha_com_o_valor(self):
         estimados = [(modelo, entrada) for modelo, entrada in precos()["imagem"].items() if "estimativa" in entrada]

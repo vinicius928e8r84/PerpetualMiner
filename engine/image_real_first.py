@@ -164,7 +164,7 @@ class RealFirst:
         card = image_judge.CardForTheJudge(self.keyword, self.phrase, self.context, self.card_text)
         judge = image_judge.TheJudge(
             **self.pipeline.judge_extra(self.card),
-            model=self.pipeline.config["openai"].get("image_judge_model", "gpt-4.1-mini"),
+            model=self.pipeline.config["openai"].get("image_judge_model", "gpt-6-luna"),
             log_dir=self.pipeline.log_dir,
         )
         return image_judge.rank_candidates(card=card, judge=judge, candidates=candidates, mode=mode)

@@ -88,6 +88,14 @@ class Completar(unittest.TestCase):
             "corpo": {"model": "gpt-4o", "temperature": 0.2, "messages": [{"role": "user", "content": "olá"}]},
         }])
 
+    def test_o_gpt_6_vai_sem_temperature_com_o_raciocinio_desligado_e_o_teto_de_saida_no_campo_novo(self):
+        pergunta = openai_http.PerguntaDoChat([{"role": "user", "content": "olá"}], temperatura=0.2, max_tokens=16)
+        with OpenAIDeMentira([resposta_do_chat("oi")]) as openai:
+            openai_http.completar(cred(openai.base, CHAVE, "gpt-6-luna"), pergunta)
+        self.assertEqual(openai.pedidos[0]["corpo"], {
+            "model": "gpt-6-luna", "reasoning_effort": "none", "max_completion_tokens": 16, "messages": [{"role": "user", "content": "olá"}],
+        })
+
     def test_cada_recusa_vira_o_codigo_da_chave_e_a_mensagem_da_openai_nunca_volta(self):
         casos = [
             (erro(401, "Incorrect API key provided", "invalid_api_key"), openai_http.RECUSADA),

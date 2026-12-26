@@ -133,6 +133,7 @@ class UsarAMinhaChaveNoLimite(unittest.TestCase):
     def test_usar_a_minha_chave_pede_o_texto_com_o_modelo_da_chave_e_nao_com_o_do_plano(self):
         with tempfile.TemporaryDirectory() as pasta, EnvioNoLimite(pasta, espera_do_plano=300) as conexao:
             PlanoNoLimite(conexao)
+            conexao.pedir("POST", "/ia/modelo/escolher", corpo={"modelo": "gpt-6-sol"})
             conexao.criar(pedido(ID, *DUAS_FRASES))
             conexao.esperar(ID, em_espera)
             conexao.pedir("POST", "/jobs/usar-a-chave", corpo={"jobId": ID})

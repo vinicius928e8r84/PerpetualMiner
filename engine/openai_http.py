@@ -221,12 +221,15 @@ def passageira(codigo, status):
 class PerguntaDoChat(namedtuple("PerguntaDoChat", "mensagens temperatura formato_json max_tokens", defaults=(None, False, None))):
     def corpo(self, modelo):
         corpo = {"model": modelo, "messages": self.mensagens}
-        if self.temperatura is not None:
+        gpt_6 = modelo.startswith("gpt-6")
+        if gpt_6:
+            corpo["reasoning_effort"] = "none"
+        elif self.temperatura is not None:
             corpo["temperature"] = self.temperatura
         if self.formato_json:
             corpo["response_format"] = {"type": "json_object"}
         if self.max_tokens is not None:
-            corpo["max_tokens"] = self.max_tokens
+            corpo["max_completion_tokens" if gpt_6 else "max_tokens"] = self.max_tokens
         return corpo
 
     def para_a_responses(self):
@@ -260,8 +263,9 @@ def _uso(bruto, entrada, saida, detalhe):
     if not bruto:
         return {}
     uso = {"entrada": bruto.get(entrada) or 0, "saida": bruto.get(saida) or 0}
-    em_cache = (bruto.get(detalhe) or {}).get("cached_tokens") or 0
-    return dict(uso, em_cache=em_cache) if em_cache else uso
+    partes = bruto.get(detalhe) or {}
+    do_cache = {"em_cache": partes.get("cached_tokens") or 0, "escrito_no_cache": partes.get("cache_write_tokens") or 0}
+    return dict(uso, **{nome: tokens for nome, tokens in do_cache.items() if tokens})
 
 
 def _texto_do_plano(cred, pergunta, paciencia):

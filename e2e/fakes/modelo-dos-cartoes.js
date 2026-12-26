@@ -34,7 +34,7 @@ function criarModelo(contextoDeAgora) {
   };
   definir();
 
-  const saida = modelo => estado.cenario.saidas[modelo] ?? LISTA_NOSSA.find(m => m.modelo === modelo)?.saida ?? null;
+  const saida = modelo => estado.cenario.saidas[modelo] ?? null;
   const saiu = modelo => saida(modelo) !== null && estado.hoje >= saida(modelo);
 
   const serveNaChave = m => fazTextoEFoto(m) && estado.cenario.conta.includes(m.modelo);
