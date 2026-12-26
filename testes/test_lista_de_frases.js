@@ -219,6 +219,16 @@ test('mudar o contexto de modo que a fonte filtrada some volta o filtro a Todas'
   assert.strictEqual(lista.criterio().fonte, 'all');
 });
 
+for (const operacao of ['apagar', 'apagarTudo']) {
+  test(`${operacao} que esvazia a fonte filtrada volta o filtro a Todas e mostra as que ficaram`, async () => {
+    const { lista } = abrir(FRASES);
+    lista.mudarCriterio({ fonte: 'web' });
+    await lista[operacao]([2, 4]);
+    assert.strictEqual(lista.criterio().fonte, 'all');
+    igual(lista.visiveis().map(f => f.id), [5, 3, 1]);
+  });
+}
+
 test('carregar de novo esquece as Palavras que a frase não tem mais', () => {
   const { lista } = abrir([{ id: 1, texto: 'a b', keywords: ['b@1'] }]);
   lista.carregou([{ id: 1, texto: 'a b' }]);
