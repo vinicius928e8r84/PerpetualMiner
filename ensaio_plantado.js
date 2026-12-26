@@ -1,0 +1,1 @@
+const semUso = 1;
