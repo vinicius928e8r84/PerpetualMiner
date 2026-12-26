@@ -96,9 +96,9 @@ def _tem_os_campos_da_criacao(nomes, campos):
     return bool(nomes) and all(campos[chave] in nomes for chave in ("frase", "palavra", "frase_escrita", "escrito_antes", "correcao"))
 
 
-def _a_ia_ainda_nao_leu(nota, campos):
-    escrita = nota.get(campos["frase_escrita"], "")
-    return bool(a_frase_como_texto(escrita)) and escrita != nota.get(campos["escrito_antes"], "")
+def a_ia_ainda_nao_leu(nota, campos):
+    escrita = a_frase_como_texto(nota.get(campos["frase_escrita"]))
+    return bool(escrita) and escrita != a_frase_como_texto(nota.get(campos["escrito_antes"]))
 
 
 def _frase_a_corrigir(guid, nota, campos):
@@ -116,7 +116,7 @@ def frases_a_corrigir(colecao, lang, limite):
     achadas = []
     for guid, valores in colecao.db.all("select guid, flds from notes where mid = ? order by id", tipo["id"]):
         nota = dict(zip(nomes, str(valores or "").split("\x1f")))
-        if _a_ia_ainda_nao_leu(nota, campos):
+        if a_ia_ainda_nao_leu(nota, campos):
             achadas.append(_frase_a_corrigir(guid, nota, campos))
             if len(achadas) >= limite:
                 break
