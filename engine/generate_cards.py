@@ -6,10 +6,12 @@ from typing import Callable, List, Optional, Set
 
 if __package__:
     from . import provedores
+    from .frente_da_frase import com_a_frente_da_frase
     from .parser import CardJob
     from .prompt_loader import load_prompt
 else:
     import provedores
+    from frente_da_frase import com_a_frente_da_frase
     from parser import CardJob
     from prompt_loader import load_prompt
 
@@ -332,6 +334,10 @@ def _system_prompt(config: dict, whole_phrase: bool) -> str:
     return load_prompt(config, "ru_card" if whole_phrase else "en_card")
 
 
+def _front_is_the_mined_phrase(job: CardJob, config: dict) -> bool:
+    return config.get("lang") == "ru" and not job.is_generated
+
+
 Pedir = Callable[[str, str, str], Optional[str]]
 
 
@@ -432,6 +438,8 @@ def escrever(job: CardJob, config: dict, pedir: Pedir, nome: str) -> Optional[st
     card = _card_of_the_whole_phrase(job, pedido) if whole_phrase else _card_of_the_keyword(job, pedido)
     if card is None:
         return pedido.falha
+    if whole_phrase and _front_is_the_mined_phrase(job, config):
+        card = com_a_frente_da_frase(card, job.phrase.strip())
 
     _write_card(dest, card)
     LOGGER.info("Card salvo: '%s.txt'", nome)

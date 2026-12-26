@@ -56,6 +56,7 @@ ARQUIVOS_DO_MOTOR = (
     "corrigir_frase.py",
     "cost_tracker.py",
     "extract_prompts.py",
+    "frente_da_frase.py",
     "generate_audio.py",
     "generate_cards.py",
     "estilos.json",

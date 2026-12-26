@@ -1,5 +1,6 @@
 import hashlib
 import re
+import unicodedata
 from dataclasses import dataclass
 from typing import Optional, List
 from pathlib import Path
@@ -16,12 +17,15 @@ def safe_filename(text: str) -> str:
     return stem
 
 
-def normalize_ru_phrase(text: str) -> str:
+def _ru_phrase_as_mined(text: str) -> str:
+    text = unicodedata.normalize("NFC", text)
     text = re.sub(r"\s*\[(?:Context|Contexto):.*?\]\s*$", "", text, flags=re.IGNORECASE).strip()
     text = re.sub(r"\s*\[[^\]]+\]\s*$", "", text).strip()
-    text = text.replace("ё", "е").replace("Ё", "Е")
-    text = re.sub(r"\s+", " ", text)
-    return text.strip()
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def normalize_ru_phrase(text: str) -> str:
+    return _ru_phrase_as_mined(text).replace("ё", "е").replace("Ё", "Е")
 
 
 def stable_phrase_stem(text: str, prefix_words: int = 6, hash_len: int = 10) -> str:
@@ -163,7 +167,7 @@ def parse_mining_line_ru(raw_line: str) -> Optional[MiningEntry]:
         return None
     body, *context = _split_context(line)
     target, body = _split_target_word(body)
-    phrase = normalize_ru_phrase(body)
+    phrase = _ru_phrase_as_mined(body)
     if not phrase:
         return None
     words = phrase.split()

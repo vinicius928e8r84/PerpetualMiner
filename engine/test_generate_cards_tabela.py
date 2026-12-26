@@ -231,7 +231,7 @@ class EscreverFraseInteiraTests(unittest.TestCase):
         pedidos, pedir = _pedidos_e_respostas(CARTAO_RUSSO)
         saida = _escrever(trabalho, _russo_sem_estilo, pedir)
         self.assertEqual((saida, pedidos), (
-            (None, ["9-0.txt"], _salvo(CARTAO_RUSSO), [GERANDO, SALVO]),
+            (None, ["9-0.txt"], _salvo(CARTAO_RUSSO.replace("Front\n", "Front: ")), [GERANDO, SALVO]),
             [("ru prompt", "Я не мальчик!\n[Context: Série]", "9-0")]))
 
     def test_o_estilo_que_le_a_frase_nao_confere_a_palavra(self):

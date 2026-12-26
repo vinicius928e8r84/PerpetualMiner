@@ -7,10 +7,12 @@ if __package__:
     from . import estilos
     from .send_to_anki import (
         _BACK_RE, _apply_chunk_colors, _build_front, _extract_alignments, _extract_tags_from_card, _md_to_html, normalize_front)
+    from .frente_da_frase import como_no_texto
 else:
     import estilos
     from send_to_anki import (
         _BACK_RE, _apply_chunk_colors, _build_front, _extract_alignments, _extract_tags_from_card, _md_to_html, normalize_front)
+    from frente_da_frase import como_no_texto
 
 _FONTE_RE = re.compile(r"^[^\S\n]*Source\s+Context:\s*(.+)$", re.IGNORECASE | re.MULTILINE)
 _NEGRITO_RE = re.compile(r"<b>.*?</b>", re.DOTALL)
@@ -43,7 +45,7 @@ def _frase_com_lacuna(frase: str, palavra: str) -> str:
     else:
         texto = _TAG_RE.sub("", frase)
         if palavra.strip():
-            texto = re.sub(re.escape(palavra.strip()), _MARCA, texto, flags=re.IGNORECASE)
+            texto = re.sub(re.escape(como_no_texto(palavra.strip(), texto)), _MARCA, texto, flags=re.IGNORECASE)
     return texto.replace(_MARCA, _LACUNA) if _MARCA in texto else ""
 
 
@@ -90,7 +92,7 @@ MARCA_DA_PALAVRA_CHAVE = "font-weight: bold; border-bottom: 3px solid %s;" % COR
 
 
 def _destacar(texto: str, palavra: str) -> str:
-    achou = re.search(r"(?<!\w)%s(?!\w)" % re.escape(palavra), texto, re.IGNORECASE) if palavra else None
+    achou = re.search(r"(?<!\w)%s(?!\w)" % re.escape(como_no_texto(palavra, texto)), texto, re.IGNORECASE) if palavra else None
     if not achou:
         return texto
     return '%s<span style="color: %s; font-weight: bold;">%s</span>%s' % (texto[:achou.start()], COR_DA_PALAVRA_CHAVE, texto[achou.start():achou.end()], texto[achou.end():])
@@ -99,7 +101,7 @@ def _destacar(texto: str, palavra: str) -> str:
 def _pintar(texto: str, palavras: List[Tuple[str, List[Tuple[str, str]]]], chave: str) -> str:
     marcas: Dict[str, str] = {}
     for palavra, pedacos in palavras:
-        achou = re.search(r"(?<!\w)%s(?!\w)" % re.escape(palavra), texto, re.IGNORECASE)
+        achou = re.search(r"(?<!\w)%s(?!\w)" % re.escape(como_no_texto(palavra, texto)), texto, re.IGNORECASE)
         if not achou:
             continue
         pintado = _pintada_pelos_pedacos(achou.group(0), pedacos)
