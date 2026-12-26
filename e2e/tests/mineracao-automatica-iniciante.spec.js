@@ -7,7 +7,7 @@ const PALAVRAS_DA_LINHA_CURTA = 3;
 const PALAVRAS_CONHECIDAS_DA_LINHA_NORMAL = 200;
 
 const CURTA = 'I love you';
-const COM_PALAVRA_INCOMUM = 'I see zebra';
+const COM_PALAVRA_INCOMUM = 'They see zebra';
 const DE_SEIS = 'The old man left the house';
 const OUTRA_DE_SEIS = 'The old man left the old house';
 const NOVA = palavra => ({ word: palavra, type: 'word', novos: 1 });

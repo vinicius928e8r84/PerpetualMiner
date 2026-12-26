@@ -12,7 +12,7 @@ Minerar, aqui, é pôr uma frase no histórico. Os outros termos do projeto est�
 
 Para quem aprende inglês ou russo vendo vídeo e lendo, e revisa no Anki. A tela é em português do Brasil.
 
-A extensão só conhece esses dois idiomas. Texto com letra cirílica é russo, e todo o resto ela trata como inglês.
+A extensão só conhece esses dois idiomas. Texto com letra cirílica é russo, e todo o resto ela trata como inglês. A Mineração automática é mais cautelosa: pula a legenda de outro idioma e a que ela não consegue identificar.
 
 ## O que ele faz
 

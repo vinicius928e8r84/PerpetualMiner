@@ -17,6 +17,7 @@ function videoDaPagina(pagina) {
   return {
     get paused() { return !pagina.tocando; },
     ended: false,
+    get textTracks() { return pagina.faixas; },
     parentElement: { querySelectorAll: () => [] },
     getBoundingClientRect: () => ({ width: 640, height: 360, top: 0, left: 0, bottom: 360, right: 640 }),
   };
@@ -102,6 +103,7 @@ function montarPagina({ hostname = 'www.youtube.com', estado = null, aoMandar = 
     olhar: depoisDe => { pagina.agora = INICIO + depoisDe; rodar(700); },
     selo: () => rodar(1000),
     mudarEstado: novo => pagina.ouvintes.forEach(ouvinte => ouvinte({ type: contexto.PerpetualMiner.MineracaoDoDia.MENSAGEM_ESTADO_MUDOU, state: novo })),
+    irPara: href => { contexto.window.location.href = href; },
     candidatas: () => pagina.mensagens.filter(m => m.type === 'MINERACAO_AUTOMATICA_CANDIDATE'),
   };
 }
@@ -137,51 +139,52 @@ caso('a legenda que parou por 650 ms é mandada uma vez, com o texto, a origem, 
 
 caso('a legenda que muda recomeça a espera dos 650 ms', () => {
   const p = montarPagina({ estado: estadoLigado() });
-  p.legenda('First line.');
+  p.legenda('This is what I wanted.');
   p.olhar(0);
   p.olhar(600);
-  p.legenda('Second line.');
+  p.legenda('Where are you going?');
   p.olhar(700);
   p.olhar(700 + SILENCIO_DA_LEGENDA_MS - 1);
   assert.deepStrictEqual(p.candidatas(), []);
   p.olhar(700 + SILENCIO_DA_LEGENDA_MS);
-  assert.deepStrictEqual(p.candidatas().map(c => c.texto), ['Second line.']);
+  assert.deepStrictEqual(p.candidatas().map(c => c.texto), ['Where are you going?']);
 });
 
 caso('uma legenda que já foi mandada volta a ser mandada depois de outra', () => {
   const p = montarPagina({ estado: estadoLigado() });
-  p.legenda('One.');
+  p.legenda('This is what I wanted.');
   p.olhar(0); p.olhar(700);
-  p.legenda('Two.');
+  p.legenda('Where are you going?');
   p.olhar(800); p.olhar(1500);
-  p.legenda('One.');
+  p.legenda('This is what I wanted.');
   p.olhar(1600); p.olhar(2300);
-  assert.deepStrictEqual(p.candidatas().map(c => c.texto), ['One.', 'Two.', 'One.']);
+  assert.deepStrictEqual(p.candidatas().map(c => c.texto), ['This is what I wanted.', 'Where are you going?', 'This is what I wanted.']);
 });
 
 caso('a legenda que some e volta igual não reinicia a espera: é mandada na primeira olhada', () => {
   const p = montarPagina({ estado: estadoLigado() });
-  p.legenda('Gone.');
+  p.legenda('She went to the other side.');
   p.olhar(0);
   p.legenda();
   p.olhar(1000);
-  p.legenda('Gone.');
+  p.legenda('She went to the other side.');
   p.olhar(1400);
-  assert.deepStrictEqual(p.candidatas().map(c => c.texto), ['Gone.']);
+  assert.deepStrictEqual(p.candidatas().map(c => c.texto), ['She went to the other side.']);
 });
 
 caso('nada é mandado com a Mineração automática desligada, o vídeo parado, a legenda sem texto ou o limite do dia batido', () => {
+  const LINHA = 'This is what I wanted.';
   const desligada = montarPagina({ estado: estadoLigado({ en: false }) });
-  desligada.legenda('Off.'); desligada.olhar(0); desligada.olhar(2000);
+  desligada.legenda(LINHA); desligada.olhar(0); desligada.olhar(2000);
   const parado = montarPagina({ estado: estadoLigado() });
   parado.pagina.tocando = false;
-  parado.legenda('Paused.'); parado.olhar(0); parado.olhar(2000);
+  parado.legenda(LINHA); parado.olhar(0); parado.olhar(2000);
   const sem = montarPagina({ estado: estadoLigado() });
   sem.legenda('  '); sem.olhar(0); sem.olhar(2000);
   const cheia = montarPagina({ estado: estadoLigado({ contagem: 20, limite: 20 }) });
-  cheia.legenda('Full.'); cheia.olhar(0); cheia.olhar(2000);
+  cheia.legenda(LINHA); cheia.olhar(0); cheia.olhar(2000);
   const semEstado = montarPagina({ estado: null });
-  semEstado.legenda('Unknown.'); semEstado.olhar(0); semEstado.olhar(2000);
+  semEstado.legenda(LINHA); semEstado.olhar(0); semEstado.olhar(2000);
   for (const p of [desligada, parado, sem, cheia, semEstado]) assert.deepStrictEqual(p.candidatas(), []);
 });
 
@@ -190,6 +193,63 @@ caso('a legenda em russo vai com o idioma ru', () => {
   p.legenda('Он ушёл домой.');
   p.olhar(0); p.olhar(700);
   assert.deepStrictEqual(p.candidatas().map(c => [c.texto, c.lang]), [['Он ушёл домой.', 'ru']]);
+});
+
+caso('a legenda de um idioma sem Mineração não é mandada como Inglês nem como Russo', () => {
+  for (const linha of ['Je ne sais pas ce que tu veux.', 'Ich weiß nicht, was du willst.', 'Я не знаю, що ти хочеш зробити.']) {
+    const p = montarPagina({ estado: estadoLigado({ en: true, ru: true }) });
+    p.legenda(linha); p.olhar(0); p.olhar(700);
+    assert.deepStrictEqual(p.candidatas(), [], linha);
+  }
+});
+
+caso('a linha claramente de outro idioma ou em outra escrita não vai com o Inglês do vídeo', () => {
+  for (const linha of ['Δεν ξέρω τι θέλεις να κάνεις σήμερα.', 'אני לא יודע מה אתה רוצה.', 'Tôi không biết bạn muốn gì.', 'Nevím, co chceš dneska večer dělat.', 'En tiedä, mitä haluat tehdä tänään.', 'Ναι']) {
+    const p = montarPagina({ estado: estadoLigado() });
+    p.legenda('Where are you going?'); p.olhar(0); p.olhar(700);
+    p.legenda(linha); p.olhar(800); p.olhar(1500);
+    assert.deepStrictEqual(p.candidatas().map(c => c.texto), ['Where are you going?'], linha);
+  }
+});
+
+caso('o idioma dominante do vídeo decide a fala incerta, e sem nenhuma certa ela não é mandada', () => {
+  const p = montarPagina({ estado: estadoLigado() });
+  p.legenda('Okay.'); p.olhar(0); p.olhar(700);
+  assert.deepStrictEqual(p.candidatas(), []);
+  p.legenda('Where are you going?'); p.olhar(800); p.olhar(1500);
+  p.legenda('Okay.'); p.olhar(1600); p.olhar(2300);
+  assert.deepStrictEqual(p.candidatas().map(c => c.texto), ['Where are you going?', 'Okay.']);
+  p.legenda('INTERNATIONAL SPACE STATION'); p.olhar(2400); p.olhar(3100);
+  assert.strictEqual(p.candidatas().length, 3, 'uma fala isolada tida como outro idioma segue o vídeo');
+  p.legenda('Je ne sais pas ce que tu veux.'); p.olhar(3200); p.olhar(3900);
+  p.legenda('Televisio on auki.'); p.olhar(4000); p.olhar(4700);
+  assert.strictEqual(p.candidatas().length, 3);
+});
+
+caso('a linha incerta não herda o idioma de outro vídeo nem passa por cima do declarado', () => {
+  const p = montarPagina({ estado: estadoLigado() });
+  p.legenda('Where are you going?'); p.olhar(0); p.olhar(700);
+  p.irPara('https://www.youtube.com/watch?v=2');
+  p.legenda('Okay.'); p.olhar(800); p.olhar(1500);
+  assert.strictEqual(p.candidatas().length, 1);
+
+  const faixa = montarPagina({ hostname: 'exemplo.com', estado: estadoLigado() });
+  const dizer = (language, text, ms) => {
+    faixa.pagina.faixas = [{ mode: 'showing', language, activeCues: [{ text }] }];
+    faixa.olhar(ms); faixa.olhar(ms + 700);
+  };
+  dizer('en', 'Where are you going?', 0);
+  dizer('da', 'Okay.', 800);
+  assert.strictEqual(faixa.candidatas().length, 1);
+});
+
+caso('o idioma declarado pela faixa nativa decide a linha incerta', () => {
+  for (const [language, mandadas] of [['en-US', ['Okay.']], ['fr', []], ['', []]]) {
+    const p = montarPagina({ hostname: 'exemplo.com', estado: estadoLigado() });
+    p.pagina.faixas = [{ mode: 'showing', language, activeCues: [{ text: 'Okay.' }] }];
+    p.olhar(0); p.olhar(700);
+    assert.deepStrictEqual(p.candidatas().map(c => c.texto), mandadas, language);
+  }
 });
 
 caso('a resposta saved mostra o aviso com o idioma, a conta do dia, a frase e a Palavra; skip e sem resposta não mostram', () => {
@@ -210,7 +270,7 @@ caso('a resposta saved mostra o aviso com o idioma, a conta do dia, a frase e a 
 
   for (const resposta of [{ action: 'skip', reason: 'known', state: estadoLigado() }, null]) {
     const outra = montarPagina({ estado, aoMandar: () => resposta });
-    outra.legenda('Skip.'); outra.olhar(0); outra.olhar(700);
+    outra.legenda('Where are you going?'); outra.olhar(0); outra.olhar(700);
     assert.deepStrictEqual(outra.avisos, []);
   }
 });
