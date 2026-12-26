@@ -1,0 +1,522 @@
+{
+  "es": {
+    "nome": "Espanhol",
+    "tipo_de_nota": "PerpetualMiner Espanhol",
+    "baralho": "PerpetualMiner::Espanhol",
+    "entrada": "frase",
+    "campos": ["frase", "audio_da_frase", "palavra", "audio_da_palavra", "pronuncia", "literal", "natural", "cena", "fonte", "imagem", "definicao", "outro_exemplo", "dica", "lacuna", "frase_escrita", "escrito_antes", "correcao", "significado_simples"],
+    "ordem_do_verso": ["pronuncia", "literal", "natural", "cena", "imagem"],
+    "niveis": {
+      "iniciante": {
+        "verso": ["pronuncia", "literal", "natural", "cena", "imagem"],
+        "guarda": ["palavra"],
+        "cores": true,
+        "explicacoes": {
+          "en": {
+            "prompt": "prompts/es_iniciante_en.txt",
+            "exemplo": {
+              "palavra": "autobús",
+              "texto": [
+                "Front",
+                "Llevo media hora esperando el autobús.",
+                "",
+                "Back",
+                "Pronunciation: YEH-boh MEH-dyah OH-rah es-peh-RAHN-doh el ow-toh-BOOS",
+                "",
+                "Literal: I-have-been half hour waiting-for the bus.",
+                "",
+                "Natural: I've been waiting for the bus for half an hour.",
+                "",
+                "Gist: Someone complains that the bus is late.",
+                "",
+                "Alignment:",
+                "1 | Llevo | I-have-been",
+                "2 | media hora | half hour",
+                "3 | esperando | waiting-for",
+                "4 | el autobús | the bus"
+              ]
+            }
+          },
+          "pt": {
+            "prompt": "prompts/es_iniciante_pt.txt",
+            "exemplo": {
+              "palavra": "autobús",
+              "texto": [
+                "Front",
+                "Llevo media hora esperando el autobús.",
+                "",
+                "Back",
+                "Pronunciation: IÊ-vo MÊ-dia Ó-ra es-pe-RAN-do el au-to-BUS",
+                "",
+                "Literal: Estou-há meia hora esperando o ônibus.",
+                "",
+                "Natural: Faz meia hora que estou esperando o ônibus.",
+                "",
+                "Gist: Alguém reclama que o ônibus está atrasado.",
+                "",
+                "Alignment:",
+                "1 | Llevo | Estou-há",
+                "2 | media hora | meia hora",
+                "3 | esperando | esperando",
+                "4 | el autobús | o ônibus"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "pt": {
+    "nome": "Português",
+    "tipo_de_nota": "PerpetualMiner Português",
+    "baralho": "PerpetualMiner::Português",
+    "entrada": "frase",
+    "campos": ["frase", "audio_da_frase", "palavra", "audio_da_palavra", "pronuncia", "literal", "natural", "cena", "fonte", "imagem", "definicao", "outro_exemplo", "dica", "lacuna", "frase_escrita", "escrito_antes", "correcao", "significado_simples"],
+    "ordem_do_verso": ["pronuncia", "literal", "natural", "cena", "imagem"],
+    "niveis": {
+      "iniciante": {
+        "verso": ["pronuncia", "literal", "natural", "cena", "imagem"],
+        "guarda": ["palavra"],
+        "cores": true,
+        "explicacoes": {
+          "en": {
+            "prompt": "prompts/pt_iniciante_en.txt",
+            "exemplo": {
+              "palavra": "saudade",
+              "texto": [
+                "Front",
+                "Eu tô morrendo de saudade de você.",
+                "",
+                "Back",
+                "Pronunciation: EH-oo toh moh-HEN-doo jee sow-DAH-jee jee voh-SEH",
+                "",
+                "Literal: I am dying of missing of you.",
+                "",
+                "Natural: I miss you so much!",
+                "",
+                "Gist: Someone tells a person far away how much they miss them.",
+                "",
+                "Alignment:",
+                "1 | Eu | I",
+                "2 | tô | am",
+                "3 | morrendo | dying",
+                "4 | de saudade | of missing",
+                "5 | de você | of you"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "fr": {
+    "nome": "Francês",
+    "tipo_de_nota": "PerpetualMiner Francês",
+    "baralho": "PerpetualMiner::Francês",
+    "entrada": "frase",
+    "campos": ["frase", "audio_da_frase", "palavra", "audio_da_palavra", "pronuncia", "literal", "natural", "cena", "fonte", "imagem", "definicao", "outro_exemplo", "dica", "lacuna", "frase_escrita", "escrito_antes", "correcao", "significado_simples"],
+    "ordem_do_verso": ["pronuncia", "literal", "natural", "cena", "imagem"],
+    "niveis": {
+      "iniciante": {
+        "verso": ["pronuncia", "literal", "natural", "cena", "imagem"],
+        "guarda": ["palavra"],
+        "cores": true,
+        "explicacoes": {
+          "en": {
+            "prompt": "prompts/fr_iniciante_en.txt",
+            "exemplo": {
+              "palavra": "gare",
+              "texto": [
+                "Front",
+                "On se retrouve devant la gare ?",
+                "",
+                "Back",
+                "Pronunciation: ohn suh ruh-TROOV duh-VAHN lah GAR",
+                "",
+                "Literal: We each-other meet in-front-of the station?",
+                "",
+                "Natural: Shall we meet in front of the station?",
+                "",
+                "Gist: Two friends arrange where to meet.",
+                "",
+                "Alignment:",
+                "1 | On | We",
+                "2 | se retrouve | each-other meet",
+                "3 | devant | in-front-of",
+                "4 | la gare | the station"
+              ]
+            }
+          },
+          "pt": {
+            "prompt": "prompts/fr_iniciante_pt.txt",
+            "exemplo": {
+              "palavra": "gare",
+              "texto": [
+                "Front",
+                "On se retrouve devant la gare ?",
+                "",
+                "Back",
+                "Pronunciation: on se re-TRUV de-VAN la GAR",
+                "",
+                "Literal: A-gente se encontra diante-de a estação?",
+                "",
+                "Natural: A gente se encontra em frente à estação?",
+                "",
+                "Gist: Dois amigos combinam onde vão se encontrar.",
+                "",
+                "Alignment:",
+                "1 | On | A-gente",
+                "2 | se retrouve | se encontra",
+                "3 | devant | diante-de",
+                "4 | la gare | a estação"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "de": {
+    "nome": "Alemão",
+    "tipo_de_nota": "PerpetualMiner Alemão",
+    "baralho": "PerpetualMiner::Alemão",
+    "entrada": "frase",
+    "campos": ["frase", "audio_da_frase", "palavra", "audio_da_palavra", "pronuncia", "literal", "natural", "cena", "fonte", "imagem", "definicao", "outro_exemplo", "dica", "lacuna", "frase_escrita", "escrito_antes", "correcao", "significado_simples"],
+    "ordem_do_verso": ["pronuncia", "literal", "natural", "cena", "imagem"],
+    "niveis": {
+      "iniciante": {
+        "verso": ["pronuncia", "literal", "natural", "cena", "imagem"],
+        "guarda": ["palavra"],
+        "cores": true,
+        "explicacoes": {
+          "en": {
+            "prompt": "prompts/de_iniciante_en.txt",
+            "exemplo": {
+              "palavra": "Bescheid",
+              "texto": [
+                "Front",
+                "Kannst du mir kurz Bescheid geben?",
+                "",
+                "Back",
+                "Pronunciation: kahnst doo meer koorts buh-SHYTE GAY-ben",
+                "",
+                "Literal: Can you me briefly notice give?",
+                "",
+                "Natural: Can you quickly let me know?",
+                "",
+                "Gist: Someone asks a colleague for a quick answer.",
+                "",
+                "Alignment:",
+                "1 | Kannst | Can",
+                "2 | du | you",
+                "3 | mir | me",
+                "4 | kurz | briefly",
+                "5 | Bescheid geben | notice give"
+              ]
+            }
+          },
+          "pt": {
+            "prompt": "prompts/de_iniciante_pt.txt",
+            "exemplo": {
+              "palavra": "Bescheid",
+              "texto": [
+                "Front",
+                "Kannst du mir kurz Bescheid geben?",
+                "",
+                "Back",
+                "Pronunciation: kanst du MI-a KURTS be-CHAIT GUÊ-ben",
+                "",
+                "Literal: Pode você me rapidinho aviso dar?",
+                "",
+                "Natural: Você pode me avisar rapidinho?",
+                "",
+                "Gist: Alguém pede uma resposta rápida a um colega.",
+                "",
+                "Alignment:",
+                "1 | Kannst | Pode",
+                "2 | du | você",
+                "3 | mir | me",
+                "4 | kurz | rapidinho",
+                "5 | Bescheid geben | aviso dar"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "it": {
+    "nome": "Italiano",
+    "tipo_de_nota": "PerpetualMiner Italiano",
+    "baralho": "PerpetualMiner::Italiano",
+    "entrada": "frase",
+    "campos": ["frase", "audio_da_frase", "palavra", "audio_da_palavra", "pronuncia", "literal", "natural", "cena", "fonte", "imagem", "definicao", "outro_exemplo", "dica", "lacuna", "frase_escrita", "escrito_antes", "correcao", "significado_simples"],
+    "ordem_do_verso": ["pronuncia", "literal", "natural", "cena", "imagem"],
+    "niveis": {
+      "iniciante": {
+        "verso": ["pronuncia", "literal", "natural", "cena", "imagem"],
+        "guarda": ["palavra"],
+        "cores": true,
+        "explicacoes": {
+          "en": {
+            "prompt": "prompts/it_iniciante_en.txt",
+            "exemplo": {
+              "palavra": "l'ora",
+              "texto": [
+                "Front",
+                "Non vedo l'ora di rivederti.",
+                "",
+                "Back",
+                "Pronunciation: nohn VEH-doh LOH-rah dee ree-veh-DEHR-tee",
+                "",
+                "Literal: Not I-see the-hour of to-see-again-you.",
+                "",
+                "Natural: I can't wait to see you again.",
+                "",
+                "Gist: Someone is eager to meet a person they miss.",
+                "",
+                "Alignment:",
+                "1 | Non | Not",
+                "2 | vedo | I-see",
+                "3 | l'ora | the-hour",
+                "4 | di | of",
+                "5 | rivederti | to-see-again-you"
+              ]
+            }
+          },
+          "pt": {
+            "prompt": "prompts/it_iniciante_pt.txt",
+            "exemplo": {
+              "palavra": "l'ora",
+              "texto": [
+                "Front",
+                "Non vedo l'ora di rivederti.",
+                "",
+                "Back",
+                "Pronunciation: non VÊ-do LÓ-ra di ri-ve-DÊR-ti",
+                "",
+                "Literal: Não vejo a-hora de rever-te.",
+                "",
+                "Natural: Não vejo a hora de te ver de novo.",
+                "",
+                "Gist: Alguém está ansioso para reencontrar uma pessoa querida.",
+                "",
+                "Alignment:",
+                "1 | Non | Não",
+                "2 | vedo | vejo",
+                "3 | l'ora | a-hora",
+                "4 | di | de",
+                "5 | rivederti | rever-te"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "ja": {
+    "nome": "Japonês",
+    "tipo_de_nota": "PerpetualMiner Japonês",
+    "baralho": "PerpetualMiner::Japonês",
+    "entrada": "frase",
+    "campos": ["frase", "audio_da_frase", "palavra", "audio_da_palavra", "pronuncia", "literal", "natural", "cena", "fonte", "imagem", "definicao", "outro_exemplo", "dica", "lacuna", "frase_escrita", "escrito_antes", "correcao", "significado_simples"],
+    "ordem_do_verso": ["pronuncia", "literal", "natural", "cena", "imagem"],
+    "niveis": {
+      "iniciante": {
+        "verso": ["pronuncia", "literal", "natural", "cena", "imagem"],
+        "guarda": ["palavra"],
+        "cores": true,
+        "explicacoes": {
+          "en": {
+            "prompt": "prompts/ja_iniciante_en.txt",
+            "exemplo": {
+              "palavra": "友だち",
+              "texto": [
+                "Front",
+                "駅の前で友だちを待っています。",
+                "",
+                "Back",
+                "Pronunciation: eki no mae de tomodachi o matte imasu",
+                "",
+                "Literal: Station-of front-at friend waiting-am.",
+                "",
+                "Natural: I'm waiting for a friend in front of the station.",
+                "",
+                "Gist: Someone says on the phone where they are.",
+                "",
+                "Alignment:",
+                "1 | 駅の | Station-of",
+                "2 | 前で | front-at",
+                "3 | 友だちを | friend",
+                "4 | 待っています | waiting-am"
+              ]
+            }
+          },
+          "pt": {
+            "prompt": "prompts/ja_iniciante_pt.txt",
+            "exemplo": {
+              "palavra": "友だち",
+              "texto": [
+                "Front",
+                "駅の前で友だちを待っています。",
+                "",
+                "Back",
+                "Pronunciation: eki no mae de tomodachi o matte imasu",
+                "",
+                "Literal: Estação-de frente-em amigo esperando-estou.",
+                "",
+                "Natural: Estou esperando um amigo em frente à estação.",
+                "",
+                "Gist: Alguém conta ao telefone onde está.",
+                "",
+                "Alignment:",
+                "1 | 駅の | Estação-de",
+                "2 | 前で | frente-em",
+                "3 | 友だちを | amigo",
+                "4 | 待っています | esperando-estou"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "zh": {
+    "nome": "Chinês",
+    "tipo_de_nota": "PerpetualMiner Chinês",
+    "baralho": "PerpetualMiner::Chinês",
+    "entrada": "frase",
+    "campos": ["frase", "audio_da_frase", "palavra", "audio_da_palavra", "pronuncia", "literal", "natural", "cena", "fonte", "imagem", "definicao", "outro_exemplo", "dica", "lacuna", "frase_escrita", "escrito_antes", "correcao", "significado_simples"],
+    "ordem_do_verso": ["pronuncia", "literal", "natural", "cena", "imagem"],
+    "niveis": {
+      "iniciante": {
+        "verso": ["pronuncia", "literal", "natural", "cena", "imagem"],
+        "guarda": ["palavra"],
+        "cores": true,
+        "explicacoes": {
+          "en": {
+            "prompt": "prompts/zh_iniciante_en.txt",
+            "exemplo": {
+              "palavra": "下次",
+              "texto": [
+                "Front",
+                "我们下次再聊吧。",
+                "",
+                "Back",
+                "Pronunciation: wǒmen xiàcì zài liáo ba",
+                "",
+                "Literal: We next-time again chat let's.",
+                "",
+                "Natural: Let's chat again next time.",
+                "",
+                "Gist: Someone ends a conversation in a friendly way.",
+                "",
+                "Alignment:",
+                "1 | 我们 | We",
+                "2 | 下次 | next-time",
+                "3 | 再 | again",
+                "4 | 聊 | chat",
+                "5 | 吧 | let's"
+              ]
+            }
+          },
+          "pt": {
+            "prompt": "prompts/zh_iniciante_pt.txt",
+            "exemplo": {
+              "palavra": "下次",
+              "texto": [
+                "Front",
+                "我们下次再聊吧。",
+                "",
+                "Back",
+                "Pronunciation: wǒmen xiàcì zài liáo ba",
+                "",
+                "Literal: Nós próxima-vez de-novo conversar vamos.",
+                "",
+                "Natural: Vamos conversar de novo na próxima vez.",
+                "",
+                "Gist: Alguém encerra uma conversa de um jeito simpático.",
+                "",
+                "Alignment:",
+                "1 | 我们 | Nós",
+                "2 | 下次 | próxima-vez",
+                "3 | 再 | de-novo",
+                "4 | 聊 | conversar",
+                "5 | 吧 | vamos"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "ko": {
+    "nome": "Coreano",
+    "tipo_de_nota": "PerpetualMiner Coreano",
+    "baralho": "PerpetualMiner::Coreano",
+    "entrada": "frase",
+    "campos": ["frase", "audio_da_frase", "palavra", "audio_da_palavra", "pronuncia", "literal", "natural", "cena", "fonte", "imagem", "definicao", "outro_exemplo", "dica", "lacuna", "frase_escrita", "escrito_antes", "correcao", "significado_simples"],
+    "ordem_do_verso": ["pronuncia", "literal", "natural", "cena", "imagem"],
+    "niveis": {
+      "iniciante": {
+        "verso": ["pronuncia", "literal", "natural", "cena", "imagem"],
+        "guarda": ["palavra"],
+        "cores": true,
+        "explicacoes": {
+          "en": {
+            "prompt": "prompts/ko_iniciante_en.txt",
+            "exemplo": {
+              "palavra": "싫어",
+              "texto": [
+                "Front",
+                "오늘은 왠지 아무것도 하기 싫어.",
+                "",
+                "Back",
+                "Pronunciation: oneureun waenji amugeotdo hagi sireo",
+                "",
+                "Literal: Today for-some-reason anything-at-all doing don't-want.",
+                "",
+                "Natural: For some reason I don't feel like doing anything today.",
+                "",
+                "Gist: Someone has no energy and wants a lazy day.",
+                "",
+                "Alignment:",
+                "1 | 오늘은 | Today",
+                "2 | 왠지 | for-some-reason",
+                "3 | 아무것도 | anything-at-all",
+                "4 | 하기 | doing",
+                "5 | 싫어 | don't-want"
+              ]
+            }
+          },
+          "pt": {
+            "prompt": "prompts/ko_iniciante_pt.txt",
+            "exemplo": {
+              "palavra": "싫어",
+              "texto": [
+                "Front",
+                "오늘은 왠지 아무것도 하기 싫어.",
+                "",
+                "Back",
+                "Pronunciation: oneureun waenji amugeotdo hagi sireo",
+                "",
+                "Literal: Hoje por-algum-motivo qualquer-coisa fazer não-quero.",
+                "",
+                "Natural: Hoje, não sei por quê, não estou a fim de fazer nada.",
+                "",
+                "Gist: Alguém está sem energia e quer um dia de preguiça.",
+                "",
+                "Alignment:",
+                "1 | 오늘은 | Hoje",
+                "2 | 왠지 | por-algum-motivo",
+                "3 | 아무것도 | qualquer-coisa",
+                "4 | 하기 | fazer",
+                "5 | 싫어 | não-quero"
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}
