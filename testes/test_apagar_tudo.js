@@ -47,7 +47,7 @@ async function comContaApagaDaNuvemSoAsFrasesAteOMomentoConfirmado() {
   assert.deepStrictEqual(await local.get({ pm_apagar_tudo: null }), { pm_apagar_tudo: null }, 'o Apagar tudo pendente foi concluído');
 }
 
-async function oApagarTudoPendenteVaiAteOMomentoConfirmado() {
+async function oApagarTudoPendenteGuardaAListaDasFrasesContadas() {
   const nuvem = nuvemEmMemoria([frase(1_000, 'He barely made it to the station.')]);
   nuvem.listarFrases = async () => { throw new Error('nuvem fora do ar'); };
   const local = areaEmMemoria();
@@ -56,8 +56,8 @@ async function oApagarTudoPendenteVaiAteOMomentoConfirmado() {
   const { ok } = await sincronizacao.apagarTudo(['1000'], 3_000);
 
   assert.strictEqual(ok, false);
-  assert.deepStrictEqual(await local.get({ pm_apagar_tudo: null }), { pm_apagar_tudo: { uid: 'uid-teste', ate: 3_000 } },
-    'a volta seguinte apaga só até o momento confirmado');
+  assert.deepStrictEqual(await local.get({ pm_apagar_tudo: null }), { pm_apagar_tudo: { uid: 'uid-teste', ids: ['1000'] } },
+    'a volta seguinte apaga só as Frases contadas');
 }
 
 async function umaSubidaEmVooDeUmaFraseContadaNaoARessuscitaNoOutroComputador() {
@@ -85,7 +85,7 @@ async function semOMomentoApagaTudoQueEstaNaNuvemAgora() {
 (async () => {
   const casos = [
     comContaApagaDaNuvemSoAsFrasesAteOMomentoConfirmado,
-    oApagarTudoPendenteVaiAteOMomentoConfirmado,
+    oApagarTudoPendenteGuardaAListaDasFrasesContadas,
     umaSubidaEmVooDeUmaFraseContadaNaoARessuscitaNoOutroComputador,
     semOMomentoApagaTudoQueEstaNaNuvemAgora,
   ];
