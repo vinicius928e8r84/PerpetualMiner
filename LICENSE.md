@@ -1,6 +1,6 @@
 # Licença do PerpetualMiner
 
-Copyright (c) 2026 vinicius928e8r84. Todos os direitos reservados.
+Copyright (c) 2026 itsfromvinicius. Todos os direitos reservados.
 
 Este repositório tem partes com licenças diferentes. A versão em português é a que vale; a versão em inglês está no fim.
 
@@ -24,6 +24,8 @@ O código está aqui só para leitura.
 - usar para criar ou manter um produto ou serviço concorrente;
 - rodar comercialmente.
 
+Para pedir autorização, abra uma issue em <https://github.com/itsfromvinicius/perpetualminer-suporte/issues>. As issues são públicas. O pedido não é autorização: ela só vale quando o titular responde por escrito que autoriza.
+
 O software é oferecido como está, sem garantia, no limite que a lei permite.
 
 ## 2. A Conexão com o Anki
@@ -40,4 +42,4 @@ As versões publicadas sob a AGPL-3.0 antes desta mudança continuam sob a AGPL-
 
 ## In English
 
-Copyright (c) 2026 vinicius928e8r84. All rights reserved. The source outside the parts named below is available for reading only. You may view it and fork it within GitHub as its Terms of Service allow; install and use, for yourself and unmodified, the official extension the owner publishes on the Chrome Web Store; and do what the law allows without permission. Without the owner's written permission you may not otherwise copy or modify it, redistribute, publish or sell it, offer it as a service, use it to build or run a competing product or service, or run it commercially, in whole or in part, for free or for money. `complemento/`, `engine/` and `conexao/perpetualminer.ankiaddon` are under the GNU AGPL, version 3 (`licencas/agpl-3.0/LICENSE.md`), and nothing here limits the rights it gives. Third-party works keep their own licenses (`TERCEIROS.md`). Versions published earlier under the AGPL-3.0 stay under it. Provided as is, without warranty, as far as the law allows.
+Copyright (c) 2026 itsfromvinicius. All rights reserved. The source outside the parts named below is available for reading only. You may view it and fork it within GitHub as its Terms of Service allow; install and use, for yourself and unmodified, the official extension the owner publishes on the Chrome Web Store; and do what the law allows without permission. Without the owner's written permission you may not otherwise copy or modify it, redistribute, publish or sell it, offer it as a service, use it to build or run a competing product or service, or run it commercially, in whole or in part, for free or for money. To ask for permission, open an issue at <https://github.com/itsfromvinicius/perpetualminer-suporte/issues>. Issues are public. A request is not permission: it is given only when the owner grants it in writing. `complemento/`, `engine/` and `conexao/perpetualminer.ankiaddon` are under the GNU AGPL, version 3 (`licencas/agpl-3.0/LICENSE.md`), and nothing here limits the rights it gives. Third-party works keep their own licenses (`TERCEIROS.md`). Versions published earlier under the AGPL-3.0 stay under it. Provided as is, without warranty, as far as the law allows.
