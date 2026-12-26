@@ -192,7 +192,7 @@ Agentes começam por [`AGENTS.md`](AGENTS.md). O papel de cada arquivo está em 
 
 ## Licença
 
-[AGPL-3.0](LICENSE.md). As fontes Manrope e JetBrains Mono vêm no pacote sob a OFL, com as licenças em `veio/fontes/`.
+O código da extensão é público só para leitura, com [todos os direitos reservados](LICENSE.md). A Conexão com o Anki (`complemento/` e `engine/`) continua [AGPL-3.0](licencas/agpl-3.0/LICENSE.md). As fontes, as listas de palavras e as skills de terceiros mantêm as próprias licenças: [`TERCEIROS.md`](TERCEIROS.md).
 
 ## In English
 
