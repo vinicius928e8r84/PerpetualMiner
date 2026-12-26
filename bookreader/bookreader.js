@@ -145,27 +145,28 @@
   async function receberArquivos(arquivos) {
     if (!estado.chaveGemini || !arquivos.length) return;
 
-    avisarDosRecusados(arquivos.filter(arquivo => !tipoDaFoto(arquivo)));
+    avisarDosArquivos(textoDaVoz('FOT-04'), arquivos.filter(arquivo => !tipoDaFoto(arquivo)));
 
     const aceitos = arquivos.filter(arquivo => tipoDaFoto(arquivo));
-    if (!aceitos.length) return;
-    const novas = await lerNaMesmaSessao(aceitos);
-    if (novas) entrarNaFila(novas);
+    const lidos = await lerNaMesmaSessao(aceitos);
+    if (!lidos) return;
+
+    const naoAbriram = aceitos.filter((_, posicao) => !lidos[posicao]);
+    avisarDosArquivos(textoDaVoz('FOT-26', { n: naoAbriram.length }), naoAbriram);
+    const novas = lidos.filter(Boolean);
+    if (novas.length) entrarNaFila(novas);
   }
 
-  function avisarDosRecusados(recusados) {
-    if (!recusados.length) return;
-    mostrarAviso({
-      texto: textoDaVoz('FOT-04'),
-      detalhes: recusados.map(arquivo => arquivo.name).join('\n'),
-    });
+  function avisarDosArquivos(texto, arquivos) {
+    if (!arquivos.length) return;
+    mostrarAviso({ texto, detalhes: arquivos.map(arquivo => arquivo.name).join('\n') });
   }
 
   async function lerNaMesmaSessao(arquivos) {
     const sessao = estado.sessao;
     const novas = await Promise.all(arquivos.map(lerArquivo));
     if (sessao === estado.sessao) return novas;
-    for (const foto of novas) URL.revokeObjectURL(foto.url);
+    for (const foto of novas.filter(Boolean)) URL.revokeObjectURL(foto.url);
     return null;
   }
 
@@ -193,6 +194,7 @@
         url: URL.createObjectURL(arquivo),
         achadas: 0,
       });
+      leitor.onerror = () => resolve(null);
       leitor.readAsDataURL(arquivo);
     });
   }

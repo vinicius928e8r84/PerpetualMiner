@@ -113,6 +113,7 @@
   "FOT-25.minerada": "Minerada",
   "FOT-25.lerMarcacoes": "Ler marcações",
   "FOT-25.comoAparecem": "As frases aparecem aqui, agrupadas por foto.",
+  "FOT-26": "Não deu para abrir {n|esse arquivo|esses arquivos}. Confira no computador e escolha de novo.",
   "SHL-01.rotulo": "Navegação do painel",
   "SHL-01.frases": "Frases",
   "SHL-01.anki": "Conexão com o Anki",
