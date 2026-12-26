@@ -1,0 +1,99 @@
+{
+  "idioma": "pt-BR",
+  "traducao": "anki-cards-from-youtube",
+  "titulo": "Cartões do Anki a partir de vídeos do YouTube",
+  "descricao": "Veja como transformar a legenda de um vídeo do YouTube em cartão do Anki, com tradução, áudio e imagem. Passo a passo para quem estuda inglês ou russo.",
+  "h1": "Como fazer cartões do Anki a partir de vídeos do YouTube",
+  "resposta": "Ligue a legenda do vídeo e aperte `Alt+S` quando ouvir uma frase boa. O PerpetualMiner guarda a frase que está na tela. Depois você escolhe a palavra nova e envia ao Anki: o cartão chega com explicação, áudio e, quando há uma, imagem.",
+  "notaDoBotao": "Para quem estuda inglês ou russo. A extensão é grátis e de código aberto. Ela ainda não está na loja do Chrome: o botão abre o guia de instalação no GitHub.",
+  "secoes": [
+    {
+      "titulo": "Da legenda ao cartão",
+      "partes": [
+        { "tipo": "video", "lang": "en", "fala": "She [[gave up]] smoking last year.", "aviso": "`Alt+S` → **Frase minerada e copiada**", "legenda": "Desenho ilustrativo. A extensão lê a fala que está escrita na tela naquele momento." },
+        { "tipo": "cartao", "lang": "en", "frente": "She [[gave up]] smoking last year.", "verso": [
+          ["Pronúncia", "shi GUÊIV âp SMÔU-kin lést iâr"],
+          ["Tradução literal", "Ela desistiu fumando último ano"],
+          ["Tradução natural", "Ela parou de fumar ano passado."],
+          ["Contexto da cena", "Alguém conta que largou o cigarro."],
+          ["Palavra", "gave up – /ɡeɪv ʌp/", "en"]
+        ], "legenda": "Exemplo do nível Iniciante, em um desenho nosso: os nomes à esquerda não aparecem no cartão. No Anki há também o áudio da frase e o da palavra, e cores que ligam cada pedaço à sua tradução." }
+      ]
+    },
+    {
+      "titulo": "Prepare uma vez",
+      "partes": [
+        { "tipo": "passos", "itens": [
+          { "titulo": "Ponha a extensão no Chrome", "texto": "No GitHub, clique em **Code**, depois em **Download ZIP**, e descompacte o arquivo. Abra `chrome://extensions`, ligue o **Modo do desenvolvedor**, clique em **Carregar sem compactação** e escolha a pasta que tem o arquivo `manifest.json`." },
+          { "titulo": "Ligue a extensão ao seu Anki", "texto": "No painel, abra **Conexão com o Anki** e baixe o complemento. Abra o arquivo, responda **Sim** e reinicie o Anki. De volta ao painel, clique em **Conectar** e digite o código que o Anki mostrar." },
+          { "titulo": "Diga quem escreve os cartões", "texto": "Em **Configurações**, no quadro **IA dos cartões**, ponha a sua chave da OpenAI ou entre com a sua conta do ChatGPT Plus ou Pro. Só guardar frases não precisa disso." }
+        ] }
+      ]
+    },
+    {
+      "titulo": "Faça a cada vídeo",
+      "partes": [
+        { "tipo": "passos", "itens": [
+          { "titulo": "Ligue a legenda no idioma que você estuda", "texto": "Use o botão de legendas do próprio YouTube. Se o vídeo tiver legenda feita por uma pessoa, prefira essa à automática." },
+          { "titulo": "Aperte `Alt+S` na frase que interessa", "texto": "Você também pode clicar em **Minerar legenda**, o botão que aparece sobre o vídeo. A frase é guardada com o nome do vídeo e do canal." },
+          { "titulo": "Confira a frase no painel", "texto": "Clique no ícone da extensão e em **Abrir painel**. Corrija o texto se a legenda errou. Clique na palavra que o cartão vai ensinar." },
+          { "titulo": "Envie", "texto": "Com o Anki aberto, selecione as frases e clique em **Enviar ao Anki**. Você pode fechar o painel: o trabalho continua dentro do Anki." }
+        ] }
+      ]
+    },
+    {
+      "titulo": "Qual frase vale um cartão?",
+      "partes": [
+        { "tipo": "lista", "itens": [
+          "**Uma novidade por frase.** Se você entende tudo menos uma palavra, o resto da frase ajuda a lembrar dela.",
+          "**Frase que faz sentido sozinha.** “Então ele fez isso” não diz nada daqui a um mês.",
+          "**Pouca coisa por vídeo.** Todo cartão novo volta como revisão. Guarde o que você quer mesmo usar."
+        ] },
+        { "tipo": "texto", "paragrafos": ["Se preferir não apertar nada, ligue a **Mineração automática** no ícone da extensão. Ela guarda sozinha a legenda que tem só uma palavra nova para você, até o limite por dia que você escolher. Para saber o que é novo, ela olha as palavras do seu baralho no Anki."] }
+      ]
+    },
+    {
+      "titulo": "O que o PerpetualMiner não faz",
+      "partes": [
+        { "tipo": "limites", "itens": [
+          "Não usa o som do vídeo. O áudio do cartão é uma voz de computador, a do Google Tradutor.",
+          "Não tira foto da cena. A imagem vem de um banco de fotos livres ou é criada por IA.",
+          "Não funciona em vídeo sem legenda: ele lê o que está escrito, não o que é falado.",
+          "Não transforma o vídeo inteiro em baralho a partir do link. As frases saem enquanto você assiste.",
+          "Não atende outros idiomas. Hoje são só inglês e russo."
+        ] }
+      ]
+    }
+  ],
+  "perguntas": {
+    "titulo": "Perguntas frequentes",
+    "itens": [
+      { "pergunta": "É grátis?", "resposta": "A extensão e o complemento do Anki são grátis. O texto do cartão é escrito por uma IA da OpenAI, e quem paga é a sua chave ou o seu plano do ChatGPT Plus ou Pro. A imagem criada por IA também tem custo, sempre pela chave. O painel mostra os gastos com a chave e deixa você pôr um teto por mês." },
+      { "pergunta": "Funciona com a legenda automática do YouTube?", "resposta": "Funciona se ela estiver ligada, porque a extensão lê o que aparece na tela. Os erros da legenda vêm juntos, e a frase pode vir cortada. Dá para corrigir o texto no painel antes de enviar." },
+      { "pergunta": "Funciona no celular?", "resposta": "Não. A extensão foi feita para o Chrome do computador. Depois que o cartão está no Anki, a sincronização do próprio Anki o leva para os seus outros aparelhos." },
+      { "pergunta": "Preciso criar uma conta no PerpetualMiner?", "resposta": "Não. Sem conta, as frases ficam guardadas no seu navegador. Entrar com o Google é opcional e serve para ver as mesmas frases em outro computador." },
+      { "pergunta": "E se eu enviar a mesma frase duas vezes?", "resposta": "O cartão não é duplicado. O resumo do envio avisa quando a frase já estava no baralho." }
+    ]
+  },
+  "leia": ["anki-russo", "palavras-de-livro-no-anki"],
+  "provas": [
+    { "afirma": "Lê a legenda que está na tela do YouTube", "arquivo": "lib/legenda-da-pagina.js", "trecho": ".ytp-caption-segment" },
+    { "afirma": "Alt+S é o atalho de fábrica", "arquivo": "lib/atalhos.js", "trecho": "label: 'Alt+S'" },
+    { "afirma": "Guarda o nome do vídeo e do canal", "arquivo": "lib/contexto-do-site.js", "trecho": "ytd-channel-name yt-formatted-string a" },
+    { "afirma": "Só inglês e russo", "arquivo": "lib/idioma.js", "trecho": "RUSSO: 'Russo'" },
+    { "afirma": "O exemplo do cartão Iniciante é o do motor", "arquivo": "engine/estilos.json", "trecho": "Ela parou de fumar ano passado." },
+    { "afirma": "A voz é a do Google Tradutor", "arquivo": "complemento/configuracao.py", "trecho": "https://translate.google.{tld}" },
+    { "afirma": "Foto do Openverse ou imagem por IA, com custo", "arquivo": "lib/voz/catalogo-anki.js", "trecho": "Quando não acha uma foto boa, gera uma por IA, e aí tem custo." },
+    { "afirma": "Chave da OpenAI ou ChatGPT Plus ou Pro", "arquivo": "lib/voz/catalogo-configuracoes.js", "trecho": "chatgptSelo: 'Plus ou Pro'" },
+    { "afirma": "A imagem por IA sai sempre pela chave", "arquivo": "lib/voz/catalogo-configuracoes.js", "trecho": "A imagem gerada por IA sempre sai pela chave" },
+    { "afirma": "Teto de gasto por mês", "arquivo": "lib/voz/catalogo-anki.js", "trecho": "titulo: 'Teto do mês'" },
+    { "afirma": "Clica-se na palavra que o cartão ensina", "arquivo": "lib/voz/catalogo-nivel.js", "trecho": "Clique na palavra da frase que o cartão vai ensinar" },
+    { "afirma": "Mineração automática: uma palavra nova, limite por dia", "arquivo": "lib/voz/catalogo-boas-vindas.js", "trecho": "as legendas com uma palavra que você ainda não conhece são mineradas sozinhas, até um limite por dia" },
+    { "afirma": "Instalação do complemento: baixar, Sim, reiniciar", "arquivo": "lib/voz/catalogo-boas-vindas.js", "trecho": "Quando o Anki perguntar se você quer instalar, responda Sim." },
+    { "afirma": "A extensão ainda não está na loja do Chrome", "arquivo": "README.md", "trecho": "A Chrome Web Store ainda não lista a extensão." },
+    { "afirma": "Sem conta, as frases ficam no computador", "arquivo": "lib/voz/catalogo-boas-vindas.js", "trecho": "Sem conta, elas ficam só neste." },
+    { "afirma": "Repetida não duplica", "arquivo": "README.md", "trecho": "Enviar a mesma frase de novo não duplica o cartão." },
+    { "afirma": "O envio continua com o painel fechado", "arquivo": "README.md", "trecho": "Você pode fechar o painel, porque o envio continua dentro do Anki" },
+    { "afirma": "O Vocabulário do baralho diz o que é novo", "arquivo": "glossary.md", "trecho": "É por ele que a Mineração automática sabe o que a pessoa já conhece" }
+  ]
+}

@@ -1,0 +1,98 @@
+{
+  "idioma": "pt-BR",
+  "titulo": "Anki para russo: monte seu baralho com frases reais",
+  "descricao": "Aprenda a montar um baralho de russo no Anki com frases de vídeos, sites e livros: pronúncia em letras do português, tradução palavra por palavra e áudio.",
+  "h1": "Como montar um baralho de russo no Anki",
+  "resposta": "Junte frases curtas que você encontrou de verdade, com uma palavra nova em cada uma. O PerpetualMiner guarda a frase russa e a envia ao Anki com a pronúncia em letras do português, a tradução palavra por palavra e o áudio.",
+  "notaDoBotao": "Não é um baralho pronto: você monta o seu. A extensão é grátis e ainda não está na loja do Chrome. O botão abre o guia de instalação no GitHub.",
+  "secoes": [
+    {
+      "titulo": "Um cartão feito para quem está começando",
+      "partes": [
+        { "tipo": "cartao", "lang": "ru", "frente": "Я не [[мальчик]]!", "verso": [
+          ["Pronúncia", "ia ni MAL-tchik"],
+          ["Palavra por palavra", "Eu não menino"],
+          ["Em português", "Eu não sou um menino!"],
+          ["Contexto", "Alguém corrige uma suposição errada sobre si."]
+        ], "legenda": "Exemplo do nível Iniciante, em um desenho nosso: os nomes à esquerda não aparecem no cartão. No Anki há o áudio da frase, e cada pedaço tem a mesma cor da sua tradução." },
+        { "tipo": "texto", "paragrafos": ["Repare na segunda linha: “Eu não menino”. O russo não usa o verbo “ser” nessa frase. A tradução ao pé da letra mostra isso sem aula de gramática, e a tradução natural diz o que a pessoa quis dizer."] }
+      ]
+    },
+    {
+      "titulo": "Preciso decorar todas as formas de cada palavra?",
+      "partes": [
+        { "tipo": "texto", "paragrafos": [
+          "Uma pessoa perguntou [no fórum de russo do Stack Exchange](https://russian.stackexchange.com/questions/13992/how-best-to-learn-all-forms-of-a-new-russian-word-as-well-as-where-the-stress-ne) se devia aprender as 12 formas de cada palavra, com a sílaba forte de cada uma, ou só a primeira.",
+          "Nossa sugestão: comece pela forma que apareceu na frase. Ela já vem com um motivo para estar ali. Quando outra forma da mesma palavra aparecer em outra frase, faça outro cartão.",
+          "Quando o básico ficar fácil, mude para o nível Intermediário. Ele mostra a sílaba forte com acento e separa a palavra em pedaços coloridos. Veja **приходи́ла**, “ela vinha”, com a explicação passada para o português:"
+        ] },
+        { "tipo": "tabela", "cabecalho": ["Pedaço", "O que ele diz"], "linhas": [
+          ["**при-**", "chegada, movimento até um lugar"],
+          ["**ход**", "a ideia de andar, ir a pé"],
+          ["**-и-л-**", "passado, ação que se repetia"],
+          ["**-а**", "quem veio foi “ela”"]
+        ] }
+      ]
+    },
+    {
+      "titulo": "Qual nível escolher",
+      "partes": [
+        { "tipo": "tabela", "cabecalho": ["Nível", "O que o verso traz", "Explica em"], "linhas": [
+          ["Iniciante", "Pronúncia, duas traduções e o contexto", "Português"],
+          ["Intermediário", "Pronúncia, sílaba forte, definição, outro exemplo e os pedaços da palavra", "**Inglês**"],
+          ["Avançado", "Sílaba forte, definição, outro exemplo e palavras da mesma raiz", "Russo"]
+        ] },
+        { "tipo": "texto", "paragrafos": ["Atenção ao Intermediário: a explicação vem em inglês. Se você não lê inglês, fique no Iniciante até conseguir ler definições em russo."] }
+      ]
+    },
+    {
+      "titulo": "Do alfabeto ao primeiro envio",
+      "partes": [
+        { "tipo": "passos", "itens": [
+          { "titulo": "Aprenda a ler as letras antes", "texto": "A pronúncia escrita em português é um apoio, não substitui o alfabeto. Primeiro reconheça as letras; depois comece os cartões de frase." },
+          { "titulo": "Instale e ligue ao Anki", "texto": "Siga o guia do botão lá em cima. Para criar cartões, você também precisa de uma chave da OpenAI ou de uma conta do ChatGPT Plus ou Pro." },
+          { "titulo": "Guarde frases em russo", "texto": "Num vídeo do YouTube ou do Kinopoisk com legenda **em russo**, aperte `Alt+S`. Num site, selecione a frase e aperte o mesmo atalho. Se já tem uma lista, cole uma frase por linha em **Minerar frases**." },
+          { "titulo": "Marque a palavra nova", "texto": "No painel, clique na palavra que o cartão vai ensinar. Se quiser aprender duas da mesma frase, saem dois cartões." },
+          { "titulo": "Envie e ouça", "texto": "Com o Anki aberto, selecione as frases e clique em **Enviar ao Anki**. O russo entra em um baralho separado do inglês. O cartão toca a frase inteira. No Intermediário e no Avançado, toca também a palavra sozinha." }
+        ] }
+      ]
+    },
+    {
+      "titulo": "O que ele não faz pelo seu russo",
+      "partes": [
+        { "tipo": "limites", "itens": [
+          "Não ensina o alfabeto cirílico.",
+          "Não traz um baralho pronto com as palavras mais comuns.",
+          "Não ouve nem corrige a sua fala. A voz do cartão é de computador, a do Google Tradutor.",
+          "Não separa o russo de outras línguas com letras cirílicas. Um texto em ucraniano ou búlgaro seria tratado como russo.",
+          "Não garante uma explicação sem erro. Quem escreve o cartão é uma IA: na dúvida, confira num dicionário."
+        ] }
+      ]
+    }
+  ],
+  "perguntas": {
+    "titulo": "Dúvidas de quem estuda russo no Anki",
+    "itens": [
+      { "pergunta": "Existe a opção de estudar russo com explicação em português?", "resposta": "Sim, no nível Iniciante. Nele, a pronúncia, as duas traduções e o contexto vêm em português do Brasil." },
+      { "pergunta": "O cartão mostra a sílaba forte?", "resposta": "No Intermediário e no Avançado, sim: a palavra aparece com o acento, como приходи́ла. No Iniciante, o apoio é a pronúncia em letras do português e o áudio." },
+      { "pergunta": "Posso usar o baralho de russo que já tenho?", "resposta": "Pode. Nos ajustes de envio você escolhe em qual baralho do seu Anki os cartões de russo entram." },
+      { "pergunta": "Quanto custa?", "resposta": "A extensão e o complemento do Anki são grátis. O texto do cartão usa a sua chave da OpenAI, paga por uso, ou o seu plano do ChatGPT Plus ou Pro. Quando não há foto livre boa, a imagem criada por IA usa a chave e também custa." }
+    ]
+  },
+  "leia": ["cartoes-anki-youtube", "palavras-de-livro-no-anki"],
+  "provas": [
+    { "afirma": "Russo é um dos dois Idiomas", "arquivo": "lib/idioma.js", "trecho": "RUSSO: 'Russo'" },
+    { "afirma": "Toda letra cirílica conta como russo", "arquivo": "lib/idioma.js", "trecho": "CIRILICO.test(String(texto ?? '')) ? IDIOMAS.RUSSO : IDIOMAS.INGLES" },
+    { "afirma": "O exemplo Iniciante é o do motor", "arquivo": "engine/estilos.json", "trecho": "Natural: Eu não sou um menino!" },
+    { "afirma": "Os pedaços da palavra são os do exemplo do motor", "arquivo": "engine/estilos.json", "trecho": "prefix | при- | arrival, movement towards a place" },
+    { "afirma": "Explicações do Iniciante em português do Brasil", "arquivo": "engine/prompts/ru_iniciante.txt", "trecho": "is written in Brazilian" },
+    { "afirma": "O Avançado traz a sílaba forte e a mesma raiz, em russo", "arquivo": "engine/estilos.json", "trecho": "\"silaba_forte\", \"definicao\", \"significado_simples\", \"outro_exemplo\", \"mesma_raiz\"" },
+    { "afirma": "Lê a legenda do Kinopoisk", "arquivo": "lib/legenda-da-pagina.js", "trecho": "hosts: ['kinopoisk']" },
+    { "afirma": "Aceita uma frase por linha", "arquivo": "lib/voz/catalogo-envio.js", "trecho": "colarAjuda: 'Uma frase por linha'" },
+    { "afirma": "Duas palavras viram dois cartões", "arquivo": "README.md", "trecho": "Uma frase com duas Palavras vira dois cartões." },
+    { "afirma": "Baralho próprio do russo", "arquivo": "engine/estilos.json", "trecho": "PerpetualMiner::Russo" },
+    { "afirma": "A voz é a do Google Tradutor", "arquivo": "complemento/configuracao.py", "trecho": "https://translate.google.{tld}" },
+    { "afirma": "A extensão ainda não está na loja do Chrome", "arquivo": "README.md", "trecho": "A Chrome Web Store ainda não lista a extensão." },
+    { "afirma": "A palavra sozinha toca junto da sílaba forte", "arquivo": "complemento/tipo_de_nota.py", "trecho": "_parte(\"silaba\", nomes[\"silaba_forte\"], audio=(nomes[\"audio_da_palavra\"],))" }
+  ]
+}

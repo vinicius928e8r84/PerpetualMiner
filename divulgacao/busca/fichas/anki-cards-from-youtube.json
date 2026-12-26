@@ -1,0 +1,97 @@
+{
+  "idioma": "en",
+  "traducao": "cartoes-anki-youtube",
+  "titulo": "How to Make Anki Cards from YouTube Videos",
+  "descricao": "Turn a YouTube caption into an Anki card with audio, a definition and an image. A step-by-step guide for Russian and English learners, limits included.",
+  "h1": "How to make Anki cards from YouTube videos",
+  "resposta": "Turn on captions and press `Alt+S` when you hear a sentence worth keeping. PerpetualMiner saves the line on screen. Then pick the new word and send it to Anki, where it becomes a card with an explanation, audio and, when there is one, an image.",
+  "notaDoBotao": "For people learning Russian or English. Free and open source. It is not in the Chrome Web Store yet, so the button opens the install guide on GitHub. The app and the guide are in Brazilian Portuguese; the steps below translate the main buttons.",
+  "secoes": [
+    {
+      "titulo": "What you end up with",
+      "partes": [
+        { "tipo": "cartao", "lang": "ru", "frente": "Она [[приходила]] вчера, но меня не было дома.", "verso": [
+          ["Pronunciation", "pri-ha-DI-la"],
+          ["Stress", "приходи́ла", "ru"],
+          ["Definition", "To come or to arrive on foot; here it is the habitual or repeated past, “she used to come”."],
+          ["Simple meaning", "It is when a person walks to a place to be there. She did this again and again, many days."],
+          ["Another example", "Мама приходила домой поздно.", "ru"]
+        ], "legenda": "Sample Russian card at the Intermediate level, which explains the word in English. This is our own drawing: the labels on the left don’t appear on the card. In Anki it also has audio and shows the parts of the word in color." }
+      ]
+    },
+    {
+      "titulo": "Is it a good fit for you?",
+      "partes": [
+        { "tipo": "texto", "paragrafos": ["PerpetualMiner was built in Brazil, so its menus are in Portuguese and its Beginner cards translate into Portuguese. If you don’t read Portuguese, these are the levels that work for you:"] },
+        { "tipo": "tabela", "cabecalho": ["You study", "Level to choose", "The card explains in"], "linhas": [
+          ["Russian", "Intermediário (Intermediate)", "English"],
+          ["Russian", "Avançado (Advanced)", "Russian"],
+          ["English", "Avançado (Advanced)", "English"]
+        ] },
+        { "tipo": "texto", "paragrafos": ["You set the level once per language, under **Conexão com o Anki › Ajustes de envio** (Anki connection › Sending settings)."] }
+      ]
+    },
+    {
+      "titulo": "Set it up once",
+      "partes": [
+        { "tipo": "passos", "itens": [
+          { "titulo": "Add the extension to Chrome", "texto": "On GitHub, click **Code**, then **Download ZIP**, and unzip the file. Open `chrome://extensions`, switch on **Developer mode**, click **Load unpacked** and choose the folder that contains `manifest.json`." },
+          { "titulo": "Connect it to Anki", "texto": "In the extension’s panel, open **Conexão com o Anki** and download the add-on. Open the file, say yes when Anki asks to install it, and restart Anki. Back in the panel, click **Conectar** (Connect) and type the code Anki shows you." },
+          { "titulo": "Choose who writes the cards", "texto": "Under **Configurações** (Settings), find **IA dos cartões** (Card AI). Add your own OpenAI key, or sign in with a ChatGPT Plus or Pro account. You can save sentences without either." }
+        ] }
+      ]
+    },
+    {
+      "titulo": "Do this for each video",
+      "partes": [
+        { "tipo": "passos", "itens": [
+          { "titulo": "Turn on captions in the language you’re learning", "texto": "Use YouTube’s own captions button. If the video has captions written by a person, pick those over the automatic ones." },
+          { "titulo": "Press `Alt+S` on a good line", "texto": "The sentence is saved with the video title and the channel name, and copied to your clipboard." },
+          { "titulo": "Pick the word", "texto": "Click the extension icon, then **Abrir painel** (Open panel). Fix the text if the caption got it wrong, and click the word you want the card to teach." },
+          { "titulo": "Send it", "texto": "With Anki open, select your sentences and click **Enviar ao Anki** (Send to Anki). You can close the panel; the work carries on inside Anki." }
+        ] }
+      ]
+    },
+    {
+      "titulo": "Which lines deserve a card?",
+      "partes": [
+        { "tipo": "texto", "paragrafos": ["Look for a sentence where you understand everything except one word. The rest of the sentence then helps you remember the new part. Skip lines that mean nothing without the scene, and be picky: every new card comes back as a review."] }
+      ]
+    },
+    {
+      "titulo": "What it doesn’t do",
+      "partes": [
+        { "tipo": "limites", "itens": [
+          "It doesn’t clip audio from the video. Cards use a computer voice from Google Translate.",
+          "It doesn’t take screenshots. Images come from a library of open photos or are made by AI.",
+          "It doesn’t work without captions. It reads text on the screen; it doesn’t listen.",
+          "It doesn’t turn a link into a full deck. You save lines as you watch.",
+          "It doesn’t support languages other than English and Russian."
+        ] }
+      ]
+    }
+  ],
+  "perguntas": {
+    "titulo": "Common questions",
+    "itens": [
+      { "pergunta": "Is it free?", "resposta": "The extension and the Anki add-on are free. An OpenAI model writes the card text, and that runs on your own API key or your ChatGPT Plus or Pro plan. AI-made images also cost money and always use the key. The panel shows what you have spent through the key and lets you set a monthly cap." },
+      { "pergunta": "Does it work with YouTube’s automatic captions?", "resposta": "Yes, as long as they are showing, because the extension reads what is on the screen. It also picks up their mistakes, and a line may be cut off. You can fix the text before you send it." },
+      { "pergunta": "Can I use it on my phone?", "resposta": "No. The extension is made for Chrome on a computer. Once a card is in Anki, Anki’s own sync takes it to your other devices." },
+      { "pergunta": "Does it work with Spanish, Japanese or other languages?", "resposta": "No. It knows only English and Russian. Text in Cyrillic letters is treated as Russian and everything else as English, so cards for other languages would come out wrong." }
+    ]
+  },
+  "leia": [],
+  "provas": [
+    { "afirma": "Reads the caption on the YouTube screen", "arquivo": "lib/legenda-da-pagina.js", "trecho": ".ytp-caption-segment" },
+    { "afirma": "The sample is the engine's Russian Intermediate example", "arquivo": "engine/estilos.json", "trecho": "It is when a person walks to a place to be there. She did this again and again, many days." },
+    { "afirma": "The interface is Portuguese only", "arquivo": "README.md", "trecho": "The interface is in Brazilian Portuguese only." },
+    { "afirma": "Cyrillic is Russian, everything else is English", "arquivo": "lib/idioma.js", "trecho": "CIRILICO.test(String(texto ?? '')) ? IDIOMAS.RUSSO : IDIOMAS.INGLES" },
+    { "afirma": "Google Translate voice", "arquivo": "complemento/configuracao.py", "trecho": "https://translate.google.{tld}" },
+    { "afirma": "Monthly cap", "arquivo": "lib/voz/catalogo-anki.js", "trecho": "titulo: 'Teto do mês'" },
+    { "afirma": "OpenAI key or ChatGPT Plus or Pro", "arquivo": "lib/voz/catalogo-configuracoes.js", "trecho": "chatgptSelo: 'Plus ou Pro'" },
+    { "afirma": "Not in the Chrome Web Store yet", "arquivo": "README.md", "trecho": "A Chrome Web Store ainda não lista a extensão." },
+    { "afirma": "The sending settings hold the level", "arquivo": "lib/voz/catalogo.js", "trecho": "ajustes: 'Ajustes de envio'" },
+    { "afirma": "The panel can be closed", "arquivo": "README.md", "trecho": "Você pode fechar o painel, porque o envio continua dentro do Anki" },
+    { "afirma": "The Advanced English prompt explains in English", "arquivo": "engine/prompts/en_avancado.txt", "trecho": "All fields (Definition, Other example, Gist) MUST be" }
+  ]
+}

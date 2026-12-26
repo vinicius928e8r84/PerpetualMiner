@@ -1,0 +1,12 @@
+{
+  "endereco": "https://perpetualminer.com/guias/",
+  "inicio": "https://perpetualminer.com/sobre/",
+  "privacidade": "https://perpetualminer.com/privacidade/",
+  "codigo": "https://github.com/vinicius928e8r84/PerpetualMiner",
+  "problemas": "https://github.com/vinicius928e8r84/PerpetualMiner/issues",
+  "botao": {
+    "destino": "https://github.com/vinicius928e8r84/PerpetualMiner#instalar",
+    "pt-BR": "Instalar no Chrome",
+    "en": "Install it in Chrome"
+  }
+}

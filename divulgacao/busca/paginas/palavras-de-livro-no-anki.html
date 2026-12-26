@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Como passar palavras de um livro de papel para o Anki</title>
+<meta name="description" content="Marque a frase a caneta, tire uma foto da página e escolha o que vira cartão. Veja quais marcas funcionam, o que guardar e como não juntar cartões demais.">
+<link rel="canonical" href="https://perpetualminer.com/guias/palavras-de-livro-no-anki.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Como passar palavras de um livro de papel para o Anki">
+<meta property="og:description" content="Marque a frase a caneta, tire uma foto da página e escolha o que vira cartão. Veja quais marcas funcionam, o que guardar e como não juntar cartões demais.">
+<meta property="og:url" content="https://perpetualminer.com/guias/palavras-de-livro-no-anki.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20128%20128%22%3E%3Crect%20width%3D%22128%22%20height%3D%22128%22%20rx%3D%2228%22%20fill%3D%22%231B1A17%22%2F%3E%3Cpolygon%20points%3D%2264%2C14%2064%2C114%2038%2C92%2038%2C36%22%20fill%3D%22%23FFD27A%22%2F%3E%3Cpolygon%20points%3D%2264%2C14%2090%2C36%2090%2C92%2064%2C114%22%20fill%3D%22%23D9901A%22%2F%3E%3Cpolygon%20points%3D%2264%2C14%2090%2C36%2064%2C46%2038%2C36%22%20fill%3D%22%23FFE3A6%22%2F%3E%3Crect%20x%3D%2230%22%20y%3D%2268%22%20width%3D%2268%22%20height%3D%2210%22%20fill%3D%22%231B1A17%22%2F%3E%3C%2Fsvg%3E">
+<style>:root{color-scheme:dark;--veio-accent:#F5B83D;--veio-accent-ink:#1A1204;--veio-accent-soft:rgba(245, 184, 61, .14);--veio-accent-text:#F5B83D;--veio-bg:#121110;--veio-border:#302D27;--veio-border-strong:#736B5D;--veio-danger:#FF7A66;--veio-fonte-mono:'JetBrains Mono', ui-monospace, monospace;--veio-fonte-ui:'Manrope', system-ui, sans-serif;--veio-kw-bg:rgba(245, 184, 61, .40);--veio-kw-fg:#F2EEE6;--veio-muted:#A89F90;--veio-peso-display:800;--veio-peso-titulo:700;--veio-raio-card:14px;--veio-raio-icone:10px;--veio-raio-input:12px;--veio-raio-tecla:5px;--veio-surface:#1B1A17;--veio-surface-2:#262420;--veio-tam-corpo:13.5px;--veio-tam-destaque:16px;--veio-tam-display:32px;--veio-tam-hero:24px;--veio-tam-modal:20px;--veio-tam-pagina:22px;--veio-text:#F2EEE6;--veio-tracking-display:-0.02em}
+* { box-sizing: border-box; } body { margin: 0; background: var(--veio-bg); color: var(--veio-text); font-family: var(--veio-fonte-ui); font-size: var(--veio-tam-destaque); line-height: 1.65; } .topo, main, .rodape { max-width: 760px; margin: 0 auto; padding: 0 20px; } .topo { padding-top: 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; } .marca { display: flex; align-items: center; gap: 12px; color: var(--veio-text); text-decoration: none; font-size: var(--veio-tam-pagina); } .marca b { font-weight: var(--veio-peso-display); } .topo nav { display: flex; gap: 20px; font-size: var(--veio-tam-corpo); } .topo nav a, .rodape, .rodape a { color: var(--veio-muted); } main { padding-top: 32px; padding-bottom: 56px; } h1 { font-size: var(--veio-tam-display); font-weight: var(--veio-peso-display); letter-spacing: var(--veio-tracking-display); line-height: 1.2; margin: 0 0 16px; text-wrap: balance; } h2 { font-size: var(--veio-tam-hero); line-height: 1.3; margin: 48px 0 12px; text-wrap: balance; } h3 { font-size: var(--veio-tam-destaque); margin: 0 0 4px; } p, ul, ol { margin: 0 0 14px; } li { margin-bottom: 6px; } a { color: var(--veio-accent-text); text-underline-offset: 3px; } a:hover { color: var(--veio-text); } .resposta { font-size: var(--veio-tam-modal); line-height: 1.5; } .botao { display: inline-block; margin: 8px 0 10px; padding: 12px 22px; border-radius: var(--veio-raio-input); background: var(--veio-accent); color: var(--veio-accent-ink); font-weight: var(--veio-peso-titulo); text-decoration: none; } .botao:hover { color: var(--veio-accent-ink); filter: brightness(1.08); } .nota { color: var(--veio-muted); font-size: var(--veio-tam-corpo); } kbd { font-family: var(--veio-fonte-mono); font-size: .85em; padding: 1px 6px; border: 1px solid var(--veio-border-strong); border-radius: var(--veio-raio-tecla); background: var(--veio-surface-2); white-space: nowrap; } mark { background: var(--veio-kw-bg); color: var(--veio-kw-fg); border-radius: 4px; padding: 0 3px; } .passos { list-style: none; padding: 0; counter-reset: passo; } .passos > li { counter-increment: passo; position: relative; padding: 0 0 20px 48px; margin: 0; } .passos > li::before { content: counter(passo); position: absolute; left: 0; top: 0; width: 30px; height: 30px; line-height: 30px; text-align: center; border-radius: var(--veio-raio-icone); background: var(--veio-accent-soft); color: var(--veio-accent-text); font-weight: var(--veio-peso-titulo); } .passos > li:not(:last-child)::after { content: ""; position: absolute; left: 14px; top: 36px; bottom: 6px; width: 2px; background: var(--veio-border); } .passos p { margin: 0; } figure { margin: 24px 0; } figcaption { margin-top: 8px; color: var(--veio-muted); font-size: var(--veio-tam-corpo); } .cartao, .video, .folha, .limites, details { background: var(--veio-surface); border: 1px solid var(--veio-border); border-radius: var(--veio-raio-card); } .frente { padding: 24px 20px; text-align: center; font-size: var(--veio-tam-hero); line-height: 1.4; border-bottom: 1px solid var(--veio-border); } .verso { margin: 0; padding: 14px 20px; } .verso div { display: grid; grid-template-columns: 150px 1fr; gap: 2px 16px; padding: 7px 0; } .verso dt { color: var(--veio-muted); font-size: var(--veio-tam-corpo); } .verso dd { margin: 0; overflow-wrap: anywhere; } .video { overflow: hidden; } .cena { min-height: 210px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 14px; padding: 20px; background: radial-gradient(circle at 50% 20%, var(--veio-surface-2), var(--veio-bg)); } .fala { margin: 0; padding: 4px 12px; background: var(--veio-bg); font-size: var(--veio-tam-modal); text-align: center; } .tempo { width: 100%; height: 4px; background: var(--veio-border-strong); } .tempo i { display: block; width: 38%; height: 100%; background: var(--veio-accent); } .aviso { margin: 0; padding: 12px 20px; border-top: 1px solid var(--veio-border); font-size: var(--veio-tam-corpo); } .folha { padding: 24px; background: var(--veio-text); color: var(--veio-bg); font-family: Georgia, serif; } .folha p:last-child { margin: 0; } .folha u { text-decoration-thickness: 2px; text-underline-offset: 4px; } .tabela { overflow-x: auto; margin: 0 0 14px; } table { width: 100%; border-collapse: collapse; } th, td { text-align: left; vertical-align: top; padding: 10px 12px 10px 0; border-bottom: 1px solid var(--veio-border); } th { color: var(--veio-muted); font-size: var(--veio-tam-corpo); } .limites { padding: 18px 20px; list-style: none; } .limites li { position: relative; padding-left: 26px; } .limites li::before { content: "×"; position: absolute; left: 0; color: var(--veio-danger); font-weight: var(--veio-peso-titulo); } .limites li:last-child { margin: 0; } details { margin: 0 0 10px; padding: 14px 18px; } summary { cursor: pointer; font-weight: var(--veio-peso-titulo); } details p { margin: 10px 0 0; } .rodape { padding-bottom: 48px; font-size: var(--veio-tam-corpo); } :focus-visible { outline: 2px solid var(--veio-accent); outline-offset: 2px; } @media (max-width: 520px) { h1 { font-size: 28px; } h2 { font-size: var(--veio-tam-pagina); margin-top: 40px; } .resposta { font-size: 18px; } .verso div { grid-template-columns: 1fr; } .folha { padding: 18px; } }</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://perpetualminer.com/guias/palavras-de-livro-no-anki.html","url":"https://perpetualminer.com/guias/palavras-de-livro-no-anki.html","name":"Como passar palavras de um livro de papel para o Anki","description":"Marque a frase a caneta, tire uma foto da página e escolha o que vira cartão. Veja quais marcas funcionam, o que guardar e como não juntar cartões demais.","inLanguage":"pt-BR","about":{"@id":"https://perpetualminer.com/sobre/#app"}},{"@type":"SoftwareApplication","@id":"https://perpetualminer.com/sobre/#app","name":"PerpetualMiner","url":"https://perpetualminer.com/sobre/","applicationCategory":"EducationalApplication","operatingSystem":"Google Chrome","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"BRL"}},{"@type":"FAQPage","@id":"https://perpetualminer.com/guias/palavras-de-livro-no-anki.html#faq","inLanguage":"pt-BR","mainEntity":[{"@type":"Question","name":"Posso marcar a lápis?","acceptedAnswer":{"@type":"Answer","text":"Pode. O que importa é a marca aparecer bem na foto. Um traço na margem, ao lado da frase, também serve e risca menos o livro."}},{"@type":"Question","name":"Preciso do Anki para ler a foto?","acceptedAnswer":{"@type":"Answer","text":"Não. As frases ficam guardadas no painel da extensão. O Anki só entra na hora de criar os cartões."}},{"@type":"Question","name":"Por que são duas chaves diferentes?","acceptedAnswer":{"@type":"Answer","text":"A do Gemini lê a foto. A da OpenAI escreve o cartão, e no lugar dela você pode usar o ChatGPT Plus ou Pro. O uso de cada uma segue o preço de quem a oferece; a extensão em si é grátis."}},{"@type":"Question","name":"O cartão guarda de qual livro veio a frase?","acceptedAnswer":{"@type":"Answer","text":"A frase guarda o nome que você escreveu no campo Livro. Preencha antes de guardar: esse nome também ajuda a IA a explicar a cena."}}]}]}</script>
+</head>
+<body>
+<header class="topo">
+<a class="marca" href="https://perpetualminer.com/sobre/"><svg width="40" height="40" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="28" fill="#1B1A17"/><polygon points="64,14 64,114 38,92 38,36" fill="#FFD27A"/><polygon points="64,14 90,36 90,92 64,114" fill="#D9901A"/><polygon points="64,14 90,36 64,46 38,36" fill="#FFE3A6"/><rect x="30" y="68" width="68" height="10" fill="#1B1A17"/></svg><span>Perpetual<b>Miner</b></span></a>
+<nav><a href="https://perpetualminer.com/sobre/">Sobre</a><a href="https://perpetualminer.com/privacidade/">Privacidade</a></nav>
+</header>
+<main>
+<h1>Como passar para o Anki as palavras novas de um livro de papel</h1>
+<p class="resposta">Marque a frase inteira a lápis ou caneta e fotografe a página. O PerpetualMiner lê só o que você marcou, sem você copiar nada à mão. Você confere as frases, escolhe a palavra nova de cada uma e envia ao Anki.</p>
+<a class="botao" href="https://github.com/vinicius928e8r84/PerpetualMiner#instalar">Instalar no Chrome</a>
+<p class="nota">Para livros em inglês ou russo. A extensão é grátis e ainda não está na loja do Chrome. O botão abre o guia de instalação no GitHub.</p>
+<section>
+<h2>Terminei o livro e sobraram palavras demais</h2>
+<p>A pergunta veio <a href="https://forums.ankiweb.net/t/how-to-you-create-a-card-to-learn-new-vocabulary-after-you-finish-reading-a-book/64370">do fórum do Anki</a>: a pessoa termina um livro com muitas palavras novas e não tem tempo de criar todos os cartões. Nas respostas, dois conselhos ajudam: não tente aprender tudo e faça os cartões enquanto lê, não só no fim.</p>
+<p>Um filtro simples para cada palavra:</p>
+<div class="tabela"><table>
+<thead><tr><th>Aconteceu isto</th><th>Faça isto</th></tr></thead>
+<tbody>
+<tr><td>A palavra apareceu mais de uma vez</td><td>Marque a frase mais clara</td></tr>
+<tr><td>Sem ela, você não entende a cena</td><td>Marque a frase</td></tr>
+<tr><td>É rara, e deu para seguir sem ela</td><td>Deixe passar</td></tr>
+<tr><td>A frase tem três palavras novas</td><td>Espere uma frase mais fácil</td></tr>
+</tbody></table></div>
+</section>
+<section>
+<h2>Marque de um jeito que a foto entenda</h2>
+<figure>
+<div class="folha" lang="en">
+<p>The harbor was quiet that morning. /She had never seen so many gulls in one place./ The boats were still tied to the pier.</p>
+<p>“Will it rain?” she asked. <u>The captain shrugged and looked at the sky.</u> Nobody said a word after that.</p>
+</div>
+<figcaption>Página inventada para o exemplo. Só saem as duas frases marcadas: a que está entre barras e a sublinhada.</figcaption>
+</figure>
+<ul>
+<li><strong>Barras</strong> no começo e no fim: /assim/.</li>
+<li><strong>Traços baixos</strong> no começo e no fim: _assim_.</li>
+<li><strong>Sublinhado</strong> feito à mão.</li>
+<li><strong>Colchetes, círculo ou traço na margem.</strong></li>
+</ul>
+<p>Marque a <strong>frase inteira</strong>, não só a palavra. A leitura traz apenas o que está marcado. Se você circular uma palavra, chega uma palavra sozinha, sem a frase que ajuda a lembrar.</p>
+</section>
+<section>
+<h2>Da página ao cartão</h2>
+<ol class="passos">
+<li><h3>Fotografe e passe para o computador</h3><p>Use luz boa e a página reta. As marcas precisam aparecer na foto. Vale JPG, PNG, WEBP ou HEIC.</p></li>
+<li><h3>Abra Minerar de uma foto</h3><p>No painel da extensão, clique em <strong>Minerar frases</strong> e em <strong>Foto</strong>. Na primeira vez, ponha uma chave do Gemini, a IA do Google que lê a imagem. Ela é criada no Google AI Studio.</p></li>
+<li><h3>Escreva o nome do livro e solte as fotos</h3><p>Pode soltar várias páginas de uma vez. Elas são lidas uma por uma, e as frases ficam separadas por foto.</p></li>
+<li><h3>Confira antes de guardar</h3><p>Compare com o livro e corrija o que a leitura errou. Desmarque o que não quer e clique em <strong>Minerar</strong>.</p></li>
+<li><h3>Escolha a palavra e envie</h3><p>Na lista de frases, clique na palavra nova, selecione a frase e clique em <strong>Enviar ao Anki</strong>. Esta parte pede o Anki aberto, já ligado à extensão, e uma chave da OpenAI ou o ChatGPT Plus ou Pro.</p></li>
+</ol>
+<figure>
+<div class="cartao"><div class="frente" lang="en">The captain <mark>shrugged</mark> and looked at the sky.</div>
+<dl class="verso">
+<div><dt>Contexto da cena</dt><dd>O capitão não sabe se vai chover.</dd></div>
+<div><dt>Palavra</dt><dd lang="en">shrugged – /ʃrʌɡd/</dd></div>
+<div><dt>Definição</dt><dd>Levantar os ombros para mostrar que não sabe ou não se importa.</dd></div>
+<div><dt>Outro exemplo</dt><dd lang="en">I asked him why, but he just shrugged.</dd></div>
+</dl></div>
+<figcaption>Exemplo inventado, com as partes do nível Intermediário de inglês. Os nomes à esquerda não aparecem no cartão. No Anki ele também tem áudio.</figcaption>
+</figure>
+</section>
+<section>
+<h2>E se o texto já estiver na tela?</h2>
+<p>Aí a foto não é necessária. Num site, selecione a frase e aperte <kbd>Alt+S</kbd>. Num PDF aberto no Chrome, selecione, clique com o botão direito e escolha <strong>Minerar com PerpetualMiner</strong>. Isso não pede a chave do Gemini.</p>
+</section>
+<section>
+<h2>O que ele não faz</h2>
+<ul class="limites">
+<li>Não escolhe as palavras difíceis da página por você. Sem marca, a frase fica de fora.</li>
+<li>Não tira a foto pelo celular. A extensão roda no Chrome do computador.</li>
+<li>Não lê a foto sem internet nem sem a chave do Gemini. A foto é enviada ao Google para ser lida.</li>
+<li>Não acerta sempre. Letra pequena, sombra e marca fraca atrapalham, por isso há uma conferência antes de guardar.</li>
+<li>Não faz cartões de livros em português, espanhol ou outro idioma além de inglês e russo.</li>
+</ul>
+</section>
+<section>
+<h2>Antes de riscar o livro</h2>
+<details><summary>Posso marcar a lápis?</summary><p>Pode. O que importa é a marca aparecer bem na foto. Um traço na margem, ao lado da frase, também serve e risca menos o livro.</p></details>
+<details><summary>Preciso do Anki para ler a foto?</summary><p>Não. As frases ficam guardadas no painel da extensão. O Anki só entra na hora de criar os cartões.</p></details>
+<details><summary>Por que são duas chaves diferentes?</summary><p>A do Gemini lê a foto. A da OpenAI escreve o cartão, e no lugar dela você pode usar o ChatGPT Plus ou Pro. O uso de cada uma segue o preço de quem a oferece; a extensão em si é grátis.</p></details>
+<details><summary>O cartão guarda de qual livro veio a frase?</summary><p>A frase guarda o nome que você escreveu no campo Livro. Preencha antes de guardar: esse nome também ajuda a IA a explicar a cena.</p></details>
+</section>
+<section>
+<h2>Leia também</h2>
+<ul><li><a href="cartoes-anki-youtube.html">Como fazer cartões do Anki a partir de vídeos do YouTube</a></li><li><a href="anki-russo.html">Como montar um baralho de russo no Anki</a></li></ul>
+</section>
+</main>
+<footer class="rodape"><p>PerpetualMiner · <a href="https://perpetualminer.com/privacidade/">Política de privacidade</a> · <a href="https://github.com/vinicius928e8r84/PerpetualMiner">Código</a></p></footer>
+</body>
+</html>
