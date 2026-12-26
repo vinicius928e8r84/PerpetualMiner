@@ -68,7 +68,7 @@ test('passo 3 sem conta: o Entrar com Google de Configurações, com Agora não'
 test('passo 3 com a conta: o nome e Sair da conta', async ({ page, extensao }) => {
   await extensao.semearSessao();
   await abrir(page, extensao, 'conta');
-  await expect(page.locator('.bv-card')).toContainText('Pessoa de Teste');
+  await expect(page.locator('.bv-card .cfg-quem')).toHaveText(/Pessoa de Teste.*Sincronizado agora/);
   await foto(page, 'passo-3-com-conta.png');
 });
 

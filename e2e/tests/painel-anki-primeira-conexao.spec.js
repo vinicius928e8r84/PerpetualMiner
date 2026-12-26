@@ -42,6 +42,10 @@ test.beforeEach(({ fakes }) => {
   fakes.anki.desligar();
 });
 
+test.beforeEach(({ fakes, extensao: _jaSemAAbaDaInstalacao }) => {
+  fakes.anki.requisicoes.length = 0;
+});
+
 test('nunca conectada: abre no passo 1, Ter o Anki, com os dois quadros e a F1 em cima', async ({ page, extensao }) => {
   await abrir(page, extensao);
 

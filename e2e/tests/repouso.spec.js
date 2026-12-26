@@ -85,6 +85,25 @@ test('Conta e sincronização com dois perfis: parados, A e B não escrevem um n
   expect(fakes.google.chaveDaOpenAIDe('B')?.chave).toBe(CHAVE_B);
 });
 
+for (const caminho of ['/health', '/pareamento/conferir']) {
+  test(`com a resposta de ${caminho} 300 ms mais lenta, o painel parado continua sem escrever`, async ({ page, extensao, fakes, relogioParado }) => {
+    await semearDonoA(extensao, fakes);
+    await page.route(url => url.port === '8766' && url.pathname === caminho, async route => {
+      await new Promise(resolver => setTimeout(resolver, 300));
+      await route.fallback();
+    });
+    await abrirComRelogio(relogioParado, page, extensao, 'conta');
+    await expect(cardDaConta(page)).toContainText('Sincronizado');
+
+    await assentar([{ page, extensao }]);
+    await emRepouso(page, { ciclos: CICLOS, fakes, extensao });
+
+    await expect(cardDaConta(page)).toContainText('Sincronizado');
+    expect((await extensao.lerStorage('pm_user_info')).pm_user_info.uid).toBe('A');
+    expect(fakes.google.chaveDaOpenAIDe('A')?.chave).toBe(CHAVE_A);
+  });
+}
+
 const escreveNoCiclo = {
   'um pedido que muda algo na Conexão': () => fetch('http://127.0.0.1:8766/ia/openai/sincronizar', { method: 'POST', body: '{}' }),
   'uma escrita no Firestore': () => fetch('https://firestore.googleapis.com/v1/projects/perpetualminer-4c219/databases/(default)/documents/usuarios/A/segredos/openai', { method: 'PATCH', body: '{"fields":{}}' }),
@@ -100,3 +119,13 @@ for (const [descricao, escrita] of Object.entries(escreveNoCiclo)) {
     // Exceção de teste: sem-estado-guardado
   });
 }
+
+test('emRepouso falha quando o painel parado relê os perfis do Anki, o que pode marcar o perfil aberto', async ({ page, extensao, fakes, relogioParado }) => {
+  await extensao.semearSessao({ uid: 'A' });
+  await abrirComRelogio(relogioParado, page, extensao, 'ia');
+  await assentar([{ page, extensao }]);
+  await page.evaluate(() => { setTimeout(() => fetch('http://127.0.0.1:8766/anki/profiles', { method: 'POST', body: '{}' }), 5000); });
+
+  await expect(emRepouso(page, { ciclos: 1, fakes, extensao })).rejects.toThrow(/POST \/anki\/profiles/);
+  // Exceção de teste: sem-estado-guardado
+});
