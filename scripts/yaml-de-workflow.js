@@ -154,6 +154,8 @@ const ATOMOS_DO_IF = [
   { padrao: /^true$|^always\(\)$|^success\(\)$/i, valor: () => true },
   { padrao: /^false$|^0$|^''$|^""$/i, valor: () => false },
   { padrao: /^github\.event_name\s*(==|!=)\s*['"]([a-z_]+)['"]$/, valor: valorDoEvento },
+  { padrao: /^!\s*github\.event\.pull_request\.draft$/, valor: () => true },
+  { padrao: /^github\.event\.pull_request\.draft$/, valor: () => false },
   { padrao: /^env\.([A-Za-z_][A-Za-z0-9_]*)\s*(==|!=)\s*['"](true|false)['"]$/, valor: valorDaVariavel },
 ];
 
@@ -186,7 +188,7 @@ function motivoDoIf(condicao, env) {
   const texto = String(condicao).trim();
   return valor === false
     ? `if: ${texto} não é verdade no pull request`
-    : `if: ${texto} é uma condição que o leitor não sabe interpretar (use true/false, github.event_name ==/!= 'evento' ou env.NOME ==/!= 'true' com NOME definido no job); não conta como portão`;
+    : `if: ${texto} é uma condição que o leitor não sabe interpretar (use true/false, github.event_name ==/!= 'evento', !github.event.pull_request.draft ou env.NOME ==/!= 'true' com NOME definido no job); não conta como portão`;
 }
 
 const verdadeiro = valor => /^(?:\$\{\{\s*)?true(?:\s*\}\})?$/i.test(String(valor ?? '').trim());
