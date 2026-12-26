@@ -1,6 +1,6 @@
 'use strict';
 
-importScripts('lib/log-recente.js', 'lib/log-recente-gravado.js', 'lib/log-recente-do-contexto.js', 'lib/voz/catalogo.js', 'lib/voz/catalogo-configuracoes.js', 'lib/voz/catalogo-anki.js', 'lib/voz/catalogo-boas-vindas.js', 'lib/voz/catalogo-envio.js', 'lib/voz/texto.js', 'lib/idioma.js', 'lib/mineracao.js', 'lib/ajustes-de-envio.js', 'lib/mineracao-do-dia.js', 'lib/vocabulario-da-mineracao.js', 'lib/palavras-frequentes-en.js', 'lib/palavras-frequentes-ru.js', 'lib/palavras-frequentes.js', 'lib/palavras-gramaticais.js', 'lib/palavra-em-duvida.js', 'lib/palavra-automatica.js', 'lib/mineracao-automatica-decisao.js', 'lib/pedido-ao-anki.js', 'lib/termos-da-linha.js', 'lib/pareamento.js', 'lib/envio-gravado.js', 'lib/apagar-frases-pendente.js', 'lib/historico.js', 'lib/nuvem-do-firestore.js', 'lib/sincronizacao.js', 'lib/atalhos.js', 'lib/relato-filtro.js', 'lib/relato-do-log.js', 'lib/relato-anexos.js', 'lib/relato-montagem.js', 'lib/relato-gravado.js', 'lib/relato-envio.js', 'lib/relato-fila.js', 'lib/relato-captura.js');
+importScripts('lib/log-recente.js', 'lib/log-recente-gravado.js', 'lib/log-recente-do-contexto.js', 'lib/voz/catalogo.js', 'lib/voz/catalogo-configuracoes.js', 'lib/voz/catalogo-anki.js', 'lib/voz/catalogo-boas-vindas.js', 'lib/voz/catalogo-envio.js', 'lib/voz/texto.js', 'lib/idioma.js', 'lib/mineracao.js', 'lib/ajustes-de-envio.js', 'lib/mineracao-do-dia.js', 'lib/vocabulario-da-mineracao.js', 'lib/palavras-frequentes-en.js', 'lib/palavras-frequentes-ru.js', 'lib/palavras-frequentes.js', 'lib/palavras-gramaticais.js', 'lib/palavra-em-duvida.js', 'lib/palavra-automatica.js', 'lib/mineracao-automatica-decisao.js', 'lib/pedido-ao-anki.js', 'lib/termos-da-linha.js', 'lib/pareamento.js', 'lib/envio-gravado.js', 'lib/apagar-frases-pendente.js', 'lib/maior-id.js', 'lib/historico.js', 'lib/nuvem-do-firestore.js', 'lib/sincronizacao.js', 'lib/atalhos.js', 'lib/relato-filtro.js', 'lib/relato-do-log.js', 'lib/relato-anexos.js', 'lib/relato-montagem.js', 'lib/relato-gravado.js', 'lib/relato-envio.js', 'lib/relato-fila.js', 'lib/relato-captura.js');
 const { textoDaVoz, detectarIdioma, idiomaDe, IDIOMAS, MineracaoDoDia, Mineracao, MineracaoAutomatica, VocabularioDaMineracao, PalavraAutomatica, AjustesDeEnvio, TermosDaLinha, ConversaComOAnki, Sincronizacao, LogRecenteDoContexto } = PerpetualMiner;
 
 if (chrome.storage.local.setAccessLevel) {
@@ -41,6 +41,14 @@ async function aoInstalar(evento) {
     chrome.tabs.create({ url: chrome.runtime.getURL('painel/painel.html#boas-vindas') });
   }
   await historico.esquecerExportadas().catch(err => console.warn('[Histórico] tirar a marca Exportada falhou', err));
+  await aprenderOMaiorIdDaConta().catch(err => console.warn('[Histórico] ler as apagadas da Conta falhou', err));
+}
+
+async function aprenderOMaiorIdDaConta() {
+  const nuvem = await nuvemDaConta();
+  if (!nuvem) return;
+  const apagadas = [...(await nuvem.lerTombstones()).keys()];
+  await PerpetualMiner.MaiorId.aprenderDaConta({ armazenamento: { get: chromeGet, set: chromeSet }, uid: nuvem.uid, apagadas });
 }
 
 chrome.contextMenus.onClicked.addListener(minerarSelecaoDoMenu);

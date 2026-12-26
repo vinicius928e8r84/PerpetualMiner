@@ -56,8 +56,24 @@ async function oApagarTudoPendenteVaiAteOMomentoConfirmado() {
   const { ok } = await sincronizacao.apagarTudo(['1000'], 3_000);
 
   assert.strictEqual(ok, false);
-  assert.deepStrictEqual(await local.get({ pm_apagar_tudo: null }), { pm_apagar_tudo: { uid: 'uid-teste', ate: 3_000 } },
+  assert.deepStrictEqual(await local.get({ pm_apagar_tudo: null }), { pm_apagar_tudo: { uid: 'uid-teste', ate: 3_000, contadas: ['1000'] } },
     'a volta seguinte apaga só até o momento confirmado');
+}
+
+async function trocarDeContaComOPedidoPendenteNaoTrazDeVoltaAFraseContadaDoFuturo() {
+  const doFuturo = frase(9_000, 'Mined while the clock was ahead.');
+  const nuvem = nuvemEmMemoria([doFuturo]);
+  const outraConta = { ...nuvemEmMemoria([]), uid: 'uid-outra' };
+  const armazenamento = { local: areaEmMemoria(), sync: areaEmMemoria() };
+  const naConta = conta => criarSincronizacao({ nuvem: conta, armazenamento, agora: () => 5_000 });
+  const semRede = { ...nuvem, listarFrases: async () => { throw new Error('sem rede'); }, gravarTombstones: async () => { throw new Error('sem rede'); } };
+
+  await naConta(semRede).apagarTudo(['9000'], 3_000);
+  await (await naConta(outraConta).carregar()).concluida;
+  await (await naConta(nuvem).carregar()).concluida;
+
+  assert.deepStrictEqual([...nuvem.naNuvem.keys()], []);
+  assert.deepStrictEqual([...nuvem.apagadas], ['9000'], 'sem a marca, o outro computador subiria a cópia dele de novo');
 }
 
 async function umaSubidaEmVooDeUmaFraseContadaNaoARessuscitaNoOutroComputador() {
@@ -86,6 +102,7 @@ async function semOMomentoApagaTudoQueEstaNaNuvemAgora() {
   const casos = [
     comContaApagaDaNuvemSoAsFrasesAteOMomentoConfirmado,
     oApagarTudoPendenteVaiAteOMomentoConfirmado,
+    trocarDeContaComOPedidoPendenteNaoTrazDeVoltaAFraseContadaDoFuturo,
     umaSubidaEmVooDeUmaFraseContadaNaoARessuscitaNoOutroComputador,
     semOMomentoApagaTudoQueEstaNaNuvemAgora,
   ];

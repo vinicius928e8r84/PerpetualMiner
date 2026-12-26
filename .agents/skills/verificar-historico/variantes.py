@@ -21,31 +21,37 @@ VARIANTES = {
         "        return resultado;\n      })();")]),
     'le-fora-da-tranca': ('lib/historico.js', [(
         "      return globalThis.navigator.locks.request(TRANCA, async () => {\n"
-        "        const { frases: antes = [] } = await armazenamento.get({ frases: [] });",
-        "      const lido = armazenamento.get({ frases: [] });\n"
+        "        const { CHAVE, lerPiso, maiorDasFrases } = raiz.MaiorId;\n"
+        "        const { frases: antes = [], [CHAVE]: guardado } = await armazenamento.get({ frases: [], [CHAVE]: null });",
+        "      const { CHAVE, lerPiso, maiorDasFrases } = raiz.MaiorId;\n"
+        "      const lido = armazenamento.get({ frases: [], [CHAVE]: null });\n"
         "      return globalThis.navigator.locks.request(TRANCA, async () => {\n"
-        "        const { frases: antes = [] } = await lido;")]),
+        "        const { frases: antes = [], [CHAVE]: guardado } = await lido;")]),
     'grava-depois-de-soltar': ('lib/historico.js', [(
         "      return globalThis.navigator.locks.request(TRANCA, async () => {\n"
-        "        const { frases: antes = [] } = await armazenamento.get({ frases: [] });\n"
-        "        const { frases, resultado } = OPERACOES[operacao.tipo](antes, operacao);\n"
-        "        if (frases !== antes) await armazenamento.set({ frases });\n"
+        "        const { CHAVE, lerPiso, maiorDasFrases } = raiz.MaiorId;\n"
+        "        const { frases: antes = [], [CHAVE]: guardado } = await armazenamento.get({ frases: [], [CHAVE]: null });\n"
+        "        const maiorId = maiorDasFrases(antes, await lerPiso(armazenamento, guardado));\n"
+        "        const { frases, resultado } = OPERACOES[operacao.tipo](antes, { ...operacao, maiorId });\n"
+        "        if (frases !== antes) await armazenamento.set({ frases, [CHAVE]: maiorDasFrases(frases, maiorId) });\n"
         "        return resultado;\n"
         "      });",
         "      let gravar = null;\n"
         "      return globalThis.navigator.locks.request(TRANCA, async () => {\n"
-        "        const { frases: antes = [] } = await armazenamento.get({ frases: [] });\n"
-        "        const { frases, resultado } = OPERACOES[operacao.tipo](antes, operacao);\n"
-        "        if (frases !== antes) gravar = frases;\n"
+        "        const { CHAVE, lerPiso, maiorDasFrases } = raiz.MaiorId;\n"
+        "        const { frases: antes = [], [CHAVE]: guardado } = await armazenamento.get({ frases: [], [CHAVE]: null });\n"
+        "        const maiorId = maiorDasFrases(antes, await lerPiso(armazenamento, guardado));\n"
+        "        const { frases, resultado } = OPERACOES[operacao.tipo](antes, { ...operacao, maiorId });\n"
+        "        if (frases !== antes) gravar = { frases, [CHAVE]: maiorDasFrases(frases, maiorId) };\n"
         "        return resultado;\n"
-        "      }).then(async r => { if (gravar) await armazenamento.set({ frases: gravar }); return r; });")]),
+        "      }).then(async r => { if (gravar) await armazenamento.set(gravar); return r; });")]),
     'sync-grava-a-copia': ('lib/sincronizacao.js', [(
         "      if (marcasDaNuvem.size > 0) await historico.editarVarias(marcasDaNuvem);",
         "      if (marcasDaNuvem.size > 0) await local.set({ frases: locais"
         ".map(f => ({ ...f, ...marcasDaNuvem.get(String(f.id)) })) });")]),
     'id-so-pelo-relogio': ('lib/historico.js', [(
-        "    return Math.max(Date.now(), maiorId + 1);",
-        "    return Date.now() || maiorId;")]),
+        "  const proximoId = maiorId => Math.max(Date.now(), maiorId + 1);",
+        "  const proximoId = maiorId => Date.now() || maiorId;")]),
     'duplicata-sem-conferir': ('lib/historico.js', [(
         "      if (frases.some(jaTem)) return { frases, resultado: null };\n",
         "")]),
