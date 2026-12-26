@@ -53,6 +53,6 @@
     "categoria": "rotulo",
     "hoje": "(não existe)",
     "marca": "novo",
-    "nota": "Uma página com vídeo onde a procura de legenda terminou sem fonte (a tabela, a faixa nativa e a leitura visual não acharam nada numa tentativa de minerar ou em 60 s de vídeo tocando). No vídeo, o botão de minerar dá lugar ao círculo com o ponto âmbar; o nome sai com o mouse. O clique abre a caixinha com o título \"Enviar como bug\" e a descrição começando por \"Site sem suporte.\". O popup aberto nessa aba começa pelo aviso (aviso e apoio) com um botão só, \"Enviar como bug\"; o Reportar do cabeçalho some nessa tela."
+    "nota": "Uma página com vídeo onde a procura de legenda terminou sem fonte (a tabela, a faixa nativa e a leitura visual não acharam nada numa tentativa de minerar ou em 60 s de vídeo tocando). No vídeo, o botão de minerar dá lugar ao círculo com o ponto âmbar; o nome sai com o mouse e diz o que o clique faz; a saída de minerar a seleção fica no aviso do popup (#1186). O clique abre a caixinha com o título \"Pedir este site\" e a descrição começando por \"Site sem suporte.\". O popup aberto nessa aba começa pelo aviso (aviso e apoio), na largura toda, com um botão só embaixo, \"Pedir este site\"; o apoio cita o atalho de Minerar da pessoa e, se ela não tem um, o botão direito (apoioSemAtalho); o Reportar do cabeçalho some nessa tela."
   }
 }

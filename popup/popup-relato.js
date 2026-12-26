@@ -1,7 +1,7 @@
 'use strict';
 
 (function (raiz) {
-  const { textoDaVoz, Veio, Reportar, ConexaoAnki } = raiz;
+  const { textoDaVoz, Veio, Reportar, ConexaoAnki, Atalhos } = raiz;
   const { SITUACAO } = ConexaoAnki;
 
   const porId = id => document.getElementById(id);
@@ -67,18 +67,26 @@
     }
   }
 
+  const lerOAtalhoDeMinerar = () => new Promise(aoLer => Atalhos.acompanharAtalhos(({ legenda }) => aoLer(legenda)));
+
+  async function comoMinerarOTexto() {
+    const atalho = Atalhos.rotuloDoAtalho(await lerOAtalhoDeMinerar());
+    return atalho ? textoDaVoz('REL-08.apoio', { atalho }) : textoDaVoz('REL-08.apoioSemAtalho');
+  }
+
   async function avisarDoSiteSemSuporte() {
     const resposta = await siteSemSuporteDaAba();
     if (!resposta) return;
     const aviso = Veio.montarAviso({
       abertura: textoDaVoz('REL-08.aviso'),
-      texto: textoDaVoz('REL-08.apoio'),
+      texto: await comoMinerarOTexto(),
       icone: 'info',
       tom: 'info',
       acao: { rotulo: textoDaVoz('REL-08.enviar'), aoUsar: () => abrir({ video: resposta.video }) },
       fechavel: false,
     });
     aviso.id = 'sem-suporte';
+    aviso.classList.add('popup-sem-suporte');
     porId('relato-abrir').hidden = true;
     document.querySelector('.popup-corpo').prepend(aviso);
   }
