@@ -11,6 +11,7 @@
     inteira: Object.freeze({ minima: 140, maxima: 460, encolheAte: 1 }),
   });
   const POLITICA = "default-src 'none'; img-src data:; style-src 'unsafe-inline'";
+  const SANDBOX_DO_QUADRO = 'allow-same-origin';
   const { MOTIVO } = ConversaComOAnki;
   const ESTADO = Object.freeze({ CARREGANDO: 'carregando', PRONTA: 'pronta', SEM_CONEXAO: 'semConexao', ANTIGA: 'antiga', SEM_NOTA: 'semNota', SEM_TIPO: 'semTipo', FALHOU: 'falhou' });
 
@@ -19,7 +20,7 @@
   const lidas = new Map();
 
   function documentoDoQuadro(css, html) {
-    return `<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${POLITICA}">`
+    return `<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${POLITICA}"><base target="_blank">`
       + `<style>html { min-height: 100%; } body { margin: 0; } .card { min-height: 100vh; box-sizing: border-box; padding: 16px; } ${css}</style><div class="card">${html.replace(SCRIPT, '')}</div>`;
   }
 
@@ -89,7 +90,7 @@
     function desenharOCartao() {
       const quadro = elemento('iframe', 'previa__quadro');
       quadro.title = textoDaVoz('BRG-43.quadro');
-      quadro.setAttribute('sandbox', 'allow-same-origin');
+      quadro.setAttribute('sandbox', SANDBOX_DO_QUADRO);
       quadro.style.height = `${medida.minima}px`;
       quadro.addEventListener('load', () => encaixar(quadro, medida));
       quadro.srcdoc = documentoDoQuadro(estado.previa.css, estado.previa[estado.face]);
@@ -133,5 +134,5 @@
     return { no, mostrar, mostrarNota };
   }
 
-  raiz.PreviaDoCartao = Object.freeze({ ESTADO, montar, documentoDoQuadro });
+  raiz.PreviaDoCartao = Object.freeze({ ESTADO, montar, documentoDoQuadro, SANDBOX_DO_QUADRO });
 })(globalThis.PerpetualMiner = globalThis.PerpetualMiner || {});

@@ -28,23 +28,23 @@ class ImagemDoCartao:
     def imagem(self, cartao, texto, ia, avisar):
         avisar("generate_images")
         try:
-            dados = self._escolher_a_imagem(cartao, texto, ia)
+            dados, credito = self._escolher_a_imagem(cartao, texto, ia)
         except Exception as erro:
             if getattr(erro, "codigo", None) in DO_PLANO_QUE_PARA:
                 raise ParaOEnvio(erro.codigo) from None
             self.logger.warning("Envio %s: a imagem do Cartão %s não veio (%s)", cartao.job_id, cartao.id, getattr(erro, "codigo", type(erro).__name__))
-            return {}, None
+            return {}, None, None
         if not dados:
             self.logger.info("Envio %s: o Cartão %s vai sem imagem", cartao.job_id, cartao.id)
-            return {}, None
+            return {}, None, None
         nome = cartao.guid + ".png"
-        return {nome: dados}, nome
+        return {nome: dados}, nome, credito
 
     def _escolher_a_imagem(self, cartao, texto, ia):
         pedido, config = cartao.pedido, cartao.config
         juiz, chave = ia.para_a_imagem()
         if not juiz or not _a_imagem_tem_de_onde_vir(pedido, chave):
-            return None
+            return None, None
         motor = self.motor
         motor.image_utils.usar_adaptador(self.adaptador_de_imagem or AdaptadorQt())
         configurada = dict(config, pela_chave=chave, juiz_da_imagem=juiz, openverse_base=self.openverse_base, image_records_by_card=True)
@@ -56,4 +56,5 @@ class ImagemDoCartao:
                 feita = pipeline.real_first(cartao.id, prompt, destino, generation_policy="normal" if chave else "free_only")
             else:
                 feita = pipeline.generate_direct(cartao.id, prompt, destino) == "ok"
-            return destino.read_bytes() if feita and destino.exists() else None
+            dados = destino.read_bytes() if feita and destino.exists() else None
+            return dados, pipeline.photo_credits.get(cartao.id.lower())

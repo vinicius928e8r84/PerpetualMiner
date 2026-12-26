@@ -158,7 +158,8 @@ class ColecaoEmMemoria(PreviaEmMemoria, ModelosEmMemoria):
         for nome, dados in (nota.midia or {}).items():
             guardado = guardar_na_midia(self.midia, nome, dados)
             guardada[guardado] = dados
-            campos = {campo: valor.replace("[sound:%s]" % nome, "[sound:%s]" % guardado) for campo, valor in campos.items()}
+            for citacao in ("[sound:%s]", '<img src="%s">'):
+                campos = {campo: valor.replace(citacao % nome, citacao % guardado) for campo, valor in campos.items()}
         return guardada, campos
 
     def criar_tipo_de_nota(self, definicao):
@@ -316,6 +317,13 @@ class ContratoDoAdaptadorDaColecao:
         novo = next(nome for nome in guardada if nome != "x.mp3")
         self.assertEqual((guardada["x.mp3"], guardada[novo]), (b"um", b"dois"))
         self.assertEqual(self.frentes(colecao), ["primeira [sound:x.mp3]", "segunda [sound:%s]" % novo])
+
+    def test_a_foto_que_a_colecao_guardou_com_outro_nome_e_a_que_a_nota_mostra(self):
+        colecao = self.adaptador({"baralhos": [{"nome": "Inglês"}]})
+        self.gravar_com_midia(colecao, "guid-1", '<img src="x.png">um', {"x.png": b"um"})
+        self.gravar_com_midia(colecao, "guid-2", '<img src="x.png">dois', {"x.png": b"dois"})
+        novo = next(nome for nome in self.midia_guardada(colecao) if nome != "x.png")
+        self.assertEqual(self.frentes(colecao), ['<img src="x.png">um', '<img src="%s">dois' % novo])
 
     def test_a_nota_que_ja_esta_na_colecao_ou_que_e_duplicata_nao_grava_midia(self):
         colecao = self.adaptador({"baralhos": [{"nome": "Inglês"}]})

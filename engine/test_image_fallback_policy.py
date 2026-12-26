@@ -81,6 +81,12 @@ def _candidate(query: str) -> dict:
     return {
         "url": f"mock://{query}/0",
         "thumbnail": f"mock://{query}/0",
+        "title": "",
+        "creator": "Ana",
+        "license": "by",
+        "license_version": "2.0",
+        "license_url": "",
+        "page": "",
         "query": query,
         "source": "mock",
     }

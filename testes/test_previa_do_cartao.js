@@ -9,7 +9,7 @@ const contexto = vm.createContext({});
 contexto.globalThis = contexto;
 contexto.PerpetualMiner = raiz;
 vm.runInContext(fs.readFileSync('painel/painel-anki-previa.js', 'utf8'), contexto);
-const { documentoDoQuadro } = raiz.PreviaDoCartao;
+const { documentoDoQuadro, SANDBOX_DO_QUADRO } = raiz.PreviaDoCartao;
 
 const SCRIPT_DA_CRIACAO = '<script>\n(function () { var caixa = document.getElementById("perpetualminer-escrita"); caixa.focus(); })();\n</script>';
 
@@ -37,11 +37,16 @@ testar('o resto do cartão fica igual: o HTML, o CSS, a política e o que vem de
   assert(documento.includes("Content-Security-Policy"));
 });
 
+testar('o link do cartão mira uma aba nova, que o sandbox do quadro recusa, e a prévia fica onde está', () => {
+  assert(documentoDoQuadro('', '<a href="https://flickr/1">Ana</a>').includes('<base target="_blank">'));
+  assert.deepStrictEqual(SANDBOX_DO_QUADRO.split(' '), ['allow-same-origin']);
+});
+
 testar('um cartão sem script sai exatamente como antes', () => {
   const html = '<div class="frase">Ela parou de fumar.</div>\n<span class="pm-tocar" aria-hidden="true">▶</span>';
   assert.strictEqual(
     documentoDoQuadro('.x{}', html),
-    `<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'">`
+    `<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'"><base target="_blank">`
       + `<style>html { min-height: 100%; } body { margin: 0; } .card { min-height: 100vh; box-sizing: border-box; padding: 16px; } .x{}</style><div class="card">${html}</div>`,
   );
 });
