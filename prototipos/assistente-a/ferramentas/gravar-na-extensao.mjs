@@ -1,0 +1,86 @@
+import { createRequire } from 'node:module';
+import { execFileSync } from 'node:child_process';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { montar } from './montar-extensao.mjs';
+import { servir } from './servidor-de-exemplo.mjs';
+
+const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT || 'playwright');
+const PASTA = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const trabalho = path.resolve(process.argv[2]);
+fs.rmSync(trabalho, { recursive: true, force: true });
+fs.mkdirSync(trabalho, { recursive: true });
+const extensao = montar(path.join(trabalho, 'extensao')), servidor = await servir(0);
+const TELA = { width: 1280, height: 720 };
+const contexto = await chromium.launchPersistentContext(path.join(trabalho, 'perfil'), {
+  channel: 'chromium', headless: true, viewport: TELA, recordVideo: { dir: path.join(trabalho, 'gravado'), size: TELA },
+  args: [`--disable-extensions-except=${extensao}`, `--load-extension=${extensao}`, '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1', '--no-proxy-server'],
+});
+const operario = contexto.serviceWorkers()[0] || await contexto.waitForEvent('serviceworker');
+const inicio = Date.now(), pagina = await contexto.newPage(), erros = [];
+pagina.on('console', m => { if (m.type() === 'error') erros.push(m.text()); });
+pagina.on('pageerror', e => erros.push(String(e)));
+await pagina.addInitScript(() => addEventListener('DOMContentLoaded', () => {
+  const seta = document.createElement('div');
+  seta.style.cssText = 'position:fixed;left:-40px;top:0;width:22px;height:22px;margin:-11px;border-radius:50%;background:rgba(255,255,255,.45);border:2px solid #fff;z-index:2147483647;pointer-events:none;transition:transform .12s';
+  document.documentElement.append(seta);
+  addEventListener('pointermove', e => { seta.style.left = `${e.clientX}px`; seta.style.top = `${e.clientY}px`; document.documentElement.append(seta); }, true);
+  addEventListener('pointerdown', () => { seta.style.transform = 'scale(.6)'; }, true);
+  addEventListener('pointerup', () => { seta.style.transform = ''; }, true);
+}));
+const espera = ms => pagina.waitForTimeout(ms);
+const acionar = async alvo => {
+  const r = await alvo.boundingBox();
+  await pagina.mouse.move(r.x + r.width / 2, r.y + r.height / 2, { steps: 18 });
+  await espera(250);
+  await alvo.click();
+};
+const chat = pagina.getByRole('dialog', { name: 'Perguntar sobre o vídeo' }), resposta = pagina.locator('.resposta'), abrir = pagina.getByRole('button', { name: /Perguntar sobre/ });
+const pedido = nome => chat.getByRole('button', { name: nome, exact: true });
+const foto = nome => pagina.screenshot({ path: path.join(trabalho, `${nome}.png`) });
+
+await pagina.goto(`http://127.0.0.1:${servidor.address().port}/so-o-video.html`);
+await abrir.waitFor();
+await pagina.evaluate(() => new Promise(r => { const v = document.getElementById('video'); v.addEventListener('seeked', r, { once: true }); v.currentTime = 16.2; }));
+const corte = (Date.now() - inicio) / 1000;
+await acionar(pagina.getByRole('button', { name: 'Tocar', exact: true }));
+await pagina.mouse.move(700, 300, { steps: 10 });
+await pagina.waitForFunction(() => document.getElementById('video').currentTime > 19);
+await foto('ext-1-tocando');
+await acionar(abrir);
+await espera(500);
+await acionar(pedido('Explicar a Frase'));
+await resposta.getByText('se apaga de vez').waitFor();
+await foto('ext-2-resposta');
+await espera(2300);
+await acionar(pedido('O que quer dizer flickers'));
+await resposta.getByText('pisca, falhando').waitFor();
+await espera(1300);
+await acionar(chat.getByRole('textbox'));
+await chat.getByRole('textbox').pressSequentially('guarda essa frase', { delay: 45 });
+await pagina.keyboard.press('Enter');
+await resposta.getByText('Frase guardada na sua lista do PerpetualMiner.').waitFor();
+await foto('ext-3-guardada');
+const guardadas = (await operario.evaluate(() => chrome.storage.local.get('frases'))).frases;
+assert.equal(guardadas.length, 1);
+assert.equal(guardadas[0].text ?? guardadas[0].texto, 'The lamp flickers, and then it goes out.');
+await espera(1500);
+await acionar(pedido('Me faça perguntas'));
+await acionar(pedido('1'));
+await espera(900);
+await acionar(resposta.getByRole('button').first());
+await espera(1300);
+await acionar(pedido('Fechar e voltar ao vídeo'));
+await pagina.waitForFunction(() => !document.getElementById('video').paused);
+await pagina.mouse.move(700, 300, { steps: 10 });
+await espera(2200);
+await foto('ext-4-fechado');
+const dura = (Date.now() - inicio) / 1000 - corte;
+assert.deepEqual(erros, []);
+const gravado = pagina.video();
+await contexto.close();
+servidor.close();
+execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-threads', '2', '-ss', String(corte), '-i', await gravado.path(), '-t', String(Math.min(30, dura)), '-an', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '26', '-movflags', '+faststart', path.join(PASTA, 'na-extensao.mp4')]);
+process.stdout.write(`${JSON.stringify({ guardada: guardadas[0], segundos: dura })}\n`);
